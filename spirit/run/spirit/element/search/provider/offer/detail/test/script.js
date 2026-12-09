@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/element/search/provider/offer/detail/test/script.js
-// The tests of spirit/element/search/provider/offer/detail/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// ONE PAIRING, EDITED (goal/G49.47: icon and label, each saved when it is left; the api shown only). A scratch node and one
-// headless Chrome.
 
 const S = require('../../../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -13,8 +9,8 @@ const MODULE = 'spirit/element/search/provider/offer/detail/script.js';
 const API = 'spirit/api/openaiChat';
 const W = { node: null, chrome: null, id: '', other: '', pair: '', second: '' };
 test.after(async function () {
-  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (W.node) await W.node.release(); } catch (e) { /* gone */ }
+  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
+  try { if (W.node) await W.node.release(); } catch (e) {  }
 });
 async function call(name, args) {
   try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }

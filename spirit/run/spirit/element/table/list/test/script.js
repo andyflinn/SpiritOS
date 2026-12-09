@@ -1,35 +1,21 @@
 'use strict';
 
-// spirit/run/spirit/element/table/list/test/script.js
-// The tests of spirit/element/table/list/script.js, and of no other module (spec: ./script.md; goal/G41.4, goal/G41.18).
-// The browser file runs in node on a window of its own, over the real store, spirit.client (spirit/client/script.js). The boxes,
-// the probabilitySearch element, the icon selector and the agent server's interface are stubs that keep what was asked
-// of them; the agent server answers as rowTable.js does.
-// One test.run per test (goal/G47.2): each test does its step and judges it; what the steps make is kept below for the
-// tests after them.
 
-// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
 const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 
 const FILE = path.join(__dirname, '..', 'script.js');
 const AGENT = 'spirit/app/agent/script.js';
-// The page's own node, as node.card answers it: a public key in base64, its + and / kept, so the data set names it in
-// base64url (the store's nodeId).
 const HOME_KEY = 'MCowBQYDK2VwAyEA+home/node+key/for+the+page/test0000000=';
-// It answers what the file put out, as the page's loader hands it back (goal/G49.23).
 function load(file) { return PAGE_LOAD.runAsPage(file); }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
 
-// ── the stubs ──────────────────────────────────────────────────────────────────────────────────────────────────────
-// A box: its markup makes a part per id, each with its tag's value and its own listeners; a new markup makes new parts.
 function box(name) {
   let html = '';
   const b = { name: name, className: '', style: {}, parts: {}, isConnected: true,
@@ -58,23 +44,16 @@ function part(tag) {
     addEventListener: function (type, fn) { (heard[type] = heard[type] || []).push(fn); },
     appendChild: function (c) { n.children.push(c); return c; },
     click: function () { (heard.click || []).slice().forEach(function (fn) { fn({}); }); },
-    // An edit finished, as the browser says it: change, then a blur.
     fire: function (type) { (heard[type] || []).slice().forEach(function (fn) { fn({ type: type, target: n }); }); } };
   return n;
 }
-// The parts of a box whose id ends in the given name.
 function the(b, end) { const k = Object.keys(b.parts).filter(function (id) { return id.slice(-end.length - 1) === '-' + end; })[0]; return k ? b.parts[k] : null; }
 
-// The world: the agent server's interface answering as rowTable.js does, the searches made, the icon selectors made.
 function world() {
   const w = { calls: [], searches: [], icons: [], bundles: [], arming: [], required: [], answer: null };
-  // Not a thenable: Promise.resolve hands the interface itself on.
   w.branch = new Proxy({}, { get: function (o, table) {
     if (table === 'then') return undefined;
-    // ITS ROWS ON THE BRANCH, AT ITS CLIENT (goal/G49.38: no old-shape branch is left, so no .data; goal/G49.39: a branch's rows live at
-    // spirit.<branch path>.client): the real client/script.js's, once it has run.
     if (table === 'client') return w.agentRows;
-    // A table's actions, each a verb of its own (goal/G49.50): agent.<table>.<action>(args).
     return new Proxy({}, { get: function (t, verb) {
       if (verb === 'then') return undefined;
       return function (args) {
@@ -88,7 +67,6 @@ function world() {
 }
 function refused(why) { const e = new Error('no-such-argument'); e.body = { ok: false, error: 'no-such-argument', extra: { why: why } }; return e; }
 
-// What the tests make, for the tests after them.
 let w = null;
 let D = null;
 let AT = null;
@@ -96,43 +74,28 @@ let AD = {};
 let BRANCH = null;
 const E = {};
 
-// ── its file ──
 test.run('the shared element runs on a window of its own, over the real store, spirit.client', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   w = world();
   global.window = { spirit: { get element() { return this.elements; }, elements: {}, isBrowser: function () { return false; } } };
   global.spirit = global.window.spirit;
-  // THE STORE AS THE LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as requireScript's answer below.
   D = load(path.join(RUN, 'spirit', 'client', 'script.js'));
-  // THE WINDOW AS THE PAGE NOW STARTS (goal/G41.28): the data set knows its home node, the page's own, from node.card,
-  // kept as spirit.nodeFacts.key; the agent branch's api.js, asked of the stand-in require below, brings its companion data.js
-  // with it, the real file run once from disk, as the real api.js does. That data.js (spirit/app/agent/client/script.js) keeps the tables'
-  // branches, spirit.app.agent/<table>, and answers them through what it put out, its reads (w.agentRows; goal/G49.23: the store hands
-  // out no branch by name), the branch named by the app's id (goal/G49.19).
   global.window.spirit.nodeFacts = { key: HOME_KEY };
   const ran = {};
   BRANCH = function (table) { return 'spirit.app.agent/' + table; };
   global.window.spirit.readyPromise = Promise.resolve({});
-  // EACH PART'S ANSWER IS requireScript's (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
-  // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): the agent branch, and stand-ins for the parts tested in their own folders (the search, the icon search, the
-  // bundle selector, the are-you-sure button); any other part, the icon element among them, an empty object, so a title row
-  // draws its glyph as text, as it did before the icon loaded.
   const STANDS = {
     'spirit/element/search/script.js': { create: function (host, o) {
       const s = { host: host, o: o, refreshed: 0, destroyed: false, value: '', row: null,
         refresh: function () { s.refreshed += 1; }, destroy: function () { s.destroyed = true; } };
       w.searches.push(s); return s;
     } },
-    // The shell's element shape (goal/G41.19): create(container, options) appends the dropdown and answers it.
     'spirit/element/search/icon/script.js': { create: function (c, opts) { const sel = { value: (opts && opts.value) || '', opts: opts, container: c }; w.icons.push(sel); c.appendChild(sel); return sel; } },
-    // The bundle selector (goal/G41.21), keeping what it was handed.
     'spirit/element/search/bundle/script.js': { create: function (c, opts) {
       const sel = { value: '', row: null, opts: opts || {}, container: c, heard: {}, addEventListener: function (type, fn) { (sel.heard[type] = sel.heard[type] || []).push(fn); },
         refresh: function () {}, destroy: function () { sel.destroyed = true; } };
       w.bundles.push(sel); c.appendChild(sel); return sel;
     } },
-    // The are-you-sure button: its first press arms, its second runs, as the real one does.
     'spirit/element/armingButton/script.js': { attach: function (button, opts) {
       const a = { button: button, opts: opts || {}, armed: false };
       w.arming.push(a);
@@ -142,32 +105,21 @@ test.run('the shared element runs on a window of its own, over the real store, s
   };
   global.window.spirit.requireScript = function (p) {
     w.required.push(String(p));
-    // The agent branch's api.js requires its companion data.js, as the real one does: the real file, run once (branch data,
-    // read at its place until goal/G49.10).
     if (p === AGENT && !ran[p]) { ran[p] = true; w.agentRows = load(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js'));
-      // AT ITS PLACE, AS THE PAGE'S LOADER PUTS IT (goal/G49.39, box v12): the store finds the agent branch's rows on the client object there.
       { const sp = global.window.spirit; sp.app = sp.app || {}; sp.app.agent = sp.app.agent || {}; sp.app.agent.client = w.agentRows; } }
     if (p === AGENT) return Promise.resolve(w.branch);
-    // The store, the real one run above (goal/G49.23: the elements and data.js keep it as handed back).
     if (p === 'spirit/client/script.js') return Promise.resolve(D);
     return Promise.resolve(Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {});
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   load(FILE);
-  // The element requires the agent branch's api.js as it runs, and with it its data.js, once the element's tree has loaded.
   await settle();
-  // At its path on the spirit object itself (goal/G49.23: no spirit.required).
   AT = (((global.window.spirit.element || {}).table) || {});
   E.agentTable = AT.list;
   AD = AT.list || {};
-  // What it asked as it loaded, kept apart from what this process asks later (the runner's own reports to testicle go
-  // through the same window.spirit.requireScript).
   w.loaded = w.required.slice();
   return true;
 }, test.limit.quick);
-// One file, one element (goal/G41.28; the general test: a file registers one element): the row's editor is
-// ./row.js's. goal/G43.32: it stands at its path, spirit.element.table.list, its shared
-// pieces (once an element of their own, agentDetail) with its create.
 test.run('the file registers one element, the table editor with its create; the row editor lives in row.js', 0.2, function () {
   if (!AT) return false;
   return AT.list && typeof AT.list.create === 'function' && !AT.row ? true : false;
@@ -177,9 +129,6 @@ test.run('beside create it places titleRow, fieldLine, stretch, search, branchOf
   return ['titleRow', 'fieldLine', 'search', 'branchOf', 'whyOf'].every(function (k) { return typeof AD[k] === 'function'; }) && typeof AD.stretch === 'string'
     ? true : false;
 }, test.limit.quick);
-// goal/G41.16, Andy: "get rid of thos FUCKING data.js scripts"; goal/G47.1, Andy: "every api.js requires it's companion
-// data.js, and is the only script to require that data.js": the element requires the agent branch's api.js, whose
-// data.js (spirit/app/agent/client/script.js) takes the rows from the stream.
 test.run('as it loads, it requires the agent branch\'s interface, spirit/app/agent/script.js', 0.2, function () {
   if (!w || !w.loaded) return false;
   return w.loaded.indexOf('spirit/app/agent/script.js') !== -1 || false;
@@ -189,7 +138,6 @@ test.run('as it loads, it requires no data script, as only an api.js requires it
   return !w.loaded.some(function (p) { return (/data\.js$/).test(p); }) ? true : false;
 }, test.limit.quick);
 
-// ── the shared pieces ──
 test.run('titleRow draws the agent-title row, its icon and then the words, each in a part of its own', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   const tr = AD.titleRow({ icon: '🏢' }, ['Add', 'Provider']);
@@ -207,7 +155,6 @@ test.run('titleRow escapes what it shows', 0.2, function () {
 test.run('fieldLine draws the label, a 1em gap, then the input to the right edge', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   const fl = AD.fieldLine('L', '<input>');
-  // The 1em is shell.css's .agent-line (box v109: spacing lives in shell.css, never in an element's style attribute).
   let css = ''; try { css = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8'); } catch (e) { css = ''; }
   const rule = (/\.agent-line\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
   return (/display:flex/).test(fl) && /class="agent-line"/.test(fl) && !/gap:/.test(fl) && /gap:\s*1em/.test(rule) && /flex:1 1 0/.test(fl) ? true : false;
@@ -216,11 +163,8 @@ test.run('branchOf a table is spirit.app.agent/<table>, no node in it, as the ag
   if (!E.agentTable || !AD.titleRow) return false;
   return AD.branchOf('persona') === BRANCH('persona') ? true : false;
 }, test.limit.quick);
-// A page where the agent branch's cache could not be loaded (its server not running on the node) is refused, saying
-// why: never a list drawn with no branch.
 test.run('with no agent branch\'s cache on the page, branchOf refuses and says why', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
-  // The branch's rows gone from what its api.js hands back (goal/G49.23: the element reads them there).
   const keptAD = w.agentRows;
   w.agentRows = null;
   let why = null; let drawn;
@@ -229,7 +173,6 @@ test.run('with no agent branch\'s cache on the page, branchOf refuses and says w
   return !!why && /agent/.test(String(why.message)) && /cache/.test(String(why.message)) ? true : false;
 }, test.limit.quick);
 
-// ── unconfigured, the table says so and throws nothing (goal/G41.19) ──
 const U = { bare: null, made: null };
 test.run('agentTable.create with empty options throws nothing and says it is not configured', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
@@ -249,7 +192,6 @@ test.run('whyOf a refusal is the server\'s own reason, else the refusal\'s words
     ? true : false;
 }, test.limit.quick);
 
-// ── a table: its title row, its Add button, its list shown at once ──
 const T = { left: null, t: null, list: null, rows: [] };
 const detail = {
   center: box('center'),
@@ -274,7 +216,6 @@ test.run('its list is a probabilitySearch in its own box, searched as it is made
 }, test.limit.quick);
 test.run('it searches the agent server\'s provider.search verb, seated in the branch spirit.app.agent/provider of the store', 0.2, function () {
   if (!T.list) return false;
-  // Seated through a handle on that branch, which the search watches (goal/G49.34: a path it cannot watch).
   return T.list.o.branch === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider.search' && !!T.list.o.data && typeof T.list.o.data.watch === 'function' && T.list.o.data.path === BRANCH('provider') ? true : false;
 }, test.limit.quick);
 test.run('its search asks with the text, and names no op', 0.2, function () {
@@ -290,7 +231,6 @@ test.run('a row\'s name is its icon and its label, as a picker shows it', 0.2, f
   return T.list.o.name({ icon: '🏢', label: 'One' }) === '🏢 One' ? true : false;
 }, test.limit.quick);
 
-// ── a row picked opens its editor in the detail pane ──
 test.run('picking a row opens it in the detail pane by its key, not added, with its row', 0.2, function () {
   if (!T.list) return false;
   T.list.o.pick({ id: 'KP', label: 'One' }, 'KP');
@@ -299,9 +239,6 @@ test.run('picking a row opens it in the detail pane by its key, not added, with 
     ? true : false;
 }, test.limit.quick);
 
-// ── Add makes no row: it opens the detail in Add mode (goal/G41.21) ──
-// Andy: "NO ROW WILL BE CREATED WITH AN "Add" BUTTON for provider, persona, OR JOB!!!!!!!!!!!!"; "the proper way to do
-// such a thing is, the detail panel has and "Add" mode".
 const ADD = { opened0: 0 };
 test.run('pressing Add asks the server nothing: no row is made', 0.2, async function () {
   if (!T.list) return false;
@@ -317,7 +254,6 @@ test.run('it opens an editor with no row of its own, in Add mode', 0.2, function
   return rows.length === ADD.opened0 + 1 && !rows[rows.length - 1].key && rows[rows.length - 1].added === true ? true : false;
 }, test.limit.quick);
 
-// ── a table may make its own Add ──
 test.run('given an add function, Add calls it and asks the server nothing', 0.2, async function () {
   if (!T.list) return false;
   w.calls.length = 0;
@@ -329,9 +265,6 @@ test.run('given an add function, Add calls it and asks the server nothing', 0.2,
   return own.length === 1 && typeof own[0] === 'function' && w.calls.length === 0 ? true : false;
 }, test.limit.quick);
 
-// ── a table may hand its own buttons, and its own columns (goal/G41.18) ──
-// A table's own buttons (the model table once held "provider models", box v17) and its columns (the model's "[icon]
-// \"model-name\"", the provider's icon): what a table hands, the shared element draws.
 const COLS = [{ field: 'icon', from: 'providerIcon', label: '' }, { field: 'label', from: 'modelName', label: 'Model', sort: 'text' }];
 const OWN = { left3: null, b0: null, n3: 0, pressed: [] };
 test.run('each button is drawn on the Add line, by its label, Add kept', 0.2, async function () {
@@ -359,7 +292,6 @@ test.run('a table that hands none keeps icon and label', 0.2, function () {
   return JSON.stringify((T.list.o.columns || []).map(function (c) { return c.field; })) === '["icon","label"]' ? true : false;
 }, test.limit.quick);
 
-// ── a table may have no Add (goal/G41.18) ──
 test.run('given add false, no Add is drawn, but its buttons and title row are', 0.2, async function () {
   if (!T.list) return false;
   w.calls.length = 0;
@@ -370,7 +302,6 @@ test.run('given add false, no Add is drawn, but its buttons and title row are', 
   return !the(left4, 'add') && !/Add a model/.test(left4.innerHTML) && !!the(left4, 'button0') && /class="agent-title"/.test(left4.innerHTML) ? true : false;
 }, test.limit.quick);
 
-// ── destroy ──
 test.run('destroy destroys the list and empties the box', 0.2, function () {
   if (!T.list) return false;
   T.t.destroy();

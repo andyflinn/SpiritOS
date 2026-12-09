@@ -1,32 +1,23 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/peer/post/test/script.js
-// PEERPOST.JS MARKS NO ADMITTED (goal/G43.23, item 6, after goal/G43.17; spec: ./script.md). Andy, G43.17: "Didn't i say remove ALL
-// code referencing "admit" and "hold". it was a hair-brained scheme, and it HAS TO GO."
-// Moved here from the old noAdmitHold test (goal/G43.28; Andy: "you WILL FUCKING PLACE TESTS WHERE THEY FUCKING
-// BELONG"): beside the file whose code it reads. Each file's code is read with its comments left out. No node, no port.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/peerPost/' + name + tempAsked); }
-test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/peerPost'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/peerPost'), { recursive: true, force: true }); } catch (e) {  } });
 
-// A file's code, comments blanked (line numbers kept); null when the file is not there.
 function code(file) {
   if (!fs.existsSync(file)) return null;
   return fs.readFileSync(file, 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, ' '); })
     .replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
 }
-// The lines of a file's code matching re, by their numbers.
 function hits(file, re) {
   const c = code(file);
   if (c === null) return null;
@@ -35,9 +26,7 @@ function hits(file, re) {
   return out;
 }
 
-// the traffic log's admitted mark: peerPost
 const f = path.join(RUN, 'spirit', 'peer', 'post', 'script.js');
-// The world: the file is there and its code, comments left out, still holds a line that is surely code.
 test.run('peerPost.js is read, and its code, comments left out, still holds a line of code', 0.2, function () {
   const c = code(f);
   return (c !== null && /module\.exports/.test(c)) || false;
@@ -48,10 +37,6 @@ test.run('peerPost.js\'s code names no admitted mark', 0.2, function () {
   return !h.length || false;
 }, test.limit.quick);
 
-// THE ROUTE CACHING GOES (goal/G47.1, box v69; Andy: "the \"routes\" aren't read by anybody in the fucking system, node
-// saves then, and passes routes to the relay?"): "A post carries no hints: the node sends none, the hint signature goes".
-// A peerPost on a scratch identity, its request a hand that keeps the body it is given (no relay, no port), sealing off
-// so the post goes as handed (opts.sealsPosts false); post() handed hints as a caller of before would hand them.
 let posted = null;
 test.run('a post is handed hints, and the body that leaves for the relay is kept', 0.2, async function () {
   const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -64,10 +49,9 @@ test.run('a post is handed hints, and the body that leaves for the relay is kept
       request: function (url, method, route, body) { bodies.push(body); return Promise.resolve({ status: 200, body: { ok: true } }); } });
     await Promise.race([Promise.resolve(pp.post('https://relay.example', auth.generateIdentity('peer').publicKey, 'hello', ['https://heard.example'])),
       new Promise(function (r) { setTimeout(r, 3000); })]);
-    // goal/G49.25, the relay's one door: the post leaves as { call: 'spirit.relay.post', args: <the body> }.
     posted = bodies.filter(function (b) { return b && b.call === 'spirit.relay.post' && b.args && b.args.text === 'hello'; })
       .map(function (b) { return b.args; })[0] || null;
-  } catch (e) { return false; } finally { try { fs.rmSync(home, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
+  } catch (e) { return false; } finally { try { fs.rmSync(home, { recursive: true, force: true }); } catch (e) {  } }
   return !!posted || false;
 }, test.limit.slow, { why: 'it posts through a peer post with a 500 ms wait' });
 test.run('a post carries no hints', 0.2, function () {
@@ -79,12 +63,6 @@ test.run('a post carries no hint signature', 0.2, function () {
   return posted.hintSig === undefined || false;
 }, test.limit.quick);
 
-// ── A TRY WITH NO RECEIPT WITHIN THE RELAY'S GRANT, AND A RECEIPT THE RELAY REFUSES (goal/G49.29; Andy, to cw's proposal: "ok, do
-// it, and promise me a diagnosable error when it's reply-post to the relay end in an error") ──
-// cw's change, as Andy said yes to it: a post the relay took, granting grantedMs, ends once that grant has passed with no
-// receipt, as failed, why "no-answer", and the line to that peer is free again. And the answering node writes down a receipt
-// whose post to the relay was refused or failed: a traffic row, dir out, kind reply, outcome refused, the relay's code and
-// status, and the post's hash. Each on a scratch identity, its request a stand-in, no relay and no port.
 function scratchPost(request, extra) {
   const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
   const home = ownTemp('spirit-peerpost-grant-');
@@ -121,19 +99,12 @@ test.run('once that post ended no-answer, a second post to the same peer goes ou
   while (Date.now() < until && G.sent.length < 2) await pause(20);
   return (G.sent.length === 2 && G.sent[1].text === 'hello two') || false;
 }, test.limit.slow, { why: 'it waits up to 2 s for the second post to leave' });
-// A card ask, the one post that travels plain (nodeCard.asks), from a sender of its own, answered through a relay that refuses the
-// receipt, or whose door fails outright.
 function cardAskTo(w) {
   const from = w.auth.generateIdentity('asker');
   const text = JSON.stringify({ v: 1, body: { card: true } });
   const message = w.auth.postMessage(from.publicKey, w.me.publicKey, text);
   return { body: { from: from.publicKey, to: w.me.publicKey, text: text, sig: w.auth.sign(from.privateKey, message) }, hash: w.auth.requestHash(message) };
 }
-// A CARD ASK THAT BROUGHT NO CARD DOES NOT HOLD OFF THE NEXT (goal/G49.37; Andy: "ok. do it."): a node sealing its posts holds no cipher
-// key for a peer, and no card ask it sends brings a card back (the relay takes it, granting 60 ms, and no answer comes, as during a
-// relay's restart). Its second post, right after
-// the first, asks for the card again; before the fix the first ask started a minute (ASK_AGAIN_MS) in which no ask went out, and
-// every post to that peer was refused 428 no cipher key.
 test.run('a card ask that brought no card does not hold off the next: a second post asks for the card again', 0.4, async function () {
   const asks = [];
   const w = scratchPost(function (url, method, route, body) {
@@ -167,13 +138,7 @@ test.run('a receipt whose post to the relay fails outright is written down: dir 
   return w.notes.some(function (n) { return n.dir === 'out' && n.kind === 'reply' && n.outcome === 'refused' && n.status === 0 && n.hash === ask.hash; }) || false;
 }, test.limit.quick);
 
-// ── A RELAY'S NODE CARD KEPT ON ITS CONTACT ROW (goal/G49.37, box v9: "the node reads a relay's card as it reads a node's, and keeps it on
-// the relay's contact row with setCard; sealKeyOf gives its cipher key from there"; Andy: "NO row should enter contacts as full contact, if
-// not its card has motherfucking been verified") ── A planted relay answers the card read with a node card built by spirit/nodeCard for its
-// own identity, the relay-only facts (services, payloadMax) beside it; its cipher key is then read back from disc by a process of its own.
 function relayNodeCard(relay, owner, breakSig) {
-  // As the relay answers (cw's b6963d2a1, spirit/relay/processor/script.js relayCard): its node card, as nodeCard builds it, under card,
-  // the relay's own facts beside it.
   const nodeCard = SPIRIT.requireScript('spirit/nodeCard/script.js');
   let card = nodeCard.cardFrom(Object.assign({}, relay, { name: 'Zz Planted Relay', owner: owner, cardAt: 1 }));
   if (breakSig) { const p = JSON.parse(card); p.body.name = 'Zz Not What Was Signed'; card = JSON.stringify(p); }
@@ -187,11 +152,9 @@ function relayCardDoor(auth, relay, text) {
     return Promise.resolve({ status: 200, text: JSON.stringify({ from: relay.publicKey, text: text, sig: auth.sign(relay.privateKey, auth.receiptMessage(hash, text)) }) });
   };
 }
-// THE NODE KEEPS WHAT THE READ HANDS IT: the card read hands its verified card to onRelayCard (spirit/server/script.js wires it to the
-// contact engine's setCard); here the real setCard is handed in, so the card judged is one the contact engine itself keeps.
 function keepingPost(auth, relay, text) {
   let home = null;
-  const w = scratchPost(relayCardDoor(auth, relay, text), { onRelayCard: function (url, cardText, key) { try { SPIRIT.requireScript('spirit/contact/engine/script.js').setCard(home, key, cardText); } catch (e) { /* judged by the row */ } } });
+  const w = scratchPost(relayCardDoor(auth, relay, text), { onRelayCard: function (url, cardText, key) { try { SPIRIT.requireScript('spirit/contact/engine/script.js').setCard(home, key, cardText); } catch (e) {  } } });
   home = w.home;
   return w;
 }
@@ -207,7 +170,7 @@ test.run('a relay\'s node card read by the node is kept on the relay\'s contact 
   const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
   RN.relay = auth.generateIdentity('zzrelay');
   RN.w = keepingPost(auth, RN.relay, relayNodeCard(RN.relay, ''));
-  try { await RN.w.pp.relayKey('https://zzrelay.example'); } catch (e) { /* judged by what was kept */ }
+  try { await RN.w.pp.relayKey('https://zzrelay.example'); } catch (e) {  }
   let card = null;
   try { const E = SPIRIT.requireScript('spirit/contact/engine/script.js'); card = E.cardOf(E.byPublicKey(RN.w.home, RN.relay.publicKey)); } catch (e) { card = null; }
   return (!!card && card.publicKey === RN.relay.publicKey) || false;
@@ -220,6 +183,6 @@ test.run('a relay\'s node card whose signature fails is not kept on its row', 0.
   const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
   const relay = auth.generateIdentity('zzforged');
   const w = keepingPost(auth, relay, relayNodeCard(relay, '', true));
-  try { await w.pp.relayKey('https://zzforged.example'); } catch (e) { /* refused, as it should be */ }
+  try { await w.pp.relayKey('https://zzforged.example'); } catch (e) {  }
   return sealKeyOnDisc(w.home, relay.publicKey) === '' || false;
 }, test.limit.slow, { why: 'the card read waits out the stranger gap, then a process of its own reads the row' });

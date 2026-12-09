@@ -1,15 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/icons/engine/test/script.js
-// The tests of spirit/app/icons/engine/script.js, and of no other module (spec: ./server/server.md; goal/G43.19, box v16): the
-// icon set's node half, one table. The box: "./node<Name>.js will maintain the table (run://spirit/state/app/icons/data/iconSet.json)",
-// "it is initialized from run://spirit/iconSet.json when it does not exist yet", "only ./server/server.js writes the table";
-// 9: "two saves never write iconSet.json at once"; 10: it publishes on its job before the answer. Andy, of a duplicate:
-// "the icon app allowed me to add a duplicate icon.... that shouldn't work". Raw calls to a scratch node with Icons
-// switched on, its verb as its api.js names it; what was written is read from the disc. Neither Andy's node nor an agent's
-// is touched.
 
-// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
 const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -23,15 +14,12 @@ function read(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return
 function json(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 const bare = function (g) { return String(g || '').replace(/[︎️]/g, ''); };
 
-// icons/server/server.js: the icon set, one table, written only here (goal/G43.19).
-// One test.run per test (goal/G47.2). What the world made, for the tests after it.
 const W = {};
 test.after(function () {
   const node = W.node || {};
-  try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (node.child) node.child.kill(); } catch (e) {  }
+  try { if (node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
-// Its verbs, asked by the app's id, its folder's path in dots (goal/G49.19), each action its own (goal/G49.50).
 const icon = async function (act, args) {
   const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.icons.icon.' + act, args: args }) });
   const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
@@ -51,7 +39,6 @@ test.run('the system set is read, and twelve glyphs it does not hold are found',
   W.SYSTEM = path.join(run, 'spirit', 'iconSet.json');
   W.system = json(W.SYSTEM) || {};
   W.systemText = read(W.SYSTEM);
-  // Glyphs the system set does not hold, one code point each, from the pictograph blocks.
   const known = Object.keys(W.system).map(bare);
   const fresh = [];
   for (let cp = 0x1F300; cp <= 0x1FAFF && fresh.length < 20; cp++) { const g = String.fromCodePoint(cp); if (/\p{Extended_Pictographic}/u.test(g) && known.indexOf(g) === -1) fresh.push(g); }
@@ -66,7 +53,6 @@ test.run('spirit.app.icons.icon.search answers', 0.2, async function () {
   return W.ready || false;
 }, test.limit.slow, { why: 'the first call starts the app, which takes past a second on Windows' });
 
-// the box: "initialized from run://spirit/iconSet.json when it does not exist yet"; reads write nothing
 test.run('with no own set, search answers the system set, its first glyph among it', 0.2, async function () {
   if (!W.ready) return false;
   const all = W.all = await icon('search', { text: '' });
@@ -100,7 +86,6 @@ test.run('none of these reads wrote spirit/state/app/icons/data/iconSet.json', 0
   return !fs.existsSync(W.SET) || false;
 }, test.limit.quick);
 
-// add: the first write begins the own set from the system set, the new icon on top
 test.run('add answers added', 0.2, async function () {
   if (!W.ready) return false;
   const a1 = await icon('add', { glyph: W.fresh[0], keywords: JSON.stringify(['first', 'one']) });
@@ -129,7 +114,6 @@ test.run('no half-written file is left beside the set', 0.2, function () {
   return !fs.existsSync(W.SET + '.tmp') || false;
 }, test.limit.quick);
 
-// Andy: a duplicate "shouldn't work", under any spelling
 test.run('a second add of the same glyph answers added false and names it', 0.2, async function () {
   if (!W.ready) return false;
   W.t1 = read(W.SET);
@@ -148,7 +132,6 @@ test.run('a duplicate add does not write the set', 0.2, function () {
   return read(W.SET) === W.t1 || false;
 }, test.limit.quick);
 
-// set and delete
 test.run('set writes the new keywords', 0.2, async function () {
   if (!W.ready) return false;
   const c1 = await icon('set', { glyph: W.fresh[0], keywords: JSON.stringify(['changed']) });
@@ -177,7 +160,6 @@ test.run('a system icon is deleted from the own set; the system set keeps it', 0
   return xs.body && xs.body.deleted === true && !(W.sys in (json(W.SET) || {})) && read(W.SYSTEM) === W.systemText ? true : false;
 }, test.limit.quick);
 
-// the box, 9: "two saves never write iconSet.json at once": eight adds at once
 test.run('each of eight adds sent at once answers added', 0.2, async function () {
   if (!W.ready) return false;
   const eight = W.eight = W.fresh.slice(1, 9);
@@ -196,9 +178,7 @@ test.run('the rest of the set stands, and the file is whole JSON', 0.2, function
   return !!s8 && Object.keys(W.system).filter(function (g) { return g !== W.sys; }).every(function (g) { return g in s8; }) ? true : false;
 }, test.limit.quick);
 
-// THE JOB AS THE STREAM CARRIES IT, data and app included (goal/G49.52: job get no longer gives them; goal/G49.55: spirit/testicle/jobStream).
 const streamedJob = function (id) { return S.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, id); };
-// the box, 10: the change is published on the job spirit.app.icons before the answer
 test.run('the job spirit.app.icons is there', 0.2, async function () {
   if (!W.ready) return false;
   W.j = await streamedJob('spirit.app.icons');
@@ -211,8 +191,6 @@ test.run('the job holds a row a run published, the moment the add has answered',
   return !!j && last.indexOf(eight[eight.length - 1]) !== -1 || !!j && eight.some(function (g) { return last.indexOf(g) !== -1; }) ? true : false;
 }, test.limit.quick);
 
-// the attacker: crooked calls write nothing
-// Each crooked call written out, so that each check has a plain title of its own.
 const refusedCall = async function (act, a) {
   if (!W.ready) return false;
   if (W.t4 === undefined) W.t4 = read(W.SET);
@@ -241,7 +219,6 @@ test.run('after the refused calls the set is as it was', 0.2, async function () 
   return read(W.SET) === W.t4 || false;
 }, test.limit.quick);
 
-// "no list, a search": a set past one answer is cut, with more past it
 test.run('a search of 4000 icons answers some, and more', 0.2, async function () {
   if (!W.ready) return false;
   const big = {};

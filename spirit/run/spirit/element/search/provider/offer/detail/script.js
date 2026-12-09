@@ -1,21 +1,13 @@
 'use strict';
-// spirit/run/spirit/element/search/provider/offer/detail/script.js
-// ONE PAIRING, EDITED (goal/G49.47): icon and label, each saved when it is left; the api shown only.
-//
-//   create(host, { id, title, close }) -> { destroy() }
-// THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
-// INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
     return a;
   }
   var BRANCH = 'spirit/provider/offer/script.js';
-  // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }
   var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH].map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   function line(box, words, node) {
@@ -37,8 +29,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return n;
   }
 
-  // THE ICON IS CHOSEN WITH THE ICON PICKER, spirit/element/search/icon/script.js (goal/G49.47; Andy: "you give me an icon
-  // input without an icon picker????????????"). The picker takes no value after it is made, so another value makes it anew.
   function iconPick(host, changed) {
     var at = document.createElement('span');
     host.appendChild(at);
@@ -53,7 +43,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     make('');
     return { value: function () { return held; }, show: function (v) { if (String(v || '') !== held) make(v); }, clear: function () { make(''); }, destroy: function () { if (picker) picker.destroy(); picker = null; } };
   }
-  // A REFUSAL IN THE NODE'S OWN REASON (goal/G49.47): the catalogue's words for bad-request, "text required", say nothing.
   function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }
   function mount(host, o) {
     var id = String(o.id || '');

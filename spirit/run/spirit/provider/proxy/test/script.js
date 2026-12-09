@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/provider/proxy/test/script.js
-// The tests of spirit/provider/proxy/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// THE PROXY (goal/G49.47, box v18, points 10 to 13 and 20; its wait, goal/G49.48 box point 6).
 
 const S = require('../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -14,7 +11,7 @@ const P = S.requireScript('spirit/provider/proxy/script.js');
 const API = 'spirit/api/openaiChat';
 const KEY = 'sk-proxy-red-0123456789';
 const W = { root: '', sent: [], proxy: null, server: null, asked: [], status: 200, n: 0 };
-test.after(function () { try { if (W.server) W.server.close(); } catch (e) { /* gone */ } try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) { /* a door still closing */ } });
+test.after(function () { try { if (W.server) W.server.close(); } catch (e) {  } try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) {  } });
 const of = function (id) { return W.sent.filter(function (m) { return m.id === id; }); };
 const answer = function (id) { try { return JSON.parse(of(id).filter(function (m) { return m.piece !== undefined; }).map(function (m) { return m.piece; }).join('')); } catch (e) { return null; } };
 async function take(verb, args) { const id = ++W.n; await W.proxy.take({ id: id, api: API, verb: verb, args: args || {} }); return id; }
@@ -79,19 +76,14 @@ test.run('no message to the node carries the key', 0.2, function () {
   return (W.sent.length > 5 && JSON.stringify(W.sent).indexOf(KEY) === -1) || false;
 }, test.limit.quick);
 
-// ── ONE REQUEST AT A TIME (goal/G49.49, box point 13; Andy: "should it have a 1-request-in-flight-only mark and call back with an
-// error if that mark/flag is set for a provider and one job is already running?") ──
-// A second stand-in: it holds every request for work until the test lets it go, and answers a GET at once.
 const H = { server: null, held: [], seen: 0 };
-test.after(function () { try { if (H.server) { H.server.close(); H.server.closeAllConnections(); } } catch (e) { /* gone */ } });
+test.after(function () { try { if (H.server) { H.server.close(); H.server.closeAllConnections(); } } catch (e) {  } });
 const pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 async function waitFor(fn) { for (let i = 0; i < 100; i += 1) { if (fn()) return true; await pause(10); } return false; }
 const letGo = function () { H.held.splice(0).forEach(function (s) { s.writeHead(200, { 'content-type': 'application/json' }); s.end('{}'); }); };
 const busy = function (id) { return of(id).some(function (m) { return !!m.refused && m.refused.code === 'provider-busy'; }); };
 const landed = function (id) { const a = answer(id); return !!a && a.status === 200 && a.finished === true; };
-// A request for work sent, not waited for: { id, ended }.
 function work(offer) { const id = ++W.n; return { id: id, ended: W.proxy.take({ id: id, api: API, verb: 'complete', args: { offer: offer, body: { model: 'zm' } } }) }; }
-// The first held at the provider, then a second sent: both, once the second is answered or has reached the provider too.
 async function two(offer, other) {
   const n = H.seen;
   const a = work(offer);

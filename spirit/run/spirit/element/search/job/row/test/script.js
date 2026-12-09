@@ -1,18 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/element/search/job/row/test/script.js
-// The tests of spirit/element/search/job/row/script.js, and of no other module (spec: ./script.md; goal/G43.32). The
-// browser file runs in node on a bare window; the shared row element (spirit/element/row/script.js) is a stand-in that keeps
-// the spec it is handed, so what is judged is what this file says a job is. The progress bar and the icon element are
-// stand-ins too. One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
@@ -20,10 +13,8 @@ const FILE = path.join(__dirname, '..', 'script.js');
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 20; i++) await tick(); };
 
-// What the world and the tests make, for the tests after them.
 let required, specs, indexes, R, s, paint;
 let latest = 'a';
-// The rows the stand-in index holds by key, for mark: each records what it was handed.
 const held = { a: [], b: [] };
 const heldRow = function () { const el = { row: {}, applied: [] }; el.apply = function (c) { el.applied.push(c); Object.assign(el.row, c); }; return el; };
 
@@ -37,13 +28,8 @@ test.run('the row runs on a bare window', 0.2, async function () {
   global.window = { spirit: { escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); }, readyPromise: Promise.resolve({}), element: {} } };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
   global.spirit = global.window.spirit;
-  // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ...
-  // never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a
-  // function... or fail/throw"): the row element keeps its spec, the bar says its numbers; the icon element answers an empty
-  // object, no create, so a status mark is drawn as text (the row asks some parts with no catch, so nothing is refused).
   const STANDS = {
     'spirit/element/row/script.js': { index: function (sub) { indexes.push(sub); return { id: indexes.length, forKey: function (k) { return (held[k] || []).slice(); } }; }, create: function (spec) { specs.push(spec); return { spec: spec }; } },
-    // The one painter of a time is the real one (goal/G49.59): the row paints its updated time through it.
     'spirit/time/script.js': LOADER.requireScript('spirit/time/script.js'),
     'spirit/element/progressBar/script.js': { progressBar: function (done, total, text) { return '[bar ' + done + '/' + total + ' ' + text + ']'; } },
   };
@@ -66,7 +52,6 @@ test.run('it loads what it draws with, the shared row element, the icon element 
   return ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/progressBar/script.js'].every(function (p) { return required.indexOf(p) !== -1; }) ? true : false;
 }, test.limit.quick);
 
-// a job, its cells
 test.run('create makes a row of kind job, keyed by the job\'s id, with no actions, since a press opens its detail', 0.2, function () {
   if (!R || typeof R.create !== 'function') return false;
   R.create({ id: 'a', status: 'running', kind: 'server', module: 'spirit.app.x', updatedAt: Date.UTC(2030, 0, 1), app: { job: { state: 'progress', done: 2, total: 4, text: 'half' } } }, { latest: function () { return latest; } });
@@ -119,7 +104,6 @@ test.run('what it paints is escaped', 0.2, function () {
   return escaped ? true : false;
 }, test.limit.quick);
 
-// what the list reads of it
 test.run('its rows share one index', 0.2, function () {
   if (!s) return false;
   R.create({ id: 'c' });
@@ -136,7 +120,6 @@ test.run("mark(id) asks every row of that job to repaint its dot, and touches no
   R.mark('a');
   const once = held.a.every(function (el) { return el.applied.length === 1; }) && !held.b[0].applied.length;
   R.mark('a');
-  // A second mark changes the row's value again, so its field repaints again.
   const twice = held.a.every(function (el) { return el.applied.length === 2 && el.applied[0].latest !== el.applied[1].latest; });
   R.mark('');
   return once && twice && !held.b[0].applied.length ? true : false;
@@ -145,8 +128,6 @@ test.run('it hands STATUS_ICON, a status\'s glyph, to the detail\'s layer', 0.2,
   if (!R || typeof R.create !== 'function') return false;
   return R.STATUS_ICON && R.STATUS_ICON.failed === '❌' ? true : false;
 }, test.limit.quick);
-// goal/G47.1; wsl: "the Jobs detail already decides Cancel against Delete from a job's state, so task.js should take that rule
-// from there, not write a second one": the rule is handed out here, for the jobs detail and the task row.
 test.run('it hands actionOf: Cancel for a running process or a user-operated server, Delete for an ended job, else nothing', 0.4, function () {
   if (!R || typeof R.actionOf !== 'function') return false;
   const cases = [

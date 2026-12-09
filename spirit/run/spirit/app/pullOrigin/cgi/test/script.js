@@ -1,14 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/pullOrigin/cgi/test/script.js
-// pullOrigin AS A CGI APP, ONE PULL PER CALL OF ITS VERB run (goal/G49.32, box v7: the one-shot jobs "become cgi apps with a verb run"
-// as backup is (G49.31): "cgi/script.js serving run (it answers started and works on, its prints and publishings on the app's job)";
-// "run works on the clone the app stands in"; spec: ./script.md). The real cgi/script.js of this tree, on a scratch node with
-// pullOrigin switched on. NO REAL CLONE IS TOUCHED: a lab node's tree is a worktree of repo://lab/repo, so the clone it stands in
-// would be that one; before the node starts, the app's own folder in the tree is made a clone of its own, the nearest one its
-// cgi/script.js finds, every file in it ignored, with a bare origin in this suite's temp folder; run is asked only once the clone
-// the app stands in is that one, and the planted .git goes after.
-// One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
@@ -29,12 +20,10 @@ const W = { node: null, tmp: tempFolder(ROUTE + '/git') };
 W.origin = path.join(W.tmp, 'origin.git');
 W.other = path.join(W.tmp, 'other');
 test.after(async function () {
-  if (W.node) { try { await W.node.release(); } catch (e) { /* freed when this process ends */ } }
-  // The lab node's tree is the lab's: the clone planted in it goes, so the next test handed that node finds none.
-  if (W.root) { try { fs.rmSync(path.join(W.root, '.git'), { recursive: true, force: true }); } catch (e) { /* the lab resets it */ } }
-  try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
+  if (W.node) { try { await W.node.release(); } catch (e) {  } }
+  if (W.root) { try { fs.rmSync(path.join(W.root, '.git'), { recursive: true, force: true }); } catch (e) {  } }
+  try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  }
 });
-// The tree made a clone of its own: everything in it ignored, one commit origin holds; then what this suite needs of it.
 function cloneOf(root) {
   git(['init', '-q', '--bare', '-b', 'master', W.origin], W.tmp);
   git(['init', '-q', '-b', 'master'], root);
@@ -54,7 +43,6 @@ function post(call, args) {
     .then(function (r) { return r.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: r.status, body: b }; }); },
       function () { return { status: 0, body: null }; });
 }
-// THE JOB AS THE NODE'S STREAM CARRIES IT, data and app included (goal/G49.52: job get no longer gives them; goal/G49.55: spirit/testicle/jobStream).
 function theJob() { return SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, APP, { ms: 800 }); }
 
 test.run('a scratch node with pullOrigin on, its folder in the tree a clone of its own with a bare origin in the temp folder', 0.2, async function () {
@@ -75,7 +63,6 @@ test.run('run answers started at once', 0.4, async function () {
   W.answerMs = Date.now() - t0;
   return (W.answer.status === 200 && !!W.answer.body && W.answer.body.started === true && W.answerMs < 5000) || false;
 }, test.limit.slow, { why: 'it calls run on the scratch node' });
-// What it printed, on its job's log (its Jobs console), the job's own "job created" left out.
 function printed(job) { return ((job && job.log) || []).map(function (l) { return String(l.message || ''); }).filter(function (m) { return m !== 'job created'; }); }
 test.run('it prints one line on its job\'s log, saying pullOrigin: ok', 0.4, async function () {
   if (!W.answer || W.answer.status !== 200) return false;
@@ -87,14 +74,12 @@ test.run('it prints one line on its job\'s log, saying pullOrigin: ok', 0.4, asy
     if (printed(job).length && (!j || j.state !== 'running')) break;
     await sleep(250);
   }
-  // A moment more for its last publishing, sent just before its line.
   await sleep(1500);
   job = await theJob();
   W.lines = printed(job);
   W.job = job && job.app && job.app.job;
   return (W.lines.length === 1 && /^pullOrigin: ok/.test(W.lines[0])) || false;
 }, test.limit.long, { why: 'it waits for the run to end' });
-// The box: "its prints and publishings on the app's job", the app ui's Run row reading them (spirit/element/monitor/task/script.js).
 test.run('its app\'s job says done, with that line\'s text', 0.4, function () {
   if (!W.lines || !W.lines.length) return false;
   return (!!W.job && W.job.state === 'done' && String(W.job.text || '') === W.lines[0]) || false;
@@ -104,7 +89,6 @@ test.run('the clone then stands at the front of origin\'s master, the commit it 
   const there = (git(['rev-parse', 'master'], W.origin).stdout || '').trim();
   return (head(W.root) === W.theirs && there === W.theirs) || false;
 }, test.limit.quick);
-// What it never touches: the repo this suite runs in, its HEAD and what it says of origin as they were.
 const REPO = path.resolve(RUN, '..', '..');
 const repoState = function () { return head(REPO) + ' ' + (git(['rev-parse', '--verify', '-q', 'refs/remotes/origin/master'], REPO).stdout || '').trim(); };
 W.repoBefore = repoState();

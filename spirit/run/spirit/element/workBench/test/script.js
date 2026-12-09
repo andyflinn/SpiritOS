@@ -1,24 +1,17 @@
 'use strict';
 
-// spirit/run/spirit/element/workBench/test/script.js
-// The tests of spirit/element/workBench/script.js, and of no other module (spec: ./script.md; goal/G41.1, goal/G41.18). The browser file runs
-// in node on a window of its own; the container is a stub that keeps a node per id it draws and hears its listeners,
-// and the document a stub that hears the moves of a drag.
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
 const FILE = path.join(__dirname, '..', 'script.js');
 
 
-// ── the stubs ──────────────────────────────────────────────────────────────────────────────────────────────────────
 const docHeard = {};
 function node(id) {
   const n = { id: id || '', hidden: false, hiddenAttr: false, style: {}, innerHTML: '', children: [], className: '',
@@ -60,7 +53,6 @@ function container() {
   };
   return c;
 }
-// A click on a strip button, as the browser hands it: its target answers closest() with the button.
 function clickOn(side, name) {
   const button = { getAttribute: function (k) { return k === 'data-side' ? side : k === 'data-tool' ? name : null }, dataset: { side: side, tool: name } };
   return { target: { closest: function (sel) { return /data-tool|data-side|button/.test(sel) ? button : null; }, getAttribute: button.getAttribute, dataset: button.dataset },
@@ -73,10 +65,8 @@ function onBorder(side, x) {
 }
 const hiddenNow = function (n) { return !!n && (n.hidden === true || n.hiddenAttr === true || n.style.display === 'none'); };
 
-// What the tests make, shared by the tests after them.
 let loadError, W, mounted, tool, c1, wb, ids, want, at, prefixes, c1b, tagOf, boxA, left, c2, mountsA, boxB, c3, told,
   wb3, w0, settled, r0, threw;
-// goal/G49.23: no spirit.required; what spirit.requireScript placed stands on the spirit object itself (spirit.element.<path>, the store at spirit.client).
 test.run('it loads onto window.spirit at its own path, with a create', 0.2, function () {
   global.window = { spirit: { element: {} } };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
@@ -88,7 +78,6 @@ test.run('it loads onto window.spirit at its own path, with a create', 0.2, func
 test.run('it draws the strips, panes, borders and centre, in order', 0.2, function () {
   mounted = [];
   tool = function (name) { return { name: name, icon: 'I' + name, title: 'T' + name, mount: function (box) { mounted.push({ name: name, box: box }); } }; };
-  // the parts, in order, in a box it does not size
   c1 = container();
   wb = W.create(c1, { left: [tool('a'), tool('b')], right: [tool('x')] });
   ids = c1.order();
@@ -112,10 +101,6 @@ test.run('center is the centre pane\'s box', 0.2, function () {
   return (wb && typeof wb.center === 'object' && wb.center !== null && wb.center === c1.part('center')) ? true : false;
 }, test.limit.quick);
 test.run('each side pane is a fill box', 0.2, function () {
-  // every box from the app to a tool states its size (rule/16; goal/G41.18)
-  // Andy, on G41.18, with many model rows: "the lists violate: rule/16 — A list gets a box of a stated size. Files and
-  // contacts do it right, agents must as well." rule/16: every list stands in a box of class fill, inside a pane that fills
-  // its app. A side pane that is not one lets its tool grow with its rows, and the whole pane scrolls with it.
   tagOf = function (c, name) { const m = new RegExp('<[^>]*\\bid="[^"]*' + name + '"[^>]*>').exec(c.innerHTML); return m ? m[0] : ''; };
   return (/class="[^"]*\bfill\b/.test(tagOf(c1, 'pane-left')) && /class="[^"]*\bfill\b/.test(tagOf(c1, 'pane-right'))) ? true : false;
 }, test.limit.quick);
@@ -123,8 +108,6 @@ test.run('the centre pane is a fill box', 0.2, function () {
   return (/class="[^"]*\bfill\b/.test(tagOf(c1, 'center'))) ? true : false;
 }, test.limit.quick);
 test.run('each icon strip is a fill box', 0.2, function () {
-  // Andy: "fix workBench for all 3 panes AND the icon strips"; "ALL lists, otherwise my took bars at the top of a container
-  // keep scrolling away....". A strip of many tools scrolls inside its own height, never the app's.
   return (/class="[^"]*\bfill\b/.test(tagOf(c1, 'strip-left')) && /class="[^"]*\bfill\b/.test(tagOf(c1, 'strip-right'))) ? true : false;
 }, test.limit.quick);
 test.run('each of the five scrolls inside its own height (overflow auto), so what stands above a list in a pane stays put', 0.2, function () {
@@ -135,7 +118,6 @@ test.run('the box a tool is mounted in is a fill box, given before its mount', 0
   return (boxA && (' ' + boxA.box.className + ' ').indexOf(' fill ') !== -1) ? true : false;
 }, test.limit.quick);
 test.run('each strip has one button per tool, with its side and its name', 0.2, function () {
-  // the strips: a button per tool
   left = (c1.innerHTML.match(/data-tool="[^"]*"/g) || []).map(function (s) { return s.slice(11, -1); });
   return (JSON.stringify(left) === '["a","b","x"]' && /data-side="left"/.test(c1.innerHTML) && /data-side="right"/.test(c1.innerHTML)) ? true : false;
 }, test.limit.quick);
@@ -148,7 +130,6 @@ test.run('a side with no tools draws no strip, no pane and no border', 0.2, func
   return (!c2.part('strip-right') && !c2.part('pane-right') && !c2.part('border-right') && !!c2.part('strip-left')) ? true : false;
 }, test.limit.quick);
 test.run('at start each side shows its first tool', 0.2, function () {
-  // at start, and showing a tool
   return (wb.shown('left') === 'a' && wb.shown('right') === 'x') ? true : false;
 }, test.limit.quick);
 test.run('a tool shown is mounted once, into a box of its own', 0.2, function () {
@@ -171,8 +152,6 @@ test.run('a tool shown again is not mounted again: its box is kept', 0.2, functi
   return (wb.shown('left') === 'a' && mounted.filter(function (m) { return m.name === 'a'; }).length === 1) ? true : false;
 }, test.limit.quick);
 test.run('pressing another icon calls changed with its side and name', 0.2, function () {
-  // THE APP IS TOLD (Desk's item panel draws its left panels from this; goal/G41.31 removed it and every left icon in Desk went dead).
-  // changed tells the app
   c3 = container();
   told = [];
   wb3 = W.create(c3, { left: [tool('p'), tool('q')], right: [], changed: function (side, name) { told.push(side + ':' + name); } });
@@ -185,7 +164,6 @@ test.run('collapsing a side calls changed with the name empty', 0.2, function ()
   return (told.join() === 'left:q,left:') ? true : false;
 }, test.limit.quick);
 test.run('pressing the icon of the tool shown collapses its side: the pane is hidden', 0.2, function () {
-  // collapsing
   wb.press('left', 'a');
   return (wb.shown('left') === '' && hiddenNow(c1.part('pane-left'))) ? true : false;
 }, test.limit.quick);
@@ -205,7 +183,6 @@ test.run('a press naming a tool of the other side changes nothing', 0.2, functio
   return (wb.shown('right') === 'x' && wb.shown('left') === 'b') ? true : false;
 }, test.limit.quick);
 test.run('it listens on its container, one listener per event type', 0.2, function () {
-  // its listeners: on its container, a click presses
   return (c1.perType() && c1.heardTypes().indexOf('click') !== -1) ? true : false;
 }, test.limit.quick);
 test.run('a click on a strip button presses it', 0.2, function () {
@@ -217,7 +194,6 @@ test.run('a second click shows it again', 0.2, function () {
   return (wb.shown('right') === 'x') ? true : false;
 }, test.limit.quick);
 test.run('a side pane has a width of at least 120 pixels', 0.2, function () {
-  // the movable borders
   w0 = wb.width('left');
   return (typeof w0 === 'number' && w0 >= 120) ? true : false;
 }, test.limit.quick);
@@ -244,7 +220,6 @@ test.run('dragging the right border to the left widens the right pane, and only 
   return (wb.width('right') === r0 + 40 && wb.width('left') === settled) ? true : false;
 }, test.limit.quick);
 test.run('destroy empties the container and drops its listeners', 0.2, function () {
-  // destroy
   wb.destroy();
   return (c1.innerHTML === '' && c1.listenerCount() === 0) ? true : false;
 }, test.limit.quick);
@@ -253,21 +228,13 @@ test.run('a press after destroy does nothing and throws nothing', 0.2, function 
   try { wb.press('left', 'a'); } catch (e) { threw = e; }
   return (!threw) ? true : false;
 }, test.limit.quick);
-// ── goal/G41.22: KEPT TO ITS CONTAINER, IN A REAL BROWSER ────────────────────────────────────────────────────────────
-// Andy: "workBench if, contained, needs to be restreicted by its container, be that the shell app itself or another
-// container." The stubs above have no layout, so this is asked of Chrome: ./workBench-contained.html, on a scratch node
-// with its DEBUG on, puts one workBench in each container, every pane given 5000 pixels of content.
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const ADDRESS = '/DEBUG/spirit/element/workBench/test/workBench-contained.html';
-// The scratch node, the Chrome page on it, and what it measured: m by container, and the strip of one tool and of forty.
 const CH = { m: {} };
 const kept = function (m) { return m.bench.bottom <= m.room + 1 && m.bench.height <= m.roomHeight + 1 && !m.spilt && !m.pageScrolls; };
 const loose = function (m) { return Object.keys(m.panes).filter(function (k) { return !m.panes[k].scrolls || m.panes[k].bottom > m.room + 1; }); };
 const scrolls = function (m) { return Object.keys(m.panes).length === 3 && !loose(m).length; };
-// SQUARE WHERE IT IS SHOWN (goal/G41.23; Andy: "the buttons are still not square", "the rounded shape, it that's the
-// button, id DEFINITELY NOT square"): in the shell's app area too, whose sheet gives its buttons a height of their own.
 const square = function (m) { return (m.buttons || []).length === 2 && !(m.buttons || []).filter(function (b) { return Math.abs(b[0] - b[1]) > 1; }).length; };
-// workBench-contained.html: kept to its container
 test.run('Chrome is on this machine', 0.2, function () {
   CH.chrome = H.findChrome();
   return !!CH.chrome || false;
@@ -335,9 +302,6 @@ test.run('in the shell\'s app area, as the home page draws it, each strip button
   if (!m) return false;
   return square(m) || false;
 }, test.limit.quick);
-// THE STRIP (goal/G41.23; Andy, goal/G41.21: "this element will replace icons painting all shell elements and apps.",
-// and "the workBench will provide space for a possible vertical scrollbar, in the icons, strip."): one tool, and 40
-// that scroll down a box of 300 pixels.
 test.run('the page measures the icon strip with one tool and with forty', 0.2, async function () {
   if (!CH.page || CH.page.error) return false;
   const strip = async function (n) { try { return JSON.parse(await CH.page.evaluate('window.strip(' + n + ')')); } catch (e) { return null; } };
@@ -364,6 +328,6 @@ test.run('with no scrollbar the room is kept too: the strip is as wide, and its 
 test.after(function () {
   if (CH.page && CH.page.kid) CH.page.kid.kill();
   if (CH.node && CH.node.child) CH.node.child.kill();
-  try { if (CH.page && CH.page.profile) fs.rmSync(CH.page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-  try { if (CH.node && CH.node.root) require(require('path').join(__dirname, "../../../testicle/headLessChrome/script.js")).freeTree(CH.node); } catch (e) { /* left */ }
+  try { if (CH.page && CH.page.profile) fs.rmSync(CH.page.profile, { recursive: true, force: true }); } catch (e) {  }
+  try { if (CH.node && CH.node.root) require(require('path').join(__dirname, "../../../testicle/headLessChrome/script.js")).freeTree(CH.node); } catch (e) {  }
 });

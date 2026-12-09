@@ -1,12 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/element/chatPane/test/script.js
-// The tests of spirit/element/chatPane/script.js, and of no other module (spec: ./chatPane.md; goal/G41.26). Asked of a real
-// browser, since a title pinned to the top, an input row pinned to the bottom and a log filling between are layout:
-// ./chatPane-laid.html, on a scratch node with its DEBUG on, puts the chat pane in a centre of a stated size.
-// One test.run per test (goal/G47.2).
 
-// spirit.js first (goal/G47.1 box v73).
 require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -19,26 +13,23 @@ const FILE = path.join(__dirname, '..', 'script.js');
 const near = function (a, b) { return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 2; };
 
 const ADDRESS = '/DEBUG/spirit/element/chatPane/test/chatPane-laid.html';
-// What the tests make, for the tests after them.
 const X = { node: null, page: null, m: null };
 test.after(function () {
   const page = X.page, node = X.node;
   if (page && page.kid) page.kid.kill();
   if (node && node.child) node.child.kill();
-  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
+  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
+  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 test.run('spirit/element/chatPane/script.js exists', 0.2, function () {
   return fs.existsSync(FILE) ? true : false;
 }, test.limit.quick);
-// Andy, box: "NO component from \"desk\" will be used."
 test.run('chatPane.js uses no component of the desk: its code names none', 0.2, function () {
   const code = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '') : '';
   return fs.existsSync(FILE) && !/desk/i.test(code) ? true : false;
 }, test.limit.quick);
 
-// ── /spirit/element/chatPane/test/chatPane-laid.html: the chat pane in a centre of 500 by 400 ──
 test.run('a scratch node comes up with its DEBUG on, and chatPane-laid.html is measured in Chrome', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
@@ -53,7 +44,6 @@ test.run('a scratch node comes up with its DEBUG on, and chatPane-laid.html is m
   try { m = JSON.parse(s); } catch (e) { m = null; }
   X.m = m;
   return m ? true : false;
-// A scratch node comes up inside this one: the long limit, as every world that boots one has (it hung at the slow one).
 }, test.limit.long, { why: 'it starts a scratch node and opens a page in Chrome' });
 test.run('chatPane.js adds chatPane.create, taking a container and a persona, at window.spirit.element.chatPane', 0.2, function () {
   if (!X.m) return false;
@@ -65,9 +55,6 @@ test.run('create answers the pane, drawn into the container it is given', 0.2, f
   return m.answered && m.appended ? true : false;
 }, test.limit.quick);
 
-// ── its title, pinned to the top ──
-// "titled: \"💬 Chat with <selected-persona-label>\". The title is pinned to the top of the center pane."
-// The title row sets its icon apart from its words by its own gap, as every pane title does, so a space there is not asked.
 test.run('the pane\'s title is 💬 Chat with, followed by the persona\'s label', 0.2, function () {
   const m = X.m;
   if (!m || !m.made) return false;
@@ -83,8 +70,6 @@ test.run('the title is at the top of the centre', 0.2, function () {
   if (!m || !m.made) return false;
   return !!m.title && near(m.title.top, m.centre.top) ? true : false;
 }, test.limit.quick);
-// Andy, on G41.26: "the title row in the chat panel (center or workBench) must have the same font size as all other
-// pane-titles in the agent UI".
 test.run('the page draws a pane title of the agent tables to measure against', 0.2, function () {
   const m = X.m;
   if (!m || !m.made) return false;
@@ -96,15 +81,11 @@ test.run('the pane\'s title has the font size of every other pane title of the a
   return !!m.titleSize && m.titleSize === m.paneTitleSize ? true : false;
 }, test.limit.quick);
 
-// ── its input row, pinned to the bottom ──
-// "pinned to the bottom or that pane is a input block, which contains, for now a chat input line ... and a send
-// button on the right edge of that row."
 test.run('the input row is at the bottom of the centre', 0.2, function () {
   const m = X.m;
   if (!m || !m.made) return false;
   return !!m.row && near(m.row.bottom, m.centre.bottom) ? true : false;
 }, test.limit.quick);
-// goal/G49.54, Andy: "the agent-chat input, please 6em high, and all the controls and buttons on a row below it".
 test.run('the input line is 6em high, as its own font draws an em', 0.2, function () {
   const m = X.m;
   if (!m || !m.made || !m.input || !(m.inputFont > 0)) return false;
@@ -121,8 +102,6 @@ test.run('the row of controls is inside the input block, at the bottom of the ce
   return near(m.send.bottom, m.row.bottom) || m.send.bottom <= m.row.bottom + 1 ? near(m.row.bottom, m.centre.bottom) : false;
 }, test.limit.quick);
 
-// ── the log fills the space between, and scrolls ──
-// "the space between the Title row and the Chat input row is filled by an upward scrolling chat log."
 test.run('the log fills from below the title to above the input row', 0.2, function () {
   const m = X.m;
   if (!m || !m.made) return false;
@@ -134,9 +113,6 @@ test.run('the log scrolls in itself', 0.2, function () {
   return (/^(auto|scroll)$/).test(m.logOverflow) ? true : false;
 }, test.limit.quick);
 
-// ── Enter and Shift+Enter ──
-// "which sends when Enter is pressed, and adds \"\n\" when SHIFT.Enter is pressed". How the chat works is out of
-// scope ("how the chat will work, is oos for this item"): Enter is the send, so its newline is held back.
 test.run('the input line is a textarea, so it takes a newline', 0.2, function () {
   const m = X.m;
   if (!m || !m.made) return false;
@@ -153,9 +129,6 @@ test.run('Shift+Enter is left to the line, which adds the newline', 0.2, functio
   return m.shiftHeld === false ? true : false;
 }, test.limit.quick);
 
-// ── THE CHAT WORKS (goal/G49.48; Andy: "of course I want to see a working ai chat in agent.") ──
-// A scratch node with the agent on, a stand-in provider on this machine, one headless Chrome with the pane mounted on the node's
-// own page: judged by what the provider is asked and what the pane shows.
 {
 const NODE = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
 const { scratchNode, chromePage, findChrome, until, sleep } = NODE;
@@ -170,7 +143,6 @@ function standIn(q, s) {
   q.on('end', function () {
     const b = parsedBody(raw) || {};
     STAND.asked.push({ url: q.url, body: b });
-    // A line carrying failline is refused by the provider: a send that fails.
     if (/completions$/.test(q.url) && Array.isArray(b.messages) && b.messages.length && String(b.messages[b.messages.length - 1].content).indexOf('failline') !== -1) { s.writeHead(500, { 'content-type': 'application/json' }); s.end('{"error":{"message":"planted failure"}}'); return; }
     s.writeHead(200, { 'content-type': 'application/json' });
     if (STAND.slow === q.url) { const late = setTimeout(function () { s.end(JSON.stringify({ object: 'list', data: [] })); }, 20000); late.unref(); return; }
@@ -184,12 +156,11 @@ function standIn(q, s) {
 }
 
 const SYSTEM = 'you are the persona of the red';
-// A search answers each row as {key, label}, the label the shown fields in JSON text, as the agent's tables always have.
 const shownRow = function (i) { let o = {}; try { o = JSON.parse(i.label); } catch (e) { o = {}; } return Object.assign({ id: i.key }, o); };
 test.after(async function () {
-  try { if (N.chrome && N.chrome.kid) N.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ }
-  try { if (N.node) await N.node.release(); } catch (e) { /* gone */ }
+  try { if (N.chrome && N.chrome.kid) N.chrome.kid.kill(); } catch (e) {  }
+  try { if (STAND.server) STAND.server.close(); } catch (e) {  }
+  try { if (N.node) await N.node.release(); } catch (e) {  }
 });
 async function call(name, args) {
   if (!N.node || !N.node.up) return null;
@@ -201,7 +172,6 @@ async function call(name, args) {
 const page = function (x) { return N.chrome && N.chrome.evaluate ? N.chrome.evaluate(x) : Promise.resolve(undefined); };
 const text = async function () { return String(await page("(document.getElementById('chat') || {}).innerText || ''")); };
 const chats = function () { return STAND.asked.filter(function (x) { return /completions$/.test(x.url); }); };
-// A line typed in the pane's input and sent with Enter.
 const send = function (line) {
   return page("(function () { var i = document.querySelector('#chat textarea') || document.querySelector('#chat input[type=text]'); if (!i) return false; i.focus(); i.value = '" + line + "'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); return true; })()");
 };
@@ -251,9 +221,6 @@ test.run('the next line carries the conversation so far', 0.2, async function ()
   const m = (chats()[1] && chats()[1].body.messages) || [];
   return (m.map(function (x) { return x.role; }).join(',') === 'system,user,assistant,user' && m[1].content === 'firstline' && m[2].content === 'replyword1' && m[3].content === 'secondline') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// goal/G49.49, box point 15 and test 12 (Andy: "ask on the first line and when an error occurs, then ask again"): "The persona
-// chat asks which model the provider has loaded before a chat's first line, before the first line to another model, and before
-// the next line after a send that failed or could not check; other lines go unasked."
 const OTHERLIST = '/other/v1/models';
 const completionsAt = function () { return STAND.asked.map(function (x, i) { return /completions$/.test(x.url) ? i : -1; }).filter(function (i) { return i !== -1; }); };
 const asksIn = function (from, url) { return STAND.asked.slice(from).filter(function (x) { return x.url === url; }).length; };
@@ -270,13 +237,9 @@ test.run('while it waits, the pane names the model it waits for', 0.2, async fun
   const t = await text();
   return (chats().length === 3 && t.indexOf('replyword3') === -1 && t.indexOf('m-other') !== -1) || false;
 }, test.limit.slow, { why: 'the stand-in answers late' });
-// ASKED BEFORE IT IS SENT (goal/G49.48, box v13, point 13: "the chat asks the provider which models it has loaded. If the
-// provider says and the persona's model is not loaded, the chat says so, names the loaded one, and sends only when Andy
-// sends again"). The stand-in marks its list as Unsloth does: loaded true, status loaded.
 const OTHER = '/other/v1/models';
 const NOTLOADED = [{ id: 'm-other', loaded: false }, { id: 'm-busy', loaded: true, status: 'loaded' }];
 const lastAsk = function (from) { return STAND.asked.slice(from).map(function (x) { return x.url; }); };
-// The chat closed and drawn anew for the persona: a chat with no line yet.
 const redrawn = async function () {
   await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/chatPane/script.js'); }).then(function (P) { var old = document.getElementById('chat'); if (old) old.remove(); var d = document.createElement('div'); d.id = 'chat'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); P.create(d, { persona: { id: '" + N.persona + "', label: 'red persona' } }); return true; })");
   await sleep(1500);
@@ -325,7 +288,6 @@ test.run('a provider that does not answer which is loaded gets the line within a
   STAND.lists[OTHER] = ['m-other'];
   return (!!went && !!said) || false;
 }, test.limit.long, { why: 'it waits out a provider that does not answer' });
-// A line sent and its answer awaited; answers how often url was asked for it.
 const asksFor = async function (line, url) {
   const n = chats().length;
   const from = STAND.asked.length;
@@ -335,7 +297,6 @@ const asksFor = async function (line, url) {
   await sleep(300);
   return chats().length === n + 1 ? asksIn(from, url) : -1;
 };
-// A line the provider refuses, and the refusal shown.
 const failed = async function (line) {
   const n = chats().length;
   await send(line);
@@ -345,7 +306,7 @@ const failed = async function (line) {
   return chats().length === n + 1;
 };
 test.run('after a line it could not check, the next asks again, and the one after goes unasked', 0.2, async function () {
-  await sleep(3500); // the line before is answered late, and a send while waiting is not taken
+  await sleep(3500);
   const again = await asksFor('afterblind', OTHER);
   const quiet = await asksFor('quietone', OTHER);
   return (again === 1 && quiet === 0) || false;
@@ -376,22 +337,16 @@ test.run('with the pairing deleted, a line sent is refused and the pane says why
   return (!!d && n > 0 && !!said && chats().length === n) || false;
 }, test.limit.slow, { why: 'the node answers the refusal' });
 
-// ── WHILE IT WAITS: THE TIME COUNTED, AND STOP (goal/G49.48, box point 7: "While it waits, the chat says so, names the model,
-// counts the time waited and offers a Stop button. Stop ends the waiting: the line is back in the input and a later answer to it
-// is ignored.") ── AND THE CONTEXT MANAGER (point 15). Both on a pane of their own, with a pairing, a model and a persona anew,
-// since the pairing above is gone. The stand-in names a loaded model's context as Unsloth does.
 const C = { offer: '', persona: '', cut: false };
 const MODELS = '/other/v1/models';
 const loadedAt = function (size) { return [{ id: 'm-other', loaded: true, status: 'loaded', context_length: size, max_context_length: size, native_context_length: size }, { id: 'm-busy', loaded: false }]; };
 const SIZELESS = [{ id: 'm-other' }];
 const elsewhere = function (size) { return [{ id: 'm-other', loaded: false }, { id: 'm-busy', loaded: true, status: 'loaded', context_length: size, max_context_length: size, native_context_length: size }]; };
-// A line of some 190 bytes and some 70 characters, so bytes and characters are told apart.
 const longLine = function (tag) { return tag + ' ' + '€'.repeat(60); };
 const inputNow = function () { return page("(function () { var i = document.querySelector('#chat textarea'); return i ? i.value : null; })()"); };
 const stopButton = function (press) {
   return page("(function () { var b = Array.prototype.filter.call(document.querySelectorAll('#chat button'), function (x) { return /\\bstop\\b/i.test(x.textContent) && !x.disabled && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden'; })[0]; if (!b) return false; if (" + (press ? 'true' : 'false') + ") b.click(); return true; })()");
 };
-// The line sent, and its answer awaited in the pane; answers what the provider was asked to complete.
 async function exchanged(line) {
   const n = chats().length;
   await send(line);
@@ -400,7 +355,6 @@ async function exchanged(line) {
   await sleep(300);
   return chats().length === n + 1 ? chats()[n] : null;
 }
-// A send the provider refuses, so that the next line asks for the list again (goal/G49.49, point 15).
 async function recheck() {
   const n = chats().length;
   await send('failline');
@@ -411,9 +365,7 @@ async function recheck() {
 const messagesOf = function (a) { return (a && a.body.messages) || []; };
 const bytesOf = function (m) { return m.reduce(function (n, x) { return n + Buffer.byteLength(String(x.content)); }, 0); };
 const holds = function (m, line) { return m.some(function (x) { return x.content === line; }); };
-// The persona first, the line being sent last, between them whole pieces: a line with its answer.
 const inPieces = function (m) { return m.length >= 2 && m.length % 2 === 0 && m[0].content === SYSTEM && m.map(function (x) { return x.role; }).join(',') === 'system,' + 'user,assistant,'.repeat((m.length - 2) / 2) + 'user'; };
-// Of a context of 400 tokens a quarter is kept for the answer: some 900 bytes go, at 3 a token.
 const cutTo400 = function (m, line) {
   return inPieces(m) && m[m.length - 1].content === line && bytesOf(m) <= 920 && m.length >= 6 && holds(m, longLine('kept5')) && holds(m, longLine('kept4')) && !holds(m, longLine('kept1'));
 };
@@ -519,46 +471,37 @@ test.run('after Stop the chat takes the next line, which does not carry the stop
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('the late answer to the stopped line is ignored: not shown, and not sent with the next line', 0.2, async function () {
   const late = 'replyword' + (WAIT.n + 1);
-  await sleep(6000); // the stopped line's answer comes
+  await sleep(6000);
   const t = await text();
   const m = messagesOf(await exchanged('afterlate'));
   return (WAIT.n > 0 && chats().length === WAIT.n + 3 && !new RegExp(late + '(?!\\d)').test(t) && !holds(m, late) && !holds(m, 'stopline')) || false;
 }, test.limit.long, { why: 'the stand-in answers late' });
-// THE TEMPERATURE OF A PERSONA (goal/G49.51, box v18, point 11 and test 10: "sent to the model as temperature only when set, by a job's run
-// and by a persona's chat, and left out of the request when not set"; "the same for a persona's chat"): a send asks the model with the
-// persona's temperature, none in the request when it is -1; 0 is a value.
 test.run('a persona with temperature 0.4, a line sent, asks its model with temperature 0.4', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.4 }); await sleep(1500); // the page's row of the persona follows the stream
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.4 }); await sleep(1500);
   const a = await exchanged('warmpersonaline');
   return (!!a && a.body.temperature === 0.4) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a persona with temperature 0, a line sent, asks its model with temperature 0, a value', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0 }); await sleep(1500); // the page's row of the persona follows the stream
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0 }); await sleep(1500);
   const a = await exchanged('coldpersonaline');
   return (!!a && a.body.temperature === 0) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a persona with temperature -1, a line sent, asks its model with no temperature in the request', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.9 }); await sleep(1500); // the page's row of the persona follows the stream
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.9 }); await sleep(1500);
   const warm = await exchanged('warmerpersonaline');
-  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: -1 }); await sleep(1500); // the page's row of the persona follows the stream
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: -1 }); await sleep(1500);
   const held = await call('spirit.app.agent.persona.get', { id: C.persona });
   const a = await exchanged('plainpersonaline');
   return (!!warm && warm.body.temperature === 0.9 && !!held && held.temperature === -1 && !!a && !('temperature' in a.body)) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 
-// ── the effort slider (goal/G49.54, box v9, point 3 and test 6): one step to each name of the persona's provider's list, in the
-// input row, its name written beside it; moving it changes what the next send asks, as thinking.effort of the verb, which the provider's row then takes as it does ──
-// The pane of N.persona is on a row of no plugin (steps off and on); a second pane is on a row whose plugin is anthropic (steps
-// off, low, medium, high, extraHigh, max). The stand-in records what each is asked.
 const TH = { ant: '' };
 const rangeOf = function (id) { return "document.querySelector('#" + id + " input[type=range]')"; };
-// The slider of a pane as a person sees it: its steps, whether it is on show, whether it stands in the input row.
 const sliderOf = async function (id) {
   const s = await page("(function () { var r = " + rangeOf(id) + "; var l = document.querySelector('#" + id + " textarea'); var row = l && r ? l.parentElement : null; while (row && !row.contains(r)) row = row.parentElement; " +
     "return JSON.stringify(r ? { min: Number(r.min), max: Number(r.max), step: Number(r.step), shown: !r.closest('[hidden]'), inRow: !!row && row.contains(l), below: !!l && r.getBoundingClientRect().top >= l.getBoundingClientRect().bottom - 1 } : null); })()");
   return parsedBody(String(s));
 };
-// Moves a pane's slider to a step as a person lets go of it; what is written beside it then.
 const moveTo = async function (id, n) {
   const s = await page("(function () { var r = " + rangeOf(id) + "; if (!r) return ''; r.value = '" + n + "'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); " +
     "return (r.parentElement.textContent || '').replace(/Reset/, '').replace(/\\s+/g, ' ').trim(); })()");
@@ -567,7 +510,6 @@ const moveTo = async function (id, n) {
 const sendIn = function (id, line) {
   return page("(function () { var i = document.querySelector('#" + id + " textarea'); if (!i) return false; i.focus(); i.value = '" + line + "'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); return true; })()");
 };
-// What the next send asks: the last request for work the stand-in was given after the line.
 const asks = function () { return STAND.asked.filter(function (x) { return /(completions|messages)$/.test(x.url); }); };
 const asking = async function (id, line) {
   const before = asks().length;

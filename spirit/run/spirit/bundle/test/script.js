@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/bundle/test/script.js
-// THE TESTS OF spirit/bundle/script.js, the spirit.bundle branch, and of no other script (goal/G49.21, box v24: "the bundle table, a new
-// branch", "spirit/bundle/script.js (the spirit.bundle branch, a table interface)", "spirit/bundle/client/script.js", "verbs: search,
-// get, add, delete"; the auth tables as orthogonal branches of their own, the old auth folder "finally deleted").
 
 const fs = require('fs');
 const path = require('path');
@@ -32,10 +28,8 @@ test.run('spirit/bundle/script.js is there and loads', 0.2, function () {
 test.run('spirit/bundle/client/script.js is there', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'bundle', 'client', 'script.js')) || false;
 }, test.limit.quick);
-// "verbs: search, get, add, delete": exactly these, the same four on every table.
 test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
   const verbs = iface && iface.verbs;
-  // The export's verbs is the list of names, or the table keyed by them once the loader has put it there (testReport loads the branches first).
   const names = Array.isArray(verbs) ? verbs : Object.keys(verbs || {});
   return (!!verbs && names.slice().sort().join() === 'add,delete,get,search') || false;
 }, test.limit.quick);
@@ -43,11 +37,9 @@ test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
 const W = { node: null, tree: null };
 test.after(function () {
   const node = W.node || {};
-  try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (node.child) node.child.kill(); } catch (e) {  }
+  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
-// The node answers spirit.branch as its branch names, { branches }, and spirit.verb {branch, which: ''} as that branch's verb names,
-// { verbs } (goal/G49.45; goal/G49.41, Q9).
 const verbsOf = async function (branch) { const r = await ask(W.node.base, 'spirit.verb', { branch: branch, which: '' }); return r.body && Array.isArray(r.body.verbs) ? r.body.verbs : []; };
 test.run('a scratch node comes up, and its api is read', 0.2, async function () {
   W.node = await scratchNode();

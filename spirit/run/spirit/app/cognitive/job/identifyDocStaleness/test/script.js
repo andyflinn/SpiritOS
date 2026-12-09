@@ -1,13 +1,6 @@
 'use strict';
 
 require('../../../../../script.js');
-// spirit/run/spirit/app/cognitive/job/identifyDocStaleness/test/script.js
-// THE COGNITIVE JOB APP, AS goal/G49.65 (box v18) HAS IT: for each script it is given, one agent run, handed @script (the script), @test (its
-// test/script.js) and @doc (its test/script.md), the three whole. The model answers TEXT: JSON {"gaps":[{sentence, severity}]}; the app checks it against the
-// type and files {hash, gaps} as the field documentationJudged of the script's test/script.json (hash: judgedHash, the one maker). An answer that is no valid
-// JSON of the type files nothing and the job goes out failed. The old staleDocumentation text is no judgement. run with no script judges the scripts whose field
-// is absent or whose hash is no longer the hash of the three files, and no other. Its verbs stay run and complain. The model's answer is stubbed: a stand-in
-// provider on this machine answering by marks in the prompt, on a scratch node, scripts planted under spirit/app/testicle/zz/doc/.
 
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +18,6 @@ const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 
 const json = function (rel) { try { return JSON.parse(read(rel)); } catch (e) { return null; } };
 const hashOf = function (script, run) { try { return SPIRIT.requireScript(DIR + '/judgedHash/script.js').judgedHash(script, run); } catch (e) { return null; } };
 
-// ── Part 1: the files ──
 test.run('its folder is a cgi app and a branch: cgi/script.js, script.js, client/script.js, manifest.json and the element beside them, no server', 0.4, function () {
   const p = SPIRIT.appParts(DIR);
   return (has(p.cgi) && has(p.script) && has(p.client) && has(p.manifest) && has(p.face) && !has(p.server) &&
@@ -73,9 +65,6 @@ test.run('its complain.json describes the new field documentationJudged and no l
   return (d.indexOf(FIELD) !== -1 && d.indexOf('staleDocumentation') === -1) || false;
 }, test.limit.quick);
 
-// ── Part 2: a scratch node ──
-// The stand-in answers by the marks planted in the docs, always JSON text, as the prompt asks:
-// MARKGAPS two gaps (0.9 and 0.1), MARKFINE no gap, MARKREPEAT one sentence twice (0.3, 0.8), MARKBAD no JSON, MARKRANGE a severity of 1.5, MARKFAIL a provider error.
 const STAND = { server: null, asked: [], inFlight: 0, maxInFlight: 0 };
 const ANSWERS = {
   MARKGAPS: { gaps: [{ sentence: 'gapword: the doc says it adds, the code subtracts', severity: 0.9 }, { sentence: 'gapword: no test tries the empty case', severity: 0.1 }] },
@@ -151,8 +140,8 @@ const fieldOf = function (name) { try { return JSON.parse(fileOf(name))[FIELD]; 
 const jsonOf = function (name) { try { return JSON.parse(fileOf(name)); } catch (e) { return null; } };
 const settle = function () { return new Promise(function (r) { setTimeout(r, 1500); }); };
 test.after(async function () {
-  try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ }
-  try { if (N.node) await N.node.release(); } catch (e) { /* gone */ }
+  try { if (STAND.server) STAND.server.close(); } catch (e) {  }
+  try { if (N.node) await N.node.release(); } catch (e) {  }
 });
 
 test.run('a scratch node comes up with the agent and the app on, a stand-in model rated, and scripts with their tests and docs planted', 0.2, async function () {

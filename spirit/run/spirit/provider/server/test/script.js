@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/provider/server/test/script.js
-// The tests of spirit/provider/server/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// THE spirit.provider BRANCH'S NODE WORK (goal/G49.47, box v18; the box, points 9, 10, 15).
 
 const S = require('../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -12,7 +9,7 @@ const nodeStore = S.requireScript('spirit/nodeStore/script.js');
 const P = S.requireScript('spirit/provider/server/script.js');
 const KEY = 'sk-server-red-0123456789';
 const W = { root: '', news: [], v: null, id: '' };
-test.after(function () { try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) { /* a door still closing */ } });
+test.after(function () { try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) {  } });
 const node = function () { return { rootDir: W.root, authVerb: function (fn) { return fn; }, jobs: { ownJob: function () {}, ownNews: function (job, kind, data) { W.news.push({ job: job, kind: kind, data: data }); } } }; };
 const ask = function (verb, a) { return W.v[verb].handler(a || {}); };
 const secretsHeld = function () { return nodeStore.open(W.root).providers.get(W.id).secrets; };

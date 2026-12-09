@@ -1,33 +1,18 @@
 'use strict';
-// spirit/run/spirit/element/search/provider/list/script.js
-// THE PROVIDER LIST (goal/G49.47, box v19; the fields as proposed in its chat, Q3): in a pane, a one-row form that adds a
-// provider, and the providers below, each a row (../row/script.js) whose press opens its detail (../detail/script.js) over the
-// list; as a dropdown, the providers by icon and label, one to pick (goal/G49.48).
-//
-//   create(container, { face, open, placeholder, all, pick }) -> { refresh(), destroy() }
-//
-// A VIEW OF THE NODE'S PROVIDERS: spirit.provider.search seats its rows, and the node's stream keeps them current through the
-// branch's client.
-// THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
-// INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
     return a;
   }
   var BRANCH = 'spirit/provider/script.js';
-  // ITS FIELDS' TYPES, REQUIRED HERE BY THEIR FULL PATHS (goal/G49.13).
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/row/script.js', 'spirit/element/search/provider/detail/script.js',
     'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/provider/offer/script.js', BRANCH]
     .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
 
-  // THE ICON IS CHOSEN WITH THE ICON PICKER, spirit/element/search/icon/script.js (goal/G49.47; Andy: "you give me an icon
-  // input without an icon picker????????????"). The picker takes no value after it is made, so another value makes it anew.
   function iconPick(host, changed) {
     var at = document.createElement('span');
     host.appendChild(at);
@@ -42,23 +27,19 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     make('');
     return { value: function () { return held; }, show: function (v) { if (String(v || '') !== held) make(v); }, clear: function () { make(''); }, destroy: function () { if (picker) picker.destroy(); picker = null; } };
   }
-  // A REFUSAL IN THE NODE'S OWN REASON (goal/G49.47): the catalogue's words for bad-request, "text required", say nothing.
   function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }
   function searched(args) {
     return ANSWER[BRANCH].search({ text: String((args && args.text) || '').trim() }).then(function (got) {
       return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
     });
   }
-  // THE HIDDEN API FILTER (goal/G49.48, box v10; Andy: "a search/select for an api provider would have 2 filters (dropdowns)
-  // that could be hidden or not"): with ofApi, only the providers that serve that api, as the pairing rows of it name them,
-  // read from the node with each search.
   function serving(ofApi) {
     var ids = {};
     return {
       search: function (args) {
         return Promise.all([searched(args), ANSWER['spirit/provider/offer/script.js'].search({ text: '', api: ofApi })]).then(function (got) {
           ids = {};
-          ((got[1] && got[1].items) || []).forEach(function (i) { try { ids[JSON.parse(i.label).provider] = true; } catch (e) { /* no row */ } });
+          ((got[1] && got[1].items) || []).forEach(function (i) { try { ids[JSON.parse(i.label).provider] = true; } catch (e) {  } });
           got[0].body.items = got[0].body.items.filter(function (i) { return ids[String(i.key)]; });
           return got[0];
         });
@@ -66,7 +47,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       filters: [{ name: 'api', when: function () { return false; }, test: function (r) { return r && ids[String(r.id || r.key)] ? 1 : 0; } }],
     };
   }
-  // THE DROPDOWN: the same providers, picked, nothing edited.
   function drop(container, o) {
     var mine = o.ofApi ? serving(String(o.ofApi)) : { search: searched, filters: [] };
     var list = ANSWER['spirit/element/search/script.js'].create(container, {
@@ -135,8 +115,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       branch: BRANCH,
       verb: 'search',
       args: function (text) { return { text: text }; },
-      // A MARK ITS MOUNTER GIVES (goal/G49.54; Andy: "the search.provider:pane should also show the mark"): mark(row) is the words of a column of its own,
-      // first in the row, and a pane given none has no such column.
       columns: (typeof o.mark === 'function' ? [{ field: 'mark', label: '', show: o.mark }] : []).concat([
         { field: 'icon', label: '' },
         { field: 'label', label: 'Provider', sort: 'text' },

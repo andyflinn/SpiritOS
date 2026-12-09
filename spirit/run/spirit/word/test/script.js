@@ -1,45 +1,29 @@
 'use strict';
 
-// spirit/run/spirit/word/test/script.js
-// The tests of spirit/word/script.js (spec: ./script.md; goal/G43.4). Andy, the box: "i will track nameSpace claims." word.js runs
-// from a copy of the run tree, with word.json files planted there, so nothing here writes into this checkout. Then the
-// word system is held against this checkout's own tree: "the test for word will go red if the word system and the tree
-// contradict", and "the red generated from this will point us toward the next steps in restructuring the namespace. live
-// with it." So this suite is red on purpose while a reserved word has no home.
 
 const LOADER = require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '../../..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/word/test/script/' + name + tempAsked); }
-test.after(function () { try { fs.rmSync(tempFolder.path('spirit/word/test/script'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/word/test/script'), { recursive: true, force: true }); } catch (e) {  } });
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const VENDORED_FOLDERS = LOADER.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 
-// THE HARD-CODED WORDS, READ FROM word.js ITSELF, NEVER A COPY HERE (Andy, 2026-11-17, of a copy twelve days behind it:
-// "WHY WOULD A TEST HARD-CODE reserved words?", "IT's like hardcoded apps! IDIOTIC!"). The box: "word.js will have hardcoded
-// intitialized set of keys", "(this may change)": the list that fills its HARD, as it stands in the file, so a word Andy adds
-// or takes out is judged the day he does.
 const HARD = (function () {
-  // A file not there yet is no crash at load: HARD is empty, and the checks that need it are red (goal/G49.4, the move).
   let src = '';
   try { src = fs.readFileSync(path.join(RUN, 'spirit', 'word', 'script.js'), 'utf8'); } catch (e) { src = ''; }
   const m = /\[([^\]]*)\]\s*\.forEach\(\s*function\s*\(\s*w\s*\)\s*\{\s*HARD\[w\]\s*=\s*true;?\s*\}\s*\)/.exec(src);
   return m ? (m[1].match(/'([a-z]+)'/g) || []).map(function (s) { return s.slice(1, -1); }) : [];
 }());
-// A hard-coded word below the root, for the cases that ask one from any path; and one in mixed case.
 const A_HARD = HARD.filter(function (w) { return w !== 'spirit'; })[0] || '';
 function mixed(w) { return w.split('').map(function (c, i) { return i % 2 ? c : c.toUpperCase(); }).join(''); }
 
 
-// What word.js answers in a tree: each ask run in one child, whose word.js finds its word.json files by its own place.
 function asks(run, list) {
   const code = 'const w = require(' + JSON.stringify(path.join(run, 'spirit', 'word', 'script.js')) + ');' +
     'Promise.all(' + JSON.stringify(list) + '.map(function (a) { return Promise.resolve(w.check(a[0], a[1])); }))' +
@@ -52,7 +36,6 @@ function answerOf(run, code) {
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('ANSWER') === 0; })[0];
   try { return JSON.parse(line.slice('ANSWER'.length)); } catch (e) { return { threw: true }; }
 }
-// What add answers, each in turn in one child and unwrapped: the box's add "returns boolean", so a promise is no answer.
 function adds(run, list) {
   const code = 'const w = require(' + JSON.stringify(path.join(run, 'spirit', 'word', 'script.js')) + ');' +
     'try { console.log("ANSWER" + JSON.stringify({ answers: ' + JSON.stringify(list) + '.map(function (a) { return w.add(a[0], a[1]); }) })); }' +
@@ -61,7 +44,6 @@ function adds(run, list) {
   return answerOf(run, code);
 }
 
-// What the tests share: the scratch copy of the run tree, made by the first "the world:" test, and the browser's.
 const W = { scratch: null, run: null, got: null, node: null, page: null, held: null };
 function plant(dir, words) {
   const at = path.join(W.run, 'spirit', dir);
@@ -70,7 +52,6 @@ function plant(dir, words) {
   words.forEach(function (w) { o[w] = true; });
   fs.writeFileSync(path.join(at, 'word.json'), JSON.stringify(o));
 }
-// The box's own example, "check('spirit.app.table.add', 'Item') will check all these files".
 const cases = [
   ['the box\'s example: the file at the path itself', 'spirit.app.table.add', 'Item', 'item'],
   ['one level up', 'spirit.app.table.add', 'THING', 'thing'],
@@ -83,11 +64,9 @@ const cases = [
   ['a word no level holds', 'spirit.app.table.add', 'nothing', null],
   ['not a word: a digit', 'spirit.app', 'app1', null],
   ['not a word: empty', 'spirit.app', '', null],
-  // cw, on the object's own keys: "constructor" is a to z.
   ['a word an object inherits is no reserved word', 'spirit.app', 'constructor', null],
 ].concat(HARD.map(function (w) { return ['hard-coded: ' + w, 'spirit', w, w]; }));
 
-// Read, not copied: nothing found in word.js would judge no word and pass, so it is red.
 test.run('the hard-coded words are read from word.js itself, spirit among them', 0.2, function () {
   return (HARD.indexOf('spirit') !== -1 && !!A_HARD) || false;
 }, test.limit.quick);
@@ -107,8 +86,6 @@ test.run('word.js runs from a scratch copy of the run tree with word.json files 
   return Array.isArray(W.got.answers) || false;
 }, test.limit.slow, { why: 'it copies the whole run tree into a scratch folder' });
 
-// check: case-insensitive, up its own path and over the hard-coded words, the lower-case word or null
-// Each case written out, so that each check has a plain title of its own.
 function checked(i) {
   if (!W.got || !Array.isArray(W.got.answers)) return false;
   const c = cases[i]; const a = W.got.answers[i];
@@ -126,12 +103,10 @@ test.run('checking nothing at spirit.app.table.add answers null, as no level hol
 test.run('checking app1 at spirit.app answers null, as a digit makes it no word', 0.2, function () { return checked(9); }, test.limit.quick);
 test.run('checking an empty word at spirit.app answers null, as empty is no word', 0.2, function () { return checked(10); }, test.limit.quick);
 test.run('checking constructor at spirit.app answers null, as a word an object inherits is no reserved word', 0.2, function () { return checked(11); }, test.limit.quick);
-// Each hard-coded word word.js holds, in one check (a title is one plain string, nothing built into it).
 test.run('checking each hard-coded word word.js holds at spirit answers that word', 0.2, function () {
   return (HARD.length > 0 && HARD.every(function (w, k) { return checked(12 + k); })) || false;
 }, test.limit.quick);
 
-// a change to a word.json is seen by the next check
 test.run('a word written to the file answers', 0.2, function () {
   if (!W.run) return false;
   plant('app', ['activate', 'later']);
@@ -139,11 +114,9 @@ test.run('a word written to the file answers', 0.2, function () {
   return (Array.isArray(after.answers) && after.answers[0] === 'later') || false;
 }, test.limit.quick);
 
-// ── ADD, Andy: "all, implement add()" ──────────────────────────────────────────
 function wordsIn(dir) {
   try { return JSON.parse(fs.readFileSync(path.join(W.run, 'spirit', dir, 'word.json'), 'utf8')); } catch (e) { return null; }
 }
-// Each group of adds: the level, the word, run in one child by the first test of its group, which also judges its first.
 const A = {};
 function addGroup(key, list) {
   if (!W.run) return false;
@@ -158,7 +131,6 @@ function added(key, i, want) {
 }
 function firstOf(key, list, want) { const g = addGroup(key, list); return g === true ? added(key, 0, want) : g; }
 
-// add: the box's example, "add('spirit.app', 'activate') would add the 'activate' to run://spirit/app/word.json"
 test.run('adding the new word activate at spirit.app answers true', 0.2, function () {
   if (!W.run) return false;
   plant('app', ['later']);
@@ -191,7 +163,6 @@ test.run('check does not find the added word in another branch', 0.2, function (
 }, test.limit.quick);
 
 let before = null;
-// add refuses what is no word: "'word' is a string containing only characters from 'a' to 'z'"
 test.run('adding app1, which holds a digit, at spirit.app answers false', 0.2, function () {
   if (!W.run) return false;
   before = JSON.stringify([wordsIn('app'), wordsIn('app/table'), wordsIn('app/table/add')]);
@@ -200,14 +171,11 @@ test.run('adding app1, which holds a digit, at spirit.app answers false', 0.2, f
 test.run('adding an empty word at spirit.app answers false', 0.2, function () { return added('noWord', 1, false); }, test.limit.quick);
 test.run('adding "a b", which holds a space, at spirit.app answers false', 0.2, function () { return added('noWord', 2, false); }, test.limit.quick);
 test.run('adding new-word, which holds a dash, at spirit.app answers false', 0.2, function () { return added('noWord', 3, false); }, test.limit.quick);
-// add refuses what check finds: "no words can be added that already exists toward the root of the tree"
 test.run('adding a hard-coded word in mixed case at spirit.app.table answers false', 0.2, function () {
   return firstOf('rootward', [['spirit.app.table', mixed(A_HARD)], ['spirit.app.table.add', 'THING'], ['spirit.app.table.add', 'later']], false);
 }, test.limit.quick);
 test.run('adding THING at spirit.app.table.add answers false, as the word stands one level toward the root', 0.2, function () { return added('rootward', 1, false); }, test.limit.quick);
 test.run('adding later at spirit.app.table.add answers false, as the word stands two levels toward the root', 0.2, function () { return added('rootward', 2, false); }, test.limit.quick);
-// Andy's yes to cw's Q4, "If a level below already holds the word, should add refuse it, rather than let the word test go red?"
-// add refuses a word a level below holds (Q4)
 test.run('adding thing at spirit.app answers false, as the word stands one level below', 0.2, function () {
   return firstOf('below', [['spirit.app', 'thing'], ['spirit.app', 'item']], false);
 }, test.limit.quick);
@@ -218,15 +186,11 @@ test.run('a refused add writes nothing', 0.2, function () {
   return now === before || false;
 }, test.limit.quick);
 
-// add writes what no level on its path holds
 test.run('adding sibling at spirit.app answers true, as a word in another branch does not stop it', 0.2, function () {
-  // cw, on the object's own keys: "constructor" is a to z.
   return firstOf('writes', [['spirit.app', 'sibling'], ['spirit.app', 'constructor'], ['spirit.fs', 'fresh']], true);
 }, test.limit.quick);
 test.run('adding constructor at spirit.app answers true, as a word an object inherits is a word like any other', 0.2, function () { return added('writes', 1, true); }, test.limit.quick);
 test.run('adding fresh at spirit.fs answers true, and the level with no word.json yet gets one', 0.2, function () { return added('writes', 2, true); }, test.limit.quick);
-// Andy, on Q8: "wince fucking when does add() add a MOTHERFUCKING FOLDER?" With no folder there is no level to write to.
-// add makes no folder
 test.run('adding made at spirit.nosuch.level, a level with no folder, answers false', 0.2, function () {
   return firstOf('noFolder', [['spirit.nosuch.level', 'made']], false);
 }, test.limit.quick);
@@ -234,8 +198,6 @@ test.run('spirit/nosuch stays absent after that add', 0.2, function () {
   if (!W.run) return false;
   return !fs.existsSync(path.join(W.run, 'spirit', 'nosuch')) || false;
 }, test.limit.quick);
-// 'path.in.words', and "'word' is a string containing only characters from 'a' to 'z'": a capital is no level.
-// add takes no capitals in its path
 test.run('adding word at spirit.Capital, a path with a capital, answers false', 0.2, function () {
   return firstOf('capital', [['spirit.Capital', 'word']], false);
 }, test.limit.quick);
@@ -252,9 +214,6 @@ test.run('the new spirit/fs/word.json holds that word and nothing else', 0.2, fu
   if (!W.run) return false;
   return JSON.stringify(wordsIn('fs')) === '{"fresh":true}' || false;
 }, test.limit.quick);
-// Q5, "Should add work from a page too, the way check does?", Andy: "no." word.js's page half, run on a bare window.
-// goal/G49.23: what it hands out on a page is what spirit.requireScript hands back there (no spirit.required), run as the
-// page's loader runs it, on a bare window.
 test.run('on a page what spirit.requireScript hands back of spirit/word/script.js has check and no add', 0.2, async function () {
   const win = { Promise: Promise, JSON: JSON, Object: Object, Array: Array, String: String };
   win.window = win;
@@ -264,7 +223,6 @@ test.run('on a page what spirit.requireScript hands back of spirit/word/script.j
   try { onPage = await win.spirit.requireScript('spirit/word/script.js'); } catch (e) { onPage = null; }
   return (!!onPage && typeof onPage.check === 'function' && onPage.add === undefined) || false;
 }, test.limit.quick);
-// Whether add takes a word in capitals is the box's "addedWoRD": what lands in the file is a to z either way.
 test.run('add of a word in capitals answers a boolean', 0.2, function () {
   if (!W.run) return false;
   const mixed = adds(W.run, [['spirit.contact', 'MiXeD']]);
@@ -275,11 +233,9 @@ test.run('no key but a to z lands in the word file', 0.2, function () {
   return Object.keys(wordsIn('contact') || {}).every(function (k) { return /^[a-z]+$/.test(k); }) || false;
 }, test.limit.quick);
 
-// ── THE TREE, THIS CHECKOUT'S ─────────────────────────────────────────────────────────────────
 const SPIRIT = path.join(RUN, 'spirit');
 function walk(dir, rel, out) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
-    // A test folder holds a module's tests, named after it; state is the node's.
     if (VENDORED_FOLDERS.holds(path.join(dir, e.name)) || e.name === 'test' || (rel === '' && e.name === 'state')) return;
     const r = rel ? rel + '/' + e.name : e.name;
     out.push({ rel: r, dir: e.isDirectory(), name: e.name });
@@ -300,8 +256,6 @@ function tree() {
   });
   return T.tree;
 }
-// The words reserved above a place: the hard-coded ones and those of each word.json on its way up, 'spirit' exempt
-// (the box: "in tests it is exempt from discrepancy rules").
 function above(dirRel) {
   const parts = dirRel === '.' || dirRel === '' ? [] : dirRel.split('/');
   const out = [{ at: 'hard-coded', words: HARD.filter(function (w) { return w !== 'spirit'; }) }];
@@ -311,7 +265,6 @@ function above(dirRel) {
   }
   return out;
 }
-// the tree: "if word.check() returns !null for the same word defined twice along any specified path, then the test MUST go red."
 test.run('no word stands twice along a path', 0.2, function () {
   tree();
   const twice = [];
@@ -322,9 +275,6 @@ test.run('no word stands twice along a path', 0.2, function () {
   });
   return (!T.notJson.length && !twice.length) || false;
 }, test.limit.quick);
-// the tree: "node-side a word 'abc' reservers any 'abc.js' or 'abc/' or 'abc.anything'": nothing below may take a word reserved above it
-// Q11, Andy: "the word is defined ONCE, at the "largest" scope", and "spirit/app/client/script.js is "plugin" of spirit/client/script.js": a file
-// below that borrows from the word is no second definition. Only data has a way to show it: the file calls the one helper.
 const BORROWS = { data: /\.makeStore\(/ };
 function borrows(e) { const re = BORROWS[stem(e.name)]; return !!re && !e.dir && re.test(fs.readFileSync(path.join(SPIRIT, e.rel), 'utf8')); }
 test.run('no folder or file below takes a word reserved above it', 0.2, function () {
@@ -333,8 +283,6 @@ test.run('no folder or file below takes a word reserved above it', 0.2, function
     const where = path.dirname(e.rel);
     if (where === '.' || e.name === 'word.json' || borrows(e)) return;
     above(where).forEach(function (l) {
-      // A NAME THAT IS A HARD-CODED WORD IS THAT WORD'S RESERVED USE (goal/G48.5, Q1: "Is a folder or file named by a hard-coded
-      // word, as an app's server/, api.js or element.js, that word's reserved use, so word's test lets it stand?" Andy: "yes.").
       if (l.at === 'hard-coded') return;
       if (l.words.indexOf(stem(e.name)) !== -1 && path.dirname(l.at) !== where) taken.push(e.rel);
     });
@@ -342,9 +290,6 @@ test.run('no folder or file below takes a word reserved above it', 0.2, function
   return !taken.length || false;
 }, test.limit.quick);
 
-// NO HOME ASKED OF A RESERVED WORD (Andy, Q34, "Must every reserved word in word.js have a folder spirit/<word> and a place
-// spirit.<word>?": "no. the word system is more about what <word>.js and <word>/ are reserved specifically in app and branch
-// folders"). The page the asks below use.
 test.run('a browser opens the page of a scratch node, for the asks below', 0.2, async function () {
   const chrome = H.findChrome();
   W.node = await H.scratchNode();
@@ -358,14 +303,6 @@ test.run('a browser opens the page of a scratch node, for the asks below', 0.2, 
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
 
-// NO ASK FOR A word.json THE PAGE KNOWS IS NOT THERE (goal/G43.32). cw, measured on Andy's node: opening Files
-// made 1821 requests, 1818 of them 404, all fs.load of a word.json (the app folder's word.json alone 712 times). Andy:
-// "wsl, add a test to test/word.js to make sure this won't happend again." The page holds the node's file list
-// (spirit.client.fs), so word.js asks only for a word.json the list holds, and each of those once until the stream
-// says it changed. One word.json is planted on the scratch node (the app folder's, the word zzword); then many
-// checks along many paths, every call the page sends recorded as it leaves.
-// on a page: no word.json asked that the file list does not hold, each one held asked once; word.js as spirit.requireScript
-// hands it back (goal/G49.23: no spirit.required).
 let onPage = null;
 test.run('the planted spirit/app/word.json is read, and its word is found at spirit.app and below', 0.2, async function () {
   if (!W.page || W.page.error) return false;
@@ -402,7 +339,7 @@ test.after(function () {
   const page = W.page; const node = W.node;
   if (page && page.kid) page.kid.kill();
   if (node && node.child) node.child.kill();
-  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
-  if (W.scratch) { try { fs.rmSync(W.scratch, { recursive: true, force: true }); } catch (e) { /* left */ } }
+  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
+  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
+  if (W.scratch) { try { fs.rmSync(W.scratch, { recursive: true, force: true }); } catch (e) {  } }
 });

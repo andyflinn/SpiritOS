@@ -1,31 +1,25 @@
 'use strict';
 
-// spirit/run/spirit/element/monitor/job/test/script.js
-// The tests of spirit/element/monitor/job/script.js, and of no other module (spec: ./script.md; goal/G47.1, the box, the monitor tiles).
-// A real Chrome on a scratch node's page, the node's own spirit job on the real stream; neither Andy's node nor an agent's is
-// touched.
 
 const LOADER = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'monitor', 'job', 'script.js');
 const OLD = path.join(RUN, 'spirit', 'element', 'monitor', 'spirit.js');
-// The six, in this order (the box: "it lays out the six job tiles").
 const NAMES = ['memory', 'cpu', 'uptime', 'delay', 'connections', 'running'];
 const TILES = ['Memory', 'CPU', 'Uptime', 'Event loop delay', 'Connections', 'Jobs running'];
 
 const W = {};
 test.after(function () {
   const chrome = W.chrome, node = W.node || {};
-  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
-  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
+  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
+  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
+  try { if (node.child) node.child.kill(); } catch (e) {  }
+  try { if (node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 function readCode() { return fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8').replace(/\/\/[^\n]*/g, '') : ''; }
 const js = function (s) { return W.chrome.evaluate(s); };
@@ -33,13 +27,11 @@ const read = async function () {
   try { return JSON.parse(await js('(function () { var c = window.__box; if (!c) return "{}"; var tiles = [].map.call(c.querySelectorAll("[data-tile]"), function (t) { var v = t.querySelector(".value"), l = t.querySelector(".label"); return { name: l ? l.textContent : "", value: v ? v.textContent : "", icon: !!t.querySelector(".shell-icon") }; }); return JSON.stringify({ html: c.innerHTML, grid: !!c.querySelector(".stats-grid"), tiles: tiles }); })()')); } catch (e) { return {}; }
 };
 
-// The box: "spirit/element/monitor/job/script.js replaces spirit/element/monitor/spirit.js ... and the old file goes."
 test.run('job.js is there, and the old spirit monitor is gone', 0.4, function () {
   return !!readCode() && !fs.existsSync(OLD) ? true : false;
 }, test.limit.quick);
 test.run('it requires each of the six job tiles, and reads no stats itself', 0.4, function () {
   const code = readCode();
-  // goal/G49.13: each tile's path is written out in full inside the require, no path built from a name.
   return code && NAMES.every(function (n) { return code.indexOf("'spirit/element/monitor/job/" + n + "/script.js'") !== -1; }) && !/\.stats\b|job\.data\.job\(/.test(code) ? true : false;
 }, test.limit.quick);
 
@@ -51,7 +43,6 @@ test.run('a scratch node comes up with a Chrome page on its face', 0.2, async fu
   W.page = !!(await until(function () { return js('!!(window.spirit && window.spirit.readyPromise)'); }, 20000));
   return W.page || false;
 }, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
-// goal/G49.23: no spirit.required; what spirit.requireScript placed stands on the spirit object itself (spirit.element.<path>, the store at spirit.client).
 test.run('it loads through spirit.requireScript, at spirit.element.monitor.job, with a create, the six tiles beside it', 0.2, async function () {
   if (!W.page) return false;
   W.loaded = await js('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/monitor/job/script.js"); }).then(function () { var j = window.spirit.element.monitor.job; return !!(j && typeof j.create === "function") && ' + JSON.stringify(NAMES) + '.every(function (n) { return j[n] && typeof j[n].create === "function"; }); }, function () { return false; })');

@@ -1,26 +1,16 @@
 'use strict';
 
-// spirit/run/spirit/element/search/job/test/script.js
-// The tests of spirit/element/search/job/script.js, and of no other module (spec: ./script.md; goal/G43.32). The browser file runs
-// in node on a BARE window (rule/26): no element is on the page until the selector requires it. Its list,
-// search/job/list.js, is a stand-in that keeps what it was handed; it is tested in its own folder.
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers";
-// Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw"): a script answers what
-// stands at its place (a folder's script.js at its folder's name), a stand-in or a real file loaded; nothing there is refused.
 function placedAnswer(p, w) {
   const keys = String(p).replace(/\.js$/, '').split('/');
   if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
-  // goal/G49.23: on the spirit object itself, its first key spirit the object.
   const at = keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, (w || global.window).spirit);
   if (at && (typeof at === 'object' || typeof at === 'function')) return Promise.resolve(at);
   const no = Promise.reject(new Error('no stand-in for ' + p));
@@ -39,7 +29,6 @@ function element(tag) {
   return n;
 }
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let lists, required, made, box, open, root, list;
 
 test.run('the selector runs on a bare window', 0.2, async function () {
@@ -47,7 +36,6 @@ test.run('the selector runs on a bare window', 0.2, async function () {
   const SRC = fs.readFileSync(FILE, 'utf8');
   lists = [];
   required = [];
-  // goal/G49.23: a stand-in is requireScript's answer, made once (goal/G49.9, box v5).
   const STANDS = {
     'spirit/element/search/job/list/script.js': function () { return { create: function (host, o) {
       const l = { host: host, o: o, destroyed: 0 };
@@ -74,7 +62,6 @@ test.run('it places itself at spirit.element.search.job, with a create', 0.2, fu
   return made && typeof made.create === 'function' ? true : false;
 }, test.limit.quick);
 
-// a thin selector over its own list (rule/26; the bundle selector's pattern)
 test.run('create appends its root to its container and answers it', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   box = element('div');
@@ -93,7 +80,6 @@ test.run('its list is drawn into its root, the mounter\'s open handed on, where 
   return !!list && list.host === root && list.o.open === open ? true : false;
 }, test.limit.quick);
 
-// destroy
 test.run('destroy lets its list go and takes itself out of its container', 0.2, function () {
   if (!list) return false;
   root.destroy();

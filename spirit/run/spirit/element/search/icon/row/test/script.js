@@ -1,20 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/element/search/icon/row/test/script.js
-// The tests of spirit/element/search/icon/row/script.js, and of no other module (spec: ./script.md). Its own test, owed
-// since the rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// One icon as a row element (goal/G30.21). The browser file runs in node on a bare window, as the other rows' tests do
-// (spirit/element/search/job/row/test/script.js): the shared row element is a stand-in that keeps the spec it is handed,
-// and the icon element a stand-in that marks the glyph it draws.
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -31,9 +22,6 @@ test.run('the icon row element runs on a bare window', 0.2, async function () {
   global.window = { spirit: { element: {} } };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
   global.spirit = global.window.spirit;
-  // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ...
-  // never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a
-  // function... or fail/throw"): the shared row element at once; the icon element's answer held back until a check hands it in.
   ROW = { index: function (sub) { indexes.push(sub); return { id: indexes.length }; }, create: function (spec) { specs.push(spec); return { spec: spec }; } };
   const iconHeld = new Promise(function (r) { iconIn = r; });
   global.window.spirit.requireScript = function (p) {
@@ -52,12 +40,10 @@ test.run('it places itself at spirit.element.search.icon.row, with a create', 0.
   if (!required) return false;
   return (R && typeof R.create === 'function') || false;
 }, test.limit.quick);
-// goal/G41.3, goal/G41.23
 test.run('it loads what it draws with: the shared row element and the icon element', 0.2, function () {
   if (!required) return false;
   return ['spirit/element/row/script.js', 'spirit/element/icon/script.js'].every(function (p) { return required.indexOf(p) !== -1; }) || false;
 }, test.limit.quick);
-// Andy: "it's the icon we store or use"
 test.run('create makes a row of kind icon, keyed by its glyph, with no actions', 0.2, function () {
   if (!R || typeof R.create !== 'function') return false;
   R.create({ glyph: '🙂', keywords: KEYWORDS });
@@ -85,13 +71,11 @@ test.run('the keywords are drawn joined by a comma, escaped', 0.2, function () {
   const h = paint('keywords', s.row);
   return h === 'smile, happy &lt;face&gt;' || false;
 }, test.limit.quick);
-// "the glyph as plain text while icon.js has not loaded"
 test.run('while the icon element has not loaded, the glyph is drawn as plain text', 0.2, function () {
   if (!s) return false;
   const h = paint('glyph', { glyph: '<b>' });
   return (h.indexOf('&lt;b&gt;') !== -1 && h.indexOf('<b>') === -1) || false;
 }, test.limit.quick);
-// goal/G41.23; Andy, goal/G41.21: "this element will replace icons painting all shell elements and apps."
 test.run('once the icon element is in, the glyph is the icon element\'s markup', 0.2, async function () {
   if (!s || !iconIn) return false;
   const asked = [];

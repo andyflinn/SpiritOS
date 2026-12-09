@@ -1,35 +1,12 @@
 'use strict';
-// spirit/run/spirit/element/panel/script.js
-// WHAT MOUNTS COVERS ITS MOUNTER (goal/G43.17; Q12, Andy: "yes." to panel, in spirit/element/panel/script.js). Its contract and its
-// test: ./test/script.md and ./test/panel.js.
-//
-//   spirit.element.panel.create(host, under) -> stack
-//     host    the pane the mounter draws in; its layers go into it
-//     under   what the mounter shows there, covered while a layer is open
-//   stack.open(key, { icon, label, fill(pane, closed), remote }) -> layer
-//     Over `under`, in the same pane, under the title bar [icon] <label> [✕]; with remote, a server's name, the bar's centre
-//     holds that server's Remote dropdown (goal/G47.5). fill draws into the layer's pane once and answers
-//     what to destroy, or a promise of it. A key already open is shown again as it was left, not made anew.
-//   layer.show(), layer.hide(), layer.set({ icon, label }), layer.shown()
-//   stack.close()     hides every layer and shows `under` again
-//   stack.destroy()   lets every layer go, what it drew with it
-//
-// The box: "By default an element mounts over the one that mounts it, in the same pane", "✕ shows the mounter again", and "A
-// closed layer is hidden, not destroyed, so reopening it in the same session shows what was there; a reload starts clean" (Q2,
-// Q3). ONE STACK, EACH ✕ ONE STEP BACK (Andy: "the way all-search replaces it's whole self, when an app is clicked, THAT's how
-// i want all panels to act, for example, when a file is clicked on on "file", then the file viewer pops up overtop of ALL the
-// "file" app...."; Q17, the outer ✕ line goes): a layer opened while another shows covers it, bar and all, and its ✕ shows
-// that one again; an element opened in a layer opens what it opens in the same stack (file, its viewers).
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
     return a;
   }
   var S = window.spirit = window.spirit || {};
-  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26).
   var parts = Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/icon/script.js')]);
 
   function create(host, under) {
@@ -39,21 +16,13 @@
     function cover(on) { if (under) under.style.display = on ? 'none' : ''; }
 
     function make(key, spec) {
-      // THE ONE IT COVERS, shown again by its ✕ while that one is still in the stack.
       var back = open;
       var box = document.createElement('div');
       box.className = 'app-container fill';
-      // THE TITLE BAR OF ALL PANELS IS ONE rowForm (Andy: "rowForm: [app-icon] "<app-label> [x]").
       var bar = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: spec.icon || '', button: '✕' });
       bar.button.className = 'app-container-close';
       bar.button.title = 'Close';
       bar.span.textContent = String(spec.label || '');
-      // THE REMOTE DROPDOWN, IN THE CENTRE OF THE BAR (goal/G47.5, box v12: "all appServer faces now carry a Remote element in
-      // the center of their titlebar", "a simple dropdown, that is filled by a \"remote\" request without argument to its
-      // appServer", "the Remote element shows only on apps that have a server"): only a layer handed spec.remote, its server's
-      // name, draws it; every other bar is as it was. The shared search's dropdown, asking that server's remote itself; a pick
-      // sends remote { id }, and the page reloads when that changed the server it runs on (box v12: "for now, reload
-      // themselves to adapt to the new configuration").
       var remoteList = null;
       if (spec.remote) {
         var server = String(spec.remote);
@@ -61,8 +30,6 @@
         mid.style.cssText = 'flex:1;display:flex;justify-content:center;min-width:0';
         bar.root.insertBefore(mid, bar.button);
         var current = '';
-        // WHAT IT RUNS ON, SHOWN (Andy: "the selector ... won't accept the selection, the setting remains on" this node):
-        // the field names the server current is, from every answer of remote, and a refused switch says why beside it.
         var said = document.createElement('span');
         said.style.cssText = 'margin-left:0.5em;opacity:0.8';
         mid.appendChild(said);
@@ -75,25 +42,15 @@
           var fieldButton = mid.querySelector('button[id$="field"]');
           if (fieldButton) fieldButton.textContent = label + ' ▾';
         }
-        // One remote answer or published row taken in: what it runs on, and each row's label.
         function take(r) {
           if (!r || typeof r !== 'object') return;
           if (r.current) current = String(r.current);
           (Array.isArray(r.items) ? r.items : []).forEach(function (i) { labels[String(i.key)] = String(i.label || i.key); });
           showCurrent();
         }
-        // WHAT IS PUBLISHED AS ITS REMOTE IS WHAT IT SHOWS (Andy: "all, agreed. spirit/client/script.js"): the server's published
-        // remote row is followed as it comes.
-        // goal/G49.23, box v22 Part 1 (Andy: "no spirit.dataStore"): the published remote row stands on the app's branch, as
-        // the require hands it back: remote, the row last published, and watchRemote(fn), at its client
-        // (cw's 66e1d112a; the old shape's data went with goal/G49.38).
         var unwatchRemote = null;
         keepAnswer('spirit/element/search/script.js').then(function () {
           if (dropped) return;
-          // A NEW APP'S BRANCH BY ITS script.js (goal/G49.30; box v15 of goal/G49.29: a new app is one whose folder the fs cache
-          // holds a manifest.json for), as the shell opens its face.
-          // Its interface is its script.js (goal/G49.29); the old api.js is asked no more (goal/G49.38).
-          // Its interface as the spirit object names a folder's parts in one place (spirit.appParts; Andy: "all exeptions are kept to one sincle script"), so no path is glued here (fullPathRules).
           var serverFile = S.appParts(S.slashedPath(server)).script;
           var branchFile = Promise.resolve(serverFile);
           var fam = function () { return branchFile.then(function (p) { return S.requireScript(p); }); };
@@ -102,12 +59,9 @@
             if (dropped || !reads) return;
             if (reads.remote) take(reads.remote);
             if (typeof reads.watchRemote === 'function') unwatchRemote = reads.watchRemote(take);
-          }, function () { /* no branch: the bar follows its own asks */ });
+          }, function () {  });
           opts = {
             face: 'dropdown', placeholder: 'remote…',
-            // ITS OWN SOURCE: remote's rows are { key, label } with the label a name, while a list's rows ride as a label
-            // holding the row (the search element parses it), so each is handed over as such; current is kept from the same
-            // answer, so a pick of the one it runs on changes nothing.
             search: function () {
               return fam().then(function (f) { return f.remote({}); }).then(function (r) {
                 take(r);
@@ -134,15 +88,12 @@
           };
           remoteList = ANSWER['spirit/element/search/script.js'].create(mid, opts);
           mid.appendChild(said);
-          // Its first ask now, as every list's (grant/list.js): the rows are there when the field opens. And again each time
-          // the field is pressed: the server checks its peers in the background after an empty call (box v12), so a later
-          // open shows what that check found.
           remoteList.refresh();
           mid.addEventListener('click', function (e) {
             var t = e && e.target;
             if (t && typeof t.id === 'string' && /field$/.test(t.id) && remoteList) remoteList.refresh();
           });
-        }, function () { /* no search on this page */ });
+        }, function () {  });
       }
       var pane = document.createElement('div');
       pane.className = 'app-container-pane fill';
@@ -162,7 +113,6 @@
           box.style.display = '';
           cover(true);
         },
-        // HIDDEN, NOT DESTROYED (the box): what it drew stays, out of view, until the stack goes.
         hide: function () {
           box.style.display = 'none';
           if (open !== layer) return;
@@ -222,6 +172,5 @@
     };
   }
 
-  // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = { create: create };
 }());

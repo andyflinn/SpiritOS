@@ -1,15 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/listLimiter/test/script.js
-// The tests of spirit/listLimiter/script.js, and of no other module (spec: ./probabilityBucket.md). Its own test, owed
-// since the rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// createProbabilityBucket(capacity): the best objects by probability, seated as they come and serialized to a byte
-// ceiling (goal/G18.4). Pure: no I/O, no clock, so every test makes its own bucket in process.
-// ITS ONE LIMIT IS BYTES (goal/G49.8, point 1, box v12; Andy: "Disregard the seatlimit, because its DUMB", "the only thing
-// that counts is the byte-limit of the bucket", "NOTHING ELSE NEEDS TO CHANGE"): capacity is a byte limit, the same one
-// serialize measures, kept as objects are seated; past it the lowest go at once, and seatFor names what it pushed out.
-// Sizes below are the objects' JSON in an array: ["a"] is 5 bytes, [{"n":"a"}] is 11.
 
 const path = require('path');
 const vm = require('vm');
@@ -21,7 +11,6 @@ const B = S.requireScript('spirit/listLimiter/script.js');
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 function names(bucket) { return bucket.serialize().items.map(function (o) { return o.n; }); }
 
-// ── seatFor: highest at the top ──
 test.run('seatFor sorts by probability, highest first, whatever order they come in', 0.2, function () {
   const b = B.createProbabilityBucket(1000);
   [[0.3, 'c'], [0.9, 'a'], [0.5, 'b'], [0.1, 'd']].forEach(function (x) { b.seatFor(x[0], { n: x[1] }); });
@@ -33,38 +22,29 @@ test.run('an equal probability is seated behind those already in', 0.2, function
   return short(names(b)) === short(['first', 'second', 'third']) || false;
 }, test.limit.quick);
 test.run('the bucket fills with objects of probability 0 until higher ones push them out of its bytes', 0.2, function () {
-  // [{"n":"z1"},{"n":"z2"}] is 23 bytes: both fit; a third of any probability does not.
   const b = B.createProbabilityBucket(23);
   b.seatFor(0, { n: 'z1' }); b.seatFor(0, { n: 'z2' });
   const both = short(names(b)) === short(['z1', 'z2']);
   b.seatFor(0.4, { n: 'hi' });
-  // Of the two of the lowest probability, the longest held goes ("shedding: the longest held seat").
   return (both && short(names(b)) === short(['hi', 'z2'])) || false;
 }, test.limit.quick);
 test.run('full, a lower probability is turned away; a higher one takes the room of the lowest', 0.2, function () {
-  // [{"n":"a"},{"n":"b"}] is 21 bytes, [{"n":"a"},{"n":"higher"}] 26: the limit holds the second, never three.
   const b = B.createProbabilityBucket(26);
   b.seatFor(0.6, { n: 'a' }); b.seatFor(0.4, { n: 'b' });
   b.seatFor(0.2, { n: 'lower' }); b.seatFor(0.5, { n: 'higher' });
   return short(names(b)) === short(['a', 'higher']) || false;
 }, test.limit.quick);
-// THE LONGEST HELD GOES (goal/G49.8, point 1; Andy: "for the bucket, the default is: arrival sequence.", "default arrival
-// sequence, shedding: the longest held seat"): among equal probabilities, full, the one seated first goes and the newcomer
-// is kept, so a branch that gives every row the same probability keeps its newest.
 test.run('full, a newcomer of equal probability takes the room of the longest held of them', 0.2, function () {
-  // [{"n":"a"},{"n":"b"}] is 21 bytes: a third of 9 does not fit.
   const b = B.createProbabilityBucket(21);
   b.seatFor(0.5, { n: 'a' }); b.seatFor(0.5, { n: 'b' }); b.seatFor(0.5, { n: 'c' });
   return short(names(b)) === short(['b', 'c']) || false;
 }, test.limit.quick);
 test.run('all of one probability, the bucket keeps the newest that fit, in arrival order', 0.2, function () {
-  // Each ["n"] item is 5 bytes alone; ten of them in turn, a limit of 13 holds the last three: ["7","8","9"] is 13.
   const b = B.createProbabilityBucket(13);
   for (let i = 0; i < 10; i += 1) b.seatFor(1, String(i));
   return short(b.serialize().items) === short(['7', '8', '9']) || false;
 }, test.limit.quick);
 test.run('its one limit is bytes: past it the lowest go at once, however few the objects', 0.2, function () {
-  // ["xxxxxxxxxx","xxxxxxxxxx"] is 27 bytes; a third makes 40.
   const b = B.createProbabilityBucket(30);
   b.seatFor(0.9, 'x'.repeat(10)); b.seatFor(0.1, 'z'.repeat(10)); b.seatFor(0.5, 'y'.repeat(10));
   return short(b.serialize().items) === short(['x'.repeat(10), 'y'.repeat(10)]) || false;
@@ -76,7 +56,6 @@ test.run('what it holds always fits its byte limit, so serialize at that limit c
   return (s.items.length > 0 && s.truncated === false && s.bytes <= 30) || false;
 }, test.limit.quick);
 test.run('seatFor names the objects it pushed out', 0.2, function () {
-  // ["aaaa"] is 8 bytes: a higher "bbbb" takes its room.
   const b = B.createProbabilityBucket(8);
   b.seatFor(0.2, 'aaaa');
   const answer = b.seatFor(0.5, 'bbbb');
@@ -99,7 +78,6 @@ test.run('the bucket holds objects as they are and knows nothing of strings: any
   return (items[0] === o && items[1] === 42 && items[2] === 'text') || false;
 }, test.limit.quick);
 
-// ── serialize: the objects alone, measured in bytes ──
 test.run('serialize gives only the object portion, never the probability', 0.2, function () {
   const b = B.createProbabilityBucket(1000);
   b.seatFor(0.8, { n: 'a' });
@@ -127,7 +105,6 @@ test.run('with maxBytes, the items as JSON never exceed it, and stop at the firs
 test.run('the ceiling is in bytes: multibyte text is cut where its bytes overrun, not its characters', 0.2, function () {
   const b = B.createProbabilityBucket(1000);
   b.seatFor(0.9, 'ééééé'); b.seatFor(0.8, 'éé');
-  // ["ééééé"] is 14 bytes (9 characters); ["ééééé","éé"] is 21 bytes (14 characters)
   const s = b.serialize(null, 16);
   return (short(s.items) === short(['ééééé']) && s.truncated === true) || false;
 }, test.limit.quick);
@@ -138,7 +115,6 @@ test.run('maxBytes left out or 0 is unbounded', 0.2, function () {
   return (s[0].items.length === 200 && s[1].items.length === 200 && s[0].truncated === false && s[0].more === false) || false;
 }, test.limit.quick);
 test.run('more says something was turned away even when nothing was cut; truncated stays false', 0.2, function () {
-  // ["a"] is 5 bytes: "b" does not fit beside it.
   const b = B.createProbabilityBucket(5);
   b.seatFor(0.5, 'a'); b.seatFor(0.2, 'b');
   const s = b.serialize();
@@ -151,7 +127,6 @@ test.run('one pushed out by a higher one counts as turned away', 0.2, function (
   return (s.more === true && short(s.items) === short(['b'])) || false;
 }, test.limit.quick);
 
-// ── sort: the caller's function gives new probabilities ──
 test.run('sort re-scores every held object through compare, highest first', 0.2, function () {
   const b = B.createProbabilityBucket(1000);
   b.seatFor(0.9, { n: 'a', v: 0.1 }); b.seatFor(0.5, { n: 'b', v: 0.8 }); b.seatFor(0.1, { n: 'c', v: 0.4 });
@@ -182,8 +157,6 @@ test.run('sort with no function changes nothing', 0.2, function () {
 test.run('the module answers createProbabilityBucket alone', 0.2, function () {
   return short(Object.keys(B)) === short(['createProbabilityBucket']) || false;
 }, test.limit.quick);
-// goal/G49.23 (box v21, Part 1): where a script stands is the loader's to test (spirit/test/script.js); this judges what the
-// script puts out when the page's loader runs it, and that it adds no name of its own to the page.
 test.run('in a page, run as the loader runs it, it puts out createProbabilityBucket, and adds no name of its own to the page', 0.2, function () {
   const ctx = vm.createContext({ spirit: {} });
   ctx.window = ctx;

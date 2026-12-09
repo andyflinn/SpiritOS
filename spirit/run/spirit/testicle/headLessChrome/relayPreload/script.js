@@ -1,24 +1,4 @@
 'use strict';
-// spirit/run/spirit/testicle/headLessChrome/relayPreload/script.js
-// WHAT A SCRATCH RELAY'S OWN PROCESS DOES BEFORE THE ONE SERVER STARTS (goal/G49.27; Andy: "SPECIFY PRECISELY WHY
-// spirit/testicle/<tools> cannot follow product rules"): headLessChrome's scratchRelay and scratchFaceRelay start
-// `node -r <this file> spirit/server/script.js --relay` in a lab relay's tree, this file being that tree's own copy, so all it
-// loads is that tree's, through that tree's spirit object; headLessChrome never loads another tree's module. Once code written
-// into a string and planted in the lab tree's state folder (spirit/state/zzScratchRelay.js, zzScratchFaceRelay.js).
-// Its own test: ./test/script.js.
-//
-// What is asked comes in SPIRIT_SCRATCH_RELAY, JSON, read once and taken out of the environment (the relay's own children
-// never see it):
-//   { debug }                  a plain scratch relay: the spirit object's DEBUG set to debug, as the old preload did
-//   { faces: [name], domain }  a relay with faces: relay processor's createRelay hooked, its mailer a stand-in keeping the mail;
-//                              once the server has made its relay, each name seated a tick later, by the relay's own join, with a
-//                              face, its stream open and logged in by its mailed token; told to the parent over IPC
-//                              ({ mail }, { stream, line }, { ready: { relayKey, members } }), and { setFace: [key, name, mail] }
-//                              from it honoured (a dishonest relay).
-// Loaded with nothing asked (the classifier loads every script), it does nothing.
-//
-//   asked()        -> what SPIRIT_SCRATCH_RELAY asked, or null; it is gone from the environment after
-//   preload(ask)   -> true when it did what was asked, false when nothing was
 const SPIRIT = require('../../../script.js');
 
 const ASK = 'SPIRIT_SCRATCH_RELAY';
@@ -56,7 +36,6 @@ function withFaces(o) {
       const token = mails[mails.length - 1].text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
       out.members[name] = { publicKey: id.publicKey, privateKey: id.privateKey, sid: box.faceLogin(name, token).session, host: name + '.' + domain };
     });
-    // A dishonest relay: it gives a member a face the member never asked for.
     process.on('message', function (m) { if (m && m.setFace) { store.members.setFace(m.setFace[0], m.setFace[1], m.setFace[2]); send({ faceSet: m.setFace[1] }); } });
     send({ ready: out });
   }

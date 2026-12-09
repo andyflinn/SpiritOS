@@ -1,12 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/job/processJob/test/script.js
-// THE TESTS OF spirit/job/processJob/script.js, and of no other script (goal/G49.19, box v13: "spirit.processJob() leaves
-// spirit/script.js and becomes spirit/job/processJob/script.js"; "processJob is required by its path ... by every caller ...
-// The spirit object keeps no copy and no member of it"). What it did as spirit.processJob it does by its path: a process the
-// node started as a job reports on that job by spirit.publish (event.publish before goal/G49.23, box v22 Part 2) with its own
-// id (SPIRIT_JOB_ID), one post.
-// A fake node on a free port takes the posts; a scratch run root names it in its environment.json, so no real node is asked.
 
 require('../../../script.js');
 const fs = require('fs');
@@ -19,9 +12,8 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const SUBJECT = 'spirit/job/processJob/script.js';
 const VERBS = ['report', 'log', 'complete', 'fail', 'publish', 'cycle', 'start', 'progress', 'end'];
-test.after(function () { try { fs.rmSync(tempFolder.path('spirit/job/processJob/test'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/job/processJob/test'), { recursive: true, force: true }); } catch (e) {  } });
 
-// The fake node: every post kept, spirit.publish answered ok.
 function fakeNode() {
   const asked = [];
   const server = http.createServer(function (req, res) {
@@ -32,10 +24,6 @@ function fakeNode() {
       try { b = JSON.parse(body || '{}'); } catch (e) { b = {}; }
       asked.push(b);
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      // The event branch's old interface stood in here; since goal/G49.23 publish is the spirit branch's,
-      // its verbs spirit/script.js's own (spirit.verbs), asked of no node.
-      // ANSWERED AS THE NODE ANSWERS (goal/G49.42, replies checked by the caller against spirit/publish.json): the job row
-      // (spirit/eventEngine/script.js handlePublish), here made from what was asked.
       const a = b.args || {};
       const now = Date.now();
       res.end(JSON.stringify(b.call === 'spirit.publish' ? { id: String(a.id || ''), kind: 'job', status: 'running', createdAt: now, updatedAt: now, log: [], data: {}, app: a.app || {} } : { ok: true }));
@@ -43,7 +31,6 @@ function fakeNode() {
   });
   return new Promise(function (r) { server.listen(0, '127.0.0.1', function () { r({ server: server, port: server.address().port, asked: asked }); }); });
 }
-// A run root of its own: this tree's spirit/, no state of it, its environment.json naming the fake node.
 function scratchRoot(port) {
   const root = tempFolder('spirit/job/processJob/test/root');
   fs.cpSync(path.join(RUN, 'spirit'), path.join(root, 'spirit'), { recursive: true, filter: function (src) { return src !== path.join(RUN, 'spirit', 'state'); } });
@@ -51,7 +38,6 @@ function scratchRoot(port) {
   fs.writeFileSync(path.join(root, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: port }));
   return root;
 }
-// What a process of that root sees of processJob, as JSON; job is its SPIRIT_JOB_ID, '' for none.
 const OBSERVE = `
 const s = require(process.argv[2] + '/spirit/script.js');
 async function code(p) { try { await p; return null; } catch (e) { return e && e.code; } }
@@ -80,7 +66,7 @@ function observe(root, job) {
     let said = '';
     kid.stdout.on('data', function (c) { said += c; });
     kid.on('close', function () { try { resolve(JSON.parse(said)); } catch (e) { resolve({ threw: said }); } });
-    setTimeout(function () { try { kid.kill(); } catch (e) { /* gone */ } }, 20000);
+    setTimeout(function () { try { kid.kill(); } catch (e) {  } }, 20000);
   });
 }
 

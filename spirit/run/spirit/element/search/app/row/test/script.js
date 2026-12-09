@@ -1,13 +1,9 @@
 'use strict';
 
-// spirit/run/spirit/element/search/app/row/test/script.js
-// The tests of spirit/element/search/app/row/script.js, and of no other module (spec: ./script.md; goal/G43.2). A real Chrome on a
-// scratch node's face page; neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -15,17 +11,16 @@ const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spi
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'app', 'row', 'script.js');
 const ROW = { key: 'zzapp', label: 'Zz App Label', icon: '🧩' };
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let node, chrome, loaded, made, t;
 const text = function () { return chrome.evaluate('String((document.getElementById("under-test") || {}).innerText || "")'); };
 const html = function () { return chrome.evaluate('String((document.getElementById("under-test") || {}).innerHTML || "")'); };
 const R = JSON.stringify(ROW);
 
 test.after(function () {
-  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
-  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
+  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
+  try { if (node && node.child) node.child.kill(); } catch (e) {  }
+  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 test.run('a scratch node comes up with a Chrome on its face page', 0.2, async function () {
@@ -59,7 +54,6 @@ test.run('it shows icon and label and nothing else', 0.2, function () {
   if (t === undefined) return false;
   return t.split(ROW.label).join('').split(ROW.icon).join('').trim() === '' ? true : false;
 }, test.limit.quick);
-// WHAT THE STREAM CHANGES, IT PAINTS (Andy, G41.32: "who paints, listens"), as every row element does.
 test.run('a new label paints on the row', 0.2, async function () {
   if (made !== true) return false;
   await chrome.evaluate('window.row.apply({ label: "Zz New Label", icon: ' + JSON.stringify(ROW.icon) + ' })');

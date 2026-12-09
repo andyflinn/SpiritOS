@@ -1,32 +1,18 @@
 'use strict';
 
-// spirit/run/spirit/job/client/test/script.js
-// The tests of spirit/job/client/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule "every
-// production script has its own test" (goal/G47.1, box v72).
-// What a client knows of a node's jobs (goal/G41.28): every job the stream hands over, and each job's last events (goal/G29.14).
-// It runs as it does: in a window of its own beside the real spirit.client (spirit/client/script.js), which it writes into, the
-// stream's events handed in as spirit.client hands them (takeJob, takeRename), each from the node that served it. In node
-// it is loaded by its api.js (spirit/job/script.js), the one script that requires it. The reads alone are read, never a
-// branch.
 
 const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/job/client/script.js';
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
-// Two nodes' public keys, base64 with a + and a / in them, as a node's key is.
 const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
 
-// The store at its place since goal/G49.23, spirit.client (no spirit.required).
-// A window of its own: the real spirit.client, then the file, as a page loads them. Each translator the file adds is kept,
-// so an event spirit.client hands no suite (a job gone) can be handed as spirit.client hands it.
 function world() {
   const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
   win.window = win;
@@ -39,23 +25,18 @@ function world() {
   const add = D.addTranslator;
   D.addTranslator = function (t) { translators.push(t); return add(t); };
   win.spirit.requireScript(SUBJECT);
-  // goal/G49.23: the store hands no branch out by name; the reads stand at the client's path, spirit.job.client, and its rows
-  // are the store's under the branch spirit.job.
   const X = win.spirit.job && win.spirit.job.client;
   return { win: win, D: D, X: X, translators: translators,
     job: function (job, from) { D.takeJob(job, from || SENDER); } };
 }
 
-// What the tests make, each in order, read by the tests after it.
 let w = null;
 
 test.run('in node, loaded by requiring its api.js, spirit/job/script.js, it stands at spirit.job.client', 0.2, async function () {
   require(path.join(RUN, 'spirit', 'script.js'));
   const S = globalThis.spirit;
   let threw = null;
-  // By its path, as a client loads it (goal/G49.6): bound from the api.js on this disc, its companion data.js with it.
   try { await S.requireScript('spirit/job/script.js'); } catch (e) { threw = e; }
-  // goal/G49.23: a client stands at its path, spirit.job.client; the store hands no branch out by name.
   const X = S.job && S.job.client;
   return (!threw && !!X && typeof X === 'object') || false;
 }, test.limit.quick);
@@ -80,7 +61,6 @@ test.run('a job\'s event is its app object, kept once until it differs', 0.2, fu
   const e = w.X.events('j1');
   return (e.length === 2 && e[0].json === JSON.stringify({ n: 1 }) && e[1].json === JSON.stringify({ n: 2 }) && e[1].at === 3) || false;
 }, test.limit.quick);
-// goal/G4.25: for spirit.fs the tree command each change carries
 test.run('the fs job\'s event is the tree command its change carries', 0.2, function () {
   if (!w) return false;
   const c = { op: 'createFile', path: 'a.txt' };
@@ -88,7 +68,6 @@ test.run('the fs job\'s event is the tree command its change carries', 0.2, func
   const e = w.X.events('spirit.fs');
   return (e.length === 1 && e[0].json === JSON.stringify(c)) || false;
 }, test.limit.quick);
-// goal/G43.20: the node's own jobs carry one kind of news per event; the newest of each kind on the one row
 test.run('a job of the node\'s own keeps the newest of each kind of news on its one row', 0.2, function () {
   if (!w) return false;
   w.job({ id: 'spirit', kind: 'permanent', data: { stats: { up: 1 } } });
@@ -139,7 +118,6 @@ test.run('watch, handed a function alone, hears each job by its id, and nothing 
   w.job({ id: 'j3', kind: 'transient', status: 'running' });
   return same(heard, [['j3', 'queued']]) || false;
 }, test.limit.quick);
-// goal/G43.32, Andy: "that's a decision: a BRANCHE's what is called \"watch\""
 test.run('watch, handed an id and a function, hears that one job each time it is written, and nothing once released', 0.2, function () {
   if (!w) return false;
   const heard = [];
@@ -158,8 +136,6 @@ test.run('a job the stream deletes goes, and its events with it', 0.2, function 
   off();
   return (w.X.job('j1') === null && same(w.X.events('j1'), []) && same(heard, [undefined]) && !!w.X.job('j2')) || false;
 }, test.limit.quick);
-// NO NODE IN A PATH (goal/G49.39, box v12: "no per-peer level in memory"; Andy: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."):
-// a table's whole path is the branch's path, then the table.
 test.run('branch is the jobs\' whole path, spirit.job/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
   const pre = 'spirit.job/';

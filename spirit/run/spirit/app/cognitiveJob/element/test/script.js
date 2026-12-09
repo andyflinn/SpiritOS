@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/cognitiveJob/element/test/script.js
-// The tests of spirit/app/cognitiveJob/element/script.js, and of no other module (spec: ./script.md; goal/G49.59, box v21, "the cognitiveJob app").
-// The box: "names: the app is 'cognitiveJob', its element is 'cognitiveJobEditor'"; "this app will be a shell only and be a simple wrapper for the new
-// element spirit.element.cognitiveJobEditor". A real node on a scratch tree and a real Chrome on its face.
 
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
@@ -21,8 +17,8 @@ test.after(function () {
   const page = X.page, node = X.node;
   if (page && page.kid) page.kid.kill();
   if (node && node.child) node.child.kill();
-  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-  try { if (node && node.root) H.freeTree(node); } catch (e) { /* left */ }
+  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
+  try { if (node && node.root) H.freeTree(node); } catch (e) {  }
 });
 const ev = function (expr) { return X.page.evaluate(expr).catch(function () { return null; }); };
 

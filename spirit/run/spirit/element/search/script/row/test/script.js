@@ -1,18 +1,13 @@
 'use strict';
 
-// spirit/run/spirit/element/search/script/row/test/script.js
-// The tests of spirit/element/search/script/row/script.js, and of no other module (spec: ./script.md; goal/G49.58, the box "Script search cleanup": a row of
-// testicle's script table). The browser file runs in node on a BARE window (rule/26): its parts are the stand-ins requireScript hands it, each recording what it is asked.
 
 const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'script', 'row', 'script.js');
 
-// The file as a page runs it: a function of the window and its module, its parts handed by requireScript; escapeHtml as the page's spirit has it.
 function load(parts) {
   const src = fs.readFileSync(FILE, 'utf8');
   const mod = { exports: {} };
@@ -20,7 +15,6 @@ function load(parts) {
   new Function('window', 'module', src)(win, mod);
   return mod.exports;
 }
-// The shared row stand-in records the spec it is made with.
 function world() {
   const made = [];
   const rowElement = { index: function () { return { index: true }; }, create: function (spec) { made.push(spec); return { el: true, spec: spec }; } };

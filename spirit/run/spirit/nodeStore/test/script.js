@@ -1,22 +1,14 @@
 'use strict';
 
-// spirit/run/spirit/nodeStore/test/script.js
-// The tests of spirit/nodeStore/script.js, and of no other module, in this one file (spec: ./script.md). Its own test, owed
-// since the rule "every production script has its own test" (goal/G47.1, box v72). On scratch node homes under the OS
-// temp dir: a real node.db, every row written and read back through the store's own functions.
 
 const S = require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/nodeStore/' + name + tempAsked); }
-// Its folder is removed by the last after, once every store in it is closed: on Windows a folder holding an open database
-// cannot be removed, and the suite was red on 'it leaves no temp folder behind' for that alone.
 const nodeStore = S.requireScript('spirit/nodeStore/script.js');
 const { DatabaseSync } = require('node:sqlite');
 
@@ -26,7 +18,6 @@ function home() { homes += 1; return path.join(TMP, 'h' + homes); }
 const DAY = 24 * 60 * 60 * 1000;
 const W = {};
 
-// ── the module ──
 test.run('the store is available where node:sqlite loads', 0.2, function () {
   return nodeStore.available() === true || false;
 }, test.limit.quick);
@@ -42,22 +33,14 @@ test.run('opening a new home makes its state folder and its node.db', 0.2, funct
 test.run('a second open of the same home, spelled another way, is the same store', 0.4, function () {
   return nodeStore.open(path.join(W.h, '.', 'spirit', '..')) === W.s || false;
 }, test.limit.quick);
-// WRITE-AHEAD MODE WITH NORMAL SYNCING, INSIDE ITS 16 MB (goal/G49.40; Andy: "B it is.", cw's option B: "switch the database to
-// write-ahead mode with normal syncing, about 0.03 ms a write; a crashed process still loses nothing, only a power cut can lose the
-// last moment of writes", "held inside the 16 MB: the database itself caps that file's size, and the sweep that sheds old rows
-// folds it back in each time, so main file plus side file stay under the cap together"). It replaces the rollback journal: a post
-// waited 11.7 ms on two disk confirmations before it left (cw's find).
 test.run('the file is in write-ahead mode, with incremental vacuum', 0.4, function () {
   W.s.contact.set('JOURNAL', { keep: true });
-  // An ordinary connection: a read-only one cannot open a file in write-ahead mode (it must map its -shm).
   const peek = new DatabaseSync(W.s.path);
   const jm = String(peek.prepare('PRAGMA journal_mode').get().journal_mode).toLowerCase();
   const av = peek.prepare('PRAGMA auto_vacuum').get().auto_vacuum;
   peek.close();
   return (jm === 'wal' && av === 2) || false;
 }, test.limit.quick);
-// Normal syncing, judged by what it is for: no single write waits for the disk. Each of 200 writes is its own commit; with the
-// disk confirming every one (synchronous FULL) a write costs milliseconds, with normal syncing in write-ahead mode a few hundredths.
 test.run('a single write does not wait for the disk: 200 writes average under 1 ms', 0.4, function () {
   const s = nodeStore.open(home());
   const t0 = process.hrtime.bigint();
@@ -66,7 +49,6 @@ test.run('a single write does not wait for the disk: 200 writes average under 1 
   s.close();
   return ms < 1 || false;
 }, test.limit.slow, { why: 'it times 200 single writes, each its own commit' });
-// A crashed process loses nothing: a child writes one queue row and is killed at once, with no close.
 test.run('a queue row written by a process killed at once is there when the store is opened again', 0.8, function () {
   const h = home();
   const child = path.join(TMP, 'crash' + homes + '.js');
@@ -77,11 +59,8 @@ test.run('a queue row written by a process killed at once is there when the stor
   const s = nodeStore.open(h);
   const there = s.queue.all().some(function (q) { return q.hash === 'crashrow'; });
   s.close();
-  // Windows has no signals: a killed child ends with status 1 there.
   return ((r.signal === 'SIGKILL' || (process.platform === 'win32' && r.status === 1)) && there) || false;
 }, test.limit.slow, { why: 'it starts a process that writes a row and kills itself' });
-// secure_delete: the table holds whose business this node has been doing, so a row forgotten must leave the disc: 0.8.
-// On the disc means node.db and its write-ahead files together (goal/G49.40, option B): the text sits in the side file once written.
 const onDisc = function (dbFile, text) {
   return ['', '-wal', '-shm'].some(function (x) { try { return fs.readFileSync(dbFile + x).includes(text); } catch (e) { return false; } });
 };
@@ -105,7 +84,6 @@ test.run('after close the home opens as a new store with every row still there, 
   return ok || false;
 }, test.limit.quick);
 
-// ── seen: put ──
 test.run('a put makes the row and answers it as it reads', 0.4, function () {
   const r = W.s.contact.put('A', { label: 'Alice?', labelRank: 3, seen: 1000 }) || {};
   return (r.publicKey === 'A' && r.label === 'Alice?' && r.labelRank === 3 && r.labelAt === 1000 &&
@@ -151,7 +129,6 @@ test.run('get answers null for an unknown key and for none', 0.4, function () {
   return (W.s.contact.get('NOBODY') === null && W.s.contact.get(null) === null) || false;
 }, test.limit.quick);
 
-// ── seen: set ──
 test.run('set makes a row nobody has seen, dates 0 and presence unknown, with the fields given', 0.4, function () {
   const r = W.s.contact.set('C', { keep: true, myLabel: 'Carol', card: 'card-text', face: 'carol' }) || {};
   return (r.keep === true && r.myLabel === 'Carol' && r.card === 'card-text' && r.face === 'carol' &&
@@ -180,7 +157,6 @@ test.run('set refuses an empty or blank key and makes no row', 0.4, function () 
     W.s.contact.size() === n) || false;
 }, test.limit.quick);
 
-// ── seen: reads ──
 test.run('flagged answers every row with that flag, newest first, and nothing for an unknown flag', 0.4, function () {
   W.s.contact.put('M1', { seen: 100 }); W.s.contact.set('M1', { mine: true });
   W.s.contact.put('M2', { seen: 200 }); W.s.contact.set('M2', { mine: true });
@@ -204,7 +180,6 @@ test.run('forget deletes the row and says whether there was one', 0.4, function 
   return (a === true && b === false && W.s.contact.size() === n - 1 && W.s.contact.get('M2') === null) || false;
 }, test.limit.quick);
 
-// ── seen: the change stream ──
 test.run('a listener hears a changed row as it now reads', 0.4, function () {
   W.heard = [];
   W.stop = W.s.contact.onChange(function (r) { W.heard.push(r); });
@@ -236,7 +211,6 @@ test.run('the function onChange answers stops it, and a non-function is refused'
   return (W.heard.length === n && typeof noop === 'function') || false;
 }, test.limit.quick);
 
-// ── seen: shedding ──
 test.run('a store of unflagged, ignored, kept and owned rows is set up for shedding', 0.2, function () {
   W.sh = nodeStore.open(home());
   const pad = new Array(400).join('x');
@@ -263,7 +237,6 @@ test.run('a sweep to half sheds the oldest unflagged rows first and leaves every
   for (let i = 0; i < 20; i += 1) if (W.sh.contact.get('IGN' + i)) ign += 1;
   return (gone > 0 && left > 0 && ign === 20 && newestGone < oldestLeft && W.sh.contact.bytes() <= Math.floor(W.full / 2)) || false;
 }, test.limit.quick);
-// A chosen contact or an owned row shed would be the owner's choice undone: 0.8.
 test.run('a sweep to nothing sheds every unflagged and ignored row and never a kept or owned one', 0.8, function () {
   W.sh.contact.sweepToBytes(1);
   let kept = 0;
@@ -274,7 +247,6 @@ test.run('clear empties the table and answers how many went', 0.4, function () {
   return (W.sh.contact.clear() === 10 && W.sh.contact.size() === 0 && W.sh.contact.clear() === 0) || false;
 }, test.limit.quick);
 
-// ── traffic, the node log ──
 test.run('a log row reads back exactly as written, types and unnamed fields kept', 0.8, function () {
   W.t = nodeStore.open(home());
   const a = W.t.traffic.add({ at: 1577836800000, dir: 'out', kind: 'peer', hash: 'h1', status: 200, owner: true,
@@ -326,7 +298,6 @@ test.run('lastAt answers the newest stamp, and an empty log none', 0.4, function
   e.close();
   return ok || false;
 }, test.limit.quick);
-// The cap is what keeps his box from grinding to a halt (Andy: "make sure the code doesn't allow it to grow anymore"): 0.8.
 test.run('the file never grows past its cap: the oldest log rows go, never the one just written', 0.8, function () {
   const s = nodeStore.open(home());
   const big = new Array(200 * 1024).join('p');
@@ -346,8 +317,6 @@ test.run('the file never grows past its cap: the oldest log rows go, never the o
   return (!over && hashes.indexOf('big0') === -1 && hashes.indexOf('big109') !== -1 && count < 110 &&
     newest === 1 && first === 1) || false;
 }, test.limit.slow, { why: 'it writes 22 MB of log rows to a scratch store' });
-// THE SIDE FILE COUNTS (goal/G49.40, option B: "main file plus side file stay under the cap together"): after that flood and its
-// sweeps, node.db with its -wal and -shm beside it, as they lie on the disc, is at or under the cap.
 test.run('after the flood, node.db and its write-ahead files together lie on the disc at or under the cap', 0.8, function () {
   if (!W.capHome) return false;
   const total = ['node.db', 'node.db-wal', 'node.db-shm'].reduce(function (a, f) {
@@ -356,7 +325,6 @@ test.run('after the flood, node.db and its write-ahead files together lie on the
   return (total > 0 && total <= nodeStore.MAX_DB_BYTES) || false;
 }, test.limit.quick);
 
-// ── replay ──
 test.run('ms takes a number as is, and anything else, a text time too, as 0', 0.4, function () {
   const r = W.s.replay;
   return (r.ms(1234) === 1234 && r.ms('2020-01-01T00:00:00.000Z') === 0 && r.ms('garbage') === 0 &&
@@ -365,7 +333,6 @@ test.run('ms takes a number as is, and anything else, a text time too, as 0', 0.
 test.run('the replay window is one day and the clock skew one hour', 0.4, function () {
   return (W.s.replay.WINDOW_MS === DAY && W.s.replay.SKEW_MS === 60 * 60 * 1000) || false;
 }, test.limit.quick);
-// A replayed sealed message read as new is the hole this index closes: 0.8.
 test.run('a hash is new until remembered, then again', 0.8, function () {
   const now = Date.UTC(2030, 0, 10);
   const a = W.s.replay.seen('rp1', now - 1000, now);
@@ -396,7 +363,6 @@ test.run('a rebuild takes the rows with a hash, skips the rest, and is safe to r
   return (a === 2 && b === 2 && c === 0 && W.s.replay.count() === 3 && W.s.replay.seen('rb2', now, now) === 'again') || false;
 }, test.limit.quick);
 
-// ── queue and backoff ──
 test.run('a queued row with no seq is given the next after the highest, and all answers them in seq order', 0.4, function () {
   W.q = nodeStore.open(home());
   const a = W.q.queue.put({ hash: 'q1', body: 'b1', relayUrl: 'wss://r', toKey: 'K', kind: 'text', bytes: 2, atWall: 5, untilWall: 9 });
@@ -431,7 +397,6 @@ test.run('reading the backoffs at a time first drops the ones that ran out by th
   return (at200 === 'M' && W.q.backoff.all().length === 1) || false;
 }, test.limit.quick);
 
-// ── auth ──
 test.run('a grant under a name writes the name as the row\'s myLabel, and has, paths and knownPath see it', 0.4, function () {
   W.a = nodeStore.open(home());
   W.a.auth.grant('P1', 'fs/read', 'Pat');
@@ -456,7 +421,6 @@ test.run('label is null with no grant, else myLabel, else the label the ID gave,
   return (W.a.auth.label('NOGRANT') === null && W.a.auth.label('P1') === 'Pat' && W.a.auth.label('P3') === 'Self named' &&
     W.a.auth.label('P4') === '') || false;
 }, test.limit.quick);
-// goal/G49.21: peer and relabel are gone from the node's store, and their checks with them.
 test.run('all answers the grants with their names', 0.4, function () {
   const all = Array.from(W.a.auth.all());
   return (all.length === 5 &&
@@ -468,8 +432,6 @@ test.run('revoke says whether the grant went', 0.4, function () {
   return (a === true && b === false) || false;
 }, test.limit.quick);
 
-// ── bundles and their entries (goal/G49.39, box v12: "a bundle is known by its owner and its label", "an entry is known by
-// bundle and one path"; Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC") ──
 test.run('a bundle is added by owner and label, answered as both and nothing else, and read back in label order', 0.4, function () {
   W.b1 = W.a.bundles.add('node', 'zeta');
   W.b2 = W.a.bundles.add('spirit.app.desk', 'alpha');
@@ -507,7 +469,6 @@ test.run('deleting a bundle takes every entry that names it, and no other bundle
     W.a.bundles.del('node', 'zeta') === false) || false;
 }, test.limit.quick);
 
-// ── transaction ──
 test.run('a transaction answers what its function answers and keeps its writes', 0.4, function () {
   const out = W.a.transaction(function () { W.a.contact.set('TX1', { keep: true }); return 42; });
   return (out === 42 && !!(W.a.contact.get('TX1') || {}).keep) || false;
@@ -520,11 +481,6 @@ test.run('a transaction whose function throws keeps none of its writes', 0.8, fu
   return (threw && W.a.contact.get('TX2') === null && !W.a.auth.has('TX2', 'p')) || false;
 }, test.limit.quick);
 
-// A FIELD THE CODE HAS AND AN OLD TABLE LACKS IS ADDED AT START (goal/G47.4; Andy: "why would adding one field to a db table
-// crash a node?????", "and why does the node not just fucking add the field???", "fucking bullshit, adding a fucking field is
-// not mending!!!!!!!!!!!!!!!!"). An old node.db is made here: a store opened, one contact row written, closed, and the faceable
-// column taken out of that table (its indexes first), as a node.db made before faceable has it. Opened again, the store comes up,
-// the missing flag is there at 0 and the row kept as it was.
 const OLD_KEY = 'MCowBQYDK2VwAyEAoldTableOldTableOldTableOldTableOldTableOld=';
 test.run('an old node.db whose contact table lacks a flag column opens', 0.2, function () {
   try {
@@ -561,8 +517,6 @@ test.run('the old row is kept as it was', 0.2, function () {
   return (!!row && row.keep === true) || false;
 }, test.limit.quick);
 
-// goal/G49.49, box point 13: "node.db's provider table gets the column at start, no row touched." The same old node.db, made here
-// for the provider table.
 test.run('an old node.db\'s provider table gets refuseMultipleRequests at start, no on the old row, the row kept', 0.2, function () {
   let s = null; let raw = null;
   try {
@@ -581,14 +535,9 @@ test.run('an old node.db\'s provider table gets refuseMultipleRequests at start,
     s = nodeStore.open(at);
     const r = s.providers.get('OLDP');
     return (!!r && r.refuseMultipleRequests === 0 && r.label === 'oldp' && r.url === 'http://127.0.0.1:1/v1') || false;
-  } catch (e) { return false; } finally { try { if (raw) raw.close(); if (s) s.close(); } catch (e) { /* closed */ } }
+  } catch (e) { return false; } finally { try { if (raw) raw.close(); if (s) s.close(); } catch (e) {  } }
 }, test.limit.quick);
 
-// ══ THE MEMBER ROLL INTO THE CONTACT ROLL (goal/G49.43, box v14, Andy's Go) ══
-// Andy: "a REALLY BIG ONE is this alignment of contact and member rolls, the relay.db right now holds 1 table, and i believe its
-// duties should be inside the contact table, where the "seen" name should be replaced by contact."; "i forgot about the invite
-// table, invite should be the nodes as well." cw's names: nodeStore.open(root).contact (the row as today plus member, claimedAt in
-// ms, faceEmail, email, emailVerified, faceLogins), and .members and .invites moved in with their API unchanged, times in ms.
 const C = {};
 const peekTables = function (file) {
   const peek = new DatabaseSync(file);
@@ -601,8 +550,6 @@ const peekTables = function (file) {
 const colType = function (cols, name) { const c = cols.filter(function (x) { return x.name === name; })[0]; return c ? String(c.type).toUpperCase() : ''; };
 const MEMBER_COLUMNS = ['member', 'claimedAt', 'faceEmail', 'email', 'emailVerified', 'faceLogins'];
 
-// Point 1: "One table, contact, in node.db, in place of seen: one row per public key, on a node and on a relay alike, opened
-// by the one store (spirit/nodeStore)."
 test.run('node.db holds the table contact keyed by publicKey, and the old table is gone from a new node.db', 0.8, function () {
   C.h = home();
   try { C.s = nodeStore.open(C.h); } catch (e) { return false; }
@@ -617,8 +564,6 @@ test.run('the store hands contact: a row set by key reads back once, one row per
   const r = C.s.contact.get('C1KEY');
   return (!!r && r.keep === true && r.myLabel === 'one again' && C.s.contact.size() === 1) || false;
 }, test.limit.quick);
-// Point 2: "A relay's member is a contact row with the flag member. What only a member has becomes columns of contact, empty on a
-// plain node: claimedAt, faceEmail, email, emailVerified, faceLogins; the face name is the one face column (point 13)."
 test.run('contact has the flag member and the columns claimedAt, faceEmail, email, emailVerified and faceLogins, one face column and no faceName', 0.8, function () {
   if (!C.s) return false;
   const names = peekTables(C.s.path).contact.map(function (c) { return c.name; });
@@ -634,14 +579,12 @@ test.run('on a plain node a contact row\'s member columns are empty', 0.4, funct
   const emptyList = function (v) { return v === '' || v === '[]'; };
   return (!!r && r.member === 0 && r.claimedAt === 0 && r.faceEmail === '' && r.email === '' && r.emailVerified === 0 && emptyList(r.faceLogins)) || false;
 }, test.limit.quick);
-// Point 3: "The invites move into node.db as a table of their own: an invite names no key yet, so it is no row of the roll."
 test.run('node.db holds a table invites of its own, keyed by token, and the store hands invites', 0.8, function () {
   if (!C.s) return false;
   const t = peekTables(C.s.path);
   const tok = t.invites.filter(function (c) { return c.name === 'token'; })[0];
   return (!!tok && tok.pk === 1 && !t.invites.some(function (c) { return c.name === 'publicKey'; }) && !!C.s.invites && !!C.s.members) || false;
 }, test.limit.quick);
-// Point 5: "One kind of time: milliseconds, as node.db writes them; the relay's text dates go."
 test.run('times in contact and invites are milliseconds: claimedAt and expiresAt are INTEGER columns', 0.8, function () {
   if (!C.s) return false;
   const t = peekTables(C.s.path);
@@ -654,7 +597,6 @@ test.run('an invite added with a time in ms reads back the same number', 0.4, fu
   const r = C.s.invites.get('TOKMS');
   return (!!r && r.expiresAt === at) || false;
 }, test.limit.quick);
-// Point 6: "Deleted means gone from the disc: node.db zeroes what it deletes, as relay.db did ("the relay forgets")."
 test.run('a forgotten contact row\'s text leaves the disc: node.db and its write-ahead files', 0.8, function () {
   const h = home();
   const s = nodeStore.open(h);
@@ -676,8 +618,6 @@ test.run('a removed invite\'s label leaves the disc', 0.8, function () {
   return (before === true && onDisc(nodeStore.dbPath(h), 'WVKQZX-invite-that-must-go') === false) || false;
 }, test.limit.quick);
 
-// Point 10: "past it the least recently seen rows are shed; a kept, owned or member row never is. The never-shed rows have a cap of
-// their own, and a keep, an own or a join past it is refused, so node.db stays bounded."
 test.run('a sweep to nothing sheds every plain contact row and never a kept, owned or member one', 0.8, function () {
   const s = nodeStore.open(home());
   if (!s.contact) { s.close(); return false; }
@@ -691,8 +631,6 @@ test.run('a sweep to nothing sheds every plain contact row and never a kept, own
   s.close();
   return (left === 3 && plain === 0) || false;
 }, test.limit.slow, { why: 'it writes 43 rows and sweeps them' });
-// The never-shed cap's number is the agents' (box: "Both numbers are the agents' to set"); its knob is named here so a test can
-// set it small: nodeStore.open(root, { maxNeverShed }) and nodeStore.MAX_NEVER_SHED, the default.
 test.run('the never-shed rows have a cap of their own, a number above 0', 0.4, function () {
   return (Number.isInteger(nodeStore.MAX_NEVER_SHED) && nodeStore.MAX_NEVER_SHED > 0) || false;
 }, test.limit.quick);
@@ -700,7 +638,7 @@ test.run('past the never-shed cap a keep, an own and a join are refused, and the
   const s = nodeStore.open(home(), { maxNeverShed: 3 });
   if (!s.contact || !s.members) { s.close(); return false; }
   ['A', 'B', 'C'].forEach(function (k) { s.contact.set('CAP' + k, { keep: true }); });
-  const refused = function (fn, k, flag) { try { fn(); } catch (e) { /* refused by throwing is refused */ } const r = s.contact.get(k); return !r || r[flag] !== true; };
+  const refused = function (fn, k, flag) { try { fn(); } catch (e) {  } const r = s.contact.get(k); return !r || r[flag] !== true; };
   const keep = refused(function () { s.contact.set('CAPK', { keep: true }); }, 'CAPK', 'keep');
   const own = refused(function () { s.contact.set('CAPO', { mine: true }); }, 'CAPO', 'mine');
   const join = refused(function () { s.members.put({ publicKey: 'CAPJ', claimedAt: Date.now(), card: '' }); }, 'CAPJ', 'member');
@@ -709,12 +647,11 @@ test.run('past the never-shed cap a keep, an own and a join are refused, and the
   return (keep && own && join && held) || false;
 }, test.limit.quick);
 
-// Point 13: "One face-name column, face, unique when set, the same rule on every store."
 test.run('a face name is unique when set: a second row cannot take a name one row holds, while many rows hold none', 0.8, function () {
   const s = nodeStore.open(home());
   if (!s.contact) { s.close(); return false; }
   s.contact.set('F1', { face: 'andy' });
-  try { s.contact.set('F2', { face: 'andy' }); } catch (e) { /* refused by throwing is refused */ }
+  try { s.contact.set('F2', { face: 'andy' }); } catch (e) {  }
   s.contact.set('F3', { face: '' });
   s.contact.set('F4', { face: '' });
   const ok = (s.contact.get('F1') || {}).face === 'andy' && (s.contact.get('F2') || {}).face !== 'andy' && !!s.contact.get('F3') && !!s.contact.get('F4');
@@ -722,18 +659,11 @@ test.run('a face name is unique when set: a second row cannot take a name one ro
   return ok || false;
 }, test.limit.quick);
 
-// Points 4, 8 and 18, over the tracked tree. Point 4: "relay.db goes: no relay keeps a store of its own." Point 8: "Every reader of
-// the members table and of seen reads contact; nothing names seen or relay.db afterwards, code, tests or docs." Point 18: "node.db
-// keeps writing for speed, on a relay too (WAL, synchronous NORMAL) ... relay.db's wait for the disc goes with it."
-// The store is judged with the rest (point 9: "After the flag day the rescue code is removed again, in this item"); this test is not,
-// since it names what it looks for.
 const REPO = path.resolve(RUN, '..', '..');
 const trackedFiles = function () {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
 };
-// Andy's own notes (andy/), the reports publishData rewrites (platform/), and a draft in the repository's root, Andy's scaffolding while he
-// writes it (CLAUDE.md: "That root file is scaffolding — Andy deletes it once the thinking has moved"), are not judged.
 const NOT_JUDGED = /(^|\/)node_modules\/|^andy\/|^[^/]+\(draft\)\.md$|^platform\/README\.md$|^platform\/(windows|wsl|ubuntu)\/[^/]+$|^spirit\/run\/spirit\/nodeStore\/test\//;
 const OLD_TABLE = /\b(FROM|INTO|UPDATE|TABLE|JOIN)\s+seen\b|\bseen_[a-z]+\b|\.seen\.|`seen`|\bthe seen table\b|\btable,? seen\b/;
 test.run('spirit/relay/store/ is gone: no relay keeps a store of its own', 0.8, function () {
@@ -756,11 +686,6 @@ test.run('no tracked script opens a database that waits for the disc: no synchro
 }, test.limit.slow, { why: 'it reads every tracked script' });
 
 
-// ── THE RELAY'S ROLL AND WAITING ROOM, NOW IN node.db (goal/G49.43, box points 2, 3 and 5: "What only a member has becomes columns of
-// contact", "The invites move into node.db as a table of their own", "One kind of time: milliseconds"; cw: ".members and .invites
-// move into nodeStore with relay/store's own API unchanged"). Folded from the relay store's own test, which goes with that store
-// (point 4): the same calls on nodeStore.open(home).members and .invites, times in ms, the one label column (point 12) and the one
-// face column (point 13). members.byKeys and members.each are not carried over: no product script calls them.
 const RL = {};
 const KEY_A = 'relaystore-key-a-' + process.pid;
 const KEY_B = 'relaystore-key-b-' + process.pid;
@@ -777,7 +702,6 @@ test.run('a new store has no members and no invites', 0.4, function () {
   return RL.s.members.count() === 0 && RL.s.invites.all().length === 0;
 }, test.limit.quick);
 
-// ── members ────────────────────────────────────────────────────────
 test.run('members.put stores a member and answers its row with the label as given and empty face fields', 0.4, function () {
   if (!RL.s) return false;
   const m = RL.s.members.put({ publicKey: KEY_A, publicLabel: ' Andy ', claimedAt: Date.parse('2026-01-02T00:00:00.000Z'), card: 'card-a-1' });
@@ -842,7 +766,6 @@ test.run('members.remove of an unknown key or null answers false and removes nob
   return RL.s.members.remove(NOBODY) === false && RL.s.members.remove(null) === false && RL.s.members.count() === 3;
 }, test.limit.quick);
 
-// ── the face name and email ────────────────────────────────────────
 test.run('members.setFace writes a member\'s face name and email, and byFace finds the member', 0.4, function () {
   if (!RL.s) return false;
   if (RL.s.members.setFace(KEY_A, 'andy', 'andy@example.org') !== true) return false;
@@ -886,7 +809,6 @@ test.run('members.setEmail answers false for a member not on the roll', 0.4, fun
   return RL.s.members.setEmail(NOBODY, 'x@example.org') === false;
 }, test.limit.quick);
 
-// ── face logins ────────────────────────────────────────────────────
 test.run('a member with no face logins has an empty list', 0.4, function () {
   if (!RL.s) return false;
   const l = RL.s.members.faceLogins(KEY_A);
@@ -930,7 +852,6 @@ test.run('a member\'s face logins go with the row when it is removed', 0.8, func
   return RL.s.members.byFaceLogin('hash-leaver-' + process.pid) === null && RL.s.members.faceLogins(k).length === 0;
 }, test.limit.quick);
 
-// ── invites ────────────────────────────────────────────────────────
 test.run('invites.add stores an invite and answers its row, invitedBy empty when not given', 0.4, function () {
   if (!RL.s) return false;
   const r = RL.s.invites.add({ token: 'tok-late', label: 'Bob', expiresAt: Date.parse('2099-01-01T00:00:00.000Z') });
@@ -975,11 +896,10 @@ test.run('invites.removeLabel removes every invite for a label and answers how m
 
 test.after(function () {
   [W.s, W.sh, W.t, W.q, W.a, W.old, C.s, C.r2 && C.r2.store, RL.s].forEach(function (s) { if (s) s.close(); });
-  try { fs.rmSync(tempFolder.path('spirit/test/nodeStore'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
-  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* scratch */ }
+  try { fs.rmSync(tempFolder.path('spirit/test/nodeStore'), { recursive: true, force: true }); } catch (e) {  }
+  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {  }
 });
 
-// ── goal/G49.59 (Andy 13:44: "date stuff EVERYWHERE as integers", 12:19: "a row whose text does not parse, set it to its neighbour") ──
 test.run('a node.db made before, whose traffic log keeps its time as text, is opened with an empty traffic log whose time is a number, the old rows dropped, not converted', 0.4, function () {
   const h = home();
   fs.mkdirSync(path.join(h, 'spirit', 'state'), { recursive: true });

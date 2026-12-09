@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/api/openaiChat/client/test/script.js
-// The tests of spirit/api/openaiChat/client/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// IT KEEPS NOTHING (goal/G49.47: complete answers one call to an outside service, never a row anyone reads again). In node.
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');

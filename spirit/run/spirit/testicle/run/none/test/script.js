@@ -1,26 +1,17 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
 
-// spirit/run/spirit/testicle/run/none/test/script.js
-// THE RUNNER OF THE RESOURCE none, ON MODULES PLANTED FOR IT (goal/G49.27, step 3; spec: ./script.md). The box: "the runner of
-// a resource requires every module naming it, asks each appliesTo, and runs its checks"; no central list. Tiny rule modules
-// are planted in a tree of their own under spirit/testicle/test/: one of each resource, one that does not load, and one in
-// a test folder; the runner's found() walks that tree and its runModules() runs them on a reporter kept here, whose tests are
-// run here and not reported.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const NONE = SPIRIT.requireScript('spirit/testicle/run/none/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/run/none/test/script';
 const PLANT = tempFolder(ROUTE);
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 
-// A planted module: its resource, own, the script it does not apply to, and what it says: one test a call, its title the
-// module's name, its body true; each call kept on global.zzCalls with the path it was handed and the node holder it got.
 function rule(name, resource, own, applies) {
   return "'use strict';\n" +
     "function appliesTo(p) { return " + (applies || "p !== 'spirit/zzSkip.js'") + "; }\n" +
@@ -33,14 +24,11 @@ plant(G + 'zzNone/script.js', rule('zzNone', 'none', false));
 plant(G + 'zzShared/script.js', rule('zzShared', 'node', false));
 plant(G + 'zzOwn/script.js', rule('zzOwn', 'node', true));
 plant(G + 'zzPage/script.js', rule('zzPage', 'browser', false));
-// A module judging only a file handed, never the whole tree (as the page rules).
 plant(G + 'zzFileOnly/script.js', rule('zzFileOnly', 'none', false, '!!p'));
 plant(G + 'zzBroken/script.js', "'use strict';\nthrow new Error('zzBroken does not load');\n");
-// In a test folder: a module's test, no module.
 plant(G + 'zzNone/test/script.js', rule('zzInTest', 'none', false));
 const LOAD = function (rel) { return require(path.join(PLANT, rel)); };
 
-// A reporter kept here: every test said, with its module, and the script it was said for.
 function keeper() {
   const kept = [];
   let forScript = '';
@@ -109,8 +97,6 @@ test.run('every module is handed the forbids of every module found, by its folde
   if (f && !(G + 'zzFileOnly' in f)) return false;
   return (!!f && f[G + 'zzPage'] && f[G + 'zzPage'][0] === 'zzzzPage' && f[G + 'zzNone'][0] === 'zzzzNone' && !(G + 'zzBroken' in f)) || false;
 }, test.limit.quick);
-// A RUN NARROWED TO ONE MODULE (SPIRIT_RULE_MODULES) JUDGES AS THE WHOLE RUN DOES (goal/G49.42; a name another module forbids in its
-// own files was red when only the name rule ran, green in the whole run): the module run is the one named, the forbids every module's.
 test.run('narrowed by SPIRIT_RULE_MODULES to one module, it runs that one and still hands the forbids of every module found', 0.4, function () {
   const was = process.env.SPIRIT_RULE_MODULES;
   process.env.SPIRIT_RULE_MODULES = G + 'zzNone';

@@ -1,29 +1,20 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/inputFieldRules/test/script.js
-// THE INPUT FIELD RULES MODULE ON A TREE OF ITS OWN (goal/G49.27; spec: ./script.md). The box: "Each module has its own test ... planting a
-// tiny script breaking a rule and one keeping it, so a module that passes everything is red." ../script.js judges what
-// is planted, its tests kept here and not reported, and the verdict of the rule's title is read. Its checks came from the
-// one general rules module, the old general rules module (split into the rule modules with goal/G49.27), with the checks of its own test that judge them.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/inputFieldRules/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/inputFieldRules/test/script';
 const ROOT = tempFolder(ROUTE);
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
-// A planted repository each side, <root>/<side>/, its run <root>/<side>/spirit/run: plant(side, rel, text) writes rel under
-// that run, plantRepo(side, rel, text) under the repository.
 function runOf(side) { return path.join(ROOT, side, 'spirit', 'run'); }
 function write(at, text) { fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 function plant(side, rel, text) { return write(path.join(runOf(side), rel), text); }
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
-// What checks says for one path, kept and not reported; the verdict of one title, true, false, or null when it was not said.
 async function verdict(side, scriptPath, title) {
   const kept = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };

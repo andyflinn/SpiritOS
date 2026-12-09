@@ -1,38 +1,28 @@
 'use strict';
 
-// spirit/run/spirit/element/row/test/script.js
-// The tests of spirit/element/row/script.js, and of no other module (spec: ./script.md). The browser file runs in node on
-// a window of its own; a host is a plain object with an innerHTML.
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
 const FILE = path.join(__dirname, '..', 'script.js');
 global.window = { spirit: {} };
 LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
-// The element, once the first test has run its file.
 let R = null;
 
-// A host that counts its paints.
 function counted() {
   const h = { writes: 0, value: '' };
   Object.defineProperty(h, 'innerHTML', { get: function () { return h.value; }, set: function (v) { h.value = v; h.writes += 1; } });
   return h;
 }
 
-// What the tests make, shared by the tests after them.
 let given, a, bare, b, cells, hn, ret, hName, hAge, hStatus, c, threw, unmounted, partial, hb, seen, d;
 test.run('kind and key are text', 0.2, function () {
-  // create: what the element says of itself
   PAGE_LOAD.runAsPage(FILE);
-  // goal/G49.23: no spirit.required; what spirit.requireScript placed stands on the spirit object itself (spirit.element.<path>, the store at spirit.client).
   R = window.spirit.element.row;
   given = { name: 'ann', age: 3 };
   a = R.create({ kind: 7, key: 42, row: given, fields: [{ name: 'name' }, { name: 'age' }],
@@ -54,7 +44,6 @@ test.run('no parts at all makes an empty element, no throw', 0.2, function () {
   return (bare.kind === '' && bare.key === '' && bare.cells().length === 0 && bare.actions.length === 0) ? true : false;
 }, test.limit.quick);
 test.run('cells come in field order', 0.2, function () {
-  // cells: each field painted, in field order
   b = R.create({ key: 'k', row: { name: 'bo', n: 0, none: null },
     fields: [{ name: 'name', paint: function (r) { return '<b>' + r.name + '</b>'; } }, { name: 'n' }, { name: 'none' }, { name: 'missing' },
       { name: 'bad', paint: function () { throw new Error('boom'); } }] });
@@ -74,7 +63,6 @@ test.run('a paint that throws paints empty and costs the other cells nothing', 0
   return (cells[4].html === '') ? true : false;
 }, test.limit.quick);
 test.run('mount answers the element', 0.2, function () {
-  // mount: each host painted
   hn = counted();
   ret = b.mount({ name: hn });
   return (ret === b) ? true : false;
@@ -83,7 +71,6 @@ test.run('the named host is painted once', 0.2, function () {
   return (hn.innerHTML === '<b>bo</b>' && hn.writes === 1) ? true : false;
 }, test.limit.quick);
 test.run('an unchanged value repaints nothing', 0.2, function () {
-  // apply: only what changed repaints
   hName = counted();
   hAge = counted();
   hStatus = counted();
@@ -132,10 +119,8 @@ test.run('a field with no host is skipped; the others paint', 0.2, function () {
   try { partial.apply({ a: 5, b: 6 }); } catch (e) { threw = e; }
   return (!threw && hb.innerHTML === '6') ? true : false;
 }, test.limit.quick);
-// What the tests make, shared by the tests after them.
 let r1, p, asked, e, x1, x2, v, subs, subArg, idx, g1, g2, h1, forG, hg, before;
 test.run('act runs the named action with the element and ctx, and answers its answer', 0.2, async function () {
-  // act: an action asks, by name
   seen = null;
   d = R.create({ key: 'd', actions: [{ name: 'add', run: function (el, ctx) { seen = [el, ctx]; return 'added'; } },
     { name: 'later', run: function () { return Promise.resolve('waited'); } }, { name: 'norun' }] });
@@ -157,7 +142,6 @@ test.run('an action without run answers null', 0.2, async function () {
   return (await d.act('norun') === null) ? true : false;
 }, test.limit.quick);
 test.run('expand is called once however often expandInfo is', 0.2, async function () {
-  // expandInfo: asked once, the answer kept
   asked = 0;
   e = R.create({ key: 'e', expand: function (el) { asked += 1; return { long: el.key + '!' }; } });
   x1 = e.expandInfo();
@@ -172,7 +156,6 @@ test.run('with no expand the answer is null', 0.2, async function () {
   return (await R.create({ key: 'f' }).expandInfo() === null) ? true : false;
 }, test.limit.quick);
 test.run('making an index subscribes nothing yet', 0.2, function () {
-  // index: one subscription per kind; destroy leaves it
   subs = 0;
   subArg = null;
   idx = R.index(function (i) { subs += 1; subArg = i; });

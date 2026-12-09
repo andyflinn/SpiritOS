@@ -1,28 +1,21 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/moduleRules/test/script.js
-// THE MODULE RULES ON A TREE OF ITS OWN (goal/G49.27; spec: ./script.md). The box: "Each module has its own test ... planting a
-// tiny script breaking a rule and one keeping it, so a module that passes everything is red." ../script.js judges what
-// is planted, its tests kept here and not reported, and the verdict of the rule's title is read. Its checks came from the
-// one general rules module, the old general rules module (split into the rule modules with goal/G49.27), with the checks of its own test that judge them.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/moduleRules/test/script';
 const ROOT = tempFolder(ROUTE);
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 const PLANT = path.join(ROOT, 'spirit', 'run');
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 
 const KEEPS = plant('spirit/zz/keeps/script.js', "'use strict';\nrequire('../../script.js');\nconst fs = require('fs');\nmodule.exports = { fs: fs };\n");
 const BREAKS = plant('spirit/zz/breaks/script.js', "const fs = require('fs');\nmodule.exports = { fs: fs };\n");
 
-// What checks says for one path, kept and not reported; the verdict of one title, true, false, or null when it was not said.
 const RULE_TITLE = 'it starts with \'use strict\', takes spirit first, and loads the tree only through spirit.requireScript';
 async function verdict(scriptPath, title) {
   const kept = [];
@@ -48,25 +41,16 @@ test.run('a planted script that starts with a plain require is red', 0.4, async 
   return (await verdict(BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
 
-// THE RUNNER JUDGING THESE RULES IN A SCRATCH TREE (goal/G47.1; folded into the general rules' own test from
-// the old general runner's test, moved here with the checks they judge, goal/G49.27): a scratch copy of the tracked
-// files of spirit/run, in a git index of its own, with planted scripts; its runner, spirit/testicle/run/none/script.js (this
-// module alone: SPIRIT_RULE_MODULES), runs there as its own process, handed one planted script, and the verdict of one of this
-// module's titles is read from what it prints. With no environment.json its reporter reports to no node.
 const { execSync, execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const REPO = path.resolve(RUN, '..', '..');
 const TREE_ROUTE = 'spirit/testicle/test/moduleRules/test/tree';
-test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 const TREE_PLANT = {};
-// A module whose first require is not spirit.js (goal/G47.1; moved from spirit/test/script.js: Andy, "11. is
-// script-sibling-general"). Planted inside the tree, where the general test judges.
 const LATE = 'spirit/zzGarbage/late.js';
 TREE_PLANT[LATE] = '\'use strict\';\nconst fs = require(\'fs\');\nrequire(\'../spirit.js\');\n';
 
 let root = null, run = null;
-// The runner run in the scratch tree, handed arg: its check as printed (spirit/testicle/testReport/script.js prints each test
-// as its title and its mark, under its script's heading), { red, script }, or null when the check printed nothing.
 function lineOf(arg, check, env) {
   let out = '';
   try { out = execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'run', 'none', 'script.js')].concat(arg ? [arg] : []), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/moduleRules' }, env || {}) }); } catch (e) { out = String((e && e.stdout) || ''); }
@@ -93,8 +77,6 @@ test.run('a scratch tree is made of the tracked files and the planted scripts, i
   return listed.length === Object.keys(TREE_PLANT).length || false;
 }, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
 
-// the module rule (spirit.md, "A module whose first require is not spirit.js goes red"): handed spirit.js, green; handed a
-// module that requires fs first, red, naming that require
 test.run('the general rules pass spirit.js itself: it sets the global spirit before its first require', 0.2, function () {
   if (!run) return false;
   const l = lineOf('spirit/script.js', 'it sets the global spirit before its first require');

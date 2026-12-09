@@ -1,10 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../../../script.js');
 
-// spirit/run/spirit/app/cognitive/job/identifyDocStaleness/judgedHash/test/script.js
-// THE ONE MAKER OF THE HASH (goal/G49.65, box v17, ONE MAKER OF THE HASH; spec: ./script.md): judgedHash(script, run) answers the sha256 of
-// the WHOLE script file, of its test/script.js and of its test/script.md, in that order, joined in one more sha256. The job writes it with the answer and
-// cognitiveRules compares it; nobody else holds the recipe. A planted run is handed as the second argument; none handed is the real run.
 
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +9,7 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/app/cognitive/job/identifyDocStaleness/judgedHash/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 const REL = 'spirit/zz/hashed/script.js';
 const at = function (rel) { return path.join(PLANT, rel); };
 const TEST = 'spirit/zz/hashed/test/script.js';
@@ -22,7 +18,6 @@ function set(rel, text) { fs.mkdirSync(path.dirname(at(rel)), { recursive: true 
 function reset() { set(REL, "'use strict';\nmodule.exports = 1;\n"); set(TEST, "'use strict';\n// a test\n"); set(SPEC, '# it\n\nthe spec\n'); }
 function module_() { try { return SPIRIT.requireScript('spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js'); } catch (e) { return null; } }
 function judged(rel, run) { const M = module_(); try { return M.judgedHash(rel, run); } catch (e) { return null; } }
-// The hash of the planted three after one of them is set to a text, the three put back as they were.
 function after(rel, text) { reset(); set(rel, text); const h = judged(REL, PLANT); reset(); return h; }
 
 test.run('it hands out judgedHash, a function', 0.4, function () {

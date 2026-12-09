@@ -1,10 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../script.js');
 
-// spirit/run/spirit/testicle/labNodes/test/script.js
-// The test of spirit/testicle/labNodes/script.js, and of no other module (spec: ./script.md): where it finds the lab, from the
-// checkout, from inside a lab node and from a tree with no lab around it, and one hand-out and its release judged from the lock
-// it leaves. What headLessChrome makes of a hand-out (its tree, its reset, its relays) is headLessChrome's own test.
 
 const fs = require('fs');
 const path = require('path');
@@ -13,12 +9,11 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const LAB = SPIRIT.requireScript('spirit/testicle/labNodes/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/labNodes/test/script';
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const CHECKOUT = path.resolve(RUN, '..', '..');
 const SUBJECT = 'spirit/testicle/labNodes/script.js';
-// What a copy of the module says of itself, loaded in a process of its own in the run root given.
 function askCopy(run) {
   const code = 'const S = require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = S.requireScript(' + JSON.stringify(SUBJECT) + ');' +
     ' let refused = ""; try { L.handOutSync("node"); } catch (e) { refused = String(e && e.message || e); }' +
@@ -54,15 +49,10 @@ test.run('a copy in a tree with no lab around it finds none, and hands out nothi
   const copy = path.join(run, ...SUBJECT.split('/'));
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(path.join(RUN, ...SUBJECT.split('/')), copy);
-  // A stand-in spirit object, its loader alone: the tree planted holds no more than the module.
   fs.writeFileSync(path.join(run, 'spirit', 'script.js'), "'use strict';\nmodule.exports = { requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\n");
   const r = askCopy(run);
   return (!!r && r.found === false && /^no lab/.test(r.refused) && !fs.existsSync(path.join(run, '..', '..', 'lab'))) || false;
 }, test.limit.slow, { why: 'a process of its own loads a planted copy' });
-// "before a run, a lab node takes the files under test: the checkout's commit and its uncommitted edits". Judged on a checkout
-// planted in the temp folder, a git repo with a lab of its own beside it, never on the real one (goal/G49.41; Andy: "shit going
-// into my checkout is NOT acceptable, just because some other code cleans it up later, doesn't make it better"): one file
-// committed, one edited after, one never committed; the node its copy hands out holds all three as they stand.
 test.run('a lab node holds the checkout\'s files as they stand: its commit, an edit not committed, a file never committed', 0.4, function () {
   const repo = path.join(tempFolder(ROUTE), 'checkout');
   const run = path.join(repo, 'spirit', 'run');

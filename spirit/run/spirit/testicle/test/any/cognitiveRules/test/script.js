@@ -1,14 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/cognitiveRules/test/script.js
-// THE COGNITIVE RULES MODULE ON A TREE OF ITS OWN (goal/G49.65, box v17; spec: ./script.md). The module ../script.js hands out the usual
-// { appliesTo, resource, own, forbids, checks }. Given a script it reads the field documentationJudged of the test/script.json beside the script's
-// test/script.js and test/script.md, {"hash", "gaps": [{sentence, severity}]}, and says one test for each thing it finds: one red per gap, titled by the
-// gap's sentence, its severity the gap's; one green "judged, nothing wrong" for a script judged with no gaps; one red "to be re-judged", and no gap, when
-// the filed hash is no longer the hash of the script, its test and its spec; one red "no spec" for a script with no test/script.md; and NOTHING for a
-// script never judged (no field, no file, or the old staleDocumentation text, which is no judgement). A sentence the answer repeats is filed once, at the
-// higher severity. The hash is the job's own judgedHash. Planted in a scratch run, the model's answer never asked: only files.
 
 const fs = require('fs');
 const path = require('path');
@@ -16,17 +8,15 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/any/cognitiveRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 
-// WHERE judgedHash LIVES: one constant, the module the job and this rule both call (box v17: ONE MAKER OF THE HASH).
 const JUDGED = 'spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js';
 function hashOf(script) { try { return SPIRIT.requireScript(JUDGED).judgedHash(script, PLANT); } catch (e) { return null; } }
 function module_() { try { return SPIRIT.requireScript('spirit/testicle/test/any/cognitiveRules/script.js'); } catch (e) { return null; } }
 
 const FIELD = 'documentationJudged';
 const G = function (sentence, severity) { return { sentence: sentence, severity: severity }; };
-// A script of the planted run: its script, its test and its spec, then its test/script.json holding what the planting says.
 function script(name, filed, opts) {
   const o = opts || {};
   const rel = 'spirit/zz/' + name + '/script.js';
@@ -50,17 +40,14 @@ const BESIDE = 'spirit/zz/beside/script.js';
 plant(BESIDE, "'use strict';\n");
 plant('spirit/zz/beside/test/script.md', '# it\n');
 plant('spirit/zz/beside/script.json', JSON.stringify({ [FIELD]: { hash: 'x', gaps: [G('a gap in the wrong place', 0.5)] } }));
-// Judged, then a text changed: the script (by a comment only: the hash is of the WHOLE file), its test, its spec.
 const STALE_SCRIPT = script('staleScript', 'hash', { gaps: [G('an old gap of the script', 0.5)] });
 fs.appendFileSync(path.join(PLANT, STALE_SCRIPT), '// a comment, nothing else\n');
 const STALE_TEST = script('staleTest', 'hash', { gaps: [G('an old gap of the test', 0.5)] });
 fs.appendFileSync(path.join(PLANT, 'spirit/zz/staleTest/test/script.js'), 'module.exports = 2;\n');
 const STALE_SPEC = script('staleSpec', 'hash', { gaps: [G('an old gap of the spec', 0.5)] });
 fs.appendFileSync(path.join(PLANT, 'spirit/zz/staleSpec/test/script.md'), 'one more line\n');
-// A filed hash that is no hash of these three texts.
 const FOREIGN = script('foreign', { [FIELD]: { hash: 'f'.repeat(64), gaps: [G('a gap under a hash of nothing', 0.5)] } });
 
-// What checks says for one script: each test it registered, its body run, kept and not reported. null when the module is not there.
 async function said(scriptPath) {
   const RULE = module_();
   if (!RULE) return null;

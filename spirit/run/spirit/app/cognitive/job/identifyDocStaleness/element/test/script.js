@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/cognitive/job/identifyDocStaleness/element/test/script.js
-// The tests of spirit/app/cognitive/job/identifyDocStaleness/element/script.js, and of no other module (spec: ./script.md). Its element only fills the
-// common element of every one-shot job, spirit/element/oneShotJobElement, with this app (goal/G49.58, step 5; Andy: "the jobs element only needs to
-// fill that template"): the common element's own test tries the drawing; here the file is read, and run as the page's loader runs it. One test.run per test (goal/G47.2).
 
 const SPIRIT = require('../../../../../../script.js');
 const fs = require('fs');

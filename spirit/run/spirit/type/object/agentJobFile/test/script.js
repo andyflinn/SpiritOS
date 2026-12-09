@@ -1,11 +1,6 @@
 'use strict';
 require('../../../../script.js');
 
-// spirit/run/spirit/type/object/agentJobFile/test/script.js
-// The tests of spirit/type/object/agentJobFile/script.js, and of no other module (spec: ./script.md). goal/G49.58, box v16; Andy,
-// 2026-12-08 09:40: "spirit.type.object.agentJobFile already needs two members: - spirit.type.string.word: (for your @name stuff)
-// - spirit.type.string.file: (for the file name". An object type holds its members, each a name and a type path, and is judged by
-// the one argument check (spirit.checkArgs). This asserts those two members and what the argument check does with them, no more.
 
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +11,6 @@ const SUBJECT = 'spirit/type/object/agentJobFile/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 let T = null;
-// What the one argument check says of a value of this type: null when it takes it, else the refusal.
 const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };
 
 test.run('spirit/type/object/agentJobFile/script.js exists and loads, with members, defaultValue and ruleDescription', 0.2, function () {

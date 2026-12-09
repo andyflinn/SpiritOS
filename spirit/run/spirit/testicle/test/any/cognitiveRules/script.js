@@ -1,5 +1,4 @@
 'use strict';
-// spirit/run/spirit/testicle/test/any/cognitiveRules/script.js
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');

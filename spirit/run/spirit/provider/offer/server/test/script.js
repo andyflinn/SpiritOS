@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/provider/offer/server/test/script.js
-// The tests of spirit/provider/offer/server/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// THE spirit.provider.offer BRANCH'S NODE WORK (goal/G49.47, box v18; the box, point 8: one default per api). In node, on a root of
-// its own in the temp folder holding one api.
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -14,7 +10,7 @@ const P = S.requireScript('spirit/provider/server/script.js');
 const O = S.requireScript('spirit/provider/offer/server/script.js');
 const API = 'spirit/api/zzapi';
 const W = { root: '', news: [], v: null, provider: '', one: '', two: '' };
-test.after(function () { try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) { /* a door still closing */ } });
+test.after(function () { try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) {  } });
 const node = function () { return { rootDir: W.root, authVerb: function (fn) { return fn; }, jobs: { ownJob: function () {}, ownNews: function (job, kind, data) { W.news.push({ job: job, data: data }); } } }; };
 const ask = function (verb, a) { return W.v[verb].handler(a || {}); };
 const isDefault = function (id) { return ask('get', { id: id })['default']; };

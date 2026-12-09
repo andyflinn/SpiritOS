@@ -1,19 +1,12 @@
 'use strict';
 
-// spirit/run/spirit/element/panel/test/script.js
-// The tests of spirit/element/panel/script.js (spec: ./script.md; goal/G43.17, Q12: "yes." to panel, in spirit/element/panel/script.js). Andy's
-// box, "What mounts covers its mounter": one generic panel element, used by the appSelector and file, each pane keeping its own
-// stack. A real node on a scratch copy of the tracked files, and real clicks in a real Chrome on / (spirit/shell/face.html), on the appSelector
-// as appMigration makes it. Neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
-// Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -24,7 +17,6 @@ function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x))
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
 
-// The code of the tree, its comments out, its tests out: what runs.
 function codeNaming(re) {
   const out = [];
   (function walk(d) { (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []).forEach(function (e) { if (VENDORED_FOLDERS.holds(path.join(d, e.name)) || e.name === 'state' || e.name === 'agents' || e.name === 'test') return; const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else out.push(p); }); }(RUN));
@@ -57,7 +49,6 @@ async function boot(run) {
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 
-// THE PAGE'S HANDS: everything judged is what shows in #zzBox; a hidden layer never counts as shown.
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +
   'function seen(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; }' +
@@ -73,28 +64,21 @@ const HANDS = '(function () {' +
   '  bars: function () { return closers().map(function (b) { return String(b.parentElement.innerText || "").replace("✕", "").replace(/\\s+/g, " ").trim(); }); },' +
   '  close: function (label) { var b = closers().filter(function (b) { return String(b.parentElement.innerText || "").indexOf(label) !== -1; }); if (!b.length) return false; b[0].click(); return true; },' +
   '  count: function (sel) { return all(sel).length; },' +
-  // A row's own cell pressed, not an action of it: what a press on the row opens.
   '  openRow: function (k) { var r = all("tr[data-key]").filter(function (t) { return t.getAttribute("data-key") === k; })[0]; if (!r) return false; (r.querySelector("td") || r).click(); return true; },' +
   '  depth: function () { var n = window.spirit.elements && window.spirit.elements.navigation; return n && typeof n.depth === "function" ? n.depth() : 0; },' +
-  // A mark on what shows now, but not on what showed before: the layer just opened.
   '  markBefore: function () { all("*").forEach(function (e) { e.setAttribute("data-zz-before", "1"); }); return true; },' +
   '  markLayer: function (name) { var n = 0; all("*").forEach(function (e) { if (!e.hasAttribute("data-zz-before")) { e.setAttribute("data-zz-" + name, "1"); n++; } }); return n; },' +
-  // A mark on what one selector draws, and all inside it: the layer's own, never the list it covers, which redraws its rows.
   '  markSel: function (name, sel) { var n = 0; all(sel).forEach(function (e) { [e].concat(Array.prototype.slice.call(e.querySelectorAll("*"))).forEach(function (k) { k.setAttribute("data-zz-" + name, "1"); n++; }); }); return n; },' +
   '  marked: function (name) { return document.querySelectorAll("[data-zz-" + name + "]").length; },' +
   '  markedShown: function (name) { return all("[data-zz-" + name + "]").length; },' +
   '}; return "hands"; }())';
 
-// What the tests make, shared by the tests after them. An app's tile, row and key are its id, its folder's path in dots,
-// spirit.app.file (goal/G49.19).
 let pushing, s, live, c, heardBefore, N, where, bars, marks, detail, agent, off, loaded, planted, found, people,
   relay, contact, D, planted2, listBar, a, b, thrown;
 test.run('spirit/element/panel/script.js is there', 0.2, function () {
-  // the box: "That is one generic panel element, used by the appSelector and file; neither draws it with a <div> of its own (Q3)"
   return (fs.existsSync(PANEL)) ? true : false;
 }, test.limit.quick);
 test.run('appSelector loads spirit/element/panel/script.js', 0.2, function () {
-  // appSelector and file: each loads the panel, and draws no title bar or close of its own.
   return (/spirit\/element\/panel\/script\.js/.test(code(USERS.appSelector))) ? true : false;
 }, test.limit.quick);
 test.run('appSelector draws no title bar or close of its own', 0.2, function () {
@@ -107,12 +91,6 @@ test.run('file draws no title bar or close of its own', 0.2, function () {
   return (!!code(USERS.file) && !/✕|app-container/.test(code(USERS.file))) ? true : false;
 }, test.limit.quick);
 test.run('no app or element under spirit/ calls navigation.push', 0.2, function () {
-  // goal/G43.18, Andy: "contact details and relay details should be proper panels in the newest shell style.", and "add it to a
-  // general test that panels must be panels....": what opens over its mounter opens as a layer of this element, so no code pushes
-  // a page on the navigation for it.
-  // The navigation wrapper itself is gone with shell/ (goal/G43.30): nothing opens a page on it any more. The apps and elements
-  // are spirit/.
-  // Andy: "panels must be panels": no app or element opens a page on the navigation, what it opens over itself is a panel
   pushing = codeNaming(/navigation\.push\s*\(/).filter(function (f) { return f.split(path.sep)[0] === 'spirit'; });
   return (!pushing.length) ? true : false;
 }, test.limit.quick);
@@ -147,21 +125,17 @@ test.run('the face shell has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  // A new page, not the old one before the reload lands: the old one carries a mark the new one has not.
   return (await open()) ? true : false;
 }, test.limit.slow, { why: 'it opens a Chrome page, which takes past a second on Windows' });
 const T = function (expr) { return c.evaluate('window.__t.' + expr); };
 const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
 const selector = function (face) {
-  // goal/G49.23: no spirit.required; what spirit.requireScript placed stands on the spirit object itself (spirit.element.<path>, the store at spirit.client).
   return c.evaluate('(function () { if (window.__sel) window.__sel.destroy(); var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function () { window.__sel = spirit.element.create(b, { face: ' + JSON.stringify(face) + ' }); return "made"; }); }())');
 };
 test.run('the tiles show Files', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  // Every hand in expr is the page's, not only the first: "rows() ... && tiles()" asks both.
-  // the box: "An element mounts over ALL of the one that mounts it, its title bar too", under "its own title bar [icon] <label> [✕]"
   await selector('tiles');
   return (await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000)) ? true : false;
 }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
@@ -213,7 +187,6 @@ test.run('the file\'s ✕ shows Files again, under its one bar', 0.2, async func
   if (!c || c.error) return false;
   await waitFor('count(".CodeMirror") > 0', 10000);
   marks = await T('markSel("notes", ".CodeMirror")');
-  // the box: "✕ shows the mounter again", and "A closed layer is hidden, not destroyed"
   await T('close("notes.txt")');
   return (await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1') && short(await T('bars()')) === short(['📁 Files'])) ? true : false;
 }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
@@ -234,7 +207,6 @@ test.run('the file\'s ✕ goes one step back, to Files', 0.2, async function () 
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  // the box: "One stack; each ✕ goes one step back (Q17)"
   await T('close("notes.txt")');
   return (await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1') && short(await T('bars()')) === short(['📁 Files'])) ? true : false;
 }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
@@ -267,7 +239,6 @@ test.run('after a reload Files opens with no words', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  // the box: "a reload starts clean"
   await open();
   await selector('tiles');
   await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000);
@@ -278,7 +249,6 @@ test.run('the pane lists the Agent', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  // the box: "The appSelector's ✕ hides too (Q3)"
   await selector('pane');
   return (await waitFor('rows().indexOf("spirit.app.agent") !== -1', 10000)) ? true : false;
 }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
@@ -310,7 +280,6 @@ test.run('the Agent, made active, has its tile', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  // the box: "A deactivated app's layer only leaves the view; it stays loaded until the shell boots again, and is not loaded then (Q11)"
   await call(N.base, 'spirit.app.active', { key: 'spirit.app.agent', active: true });
   await selector('tiles');
   return (await waitFor('tiles().indexOf("spirit.app.agent") !== -1', 15000)) ? true : false;
@@ -329,7 +298,6 @@ test.run('app.active switches the Agent off', 0.2, async function () {
   if (!c || c.error) return false;
   await sleep(2000);
   agent = await T('markLayer("agent")');
-  // What threw is judged up to here: after the switch-off the Agent's kept layer is the Agent's own (Q11: it stays loaded).
   heardBefore = c.heard.length;
   off = await call(N.base, 'spirit.app.active', { key: 'spirit.app.agent', active: false });
   return (off.status === 200) ? true : false;
@@ -368,15 +336,9 @@ test.run('a person is in the book', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  // goal/G43.18, Andy: "contact details and relay details should be proper panels in the newest shell style."
-  // Andy: "contact details and relay details should be proper panels in the newest shell style."
-  // A person in the book beside the relay the node starts with: a key of our own, blocked, so the book holds it.
-  // goal/G49.22: the contact branch's calls are spirit.contact.<verb>.
   planted = await call(N.base, 'spirit.contact.block', { publicKey: zzKey, publicLabel: 'zzPerson' });
   return (planted.status === 200) ? true : false;
 }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
-// CONTACTS OPENS ON PEOPLE (goal/G47.4, box v29: "👨‍👩‍👧‍👦 People (nodes only, includes node-puppets, excludes relays and
-// blocked)", "The default is \"People\""): a row is looked for under the kind it is, its filter pressed first.
 const kindOf = function (who) { return who && who.relay === true ? '📡 Relays' : who && who.blocked === true ? '❌ Blocked' : who && who.mine === true ? '⭐ Puppets' : '👨‍👩‍👧‍👦 People'; };
 const pickKind = async function (label) {
   await waitFor('[].some.call(document.querySelectorAll("button.ps-filter"), function (x) { return x.offsetParent !== null && String(x.textContent).trim() === ' + JSON.stringify(label) + '; })', 10000);
@@ -406,7 +368,6 @@ test.run('the node knows a relay', 0.2, async function () {
   if (!c || c.error) return false;
   found = await call(N.base, 'spirit.contact.search', { q: '' });
   people = ((found.body && found.body.items) || []).map(function (i) { return Object.assign({ key: i.key }, parsed(i.label) || {}); });
-  // Each kind's flow, its results kept for its checks: Contacts opened, the row's details opened over it, and closed.
   relay = people.filter(function (p) { return p.relay === true; })[0];
   contact = people.filter(function (p) { return p.relay !== true; })[0];
   return (!!relay) ? true : false;
@@ -465,9 +426,6 @@ test.run('a second person is in the book', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  // goal/G43.18, Andy: "now you need to give each contact row its own detail panel, similar to the concept where tabs in
-  // "agent" can hold the same ui for different rows, thing of the contact list in the exact same way."
-  // Andy: "give each contact row its own detail panel", as the agent's tabs hold the same ui for different rows
   planted2 = await call(N.base, 'spirit.contact.block', { publicKey: zzKey2, publicLabel: 'zzPersonTwo' });
   return (planted2.status === 200) ? true : false;
 }, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
@@ -478,7 +436,6 @@ test.run('Contacts lists both people', 0.2, async function () {
   await selector('tiles');
   await waitFor('tiles().indexOf("spirit.app.contact") !== -1', 10000);
   await T('press("spirit.app.contact")');
-  // Both people are blocked (their panels offer Unblock), so they are listed under ❌ Blocked.
   await pickKind('❌ Blocked');
   return (await waitFor('rows().indexOf(' + JSON.stringify(zzKey) + ') !== -1 && rows().indexOf(' + JSON.stringify(zzKey2) + ') !== -1', 10000)) ? true : false;
 }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
@@ -497,9 +454,6 @@ test.run('the first person\'s details open', 0.2, async function () {
   if (!where) return false;
   if (!c || c.error) return false;
   listBar = (await T('bars()'))[0];
-  // One row's details: what it draws is marked, then closed.
-  // Andy: "the first detail shows the right data, the second row i open always shows nothing.... THAT's the problem.": each
-  // panel shows its own row, read from what is in view: its Public Handle fact (detail.js) and, blocked, Unblock.
   a = await openOne(zzKey, 'rowA');
   return (a > 0) ? true : false;
 }, test.limit.slow, { why: 'it opens a row panel and waits for its details' });
@@ -542,18 +496,14 @@ test.run('no uncaught error is thrown on the page outside the Agent, up to the A
   if (!where) return false;
   if (!c || c.error) return false;
   await closeOne();
-  // nothing threw on the page
-  // The Agent is the world here, opened with no agent server on the scratch node; what its own table throws is the Agent's, not
-  // the panel's (its stack in spirit/app/agent/).
-  // A throw's stack, read only to leave out the Agent's own; nothing of it is kept: the count of the others is the answer.
   thrown = c.heard.slice(0, heardBefore).filter(function (m) { return m.method === 'Runtime.exceptionThrown'; })
     .filter(function (m) { const d = (m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description) || m.params.exceptionDetails.text; return !/^\s+at .*spirit\/app\/agent\//m.test(String(d)); }).length;
   return thrown === 0;
 }, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.after(async function () {
   if (N) await stop(N.child);
-  (live || []).forEach(function (x) { try { x.kill(); } catch (e) { /* gone */ } });
-  if (c && c.kid) { try { c.kid.kill(); } catch (e) { /* gone */ } }
+  (live || []).forEach(function (x) { try { x.kill(); } catch (e) {  } });
+  if (c && c.kid) { try { c.kid.kill(); } catch (e) {  } }
   await sleep(300);
-  try { if (s) LABH.freeTree(s); } catch (e) { /* a door still closing; the temp folder keeps it */ }
+  try { if (s) LABH.freeTree(s); } catch (e) {  }
 });

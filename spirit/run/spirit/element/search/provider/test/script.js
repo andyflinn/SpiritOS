@@ -1,10 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/element/search/provider/test/script.js
-// The tests of spirit/element/search/provider/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// THE PROVIDER SEARCH (goal/G49.47; goal/G49.48: "finish the fucking provider search with appropriate filters").
-// A scratch node holding two providers, zalpha serving the chat api with one pairing and zbeta serving none, and one
-// headless Chrome: the module is mounted on the node's own page and judged by what is drawn and what it hands back.
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -14,15 +9,14 @@ const MODULE = 'spirit/element/search/provider/script.js';
 const API = 'spirit/api/openaiChat';
 const W = { node: null, chrome: null, alpha: '', beta: '', pair: '', boxes: 0 };
 test.after(async function () {
-  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (W.node) await W.node.release(); } catch (e) { /* gone */ }
+  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
+  try { if (W.node) await W.node.release(); } catch (e) {  }
 });
 async function call(name, args) {
   try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
 }
 const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined); };
 const soon = function (fn) { return until(fn, 6000); };
-// In the page: a box for each mount, what a box shows, its dropdown opened, and the innermost thing in it saying words, pressed.
 const HELPERS = "window.T = { mounts: {}, " +
   "mount: function (n, o) { var d = document.createElement('div'); d.id = n; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:600px;background:#fff;z-index:99999;display:flex;flex-direction:column;overflow:auto'; Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (x) { x.style.display = 'none'; }); d.setAttribute('data-t', ''); document.body.appendChild(d); var m = { box: d, changes: 0, picked: [] }; T.mounts[n] = m; d.addEventListener('change', function (e) { if (e.target === m.made) m.changes += 1; }); var opts = Object.assign({}, o, { pick: function (row, key) { m.picked.push([row && row.label, key]); } }); return spirit.requireScript('" + MODULE + "').then(function (M) { m.made = M.create(d, opts); return true; }); }," +
   " text: function (n) { return T.mounts[n].box.innerText; }," +
@@ -78,8 +72,6 @@ test.run('the pane face is the providers\u2019 list with its Add form', 0.2, asy
   const ok = await soon(function () { return page("/face-pane/.test(T.mounts.c.made.className) && T.shown('c', 'button').some(function (b) { return b.textContent.trim() === 'Add'; })"); });
   return (!!ok && !!(await says('c', 'zbeta'))) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
-// THE MARK (goal/G49.54; Andy: "the search.provider:pane should also show the mark"): the element depends on nothing of agent, so its mounter hands it
-// one function, mark(row), the words of a mark for a provider row, shown in a column of its own; with none given it shows no mark.
 const mountMarked = function (n, o, source) { return page('T.mount(' + JSON.stringify(n) + ', Object.assign(' + JSON.stringify(o || {}) + ', { mark: ' + source + ' }))'); };
 const rowHas = function (n, name, words) { return page("(function () { var e = Array.from(T.mounts." + n + ".box.querySelectorAll('*')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf(" + JSON.stringify(words) + ") !== -1 : null; }())"); };
 test.run('the pane, given a mark function, shows its words in the row of the provider it names and in no other', 0.2, async function () {

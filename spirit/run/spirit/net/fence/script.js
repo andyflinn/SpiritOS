@@ -1,28 +1,11 @@
 'use strict';
 require('../../script.js');
 
-// spirit/run/spirit/net/fence/script.js
-// NET.FETCH CANNOT REACH THIS MACHINE (goal/G29.20).
-//
-//   Andy, 2026-10-18, reversing goal/G19.9: "fetch will not be able to reach ports on this machine, and agents may
-//   use it." And on the LAN: "ok, we block only loopback on the same machine."
-//
-// This machine is a loopback address (127.0.0.0/8, ::1, the name localhost), an unspecified one (0.0.0.0, ::), which
-// reach this machine when dialled, or one of this machine's own interface addresses; IPv4 written inside IPv6
-// (::ffff:127.0.0.1) counts as its IPv4. Everything else is open: the rest of the LAN and link-local too, because a node binds 127.0.0.1 only and refuses any connection not from its own
-// machine, so no other box's node can be reached through here, let alone as owner.
-//
-// THE ADDRESS, NOT THE NAME: lookup() is handed to http.request as its lookup, so the check is made on the address the
-// name resolved to, at connect; a name that resolves to 127.0.0.1 is refused as 127.0.0.1 is. A target written as an
-// address is never looked up, so the caller checks isThisMachine(hostname) itself before asking.
 
 const os = require('os');
 const dns = require('dns');
 const netlib = require('net');
 
-// THIS MACHINE'S OWN ADDRESSES TOO: a service bound to every interface answers on this machine's LAN address as on
-// 127.0.0.1, and "ports on this machine" are reached either way. Read on every ask, so a new interface counts at once;
-// other machines on the LAN stay open.
 function ownAddresses() {
   const out = [];
   let all = {};
@@ -31,10 +14,6 @@ function ownAddresses() {
   return out;
 }
 
-// AN IPv4 ADDRESS DRESSED AS IPv6 IS THAT IPv4 ADDRESS (goal/G41.30; the red: "new URL rewrites [::ffff:127.0.0.1] to
-// ::ffff:7f00:1, so an IPv4-mapped literal passes the gate"). An IPv6 literal is first written one way, through
-// net.SocketAddress, whatever form it came in (in full, in hex, with dotted digits); then an IPv4-mapped one,
-// ::ffff:a:b, and an IPv4-compatible one, ::a:b, are read back as the IPv4 address they carry. ::1 and :: stay IPv6.
 function asIPv4(a) {
   if (netlib.isIP(a) !== 6) return a;
   let s = a;
@@ -64,7 +43,6 @@ function isThisMachine(address) {
   return false;
 }
 
-// A dns.lookup that refuses this machine: the error carries code 'this-machine'.
 function lookup(hostname, options, callback) {
   if (typeof options === 'function') { callback = options; options = {}; }
   const refuse = function (address) {
@@ -73,7 +51,6 @@ function lookup(hostname, options, callback) {
     return err;
   };
   if (isThisMachine(hostname)) { process.nextTick(callback, refuse(hostname)); return; }
-  // Node hands its address kind (IPv4 or IPv6) third; it is handed on as it came.
   dns.lookup(hostname, options || {}, function (err, address, ipKind) {
     if (err) return callback(err);
     const all = Array.isArray(address) ? address : [{ address: address }];

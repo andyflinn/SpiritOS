@@ -1,8 +1,4 @@
 'use strict';
-// spirit/run/spirit/element/search/script/detail/test/script.js
-// The tests of spirit/element/search/script/detail/script.js, and of no other module (goal/G47.1, box v134-135). Asked of a
-// real browser: a scratch node with its DEBUG on and testicle turned on, a Chrome page on the element's DEBUG page, the
-// element mounted in boxes of its own: with no script, with a production script, with a name that is none.
 
 const S = require('../../../../../script.js');
 const fs = require('fs');
@@ -45,8 +41,8 @@ test.run('a page loads the element by itself', 0.2, async function () {
 test.after(function () {
   if (W.page && W.page.kid) W.page.kid.kill();
   if (W.node && W.node.child) W.node.child.kill();
-  try { if (W.page && W.page.profile) fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-  try { if (W.node && W.node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W.node); } catch (e) { /* left */ }
+  try { if (W.page && W.page.profile) fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) {  }
+  try { if (W.node && W.node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W.node); } catch (e) {  }
 });
 
 test.run('mounted with no script, the script detail draws its empty box, an empty title, and asks nothing', 0.4, async function () {
@@ -77,10 +73,6 @@ test.run('for a name that is no production script, the error script.get gives sh
   const n = await ev('window.zz.list("zzNot")');
   return (!!ok && n === 0) || false;
 }, test.limit.slow, { why: 'it mounts the detail and waits for the error' });
-// Its own test in red when missing (scriptDetail.js's head, from the box: "A script tab shows, right under its title line,
-// the name of the script's own test in red when that test is missing on disc", "When the own test is there, nothing shows
-// in that place"), and box v143: "all of testicle's elements must subscribe to the data they display, the testicle detail
-// included": the own test written while the detail is open, the red name goes by itself.
 const LONE = 'spirit/zzDetail/zzLone.js', LONE_OWN = 'spirit/zzDetail/test/zzLone.js';
 const own = function (id) { return ev('(function () { var t = document.querySelector("#' + id + ' .testicle-own-missing"); return t ? { text: t.textContent, color: getComputedStyle(t).color } : null; }())'); };
 test.run('for a script with no own test on disc, the own test\'s name shows in red right under its title', 0.4, async function () {

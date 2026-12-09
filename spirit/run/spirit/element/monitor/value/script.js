@@ -1,27 +1,12 @@
 'use strict';
-// spirit/run/spirit/element/monitor/value/script.js
-// A VALUE TILE (goal/G47.1, the box, the monitor tiles: "spirit/element/monitor/value/script.js: a value tile, mounted with an icon, a
-// label, a value and a mode; its value can be set again later. The mode defaults to tile; row comes later."). The tile the spirit monitor drew six times, taken out, so each
-// figure is an element of its own (./job/*.js) and later branches' tiles take the same shape. Its contract and its test:
-// ./test/script.md and ./test/value.js.
-//
-//   spirit.element.monitor.value.create(container, { icon, label, value, mode }) -> { set(value), destroy() }
-//     mode         how it is shown: tile, the default. Row comes later (the box); until it does, a mode it does not know is
-//                  drawn as a tile
-//     set(value)   writes the value again, as text, every time, a value the same as before too: a tile that fills itself from
-//                  a stream redraws on every change written into what it watches (spirit/testicle/test/browser/pageRules/script.js)
-//
-// Its look is the shared tile's: .stat-tile, its icon the icon element, then .value and .label.
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
     return a;
   }
   var S = window.spirit = window.spirit || {};
-  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the icon element, asked as this file runs.
   var parts = Promise.resolve(keepAnswer('spirit/element/icon/script.js'));
 
   function create(container, options) {
@@ -56,6 +41,5 @@
     };
   }
 
-  // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = { create: create };
 }());

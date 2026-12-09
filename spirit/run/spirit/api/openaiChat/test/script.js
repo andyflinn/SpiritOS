@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/api/openaiChat/test/script.js
-// The tests of the chat completion api, spirit.api.openaiChat, and of no other module (spec: ./script.md; goal/G49.47). Each
-// one asks a scratch node at its one door.
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -11,7 +8,7 @@ const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/scr
 const API = 'spirit/api/openaiChat';
 const BRANCH = 'spirit.api.openaiChat';
 const W = { node: null, provider: '', offer: '', before: null };
-test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) { /* gone */ } });
+test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });
 
 const parsed = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 async function call(name, args) {
@@ -24,7 +21,6 @@ async function call(name, args) {
 }
 const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
-// Whether the branch list names it, null when the list was not answered.
 async function listed() {
   const r = await call('spirit.branch', {});
   return ok(r) && Array.isArray(r.body.branches) && r.body.branches.length > 0 ? r.body.branches.indexOf(BRANCH) !== -1 : null;
@@ -56,14 +52,11 @@ test.run('a call to an api with no pairing is refused', 0.2, async function () {
   return (W.offer !== '' && !!r.body && r.status >= 400 && r.status < 500) || false;
 }, test.limit.quick);
 
-// ── complete, AS ANY CALLER MAKES IT ──
-// A process of the scratch tree loads the branch's own script and calls complete; what it resolves to is read with
-// spirit.callOutcome. The provider is a stand-in of this test's own on this machine, speaking the OpenAI shape.
 const KEY = 'sk-chat-red-0123456789abcdef';
 const WRONG = 'sk-chat-spoiled-000000000000';
 const USAGE = { prompt_tokens: 1000, completion_tokens: 500, total_tokens: 1500 };
 const X = { server: null, port: 0, asked: [], local: '', paid: '', one: '', two: '', first: null };
-test.after(function () { try { if (X.server) X.server.close(); } catch (e) { /* gone */ } });
+test.after(function () { try { if (X.server) X.server.close(); } catch (e) {  } });
 
 const LOCALLIST = JSON.stringify({ object: 'list', data: [{ id: 'listed-one' }, { id: 'listed-two' }] });
 const PAIDLIST = JSON.stringify({ object: 'list', data: [{ id: 'listed-paid' }] });
@@ -87,7 +80,6 @@ function standIn(q, s) {
     s.end('data: [DONE]\n\n');
   });
 }
-// ask(args, verb), complete when none is named, from a process of the scratch tree: {status, body} as callOutcome reads it, and the text printed.
 function complete(args, verb) {
   const code = "const a = JSON.parse(require('fs').readFileSync(0, 'utf8')); require('./spirit/script.js');" +
     "Promise.resolve(spirit.requireScript('spirit/api/openaiChat/script.js')).then(function (f) { return spirit.callOutcome(f['" + (verb || 'complete') + "'](a)); })" +
@@ -100,7 +92,7 @@ function complete(args, verb) {
     c.stdout.setEncoding('utf8');
     c.stdout.on('data', function (d) { text += d; });
     c.on('close', function () { clearTimeout(timer); done({ out: parsed(text), text: text }); });
-    c.stdin.on('error', function () { /* it ended early */ });
+    c.stdin.on('error', function () {  });
     c.stdin.end(JSON.stringify(args));
   });
 }
@@ -126,7 +118,6 @@ test.run('complete naming no row asks the default row\'s url for a chat completi
   const a = X.asked[0];
   return (X.asked.length === 1 && !!a && a.method === 'POST' && a.url === '/v1/chat/completions') || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
-// THE MODEL IS THE CALL'S OWN (goal/G49.47; Andy: "throw out model and cost shit from the provider/api system").
 test.run('the body goes as the caller gave it, its model and its messages', 0.2, function () {
   const a = X.asked[0];
   return (!!a && a.body.model === 'caller-model' && Array.isArray(a.body.messages) && a.body.messages.length === 1 && a.body.messages[0].content === 'answer with the word ready') || false;
@@ -168,8 +159,6 @@ test.run('a streamed answer is collected whole, and nothing is added to the requ
   const a = X.asked[0];
   return (!!a && !('stream_options' in a.body) && !!b && b.status === 200 && b.body.indexOf('localword') !== -1 && b.finished === true) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
-// ── thinking (goal/G49.54, box v9, points 2, 3, 5 to 7): effort and budget in the body, the thinking text in the reply, and a
-// provider that takes no such field never sent one ──
 test.run('complete.json says the body\'s thinking as the type thinking, left out or given, whose members are effort and budget, and the reply\'s thinking', 0.2, function () {
   const v = parsed(require('fs').readFileSync(require('path').join(__dirname, '..', 'complete.json'), 'utf8'));
   const t = v && v.request && v.request.body && v.request.body.thinking;
@@ -209,8 +198,6 @@ test.run('an effort name the default list, off and on, does not hold is refused 
   return (X.asked.length === 0 && !answerOf(r) && JSON.stringify(r.out || '').toLowerCase().indexOf('effort') !== -1) || false;
 }, test.limit.slow, { why: 'a process is started and the call is refused' });
 
-// ── models (goal/G49.48; Andy: "the openaiChat DOES need a verb to fetch model lists"; the box: models {offer?} "answers like
-// complete, {status, body, finished}: body is the provider's list as it sends it") ──
 test.run('models naming no row asks the default row\'s url for its model list, with its key', 0.2, async function () {
   X.asked = [];
   X.listed = await complete({}, 'models');

@@ -1,41 +1,28 @@
 'use strict';
 
-// spirit/run/spirit/relay/invites/test/script.js
-// The tests of spirit/relay/invites/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// The relay's invites, a waiting room and not a guestbook: add, match, consume (spent is gone), revokeInvite by label,
-// sweepExpired, and the one normalizing of days and token. Run in process on a scratch root under the temp folder,
-// whose node.db nodeStore opens (.invites, goal/G49.43).
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/invites/' + name + tempAsked); }
-// ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G49.7, as spirit/relay/processor/test/script.js does it, goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
-// folder holding an open database cannot be removed, and nodeStore keeps each store it opened open; every one under the
-// suite's folder (a node.db at <root>/spirit/state; a relay keeps no store of its own since goal/G49.43) is closed first.
 function closeStoresUnder(top) {
   const NS = S.requireScript('spirit/nodeStore/script.js');
   (function walk(dir, depth) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch (e) { return; }
-    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ } }
+    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) {  } }
     if (depth > 6) return;
-    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) { /* gone */ } });
+    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) {  } });
   }(top, 0));
 }
-test.after(function () { const top = tempFolder.path('spirit/test/invites'); closeStoresUnder(top); try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { const top = tempFolder.path('spirit/test/invites'); closeStoresUnder(top); try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) {  } });
 const I = S.requireScript('spirit/relay/invites/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
-// An invite's expiry is in ms in the store (goal/G49.43).
 const FUTURE = Date.parse('2099-01-01T00:00:00.000Z');
 const PAST = Date.parse('2001-01-01T00:00:00.000Z');
 let ROOT = null;
@@ -48,7 +35,6 @@ test.run('an invite added on a scratch relay root is listed', 0.2, function () {
   return true;
 }, test.limit.quick);
 
-// ── normalizeDays, normalizeToken: one rule for what is signed and what is stored ──
 test.run('normalizeDays keeps whole days from 1 to 15 and makes nothing, zero or junk 7', 0.2, function () {
   const got = [undefined, 0, -3, 'x', 1, 3.9, 15, 99].map(I.normalizeDays);
   return short(got) === short([7, 7, 7, 7, 1, 3, 15, 15]) || false;
@@ -62,7 +48,6 @@ test.run('newToken is 16 random bytes in hex, a new one each time', 0.2, functio
   return (/^[0-9a-f]{32}$/.test(a) && a !== b) || false;
 }, test.limit.quick);
 
-// ── add ──
 test.run('add refuses an invite with no label', 0.2, function () {
   if (!ROOT) return false;
   try { I.add(ROOT, { label: '   ' }); return false; } catch (e) { return /invite label required/.test(String(e && e.message)) || false; }
@@ -77,13 +62,11 @@ test.run('add with no token mints one, and with no expiry the invite lives the n
   if (!ROOT) return false;
   const t0 = Date.now();
   const row = I.add(ROOT, { label: 'minted', days: 99 });
-  // goal/G49.43 point 5: the store keeps its times in ms; the wire may still say ISO. Read either.
   const at = typeof row.expiresAt === 'number' ? row.expiresAt : Date.parse(row.expiresAt);
   const ms = at - t0;
   return (/^[0-9a-f]{32}$/.test(row.token) && ms > 15 * 86400000 - 60000 && ms <= 15 * 86400000 + 60000) || false;
 }, test.limit.quick);
 
-// ── match ──
 test.run('match of the token and its label answers ok and the invite', 0.2, function () {
   if (!ROOT) return false;
   I.add(ROOT, { label: 'john', token: 'match-token', expiresAt: FUTURE });
@@ -98,7 +81,6 @@ test.run('match refuses with 403 a token not given, not found, under another lab
   return short(errs) === short(['invite required', 'invite not found', 'invite label mismatch', 'invite expired']) || false;
 }, test.limit.quick);
 
-// ── consume: spent is gone (Andy: "the label must be deleted from invites, and move to the key.") ──
 test.run('consume answers the row and deletes it: a spent token is then "invite not found", never "already used"', 0.2, function () {
   if (!ROOT) return false;
   I.add(ROOT, { label: 'claimer', token: 'spent-token', expiresAt: FUTURE });
@@ -112,7 +94,6 @@ test.run('consume of an unknown token answers null', 0.2, function () {
   return I.consume(ROOT, 'never-was') === null || false;
 }, test.limit.quick);
 
-// ── revokeInvite (Andy: "we need revokeInvite(label)") ──
 test.run('revokeInvite removes every invite of that label, an unclaimed one too, and answers the count', 0.2, function () {
   if (!ROOT) return false;
   I.add(ROOT, { label: 'twin', token: 'twin-a', expiresAt: FUTURE });
@@ -128,7 +109,6 @@ test.run('revokeInvite with no label revokes nothing', 0.2, function () {
   return (n === 0 && I.load(ROOT).length === before) || false;
 }, test.limit.quick);
 
-// ── sweepExpired ──
 test.run('sweepExpired removes the expired and keeps the live', 0.2, function () {
   if (!ROOT) return false;
   I.add(ROOT, { label: 'old', token: 'sweep-old', expiresAt: PAST });

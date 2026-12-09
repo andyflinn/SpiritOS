@@ -1,29 +1,4 @@
 'use strict';
-// spirit/run/spirit/fs/server/script.js
-// THE FS CACHE'S ONE WRITER, THE FILE WATCHER (goal/G49.15, box v16: "The watcher leaves spirit/job/engine/script.js for the fs
-// branch, with the flags. job/script.js keeps the jobs and the app starts."; "the watcher lands in spirit/fs/server/script.js
-// and is required by the node."). Moved whole from job's script, where it was goal/G4.25's watcher:
-//
-//   Andy, 2026-10-02: "the current design is horrid. for lazy load the stream can send createDirectory run /
-//   createDirectory media / createFile index.html etc... just send \"commands up the stream to modify the tree.\"",
-//   "so that s our replacement then. quick and free and maintained by others....", "forget about batching"; and
-//   2026-10-04, "local copy it is" (chokidar, under spirit/fs/chokidar/ since goal/G49.15).
-//
-// The watcher keeps the tree (path -> {kind, size, modified}) and sends what changed, one command per job-updated:
-// data.command {op, path, at}, op createDirectory, createFile, changeFile, deleteFile or deleteDirectory, path
-// relative to the watched root. The whole list never travels again: a page that connects gets the tree as create
-// commands read from spirit/fs/dataset/script.js (commands(), in event/event.js and faceHome.js). THE TREE IS COMPLETE (goal/G49.2;
-// Andy: "the shared dataset needs to be complete, period", "it is at publish-to-clients time that !fileServable be the
-// filter"): seeded from scanFolder's whole walk and watched whole, .git alone left out; only what is published to a page is
-// cut by fileServable (event/event.js, faceHome.js). chokidar reports at startup what the seed already holds, which sends
-// nothing.
-//
-// A FOLDER'S FLAGS (goal/G49.15): each a condition of its own, asked here for each folder, the answer kept on the folder's
-// row: branch (a branch, spirit.isBranchPath), app (an app's folder, spirit.isAppPath), live (an app the owner switched on,
-// from spirit/state/<app>/node.json, spirit/fs/filter/live/script.js). Files carry none. The old api mark went (goal/G49.38).
-//
-//   start(rootDir, jobs) -> the watcher's job, spirit.fs, in the node's job table (spirit/job/engine/script.js's installJobs);
-//                           its updates carry each command, which is how pages get the tree
 require('../../script.js');
 
 const fs = require('fs');
@@ -32,36 +7,21 @@ const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 const coreFiles = spirit.requireScript('spirit/fs/coreFiles/script.js');
 const store = spirit.requireScript('spirit/client/script.js');
 const chokidar = spirit.requireScript('spirit/fs/chokidar/index.js');
-// A branch's and an app's mark are the spirit object's two functions (goal/G49.27; Andy: "all exeptions are kept to one sincle script").
 const FLAG_BRANCH = spirit.isBranchPath;
 const FLAG_APP = spirit.isAppPath;
 const FLAG_LIVE = spirit.requireScript('spirit/fs/filter/live/script.js').live;
 
 const FS_OPS = { add: 'createFile', addDir: 'createDirectory', change: 'changeFile', unlink: 'deleteFile', unlinkDir: 'deleteDirectory' };
 const RUN_ROOT = path.join(__dirname, '..', '..', '..');
-// THE TREE IS spirit.required.spirit.data.fs (goal/G49.1, box v17: "chokidar --> (node: spirit.required.spirit.data.fs) -->
-// spirit.eventStream --> browsers and node processes"): the watcher writes each command into this process's
-// store, where spirit/fs/client/script.js files it on its own store as it does a page's stream, and reads it back from there.
-// fsWatching is the watcher whose tree it is, null once it stopped.
 let fsWatching = null;
 function fsDataset() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
 function fsWrite(command) {
   store.takeJob({ id: 'spirit.fs', data: { command: command } });
 }
-// A FOLDER'S FLAGS, EACH ITS FILTER'S ANSWER (goal/G49.15). has(path): the tree holds that path; read(path): that file's
-// text from disc, or null (live reads an app's node.json).
 function readRun(rootDir) {
   return function (rel) { try { return fs.readFileSync(path.join(rootDir, rel), 'utf8'); } catch (e) { return null; } };
 }
-// THE RELAY BRANCH IS A RELAY'S ONLY (goal/G49.25, box v16: "the fs watcher, when !spirit.IS_RELAY, will never mark spirit.relay as
-// a branch, and spirit.relay will not be exposed as such"): on a node spirit/relay carries neither branch mark.
 const RELAY_BRANCH = 'spirit/relay';
-// NO APP SERVER ON A RELAY (goal/G49.25; Andy: "a node, when spirit.IS_RELAY will not mark app servers as app or branch, too much
-// weight."): an app with a server/script.js carries neither mark there. CGI-STYLE
-// SERVERS STAY (Andy: "when spirit.IS_RELAY cgi-style servers like spirit.app.icon will still be allowed."): an app that is run per
-// request and ends, node run, keeps its marks.
-// AN APP'S SERVER IS ITS FOLDER'S server/script.js (goal/G49.29, box v15: "no more \"node\" section"); the old format is read no more
-// (goal/G49.38).
 function appServer(dir, read) {
   return read(dir + '/manifest.json') != null && read(dir + '/server/script.js') != null;
 }
@@ -74,16 +34,6 @@ function folderFlags(dir, has, read) {
 function sameFlags(a, row) {
   return a.branch === (row.branch === true) && a.app === (row.app === true) && a.live === (row.live === true);
 }
-// ON A RELAY, BRANCH AND APP FOLDERS ONLY (goal/G49.25, box v10: "if spirit.IS_RELAY, the fs cache will cache branch and app folders
-// only."; "the existing logic is used to identify both old and new branches and apps"; Q6, "does the cache hold only spirit/<branch>/
-// and spirit/app/<name>/ folders with what is under them", Andy: "spirit is always loaded."). A HOME is a trunk folder spirit/<name>
-// with the branch mark, or any folder with the app mark (the old api mark went, goal/G49.38), by the same filters as on a node; kept is
-// spirit/ and the files right in it, each home and everything under it, and OUTSIDE spirit/ EVERYTHING (Andy, v12: "it will still
-// cache everything outside of run://spirit/"). Every other path stays on the disc, where the marks are worked out from (a relay's
-// RAM is the most expensive thing it has). homeAt(dir): whether that folder is a home.
-// ALL BRANCHES AND APPS, EXCEPT APP SERVERS (Andy, Q12 of wsl's: "As a relay the cache must carry all branches and apps, EXCEPT app
-// servers."): an app server's folder, and everything under it, is no row on a relay, though its parent spirit/app is a home.
-// serverAt(dir): whether that folder is an app server's.
 function isHome(p, held) {
   return !!held && held.kind === 'folder' && ((/^spirit\/[^/]+$/.test(p) && held.branch === true) || held.app === true);
 }
@@ -93,7 +43,6 @@ function kept(p, held, homeAt, serverAt) {
   if (q === 'spirit' || q.indexOf('spirit/') !== 0) return true;
   if (/^spirit\/[^/]+$/.test(q) && !!held && held.kind === 'file') return true;
   const server = typeof serverAt === 'function' ? serverAt : function () { return false; };
-  // Under an app server, nothing, whatever marks a folder inside it carries (the desk's own elements are old-shape apps).
   const above = [];
   for (let d = q, i = d.lastIndexOf('/'); i > 0; i = d.lastIndexOf('/')) { d = d.slice(0, i); above.push(d); }
   if ((!!held && held.kind === 'folder' && server(q)) || above.some(server)) return false;
@@ -101,26 +50,16 @@ function kept(p, held, homeAt, serverAt) {
   return above.some(homeAt);
 }
 
-// THE STAT RIDES WITH EVERY CREATE AND CHANGE (goal/G29.8). The item's box: "The node streams the tree to the page as
-// it does, the watcher's updates, now each with its stat: size and modified, for every create and change; a delete
-// carries none." A file's size in bytes; modified a UTC time, milliseconds since 1970 (goal/G49.59); a folder carries its modified alone. A path gone
-// before it could be read carries none.
 function statOf(full, kind) {
   let st = null;
   try { st = fs.statSync(full); } catch (e) { return { kind: kind }; }
   return kind === 'folder' ? { kind: kind, modified: Math.floor(st.mtimeMs) } : { kind: kind, size: st.size, modified: Math.floor(st.mtimeMs) };
 }
-// A CORE FILE SAYS SO (goal/G30.21: "the files list thing should display core files with yellow typeface"), by the one
-// rule the commit check reads (coreFiles.js); the run folder is spirit/run of the checkout two folders up.
-// THE FLAG IS KEPT ON THE LIST (goal/G47.1; Andy: "stick that flag on the fucking file list, then you have to check each
-// file once with isCore()"): worked out once, when the file enters the kept list, and again for an app's files when its
-// manifest.json changes, never as the list is sent.
 function heldOf(p, full, kind) {
   const held = statOf(full, kind);
   if (kind === 'file' && coreFiles.isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'))) held.core = true;
   return held;
 }
-// A file row as a tree command: spirit/fs/dataset/script.js's, where a connect's whole tree is read too (goal/G49.2).
 function commandOf(op, p, at, held) { return fsDataset().CommandOf(op, p, at, held); }
 function mapEntry(entry, rootDir) {
   const full = path.join(entry.parentPath, entry.name);
@@ -133,13 +72,10 @@ function start(rootDir, jobs) {
   const own = {};
   fsWatching = own;
   const read = readRun(rootDir);
-  // The tree as it was, gone (a watcher started again), then the seed: each path filed as a create, the folder flags
-  // worked out from the seed itself, then the tree's end.
   Object.keys(tree.files()).sort().reverse().forEach(function (p) { const was = tree.file(p); if (was) fsWrite({ op: was.kind === 'folder' ? 'deleteDirectory' : 'deleteFile', path: p }); });
   const seed = new Map();
   fileSystem.scanFolder(rootDir, [], true).forEach(function (entry) { const m = mapEntry(entry, rootDir); seed.set(m.relativePath, heldOf(m.relativePath, m.fullPath, m.kind)); });
   const seedAt = Date.now();
-  // In path order a folder comes before what is under it, so its flags, and whether it is a home, are known first.
   const homes = new Set();
   const servers = new Set();
   const seedHas = function (q) { return seed.has(q); };
@@ -151,12 +87,9 @@ function start(rootDir, jobs) {
     if (kept(p, held, function (d) { return homes.has(d); }, function (d) { return servers.has(d); })) fsWrite(commandOf(held.kind === 'folder' ? 'createDirectory' : 'createFile', p, seedAt, held));
   });
   store.takeJob({ id: 'spirit.fs', data: { treeComplete: true } });
-  // Whether the tree holds a path: the kept rows on a node, the disc on a relay, which keeps only some.
   const has = spirit.IS_RELAY ? function (q) { return fs.existsSync(path.join(rootDir, q)); } : function (q) { return !!tree.file(q); };
   const homeAt = function (d) { return isHome(d, tree.file(d)); };
   const serverAt = function (d) { return spirit.IS_RELAY && FLAG_APP(d, has, read) && appServer(d, read); };
-  // A FOLDER THAT TURNED A HOME ON A RELAY BRINGS WHAT IS UNDER IT, and one that stopped being one takes it (goal/G49.25): read
-  // from the disc, as the seed was; a path still kept by another home stays.
   const under = function (dir) {
     const out = [];
     const walk = function (rel) {
@@ -172,8 +105,6 @@ function start(rootDir, jobs) {
     walk(dir);
     return out;
   };
-  // THE NODE'S FILES ARE spirit.fs (goal/G43.20).
-  // A RELAY KEEPS NO JOB TABLE (goal/G49.25): there the cache is fed and nothing is published; job is a plain row to stop by.
   const job = jobs ? jobs.ownJob('spirit.fs') : { id: 'spirit.fs' };
   const relOf = function (full) { return path.relative(rootDir, full).split(path.sep).join('/'); };
   const ignored = function (full) {
@@ -181,14 +112,8 @@ function start(rootDir, jobs) {
     if (!rel || rel.indexOf('..') === 0) return false;
     return rel.split('/').some(function (part) { return part === '.git'; });
   };
-  // ON A RELAY NO STARTUP REPORT (goal/G49.25): chokidar reports every path it finds as it starts, which a node answers with nothing,
-  // each already held; a relay holds no row for most of them under spirit/, and would work every one out again from the disc, in
-  // the moments its first requests come. The seed has them already.
   const watcher = chokidar.watch(rootDir, { ignored: ignored, ignoreInitial: spirit.IS_RELAY, persistent: true });
-  // Each command goes into spirit.fs first, then up the stream, so what a page is handed is what the node holds.
   const send = function (command) { fsWrite(command); if (jobs) jobs.updateJob(job.id, { data: { command: command } }); };
-  // A folder whose flags turned is sent again as a createDirectory with its new row. On a relay a folder that gained a mark
-  // comes in as a new row, and one that lost its last goes (kept above).
   const reflag = function (dir) {
     const row = tree.file(dir);
     if (spirit.IS_RELAY) {
@@ -227,18 +152,15 @@ function start(rootDir, jobs) {
     if (op === 'createFile' || op === 'createDirectory') {
       const kind = op === 'createDirectory' ? 'folder' : 'file';
       const was = tree.file(rel);
-      if (was && was.kind === kind) return; // already held: the startup report, or a repeat
+      if (was && was.kind === kind) return;
       held = heldOf(rel, full, kind);
       if (kind === 'folder') Object.assign(held, folderFlags(rel, has, read));
     } else if (op === 'deleteFile' || op === 'deleteDirectory') {
       if (!tree.file(rel)) held = undefined;
-    } else held = heldOf(rel, full, 'file'); // a change: the new stat (a file never seen is made by it)
-    // On a relay only a kept row is sent, and only a held row is deleted; on a node every path is, as before.
+    } else held = heldOf(rel, full, 'file');
     const sendable = op === 'deleteFile' || op === 'deleteDirectory' ? held !== undefined : kept(rel, held, homeAt, serverAt);
     if (!sendable && !spirit.IS_RELAY) return;
     if (sendable) send(commandOf(op, rel, Date.now(), held));
-    // A FOLDER'S FLAGS FOLLOW ITS FILES (goal/G49.1): a file made or gone inside a folder works the folder's flags out
-    // again, and its parent's (client/script.js is a level down); a changed file changes no flag of its own folder's.
     const cut = rel.lastIndexOf('/');
     const dir = cut > 0 ? rel.slice(0, cut) : '';
     if (dir && op !== 'changeFile') {
@@ -246,20 +168,13 @@ function start(rootDir, jobs) {
       const up = dir.lastIndexOf('/');
       if (up > 0) reflag(dir.slice(0, up));
     }
-    // A NEW-STYLE APP'S manifest.json CHANGED (goal/G49.20, box v31): its validity is the app mark, so a change to its text
-    // works its folder's flags out again, as a file made or gone does.
     if (dir && op === 'changeFile' && /\/manifest\.json$/.test(rel)) reflag(dir);
-    // AN APP SWITCHED ON OR OFF (goal/G49.15): its node.json in its state folder made, changed or gone turns that app's
-    // live. Which app: the app folder whose spirit.statePath is that folder (goal/G49.17), found among the tree's apps.
     if (/^spirit\/state\/app\/[^/]+\/node\.json$/.test(rel) && op !== 'createDirectory' && op !== 'deleteDirectory') {
       const home = rel.slice(0, rel.lastIndexOf('/'));
       Object.keys(tree.files()).forEach(function (p) {
         if (/^spirit\/app\/[^/]+$/.test(p) && tree.file(p).kind === 'folder' && spirit.statePath(p) === home) reflag(p);
       });
     }
-    // AN APP'S manifest.json CHANGED, MADE OR GONE: whether its files are core may have changed with it (coreFiles.js reads
-    // its intrinsic), so its files' flags are worked out again, and each one that turned is sent as a change. The manifest is
-    // <dir>/manifest.json, for any app folder (goal/G49.19, G49.29; the old <name>.json no more, goal/G49.38).
     const app = /^(.+)\/manifest\.json$/.exec(rel);
     if (app && op !== 'createDirectory' && op !== 'deleteDirectory') {
       const under = app[1] + '/';
@@ -274,15 +189,9 @@ function start(rootDir, jobs) {
     }
   });
 
-  // A FILE ALREADY GONE IS NO FAILURE (goal/G49.19; Andy: "cw, go" to "an error about a file that is already gone, EPERM,
-  // ENOENT or EBUSY on a path no longer there, is no failure; the watcher goes on, and only a real error fails the job"):
-  // on Windows a file made and deleted within moments, such as SQLite's testicle.db-journal, can answer the watch with an
-  // EPERM, and that one error had stopped the whole file cache's feed.
   const GONE_CODES = ['EPERM', 'ENOENT', 'EBUSY'];
   watcher.on('error', function (err) {
     if (err && GONE_CODES.indexOf(err.code) !== -1 && err.path && !fs.existsSync(err.path)) return;
-    // 'failed', not 'error': only a terminal status can be deleted, and a watcher that died left a row in Jobs that
-    // deleteJob refused forever, with no way to clear it short of restarting the server.
     if (jobs) jobs.updateJob(job.id, { status: 'failed', logMessage: String(err) });
     else console.error('the fs cache\'s watcher failed: ' + String(err));
   });
@@ -295,14 +204,6 @@ function start(rootDir, jobs) {
   return job;
 }
 
-// THE spirit.fs BRANCH'S NODE WORK (goal/G49.25, Q5; Andy: "WHY THE FUCK WOULD IT NOT???" to "Does a branch's node work live at
-// spirit/<branch>/server/script.js, handing its verbs' answers to the scan"): verbs(node) -> { <verb>: { handler } }, the
-// answers the node server held until this item, moved whole; each verb's request and reply are in its <verb>.json (goal/G49.42). serveCommon's scan mounts them under spirit.fs, each call checked by
-// spirit/fs/script.js first. node is what the node server hands every branch (spirit/server/script.js, branchNode). A relay
-// answers them as any node does (goal/G49.37: a relay is a node).
-//
-// THE GATE IS NOT IN HERE, and that is the point of this branch. Every one of these goes through fileSystem.js, which asks
-// fileWritable or fileServable about the path.
 function verbs(node) {
   const readJsonBody = node.readJsonBody;
   const bodyRefused = node.bodyRefused;
@@ -322,7 +223,6 @@ function verbs(node) {
       res.end('Not found');
       return;
     }
-    // A path the file system will not take (goal/G41.30): the caller's, so a 400.
     if (result.reason === 'bad-path') {
       res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Bad request, the file system refused this path');
@@ -331,27 +231,17 @@ function verbs(node) {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Internal error');
   }
-  // fs.save AND fs.load HAVE NO SIZE LIMIT (goal/G33.10, Andy: "i want fs to be hard-coded owner only, with no size
-  // limits on it's loadFile and saveFile...."). The owner's alone (apiDoor, apiAuth), so the packet's bound is not theirs.
   const FS_UNBOUNDED = { max: Infinity };
-  // WHO CALLS (goal/G49.63): the door sets req.caller on a call of a member ({ key }, no owner mark); the owner's own request, loopback
-  // or in-process, carries the owner's mark or none, and none counts as the owner (peer door: "a call from your own machine counts as you").
   function isOwner(req) { const c = req && req.caller; return !c || c.owner === true; }
   return {
-    // The node's files by path (puppets/G2). spirit.fs.stat stays the "get".
     'search': { handler: node.proxyVerb(function (b) { return node.nodeSearches.fsSearch(b); }) },
     'stat': { handler: function (req, res) {
       return readJsonBody(req).then(function (body) {
         const stats = fileSystem.statFile(String((body && body.path) || ''), isOwner(req));
-        // A FILE THAT IS NOT THERE IS THE PROTOCOL'S NO, NOT AN HTTP FAILURE (goal/G49.25, Q18; Andy: "it's no http failure when i ask a
-        // verb and it properly responds with an error that belongs to the api-protocol"): answered 200, { ok: false, code: 'not-found', error: 'no such file' }.
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify(stats || { ok: false, code: 'not-found', error: 'no such file' }));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
-    // THE READ AS A VERB (goal/G14.8): a file text by path, through loadFile (goal/G49.63: the owner reads what a page is never served;
-    // only spirit/state/ and a path off the tree answer 404); 404 by name when there is none. Andy, 2026-10-10: "i'm more inclined to deny URL fetch, and allow
-    // loadFile, it's much narrower."
     'load': { handler: function (req, res) {
       return readJsonBody(req, FS_UNBOUNDED).then(function (body) {
         const filePath = String((body && body.path) || '');
@@ -365,7 +255,6 @@ function verbs(node) {
         res.end(JSON.stringify({ path: filePath, text: text }));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
-    // No annotations and no annotate: ANNOTATIONS ARE THE NODE'S ONLY (goal/G43.20). The two writes answer 204, no body.
     'save': { handler: function (req, res) {
       readJsonBody(req, FS_UNBOUNDED).then(function (body) {
         writeFsResult(res, fileSystem.saveFile(body.path, body.content, isOwner(req)));
@@ -376,7 +265,6 @@ function verbs(node) {
         writeFsResult(res, fileSystem.deleteFile(body.path, isOwner(req)));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
-    // LOCAL: this node's own disk.
   };
 }
 

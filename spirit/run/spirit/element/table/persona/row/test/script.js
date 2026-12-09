@@ -1,19 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/element/table/persona/row/test/script.js
-// The tests of spirit/element/table/persona/row/script.js, and of no other module (spec: ../row/script.md). Its own
-// test, owed since the rule "every production script has its own test" (goal/G47.1, box v72).
-// One persona row in the page (goal/G41.4): the fields the persona table names, handed to the tables' row element
-// (../row.js, tested in its own folder). The browser file runs in node on a window of its own; the row element is a
-// stand-in handed as spirit.requireScript's answer, keeping what it was handed. The same world
-// as the other tables' row tests. One test.run per test (goal/G47.2).
 
 const S = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -22,18 +14,12 @@ const ROW = 'spirit/element/table/row/script.js';
 function load(file) { return PAGE_LOAD.runAsPage(file); }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
-// A place on the spirit object itself, spirit.<its path> (goal/G49.23: no spirit.required; its first key spirit the object).
 const at = function (place) { return String(place).split('.').slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, global.window.spirit); };
 
-// ── the world: a window of its own, the row element a stand-in ──
-// W.made: each row element made, { container, o, destroyed }. W.held: while set, the row element's file has not loaded yet.
 const W = { required: [], made: [], held: null };
 function world() {
   global.window = { spirit: { elements: {}, get element() { return this.elements; }, set element(v) { this.elements = v; }, isBrowser: function () { return false; } } };
   global.spirit = global.window.spirit;
-  // THE ROW ELEMENT'S STAND-IN IS requireScript's ANSWER (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's
-  // answers ... never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a
-  // function... or fail/throw"): the tables' row element for its path, the agent branch's interface an empty object.
   W.row = { create: function (container, o) { const m = { container: container, o: o, destroyed: false, destroy: function () { m.destroyed = true; } }; W.made.push(m); return m; } };
   const STANDS = {}; STANDS[ROW] = W.row; STANDS['spirit/app/agent/script.js'] = {};
   global.window.spirit.requireScript = function (p) {
@@ -43,7 +29,6 @@ function world() {
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
 }
-// The page's detail pane: look(table) gives the title row its icon and name; each ask kept.
 const looks = [];
 const detail = { look: function (t) { looks.push(t); return { icon: '•', name: 'the ' + t + ' look' }; } };
 const E = {};
@@ -62,21 +47,18 @@ test.run('before it runs, the page has no persona row element', 0.2, function ()
 }, test.limit.quick);
 test.run('it places spirit.element.table.persona.row, with create', 0.2, async function () {
   if (!W.up) return false;
-  // What this file requires is what is asked from here on; the runner's own asks come before it.
   W.from = W.required.length;
   load(FILE);
   await settle();
   E.row = at('spirit.element.table.persona.row');
   return (!!E.row && typeof E.row.create === 'function') || false;
 }, test.limit.quick);
-// "Its table's rows are the agent branch's cache (goal/G41.28) ... it is loaded here, with this element."
 test.run('as it loads, it requires the agent branch\'s interface, spirit/app/agent/script.js, and no data.js', 0.2, function () {
   if (!W.up) return false;
   const own = W.required.slice(W.from);
   return (own.indexOf('spirit/app/agent/script.js') !== -1 && !own.some(function (p) { return /data\.js$/.test(p); })) || false;
 }, test.limit.quick);
 
-// ── create(container, id, added, detail): the row element, handed the persona table's fields ──
 test.run('create, given a container, an id, added as true and the detail pane, makes the tables\' row element in that container', 0.2, async function () {
   if (!E.row) return false;
   E.box = { id: 'box' };
@@ -101,18 +83,15 @@ test.run('the title row\'s look is the detail pane\'s look of the persona table'
   if (!E.m) return false;
   return (looks.indexOf('persona') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the persona look') || false;
 }, test.limit.quick);
-// NO BUNDLE (goal/G49.39, box v12: "the agent's persona and job bundle field is dropped").
 test.run('its fields are the persona table\'s label, persona and model, and no bundle', 0.2, function () {
   if (!E.m) return false;
   return JSON.stringify(plain(E.m.o.fields).filter(function (f) { return f.field !== 'temperature'; })) === JSON.stringify([{'field':'label','kind':'name'},{'field':'persona','kind':'code'},{'field':'model','kind':'pick','pick':'model'}]) || false;
 }, test.limit.quick);
-// goal/G49.48, box v7: "A persona is configured with a model where it had a provider."
 test.run('its model is chosen by the same model pick the job\'s detail has', 0.2, function () {
   if (!E.m) return false;
   const m = fieldOf('model');
   return (!!m && m.kind === 'pick' && m.pick === 'model' && !fieldOf('provider')) || false;
 }, test.limit.quick);
-// goal/G49.51, box v18, point 12: "It is edited in the job row's and the persona row's editor" (temperature, the optional field of point 11).
 test.run('it has a field Temperature, for temperature', 0.2, function () {
   if (!E.m) return false;
   const f = fieldOf('temperature');
@@ -146,15 +125,13 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   return W.made.length === n || false;
 }, test.limit.quick);
 
-// ITS MODEL DROPDOWN, ASKED OF A REAL BROWSER (goal/G49.48, box v13, point 14: "A persona's model dropdown leaves out every
-// model with any task named; a job's offers all"). A scratch node with the agent on, models asked from a stand-in provider.
 (function () {
   const { scratchNode, chromePage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
   const B = { node: null, chrome: null, server: null };
   test.after(async function () {
-    try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) { /* gone */ }
-    try { if (B.server) B.server.close(); } catch (e) { /* gone */ }
-    try { if (B.node) await B.node.release(); } catch (e) { /* gone */ }
+    try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }
+    try { if (B.server) B.server.close(); } catch (e) {  }
+    try { if (B.node) await B.node.release(); } catch (e) {  }
   });
   const call = async function (name, args) {
     try { const r = await fetch(B.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
@@ -186,10 +163,6 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     return (!!shown && String(await t()).indexOf('m-painter') === -1) || false;
   }, test.limit.slow, { why: 'the page draws the dropdown' });
 
-  // TEMPERATURE, ASKED OF A REAL BROWSER (goal/G49.51, box v18, points 11 and 12 and test 12: "The job row's and the persona row's
-  // editors show temperature on the slider, \"model default\" while unset; set it, leave the field: it saves, and shows the same
-  // after a reload; reset: it is unset again."). THE BOX NAMES NO CONTROL FOR THE RESET: assumed here, in this one place, to be a
-  // button of the row whose text, title or aria-label says "reset" (point 12: "a reset to the default"). Unset is -1 (point 11).
   const SLIDER = "document.querySelector('#row input[type=range]')";
   const draw = function () {
     return page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/persona/row/script.js'); }).then(function (R) { var o = document.getElementById('row'); if (o) o.remove(); var d = document.createElement('div'); d.id = 'row'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); R.create(d, '" + B.persona + "', false, { look: function (t) { return { icon: '•', name: t }; } }); return true; }, function () { return false; })");
@@ -211,7 +184,6 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const r = await call('spirit.app.agent.persona.get', { id: B.persona });
     return (!!shown && !!s && s.min === 0 && s.max === 2 && /model default/.test(s.text) && !!r && r.temperature === -1) || false;
   }, test.limit.slow, { why: 'the page draws the row' });
-  // Point 12: "a blue to red gradient".
   test.run('the slider\'s track runs from blue to red', 0.2, async function () {
     if (!B.persona) return false;
     const ok = await page("(function () { var all = document.querySelectorAll('#row, #row *'); for (var k = 0; k < all.length; k++) { var g = getComputedStyle(all[k]).backgroundImage || ''; if (g.indexOf('gradient') === -1) continue; var c = g.match(/rgba?\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+/g) || []; if (c.length < 2) continue; var n = function (t) { return t.match(/\\d+/g).map(Number); }; var a = n(c[0]), z = n(c[c.length - 1]); if (a[2] > a[0] && z[0] > z[2]) return true; } return false; })()");
@@ -236,23 +208,19 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   }, test.limit.slow, { why: 'the page saves the row' });
 }());
 
-// ── the provider filter in the persona's Model picker, in a real page (goal/G49.54; Andy: "I'm still missing a provider filter in the model
-// search everywhere, i have 3 different providers offering gemma-4-26B-A4B-it"): two providers with models, a persona, the editor in Chrome ──
 (function () {
   const R = { node: null, chrome: null, server: null, persona: '' };
   test.after(async function () {
-    try { if (R.chrome && R.chrome.kid) R.chrome.kid.kill(); } catch (e) { /* gone */ }
-    try { if (R.server) R.server.close(); } catch (e) { /* gone */ }
-    try { if (R.node) await R.node.release(); } catch (e) { /* gone */ }
+    try { if (R.chrome && R.chrome.kid) R.chrome.kid.kill(); } catch (e) {  }
+    try { if (R.server) R.server.close(); } catch (e) {  }
+    try { if (R.node) await R.node.release(); } catch (e) {  }
   });
   const rCall = async function (name, args) {
     try { const r = await fetch(R.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
   };
   const rPage = function (code) { return R.chrome.evaluate(code); };
   const sleep = function (ms) { return PAGE_LOAD.sleep(ms); };
-  // The model names the open Model picker lists: what is seen of the page between its heading and the end.
   const offered = async function () { return String(await rPage("(function () { var t = document.getElementById('pr').innerText; return (t.match(/gemma-[ab]|other-a/g) || []).sort().join(','); }())")); };
-  // The picker's own field is the one saying Pick a model; every other dropdown field of the picker is a provider filter.
   const open = function () { return rPage("(function () { var b = Array.from(document.querySelectorAll('#pr button')).filter(function (x) { return /Pick a model|gemma|other-a/.test(x.innerText) && /field$/.test(x.id); })[0]; if (b) b.click(); return !!b; }())"); };
   const providerFields = function () { return rPage("Array.from(document.querySelectorAll('#pr button')).filter(function (b) { return /field$/.test(b.id) && /all providers/.test(b.innerText); }).length"); };
   const pressWords = function (words) { return rPage("(function () { var all = Array.from(document.querySelectorAll('*')).filter(function (e) { return e.getClientRects().length > 0 && String(e.textContent).trim() === " + JSON.stringify(words) + " && !Array.from(e.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(words) + "; }); }); if (all.length) all[all.length - 1].click(); return all.length; }())"); };

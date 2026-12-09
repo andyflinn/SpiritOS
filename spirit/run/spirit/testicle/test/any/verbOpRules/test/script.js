@@ -1,10 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/verbOpRules/test/script.js
-// THE VERB OP RULES MODULE ON A TREE OF ITS OWN (goal/G49.49; spec: ./script.md). Two branches are planted in a scratch run
-// made a git tree (the module reads the verb files from git), one whose verb takes no op and one whose verb does; ../script.js
-// judges each, its tests kept here and not reported, and the verdict of the rule's title is read.
 
 const fs = require('fs');
 const path = require('path');
@@ -12,11 +8,10 @@ const { execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/verbOpRules/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/verbOpRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 
 const KEEPS = 'spirit/zz/keeps/script.js';
@@ -31,7 +26,6 @@ plant('spirit/zz/sets/flag.json', '{ "request": { "on": "x?" }, "reply": { "on":
 const GIT = { made: false };
 try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); execFileSync('git', ['add', '-A'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
-// What checks says for one path, kept and not reported; the verdict of one title, true, false, or null when it was not said.
 const ONE = 'none of its verbs takes an op: each action is a verb of its own';
 const TREE = 'no verb takes an op: each action is a verb of its own, with its own verb file';
 async function verdict(scriptPath, title) {
@@ -69,7 +63,6 @@ test.run('judging the tree with no verb taking an op, it is green', 0.4, async f
   plant('spirit/zz/breaks/table.json', '{ "request": { "id": "x?" } }\n');
   return (await verdict('', TREE)) === true;
 }, test.limit.quick);
-// Andy, 2026-12-08: "a verbs request and reply type can have optional argument, i NEVER forbade that."
 test.run('a planted verb that reads when given nothing and sets when given a field is not judged: no get-and-set title is said, and the op check keeps it', 0.4, async function () {
   const oneTitle = 'none of its verbs gets and sets in one: a read verb and a set verb are two';
   const treeTitle = 'no verb gets and sets in one: a whole-optional request its reply echoes is a read verb and a set verb';

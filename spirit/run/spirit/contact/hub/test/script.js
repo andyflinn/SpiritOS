@@ -1,27 +1,16 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/contact/hub/test/script.js
-// HUB.JS DECODES NO PACKET ITSELF (goal/G43.23, item 8; spec: ./script.md). The box: "hub.js decodes packets
-// itself, against the one decoder (G16.5)." The one decoder is arrivals.js envelopeOf. hub.js's code
-// is read with its comments left out. No node, no port.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-// The spirit object first: the reporter loads it for its reports and puts the global back as it found it, so a module
-// that reads the global spirit (arrivals.js) finds it only when the suite loaded it before the reporter.
 require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/hub/' + name + tempAsked); }
-// THE DATABASES IT OPENS ARE CLOSED BEFORE ITS TEMP FOLDER GOES (goal/G47.1, no pollution; testicle's "it leaves no temp
-// folder behind", red on Andy's node 2026-11-18): Windows deletes no open file, so a database still open kept the folder.
-// Every DatabaseSync opened from here on, by the test or by what it requires, is recorded and closed first.
 const OPEN_DBS = [];
 {
   const sqlite = require('node:sqlite');
@@ -29,8 +18,8 @@ const OPEN_DBS = [];
   sqlite.DatabaseSync = class extends RealDb { constructor() { super(...arguments); OPEN_DBS.push(this); } };
 }
 test.after(function () {
-  OPEN_DBS.forEach(function (d) { try { d.close(); } catch (e) { /* closed */ } });
-  try { fs.rmSync(tempFolder.path('spirit/test/hub'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
+  OPEN_DBS.forEach(function (d) { try { d.close(); } catch (e) {  } });
+  try { fs.rmSync(tempFolder.path('spirit/test/hub'), { recursive: true, force: true }); } catch (e) {  }
 });
 const HUB = path.join(RUN, 'spirit', 'contact', 'hub', 'script.js');
 
@@ -40,15 +29,12 @@ function code(file) {
     .replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
 }
 
-// The world.
 const W = {};
 test.run('spirit/contact/hub/script.js is there', 0.2, function () {
   W.there = fs.existsSync(HUB);
   W.c = W.there ? code(HUB) : '';
   return W.there || false;
 }, test.limit.quick);
-// The read sees code, not only comments: the hub's own functions are there. Its packet.encode went with the puppet sender
-// (goal/G49.24, box v18), so that is no longer the mark.
 test.run('hub.js\'s code, with its comments left out, still holds its functions (shadow, learnPresence), so the read sees code', 0.2, function () {
   return (/\bfunction shadow\(/.test(W.c || '') && /\bfunction learnPresence\(/.test(W.c || '')) || false;
 }, test.limit.quick);
@@ -58,21 +44,16 @@ test.run('the one decoder, arrivals.js envelopeOf, is there', 0.2, function () {
   return typeof envelopeOf === 'function' || false;
 }, test.limit.quick);
 
-// hub.js decodes no packet.
 test.run('hub.js\'s code has no packet.decode, nor any decode of its own', 0.2, function () {
   if (!W.there) return false;
   let offenders = 0;
   W.c.split('\n').forEach(function (l) {
-    // A TextDecoder's decoder.decode is bytes, not a packet.
     const s = l.replace(/\bdecoder\.decode\(/g, '');
     if (/\bpacket\.decode\b|\.decode\s*\(|\bdecode\s*\(/.test(s)) offenders++;
   });
   return !offenders || false;
 }, test.limit.quick);
 
-// THE ROUTE CACHING GOES (goal/G47.1, box v69; Andy: "We can probably shut down the \"route-caching\" crap"): "A post
-// carries no hints: the node sends none". chooseRoute answers where a post goes: a peer the node once heard a route for
-// (planted in node.db while the store still takes one), named by no relay, goes to the first relay held, with no hints.
 const PEER_KEY = 'MCowBQYDK2VwAyEAROUTEROUTEROUTEROUTEROUTEROUTEROUTEROUTEROU=';
 let chosen = null;
 test.run('on a scratch node that once heard a route for a peer, chooseRoute for that peer with one relay held sends the post there', 0.2, function () {
@@ -90,12 +71,8 @@ test.run('a post carries no hints: chooseRoute answers none for a peer whose rou
   if (!chosen) return false;
   return chosen.hints === undefined || false;
 }, test.limit.quick);
-test.after(function () { try { if (W.routeHome) fs.rmSync(W.routeHome, { recursive: true, force: true }); } catch (e) { /* scratch */ } });
+test.after(function () { try { if (W.routeHome) fs.rmSync(W.routeHome, { recursive: true, force: true }); } catch (e) {  } });
 
-// FORGETTING A CONTACT REVOKES ALL ITS GRANTS (goal/G47.4, Q3; Andy: "When you forget a contact, should the node revoke all
-// of its grants at once?" "yes. it should."). On a scratch node with an identity of its own, a kept contact holding two
-// grants is forgotten through the hub's forget, as the node's verb asks it; then the node's grants table holds none of
-// that key's, and another key's grant stands.
 const FORGOT_KEY = 'MCowBQYDK2VwAyEAFORGETFORGETFORGETFORGETFORGETFORGETFORGET=';
 const KEPT_KEY = 'MCowBQYDK2VwAyEAKEPTKEPTKEPTKEPTKEPTKEPTKEPTKEPTKEPTKEPTKE=';
 test.run('on a scratch node, forgetting a contact answers 200, forgotten', 0.2, async function () {
@@ -130,17 +107,11 @@ test.run('forgetting a contact leaves another key\'s grants', 0.2, function () {
   return JSON.stringify(W.store.paths(KEPT_KEY)) === '["desk.chat"]' || false;
 }, test.limit.quick);
 
-// A node's card, signed by that node, naming its owner (spirit/nodeCard/script.js, owner): what the star is read from (below).
 const ownCardOf = function (id, owner) {
   const fields = { name: 'a node', description: 'd', publicKey: id.publicKey, sealKey: id.sealPublicKey || 'SEAL', at: 1, owner: owner };
   return JSON.stringify({ v: 1, body: Object.assign({ ok: true }, fields, { sig: SPIRIT.requireScript('spirit/relayAuth/script.js').sign(id.privateKey, SPIRIT.requireScript('spirit/nodeCard/script.js').signable(fields)) }) });
 };
 
-// 😏 FACEABLE, AND THE STAR FROM OWNERSHIP ALONE (goal/G47.4, box v33: "the star is shown as before on nodes and relays and
-// is set only by true ownership (the signed card names this node as owner); no button or verb changes it", "😏 is the row
-// field faceable, set by the new verb contact.faceable {key, faceable}, for a relay this node holds a seat on only; it does
-// what own did", "contact.own goes"; Andy: "green? then go."). On a scratch node: a seated relay, a relay with no seat, and
-// two nodes whose signed cards name this node and nobody. The hub's handler for faceable is found by its name.
 const faceAsk = function (key, on) {
   return new Promise(function (resolve) {
     const res = { status: 0, body: '', writeHead: function (s) { res.status = s; }, setHeader: function () {}, end: function (b) { res.body = String(b || ''); resolve(res); } };
@@ -201,10 +172,6 @@ test.run('a node whose card names no owner has no star', 0.2, function () {
   return row.mine !== true || false;
 }, test.limit.quick);
 
-// FORGETTING A RELAY (goal/G49.11, box v9: "contact.forget will be modified to implement the relay.remove part, if the contact
-// row is a relay"; "that part: the relay off the node's list and its seat record cleared, with remove's refusals: noderoutes.net
-// is never removed, nor your own relay, nor a relay still holding this node's seat, nor the node's last public relay"). On a
-// scratch node: noderoutes.net, a relay this node is seated on, and a plain public relay, each a row of seen, kept.
 const forgetRelay = function (key) {
   return new Promise(function (resolve) {
     const res = { status: 0, body: '', writeHead: function (s) { res.status = s; }, setHeader: function () {}, end: function (b) { res.body = String(b || ''); resolve(res); } };
@@ -234,10 +201,6 @@ test.run('forgetting noderoutes.net is refused, and it stays on the list', 0.4, 
   const a = await forgetRelay(W.kept);
   return (a.status >= 400 && a.status < 500 && listedKeys().indexOf(W.kept) !== -1) || false;
 }, test.limit.quick);
-// LEAVING AND FORGETTING A RELAY FAIL ONLY FOR ITS OWNER (goal/G49.55; Andy, 2026-12-08: "i can't leave/or forget a relay if the relay
-// doesn't answer a call to remove me as member of that relay. if the relay call fails, my leave/forget must still succeed, it is the
-// relay's problem to shed a member in time, or the relay owners problem to eject a member", and "leave and forget may only fail if
-// you're the relays owner"). This replaces the refusal this test held for a relay still holding the seat.
 test.run('forgetting a relay still holding this node\'s seat takes it off the list, the relay having been asked nothing', 0.4, async function () {
   if (!W.relayHub) return false;
   const a = await forgetRelay(W.seatRelay);
@@ -265,9 +228,6 @@ test.run('leaving a relay that answers with a refusal still clears the seat on t
   const row = relayKeys.byUrl(W.relayHome, 'https://grumpy.example') || {};
   return (a.ok === true && !row.seated) || false;
 }, test.limit.quick);
-// A RELAY THAT NEVER ANSWERS (Andy, 2026-12-08, 05:51, andy-ubuntu, on a node already running b952a58fc: "leave this relay
-// (spirit.andyflinn.com) hangs"): the post is neither answered nor refused, it just stays pending. Leave still gives up on it and clears
-// the seat, within a few seconds.
 test.run('leaving a relay whose answer never comes still clears the seat on this node within five seconds, and succeeds', 0.4, async function () {
   if (!W.relayHub) return false;
   const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -296,10 +256,6 @@ test.run('forgetting a plain relay, with noderoutes.net still listed, takes it o
   return (a.status === 200 && listedKeys().indexOf(W.plainRelay) === -1 && listedKeys().indexOf(W.kept) !== -1) || false;
 }, test.limit.quick);
 
-// ── THE OWNER'S OWN NODE LETS HIS JOIN BY EMAIL THROUGH (goal/G49.37, box v6: "the owner's own node lets his join by email through: its
-// own check, which refuses a join on a relay whose card says no sendMail ("this relay sends no mail, so it takes no join",
-// spirit/contact/hub/script.js), passes the owner, known by the card's ownerKey, as the form does") ── A node of its own, seated on
-// no relay; its router a stand-in that answers the relay's card and keeps every join it is asked for.
 const J = { hub: null, me: '' };
 function joinWith(ownerKey) {
   const joins = [];
@@ -334,10 +290,8 @@ test.run('the same card with another ownerKey is still refused: this relay sends
   const r = await joinWith(other);
   return (r.joins.length === 0 && r.lines.some(function (l) { return /this relay sends no mail, so it takes no join/.test(l); })) || false;
 }, test.limit.quick);
-test.after(function () { try { if (J.home) fs.rmSync(J.home, { recursive: true, force: true }); } catch (e) { /* scratch */ } });
+test.after(function () { try { if (J.home) fs.rmSync(J.home, { recursive: true, force: true }); } catch (e) {  } });
 
-// 16. THE PARTNERS' RANKING GOES (goal/G49.43, box: "hub.js's ranking of rows viaPartner, left from before partners went (goal/G22.6),
-// goes."): the code of spirit/contact/hub/script.js, its comments aside, names no viaPartner.
 test.run('hub.js ranks no row viaPartner: the code names it nowhere', 0.2, function () {
   let t = '';
   try { t = fs.readFileSync(path.join(RUN, 'spirit', 'contact', 'hub', 'script.js'), 'utf8'); } catch (e) { return false; }

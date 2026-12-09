@@ -1,28 +1,10 @@
 'use strict';
 
 require('../../../script.js');
-// spirit/run/spirit/element/oneShotJobElement/test/script.js
-// The tests of spirit/element/oneShotJobElement/script.js, and of no other module (goal/G49.58, step 5, red 2). A real Chrome on a scratch
-// node's face page, with a one-shot job app planted in the scratch tree; neither Andy's node nor an agent's is touched.
-//
-// THE COMMON ELEMENT OF EVERY ONE-SHOT JOB APP (Andy, 2026-12-08 13:10: "make a fucking element that supplies all common parts, and then
-// the jobs element only needs to fill that template"; 13:18 and after: a type may name the element that draws it): it wraps
-// spirit.element.monitor.task (the run button, the status line, busy until the node answers; "no second run row, no second status line",
-// cw), and adds the argument form: one field per argument of the app's run verb, from introSpector's fieldsOf and argsOf; the field's
-// face is the element its type names (the member face, optional on any type; Andy 13:41), else the widgets exception of the job
-// element's own call, else the plain input.
-//
-//   spirit.element.oneShotJobElement.create(host, { app, widgets }) -> { destroy }   (cw's yes, the names mine)
-//   what it draws carries data-part: field:<argument> per argument, run (the button), status (the box of the status line)
-//
-// Planted: zzone, a cgi app whose run takes a word and a pick and publishes the word it got; zzFaced, a type that names the face
-// spirit/element/zzFacePick/script.js; and zzWidgetX, an element for the widgets exception. The line is one: the app's last {state, text}
-// (cw, box v29), so no data-part line is judged here.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -44,7 +26,6 @@ function plant(run) {
   const state = path.join(run, 'spirit', 'state', 'app', 'zzone');
   fs.mkdirSync(state, { recursive: true });
   fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
-  // A type that names its face (the member face, optional on any type), and the two elements it and the widgets exception draw with.
   const type = path.join(run, 'spirit', 'type', 'string', 'zzFaced');
   fs.mkdirSync(type, { recursive: true });
   fs.writeFileSync(path.join(type, 'script.js'), "'use strict';\nmodule.exports = { defaultValue: function () { return ''; }, ruleDescription: function () { return 'any text'; }, isValid: function () { return true; }, face: 'spirit/element/zzFacePick/script.js' };\n");
@@ -57,21 +38,18 @@ function plant(run) {
 
 let node, chrome, loaded;
 test.after(function () {
-  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
-  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
+  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
+  try { if (node && node.child) node.child.kill(); } catch (e) {  }
+  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
-// Mounted in a container of its own, #one-<name>, with the widgets it is handed; what it draws, read from the page.
 const mount = function (name, widgets) {
   return chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "one-' + name + '"; document.body.appendChild(c); window["o_' + name + '"] = spirit.element.oneShotJobElement.create(c, { app: "spirit/app/zzone/script.js", widgets: ' + JSON.stringify(widgets || {}) + ' }); return true; }())');
 };
 const look = function (name) {
   return chrome.evaluate('(function () { var c = document.getElementById("one-' + name + '"); if (!c) return JSON.stringify({ none: true }); var q = function (s) { return c.querySelectorAll(s); }; var f = function (key) { var b = c.querySelector("[data-part=\\"field:" + key + "\\"]"); return b ? { there: true, inputs: b.querySelectorAll("input,textarea").length || (b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? 1 : 0), widgets: Array.prototype.map.call(b.querySelectorAll("[data-widget]"), function (w) { return w.getAttribute("data-widget"); }), faces: Array.prototype.map.call(b.querySelectorAll("[data-widget]"), function (w) { return w.getAttribute("data-face"); }) } : { there: false }; }; var run = c.querySelector("[data-part=run]"); var st = c.querySelector("[data-part=status]"); return JSON.stringify({ word: f("word"), pick: f("pick"), runs: q("[data-part=run]").length, runIsButton: !!(run && (run.tagName === "BUTTON" || run.querySelector("button"))), statuses: q("[data-part=status]").length, buttons: q("button").length, status: st ? st.textContent : "", html: c.innerHTML }); }())').then(JSON.parse);
 };
-// WHERE EACH PART SITS: the bubble is the one-row form's (.shell-row-form), and what it holds in order (Andy, 2026-12-08 21:36: "YOU CAN'T PUT THE FUCKING DROPDOWN INTO THE ROW FORM???",
-// 21:37: "GO FIX IT! ASSERT IT."). Where the status line sits in the bubble is the one-row form's own (its span), judged only as inside it.
 const where = function (name) {
   return chrome.evaluate('(function () { var c = document.getElementById("one-' + name + '"); var rows = c.querySelectorAll(".shell-row-form"); var f = c.querySelector("[data-part=\\"field:pick\\"]"); var g = c.querySelector("[data-part=\\"field:word\\"]"); var run = c.querySelector("[data-part=run]"); var st = c.querySelector("[data-part=status]"); var row = rows[0] || null; var before = function (a, b) { return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }; return JSON.stringify({ rows: rows.length, fieldIn: !!(row && f && row.contains(f)), wordIn: !!(row && g && row.contains(g)), runIn: !!(row && run && row.contains(run)), statusIn: !!(row && st && row.contains(st)), fieldBeforeRun: before(f, run), runBeforeStatus: before(run, st) }); }())').then(JSON.parse);
 };

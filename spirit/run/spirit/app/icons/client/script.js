@@ -1,25 +1,9 @@
 'use strict';
-// spirit/run/spirit/app/icons/client/script.js
-// WHAT A CLIENT KNOWS OF THE ICON SET, IN THE icons BRANCH'S OWN FOLDER (goal/G43.19; the box: "it implements a
-// database-table interface, also reflected in api.js and data.js"). A page loads it through its branch script (spirit/app/icons/script.js), the one file that requires it.
-//
-// THE BRANCH IS THIS FILE'S, AND ONLY THIS FILE NAMES IT: every reader (the Icons face) asks spirit.app.icons.client.
-//   icons   glyph -> { glyph, keywords }, what icon.search answered (seated by the list that is a view of it), and every
-//           row a run publishes: { icons: { row } } for a row added or changed, { icons: { glyph, removed: true } } for one
-//           gone, as the job's app of spirit.app.icons (the box, 10: "data.js on every open page follows that one job").
-// Every event ends in set or del; it asks nothing.
 (function client(given, out) {
-  // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
-  // branch's client/script.js by its path"): the object is put out as the file runs, so
-  // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
   var ICONS = 'icons';
   var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
-  // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
-  // again with it once it has loaded.
-  // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
-  // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.app.icons', function (HOME) {
     D.addTranslator({
@@ -32,11 +16,6 @@
         if (r && typeof r === 'object' && r.glyph) V.set(ICONS + '/' + String(r.glyph), { glyph: String(r.glyph), keywords: Array.isArray(r.keywords) ? r.keywords.map(String) : [] });
       },
     });
-    // THE READS, ANSWERED HERE:
-    //   rows()        every icon kept, glyph -> row
-    //   row(glyph)    one icon, or null
-    //   watch(fn)     fn(glyph, row) on every change, row undefined once it is gone; answers its release
-    //   branch        the icons' whole path, for a list that is a view of it (probabilitySearch's data)
     return {
       rows: function () { return HOME.branch(ICONS); },
       row: function (glyph) { return glyph ? HOME.get(ICONS + '/' + glyph) || null : null; },

@@ -1,12 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/type/object/manifest/test/script.js
-// The tests of spirit/type/object/manifest/script.js, and of no other module (goal/G49.29, box v15: "the manifest file stands at
-// <appFolder>/manifest.json", "it is defined in spirit.type.object.manifest", "the manifest will be small and flat, without
-// sub-objects"; "three mandatory trunk level fields": icon spirit.type.string.glyph, label spirit.type.string.label, intrinsic
-// spirit.type.boolean; "remote:spirit.type.boolean", optional; "spirit.type.object.manifest no longer has a shell member", "no more
-// node section"). A type script.js is an object of static functions (goal/G48.4): defaultValue() passes its own check,
-// isValid(v) answers true or throws. Each field's good and bad values are its own type's, read from that type.
 
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +18,6 @@ test.run('spirit/type/object/manifest/script.js exists and loads', 0.2, function
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object' && typeof T.isValid === 'function' && typeof T.defaultValue === 'function') || false;
 }, test.limit.quick);
-// The fields' own types, a value each takes (its default) and one each refuses (a number).
 const GLYPH = LOADER.requireScript('spirit/type/string/glyph/script.js');
 const LABEL = LOADER.requireScript('spirit/type/string/label/script.js');
 const BOOL = LOADER.requireScript('spirit/type/boolean/script.js');
@@ -70,7 +62,6 @@ test.run('what is no object is refused: null, a list, a string, a number', 0.4, 
   return [null, [], 'manifest', 5].every(throws) || false;
 }, test.limit.quick);
 
-// ── ITS MEMBERS (goal/G49.52, box v17, decided 1) ── The shape it hands the argument check is its members, under that one name.
 test.run('it holds its members under the one name members: icon, label, intrinsic and the optional remote and runArguments (goal/G49.58, Andy: runArguments:spirit.type.boolean)', 0.2, function () {
   if (!T) return false;
   const m = T.members;

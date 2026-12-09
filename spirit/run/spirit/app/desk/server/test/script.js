@@ -1,11 +1,6 @@
 'use strict';
 require('../../../../script.js');
 
-// spirit/run/spirit/app/desk/server/test/script.js
-// The tests of spirit/app/desk/server/script.js, and of no other module (spec: ./script.md; goal/G41.11). The desk runs as it
-// runs on a node: a process on its own pipe and a state folder of its own, seeded with a goal before it starts. A
-// pretend node stands where Andy's node is: it keeps what the desk publishes for his pages and what it sends each
-// subscribed desk in client mode; a branch's interface the desk reads from its own disc, never asking the node (goal/G49.45).
 
 const fs = require('fs');
 const path = require('path');
@@ -15,19 +10,12 @@ const { DatabaseSync } = require('node:sqlite');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
-// its temp folder, made empty when asked; nothing else builds a temp path"): each under its suite's route, removed after.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/desk/test/desk/' + name + tempAsked); }
-// Its folder is removed by the last after of this file, once its databases are closed and its servers stopped: on
-// Windows a folder holding an open database cannot be removed, and the suite was red on 'it leaves no temp folder behind'.
 const appClient = SPIRIT.requireScript('spirit/app/adapter/script.js');
 const packet = SPIRIT.requireScript('spirit/peer/packet/script.js');
 const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-// THE DESK RUNS FROM A COPY OF THE RUN TREE (never this checkout's own): spirit.js finds its node by the run tree's
-// spirit/state/environment.json, so a desk started from this tree would publish to the real node beside it. The copy's
-// environment.json names the pretend node below, and nothing reaches a real one.
 const SKIP = ['app-state', 'media', 'published', 'test'];
 function runCopy(dir, port) {
   fs.cpSync(RUN, dir, { recursive: true, filter: function (src) {
@@ -39,8 +27,6 @@ function runCopy(dir, port) {
   return path.join(dir, 'spirit', 'app', 'desk', 'server', 'script.js');
 }
 
-// THE DESK IS KNOWN BY ITS ID (goal/G49.19): its folder's path in dots, spirit.app.desk; its pipe from its folder, its row, its
-// calls, its branch in the node's branch list and the branch a subscribe names by that id.
 const ID = 'spirit.app.desk';
 const DIR = 'spirit/app/desk';
 const CW = { key: 'MCowBQYDK2VwAyEA' + 'deskProductTestCW'.padEnd(43, 'A') + '=', label: 'claude-windows' };
@@ -48,10 +34,6 @@ const ANDY = { owner: true, key: 'MCowBQYDK2VwAyEA' + 'deskProductTestOwner'.pad
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-// A DESK'S WORLD BEFORE IT STARTS, in today's tables as the desk writes them: each goal and its items, ids as written,
-// the goal in design, its items out of design, the last goal current. The desk reads them at start; no old file is
-// moved in (Andy, goal/G47.1: "old files or tables should not be mended, THE SHOULD BE FUCKING KILLED AND ELIMINATED
-// FOREVER!"), and a verb cannot make a goal of a chosen number.
 function seed(stateDir, sessions) {
   fs.mkdirSync(stateDir, { recursive: true });
   const db = new DatabaseSync(path.join(stateDir, 'desk.db'));
@@ -85,7 +67,6 @@ function seed(stateDir, sessions) {
 function plantOldRules(stateDir) {
   const db = new DatabaseSync(path.join(stateDir, 'desk.db'));
   try {
-    // As the desk made them before rules went out (spirit/app/desk/engine/script.js, before goal/G47.4).
     db.exec('CREATE TABLE IF NOT EXISTS rules (n INTEGER PRIMARY KEY AUTOINCREMENT, rule INTEGER NOT NULL, at TEXT NOT NULL, by TEXT NOT NULL, type TEXT NOT NULL, label TEXT NOT NULL, status TEXT NOT NULL, text TEXT NOT NULL, autoAttach INTEGER NOT NULL DEFAULT 0);' +
       'CREATE INDEX IF NOT EXISTS rules_rule ON rules (rule);' +
       'CREATE TABLE IF NOT EXISTS rule_drafts (rule INTEGER PRIMARY KEY, at TEXT NOT NULL, text TEXT NOT NULL);' +
@@ -98,12 +79,6 @@ function plantOldRules(stateDir) {
   } finally { db.close(); }
 }
 function entriesOf(got) { return Array.isArray(got) ? got : got && Array.isArray(got.rows) ? got.rows : got ? [got] : []; }
-// ANDY'S NODE AS THE DESK SEES IT, on its one door (POST /spirit {verb, ...}): his pages' publishes
-// (spirit.publish, the row as app; goal/G49.23 Part 2: event.* are spirit.*) into pages; the event stream peerPost reads its answers on (spirit.subscribe); a
-// each post to a subscriber's desk listener (peer.post, a packet of kind 'call', { call: '<branch>.listener', args }; goal/G49.45)
-// into posts as {to, json},
-// every row of it into sent as {to, row}.
-// A job (spirit.job.create {command, args}) is started for real, as a node starts it, and kept in jobs with its exit.
 function pretendNode() {
   const pages = []; const posts = []; const sent = []; const streams = []; const deaf = new Set();
   const server = http.createServer(function (req, res) {
@@ -111,14 +86,10 @@ function pretendNode() {
     req.on('data', function (c) { raw += c; });
     req.on('end', function () {
       let b = {}; try { b = JSON.parse(raw); } catch (e) { b = {}; }
-      // ONE ENVELOPE (goal/G41.15): { call, args } at the door, read here as the verb and its arguments.
       if (b && typeof b.call === 'string') b = Object.assign({}, b.args || {}, { verb: b.call });
       if (b.verb === 'spirit.subscribe') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.write(': open\n\n'); streams.push(res); return;
       }
-      // A PEER POST AS THE NODE ANSWERS IT SINCE goal/G49.28: spirit.peer.post answers 202 {hash} at once, and the post's life
-      // streams as spirit.peer events on that hash, its end delivered, or failed when the peer never answers; the peer's answer
-      // comes as its own packet, re the hash (spirit/script.js peerPost; spirit/test/script.js plants the same).
       if (b.verb !== 'spirit.peer.post') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         if (b.verb === 'spirit.publish') { if (b.app) pages.push(b.app); res.end('{"ok":true}'); return; }
@@ -127,22 +98,17 @@ function pretendNode() {
       const hash = 'H' + Date.now() + Math.random();
       res.writeHead(202, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ hash: hash }));
-      const tell = function (kind, data) { setImmediate(function () { streams.forEach(function (s) { try { s.write('event: ' + kind + '\ndata: ' + JSON.stringify(data) + '\n\n'); } catch (e) { /* gone */ } }); }); };
+      const tell = function (kind, data) { setImmediate(function () { streams.forEach(function (s) { try { s.write('event: ' + kind + '\ndata: ' + JSON.stringify(data) + '\n\n'); } catch (e) {  } }); }); };
       let ask = null; try { ask = packet.decode(b.text); } catch (e) { ask = null; }
       const body = (ask && ask.body) || {};
       let answer = null;
-      // A subscriber is another node's desk in client mode (goal/G47.5): deskClient went with goal/G48.8. Its listener is called
-      // as { call: '<branch>.listener', args: { json } } (goal/G49.45).
       const sl = body.call === ID + '.listener' && body.args && typeof body.args === 'object' ? body.args : null;
       if (sl) {
         let got = null; try { got = JSON.parse(sl.json); } catch (e) { got = null; }
         posts.push({ to: String(b.to), json: sl.json, got: got });
-        // A delivery is one bundle of entries (spirit/server/app/script.js, goal/G41.12): { run, n, row, full? }, or the end of a
-        // full push, { run, n, full: true, end: true }. sent holds each entry's row, and the end entry as it is.
         const rows = entriesOf(got).map(function (e) { return e && e.row && typeof e.row === 'object' ? Object.assign({ entry: e }, e.row) : e; });
         rows.forEach(function (row) { sent.push({ to: String(b.to), row: row }); });
         answer = { heard: true };
-        // A subscriber that is away: its post is seen and never answered, so it ends failed, as a relay ends one with no receipt.
         if (deaf.has(String(b.to))) { tell('spirit.peer', { hash: hash, status: 'failed', why: 'no-answer' }); return; }
       }
       const made = packet.encode('call', answer || { ok: false, code: 'no-such-verb' }, { re: hash });
@@ -159,8 +125,6 @@ const OTHER = { id: 'goal/G200', title: 'Another goal' };
 const OTHER_ITEMS = ['goal/G200.1', 'goal/G200.2', 'goal/G200.3', 'goal/G200.4', 'goal/G200.5', 'goal/G200.6'];
 
 
-// ── THE WORLD, SHARED BY THE TESTS IN ORDER ─────────────────────────────────────────────────────────────────────────────
-// What one test makes and a later one reads; a test whose world is missing says so and fails.
 const W = { pullKids: [] };
 const PULL = { id: 'goal/G300', title: 'Pull test' };
 const PULL_ITEMS = ['goal/G300.1', 'goal/G300.2', 'goal/G300.3'];
@@ -169,8 +133,6 @@ const pullSession = { goal: PULL, items: PULL_ITEMS.map(function (id) { return {
 const call = function (verb, args, caller) { const q = {}; q[verb] = args; return W.client.ask({ [ID]: q }, caller).then(function (r) { return (r && r.body) || {}; }, function () { return {}; }); };
 const facts = async function (id) { const r = await call('item.get', { id: id }, ANDY); try { return JSON.parse(r.item); } catch (e) { return {}; } };
 
-// ── THE POSITION (goal/G41.11, 0ebb4abd; Andy: "(if it restarts or similar) it calls the "subscribe/(connect)"
-// verb do desk, (re-use that verb) with the position number as argument") ─────────────────────────────────────────
 const rowsTo = function (key, from) { return W.node.sent.slice(from).filter(function (x) { return x.to === key; }).map(function (x) { return x.row; }); };
 const isEnd = function (r) { return !!r && r.full === true && r.end === true; };
 const pushEnded = function (key, from) { return rowsTo(key, from).some(isEnd); };
@@ -180,8 +142,6 @@ const wholeOf = function (rows) { return rows.filter(function (r) { return r && 
 const sideOf = function (rows) { return rows.filter(function (r) { return r && typeof r.table === 'string' && !r.verb; }); };
 const lastOf = function (rows) { return rows[rows.length - 1]; };
 
-// A desk listens once a call of its own is answered, whatever the answer, never app-not-running: an app server answers no 'api'
-// since goal/G49.45.
 const listens = function (r) { return !!(r && r.status && r.status !== 503 && !(r.body && r.body.code === 'app-not-running')); };
 const startDesk = async function (name, values, sessions) {
   if (!W.node || !W.SERVER) return null;
@@ -194,28 +154,21 @@ const startDesk = async function (name, values, sessions) {
   const c = appClient.createAppClient({ rootDir: root });
   c.register(ID, p);
   W.pullKids.push(spawn(process.execPath, [server, JSON.stringify(values), '--pipe', p, '--state', st], {
-    // Its job id is the app's id, as the node starts it (goal/G49.19); spirit.publish refuses any other (goal/G49.23 Part 2).
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) }));
   let on = false;
-  for (let i = 0; i < 60 && !on; i++) { await sleep(150); try { on = listens(await c.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) { /* not yet */ } }
+  for (let i = 0; i < 60 && !on; i++) { await sleep(150); try { on = listens(await c.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
   if (!on) return null;
   return function (verb, args, caller) { const q = {}; q[verb] = args; return c.ask({ [ID]: q }, caller).then(function (r) { return (r && r.body) || {}; }, function () { return {}; }); };
 };
 
 test.run('a desk server starts for this suite', 0.2, async function () {
-  // A ONE-LETTER NAME: each desk of the cases below listens on a unix socket under <scratch>/<its name>/, and a socket's
-  // path is short (108 bytes); under this suite's route a longer name put desk-grants' socket past it.
   const scratch = W.scratch = ownTemp('d');
   const state = path.join(scratch, 'state');
   seed(state, [
     { goal: OTHER, items: OTHER_ITEMS.map(function (id) { return { id: id, title: 'Other ' + id }; }) },
     { goal: GOAL, items: ITEMS.map(function (id) { return { id: id, title: 'Item ' + id }; }) },
   ]);
-  // AN OLD DESK DATABASE'S RULE TABLES (goal/G47.4, box v36: "The old rule tables in an existing desk database: dropped by
-  // the node at start"): the three, each with a row, as a desk made before rules went out wrote them.
   plantOldRules(state);
-  // THE PIPE BY appClient.pipePathFor ALONE (Andy, 2026-10-27: "don't use unix sockets in tests, use
-  // appClient.pipePathFor"): a \\.\pipe\ name on Windows, the door's own place under the scratch folder elsewhere.
   const pipe = appClient.pipePathFor(scratch, DIR, process.platform);
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
   W.client = appClient.createAppClient({ rootDir: scratch });
@@ -225,19 +178,16 @@ test.run('a desk server starts for this suite', 0.2, async function () {
   W.SERVER = runCopy(path.join(scratch, 'run'), node.server.address().port);
   W.kid = spawn(process.execPath, [W.SERVER, '{}', '--pipe', pipe, '--state', state], {
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
-    // Its job id is the app's id, as the node starts it (goal/G49.19); spirit.publish refuses any other (goal/G49.23 Part 2).
     env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }),
   });
   let up = false;
-  for (let i = 0; i < 60 && !up; i++) { await sleep(150); try { up = listens(await W.client.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) { /* not yet */ } }
+  for (let i = 0; i < 60 && !up; i++) { await sleep(150); try { up = listens(await W.client.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
   if (!up) return false;
   W.up = true;
   await call('subscribe', { branch: ID }, CW);
   return true;
 }, test.limit.slow, { why: 'it starts a desk server' });
 
-// chat.search's since and before are UTC times (goal/G48.4, Q5): since keeps the lines from that time on, before the lines
-// before it; 0 is no limit.
 test.run('chat.search keeps the lines since a UTC time, and before one', 0.2, async function () {
   if (!W.up) return false;
   const pause = function () { return new Promise(function (r) { setTimeout(r, 30); }); };
@@ -252,11 +202,6 @@ test.run('chat.search keeps the lines since a UTC time, and before one', 0.2, as
   return (since.indexOf('zzNewerLine') !== -1 && since.indexOf('zzOlderLine') === -1 && before.indexOf('zzOlderLine') !== -1 && before.indexOf('zzNewerLine') === -1) || false;
 }, test.limit.quick);
 
-// A LINE'S FIRST WORD IS ITS to (goal/G48.8; Andy: "all desk needs to do is scan for a line starting with a \"word:\" ... and
-// throw it into a \"to\" field, that your wait can check. the field will contain \"all\", \"cw\", \"wsl\" or \"ubi\"", "desk
-// doesn't need to know and we can avoid unnecessary wakes", and of cw's "the first word of every chat line, lowercased, goes
-// into its to, checked against nothing": "agreed, no punctuation."). His lines here are his own forms of today.
-// The chat row a line was published with, as his pages heard it, and as the subscriber cw was sent it.
 const chatRowOf = async function (text) {
   for (let i = 0; i < 40; i++) {
     const page = W.node.pages.filter(function (o) { return o && o.table === 'chat' && o.row && o.row.text === text; })[0];
@@ -285,9 +230,6 @@ test.run('a line "The plainest rule" is published with to the, its first word lo
   return toIs('The plainest rule', 'the');
 }, test.limit.quick);
 
-// THE PLUNGER (goal/G49; Andy: "put the plunger back with one rowForm: ➕ \"Add blocking item\" [title-input] [Add-button],
-// which will add an item with <Title> blocking the goal/item it was created from."): the item item.add makes, given blocks,
-// names in its facts the item it blocks.
 test.run('item.add with blocks makes an item of that title whose facts name the item it blocks', 0.4, async function () {
   if (!W.up) return false;
   const made = await call('item.add', { goal: GOAL.id, title: 'zz blocking item', blocks: ITEMS[5] }, ANDY);
@@ -296,11 +238,6 @@ test.run('item.add with blocks makes an item of that title whose facts name the 
   return (f.title === 'zz blocking item' && JSON.stringify(f).indexOf('"' + ITEMS[5] + '"') !== -1) || false;
 }, test.limit.quick);
 
-// RULES GO OUT OF DESK (goal/G47.4, box v36; Andy: "Next we kill rules from desk. nobody observes them", "are we ready to
-// strip rules out of desk now?", "go!"): "The rules list on each goal and item goes", "The part that works out which rules
-// apply in which phase goes", "The three rule tables in the desk database (the rules, their drafts, their chat) are no
-// longer made", and the old ones are "dropped by the node at start". This world's desk.db had the three planted before it
-// started (plantOldRules, above).
 const tablesOf = function () {
   const db = new DatabaseSync(path.join(W.scratch, 'state', 'desk.db'), { readOnly: true });
   try { return db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(function (r) { return r.name; }); } finally { db.close(); }
@@ -316,11 +253,6 @@ test.run('an item answers no rules and no phase rules', 0.2, async function () {
   const it = await itemOf(ITEMS[0]);
   return (!!it && !('rules' in it) && !('phaseRules' in it)) || false;
 }, test.limit.quick);
-// THE LISTENER AND THE PUBLISHER'S VERBS, AUTO-VERBS OF EVERY appServer (goal/G47.5; Andy: "the streamListener must be an
-// auto-verb of spirit/server/app/script.js!", "they're both auto-verbs. MUST BE.", "PLEASE call the damn thing jus \"listener\", we
-// won't start using camelCase on intrinsic verbs"): the desk, a publisher only, serves listener, subscribe, unsubscribe and
-// remote in server mode, and no streamListener. An app server answers no 'api' tree since goal/G49.45, so each is asked with an
-// argument no verb takes: a verb it serves refuses the argument, one it does not serve answers no-such-verb; no handler runs.
 const askedWrong = async function (v) { try { return await W.client.ask({ [ID]: { [v]: { zzNoSuchArgument: 1 } } }); } catch (e) { return null; } };
 const servesVerb = async function (v) { const r = await askedWrong(v); return !!(r && r.status && r.status !== 503 && r.body && r.body.code !== 'no-such-verb'); };
 const lacksVerb = async function (v) { const r = await askedWrong(v); return !!(r && r.body && r.body.code === 'no-such-verb'); };
@@ -335,7 +267,6 @@ test.run('a goal answers no rules and no phase rules', 0.2, async function () {
   return (!!g && !('rules' in g) && !('phaseRules' in g)) || false;
 }, test.limit.quick);
 
-// bundles: a goal pushed whole reaches a subscribed client as bundles of rows
 test.run('a goal pushed whole sends its seven rows several to a post, not one post a row', 0.2, async function () {
   if (!W.up) return false;
   const node = W.node;
@@ -356,9 +287,6 @@ test.run('each post stays within one payload', 0.2, function () {
   if (!W.pushed) return false;
   return W.pushed.every(function (p) { return Buffer.byteLength(String(p.json), 'utf8') <= 16384; }) || false;
 }, test.limit.quick);
-// THE CURRENT GOAL IS ITS OWN STREAMED ROW (goal/G49.8, point 2; Andy: "the \"current\" selection is just another streamed
-// item, that part of the apps (desks) state....that's all.", "go!"; cw: { change, current: <goal id> }): the press above
-// made the other goal current, and that one row says so, to his pages and to a subscriber alike.
 const currentRows = function (rows) { return rows.filter(function (r) { return r && typeof r === 'object' && typeof r.current === 'string' && !r.verb && !r.table; }); };
 test.run('a goal made current is published as one current row naming it, to his pages and to a subscriber', 0.4, function () {
   if (!W.up) return false;
@@ -373,8 +301,6 @@ test.run('the goal leaves design mode', 0.2, async function () {
   return !!ended.change || false;
 }, test.limit.quick);
 
-// THE FILES AND CODE GO (goal/G48.8; Andy: "get rid of all item.files logic", "get rid of the idea that i need files before i
-// can end design", "\"code\" and all its logic goes"): an item with no file listed is his to Go, and there is no code press.
 test.run('his Go on an item with no file listed is taken', 0.2, async function () {
   if (!W.up) return false;
   const go = await call('press.go', { id: 'goal/G100.2' }, ANDY);
@@ -382,7 +308,6 @@ test.run('his Go on an item with no file listed is taken', 0.2, async function (
 }, test.limit.quick);
 
 
-// the box: a write too big for one answer is refused with the room of one, a write within it lands
 test.run('a box write too big for one answer has the desk name the room of one answer', 0.2, async function () {
   if (!W.up) return false;
   const tooBig = await call('box.write', { id: 'goal/G100.4', text: 'x'.repeat(20000), version: 0 }, ANDY);
@@ -391,7 +316,6 @@ test.run('a box write too big for one answer has the desk name the room of one a
 }, test.limit.quick);
 test.run('a box write to 80% of one answer lands', 0.2, async function () {
   if (!(W.room > 0)) return false;
-  // A short write first, so the box has been written twice for the check after this one.
   const v0 = (await facts('goal/G100.4')).version || 0;
   await call('box.write', { id: 'goal/G100.4', text: 'a short box', version: v0 }, ANDY);
   const v1 = (await facts('goal/G100.4')).version || 0;
@@ -399,9 +323,6 @@ test.run('a box write to 80% of one answer lands', 0.2, async function () {
   const big = await call('box.write', { id: 'goal/G100.4', text: red, version: v1 }, ANDY);
   return !!big.change || false;
 }, test.limit.quick);
-// goal/G47.1, Q16 (Andy, of the old box versions: "ALL OF THEM. KILL THEM. NOBODY READ THAT SHIT, THEY SHOULD NOT
-// EXIST."): after two writes of goal/G100.4's box the table holds one row of it, the newest, carrying the version
-// item.box answers.
 test.run('after two box writes the desk keeps only the item\'s newest box, with the version it answers', 0.2, async function () {
   if (!(W.room > 0)) return false;
   const v = (await facts('goal/G100.4')).version || 0;
@@ -411,7 +332,6 @@ test.run('after two box writes the desk keeps only the item\'s newest box, with 
   return (v >= 2 && rows.length === 1 && Number(rows[0].version) === v) || false;
 }, test.limit.quick);
 
-// the position: a subscribe without since bootstraps as before
 const FRESH = { key: 'MCowBQYDK2VwAyEA' + 'deskProductTestFRESH'.padEnd(43, 'A') + '=', label: 'fresh' };
 test.run('a subscribe with no since brings the current goal\'s facts whole, the goal and each of its six items', 0.2, async function () {
   if (!W.up) return false;
@@ -435,11 +355,7 @@ test.run('a subscribe with since 0 is the same as one with no since', 0.2, async
   return (sideOf(rowsTo(FRESH.key, zero)).length === 0 && wholeOf(rowsTo(FRESH.key, zero)).length >= memberIds.length) || false;
 }, test.limit.quick);
 
-// NOT CHECKED: a catch-up from a desk change number (the one stream protocol of goal/G41.12: a push is the whole
-// goal, then its end), and a subscriber kept after a failed delivery (Andy: "take the 3 seconds out, appServer.js
-// calls peerPost in the most basic way": a delivery left unanswered drops its subscriber, which subscribes again).
 
-// the position: every push ends with its end mark, { full: true, end: true }
 test.run('the last entry of a push is its end mark, with full and end both true', 0.2, function () {
   if (!W.plainRows) return false;
   return isEnd(lastOf(W.plainRows)) || false;
@@ -448,7 +364,6 @@ test.run('the end mark comes once per push', 0.2, function () {
   if (!W.plainRows) return false;
   return W.plainRows.filter(isEnd).length === 1 || false;
 }, test.limit.quick);
-// goal/G49.8, point 2: a new subscriber learns the current goal from its row, not from the order its goal.whole rows come in.
 test.run('a subscribe with no since brings the current row, naming the goal it pushes whole', 0.4, function () {
   if (!W.plainRows) return false;
   const goalRow = wholeOf(W.plainRows).filter(function (r) { return r.item.goal === ''; })[0];
@@ -457,19 +372,9 @@ test.run('a subscribe with no since brings the current row, naming the goal it p
 }, test.limit.quick);
 
 
-// ── goal/G43.3, THE LIST'S SEARCH (Andy: "reduce the number of fields that a front page ("list-tab") search returns for
-// every returned rows, so MORE rows fit into a search result. the search needs only those fields of a row that it
-// actually displays."; "when i open desk, i want to see immediately, the current goal, with all open items, or as many
-// as fit into the first search."; "the search filter [include closed] doesn't mean "exclude open ones"!!!!") ─────
-// goal/G43.3: items.search answers a row with what the List draws, so more rows fit
 const LIST_GOAL = { id: 'goal/G400', title: 'The list' };
 const LIST_ITEMS = Array.from({ length: 25 }, function (x, i) { return 'goal/G400.' + (i + 1); });
-// What the List's cells, its presses and its filters read (spirit/app/desk/element/desk/script.js deskRowCells, deskRowPresses, deskRowShown),
-// and nothing else.
 const LIST_FIELDS = ['id', 'goal', 'title', 'status', 'statusTone', 'buttons', 'asks', 'alert'];
-// THE GOAL'S ROW DRAWS MORE (found at the verify of f181acfb): the page reads the waiting count and the design state from
-// it (spirit/app/desk/element/desk/script.js deskWaitingOnAndy, deskDesignOn), and at open this answer is all it has. The
-// agent bubbles and the working blink went with goal/G48.8 (Andy: "get rid of the fucking bubbles").
 const GOAL_FIELDS = ['waiting', 'design'];
 const search = async function (ask, o) { const r = await ask('items.search', Object.assign({ text: '', currentGoalOnly: true, goalsOnly: false, includeClosed: false }, o || {}), ANDY); return { more: r.more === true, rows: (r.items || []).map(function (x) { try { return JSON.parse(x.label); } catch (e) { return {}; } }), keys: (r.items || []).map(function (x) { return x.key; }) }; };
 test.run('a desk of its own starts for the search cases', 0.2, async function () {
@@ -496,7 +401,6 @@ test.run('the goal\'s row carries the design state, as item.get says it', 0.2, a
   const whole = JSON.parse((await W.askS('item.get', { id: LIST_GOAL.id }, ANDY)).item || '{}');
   return ('design' in goalRow && goalRow.design === whole.design) || false;
 }, test.limit.quick);
-// His ruling of goal/G41.28 stands on the server: a search covers the whole row, and the chat.
 test.run('the server still searches what the row no longer carries: a chat word finds its item first', 0.2, async function () {
   if (!W.askS) return false;
   await W.askS('chat.add', { id: 'goal/G400.20', text: 'zebrafinch' }, ANDY);
@@ -506,7 +410,6 @@ test.run('the server still searches what the row no longer carries: a chat word 
 
 
 
-// goal/G43.3: [include closed] adds the closed rows, and the open ones stay in the first answer
 const MIX_GOAL = { id: 'goal/G500', title: 'Closed first' };
 const MIX_ITEMS = Array.from({ length: 45 }, function (x, i) { return 'goal/G500.' + (i + 1); });
 const CLOSED = MIX_ITEMS.slice(0, 40); const OPEN = MIX_ITEMS.slice(40);
@@ -536,9 +439,6 @@ test.run('with the include closed filter the open items come before the closed o
 }, test.limit.quick);
 
 
-// ── ONE VERB PER PRESS (goal/G49.50, box v2: "No verb switches on an argument"; "spirit.app.desk, each {id} -> {change},
-// refused as today"; "What each action does is unchanged: its fields, which are required, answers, refusals and published
-// rows.") ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const PG = { id: 'goal/G600', title: 'Presses' };
 const PI = ['goal/G600.1', 'goal/G600.2', 'goal/G600.3', 'goal/G600.4', 'goal/G600.5'];
 const PO = { id: 'goal/G700', title: 'Current at start' };
@@ -647,11 +547,10 @@ test.run('press.start-design with an empty id, on a desk with nothing open, star
 
 
 test.after(async function () {
-  W.pullKids.forEach(function (k) { try { k.kill(); } catch (e) { /* gone */ } });
-  try { if (W.kid) W.kid.kill(); } catch (e) { /* gone */ }
-  try { if (W.node) W.node.server.close(); } catch (e) { /* closed */ }
+  W.pullKids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
+  try { if (W.kid) W.kid.kill(); } catch (e) {  }
+  try { if (W.node) W.node.server.close(); } catch (e) {  }
   await sleep(200);
 });
 
-// THE LAST AFTER: its temp folder, once everything in it is closed (see the top of this file).
-test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/desk/test/desk'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/desk/test/desk'), { recursive: true, force: true }); } catch (e) {  } });

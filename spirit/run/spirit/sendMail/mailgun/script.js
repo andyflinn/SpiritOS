@@ -1,16 +1,7 @@
 'use strict';
 require('../../script.js');
 
-// spirit/run/spirit/sendMail/mailgun/script.js
-// A sendMail DRIVER: Mailgun (goal/G30.2). Loaded by spirit/sendMail/script.js when spirit/state/mail.json names it,
-// { "driver": "mailgun", "url": "https://api.mailgun.net", "domain": "spirit.andyflinn.com", "key": "..." }.
-//
-// One HTTPS post per mail to <url>/v3/<domain>/messages, user api and the key (HTTP basic), the fields from, to,
-// subject and text as a form; from is postmaster@<domain>. No library: their client does the same post.
-// The key never leaves this module: not in an answer, an error or a log line.
 
-// A sender over those settings, or null when a setting is missing. `fetchImpl` is the platform fetch unless a caller
-// hands another (a suite's fake).
 function create(settings, fetchImpl) {
   const v = settings || {};
   const url = String(v.url || '').trim().replace(/\/+$/, '');

@@ -1,29 +1,9 @@
 'use strict';
-// spirit/run/spirit/app/agent/client/script.js
-// WHAT A CLIENT KNOWS OF THE AGENT SERVER'S TABLES, IN THE agent BRANCH'S OWN FOLDER (goal/G41.28). Andy: "We're not done
-// until every branch of the API tree as a clientCacheManager, and clients can use that to organize their spirit.required.spirit.data". A
-// page loads it through its branch script (spirit/app/agent/script.js), the one file that requires it; it runs the translator into that page's spirit object, under the
-// node that served the rows.
-//
-// THE BRANCHES ARE THIS FILE'S, AND ONLY THIS FILE NAMES THEM: every reader (the agent tables' lists and editors) asks
-// spirit.app.agent.client (below), never a branch by name.
-//   model, persona   id -> the row, one branch per table of the agent server
-// The agent server publishes each row as it changes, its job's app { agent: { table, row } }, or { agent: { table, id,
-// removed } } for one gone (./table/rowTable.js), moved here from the four tables' row elements (goal/G41.16): the row is
-// merged into its table's branch, so the table's list and editors, views of that branch, follow it. Another table's
-// rows, another module's, or a row with no id write nothing. It asks nothing.
 (function client(given, out) {
-  // WHAT IT PUTS OUT, ITS READS (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client, where the loader puts the
-  // branch's client/script.js by its path"): the object is put out as the file runs, so
-  // the loader places it, and filled with what the store made once it has come back.
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
   var TABLES = ['model', 'persona'];
   var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
-  // ON A PAGE, THE DATA SET AS spirit.requireScript HANDS IT BACK (goal/G49.23; goal/G49.9: never read at its place): this file runs
-  // again with it once it has loaded.
-  // THE DATA SET IT FILES INTO, REQUIRED BY ITSELF (goal/G47.1, box v182: "It is loaded by that path with spirit.requireScript,
-  // data.js exactly as api.js"): on a page that has not loaded spirit/client/script.js yet, this file loads it and runs again.
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.app.agent', function (HOME) {
     D.addTranslator({
@@ -35,21 +15,10 @@
         if (a.row && typeof a.row === 'object' && a.row.id) V.merge(a.table + '/' + String(a.row.id), a.row);
       },
     });
-    // THE READS, ANSWERED HERE:
-    //   branch(table)    a table's whole path, for a list that is a view of it (probabilitySearch's data) and for an
-    //                    editor's row (branch + '/' + id); '' for a table the agent server has not
-    //   row(table, id)   a row, or null
-    //   job, model, persona   each table its own branch: watch(fn) fn(id, row) on every change of it,
-    //                    watch(id, fn) fn(row) each time that row is written, undefined once it is gone; each answers its
-    //                    release (an editor, a tab following its row). A branch's watch is watch, the branch implied by the
-    //                    object it is on (Andy, goal/G43.32: "that's a decision: a BRANCHE's what is called \"watch\"",
-    //                    "the branch is already implied in it's containing object.")
     var agentReads = {
       tables: TABLES.slice(),
       branch: function (table) { return TABLES.indexOf(String(table)) === -1 ? '' : HOME.path(String(table)); },
       row: function (table, id) { return TABLES.indexOf(String(table)) !== -1 && id ? HOME.get(String(table) + '/' + id) || null : null; },
-      // A row written as a page has it (goal/G49.23: through the client, never into the store by a path): set it whole, or merge
-      // fields into it.
       set: function (table, id, row) { if (TABLES.indexOf(String(table)) !== -1 && id) HOME.set(String(table) + '/' + id, row); },
       merge: function (table, id, fields) { if (TABLES.indexOf(String(table)) !== -1 && id) HOME.merge(String(table) + '/' + id, fields); },
     };

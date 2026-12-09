@@ -1,28 +1,17 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/element/search/test/script.js
-// The tests of spirit/element/search/script.js, and of no other module (spec: ./script.md). The browser file runs
-// in node on a window of its own, ranking with the spirit's own probability files; the container is a stub that keeps
-// a node per id the list draws, and hears the list's listeners. After them, the parts once files of their own, each in a real
-// Chrome on a scratch node: bubblePart (the bubble's rows laid out),
-// popupPart (the dropdown's list floats) and tilesPart (the face tiles). The one test file of search.js.
 
 const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const test = require(path.join(path.resolve(__dirname, '..', '..', '..', '..'), 'spirit', 'testicle', 'testReport', 'script.js'));
 
-// EACH WORLD FREES THE ONE BEFORE IT (goal/G47.1, cw: "it makes four worlds, each on a lab node it frees only in test.after,
-// and the fourth waited forever for one of three"; "the test wants each world's node freed when that world is done"): lab
-// holds three personal nodes, so a world asks for its node only once every world before it has let its own go.
 const WORLDS = [];
-async function freeWorlds() { for (const free of WORLDS.splice(0)) { try { await free(); } catch (e) { /* freed when this process ends */ } } }
+async function freeWorlds() { for (const free of WORLDS.splice(0)) { try { await free(); } catch (e) {  } } }
 
 const RUN = path.join(__dirname, '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const FILE = path.join(__dirname, '..', 'script.js');
 const SHELL_CSS = fs.existsSync(path.join(RUN, 'spirit', 'shell', 'shell.css')) ? fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8') : '';
 const docHeard = [];
@@ -32,9 +21,6 @@ global.document = {
   removeEventListener: function (type, fn) { const i = docHeard.indexOf(fn); if (i !== -1) { docHeard.splice(i, 1); docRemoved += 1; } },
   createElement: function (tag) { return elt(tag); },
 };
-// A STAND-IN ELEMENT (goal/G47.1, the cycle "the search keeps its rows": the list makes its table and its rows as elements
-// once, and moves, hides and repaints them). Its children are kept; innerHTML set is held as text; innerHTML read is that
-// text and its children as markup, a hidden element left out: what shows, as the checks below read it.
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function elt(tag) {
   const e = { tagName: String(tag || 'div').toUpperCase(), nodeType: 1, attrs: {}, kids: [], parentNode: null, raw: '', hidden: false,
@@ -65,7 +51,6 @@ function elt(tag) {
     get: function () { return e.raw.replace(/<[^>]*>/g, '') + e.kids.map(function (k) { return k.textContent || ''; }).join(''); },
     set: function (v) { e.innerHTML = esc(v); },
   });
-  // tag[attr] and tag[attr="value"], every element under it that matches.
   e.querySelectorAll = function (sel) {
     const m = /^([a-z]*)(?:\[([\w-]+)(?:="([^"]*)")?\])?$/i.exec(String(sel)) || [];
     const out = [];
@@ -90,32 +75,17 @@ function markup(k) {
   if (k.title) a += ' title="' + esc(k.title) + '"';
   return '<' + t + a + '>' + k.innerHTML + '</' + t + '>';
 }
-// THE RANKING HELPERS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ...
-// never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-// fail/throw"): the real modules the search asks for as it runs, answered at once, as a second require is answered.
 global.window = { spirit: {} };
 LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit, {
   'spirit/search/string/script.js': LOADER.requireScript('spirit/search/string/script.js'),
   'spirit/search/object/script.js': LOADER.requireScript('spirit/search/object/script.js'),
   'spirit/listLimiter/script.js': LOADER.requireScript('spirit/listLimiter/script.js'),
   'spirit/limits/script.js': LOADER.requireScript('spirit/limits/script.js'),
-  // fieldInput, a page helper, stands in: it holds the words to their rule, which the page test judges, not this one.
   'spirit/element/fieldInput/script.js': { attach: function () {} },
-  // THE DATA SET IS requireScript's ANSWER TOO (goal/G49.23): what spirit/client/script.js hands back, the store at spirit.client, for
-  // whatever part asks for it; the search itself asks none (box v22 Part 1): it is handed a handle on its branch. The tests below swap
-  // the data set the page holds, so the answer is the one the page holds at each read.
   'spirit/client/script.js': new Proxy({}, { get: function (t, k) { const D = window.spirit.client; return D ? D[k] : undefined; } }),
 });
-// The element, once the first test has run its file.
 let PS = null;
 
-// EVERY SEARCH IS A VIEW OF A spirit.required.spirit.data BRANCH (goal/G48.4; the browser rule: "its searches are each made with a
-// spirit.required.spirit.data branch, no rows of their own"): the search takes no rows of its own, so each list here is made with a branch
-// of the real spirit.client (spirit/client/script.js, which runs in node), and the rows it shows are written into that branch.
-// branchOf(rows) makes a branch holding them; fill(branch, rows) makes it hold those rows, in that order, and no other.
-// goal/G49.23: the store places nothing itself; run as the page's loader runs it, it stands at spirit.client.
-// A STORE PATH IS <branch path>/<table>/<row> (goal/G49.39), and a store stands only at its client: the tables the search reads are
-// tables of one planted client, spirit.zzsearch.client, kept with makeStore as a branch's client keeps its rows.
 const STORE_NAME = 'spirit.zzsearch';
 function loadData() {
   PAGE_LOAD.runAsPage('spirit/client/script.js');
@@ -132,23 +102,17 @@ function fill(h, rows) {
   const want = (rows || []).map(function (r) { return String(r.key); });
   const had = Object.keys(D.getPath(b) || {});
   had.filter(function (k) { return want.indexOf(k) === -1; }).forEach(function (k) { D.delPath(b + '/' + k); });
-  // A branch keeps its rows in the order they were first written: rows already there are rewritten in place when the order
-  // still holds, else every row is written anew, in order.
   const kept = had.filter(function (k) { return want.indexOf(k) !== -1; });
   const inPlace = kept.join('\n') === want.slice(0, kept.length).join('\n');
   if (!inPlace) kept.forEach(function (k) { D.delPath(b + '/' + k); });
   (rows || []).forEach(function (r) { D.setPath(b + '/' + r.key, rowOf(r)); });
 }
-// A HANDLE ON A BRANCH (goal/G49.23, box v22 Part 1): what a client's handle(branch) answers, { path, rows(), whole(), seat(items),
-// watch(fn), ready(now) }, here over the page's data set at each call, so a test that swaps it is read: the search is handed it.
 function handleOf(b) {
   const D = function () { return window.spirit.client; };
   return { get path() { return b; }, rows: function () { return D().rowsOf(b); }, whole: function () { return D().getPath(b); },
     seat: function (items) { D().seatRows(b, items); }, watch: function (fn) { return D().watchPath(b, fn); }, ready: function (now) { return D().readyBranch(b, now); } };
 }
 function branchOf(rows) { const b = STORE_NAME + '/b' + (++BRANCHES); fill(b, rows); return handleOf(b); }
-// The same two on a page, over the page's own spirit.client (spirit.js loads spirit/client/script.js as it gets ready): window.__fill and
-// window.__branchOf, put on the page before a search is made there.
 const PAGE_DATA = 'window.__nb = window.__nb || 0; ' +
   'if (!window.spirit.zzsearch) { window.spirit.zzsearch = { client: {} }; window.spirit.client.makeStore(window.spirit.zzsearch.client, "spirit.zzsearch", function () { return {}; }); } ' +
   'window.__handleOf = function (b) { var D = function () { return window.spirit.client; }; return { get path() { return b; }, rows: function () { return D().rowsOf(b); }, whole: function () { return D().getPath(b); }, ' +
@@ -161,9 +125,6 @@ const PAGE_DATA = 'window.__nb = window.__nb || 0; ' +
 
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 
-// ── the stubs ──────────────────────────────────────────────────────────────────────────────────────────────────────
-// A node per id the list draws: a stand-in element (what is appended into it, its kids: a selector the search mounts,
-// goal/G41.26, the 🪣 row; the list's table and rows).
 function node(id) {
   const n = elt('div');
   n.id = id;
@@ -199,8 +160,6 @@ function filterTarget(name, value) {
   return { inside: true, closest: function () { return null; },
     getAttribute: function (a) { return a === 'data-filter' ? name : a === 'data-value' ? value : null; } };
 }
-// A list's own data source (options.search(args, verb), goal/G43.24): every call kept as server.verb; held, a call waits
-// until let go. And what it is told when its rows changed elsewhere (options.published(fn)).
 function source(server) {
   const a = { calls: [], held: false, waiting: [], answer: { status: 200, body: { ok: true, items: [] } }, heard: null, off: 0 };
   a.search = function (args, verb) {
@@ -213,12 +172,9 @@ function source(server) {
   return a;
 }
 
-// ── order: the pure heart ───────────────────────────────────────────────────────────────────────────────────────────
-// What the tests make, shared by the tests after them.
 let E, r, elRow, F, seenValue, W, C, S, cols, M;
 const keys = function (list) { return list.map(function (x) { return x.key; }).join(); };
 test.run('without words or sort the rows come in arrival order', 0.2, function () {
-  // order: viewed, no words
   PAGE_LOAD.runAsPage(FILE);
   PS = window.spirit.element.search;
   E = [{ key: 'c', row: { name: 'cy' }, at: 2 }, { key: 'a', row: { name: 'Al' }, at: 0 }, { key: 'b', row: { name: 'bo' }, at: 1 }];
@@ -241,7 +197,6 @@ test.run('an element\'s row is read in place of the entry\'s', 0.2, function () 
   return (r[0].row.name === 'new') ? true : false;
 }, test.limit.quick);
 test.run('a test answering 0, a negative or not a number drops the row', 0.2, function () {
-  // order: filters drop and weigh
   F = [{ key: 'w1', row: { v: 1 }, at: 0 }, { key: 'w0', row: { v: 0 }, at: 1 }, { key: 'wn', row: { v: -1 }, at: 2 },
     { key: 'wx', row: { v: 'x' }, at: 3 }, { key: 'wh', row: { v: 0.5 }, at: 4 }, { key: 'w2', row: { v: 2 }, at: 5 }];
   r = PS.order(F, { filters: [{ name: 'f', test: function (row) { return row.v; } }] });
@@ -260,7 +215,6 @@ test.run('the filters\' weights multiply; a filter without test is ignored', 0.2
   return (Math.abs(r[0].rank - 0.2) < 1e-12) ? true : false;
 }, test.limit.quick);
 test.run('nothing is cut: a row the words miss still stands', 0.2, function () {
-  // order: ranked by the words
   W = [{ key: 'z', row: { name: 'zed' }, at: 0 }, { key: 'b1', row: { name: 'bert' }, at: 1 }, { key: 'q', row: { name: 'quinn' }, at: 2 },
     { key: 'b2', row: { name: 'bert' }, at: 3 }];
   r = PS.order(W, { words: '  be  ' });
@@ -270,8 +224,6 @@ test.run('the best match is on top, an equal one in arrival order', 0.2, functio
   return (r[0].key === 'b1' && r[1].key === 'b2' && r[0].rank > 0) ? true : false;
 }, test.limit.quick);
 test.run('every row is ranked: a row sharing a letter with the words stands above one sharing none, which takes the lowest place, 0', 0.2, function () {
-  // goal/G49.61 (Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one"): the whole row is matched, keys too, so the
-  // k1 shares no letter with the words, k2 only the b.
   const two = PS.order([{ key: 'k1', row: { v: 'xyz' }, at: 0 }, { key: 'k2', row: { v: 'bxy' }, at: 1 }], { words: 'ab' });
   return (two.length === 2 && two[0].key === 'k2' && two[0].rank > 0 && two[1].key === 'k1' && two[1].rank === 0) ? true : false;
 }, test.limit.quick);
@@ -287,8 +239,6 @@ test.run('a negative score is clamped to 0, and a null score falls back to the m
   return (r.filter(function (x) { return x.key === 'z'; })[0].rank === 0 && r.filter(function (x) { return x.key === 'b1'; })[0].rank > 0) ? true : false;
 }, test.limit.quick);
 test.run('a matched function a list hands is not used, and the whole row is matched', 0.2, function () {
-  // THE WHOLE ROW, ALWAYS (goal/G41.28; Andy, box v15: "All client side searches will be fixed, too, and search the whole
-  // row, as cached in spirit.required.spirit.data."): what a list shows, or a matched() it hands, narrows nothing.
   r = PS.order(W, { words: 'qu', matched: function (row) { return { other: row.name === 'zed' ? 'quiz' : 'nothing' }; } });
   return (r[0].key === 'q' && r[0].rank > 0 && r.filter(function (x) { return x.key === 'z'; })[0].rank === 0) ? true : false;
 }, test.limit.quick);
@@ -307,7 +257,6 @@ test.run('without columns the row itself is matched', 0.2, function () {
 }, test.limit.quick);
 const sorted = function (field, direction) { return keys(PS.order(S, { columns: cols, sort: { field: field, direction: direction } })); };
 test.run('a text sort ignores case and keeps equal ones in arrival order', 0.2, function () {
-  // order: a column sort
   S = [{ key: 'k1', row: { t: 'beta', n: '10', d: 1767312000000, p: 'docs-old' }, at: 0 },
     { key: 'k2', row: { t: 'Alpha', n: '9', d: 'garbage', p: 'docs/z.txt' }, at: 1 },
     { key: 'k3', row: { t: 'gamma', n: 'x', d: 1767139200000, p: 'docs' }, at: 2 },
@@ -339,7 +288,6 @@ test.run('with words the ranking wins over a sort', 0.2, function () {
   return (r[0].key === 'k3' && r[0].rank > 0) ? true : false;
 }, test.limit.quick);
 test.run('the marks cover every place a word stands, partial and in any case, in order', 0.2, function () {
-  // matchRanges: the one marking rule
   M = window.spirit.matchRanges;
   return (JSON.stringify(M('Anna and ANNE', 'an')) === '[[0,2],[5,7],[9,11]]') ? true : false;
 }, test.limit.quick);
@@ -352,15 +300,12 @@ test.run('a word\'s regex characters are literal', 0.2, function () {
 test.run('no words, or no text, give no marks', 0.2, function () {
   return (M('anything', '').length === 0 && M('anything', '   ').length === 0 && M(null, 'a').length === 0) ? true : false;
 }, test.limit.quick);
-// ── create: the list on a page ──────────────────────────────────────────────────────────────────────────────────────
-// What the tests make, shared by the tests after them.
 let B1, B6, page, A, picks, c1, L, head, cleared, pick0, order0, e, calls0, ek, lent, why, n0, lentLater, n1, drawn, SRC,
   asked, refuse, bound, SP, cs, Ls, refused, co, Lo, cd, Ld, cn, n2, Ln, c2, c3, L3, c4, A4, L4, fhtml, fWords, u4,
   before4, c4b, u4b, c4c, u4c, bF, preF, clsF, stF, bN, preN, clsN, stN, bD, preD, clsD, stD, s1, s2, c11, A11, p11,
   h11, b11, u11, asked11, c12, s3, u12, c5, det, pk5, folding, c6, made, destroyed, page6, L6, watched, seatedIn,
   unwatched, c7, A7, L7, c8, pk8, heard0, L8, c9, asked10, wait, NEED, P2, made10, threw, c10;
 test.run('the pane draws its field, its search and clear buttons and its list', 0.2, function () {
-  // create: a pane drawn from the page's rows
   page = [{ key: 'b', name: 'bert', size: 2 }, { key: 'z', name: 'zed', size: 9 }, { key: 'q', name: 'quinn', size: 5 }];
   A = source('srv');
   picks = [];
@@ -382,7 +327,6 @@ test.run('drawing asks nobody', 0.2, function () {
   return (A.calls.length === 0) ? true : false;
 }, test.limit.quick);
 test.run('typing re-ranks the rows at once and cuts none', 0.2, function () {
-  // create: typing ranks the cache and asks
   c1.type('be');
   return (c1.shown()[0] === 'b' && c1.shown().length === 3) ? true : false;
 }, test.limit.quick);
@@ -401,7 +345,6 @@ test.run('the words function answers the field\'s text', 0.2, function () {
 test.run('typing while a search is out sends nothing more', 0.2, async function () {
   await tick();
   await tick();
-  // create: one call on the wire
   A.calls.length = 0;
   A.held = true;
   c1.type('q');
@@ -440,14 +383,11 @@ test.run('an item without key or with a label not JSON is skipped', 0.2, functio
 }, test.limit.quick);
 test.run('clear empties the field', 0.2, function () {
   A.answer = { status: 200, body: { ok: true, items: [] } };
-  // create: clear, headers and sort
   c1.fire('click', { target: c1.get('clear') });
   return (c1.get('text').value === '' && L.words() === '') ? true : false;
 }, test.limit.quick);
 test.run('with the field empty every row is back, the page\'s and the server\'s', 0.2, function () {
   cleared = c1.shown().join();
-  // With the field empty every row is back; their order is not asserted. Andy, goal/G40.13: "empty searches generally
-  // just bring back the most recent rows of an object table, search only becomes sortable against user input".
   return (c1.shown().slice().sort().join() === 'b,n,q,z') ? true : false;
 }, test.limit.quick);
 test.run('a header press sorts ascending by its column, a row with no size reading as 0', 0.2, function () {
@@ -467,7 +407,6 @@ test.run('sorting with no field clears the sort', 0.2, function () {
   return (c1.shown().join() === cleared && !/[▲▼]/.test(c1.get('list').innerHTML)) ? true : false;
 }, test.limit.quick);
 test.run('a row the page no longer has is gone from the list', 0.2, function () {
-  // create: the page's rows come and go
   page = [{ key: 'z', name: 'zed', size: 10 }, { key: 'b', name: 'bert', size: 2 }];
   fill(B1, page);
   L.redraw();
@@ -486,7 +425,6 @@ test.run('a row the page brings back stands again', 0.2, function () {
   return (c1.shown().indexOf('q') !== -1) ? true : false;
 }, test.limit.quick);
 test.run('a row press picks the row: pick is handed the row and its key, and the value and row are set', 0.2, function () {
-  // create: picking, details and fold
   c1.fire('click', { target: rowTarget('z') });
   return (picks.length === 1 && picks[0][1] === 'z' && picks[0][0].name === 'zed' && L.value === 'z' && L.row.name === 'zed') ? true : false;
 }, test.limit.quick);
@@ -502,7 +440,6 @@ test.run('a press on no known row picks nothing', 0.2, function () {
   return (picks.length === 1) ? true : false;
 }, test.limit.quick);
 test.run('Home goes to the first row and the key press is taken', 0.2, function () {
-  // create: the keys move the current row
   pick0 = picks.length;
   order0 = c1.shown();
   e = c1.key('Home');
@@ -552,7 +489,6 @@ test.run('a held-down Enter does not press again', 0.2, async function () {
   return (picks.length === pick0 + 1) ? true : false;
 }, test.limit.quick);
 test.run('ask sends a verb and its arguments to the server and answers the body', 0.2, async function () {
-  // create: ask lends the wire
   A.answer = { status: 200, body: { ok: true, n: 7 } };
   lent = await L.ask('count', { a: 1 });
   return (lent.n === 7 && A.calls[A.calls.length - 1].name === 'srv.count' && A.calls[A.calls.length - 1].args.a === 1) ? true : false;
@@ -591,7 +527,6 @@ test.run('the lent call answers its own answer', 0.2, async function () {
 }, test.limit.quick);
 test.run('it listens for publishes through its published option', 0.2, async function () {
   A.held = false;
-  // create: published re-asks; destroy stops everything
   await tick();
   await tick();
   return (typeof A.heard === 'function') ? true : false;
@@ -617,10 +552,6 @@ test.run('after destroy nothing draws and nothing is asked', 0.2, async function
   return (c1.get('list').innerHTML === drawn && A.calls.length === n1 + 1) ? true : false;
 }, test.limit.quick);
 test.run('its code reads no api off its options', 0.2, function () {
-  // WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24; Andy: "every element that accesses ANY api must require them
-  // themselves"): handed no source, the list requires the api.js its api option names, by that path (goal/G49.6), and asks
-  // verb on it, a dotted verb walked as a path; the option is a path, never an api it reaches into.
-  // create: handed no source, it asks through the spirit object
   SRC = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (!/\b(?:o|opts|options)\s*\.\s*api\s*[.[(]|\bapi\s*\.\s*verb\b/.test(SRC)) ? true : false;
 }, test.limit.quick);
@@ -698,7 +629,6 @@ test.run('with nothing to show it shows its empty words', 0.2, function () {
   delete SP.readyPromise;
   delete SP.requireScript;
   delete SP.callOutcome;
-  // create: an empty list, and no rows given
   c2 = container();
   PS.create(c2, { data: branchOf([]), empty: 'No one.' });
   return (/No one\./.test(c2.get('list').innerHTML)) ? true : false;
@@ -713,7 +643,6 @@ test.run('the empty words default to "Nothing matches."', 0.2, function () {
   return (/Nothing matches\./.test(c3.get('list').innerHTML)) ? true : false;
 }, test.limit.quick);
 test.run('the filters are drawn as buttons', 0.2, function () {
-  // create: filter buttons
   c4 = container();
   A4 = source('s');
   L4 = PS.create(c4, { search: A4.search, server: 's', verb: 'v', columns: [{ field: 'name' }],
@@ -747,8 +676,6 @@ test.run('a plain choice takes its value', 0.2, function () {
   c4.fire('click', { target: filterTarget('size', 'big') });
   return (c4.shown().join() === 'a') ? true : false;
 }, test.limit.quick);
-// keepOne (goal/G47.1, the testicle search, the box: "at least one of the two is selected at all times: the only combination
-// forbidden is both off"): a multi filter that keeps its last choice on.
 let c4k = null;
 test.run('a keepOne multi choice pressed goes off while another is still on', 0.2, function () {
   c4k = container();
@@ -768,10 +695,6 @@ const upToInput = function (c) { const h = c.innerHTML; const at = h.indexOf('id
 test.run('with filters, 🗜 starts the filter row, the filters\' words follow, and 🔎 starts the search row', 0.2, async function () {
   await tick();
   await tick();
-  // create: the filter row starts with 🗜, the search row with 🔎 (goal/G41.26)
-  // Andy, on G41.26: "in probablitySearch, if there is a filter row, it must start wit a '🗜' icon, and the search input
-  // row must start with a '🔎' icon". What is seen up to the search input, its markup taken away: 🗜, the filters' own
-  // words, then 🔎 at once before the input.
   fWords = seen(fhtml).replace(/🗜/g, '');
   u4 = upToInput(c4);
   return (u4 === '🗜' + fWords + '🔎') ? true : false;
@@ -807,16 +730,6 @@ const bubbleOf = function (c) {
   return best;
 };
 test.run('with filters, the filters and the search row stand in one transparent bubble whose border is the type-face\'s colour', 0.2, function () {
-  // create: the filter row and the search row in one bubble (goal/G41.26)
-  // Andy, on G41.26: "the filer row and search-input row must be set in a transparent bubble, with a border that has the
-  // same color as the type-face", "NO! the filtel row and the search-input row int eh SAME bubble", and
-  //   | 🗜 [filter1] [filter2] ...
-  //   | 🔎[search-input][search-button]
-  // "if there's no filters, there's no filer row." The bubble: the innermost element holding the filters and the search
-  // row, its border the type-face's colour, its background transparent; the list stays outside it.
-  // Its look: its own style, or since goal/G41.27 the shared bubble class shell.css draws ("The bubble is one shared
-  // style, the same probabilitySearch's search bubble uses.").
-  // with filters
   bF = bubbleOf(c4);
   preF = c4.pre();
   clsF = bF ? ((/class="([^"]*)"/.exec(bF.open) || [])[1] || '').split(/\s+/).filter(Boolean) : [];
@@ -830,7 +743,6 @@ test.run('with filters, the search row is 🔎, the input, then the search butto
   return (!!bF && bF.part.indexOf('id="' + preF + 'text"') < bF.part.indexOf('id="' + preF + 'search"')) ? true : false;
 }, test.limit.quick);
 test.run('with no filters, the filters and the search row stand in one transparent bubble whose border is the type-face\'s colour', 0.2, function () {
-  // with none
   bN = bubbleOf(c4b);
   preN = c4b.pre();
   clsN = bN ? ((/class="([^"]*)"/.exec(bN.open) || [])[1] || '').split(/\s+/).filter(Boolean) : [];
@@ -844,7 +756,6 @@ test.run('with no filters, the search row is 🔎, the input, then the search bu
   return (!!bN && bN.part.indexOf('id="' + preN + 'text"') < bN.part.indexOf('id="' + preN + 'search"')) ? true : false;
 }, test.limit.quick);
 test.run('in a dropdown\'s pane, the filters and the search row stand in one transparent bubble whose border is the type-face\'s colour', 0.2, function () {
-  // in a dropdown's pane
   bD = bubbleOf(c4c);
   preD = c4c.pre();
   clsD = bD ? ((/class="([^"]*)"/.exec(bD.open) || [])[1] || '').split(/\s+/).filter(Boolean) : [];
@@ -867,13 +778,6 @@ const hostOf = function (e) { return e && e.parentNode && typeof e.parentNode.id
 const at = function (id) { return id ? h11.indexOf('id="' + id + '"') : -1; };
 test.run('each selector it is handed is mounted in the search', 0.2, async function () {
   L4.destroy();
-  // create: the 🪣 row of selectors, on top of the bubble (goal/G41.26)
-  // Andy, on G41.26: "so the client probabilitySearch needs to provide a selectorRow, on top of the filter row. the
-  // selectorRow must start with a\n🪣icon, and be hidden, if no selectors are present.", "any searchSelector in our
-  // system must go into the probabilitySearch's selectorRow, so that the user-can see, which elements belong to the
-  // search.", and "do it for all probabilitySearch object in the new face-shell. go." The shape (cw, on G41.26, under
-  // that go): selectors [{ name, element, test(row) }], each element a selector its mounter made, mounted in the 🪣 row;
-  // its change redraws the list and its test narrows it; a pick narrows the rows already fetched.
   s1 = selEl();
   s2 = selEl();
   c11 = container();
@@ -886,7 +790,6 @@ test.run('each selector it is handed is mounted in the search', 0.2, async funct
   await tick();
   p11 = c11.pre();
   h11 = c11.innerHTML;
-  // Each mounted in a box of the search's own markup (a slot each, or one row: the search's choice).
   return (!!hostOf(s1) && !!hostOf(s2) && at(hostOf(s1)) !== -1 && at(hostOf(s2)) !== -1) ? true : false;
 }, test.limit.quick);
 test.run('the selectors are mounted in the order they are handed', 0.2, function () {
@@ -938,7 +841,6 @@ test.run('a dropdown\'s pane alike shows 🪣 and its selector, no filter row, t
   return (!!hostOf(s3) && u12 !== null && /^[^🪣🔎]*🪣🔎$/u.test(u12)) ? true : false;
 }, test.limit.quick);
 test.run('a press that fold claims opens nothing and picks nothing, and the row becomes current', 0.2, function () {
-  // create: details in a pane, and fold
   c5 = container();
   det = [];
   pk5 = [];
@@ -954,7 +856,6 @@ test.run('with a details option a press opens the row\'s details and picks nothi
   return (det.length === 1 && det[0][1] === 'a' && det[0][0].name === 'a' && det[0][2] === null && pk5.length === 0) ? true : false;
 }, test.limit.quick);
 test.run('a row\'s element is made once per key', 0.2, function () {
-  // create: rows drawn by elements
   c6 = container();
   made = 0;
   destroyed = 0;
@@ -980,12 +881,9 @@ test.run('destroy destroys every element', 0.2, function () {
   return (destroyed === 1) ? true : false;
 }, test.limit.quick);
 test.run('with data its rows are the branch\'s, drawn at once', 0.2, function () {
-  // create: a view of the data layer
   watched = [];
   seatedIn = [];
   unwatched = 0;
-  // The branch as spirit/client/script.js holds it, id -> fields: the search reads a view's rows by getPath (goal/G47.4), each filed
-  // by its id there.
   REAL_DATA = window.spirit.client;
   window.spirit.client = { getPath: function (type) { return type === 'people' ? { p1: { name: 'pia' } } : {}; },
     seatRows: function (type, items) { seatedIn.push([type, items]); },
@@ -1014,27 +912,15 @@ test.run('destroy drops the watch', 0.2, function () {
   L7.destroy();
   return (unwatched === 1) ? true : false;
 }, test.limit.quick);
-// EVERY ROW OF THE BRANCH ITS OWN LINE, WHATEVER ITS FIELDS (goal/G47.4; Andy: "i want to see every single fucking grant row
-// that matches the fucking search, and not only one of many for a fucking branch when the fucking verbs were fucking
-// granted separetely."). Over the real spirit.client (spirit/client/script.js): a grant row's key field is its contact's key, so two
-// grants of one contact, filed apart in the branch by key and path, share that field; the list draws them as two rows.
 let c7b = null;
 test.run('over the real spirit.client, two rows filed apart in the branch but sharing a key field are drawn as two rows', 0.2, async function () {
   window.spirit.client = undefined;
-  // goal/G49.23: run as the page's loader runs it, the store stands at spirit.client.
   try { PAGE_LOAD.runAsPage('spirit/client/script.js'); } catch (e) { return false; }
-  // The node's grants, as a node's stream hands them (spirit/grant/client/script.js; goal/G49.21),
-  // the branch the Grants app's list views.
-  // goal/G49.23: the client files into the data set once requireScript('spirit/client/script.js') has handed it back, a promise;
-  // this window's loader was taken away above, so for the client's ask it answers the data set this test ran, and goes again.
   const hadRequire = Object.prototype.hasOwnProperty.call(window.spirit, 'requireScript') ? window.spirit.requireScript : undefined;
   window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? Promise.resolve(window.spirit.client) : Promise.reject(new Error('no stand-in for ' + p)); };
-  // goal/G49.23: run as the page's loader runs it, what the grant client puts out is that branch's client, its reads; the store
-  // hands out no branch by a short name. Whatever this window held at spirit.grant is put back after.
   let ranGrant = true, X = null;
   const hadGrant = Object.prototype.hasOwnProperty.call(window.spirit, 'grant') ? window.spirit.grant : undefined;
   try { X = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')); } catch (e) { ranGrant = false; }
-  // Its store stands at its client's place, spirit.grant.client (goal/G49.39), as the loader puts it, for as long as this check runs.
   window.spirit.grant = { client: X };
   await tick();
   if (hadRequire === undefined) delete window.spirit.requireScript; else window.spirit.requireScript = hadRequire;
@@ -1056,7 +942,6 @@ test.run('over the real spirit.client, two rows filed apart in the branch but sh
 }, test.limit.quick);
 test.run('a dropdown starts shut, its list not drawn', 0.2, function () {
   window.spirit.client = REAL_DATA;
-  // create: the dropdown
   c8 = container();
   pk8 = [];
   heard0 = docHeard.length;
@@ -1121,11 +1006,6 @@ test.run('without the all option the field shows the placeholder', 0.2, function
   return (/pick one/.test(c9.get('field').innerHTML)) ? true : false;
 }, test.limit.quick);
 test.run('it requires spirit/search/string/script.js, spirit/search/object/script.js and spirit/listLimiter/script.js', 0.2, async function () {
-  // it loads the spirit's probability files itself (rule/26; goal/G41.18)
-  // Found by the shell's general rules on a bare page (spirit/testicle/test/browser/pageRules/script.js): the Apps and Grants
-  // lists threw "createProbabilityBucket is not a function", since only boot loaded these files. rule/26: every element
-  // loads its own parts via spirit.requireScript; nothing is preloaded. This loader answers in the reverse of the order it was
-  // asked, as a page's fetches may: whatever order the files land in, the list must work once they are in.
   asked10 = [];
   global.window = { spirit: { element: {} } };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
@@ -1136,11 +1016,7 @@ test.run('it requires spirit/search/string/script.js, spirit/search/object/scrip
     const delay = (wait = Math.max(0, wait - 20));
     return new Promise(function (resolve) {
       setTimeout(function () {
-        // Each answer is what its file exposes (goal/G49.9, box v5; Andy: "spirit.requireScript must allways return either an object
-        // or a function... or fail/throw"): the three files run as the page's loader runs them, fieldInput a stand-in, any other {}.
-        // goal/G49.23: the list limiter is spirit/listLimiter/script.js (goal/G49.5's move).
         if (/^spirit\/(search\/(string|object)\/script\.js|listLimiter\/script\.js)$/.test(rel)) resolve(PAGE_LOAD.runAsPage(path.join(RUN, rel)));
-        // THE DATA SET IS requireScript's ANSWER TOO (goal/G49.23): the one the page holds at each read, as above.
         else if (rel === 'spirit/client/script.js') resolve(new Proxy({}, { get: function (t, k) { const D = window.spirit.client; return D ? D[k] : undefined; } }));
         else resolve(rel === 'spirit/element/fieldInput/script.js' ? { attach: function () {} } : {});
       }, delay);
@@ -1165,9 +1041,6 @@ test.run('once loaded, with nothing preloaded, it draws and ranks: typing ze put
   return (!threw && made10 && c10.shown()[0] === 'z') ? true : false;
 }, test.limit.quick);
 
-// ONE VERB FILTER (goal/G43.18; Andy: "WSL, FIX IT, AND DON'T YOU FUCKING DROP TESTS THAT ARE USEFUL!!!!!!!!!!!!!!!"):
-// the box, "apiVerbSelector.js is the verb dropdown filter: search/branch/verb, which branch names too": api and branch load
-// the one shared verb dropdown, never a copy of their own. Code only, comments left out.
 test.run('the branch picker and the party selector both load the one verb filter, search/branch/verb', 0.2, function () {
   const codeOnly = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } };
   const users = ['spirit/element/search/branch/selector/script.js', 'spirit/element/search/branch/script.js', 'spirit/element/search/branch/list/script.js']
@@ -1175,23 +1048,12 @@ test.run('the branch picker and the party selector both load the one verb filter
   return (users.indexOf('spirit/element/search/branch/selector/script.js') !== -1 && users.some(function (p) { return /branch/.test(p); })) || false;
 }, test.limit.quick);
 
-// The parts that were once files of their own (search-bubble.js, search-popup.js, search-tiles.js): one
-// test file per script (spirit/run/spirit/test/TEST_SYSTEM.md), each part a section of it, its tests run after these, in
-// this order. Each registers its tests as it is called, before its first await.
 bubblePart();
 popupPart();
 tilesPart();
 keptPart();
 reconnectPart();
 
-// THE SEARCH KEEPS ITS ROWS (goal/G47.1, the cycle "the search keeps its rows", the box: "The search element
-// (spirit/element/search/script.js) never redraws its list. Each row is made once and kept in the table: a new record adds its one
-// row at its place; a changed record repaints its own row; a filter or a selector hides and shows rows; a sort or new words
-// move them", "It is the shared search element, so every search in the face gets it"; Andy: "WHY THE FUCK WOULD WOULDN't
-// you just sort the row elements? and make them invisible/visible? Do you redraw the fucking list every time a new record
-// arrives????"). In a real Chrome on a scratch node: a list of five rows, each row's <tr> marked by the page as it is first
-// drawn; then a new record, a changed record, a filter, a selector, a sort and typed words, each judged by the marks: the
-// rows that were there are the same elements, none taken out of the page.
 async function keptPart() {
   const fs = require('fs');
   const path = require('path');
@@ -1202,9 +1064,6 @@ async function keptPart() {
   let node, chrome, made = '';
   const ok = function () { return made === 'made'; };
   const ev = function (js) { return chrome.evaluate('(function () { var K = window.__k; ' + js + ' }())'); };
-  // THE PAGE'S HANDS (window.__k): the list's rows are tr[data-key] outside the selector row; marks() names each one's mark,
-  // marking a row first seen; shown() the keys of the rows that show, top down; same(keys) whether each of those keys' row
-  // is the element first marked for it, still in the page; text(key) a row's text.
   const HANDS = '' +
     'var K = window.__k = { rows: [], marked: {}, n: 0, removed: [] }; ' +
     'K.box = document.getElementById("zzKept"); ' +
@@ -1219,7 +1078,6 @@ async function keptPart() {
     'K.type = function (w) { var t = Array.prototype.slice.call(K.box.querySelectorAll("input[id$=\\"text\\"]")).filter(function (x) { return !(x.closest && x.closest("[id$=\\"selectors\\"]")); })[0]; if (!t) return false; t.value = w; t.dispatchEvent(new Event("input", { bubbles: true })); return true; }; ' +
     'K.pickWho = function (v) { K.who.value = v; K.who.dispatchEvent(new Event("change", { bubbles: true })); }; ' +
     'K.table = function () { return K.box.querySelector("[id$=\\"list\\"] table") || K.box.querySelector("table"); }; ' +
-    // What the list takes out of the page: a row element removed and never put back.
     'K.watch = function () { new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.removedNodes, function (x) { if (x.nodeType === 1) K.removed.push(x); }); }); }).observe(K.box, { childList: true, subtree: true }); }; ' +
     'K.gone = function () { return K.removed.filter(function (x) { return !x.isConnected && (x.matches && (x.matches("tr[data-key], table, tbody") || x.querySelector("tr[data-key]"))); }).length; }; ' +
     '"hands"';
@@ -1230,7 +1088,6 @@ async function keptPart() {
   test.run('a scratch node and a Chrome page come up for the kept rows', 0.2, async function () {
     await freeWorlds();
     node = await scratchNode();
-    // Its free registered once it holds a node, so the next world's freeWorlds lets this one go.
     WORLDS.push(function () { return free(); });
     chrome = await chromePage(findChrome());
     return (node.up && !chrome.error) ? true : false;
@@ -1251,7 +1108,6 @@ async function keptPart() {
     return ok() || false;
   }, test.limit.slow, { why: 'it opens the face page and loads the search' });
 
-  // the box: "a sort or new words move them"
   test.run('a sort by name moves the same five row elements into the order of their names', 0.2, async function () {
     if (!ok()) return false;
     if (!(await ev('return K.sort("name");'))) return false;
@@ -1276,7 +1132,6 @@ async function keptPart() {
     return false;
   }, test.limit.slow, { why: 'it may sort twice, waiting 300 ms each' });
 
-  // the box: "a new record adds its one row at its place"
   test.run('a new record adds its one row, and the five row elements already drawn stay the same', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.rows = K.rows.concat([{ key: "c", name: "cat", who: "y", kind: "green", n: 9 }]); window.__fill(K.b, K.rows); K.list.redraw(); return true;');
@@ -1295,7 +1150,6 @@ async function keptPart() {
     return true;
   }, test.limit.quick);
 
-  // the box: "a changed record repaints its own row"
   test.run('a changed record repaints its own row with its new text, in the same element', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.rows = K.rows.map(function (r) { return r.key === "d" ? Object.assign({}, r, { n: 33 }) : r; }); window.__fill(K.b, K.rows); K.list.redraw(); return true;');
@@ -1310,7 +1164,6 @@ async function keptPart() {
     return !notSame.length || false;
   }, test.limit.quick);
 
-  // the box: "a filter or a selector hides and shows rows"
   test.run('with the green filter choice off, the green rows are hidden and the red ones show', 0.2, async function () {
     if (!ok()) return false;
     if (!(await ev('return K.press("green");'))) return false;
@@ -1348,7 +1201,6 @@ async function keptPart() {
     return (JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) && !notSame.length) || false;
   }, test.limit.slow, { why: 'it clears the selector and waits 300 ms' });
 
-  // the box: "a sort or new words move them"
   test.run('typing "eve" moves eve\'s row first, the same element', 0.2, async function () {
     if (!ok()) return false;
     if (!(await ev('return K.type("eve");'))) return false;
@@ -1371,7 +1223,6 @@ async function keptPart() {
     return (JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) && !notSame.length) || false;
   }, test.limit.slow, { why: 'it clears the words and waits 600 ms for the rows' });
 
-  // the box: "never redraws its list"
   test.run('in all of this the list never redrew, its table being the one first drawn', 0.2, async function () {
     if (!ok()) return false;
     return (await ev('return K.table() === K.firstTable && !!K.firstTable && K.firstTable.isConnected;')) || false;
@@ -1387,17 +1238,13 @@ async function keptPart() {
     free.done = true;
     if (chrome && chrome.kid) chrome.kid.kill();
     if (node && node.child) node.child.kill();
-    try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
+    try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
+    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   };
   test.after(free);
 }
 
 async function bubblePart() {
-  // The bubble part (once search-bubble.js).
-  // The tests of spirit/element/search/script.js in a real browser, its bubble's rows laid out (spec:
-  // ./script.md, its bubble section; goal/G41.26). Its other tests run in node: the first part of ./search.js. Here
-  // ./search-bubble-laid.html, on a scratch node with its DEBUG on, draws a pane and a dropdown with a filter.
 
   const fs = require('fs');
   const path = require('path');
@@ -1408,10 +1255,8 @@ async function bubblePart() {
   const same =function (a, b) { return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 0.5; };
 
   const ADDRESS = '/DEBUG/spirit/element/search/test/search-bubble-laid.html';
-  // What the tests make, shared by the tests after them.
   let chrome, node, page, s, m, rPane, rDrop;
   test.run('Chrome is on this machine', 0.2, function () {
-    // search-bubble: probabilitySearch.js in a browser: the bubble's rows aligned
     chrome = H.findChrome();
     return (!!chrome) ? true : false;
   }, test.limit.quick);
@@ -1419,7 +1264,6 @@ async function bubblePart() {
     if (!chrome) return false;
     await freeWorlds();
     node = await H.scratchNode();
-    // Its free registered once it holds a node, so the next world's freeWorlds lets this one go.
     WORLDS.push(function () { return free(); });
     page = null;
     return (node.up && node.debug) ? true : false;
@@ -1446,9 +1290,6 @@ async function bubblePart() {
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
-    // Andy, on G41.26: "why do the icons in the probabilitySearch row have different width's? do they not use the icon
-    // element? I'd like it, if the controls in the search bubble look better aligned."
-    // a pane
     rPane = m.pane || {};
     return (/\bshell-icon\b/.test(rPane.filterIconClass) && /\bshell-icon\b/.test(rPane.searchIconClass)) ? true : false;
   }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
@@ -1457,8 +1298,6 @@ async function bubblePart() {
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
-    // The icon element is a square of 1em whatever its glyph, so no glyph's own width moves what follows it: here a
-    // bare glyph is 20px wide at 16px, where a browser on another machine draws each glyph its own width.
     return (!!rPane.filterIcon && !!rPane.searchIcon && same(rPane.filterIcon.w, rPane.filterIconSize) && same(rPane.searchIcon.w, rPane.searchIconSize)) ? true : false;
   }, test.limit.quick);
   test.run('in a pane the two icons are as wide and stand one under the other', 0.2, function () {
@@ -1473,7 +1312,6 @@ async function bubblePart() {
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
-    // And the 🪣 row of selectors on top (goal/G41.26: "the selectorRow must start with a\n🪣icon").
     return (/\bshell-icon\b/.test(rPane.bucketIconClass) && !!rPane.bucketIcon && same(rPane.bucketIcon.w, rPane.bucketIconSize) && !!rPane.filterIcon && same(rPane.bucketIcon.left, rPane.filterIcon.left)) ? true : false;
   }, test.limit.quick);
   test.run('in a pane the first selector starts where the search input does', 0.2, function () {
@@ -1495,7 +1333,6 @@ async function bubblePart() {
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
-    // a dropdown
     rDrop = m.dropdown || {};
     return (/\bshell-icon\b/.test(rDrop.filterIconClass) && /\bshell-icon\b/.test(rDrop.searchIconClass)) ? true : false;
   }, test.limit.quick);
@@ -1504,8 +1341,6 @@ async function bubblePart() {
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
-    // The icon element is a square of 1em whatever its glyph, so no glyph's own width moves what follows it: here a
-    // bare glyph is 20px wide at 16px, where a browser on another machine draws each glyph its own width.
     return (!!rDrop.filterIcon && !!rDrop.searchIcon && same(rDrop.filterIcon.w, rDrop.filterIconSize) && same(rDrop.searchIcon.w, rDrop.searchIconSize)) ? true : false;
   }, test.limit.quick);
   test.run('in a dropdown the two icons are as wide and stand one under the other', 0.2, function () {
@@ -1520,7 +1355,6 @@ async function bubblePart() {
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
-    // And the 🪣 row of selectors on top (goal/G41.26: "the selectorRow must start with a\n🪣icon").
     return (/\bshell-icon\b/.test(rDrop.bucketIconClass) && !!rDrop.bucketIcon && same(rDrop.bucketIcon.w, rDrop.bucketIconSize) && !!rDrop.filterIcon && same(rDrop.bucketIcon.left, rDrop.filterIcon.left)) ? true : false;
   }, test.limit.quick);
   test.run('in a dropdown the first selector starts where the search input does', 0.2, function () {
@@ -1542,20 +1376,13 @@ async function bubblePart() {
     free.done = true;
     if (page && page.kid) page.kid.kill();
     if (node && node.child) node.child.kill();
-    try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
+    try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
+    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   };
   test.after(free);
 }
 
 async function popupPart() {
-  // The popup part (once search-popup.js).
-  // THE DROPDOWN'S LIST FLOATS (goal/G43.18; spec: ./script.md, its popup section). Andy: "is it possible to have a "popup" element, which
-  // floats it's contents above all windows, but only one in the whole browser window can be active? only bound by the window
-  // size but not neccessarily filling it? all dropdown panels should be part of that", then "and the actual dropdown control
-  // stays where it is? just the popped list would "float"? then do that for the lists in the search-dropdown please." Real
-  // clicks and keys in a real Chrome on a scratch node's face page: two search dropdowns, each in a small box that cuts off
-  // what overflows it, as a row of a panel does, and a third low in the window. Neither Andy's node nor an agent's is touched.
 
   const fs = require('fs');
   const path = require('path');
@@ -1563,13 +1390,10 @@ async function popupPart() {
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
   const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-  // What the tests make, shared by the tests after them.
   let node, chrome, made, a0, a1, b1, a2, l1;
   test.run('a scratch node and a Chrome page come up for the dropdowns', 0.2, async function () {
-    // search-popup: a search dropdown's list floats above everything, one at a time (goal/G43.18)
     await freeWorlds();
     node = await scratchNode();
-    // Its free registered once it holds a node, so the next world's freeWorlds lets this one go.
     WORLDS.push(function () { return free(); });
     chrome = await chromePage(findChrome());
     return (node.up && !chrome.error) ? true : false;
@@ -1578,7 +1402,6 @@ async function popupPart() {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await chrome.send('Page.navigate', { url: node.base + '/' });
     await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
-    // Each box cuts off what overflows it (overflow hidden), and stands under a sibling drawn later on the same spot's level.
     made = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/script.js"); }).then(function () { ' +
       PAGE_DATA + 'var rows = []; for (var i = 0; i < 40; i++) rows.push({ key: "r" + i, name: "row " + i }); window.__z = {}; ' +
       '[["a", 40, 100], ["b", 500, 100], ["low", 40, window.innerHeight - 70]].forEach(function (x) { var b = document.createElement("div"); b.id = "zz-" + x[0]; ' +
@@ -1606,8 +1429,6 @@ async function popupPart() {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
     await sleep(800);
-    // What one dropdown shows: where its field is, whether its list is open, where it lies, and whether it is what is seen there.
-    // Andy: "the actual dropdown control stays where it is", "just the popped list would float"
     a0 = await look('a');
     await press('a');
     a1 = await look('a');
@@ -1631,7 +1452,6 @@ async function popupPart() {
   test.run('pressing the second dropdown opens its list, and it is seen', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
-    // Andy: "only one in the whole browser window can be active"
     await press('b');
     b1 = await look('b');
     a2 = await look('a');
@@ -1659,7 +1479,6 @@ async function popupPart() {
   test.run('a dropdown low in the window opens its list inside the window, seen', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
-    // low in the window, its list still inside the window
     await press('low');
     l1 = await look('low');
     return (l1.open && l1.inWindow && l1.seen) ? true : false;
@@ -1667,19 +1486,15 @@ async function popupPart() {
   const free = async function () {
     if (free.done) return;
     free.done = true;
-    try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
-    try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-    try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+    try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
+    try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
+    try { if (node && node.child) node.child.kill(); } catch (e) {  }
+    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   };
   test.after(free);
 }
 
 async function tilesPart() {
-  // The tiles part (once search-tiles.js).
-  // probabilitySearch's third face (spec: ./script.md, its tiles section; goal/G43.6). Andy, box: "probabilitySearch gets a third face,
-  // 'tiles', beside 'pane' and 'dropdown': the same ranked rows, drawn as tiles. Any list can use it." A real Chrome on a scratch
-  // node's page, what a tile looks like measured there, rows of the test's own; and the one scan, from the module itself.
 
   const fs = require('fs');
   const path = require('path');
@@ -1688,14 +1503,9 @@ async function tilesPart() {
   const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
   const match = LOADER.requireScript('spirit/search/object/script.js');
 
-  // What the tests make, shared by the tests after them.
   let table, node, chrome, loaded, plain, nest, searching, nest2, best, expected, probe, missed, none, order, picked1,
     picked2, tipNest, lines, pane, pn, placed, asPane, asTiles, back;
   test.run('probabilityStringObjectMatch hands out its scan, measureObject', 0.2, function () {
-    // search-tiles: probabilitySearch: the face tiles (goal/G43.6)
-    // Andy, box: "assembled by scanning the row without knowing its meaning, with the one scan probabilityStringObjectMatch uses:
-    // the scan also hands each string's js object path."
-    // the one scan: each string with its js object path
     return (typeof match.measureObject === 'function') ? true : false;
   }, test.limit.quick);
   const at = function (s) { return table.filter(function (r) { return r.objectString === s; })[0] || {}; };
@@ -1710,14 +1520,12 @@ async function tilesPart() {
     return (at('a.txt').path === 'files[0].name') ? true : false;
   }, test.limit.quick);
   test.run('the object match still scores with the scan', 0.2, function () {
-    // A whole row, as a table hands it (searchRules: a search takes the row whole, never fields written out on the spot).
     const row = { label: 'Nest' };
     return (match.probabilityStringObjectMatch('Nest', row) > 0) ? true : false;
   }, test.limit.quick);
   test.run('a scratch node and a Chrome page come up for the tiles', 0.2, async function () {
     await freeWorlds();
     node = await scratchNode();
-    // Its free registered once it holds a node, so the next world's freeWorlds lets this one go.
     WORLDS.push(function () { return free(); });
     chrome = await chromePage(findChrome());
     return (node.up && !chrome.error) ? true : false;
@@ -1739,12 +1547,8 @@ async function tilesPart() {
     await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:500px;display:flex;flex-direction:column;background:#111"; window.__box = d; window.__picked = []; window.__rows = [{ key: "alpha", label: "Alpha", icon: "🅰️" }, { key: "nest", label: "Nest", icon: "🧩", stats: { cpu: 12 }, files: [{ name: "a.txt" }] }, { key: "gamma", label: "Gamma", icon: "🍀" }]; ' + PAGE_DATA + ' window.__rowsB = window.__branchOf(window.__rows); window.__plainTile = function (row, key) { var n = document.createElement("div"); n.className = "app-icon"; var ic = document.createElement("span"); ic.className = "icon"; ic.textContent = row.icon || ""; var bar = document.createElement("div"); bar.className = "tile-bar"; var lb = document.createElement("span"); lb.className = "label"; lb.textContent = row.label || ""; n.appendChild(ic); n.appendChild(bar); n.appendChild(lb); n.addEventListener("click", function () { (window.__picked = window.__picked || []).push(key); }); return n; }; window.__made = window.spirit.element.search.create(d, { face: "tiles", tile: window.__plainTile, data: window.__rowsB, columns: [{ field: "label", label: "Label" }], pick: function (row, key) { window.__picked.push(key); } }); if (window.__made.refresh) window.__made.refresh(); return true; })()');
     await until(function () { return js('window.__box.querySelectorAll(".app-icon").length > 0'); }, 3000);
     plain = await read();
-    // "the same ranked rows, drawn as tiles", "No column headers or sorting"
     return (plain.tiles.length === 3) ? true : false;
   }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
-  // A GRID OF TILES (goal/G47.1; Andy: "the FUCKING TILE MODE IN APP-SEARCH (OR SEARCH ITSELF) FUCKING IS NO GRID ANYMORE,
-  // EVERY FUCKING TILE IS CENTERED ON IT'S OWN FUCKING ROW!"). Three tiles in an 800 px box: side by side on one line,
-  // left to right, each standing apart from the next.
   let tilesAt = null;
   test.run('where each tile stands in the 800 px box is read', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
@@ -1761,9 +1565,6 @@ async function tilesPart() {
     const ok = tilesAt.every(function (p, i) { return i === 0 || p.left >= tilesAt[i - 1].left + tilesAt[i - 1].w; });
     return ok || false;
   }, test.limit.quick);
-  // THE LIST STAYS INSIDE ITS PAGE (goal/G47.1; Andy: "THE FUCKING LIST IS NOT CONTAINED WITHIN THE FUCKING PAGE, LIKE IT IS
-  // SUPPOSED TO, GID OR NO GRID!!!!!!!!!!!!!!"). Forty rows in a 400 by 240 px box, once as tiles, once as the list: nothing
-  // of it is drawn below the box, and the rows that do not fit are reached by scrolling inside it.
   const contained = async function (face) {
     return JSON.parse(await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:820px;top:0;width:400px;height:240px;display:flex;flex-direction:column;background:#111"; var rows = []; for (var i = 0; i < 40; i++) rows.push({ key: "r" + i, label: "Row " + i, icon: "🅰️" }); ' + PAGE_DATA + ' var rowsB = window.__branchOf(rows); var made = window.spirit.element.search.create(d, { face: ' + JSON.stringify(face) + ', tile: window.__plainTile, data: rowsB, columns: [{ field: "label", label: "Label" }] }); if (made.refresh) made.refresh();' +
       ' return new Promise(function (r) { setTimeout(r, 500); }).then(function () { var box = d.getBoundingClientRect(); var lowest = 0; [].forEach.call(d.querySelectorAll("*"), function (e) { var b = e.getBoundingClientRect(); if (!b.width || !b.height) return; var cut = false; for (var p = e.parentElement; p && p !== d; p = p.parentElement) { var o = getComputedStyle(p).overflowY; if ((o === "auto" || o === "scroll" || o === "hidden") && b.bottom > p.getBoundingClientRect().bottom + 1) { cut = true; break; } } if (!cut) lowest = Math.max(lowest, Math.round(b.bottom)); });' +
@@ -1795,9 +1596,6 @@ async function tilesPart() {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (plain.headers === 0 && plain.sorts === 0 && plain.tables === 0) ? true : false;
   }, test.limit.quick);
-  // THE TILES ARE A GRID (goal/G47.1; Andy, after the kept rows: "the FUCKING TILE MODE IN APP-SEARCH (OR SEARCH ITSELF)
-  // FUCKING IS NO GRID ANYMORE, EVERY FUCKING TILE IS CENTERED ON IT'S OWN FUCKING ROW!"): in 800px, the three tiles of
-  // at least 96px each stand side by side, one row, and so after a filter or new words are drawn.
   const sideBySide = function () {
     return js('(function () { var ts = [].filter.call(window.__box.querySelectorAll(".app-icon"), function (t) { return t.getClientRects().length; }).map(function (t) { var r = t.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left) }; }); return JSON.stringify(ts); })()').then(JSON.parse);
   };
@@ -1825,7 +1623,6 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('with no words no bar shows', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // "With no search words there is no bar. Its space stays, so the tiles do not jump."
     return (plain.tiles.every(function (t) { return !t.hasBar || !t.fill || t.fill.w === 0; })) ? true : false;
   }, test.limit.quick);
   test.run('with words the label stands where it stood', 0.2, async function () {
@@ -1837,7 +1634,6 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('the row that fits comes first', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // "The relevance is a centered, horizontal bar, between the tile image and the tile label: the bar the lists draw, the same colour and number."
     return (/Nest/.test(searching.tiles[0].text)) ? true : false;
   }, test.limit.quick);
   test.run('its bar stands between image and label', 0.2, function () {
@@ -1865,7 +1661,6 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('all three tiles stay while words are typed', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // "A tile the words miss stays, last, with an empty bar. Nothing is cut."
     await type('Nest');
     missed = searching.tiles.slice(1);
     return (searching.tiles.length === 3) ? true : false;
@@ -1884,8 +1679,6 @@ async function tilesPart() {
   test.run('pressing Right, Right, Left and Enter picks one tile', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await type('');
-    // "arrow keys also go left and right": Enter picks where they went
-    // Each key goes where the focus really is, as a real key does: from the empty search field an arrow moves into the tiles.
     await js('[].filter.call(window.__box.querySelectorAll("input"), function (x) { return x.getClientRects().length && x.type !== "checkbox"; })[0].focus(); true');
     order = (await read()).tiles.map(function (t) { return t.text; });
     await press('ArrowRight');
@@ -1904,7 +1697,6 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('pressing the Gamma tile picks gamma', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // "A press opens": a pressed tile is the list's pick
     await js('window.__picked.length = 0; [].filter.call(window.__box.querySelectorAll(".app-icon"), function (t) { return /Gamma/.test(t.innerText); })[0].click(); true');
     await sleep(150);
     return (await js('window.__picked[0] === "gamma"')) ? true : false;
@@ -1914,7 +1706,6 @@ async function tilesPart() {
   };
   test.run('a tile\'s tooltip shows its row\'s contents, one above the other', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // "The tooltip shows the contents of the row, one above the other", "If the object is nested, it shows the js object path", "It drops the icon row"
     tipNest = String(await tip('Nest'));
     lines = tipNest.split('\n').map(function (l) { return l.trim(); });
     return (lines.indexOf('key: nest') !== -1 && lines.indexOf('label: Nest') !== -1) ? true : false;
@@ -1929,7 +1720,6 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('a pane stays a table with headers', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // "Any list can use it": the other two faces stay
     pane = await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:500px;height:200px"; window.spirit.element.search.create(d, { data: window.__rowsB, columns: [{ field: "label", label: "Label" }] }); return new Promise(function (r) { setTimeout(function () { var n = JSON.stringify({ tiles: d.querySelectorAll(".app-icon").length, headers: d.querySelectorAll("th").length }); d.remove(); r(n); }, 300); }); })()');
     pn = JSON.parse(pane);
     return (pn.tiles === 0 && pn.headers > 0) ? true : false;
@@ -1940,7 +1730,6 @@ async function tilesPart() {
   test.run('a dropdown has no toggle, even with a tile part', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await drop();
-    // the box: "It flips pane and tiles only. Dropdown closes to a field, so it never shows the toggle."
     await make({ face: 'dropdown' });
     return (await toggles() === 0) ? true : false;
   }, test.limit.quick);
@@ -1952,7 +1741,6 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('the toggle follows the Search button', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // the box: "The toggle sits on the search row, right after the Search button."
     placed = await js('(function () { var t = window.__t.querySelector(".list-toggle"); if (!t) return null; var b = [].filter.call(window.__t.querySelectorAll("button"), function (x) { return x.textContent === "Search"; })[0]; if (!b) return null; return t.previousElementSibling === b ? "after" : null; })()');
     return (placed === 'after') ? true : false;
   }, test.limit.quick);
@@ -1960,7 +1748,6 @@ async function tilesPart() {
   const click = function () { return js('(function () { var t = window.__t.querySelector(".list-toggle"); if (t) t.click(); return !!t; })()'); };
   test.run('a list with the toggle starts as a pane', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // the box: "The face can change while the list lives, keeping the search words."
     await js('(function () { var i = [].filter.call(window.__t.querySelectorAll("input"), function (x) { return x.getClientRects().length && x.type !== "checkbox"; })[0]; if (!i) return false; i.value = "Nest"; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()');
     asPane = JSON.parse(await seen());
     return (asPane.tiles === 0 && asPane.headers > 0) ? true : false;
@@ -1982,7 +1769,6 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('the owner is told the new face is tiles', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    // the box: "It tells its owner the new face."
     return (JSON.stringify(asTiles.faces) === '["tiles"]') ? true : false;
   }, test.limit.quick);
   test.run('a second press on the toggle goes back to the pane, the words kept and the owner told', 0.2, async function () {
@@ -1992,12 +1778,6 @@ async function tilesPart() {
     back = JSON.parse(await seen());
     return (back.tiles === 0 && back.headers > 0 && back.words === 'Nest' && JSON.stringify(back.faces) === '["tiles","pane"]') ? true : false;
   }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
-  // ── TILE MODE IS A SEARCH'S OWN (goal/G47.4, the box: "Tile mode is a search's own: a search that has a tile.js, beside its
-  // row.js, has tile mode. Its tile.js draws its tile and decides what a press does"; "The shared search shows the list or
-  // tiles switch beside its Search button for a search that has a tile part; a search without one is a list only, with no
-  // switch and no tiles. The mounter's toggle option and the shared search's own plain tile go"; "the mounter still picks which
-  // face a search opens in"). Its part is handed as tile(row, key), answering the tile's node, as element(row, key) answers a
-  // row's (wsl and cw, agreed under the item); the node takes its own press. ──
   const makeT = function (o) {
     return js('(function () { if (window.__t) window.__t.remove(); var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:500px;display:flex;flex-direction:column;background:#111"; window.__t = d; window.__tilePressed = []; window.__tPicked = []; ' +
       'var o = Object.assign({ data: window.__rowsB, columns: [{ field: "label", label: "Label" }], pick: function (row, key) { window.__tPicked.push(key); } }, ' + JSON.stringify(o) + '); ' +
@@ -2054,25 +1834,19 @@ async function tilesPart() {
     free.done = true;
     if (chrome && chrome.kid) chrome.kid.kill();
     if (node && node.child) node.child.kill();
-    try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* left */ }
+    try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
+    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   };
   test.after(free);
 }
 
 
-// ── WHAT CHANGED WHILE DOWN COMES IN (goal/G47.1, box v148: "on a reconnect every search a page shows (the shared search element,
-// spirit/element/search/script.js) runs once more and its answer is merged into the cache, in that one place for every app") ──
-// One search on a scratch node's face page, asking through its own search: what it asks is counted, and it answers a row. The
-// node restarted under it: once the page's stream is back, the search asks once more by itself, nothing typed, and the row its
-// new answer brings is drawn beside the one it held.
 async function reconnectPart() {
   const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
   let node, chrome, made, asked0 = 0;
   test.run('a search on a scratch node\'s face page, asking through its own search and refreshed as its mounter does, draws its first answer', 0.2, async function () {
     await freeWorlds();
     node = await scratchNode();
-    // Its free registered once it holds a node, so the next world's freeWorlds lets this one go.
     WORLDS.push(function () { return free(); });
     chrome = await chromePage(findChrome());
     if (!node.up || chrome.error) return false;
@@ -2085,8 +1859,6 @@ async function reconnectPart() {
       'window.__r.h.refresh(); return "made"; }, function () { return null; })');
     if (made !== 'made') return false;
     const first = await until(function () { return chrome.evaluate('window.__r.asked >= 1 && document.body.innerText.indexOf("answer 1") !== -1'); }, 10000);
-    // CONNECTED FIRST (found flaky on the desk node, two runs in three): a face is up once its stream hands it a first line; a node
-    // restarted before that is a page coming up late, not a reconnect, and its search rightly asks nothing again.
     const linked = await until(function () { return chrome.evaluate('window.__r.up === true'); }, 15000);
     asked0 = await chrome.evaluate('window.__r.asked');
     return (!!first && !!linked) || false;
@@ -2107,7 +1879,7 @@ async function reconnectPart() {
     if (free.done) return;
     free.done = true;
     if (chrome && chrome.kid) chrome.kid.kill();
-    try { if (node && typeof node.release === 'function') await node.release(); } catch (e) { /* freed when this process ends */ }
+    try { if (node && typeof node.release === 'function') await node.release(); } catch (e) {  }
   };
   test.after(free);
 }

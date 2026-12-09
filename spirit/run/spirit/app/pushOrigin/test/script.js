@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/pushOrigin/test/script.js
-// THE pushOrigin APP'S INTERFACE, spirit/app/pushOrigin/script.js (goal/G49.32, box v7: the one-shot jobs "become cgi apps with a verb run", each
-// "script.js declaring the one verb run", "run.json", run taking nothing; spec: ./script.md). Judged on disc and in node: no node
-// is started. One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
@@ -21,11 +17,8 @@ test.run('its script.js loads in node and declares its verbs', 0.2, function () 
   try { W.m = require(FILE); } catch (e) { W.m = null; }
   return (!!W.m && !!W.m.verbs && typeof W.m.verbs === 'object') || false;
 }, test.limit.quick);
-// ITS FILE LISTS THE NAME, THE LOADER PUTS THE TABLE FROM run.json IN ITS PLACE (goal/G49.42, the one place): the list from the
-// file, the table as every caller gets it, spirit.requireScript.
 test.run('its one verb is run, and run takes nothing', 0.4, async function () {
   if (!W.m) return false;
-  // The names copied first: the loader puts its table on this same export once it has loaded the file.
   const listed = JSON.stringify(W.m.verbs);
   let b = null; try { b = await SPIRIT.requireScript(DIR + '/script.js'); } catch (e) { b = null; }
   return (listed === '["run"]' && !!b && JSON.stringify(Object.keys(b.verbs || {})) === '["run"]' && JSON.stringify(b.verbs.run) === '{}') || false;

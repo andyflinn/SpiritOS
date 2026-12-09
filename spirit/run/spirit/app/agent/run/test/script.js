@@ -1,18 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/app/agent/run/test/script.js
-// The tests of spirit/app/agent/run/script.js, and of no other module (spec: ./script.md; goal/G49.49): one run of a job,
-// asked on its own with no node: what it refuses before it answers, and what it publishes when a callback is given up. A run
-// with a model, a provider and a callback that lands is asked of a scratch node, in ../../job/test/.
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 let R = null;
 const published = [];
-// A job holds no model (goal/G49.51, box v15, point 2); with no database to read a rated model from, its run reaches the callback
-// without asking anything of a node.
 const JOB = { label: 'Bare', job: 'say &word' };
-// A callback verb that is active refuses another run (goal/G49.58, step 5), so the tests that send two runs give each its own verb: n names it.
 const callback = function (n) { return { call: 'spirit.zzNoBranch.nothing' + (n || ''), args: {}, into: 'text' }; };
 const refusal = function (a, job) { try { R.run(a, job || JOB); return ''; } catch (e) { return e.refusal === 'bad-request' ? String(e.message) : ''; } };
 
@@ -22,8 +15,6 @@ test.run('it hands out runs, whose answer runs a job', 0.2, function () {
   R = M.runs({ db: null, publish: function (x) { published.push(x); } });
   return (!!R && typeof R.run === 'function') || false;
 }, test.limit.quick);
-// goal/G49.52 (box v17, the verbs that change: job.run): values is declared by the textMap type and callback.call by the verbName
-// type in job.run.json, the argument check of the verb's file judges them, and the run holds no hand check of either.
 const fs = require('fs');
 const path = require('path');
 const FILEJ = require('path').join(__dirname, '..', '..', 'job.run.json');
@@ -59,23 +50,15 @@ test.run('a run answers {run} at once, a new one each time', 0.4, function () {
   const two = R.run({ values: { word: 'w' }, callback: callback('Two') }, JOB);
   return (!!one.run && !!two.run && one.run !== two.run) || false;
 }, test.limit.quick);
-// "A callback given up on is published as news of agent's server job" (box v7, point 3).
 test.run('a callback that names no verb is given up, and published as news naming it', 0.4, async function () {
   if (!R) return false;
   const until = Date.now() + 5000;
   while (published.length < 2 && Date.now() < until) await new Promise(function (r) { setTimeout(r, 50); });
   await new Promise(function (r) { setTimeout(r, 200); });
   const n = published.filter(function (x) { return x.agentGaveUp && /^spirit\.zzNoBranch\.nothing(Two)?$/.test(x.agentGaveUp.call) && /no verb/.test(x.agentGaveUp.why); });
-  // A refused callback is followed once (point 12), so a run may publish two, never more, and none after.
   return (n.length === published.length && published.length >= 2 && published.length <= 4) || false;
 }, test.limit.slow, { why: 'the given-up callbacks are waited for' });
 
-// ── A RUN (goal/G49.49, box v7; Andy: "i prefer the PUT-approach, it then must configure the return-call as well....") ──
-// goal/G49.51, box v15: a job holds no model; agent picks one by the models' useProbability (the highest above 0 first, ties by label),
-// a busy model ends the run, and the reply is wrapped, {head, reply}, for a callback whose into argument takes it.
-// A scratch node with the agent and the desk on, a stand-in provider on this machine: judged by what the provider is asked and by the
-// line the callback leaves in an item's chat (Desk's chat.reply, the wrapper into answer), and by what a stand-in callback of this
-// test's own, spirit.sink.keep, is handed (planted in the lab tree before the node starts, answering nothing but keeping its argument).
 {
 const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { scratchNode, until, sleep, freePort } = NODE;
@@ -83,7 +66,6 @@ const N = { node: null, goal: '', models: {}, quick: null, tag: 0 };
 const KEPT = function () { return path.join(N.node.run, 'spirit', 'sink', 'kept.jsonl'); };
 const SINK = "'use strict';\nconst fs = require('fs');\nconst path = require('path');\n" +
   "module.exports = { verbs: { keep: {} }, keep: function (a) { fs.appendFileSync(path.join(__dirname, 'kept.jsonl'), JSON.stringify(a) + '\\n'); return {}; } };\n";
-// The model of a job whose header holds slowjob takes longer than the 12 seconds the node gives an app.
 const STAND = { server: null, asked: [], lists: {
   '/v1/models': [{ id: 'm-run' }], '/second/v1/models': [{ id: 'm-second' }], '/busy/v1/models': [{ id: 'm-busy' }],
   '/idle/v1/models': [{ id: 'm-idle', loaded: false }, { id: 'm-held', loaded: true, status: 'loaded' }] } };
@@ -100,8 +82,6 @@ function standIn(q, s) {
     if (said.indexOf('chopjob') !== -1) return send(200, { choices: [{ index: 0, message: { role: 'assistant', content: 'chopped wor' }, finish_reason: 'length' }] });
     if (said.indexOf('failjob') !== -1) return send(500, { error: { message: 'boomword broke' } });
     let words = 'answerword';
-    // goal/G49.58 step 3: bigjob answers over the payload limit, and a request carrying that answer back (the cap) is answered short;
-    // hugejob answers over it in a multi-byte character, and so does the request carrying that answer back.
     if (said.indexOf('bigjob') !== -1) words = 'bigword '.repeat(4000);
     if (said.indexOf('bigword bigword') !== -1) words = 'condensedword';
     if (said.indexOf('hugejob') !== -1 || said.indexOf('\u3042\u3042\u3042') !== -1) words = '\u3042'.repeat(30000);
@@ -117,7 +97,6 @@ function standIn(q, s) {
   });
 }
 const completions = function (mark) { return STAND.asked.filter(function (x) { return /completions$/.test(x.url) && JSON.stringify(x.body).indexOf(mark) !== -1; }); };
-// The pairings the completions of a job went to, as the stand-in's own prefixes: '' for the first, '/second', '/busy', '/idle'.
 const wentTo = function (mark) { return completions(mark).map(function (x) { return x.url.replace(/\/v1\/chat\/completions$/, ''); }); };
 async function door(name, args) {
   if (!N.node || !N.node.up) return { ok: false, body: {} };
@@ -133,12 +112,10 @@ const found = async function (name) {
   const row = rows.filter(function (x) { return x.label === name; })[0];
   return row ? row.id : '';
 };
-// Every model rated as named (by name, to a number), the rest 0.
 const rate = async function (ratings) {
   for (const n of Object.keys(N.models)) await door('spirit.app.agent.model.set', { id: N.models[n], useProbability: ratings[n] || 0 });
 };
 const newItem = async function () { const r = await door('spirit.app.desk.item.add', { goal: N.goal, title: 'a spare item' }); return r.body.id || ''; };
-// A job is a file now (goal/G49.58, step 4): newJob plants one in the scratch node's run folder, named after its label, and answers its path.
 const newJob = async function (label, header, more) {
   const rel = 'spirit/zz/cognitive/job/' + label + '.json';
   const at = path.join(N.node.run, rel);
@@ -153,7 +130,6 @@ const jobLine = async function (item, ms) {
   await until(async function () { got = (await lines(item)).filter(function (t) { return t.indexOf('from:') === 0; })[0] || ''; return got !== ''; }, ms || 20000);
   return got;
 };
-// One run of a job with that header on a fresh item: { ran, line, item }.
 const oneRun = async function (label, header, more) {
   const item = await newItem();
   const job = await newJob(label, header, more);
@@ -161,7 +137,6 @@ const oneRun = async function (label, header, more) {
   const ran = await runInto(job, item, {});
   return { ran: ran, line: ran.ok ? await jobLine(item) : '', item: item };
 };
-// One run whose callback is the stand-in's: what it was handed, { head, reply }, or null.
 const keptRun = async function (label, header, more) {
   const job = await newJob(label, header, more);
   if (!job) return null;
@@ -186,8 +161,8 @@ const dbOf = function (dir) {
   return '';
 };
 test.after(async function () {
-  try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ }
-  try { if (N.node) await N.node.release(); } catch (e) { /* gone */ }
+  try { if (STAND.server) STAND.server.close(); } catch (e) {  }
+  try { if (N.node) await N.node.release(); } catch (e) {  }
 });
 
 test.run('a scratch node with the agent and the desk on, and a model of each of five stand-in pairings and a dead one', 0.2, async function () {
@@ -217,7 +192,6 @@ test.run('a scratch node with the agent and the desk on, and a model of each of 
   return (names.every(function (n) { return !!N.models[n]; }) && N.goal !== '') || false;
 }, test.limit.long, { why: 'a node and two app servers are started and five lists filled' });
 
-// "A model that Fill adds starts at useProbability 0, so no new model gets work until Andy rates it." (point 4; test 6)
 test.run('every model the fill added starts at useProbability 0', 0.2, async function () {
   const names = ['m-run', 'm-second', 'm-busy', 'm-idle', 'm-held'];
   const got = [];
@@ -256,7 +230,6 @@ test.run('a variable of the header that gets no value refuses the run, naming it
   await sleep(2000);
   return (!ran.ok && JSON.stringify(ran.body).indexOf('missingword') !== -1 && completions('lackjob').length === 0) || false;
 }, test.limit.slow, { why: 'a call that must not go out is waited for' });
-// goal/G49.49, point 11: "A run sends it to the model as max_tokens, and sends nothing when there is none."
 test.run('a job with a token limit sends it to the model as max_tokens', 0.2, async function () {
   const r = await oneRun('Limit job', 'limitjob', { maxTokens: 50 });
   const asked = completions('limitjob');
@@ -271,13 +244,10 @@ test.run('an answer that ended by itself is written whole, from the head and the
   const r = await oneRun('Whole job', 'wholejob', { maxTokens: 50 });
   return (r.line === 'from: Whole job/m-run/local-run\n\nanswerword') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// Test 7b: "A job with maxTokens 5, run on a model that answers at length: the reply's head.mode is "cut short", and the answer text is
-// what came."
 test.run('a job with maxTokens 5, run on a model that answers at length: the head says "cut short", and the reply is what came', 0.2, async function () {
   const k = await keptRun('Chop job', 'chopjob', { maxTokens: 5 });
   return (!!k && !!k.head && k.head.mode === 'cut short' && k.reply === 'chopped wor') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// Test 7a, and point 10: "Every reply of a job is wrapped: {head, reply}. ... The callback's into argument takes this object, not a text."
 test.run('the reply the callback is handed is {head, reply}: the head names job, model and provider, mode "answered", a UTC startTime and an integer executionTime of at least 0, and no why; reply is the answer', 0.2, async function () {
   const k = await keptRun('Sink job', 'sinkjob');
   const h = k && k.head;
@@ -295,8 +265,6 @@ test.run('the head\'s mode is one of "answered", "cut short" and "not answered"'
   return (!!k && !!k.head && ['answered', 'cut short', 'not answered'].indexOf(k.head.mode) !== -1) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 
-// ── which model a run asks (points 3, 5, 5a, 6 and 7; tests 1 to 4 and 7) ──
-// Test 2: "A model at 0 is never used; with every model at 0 the line says "Not answered: no model is rated above 0"."
 test.run('with every model at 0 the line says "Not answered: no model is rated above 0", and no model is asked', 0.2, async function () {
   await rate({});
   const r = await oneRun('Zero job', 'zerojob');
@@ -311,7 +279,6 @@ test.run('a model at 0 is never used: the one rated above 0 answers, and the oth
   const r = await oneRun('Only job', 'onlyjob');
   return (r.line === 'from: Only job/m-second/second-run\n\nanswerword' && wentTo('onlyjob').join(',') === '/second') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// Test 1: "Rate two models differently, press Review on a Desk item with a job: the "from:" line names the higher one."
 test.run('two models rated differently: the line names the higher one, and only it is asked', 0.2, async function () {
   await rate({ 'm-run': 0.3, 'm-second': 0.8 });
   const r = await oneRun('Higher job', 'higherjob');
@@ -322,7 +289,6 @@ test.run('the other way round, the line names the other one', 0.2, async functio
   const r = await oneRun('Higher job two', 'highertwojob');
   return (r.line === 'from: Higher job two/m-run/local-run\n\nanswerword' && wentTo('highertwojob').join(',') === '') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// Test 7: "Two models at the same useProbability: the one with the lower label is asked first." (point 6)
 test.run('two models at the same useProbability: the one with the lower label is asked first', 0.2, async function () {
   await rate({ 'm-run': 0.5, 'm-second': 0.5 });
   const a = await oneRun('Tie job', 'tiejob');
@@ -330,8 +296,6 @@ test.run('two models at the same useProbability: the one with the lower label is
   const b = await oneRun('Tie job two', 'tietwojob');
   return (a.line === 'from: Tie job/m-run/local-run\n\nanswerword' && b.line === 'from: Tie job two/m-busy/busy-run\n\nanswerword') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// Test 3: "The higher model unreachable: the line names the next one. Every rated model unreachable: the line says "Not answered: no
-// rated model answered" and why each failed."
 test.run('the higher model unreachable: the line names the next one', 0.2, async function () {
   await rate({ 'm-dead': 0.9, 'm-second': 0.4 });
   const r = await oneRun('Next job', 'nextjob');
@@ -357,15 +321,12 @@ test.run('a model the provider says is not loaded is not switched to: the line n
   const r = await oneRun('Idle job', 'idlejob');
   return (r.line.indexOf('from: Idle job') === 0 && r.line.indexOf('m-held') !== -1 && completions('idlejob').length === 0) || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-// Test 4: "The higher model busy with a long request, Review pressed twice: the second line says "Not answered: busy" at once and no other
-// model was asked." (point 5: "the run never moves on to a paid model")
 test.run('the higher model busy with a long request, run twice: the second says "not answered, busy" at once, and no other model was asked', 0.2, async function () {
   await rate({ 'm-busy': 0.9, 'm-second': 0.4 });
   const first = await oneRunStarted('Busy first', 'busyfirst slowjob');
   if (!first) return false;
   await until(function () { return Promise.resolve(wentTo('busyfirst').length > 0); }, 10000);
   const began = Date.now();
-  // The second run has a callback verb of its own: the first one's, Desk's chat.reply, is active, and the agent refuses a second run for it.
   const second = await keptRun('Busy second', 'busysecond');
   const at = Date.now() - began;
   N.busyFirst = first;
@@ -380,16 +341,12 @@ test.run('characters a chat line refuses are taken out of the answer, line break
   const r = await oneRun('Dirty job', 'dirtyjob');
   return (r.line === 'from: Dirty job/m-run/local-run\n\nabc\nd\te') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// goal/G49.49, point 12; Andy: "can a failure please post the failure in the chat?" and box v15, point 10: ""Not delivered" is the
-// same" (a not-answered reply whose why says it).
 test.run('an answer too long for a chat line is followed by one line saying it was not delivered, and why', 0.2, async function () {
   const r = await oneRun('Long job', 'longjob');
   await sleep(4000);
   const all = (await lines(r.item)).filter(function (t) { return t.indexOf('from:') === 0; });
   return (all.length === 1 && all[0].indexOf('from: Long job/m-run/local-run\n\n') === 0 && all[0].indexOf('Not delivered') !== -1 && all[0].indexOf('longword') === -1 && completions('longjob').length === 1) || false;
 }, test.limit.slow, { why: 'the call goes out and back, and a second line is waited for' });
-// "A callback that surely did not arrive, nothing answering at all, is tried again for a minute": the desk is off as the model
-// answers, and on again some seconds later.
 test.run('a callback that nothing answers is tried again, and lands when the app is back, the model asked once', 0.2, async function () {
   const item = await newItem();
   const job = await newJob('Late job', 'latejob');
@@ -401,9 +358,6 @@ test.run('a callback that nothing answers is tried again, and lands when the app
   const line = ran.ok ? await jobLine(item, 45000) : '';
   return (line === 'from: Late job/m-run/local-run\n\nanswerword' && completions('latejob').length === 1) || false;
 }, test.limit.long, { why: 'the desk is switched off and on' });
-// THE TEMPERATURE OF A JOB (goal/G49.51, box v18, point 11 and test 10: "sent to the model as temperature only when set, by a job's run ...
-// and left out of the request when not set, so the model's own default holds. Unset is -1, what a new row holds; 0 is a value."; "A job
-// with temperature 0.3, run: the model is asked with temperature 0.3; a job with none: the request holds no temperature").
 test.run('a job with temperature 0.3, run, asks the model with temperature 0.3', 0.2, async function () {
   const r = await keptRun('Warm job', 'warmjob', { temperature: 0.3 });
   const asked = completions('warmjob');
@@ -422,8 +376,6 @@ test.run('a job with no temperature, or -1, asks the model with no temperature i
   const w = completions('warmertempjob');
   return (a !== null && b !== null && warm !== null && x.length === 1 && y.length === 1 && w.length === 1 && w[0].body.temperature === 0.8 && !('temperature' in x[0].body) && !('temperature' in y[0].body)) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// The wrapper's reply to a callback refused: nothing here.
-// oneRunStarted: a run begun and not waited for, { item }.
 async function oneRunStarted(label, header) {
   const item = await newItem();
   const job = await newJob(label, header);
@@ -432,12 +384,6 @@ async function oneRunStarted(label, header) {
   return ran.ok ? { item: item } : null;
 }
 
-// ── STEP 3 OF goal/G49.58 (box v16): the run takes files, caps and cuts a long answer, and its callback argument is a type ──
-// Andy, 2026-12-08: the run names its files as a list of agentJobFile ({ word, file }, inside run://) beside its values; the mark of a
-// file in the job text is @word, a string stays &word (09:57); "1) the job assembles a prompt (no tools nothing) 2) if the reply is
-// too long it is sent to the local first choice for a cap (no job needed, done internally) 3) if the response is still too long
-// then the first response is cut, brutally, by bytes, and send back via the callback" and "cut the ORIGINAL response at character"
-// (09:55, 09:57); "the callback argument must be defined as type" (10:19). Too long is what the payload limit says, PAYLOAD_MAX.
 const LIMITS = S.requireScript('spirit/limits/script.js');
 const keptRunWith = async function (label, header, more) {
   const job = await newJob(label, header);
@@ -468,8 +414,6 @@ test.run('a file named in files is put in for its @word, and a value for its &wo
   const m = (asked[0] && asked[0].body && asked[0].body.messages) || [];
   return (!!k && asked.length === 1 && m.length === 1 && m[0].content === 'filesjob Is DOCSFILEBODY true of CODEVALUE') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// Andy, 2026-12-09: "We have the agent run-job service ALWAYS strip the comments out of a *.js file, NOT DELETING THEM YET, and see what happens."
-// "the only place that holds truth in a script is the code." A .js file named in files goes into the message without its comments, its code whole.
 test.run('a .js file named in files is put in without its comments: whole-line, trailing and block gone, the code and a // inside a string kept', 0.5, async function () {
   fs.mkdirSync(path.join(N.node.run, 'spirit', 'zz'), { recursive: true });
   fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'code.js'), "// WHOLELINEGONE\nvar a = 'http://kept.example'; // TRAILINGGONE\n/* BLOCKGONE\n still BLOCKGONE */\nvar b = 1;\n");
@@ -492,8 +436,6 @@ test.run('an answer longer than the payload limit is sent to the first model of 
   const cap = completions('bigword bigword')[0];
   return (!!k && k.reply === 'condensedword' && !!first && !!cap && cap.url === first.url && completions('bigjob').length === 1) || false;
 }, test.limit.slow, { why: 'the call goes out and back, twice' });
-// Andy, 2026-12-08, Q1 of step 3, answer b: the cap goes to the first model of the rated list, not to the model that answered. The first
-// model here (rated highest) is not loaded, so it is skipped for the answer and cannot cap; the model that answered must not stand in.
 test.run('the cap goes to the first model of the rated list, not to the one that answered', 0.5, async function () {
   await rate({ 'm-idle': 0.9, 'm-second': 0.5 });
   const k = await keptRunWith('Second job', 'bigjob again');
@@ -509,18 +451,11 @@ test.run('an answer still too long after that is the original, cut at a whole ch
   const bytes = Buffer.byteLength(text);
   return (text !== '' && original.indexOf(text) === 0 && text.indexOf('�') === -1 && bytes <= LIMITS.PAYLOAD_MAX && bytes > LIMITS.PAYLOAD_MAX / 2) || false;
 }, test.limit.slow, { why: 'the call goes out and back, twice' });
-// Andy, 2026-12-08, Q2 of step 3, answer a: the cut answer is made a bit smaller so the whole message, the answer with its head, fits.
 test.run('the cut answer with its head, as the callback is handed them, fits the payload limit together', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Whole job', 'hugejob whole');
   return (!!k && typeof k.reply === 'string' && k.reply !== '' && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
 }, test.limit.slow, { why: 'the call goes out and back, twice' });
-// ── STEP 4 OF goal/G49.58: a job is a file (Andy, 2026-12-08 10:08) ──
-// "every <branch> may have a sub-folder set <branch>/cognitive/job/ that contains <name>.json files for job, primarily the prompt.
-// (optionally temparature and max_tokens", "the run verb accepts filenames for that format */cognitive/job/<name>.json as a standard
-// argument", "throw out the job table in agent". The argument is called job here, a file name in run:// (cw's box: run takes a job
-// file instead of an id; the name job is mine and open). These tests plant their job files in the scratch node's run folder, so
-// none of them uses the job table that goes.
 const keptRunFile = async function (file, more) {
   N.tag += 1;
   const tag = 'file' + N.tag;
@@ -563,7 +498,6 @@ test.run('a job file with a prompt alone asks the model with no temperature and 
 test.run('a right job file is taken, and a file that is no job file, a missing one, and one that is not a cognitiveJob are refused, and the model is asked nothing', 0.5, async function () {
   plantJob('spirit/zz/other/note.json', { prompt: 'notajobfile' });
   plantJob('spirit/zz/cognitive/job/empty.json', { temperature: 0.3 });
-  // The run of a right job file is taken, so the refusals below are the file's and not the verb's refusal of everything.
   plantJob('spirit/zz/cognitive/job/right.json', { prompt: 'rightfilejob' });
   const right = await keptRunFile('spirit/zz/cognitive/job/right.json');
   const outside = await keptRunFile('spirit/zz/other/note.json');
@@ -576,12 +510,6 @@ test.run('what the callback is handed passes the agentReply type', 0.5, async fu
   const k = await keptRunWith('Typed job', 'typedjob');
   return (!!k && S.checkArgs('t', { v: 'spirit/type/object/agentReply/script.js' }, { v: k }) === null) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-// ── STEP 5 OF goal/G49.58: job.run refuses a callback verb that is already active, and has a time budget ──
-// Andy, 2026-12-08 12:55: "the agent app should instantly refuse any run request for a callback address that's already active."
-// 12:56: "the args don't matter, the address is the callback verb". 13:01: "yes, put the timeout safeguards as well, 10 minutes sounds
-// fine", the time budget part of the call. The box (v28): the optional argument timeBudget, whole seconds, default 600; when it runs
-// out the callback is made as not answered, why too slow, with an empty reply, and the callback verb is free again; the refusal
-// is named already-running (cw's name). An AGENT RUN is one call of job.run, one prompt.
 const startKept = function (file, tag, more) {
   return door('spirit.app.agent.job.run', Object.assign({ job: file, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } }, more || {}));
 };
@@ -620,7 +548,6 @@ test.run('while an agent run\'s callback verb is active, another agent run for t
   plantJob('spirit/zz/cognitive/job/long.json', { prompt: 'activejob slowjob' });
   plantJob('spirit/zz/cognitive/job/second.json', { prompt: 'secondactivejob' });
   await rate({ 'm-run': 0.9 });
-  // A time budget is not what ends the first here: it is the model, in 14 seconds, so this test holds without the budget.
   const first = await startKept('spirit/zz/cognitive/job/long.json', 'active1');
   if (!first.ok) return false;
   const began = Date.now();

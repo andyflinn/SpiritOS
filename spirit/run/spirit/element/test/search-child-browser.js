@@ -1,24 +1,9 @@
 'use strict';
-// spirit/run/spirit/element/test/search-child-browser.js [<script> ...]
-// THE -browser GENERAL TEST BESIDE spirit/element/search/script.js (goal/G47.1, box v121, its section
-// "spirit/element/test/search-child-browser.js": "new, the page twin of search-child-general.js: every search (selector,
-// list, row, detail) mounted in a page on a scratch node, more rows than fit"). Its contract:
-// ./search-child-browser.md. A -child- test beside search.js (../../test/TEST_SYSTEM.md): it judges search.js and search/ and
-// below. Given scripts, the searches they are of, search.js itself through the first search; given none, every search.
-//
-// HOW: a scratch node (the tracked files) and a headless Chrome on its face page, one fresh page per search. The selector is
-// mounted in a pane of a stated size; the probabilitySearch it makes is watched (spirit.element.search.create,
-// as spirit/testicle/test/browser/pageRules/script.js's WATCH does) to learn the spirit.client branch it is a view of, and more rows than
-// fit are planted in that branch, each a copy of a row the branch holds (or the plain fields alone), its text a long value
-// with no place to break. The detail is mounted by the search's detail in a panel layer (spirit/element/panel/script.js), as
-// the apps open one. EACH CHECK ONCE PER SEARCH (goal/G47.6), reported for that search's script: a search a check has nothing
-// to judge in gets no test, never a green; a check no search could be judged by is red.
 require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { sleep, until, findChrome, scratchNode, chromePage } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -36,62 +21,32 @@ const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.index
 const SEARCH = 'spirit/element/search';
 const TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' })
   .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
-// Every search: its selector, search/<name>/script.js since goal/G49.5's element batch (search/script.js is the search element
-// itself, no search).
 const NAMES = TREE.map(function (f) { const m = new RegExp('^' + SEARCH + '/([^/]+)/script\\.js$').exec(f); return m ? m[1] : ''; })
   .filter(function (n) { return n && n !== 'test'; }).sort();
 const selectorOf = function (n) { return SEARCH + '/' + n + '/script.js'; };
 const nameOf = function (f) { const n = (new RegExp('^' + SEARCH + '/([^/.]+)/').exec(f) || [])[1] || ''; return n === 'test' ? '' : n; };
-// SEARCH.JS ITSELF, JUDGED THROUGH ONE SEARCH (goal/G49.41; Andy: "the limit for any general test on any script should be 1 minute"):
-// handed search.js, this test judged all 12 searches in that one minute, and was killed every time. Each search under it is handed
-// as a script of its own now (testModule: a script.js's change reaches the folders under it), so search.js is judged mounted in
-// the first search by name, its lines said for search.js.
 const SELF = 'spirit/element/search/script.js';
 const ALL = !GIVEN.length;
 const HANDED = NAMES.filter(function (n) { return GIVEN.some(function (f) { return nameOf(f) === n; }); });
 const PROXY = !ALL && GIVEN.indexOf(SELF) !== -1 ? NAMES[0] || '' : '';
 const TARGETS = ALL ? NAMES : HANDED.concat(PROXY && HANDED.indexOf(PROXY) === -1 ? [PROXY] : []);
-// The scripts a search's lines are said for: its selector when it was handed or the whole tree is judged, search.js when it is the proxy.
 const linesFor = function (n) { return (ALL || HANDED.indexOf(n) !== -1 ? [selectorOf(n)] : []).concat(n === PROXY ? [SELF] : []); };
-// Held open until each search's checks are said (judgeAll, after the searches are opened).
 test.hold();
 
-// THE PANE OF A STATED SIZE (rule 16: "a box that states its size: class fill ... inside a pane that fills its app").
 const PANE_W = 640;
 const PANE_H = 420;
 const ROWS = 60;
-// WHAT A SEARCH NEEDS TO DRAW A LIST AT ALL, mounted alone (cw, checking these reds: "suite: its list shows one script's
-// suites and needs a script; mounted alone with none, it draws nothing. testicle and grant list from their servers
-// (testicle, grants), and the scratch node does not run testicle. the world should give a script and turn testicle on").
 const SERVERS = { servers: ['spirit.app.testicle', 'spirit.app.grants'] };
 const OPTIONS = { suite: { script: 'spirit/script.js' } };
-// Judged by its list, its selector drawing no pane (api: two dropdowns side by side, Andy's G29.7).
 const VIA_LIST = { api: true };
-// A ROW'S SHAPE WHERE THE SCRATCH NODE HOLDS NONE TO COPY (its branches and suite rows are empty on a fresh node): the fields
-// each row element reads, every text one of them the long value when planted.
 const SHAPES = { branch: { kind: 'folder', branch: true, path: 'spirit/zzbranch' }, suite: { script: 'spirit/script.js', suite: 'spirit/test/zz.js', status: '' },
   testicle: { script: 'spirit/script.js', suite: 'spirit/test/zz.js', test: 'zz', current: true, verified: false, severity: 0.4 } };
-// The fields a list filters its rows by, kept as they are when a row is planted (suite shows the rows of its script alone).
 const KEEP = { suite: ['script'] };
-// What a planted row must say to be shown at all: testicle's list shows current reds alone at the start (Andy: "reds only").
-// The contact list opens on People with Search Network off (goal/G47.4, box v29: "The default is \"People\""): it shows a row
-// that is no relay, not blocked, and decided about (kept); a planted copy of a fresh node's relay row showed nothing, and
-// every check judged an empty list (goal/G47.1, Andy's reds on spirit/element/search/contact/script.js).
-// The branch picker shows branch folders alone (spirit/element/search/branch/script.js isBranch: kind folder, branch true); a copy of
-// the file row it holds first drew nothing (goal/G49.41, cw: "60 held, 0 drawn").
-// The api list handed a party's answer shows every folder that answer names (spirit/element/search/branch/list/script.js), so its planted rows are folders.
 const FORCE = { testicle: { current: true, verified: false }, suite: { script: OPTIONS.suite.script }, contact: { relay: false, blocked: false, keep: true }, branch: { kind: 'folder', branch: true }, api: { kind: 'folder' } };
-// A long value with no place to break: a row and a detail must wrap or clip it.
 const LONG = 'zzLongValue' + 'W'.repeat(300);
-// THE FIELD THAT NAMES A ROW, ITS OWN LONG VALUE ON EVERY PLANTED ROW (goal/G49.41: the api list's row names itself by name, which equals
-// its key, so a copy kept the copied row's name, "spirit", and all 60 planted rows were drawn hidden under that one name; the list never
-// grew, red on "the list scrolls"): a field equal to the key is kept as it is, unless it is the row's name.
 const NAMED = { api: 'name' };
-// THE ENDING A PLANTED ROW MUST KEEP TO BE SHOWN (goal/G49.55: the script search lists production .js paths alone, spirit/element/search/
-// script/list/script.js production; a planted path ending in the long value was filtered out, the list drew nothing and four checks read red).
 const ENDING = { script: { path: '.js' } };
 
-// What the page does for one search, as one script: mounted, planted, measured, the details opened. Its answer is a report.
 const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, OPTIONS, SHAPES, KEEP, FORCE, NAMED, ENDING) {
   var S = window.spirit;
   var R = { name: name };
@@ -326,12 +281,11 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
   }).then(function () { delete R.made; return R; }, function () { delete R.made; R.fail = true; return R; });
 })`;
 
-// What each search reported, the page sessions first.
 const REPORTS = {};
 let world = false;
 test.after(async function () {
-  if (W.page) { try { W.page.sock.close(); } catch (e) { /* gone */ } try { W.page.kid.kill(); } catch (e) { /* gone */ } try { fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) { /* scratch */ } }
-  if (W.node && !W.node.shared) { try { W.node.child.kill(); } catch (e) { /* gone */ } await sleep(300); try { LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W.node); } catch (e) { /* scratch */ } }
+  if (W.page) { try { W.page.sock.close(); } catch (e) {  } try { W.page.kid.kill(); } catch (e) {  } try { fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) {  } }
+  if (W.node && !W.node.shared) { try { W.node.child.kill(); } catch (e) {  } await sleep(300); try { LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W.node); } catch (e) {  } }
 });
 const W = {};
 test.run('there are searches to judge, a scratch node and a Chrome page', 0.2, async function () {
@@ -345,7 +299,6 @@ test.run('there are searches to judge, a scratch node and a Chrome page', 0.2, a
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
 test.run('each search is mounted, planted and opened on a page of its own', 0.2, async function () {
-  // Each search's checks are said once this ends, however it ends, and the run let go.
   try { return await openEach(); } finally { judgeAll(); test.release(); }
 }, test.limit.long, { why: 'it opens every search on a page of its own' });
 async function openEach() {
@@ -363,18 +316,7 @@ async function openEach() {
   return !failed.length || false;
 }
 
-// Each check: true when search n breaks it, false when n keeps it, or { skip } when n gives it nothing to judge.
-// ONE RED PER SEARCH (goal/G47.6, box: "the search test runs each search inside test.forScript for that search's script ...
-// The key then names the item that failed; the title stays the same and greppable."): each check is said once per search
-// it judges, reported for that search's script, spirit/element/search/<name>.js, while the run is held open; a search a
-// check has nothing to judge in gets no test (a comment, never a green); a check no search could be judged by is red, said
-// for this suite's own script.
 const CHECKS = [];
-// A PART OF A SEARCH HANDED TO THIS SUITE GETS ITS OWN LINE (goal/G47.1, Andy's contact list reds: "why the system doesn't
-// catch them by itself"; wsl: "go from me"): testicle hands this suite a search and its parts in one run; with every check
-// said for the search's own script, a part (its list.js, row.js, detail.js) got no result at all, testicle called that run
-// crashed, and the part's old reds stood. Each part given says one line, green or red with its search; the faults stay said
-// once, on the search.
 const PARTS = GIVEN.filter(function (f) { const n = nameOf(f); return n && f !== selectorOf(n) && TARGETS.indexOf(n) !== -1; });
 function judgeAll() {
   const redIn = {};
@@ -392,10 +334,6 @@ function judgeAll() {
       if (red) redIn[n] = true;
       linesFor(n).forEach(function (f) { test.forScript(f, function () { c.say(red); }); });
     });
-    // EACH CHECK SAYS ITSELF, ITS TITLE WRITTEN IN ITS OWN test.run (goal/G49.41, Q5; Andy: "go"): titleRules wants every title plain
-    // where the test is said, so no title passes through a variable; a check no search of the whole tree could be judged by is said
-    // red. Handed some searches only, a check none of them gives anything to judge gets no test, as a search alone gets none
-    // (goal/G49.41: the branch picker, which has no detail, handed alone, was red on the three detail checks).
     if (!judged && ALL) c.say(true);
   });
   PARTS.forEach(function (f) {
@@ -449,8 +387,6 @@ CHECKS.push({ say: function (red) { test.run('the selector\'s dropdown stays ins
     const d = r.drop;
     return d.left < -1 || d.top < -1 || d.right > d.w + 1 || d.bottom > d.h + 1;
   } });
-// Box v123: "every search supports both pane and dropdown; a selector with only one is red (today testicle.js, pane only,
-// and api.js, dropdown only)". Andy: "any search must support both pane AND dropdown". The dropdown is 7's.
 CHECKS.push({ say: function (red) { test.run('the selector, given the pane face, draws its own list in the pane', 0.4, function () { return !red; }, test.limit.quick); }, why: function (r) {
     if (r.paneError) return true;
     return !r.selectorPane;

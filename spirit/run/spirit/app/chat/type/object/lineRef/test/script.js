@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/chat/type/object/lineRef/test/script.js
-// The tests of spirit/app/chat/type/object/lineRef/script.js, and of no other module (spec: ./script.md). goal/G49.55: an object type
-// holds its members, each a name and a type path, and is judged by the one argument check (spirit.checkArgs): a line reference: writer and seq.
 
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +10,6 @@ const SUBJECT = 'spirit/app/chat/type/object/lineRef/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 let T = null;
-// What the one argument check says of a value of this type: null when it takes it, else the refusal.
 const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };
 
 test.run('spirit/app/chat/type/object/lineRef/script.js exists and loads, with members, defaultValue and ruleDescription', 0.2, function () {

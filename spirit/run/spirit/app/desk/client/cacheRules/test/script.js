@@ -1,20 +1,10 @@
 'use strict';
 
-// spirit/run/spirit/app/desk/client/cacheRules/test/script.js
-// The tests of spirit/app/desk/client/cacheRules/script.js, and of no other module (spec: ./script.md). Its own test, owed since the
-// rule "every production script has its own test" (goal/G47.1, box v72).
-// The desk branch's cache rules, for node alone (goal/G41.28, goal/G41.12): what a subscribing appServer keeps of the
-// desk's rows (keep), what it sheds past its limit, in Andy's order (shed), and the reads it answers from them (answer).
-// Pure: rows in, rows out, so each test hands it its own rows, under names of its own (rules({ items, parts, state })),
-// and a data set that is a plain map. One test.run per test (goal/G47.2).
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// IT EXPOSES AN OBJECT, NEVER A BARE FUNCTION (goal/G49.16, Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING
-// OBJECT. PERIOD!"; box v4: "spirit/app/desk/client/cacheRules/script.js { rules }"): asked in a process of its own, spirit.requireScript answers an
-// object holding rules, each a function.
 test.run('spirit/app/desk/client/cacheRules/script.js exposes an object holding rules, never a bare function', 0.2, function () {
   const P = require('path');
   let run = __dirname;
@@ -25,14 +15,11 @@ test.run('spirit/app/desk/client/cacheRules/script.js exposes an object holding 
 }, test.limit.quick);
 const FILE = path.join(__dirname, '..', 'script.js');
 
-// Names of this test's own: the rules take whatever data.js hands them.
 const N = { items: 'tItems', parts: 'tParts', state: 'tState' };
-// The rows as the desk sends them: an item's facts, a side row of one of its parts (no rule rows since goal/G47.4).
 const facts = function (goal, item, more) { return Object.assign({ key: { goal: goal, item: item }, item: { id: 'goal/G' + goal + (item ? '.' + item : '') } }, more || {}); };
 const chat = function (goal, item, at, by, text) { return { table: 'chat', id: 'goal/G' + goal + '.' + item, goal: goal, item: item, row: { created: at, by: by || 'wsl', text: text || 'x' } }; };
 const side = function (table, goal, item, row) { return { table: table, id: 'goal/G' + goal + '.' + item, goal: goal, item: item, row: row }; };
 const count = function (rows) { return rows.length; };
-// A data set as the desk's translator keeps it: get(path) and nothing else.
 const dataSet = function (map) { return { get: function (p) { return map[p]; } }; };
 
 const C = {};
@@ -45,7 +32,6 @@ test.run('rules, handed the names of items, parts and state, answers keep, shed 
   return ['keep', 'shed', 'answer'].every(function (f) { return typeof C[f] === 'function'; }) || false;
 }, test.limit.quick);
 
-// ── keep (Andy, Q2: "it sits at the receiving end of the stream, it owns the cache") ──
 test.run('keep places the row last', 0.2, function () {
   if (!C.keep) return false;
   const out = C.keep([facts(1, 1), facts(1, 2)], chat(1, 1, 't1'));
@@ -76,9 +62,6 @@ test.run('a row of a part keep does not know takes nothing out', 0.2, function (
   const out = C.keep([side('weird', 1, 1, { a: 1 })], side('weird', 1, 1, { a: 1 }));
   return out.length === 2 || false;
 }, test.limit.quick);
-// THE CURRENT GOAL IS ITS OWN STREAMED ROW (goal/G49.8, point 2; Andy: "the \"current\" selection is just another streamed
-// item, that part of the apps (desks) state....that's all.", "go!"; cw: { change, current: <goal id> }, one identity, so
-// the cache keeps only its newest however often the goal is switched).
 test.run('a current row kept again takes the old current row out, and the other rows stay', 0.2, function () {
   if (!C.keep) return false;
   const out = C.keep(C.keep([facts(1, 1)], { change: 1, current: 'goal/G1' }), { change: 2, current: 'goal/G2' });
@@ -86,10 +69,6 @@ test.run('a current row kept again takes the old current row out, and the other 
   return (out.length === 2 && currents.length === 1 && currents[0].current === 'goal/G2' && out[out.length - 1] === currents[0]) || false;
 }, test.limit.quick);
 
-// ── shed: Andy's order (Q2) ──
-// "FIRST YOU shed the longest untouched goal, lock, stock and barrel / when there is only one goal, then you shed the
-// longest untouched item, LOCK, stock and barrel, / when there is only one goal with one item you shed the oldest chat
-// line." Here a row's size is one: the limit counts rows.
 test.run('within its limit shed sheds nothing', 0.2, function () {
   if (!C.shed) return false;
   const rows = [facts(1, 1), facts(2, 1)];
@@ -98,7 +77,6 @@ test.run('within its limit shed sheds nothing', 0.2, function () {
 }, test.limit.quick);
 test.run('past its limit, with two goals or more, shed sheds the longest untouched goal whole, lock, stock and barrel', 0.2, function () {
   if (!C.shed) return false;
-  // Goal 1 was touched last by its chat line at index 3; goal 2 at index 4: goal 1 is the longest untouched.
   const rows = [facts(1, 0), facts(1, 1), facts(2, 1), chat(1, 1, 't1'), chat(2, 1, 't2')];
   const out = C.shed(rows, 3, count);
   const left = out.filter(function (r) { return (r.goal || (r.key && r.key.goal)) === 1; });
@@ -131,7 +109,6 @@ test.run('shed sheds by the size it is handed, the cache file\'s bytes', 0.2, fu
   return (out.length === 1 && out[0].item.id === 'goal/G2.1') || false;
 }, test.limit.quick);
 
-// ── answer: the cache answers a read as the desk would (goal/G41.11; box v15) ──
 const ID = 'goal/G1.1';
 const held = function (whole, row) {
   const m = {}; m[N.items + '/' + ID] = row === undefined ? { id: ID, version: 4, title: 't' } : row; m[N.parts + '/' + ID] = whole; m[N.state + '/change'] = 17;

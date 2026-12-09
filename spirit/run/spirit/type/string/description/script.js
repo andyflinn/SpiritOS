@@ -1,10 +1,4 @@
 'use strict';
-// spirit/run/spirit/type/string/description/script.js
-// THE TYPE spirit.type.string.description (goal/G48.4, the box: "a type script.js is an object containing static functions ... defaultValue()
-// returns a default value that passes validation, and isValid(something) return boolean true if something is valid and throws
-// and error if something is NOT valid."): a description, a sentence, never empty, nothing invisible, at most 128 bytes.
-// The same file on the node and on a page: on the node it is this module, on a page it stands at spirit.type.string.description.
-// Its test: ./test/description.js.
 (function (root) {
   var MAX_BYTES = 128;
   var BAD = [[0x0, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x200B, 0x200F], [0x2028, 0x202E], [0x2060, 0x2064], [0x2066, 0x206F], [0xFEFF, 0xFEFF]];

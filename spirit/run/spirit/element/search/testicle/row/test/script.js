@@ -1,19 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/element/search/testicle/row/test/script.js
-// The tests of spirit/element/search/testicle/row/script.js, and of no other module (spec: ./script.md). Its own test,
-// owed since the rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// A test row of testicle's test table (goal/G47.1, the search cycle). The browser file runs in node on a bare window, as
-// the other rows' tests do (spirit/element/search/job/row/test/script.js): the shared row element is a stand-in that keeps
-// the spec it is handed, so what is judged is what this file says a test row is.
 
 const SPIRIT = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -30,10 +22,6 @@ test.run('the testicle row element runs on a bare window', 0.2, async function (
   global.window = { spirit: { escapeHtml: function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }, element: {} } };
   SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
   global.spirit = global.window.spirit;
-  // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
-  // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): the shared row element a stand-in; testicle's words the real file, run as the page's loader runs it, its answer
-  // handed as the require's (goal/G47.1, spirit/element/testicleWords/script.js).
   const STANDS = {
     'spirit/element/row/script.js': { index: function (sub) { indexes.push(sub); return { id: indexes.length }; }, create: function (spec) { specs.push(spec); return { spec: spec }; } },
     'spirit/element/testicleWords/script.js': PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'element', 'testicleWords', 'script.js')),
@@ -42,7 +30,6 @@ test.run('the testicle row element runs on a bare window', 0.2, async function (
     required.push(String(p));
     return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
   };
-  // The row's own answer, what the loader places at its place.
   const answer = PAGE_LOAD.runAsPage(FILE);
   await settle();
   const TE = global.window.spirit.element || {};
@@ -69,8 +56,6 @@ test.run('rows share one index', 0.2, function () {
   R.create(Object.assign({}, ROW, { key: 'another' }));
   return (indexes.length === 1 && specs[1].index === specs[0].index) || false;
 }, test.limit.quick);
-// the box: "The columns, in this order: the result first, as an icon, ❌ for a failure, ✅ for a success; severity second;
-// the title third; then the script name (no path), then the suite name (no path)"
 test.run('its columns are, in order, the result, the severity, the title, the script and the suite', 0.2, function () {
   if (!s) return false;
   const names = s.fields.map(function (f) { return f.name; });
@@ -81,20 +66,16 @@ test.run('the result is an icon: ✅ for a success, ❌ for a failure', 0.2, fun
   const got = [paint('verified', { verified: true }), paint('verified', { verified: false })];
   return JSON.stringify(got) === JSON.stringify(['✅', '❌']) || false;
 }, test.limit.quick);
-// the box: "The test row also shows its severity, two decimal places, even for 0 and 1 (0.00, 1.00)"
 test.run('the severity has two decimal places, even for 0 and 1', 0.2, function () {
   if (!s) return false;
   const got = [0, 1, 0.2, 0.555].map(function (v) { return paint('severity', { severity: v }); });
   return JSON.stringify(got.slice(0, 3)) === JSON.stringify(['0.00', '1.00', '0.20']) && /^0\.5[56]$/.test(got[3]) || false;
 }, test.limit.quick);
-// the box: "The test title is shown in full."
 test.run('the title is shown in full, escaped', 0.2, function () {
   if (!s) return false;
   const t = paint('test', ROW);
   return t === 'alpha answers &lt;every&gt; question, in full' || false;
 }, test.limit.quick);
-// the box: "The script column and the suite column show the file name only, no path; hovering over a script or a suite
-// shows its full name as a tooltip"
 test.run('the script shows its file name only, its full name as a tooltip', 0.2, function () {
   if (!s) return false;
   const h = paint('script', ROW);

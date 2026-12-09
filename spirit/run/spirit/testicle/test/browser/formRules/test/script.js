@@ -1,23 +1,17 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/browser/formRules/test/script.js
-// THE FORM RULES MODULE ON FORMS OF ITS OWN (goal/G49.48; spec: ./script.md). Small forms are planted in a blank page of
-// headless Chrome, each keeping a rule or breaking one, and ../script.js walks each: a module that passes everything is red,
-// and so is one that faults a good form. The node is stood in for by the page's own fetch, which each form calls.
 
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/browser/formRules/script.js');
 const { chromePage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const W = { page: null };
-test.after(async function () { try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) { /* gone */ } });
+test.after(async function () { try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  } });
 
-// In the page: the node stood in for, answering as asked; and the forms' two tools.
 const STAND = "window.answer = true; window.fetch = function () { return Promise.resolve(new Response(JSON.stringify({ ok: window.answer }))); };" +
   " window.ask = function (v) { return fetch('/spirit', { method: 'POST', body: JSON.stringify(v) }); };" +
   " window.input = function (at, cls) { var i = document.createElement('input'); i.type = 'text'; if (cls) i.className = cls; at.appendChild(i); return i; };" +
   " window.button = function (at, words, run) { var b = document.createElement('button'); b.textContent = words; b.onclick = run; at.appendChild(b); return b; }; true";
-// One planted form, walked.
 async function walked(script) {
   if (!W.page) return null;
   await W.page.send('Page.navigate', { url: 'about:blank' });

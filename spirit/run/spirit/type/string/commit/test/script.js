@@ -1,17 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/type/string/commit/test/script.js
-// The tests of spirit/type/string/commit/script.js, and of no other module (spec: ./script.md). goal/G48.4:
-// spirit.type.string.commit, a commit: 7 to 40 hex characters, lower case (a git hash, short or full). What every type file keeps, and what every
-// <type>Select.js keeps beside its sibling, ../../test/boolean-sibling-general.js judges; here, its values.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/type/string/commit/script.js';
 const FILE = path.join(RUN, SUBJECT);
 

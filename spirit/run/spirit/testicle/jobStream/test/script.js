@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/testicle/jobStream/test/script.js
-// The tests of spirit/testicle/jobStream/script.js, and of no other module (spec: ./script.md; goal/G49.55). A stand-in node of this test's own,
-// on this machine, answers spirit.subscribe with a snapshot of jobs and one later update of a job; what jobsOf and jobOf hand back is judged.
 const http = require('http');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
@@ -11,7 +8,7 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = 'spirit/testicle/jobStream/script.js';
 
 const W = { server: null, base: '', calls: [] };
-test.after(function () { try { if (W.server) W.server.close(); } catch (e) { /* gone */ } });
+test.after(function () { try { if (W.server) W.server.close(); } catch (e) {  } });
 
 let T = null;
 test.run('the module loads and hands out jobsOf and jobOf', 0.2, function () {

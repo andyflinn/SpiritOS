@@ -1,18 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/type/string/descriptionSelect/test/script.js
-// The tests of spirit/type/string/descriptionSelect/script.js, and of no other module (spec: ./script.md). goal/G48.4,
-// Q22, Andy: "how fucking long does a search string need to be?? isn't description enough?", and "description, 128 bytes
-// for a search string is plenty". spirit.type.string.descriptionSelect: the words a search narrows by: empty for all, else
-// a description as spirit.type.string.description is.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/type/string/descriptionSelect/script.js';
 const FILE = path.join(RUN, SUBJECT);
 

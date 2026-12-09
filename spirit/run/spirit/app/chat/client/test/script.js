@@ -1,29 +1,19 @@
 'use strict';
 require('../../../../script.js');
 
-// spirit/run/spirit/app/chat/client/test/script.js
-// The tests of spirit/app/chat/client/script.js, and of no other module (spec: ./data.md; goal/G43.31). The box: "The branch name
-// is the folder's: chat (Q1, Andy: "The BRANCH name (FUCK THE TERM "Branch"!!!!!!!!!!!!) is motherfucking <name> in
-// spirit/app/<name>...."). chatClerver goes everywhere: the cache is spirit.data.chat". Written from reading data.js (now client/script.js, goal/G49.33). The
-// translator runs as it does: in a window of its own beside the real store, spirit.client (spirit/client/script.js), which it writes into;
-// the server's lines are handed in as the node's stream hands them, jobs of module spirit.app.chat.
-// One test.run per test (goal/G47.2).
 
 const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
-// A peer's public key, base64 with a + and a / in it, as a node's key is.
 const PEER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
 const OTHER = 'Zz+y/XwV9876543210zyxwvutsrqponmlkjihgfedcb=';
-// The node whose stream hands the jobs (no level per node in the store since goal/G49.39).
 const HOME = 'Hh+o/MeN0de0123456789abcdefghijklmnopqrstu=';
 
 function world() {
@@ -31,24 +21,17 @@ function world() {
   win.window = win;
   win.spirit = {};
   vm.createContext(win);
-  // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
-  // answer, at once, to the client that asks for it.
   const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
   PAGE_LOAD.runAsPage(FILE, win);
   let n = 0;
-  // The branch is the app's id (goal/G49.19); its reads at its client's path, spirit.app.chat.client, where the page's loader puts a new
-  // app's client/script.js (goal/G49.23, box v22 Part 1: "they stand at <branch path>.client"; goal/G49.33: data.js --> client/script.js).
   return { win: win, D: D, C: (((win.spirit || {}).app || {}).chat || {}).client,
-    // A line the server published, as the stream hands it: a job of module spirit.app.chat whose app holds the line.
     job: function (line, module) { D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.chat', data: {}, app: { line: line } }, HOME); } };
 }
 const line = function (peer, sent, seq, created, text) { return { peer: peer, sent: sent, seq: seq, created: Date.parse(created), text: text, received: 0, re: { writer: '', seq: 0 }, refused: '' }; };
 
-// What the tests make, for the tests after them.
 const X = { w: null, told: [], off: null };
 
-// ── the branch is the app's id (goal/G49.19), its reads at spirit.app.chat.client ──
 test.run('it makes the spirit.app.chat branch in the store, its reads at its client, spirit.app.chat.client', 0.2, function () {
   X.w = world();
   const w = X.w;
@@ -56,11 +39,9 @@ test.run('it makes the spirit.app.chat branch in the store, its reads at its cli
 }, test.limit.quick);
 test.run('it makes no chatClerver branch in the store', 0.2, function () {
   if (!X.w) return false;
-  // Nothing at the old name's path (goal/G49.23: the store hands out no branch by name, so the page's spirit.app is where one would stand).
   return !(X.w.D && X.w.D.chatClerver) && !((X.w.win.spirit || {}).app || {}).chatClerver ? true : false;
 }, test.limit.quick);
 
-// ── a line the server publishes is kept, as the stream hands it ──
 test.run('both lines are kept under the peer, oldest first', 0.2, function () {
   const w = X.w;
   if (!w || !w.C) return false;
@@ -93,7 +74,6 @@ test.run('a reader that went is told nothing more', 0.2, function () {
   return X.told.length === 3 ? true : false;
 }, test.limit.quick);
 
-// ── the attacker: lines of another job, a line with no peer, another peer's lines ──
 test.run('a line in another job\'s publish is never kept as a chat line', 0.2, function () {
   const w = X.w;
   if (!w || !w.C) return false;
@@ -119,7 +99,6 @@ test.run('each peer\'s lines are its own', 0.2, function () {
   return w.C.lines(OTHER).length === 1 && w.C.lines(PEER).every(function (l) { return l.text !== 'zz other'; }) ? true : false;
 }, test.limit.quick);
 
-// ── chats.search's answer, kept: one row per peer ──
 test.run('the row of a chat is kept by its peer', 0.2, function () {
   const w = X.w;
   if (!w || !w.C) return false;

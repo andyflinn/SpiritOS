@@ -1,18 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/relay/presence/test/script.js
-// The tests of spirit/relay/presence/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// Who is connected to this relay, right now, in RAM: the connection is the presence. A sink is anything with write and
-// close, so each test plants sinks that record what they were told, and a planted clock.
 
 const S = require('../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const P = S.requireScript('spirit/relay/presence/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
-// A sink that records: what was written, whether it was closed.
 function sink(opts) {
   const s = { said: [], closed: 0 };
   s.write = function (t) { if (opts && opts.writeThrows) throw new Error('gone'); s.said.push(t); };
@@ -25,7 +18,6 @@ function planted(extra) {
   return { r: r, clock: clock };
 }
 
-// ── the connection is the presence ──
 test.run('a connect makes its id present; a disconnect makes it absent', 0.2, function () {
   const { r } = planted();
   const a = sink();
@@ -67,7 +59,6 @@ test.run('disconnect is idempotent: a second answers false', 0.2, function () {
   return short([r.disconnect('alice', a), r.disconnect('alice', a), r.disconnect('', a)]) === short([true, false, false]) || false;
 }, test.limit.quick);
 
-// ── the connect rate ──
 test.run('six connects a minute per id, the seventh refused 429', 0.2, function () {
   const { r } = planted();
   const got = [];
@@ -84,7 +75,6 @@ test.run('the rate is per id, and a minute later it is open again', 0.2, functio
   return short([other, held, later]) === short([200, 429, 200]) || false;
 }, test.limit.quick);
 
-// ── the allowance: a refusal, never a drop ──
 test.run('a full relay turns a newcomer away with 503 and closes nobody already here', 0.2, function () {
   const { r } = planted({ allowed: 1 });
   const a = sink();
@@ -112,17 +102,14 @@ test.run('setAllowed sets the allowance; anything not a number from zero makes i
   return (before === Infinity && short(got.slice(0, 2)) === '[3,3]' && got[2] === Infinity && got[3] === Infinity) || false;
 }, test.limit.quick);
 
-// ── eviction ──
 test.run('evictIdlest closes the longest-idle first, sparing whom it is told to, and answers the ids', 0.2, function () {
   const { r, clock } = planted();
   const s = { a: sink(), b: sink(), c: sink(), o: sink() };
   r.connect('a', s.a); clock.t += 10; r.connect('b', s.b); clock.t += 10; r.connect('c', s.c); clock.t += 10; r.connect('owner', s.o);
-  // a posted most recently; so b, then c, are the idlest. The owner is spared, though it opened last of all but idle.
   const closed = r.evictIdlest(2, function (id) { return id === 'owner'; }, function (id) { return id === 'a' ? clock.t + 100 : 0; });
   return (short(closed) === short(['b', 'c']) && s.b.closed === 1 && s.c.closed === 1 && s.a.closed === 0 && s.o.closed === 0 && short(r.present().sort()) === short(['a', 'owner'])) || false;
 }, test.limit.quick);
 
-// ── speaking ──
 test.run('send writes one SSE event, its data JSON', 0.2, function () {
   const { r } = planted();
   const a = sink();
@@ -142,7 +129,6 @@ test.run('broadcast reaches everybody, or those keep() keeps, and drops a sink t
   return (all === 2 && kept === 1 && a.said.length === 1 && b.said.length === 2 && r.isPresent('dead') === false) || false;
 }, test.limit.quick);
 
-// ── going away ──
 test.run('goingAway tells every member and empties the book', 0.2, function () {
   const { r } = planted();
   const a = sink(); const b = sink();

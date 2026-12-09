@@ -1,32 +1,16 @@
 'use strict';
-// spirit/run/spirit/provider/plugin/anthropic/script.js
-// THE ANTHROPIC PLUGIN (goal/G49.54, box v9; Andy: "i want an adapter that can take full advantage of frontier models"), run in the
-// proxy for a provider row whose plugin is anthropic. It speaks Anthropic's native format and answers in the OpenAI shape, so the
-// agent sees an openaiChat provider and learns nothing of Anthropic.
-//
-//   request(verb, args, secrets) -> { path, method, headers, body } | { refused: { code, why } }   the call as Anthropic takes it
-//   answer(verb, status, text)   -> { status, body, thinking }                                      its answer, as openaiChat gives it
-//   efforts                                                                                         the effort names of this provider, off first
-//
-// THE PLUGIN DOES ALL THE TRANSLATING (box, point 6): effort and budget become what Anthropic takes, by the model's age; the key
-// goes in x-api-key and never into an answer. Effort wins and the budget is only a ceiling on it (point 5); budget with effort off is
-// off. With thinking on Anthropic refuses a changed temperature, so none is sent, and it wants max_tokens above the budget, so it is
-// raised past it (point 8). A failure is a refusal with its reason, never an empty text (point 9).
 require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 (function () {
   const EFFORTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'effort.json'), 'utf8'));
-  // The name Anthropic knows each of ours by: extraHigh is its xhigh.
   const THEIRS = { low: 'low', medium: 'medium', high: 'high', extraHigh: 'xhigh', max: 'max' };
-  // What an older model is given as its budget when only an effort was named, per name.
   const BUDGET_OF = { low: 1024, medium: 4096, high: 10000, extraHigh: 16000, max: 32000 };
   const LEAST_BUDGET = 1024;
   const HEADROOM = 1024;
   const DEFAULT_MAX_TOKENS = 4096;
   const VERSION = '2023-06-01';
 
-  // A model older than 4.6 takes a token budget; from 4.6 on it takes adaptive thinking and an effort, and refuses a budget.
   function takesBudget(model) {
     const m = String(model || '');
     let major = null;
@@ -62,7 +46,6 @@ const path = require('path');
     });
     const body = { model: given.model, max_tokens: typeof given.max_tokens === 'number' ? given.max_tokens : DEFAULT_MAX_TOKENS, messages: messages };
     if (system.length) body.system = system.join('\n\n');
-    // THINKING: effort off, or a budget with no effort named at all, is the only budget route; effort off is off.
     const off = effort === 'off';
     const budget = typeof asked.budget === 'number' ? asked.budget : 0;
     const named = effort !== '' && effort !== 'off';

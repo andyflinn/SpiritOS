@@ -1,35 +1,23 @@
 'use strict';
 const SPIRIT = require('../../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/app/any/appTreeRules/test/script.js
-// THE APP TREE RULES MODULE ON A TREE OF ITS OWN (goal/G49.30; spec: ./script.md). The box of goal/G49.27: "Each module has its own
-// test ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red." A scratch run,
-// a git tree of its own (the module reads the tree from git), planted with apps and types that keep each rule and ones that break
-// it; ../script.js judges it, its checks kept here and not reported, and each file's verdict under each title is read.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/app/any/appTreeRules/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/app/any/appTreeRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); }
 const GIT = { made: false };
 fs.mkdirSync(PLANT, { recursive: true });
 try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
-// RULE 1 LIMITS ELEMENTS AND TYPES ONLY (goal/G49.36, Q1; Andy: "yes" to "limit it to elements and types, so an intrinsic app keeps its
-// server parts?"): an intrinsic app with a server keeps its server, engine, client and interface; only its elements and types are judged.
 const INTRINSIC = 'an intrinsic app holds no type folder and no element but its face, element/script.js';
 const AGENTS = 'an app that is no branch holds no AGENTS.md and no <verb>.json';
-// SPIRIT.TYPE IS THE INTRINSIC TYPE TREE (goal/G49.36; Andy: "a type that even multiple non-intrinsic apps share has still no business in
-// the intrinsic type tree", "that's not the core's problem ... nothing forbids same-types in separate non-intrinsic apps"): a type
-// of spirit/type/ named by non-intrinsic apps alone, one or several, is red; one the trunk or an intrinsic app names keeps the rule.
 const OWN_TYPE = 'a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone';
-// What checks says, kept and not reported: for a title, each file the walk judged and its verdict.
 async function verdicts(title) {
   const kept = [];
   const T = { limit: test.limit, run: function () {}, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); },
@@ -43,7 +31,6 @@ async function verdicts(title) {
   return out;
 }
 
-// The world: an intrinsic app of each kind, a non-intrinsic app, and types named by one app, by two, and by the trunk.
 plant('spirit/app/zzold/zzold.json', JSON.stringify({ identity: { icon: 'z', label: 'Zz Old', intrinsic: true } }));
 plant('spirit/app/zzold/element.js', '// face\n');
 plant('spirit/app/zznew/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz New', intrinsic: true }));
@@ -66,9 +53,6 @@ plant('spirit/zztrunk/script.js', "module.exports = { verbs: { c: { z: 'spirit/t
 plant('spirit/app/zznew/helperTypes.json', JSON.stringify({ request: { m: 'spirit/type/string/zzMixed/script.js' } }));
 plant('spirit/app/zzother/more.json', JSON.stringify({ request: { m: 'spirit/type/string/zzMixed/script.js', t: 'spirit/type/string/zzTrunkToo/script.js' } }));
 plant('spirit/zztrunk/more.json', JSON.stringify({ request: { t: 'spirit/type/string/zzTrunkToo/script.js' } }));
-// AGENTS.md and <verb>.json (goal/G49.31; Andy: "every BRANCH must hold AGENTS.md and <verb>.json files, apps like job are NOT
-// branches and won't hold those files"): zzbranch is a branch holding both; zznew holds an AGENTS.md, zzverb a <verb>.json, and
-// zzfat and zzother neither, none of them a branch.
 plant('spirit/app/zzbranch/manifest.json', JSON.stringify({ icon: 'b', label: 'Zz Branch', intrinsic: false }));
 plant('spirit/app/zzbranch/script.js', "module.exports = { verbs: { go: {} } };\n");
 plant('spirit/app/zzbranch/client/script.js', 'module.exports = {};\n');
@@ -77,12 +61,9 @@ plant('spirit/app/zzbranch/AGENTS.md', '# zzbranch\n');
 plant('spirit/app/zznew/AGENTS.md', '# zznew\n');
 plant('spirit/app/zzverb/manifest.json', JSON.stringify({ icon: 'v', label: 'Zz Verb', intrinsic: false }));
 plant('spirit/app/zzverb/go.json', JSON.stringify({ description: 'Go.', request: {} }));
-// Rules 2 and 4 spare an intrinsic app (goal/G49.33): zzIntr, a type named by zznew alone, keeps the type rule. Elements: zzElMine
-// named by zzmine alone is red; zzElIntr named by zznew alone, and zzElShared by zzmine and zzother, keep the element rule.
 plant('spirit/type/string/zzIntr/script.js', 'module.exports = {};\n');
 plant('spirit/app/zznew/element/script.js', "// face\nrequire('spirit/type/string/zzIntr/script.js'); require('spirit/element/zzElIntr/script.js');\n");
 ['zzElMine', 'zzElIntr', 'zzElShared', 'zzElParts'].forEach(function (e) { plant('spirit/element/' + e + '/script.js', 'module.exports = { create: function () {} };\n'); });
-// zzElParts: its script.js named by zzmine alone, its part row/script.js by zzother: the folder is shared (goal/G49.33, cw: search/icon).
 plant('spirit/element/zzElParts/row/script.js', 'module.exports = { create: function () {} };\n');
 plant('spirit/app/zzother/helper.js', "require('spirit/element/zzElParts/row/script.js');\n");
 plant('spirit/app/zzmine/element/script.js', "// face\nrequire('spirit/element/zzElMine/script.js'); require('spirit/element/zzElShared/script.js'); require('spirit/element/zzElParts/script.js');\n");
@@ -101,8 +82,6 @@ test.run('the intrinsic rule judges the elements and types of intrinsic apps', 0
   V.i = await verdicts(INTRINSIC);
   return (!!V.i && 'spirit/app/zzfat/element/extra/script.js' in V.i) || false;
 }, test.limit.quick);
-// NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder holding its
-// <name>.json, intrinsic true in it, beside element.js, is no app, so nothing of it is judged as an intrinsic app's.
 test.run('a folder of the old format, its <name>.json saying intrinsic true, is no app: none of its files is judged', 0.4, function () {
   return (!!V.i && !Object.keys(V.i).some(function (k) { return k.indexOf('spirit/app/zzold/') === 0; })) || false;
 }, test.limit.quick);

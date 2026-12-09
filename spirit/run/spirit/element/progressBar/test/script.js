@@ -1,23 +1,12 @@
 'use strict';
 
-// spirit/run/spirit/element/progressBar/test/script.js
-// The tests of spirit/element/progressBar/script.js, and of no other module (spec: ./script.md). Its own test, owed since the
-// rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// The progress bar (goal/G29.14): one shared shell element, drawn from (done, total, text). The browser file runs in node
-// on a window of its own, placed at its path by its module.exports (spirit/testicle/headLessChrome/script.js pageSpirit); the
-// markup it answers is read as text.
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// IT EXPOSES AN OBJECT, NEVER A BARE FUNCTION (goal/G49.16, Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING
-// OBJECT. PERIOD!"; box v4: "spirit/element/progressBar/script.js { progressBar }"): asked in a process of its own, spirit.requireScript answers an
-// object holding progressBar, each a function.
 test.run('spirit/element/progressBar/script.js exposes an object holding progressBar, never a bare function', 0.2, function () {
   const P = require('path');
   let run = __dirname;
@@ -26,7 +15,6 @@ test.run('spirit/element/progressBar/script.js exposes an object holding progres
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
 }, test.limit.quick);
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/progressBar/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
@@ -36,7 +24,6 @@ let P = null;
 const tagOf = function (html) { return (/<progress[^>]*>/.exec(html) || [''])[0]; };
 const wordsOf = function (html) { return ((/<span class="job-manifest-note">([^<]*)<\/span>/.exec(html)) || [null, null])[1]; };
 
-// goal/G49.23: no spirit.required; what spirit.requireScript placed stands on the spirit object itself (spirit.element.<path>, the store at spirit.client).
 test.run('it runs on a window of its own and places itself at spirit.element.progressBar', 0.2, async function () {
   const win = { Math: Math, Number: Number, String: String, Promise: Promise };
   win.window = win;
@@ -48,7 +35,6 @@ test.run('it runs on a window of its own and places itself at spirit.element.pro
   return typeof P === 'function' || false;
 }, test.limit.quick);
 
-// the box: "progressBar: one shared shell element drawn from (done, total, text)"
 test.run('done of total draws a progress tag with max the total and value the done, the words done/total and the text', 0.2, function () {
   if (!P) return false;
   const h = P(3, 10, 'files');
@@ -58,7 +44,6 @@ test.run('with no text the words are done/total alone', 0.2, function () {
   if (!P) return false;
   return wordsOf(P(1, 2)) === '1/2' || false;
 }, test.limit.quick);
-// the box: "total 0 shows indeterminate"
 test.run('total 0 shows indeterminate: a progress tag with no value, and the text alone', 0.2, function () {
   if (!P) return false;
   const h = P(5, 0, 'waiting');

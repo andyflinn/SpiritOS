@@ -1,25 +1,16 @@
 'use strict';
-// spirit/run/spirit/element/search/provider/offer/row/script.js
-// ONE PAIRING, AS A ROW ELEMENT (goal/G49.47): icon, label, api, the default button, and its
-// Delete, which arms. It repaints from the branch's client as the node's stream changes the row.
-//
-//   create(row, { say }) -> a row of kind offer; say(error) shows a refusal, in the mounter's note
-// THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
-// INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
     return a;
   }
   var BRANCH = 'spirit/provider/offer/script.js';
   if (window.spirit && typeof window.spirit.requireScript === 'function') { keepAnswer('spirit/element/row/script.js'); keepAnswer('spirit/element/armingButton/script.js'); }
   var ready = Promise.all([keepAnswer(BRANCH), Promise.resolve(window.spirit.readyPromise)]);
   function esc(s) { return window.spirit.escapeHtml(String(s == null ? '' : s)); }
-  // THE ICON IS THE ICON ELEMENT (goal/G41.23; "every pictograph it draws lies inside the icon element"), handed on as its markup, since a cell is painted as text.
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
   function iconHtml(glyph) {
     if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);

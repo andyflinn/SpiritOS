@@ -1,19 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/type/string/glyphSelect/test/script.js
-// The tests of spirit/type/string/glyphSelect/script.js, and of no other module (spec: ./script.md). goal/G49.37, by the rule
-// of goal/G48.4: spirit.type.string.glyphSelect, a glyph that may be left empty: "" for the app's own, else a glyph as
-// spirit.type.string.glyph takes (Andy: "<type>Select.js FIRST checks for "", and returns true if the value is "", it otherwise
-// it lets <type>.js handle the check"). What every type file keeps, and what every <type>Select.js keeps beside its sibling,
-// the general rules judge; here, its values.
 
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/type/string/glyphSelect/script.js';
 const FILE = path.join(RUN, SUBJECT);
 

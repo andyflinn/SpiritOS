@@ -1,77 +1,52 @@
 'use strict';
 require('../../script.js');
 
-// spirit/run/spirit/element/test/script.js
-// One file for every test of its script (Andy: "there is ONE FUCKING test file in the test folder per script file, and every fucking
-// test that applies to that file must be inserted in the that one file"; spirit/test/TEST_SYSTEM.md): each part below is its own
-// section at the end: nodeRun, shell.
-// The tests of spirit/element/script.js, the one shell and app selector, and of no other module (spec: ./script.md; goal/G43.2;
-// moved from spirit/element/script.js by goal/G49.4).
-// Since goal/G43.32 the app app's main element (it was the app selector of the app app). A real Chrome on a
-// scratch node's face page; neither Andy's node nor an agent's is touched.
-// goal/G49.23: no spirit.required; what spirit.requireScript placed stands on the spirit object itself (spirit.element.<path>,
-// spirit.app, the app branch with its functions searchApp, iconApp, activeApp and labelApp on it, the store at spirit.client).
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
-// Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-// One test.run per test (goal/G47.2): the three parts below run one after the other, each its own scratch node and Chrome,
-// each stopped when the next part's world starts, and all of them again at the end (test.after).
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const FILE = path.join(RUN, 'spirit', 'element', 'script.js');
-// The planted apps, in the one format left (goal/G49.38): one with a face, element/script.js, the one tile there must be, and two
-// apps with no face, a server app and a cgi app (goal/G49.29: "the shell will only display a tile for an app if the app has
-// <appFolder>/element/script.js"; the old json's shell.mount, and every way of not saying it, went with the old format).
 const PLANT = {
   zzmounted: { label: 'Zz Mounted', kind: 'face', tile: true },
   zzserveronly: { label: 'Zz Server Only', kind: 'server' },
   zzcgionly: { label: 'Zz Cgi Only', kind: 'cgi' },
 };
 
-// Every scratch node and Chrome a part started, stopped whatever happened.
 const LIVE = [];
 function stopAll() {
   while (LIVE.length) {
     const w = LIVE.pop();
-    try { if (w.chrome && w.chrome.sock) w.chrome.sock.close(); } catch (e) { /* gone */ }
-    try { if (w.chrome && w.chrome.kid) w.chrome.kid.kill(); } catch (e) { /* gone */ }
-    try { if (w.c && w.c.kid) w.c.kid.kill(); } catch (e) { /* gone */ }
-    try { if (w.node && w.node.child) w.node.child.kill(); } catch (e) { /* gone */ }
-    try { if (w.node && w.node.root) LABH.freeTree(w.node); } catch (e) { /* scratch */ }
-    try { if (w.N && w.N.child) w.N.child.kill(); } catch (e) { /* gone */ }
-    try { if (w.s && w.s.root) LABH.freeTree(w.s); } catch (e) { /* scratch */ }
+    try { if (w.chrome && w.chrome.sock) w.chrome.sock.close(); } catch (e) {  }
+    try { if (w.chrome && w.chrome.kid) w.chrome.kid.kill(); } catch (e) {  }
+    try { if (w.c && w.c.kid) w.c.kid.kill(); } catch (e) {  }
+    try { if (w.node && w.node.child) w.node.child.kill(); } catch (e) {  }
+    try { if (w.node && w.node.root) LABH.freeTree(w.node); } catch (e) {  }
+    try { if (w.N && w.N.child) w.N.child.kill(); } catch (e) {  }
+    try { if (w.s && w.s.root) LABH.freeTree(w.s); } catch (e) {  }
   }
 }
 test.after(stopAll);
 
-// ── element.js: the app app's main element, the app selector (goal/G43.2) ──
 {
   const W1 = {};
   let identity, node, chrome;
   test.run('a scratch node comes up with an app of the test\'s own, and Chrome opens its face page for the selector', 0.2, async function () {
     if (!fs.existsSync(FILE)) return false;
-    // starter's manifest.json, flat since goal/G49.32: icon, label, intrinsic.
     identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'starter', 'manifest.json'), 'utf8'));
-    // An app the user switches, not intrinsic, a face and no server: Starter, since Andy deleted the server app (25a95142, "delete dummy app").
     node = await scratchNode();
     chrome = await chromePage(findChrome());
     LIVE.push({ node: node, chrome: chrome });
     if (!node.up || chrome.error) return false;
-    // AN APP THE USER SWITCHES, OF THIS TEST'S OWN (goal/G43.15): Monitor was it until Andy's 7f6ebbbe made it intrinsic, so always on. A copy
-    // of its manifest as it was then, and its face, planted on the scratch node's disc in the one format left (goal/G49.38); the app branch
-    // reads the disc.
     if (!node.root) return false;
     const zz = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'hearing');
     fs.mkdirSync(zz, { recursive: true });
     fs.writeFileSync(path.join(zz, 'manifest.json'), JSON.stringify({ icon: '🦻', label: 'Hearing', intrinsic: false }, null, 2));
-    // Monitor's main element, placed at the planted app's own face, element/script.js, as a tile asks for it (goal/G43.32, rule 4).
     fs.mkdirSync(path.join(zz, 'element'), { recursive: true });
     fs.writeFileSync(path.join(zz, 'element', 'script.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element', 'script.js'), 'utf8').split('spirit/app/monitor/element/script.js').join('spirit/app/hearing/element/script.js'));
     await chrome.send('Page.navigate', { url: node.base + '/' });
@@ -100,13 +75,11 @@ test.after(stopAll);
   }, test.limit.quick);
   test.run('the row shows icon and label and nothing else', 0.2, async function () {
     if (!W1.up) return false;
-    // ONLY ICON AND LABEL (Andy, box): what is left of the row once those two are taken out is nothing.
     const rowText = await chrome.evaluate('(function () { var want = ' + JSON.stringify(identity.label) + '; var all = document.getElementById("under-test").querySelectorAll("*"); var outside = function (e) { var c = e.cloneNode(true); [].forEach.call(c.querySelectorAll(".shell-row-form, button"), function (b) { b.remove(); }); return c.textContent; }; var best = null; for (var i = 0; i < all.length; i++) { if (all[i].children.length && !all[i].closest(".shell-row-form") && outside(all[i]).indexOf(want) !== -1) best = all[i]; } if (!best) return ""; return outside(best); }())');
     const rest = String(rowText).split(identity.label).join('').split(identity.icon).join('').trim();
     return (rowText !== '' && rest === '') ? true : false;
   }, test.limit.quick);
 
-  // A PRESS PICKS, AND SHOWS ITS DETAIL.
   test.run('its row can be pressed', 0.2, async function () {
     if (!W1.up) return false;
     const pressed = await chrome.evaluate('(function () { var want = ' + JSON.stringify(identity.label) + '; var all = document.getElementById("under-test").querySelectorAll("*"); var hit = null; for (var i = 0; i < all.length; i++) { if (String(all[i].innerText || "").trim() && String(all[i].innerText).indexOf(want) !== -1 && !all[i].children.length) hit = all[i]; } if (!hit) return false; hit.click(); return true; }())');
@@ -126,13 +99,11 @@ test.after(stopAll);
   test.run('typed words sharing no letter with its label rank it at the lowest place, 0%: the shared list cuts no row', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var c = document.querySelector("#under-test .app-container-close"); if (c) c.click(); return !!c; }())');
-    // THE WORDS.
     await chrome.evaluate('(function () { var i = document.querySelector("#under-test input"); if (!i) return; i.value = "#####"; i.dispatchEvent(new Event("input", { bubbles: true })); }())');
     const ranked = await until(function () { return chrome.evaluate('(function () { var b = document.querySelector("#under-test .list-rank div div"); return !!b && b.style.width === "0%"; }())'); }, 4000);
     return (ranked) ? true : false;
   }, test.limit.slow, { why: 'it waits for the page to rank the typed words' });
 
-  // WHO PAINTS, LISTENS (Andy, G41.32): "every row's data ... must update instantly".
   test.run('a change on the disk paints on the page, no reload', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var i = document.querySelector("#under-test input"); if (!i) return; i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); }())');
@@ -146,7 +117,6 @@ test.after(stopAll);
   }, test.limit.slow, { why: 'it waits for a disk change to paint on the page' });
   test.run('the open detail paints the change as well', 0.2, async function () {
     if (!W1.up) return false;
-    // THE DETAIL OPEN IS PAINTED TOO (Andy, G41.32: "wherever it's visible"): it is the row element's own watch that does it, which no list redraw covers.
     await chrome.evaluate('(function () { var all = document.querySelectorAll("#under-test tr, #under-test .list-row"); for (var i = 0; i < all.length; i++) if (String(all[i].textContent).indexOf("Changed On Disk") !== -1) { all[i].click(); return true; } return false; }())');
     const both = await until(function () { return chrome.evaluate('(function () { var h = document.querySelector("#under-test .app-container .shell-row-form"); return !!h && String(h.textContent).indexOf("Changed On Disk") !== -1; }())'); }, 8000);
     return (both) ? true : false;
@@ -158,9 +128,7 @@ test.after(stopAll);
     return (empty === true) ? true : false;
   }, test.limit.quick);
 
-  // ── ONE appSelector, THREE FACES (goal/G43.9) ──
   {
-  // the box: "spirit/app/appTiles.js will be removed." "spirit.app.appTiles() will be removed."
   test.run('spirit/app/appTiles.js is gone', 0.2, async function () {
     return (!fs.existsSync(path.join(RUN, 'spirit', 'app', 'appTiles.js'))) ? true : false;
   }, test.limit.quick);
@@ -174,12 +142,9 @@ test.after(stopAll);
   const inFaces = function () { return chrome.evaluate('String((document.getElementById("faces") || {}).innerText || "")'); };
   const rowOf = function (label) { return '(function () { var all = document.querySelectorAll("#faces tr, #faces .list-row"); for (var i = 0; i < all.length; i++) if (String(all[i].textContent).indexOf(' + JSON.stringify(label) + ') !== -1) return all[i]; return null; }())'; };
   const tileOf = function (label) { return 'Array.prototype.filter.call(document.querySelectorAll("#faces .app-icon"), function (t) { return t.offsetParent !== null && String(t.textContent).indexOf(' + JSON.stringify(label) + ') !== -1; })[0]'; };
-  // An app is known by its id, its folder's path in dots, spirit.app.hearing; its node.json in spirit.statePath of its folder
-  // (goal/G49.17, goal/G49.19).
   const stateFile = function (k) { return path.join(node.root, 'spirit', 'run', ...LOADER.statePath('spirit/app/' + k).split('/'), 'node.json'); };
   let both, said, written, rowActive, flipped;
 
-  // the box: "in :pane mode (list) i want to see a list of all rows, activated AND deactivated, with the (de)activate buttons at the end of each row."
   test.run('the pane lists both test apps, neither of them active', 0.2, async function () {
     if (!W1.up) return false;
     await mount({ face: 'pane', toggle: true });
@@ -187,21 +152,18 @@ test.after(stopAll);
     return (both) ? true : false;
   }, test.limit.slow, { why: 'it waits for the pane to list both apps' });
   const buttonOf = function (label) { return 'var r = ' + rowOf(label) + '; if (!r) return false; var bs = r.querySelectorAll("button"); if (bs.length !== 1) return false; var b = bs[0]; var all = r.querySelectorAll("*"); var last = null; for (var i = 0; i < all.length; i++) { if (all[i].getClientRects().length && !all[i].children.length) last = all[i]; } if (!(last === b || b.contains(last))) return false; '; };
-  // The switch's words, which stand beside its 🟢/🔴 button (rowFormAppActive, goal/G43.15).
   const says = function (label) { return chrome.evaluate('(function () { ' + buttonOf(label) + 'var w = r.querySelector(".shell-row-form-span"); return (w || b).textContent.trim(); }())'); };
   test.run('each row ends in its one button, which says Activate', 0.2, async function () {
     if (!W1.up) return false;
     said = await until(function () { return says(monitorLabel).then(function (t) { return /^activate\b/i.test(t); }); }, 8000);
     return (said) ? true : false;
   }, test.limit.slow, { why: 'it waits for the button to say Activate' });
-  // the box: "The node writes spirit/state/<key>/node.json and republishes its 'apps' job, whose rows gain active. The list follows by itself."
   test.run('a press writes active true to spirit/state/app/hearing/node.json', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var r = ' + rowOf(monitorLabel) + '; var b = r && r.querySelector("button"); if (b) b.click(); return !!b; }())');
     written = await until(function () { return Promise.resolve((function () { try { return JSON.parse(fs.readFileSync(stateFile('hearing'), 'utf8')).active === true; } catch (e) { return false; } }())); }, 5000);
     return (written) ? true : false;
   }, test.limit.slow, { why: 'it waits for the node to write node.json' });
-  // goal/G49.23: the app rows read from the app branch's client, spirit.app.client, never from the store by a short name.
   test.run('the stream brings active to the row without a search being asked', 0.2, async function () {
     if (!W1.up) return false;
     rowActive = await until(function () { return chrome.evaluate('(function () { var r = spirit.app.client.rows()["spirit.app.hearing"]; return !!r && r.active === true; }())'); }, 5000);
@@ -218,11 +180,7 @@ test.after(stopAll);
     return (await chrome.evaluate('(function () { var r = spirit.app.client.rows()["spirit.app.hearing"]; return !!r && r.active === true; }())') === true) ? true : false;
   }, test.limit.quick);
 
-  // Andy: "the detail panel needs to open on top of the whole container", and the form he drew for it.
-  // the panel: over the whole container
   const openPanel = function () { return chrome.evaluate('(function () { var r = ' + rowOf(monitorLabel) + '; if (r) r.click(); return !!r; }())'); };
-  // THE PANEL IN VIEW. A closed layer is hidden, not destroyed (the box: "A closed layer is hidden, not destroyed ... The
-  // appSelector's ✕ hides too", Q3), so the one that counts is the one shown.
   const panel = '[].filter.call(document.querySelectorAll("#faces .app-container"), function (p) { return p.style.display !== "none"; })[0]';
   const inPanel = function (sel) { return '((' + panel + ') || document.createElement("div")).querySelector(' + JSON.stringify(sel) + ')'; };
   const closePanel = async function () { await chrome.evaluate('(function () { var c = ' + inPanel('.app-container-close') + '; if (c) c.click(); return !!c; }())'); return until(function () { return chrome.evaluate('!' + panel); }, 4000); };
@@ -238,7 +196,6 @@ test.after(stopAll);
     covers = await chrome.evaluate('(function () { var p = ' + panel + '; if (!p) return false; var a = p.getBoundingClientRect(), b = document.getElementById("faces").getBoundingClientRect(); if (Math.abs(a.width - b.width) > 2 || Math.abs(a.height - b.height) > 2) return false; var r = ' + rowOf(monitorLabel) + '; return r && r.offsetParent !== null ? false : "covers"; }())');
     return (covers === 'covers') ? true : false;
   }, test.limit.quick);
-  // Each form of the panel, in order: its icon, its words, its input's value, its button.
   const clean = function (t) { return String(t).replace(/\s+/g, ' ').trim(); };
   const forms = async function () { const j = await chrome.evaluate('JSON.stringify([].map.call([].filter.call(((' + panel + ') || document.createElement("div")).querySelectorAll(".shell-row-form"), function (f) { return f.getBoundingClientRect().height > 0; }), function (f) { var sp = f.querySelector(".shell-row-form-span"); var bs = f.querySelectorAll("button"); var last = bs[bs.length - 1]; var inp = f.querySelector("input"); var ic = f.firstElementChild; return { icon: ic ? ic.textContent : "", words: sp ? sp.textContent : "", input: inp ? inp.value : null, button: last ? last.textContent : "", lastIsButton: !!last && f.lastElementChild === last }; }))'); return (JSON.parse(j) || []).map(function (x) { x.icon = clean(x.icon); x.words = clean(x.words); x.button = clean(x.button); return x; }); };
   const press = function (n) { return chrome.evaluate('(function () { var f = [].filter.call(((' + panel + ') || document.createElement("div")).querySelectorAll(".shell-row-form"), function (f) { return f.getBoundingClientRect().height > 0; })[' + n + ']; var b = f && f.querySelectorAll("button"); var last = b && b[b.length - 1]; if (last) last.click(); return !!last; }())'); };
@@ -246,13 +203,11 @@ test.after(stopAll);
   let disk, fileBefore;
   const waitForm = function (n, test2) { return until(function () { return forms().then(function (l) { return !!l[n] && test2(l[n]); }); }, 5000); };
 
-  // "titlebar rowForm: [app-icon] "<app-label> [x]"
   test.run('the panel shows the title bar and three forms', 0.2, async function () {
     if (!W1.up) return false;
     disk = path.join(node.root, 'spirit', 'run', 'spirit', 'app', 'hearing', 'manifest.json');
     fileBefore = fs.readFileSync(disk, 'utf8');
     l = await forms();
-    // Four: the Allow row went (goal/G43.18, box v29).
     return (l.length === 4) ? true : false;
   }, test.limit.quick);
   const none = { icon: '', words: '', button: '', input: null, lastIsButton: false };
@@ -266,7 +221,6 @@ test.after(stopAll);
     return (bar.lastIsButton && /^[x✕×]$/i.test(bar.button)) ? true : false;
   }, test.limit.quick);
 
-  // "row 0: rowForm: [✏️] "Icon" [iconSelector:dropdown] [Change]"
   test.run('the first form shows the pencil, the word Icon and a Change button', 0.2, async function () {
     if (!l) return false;
     r0 = l[1] || none;
@@ -290,7 +244,6 @@ test.after(stopAll);
     return (fs.readFileSync(disk, 'utf8') === fileBefore) ? true : false;
   }, test.limit.quick);
 
-  // "row 1: rowForm: [✏️] "Label" [label input box] [Change]"
   test.run('the second form shows the pencil, the word Label, the box holding the label and a Change button', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('spirit.app.iconApp({ key: "spirit.app.hearing", icon: "🦻" }).then(function () { return true; }, function () { return false; })');
@@ -299,9 +252,6 @@ test.after(stopAll);
     return (r1.icon.indexOf('✏') !== -1 && r1.words.indexOf('Label') !== -1 && r1.input === monitorLabel && r1.button === 'Change') ? true : false;
   }, test.limit.slow, { why: 'it waits for the icon set back to reach the page' });
 
-  // row 2: "if active: [🟢] "Deactivate <app-label> "face" ..." [🔴]", "if inactive: [🔴] "Activate ..." [🟢]"
-  // The words name what it mounts, read from its folders after the row is drawn: judged once that read has had its time,
-  // as the rows below are, not on the panel's first look (goal/G43.32, the panel now opens before the read answers).
   const r2ok = function (x) { return x.icon.indexOf('🟢') !== -1 && x.words === 'Deactivate ' + monitorLabel + ' face' && x.button === '🔴'; };
   test.run('with Hearing active and mounting a face only, the third form shows 🟢, the words Deactivate Hearing face, and 🔴', 0.2, async function () {
     if (!W1.up) return false;
@@ -322,14 +272,11 @@ test.after(stopAll);
     return (wentOn && stateOf().active === true) ? true : false;
   }, test.limit.slow, { why: 'it waits for the press to turn the form on' });
 
-  // Row 3, the Allow row, went (goal/G43.18, box v29: "the Allow row of the app detail and its element ... are deleted").
-  // goal/G43.18: no Allow row: "<name>.json alone says whether an app may be a shell"
   test.run('no row says Allow or Don\'t allow as shell', 0.2, async function () {
     if (!l) return false;
     return (!l.slice(1).some(function (x) { return /allow .* as shell/i.test(x.words || ''); })) ? true : false;
   }, test.limit.quick);
 
-  // Q4: a changed label goes in node.json, and every row follows
   test.run('Change writes label to spirit/state/app/hearing/node.json', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var f = [].filter.call(((' + panel + ') || document.createElement("div")).querySelectorAll(".shell-row-form"), function (f) { return f.getBoundingClientRect().height > 0; })[2]; var i = f && f.querySelector("input"); if (!i) return false; i.value = "Renamed"; i.dispatchEvent(new Event("input", { bubbles: true })); return true; }())');
@@ -366,8 +313,6 @@ test.after(stopAll);
     return (backAgain) ? true : false;
   }, test.limit.slow, { why: 'it waits for the panel to close and the list' });
 
-  // ""face" only displays if shell.mount==true", ""server" only displays if node.mount==true", ""and" is only displayed of both are true";
-  // since goal/G49.29 a face is element/script.js and a server server/script.js beside script.js and client/script.js.
   const hearingDir = function () { return path.dirname(disk); };
   const rewrite = function (face, server) {
     const d = hearingDir();
@@ -410,7 +355,6 @@ test.after(stopAll);
     }
   }, test.limit.slow, { why: 'it waits for the panel to close' });
 
-  // the box: "in :tiles mode, only activated apps will appear."
   test.run('the toggle shows tiles, a tile for the active Hearing and none for Starter', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var t = document.querySelector("#faces .list-toggle"); if (t) t.click(); return !!t; }())');
@@ -436,7 +380,6 @@ test.after(stopAll);
     return (leaves) ? true : false;
   }, test.limit.slow, { why: 'it waits for the stream to take the tile away' });
 
-  // the box: "in :tiles mode, appSelector icons will 'launch'", "its open and close move into appSelector"
   test.run('a tile opens its app inside, through its main element, spirit/app/monitor/element/script.js', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var t = ' + tileOf(monitorLabel) + '; if (t) t.click(); return !!t; }())');
@@ -458,10 +401,6 @@ test.after(stopAll);
       await chrome.evaluate('(function () { var c = document.getElementById("faces"); if (window.fs.destroy) window.fs.destroy(); if (c) c.remove(); return true; }())');
     }
   }, test.limit.slow, { why: 'it waits for the tiles to come back' });
-  // A NEW APP'S FACE IS ITS element/script.js (goal/G49.29, box v15: "if the app has <appFolder>/element/script.js, that is the new
-  // shell:mount:true, and the shell will only display a tile for an app if the app has <appFolder>/element/script.js"; the work:
-  // "the shell opens a new app by its element/script.js"): zznewface, its label in its manifest.json, Monitor's main element
-  // placed at its element/script.js, switched on; its tile shows, and a press opens it through that file.
   const NEW_FACE = 'Zz New Face';
   test.run('a new app with element/script.js, switched on, shows its tile', 0.2, async function () {
     if (!W1.up) return false;
@@ -471,7 +410,6 @@ test.after(stopAll);
     fs.writeFileSync(path.join(dir, 'element', 'script.js'), fs.readFileSync(path.join(RUN, 'spirit', 'app', 'monitor', 'element', 'script.js'), 'utf8').split('spirit/app/monitor/element/script.js').join('spirit/app/zznewface/element/script.js'));
     await until(function () { return chrome.evaluate('!!(spirit.app && spirit.app.client && spirit.app.client.rows()["spirit.app.zznewface"])'); }, 15000);
     await chrome.evaluate('spirit.app.activeApp({ key: "spirit.app.zznewface", active: true })');
-    // Tiles mounted anew, so their search is asked after the app came: the tiles show what a search found.
     await mount({ face: 'tiles' });
     W1.newTile = await until(function () { return chrome.evaluate('!!' + tileOf(NEW_FACE)); }, 10000);
     return W1.newTile ? true : false;
@@ -484,10 +422,6 @@ test.after(stopAll);
     return (opened) ? true : false;
   }, test.limit.slow, { why: 'it waits for the new app to open in its panel' });
   }
-  // ── NO TILE WITHOUT shell.mount, AND A FACE FOR EVERY ONE THAT SAYS IT (goal/G43.20) ──
-  // Andy: "all, MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!", and "where is your test that scans the app
-  // folders and makes sure that app search complies with the spec, and doesn't show tiles for ANY app with shell:mound:false?".
-  // Every app is made active first, so "only activated apps" cannot be what keeps a tile away.
   {
   let APPS, keys, r, LABELS, flipped;
   test.run('the test\'s apps are planted', 0.2, async function () {
@@ -507,9 +441,6 @@ test.after(stopAll);
         put(p.kind + '/script.js', "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return {}; } } });\n");
       }
     });
-    // THE TREE'S OWN APPS ARE JUDGED BY THEIR OWN MANIFESTS, in spirit/testicle/test/app/browser/mountRules/script.js (goal/G47.4; Andy: "THIS IS
-    // something that belongs in fucking app-child-browser", "that fucking test is useless, it fucking assumes settings in
-    // fucking spirit/app/<name>/<name>.json"): this test judges only the apps it plants.
     return Object.keys(PLANT).every(function (k) { return fs.existsSync(path.join(APPS, k, 'manifest.json')); }) || false;
   }, test.limit.quick);
 
@@ -523,24 +454,19 @@ test.after(stopAll);
     return (loaded === 'loaded') ? true : false;
   }, test.limit.long, { why: 'it reloads the face page in Chrome' });
 
-  // EVERY APP ACTIVE, planted and the tree's: what keeps a tile away below can only be having no face. Each app's row and key is its
-  // id, spirit.app.<name>, its switch in spirit.statePath of its folder (goal/G49.17, goal/G49.19).
   const rows = function () { return chrome.evaluate('(function () { var r = (spirit.app && spirit.app.client) ? spirit.app.client.rows() : {}; var out = {}; ' + JSON.stringify(keys) + '.forEach(function (k) { out[k] = r["spirit.app." + k] ? { active: r["spirit.app." + k].active === true } : null; }); return JSON.stringify(out); }())').then(function (s) { try { return JSON.parse(s); } catch (e) { return {}; } }); };
   test.run('every app, planted and the tree\'s, is made active', 0.2, async function () {
     if (!W1.loaded) return false;
     keys = Object.keys(PLANT);
     await chrome.evaluate('(function () { var a = spirit.app && spirit.app.activeApp; if (!a) return false; ' + JSON.stringify(keys) + '.forEach(function (k) { try { a({ key: "spirit.app." + k, active: true }); } catch (e) { /* the row below says */ } }); return true; }())');
     await until(function () { return rows().then(function (r) { return keys.every(function (k) { return r[k] && r[k].active; }); }); }, 10000);
-    // A row the node would not make active through the verb is made active on its disc, as a user's earlier press left it.
     r = await rows();
     const notYet = keys.filter(function (k) { return !(r[k] && r[k].active); });
     notYet.forEach(function (k) { const d = path.join(node.root, 'spirit', 'run', ...LOADER.statePath('spirit/app/' + k).split('/')); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'node.json'), JSON.stringify({ active: true })); });
     if (notYet.length) { await until(function () { return rows().then(function (x) { return notYet.every(function (k) { return x[k] && x[k].active; }); }); }, 10000); r = await rows(); }
-    // Every planted app is switched on like any other (goal/G49.31: a cgi app too), so only having no face keeps a tile away.
     W1.rows = true;
     return true;
   }, test.limit.long, { why: 'it waits for the node to make every app active' });
-  // Each app written out, so that each check has a plain title.
   test.run('zzmounted is an active row', 0.2, async function () {
     if (!W1.rows) return false;
     return (!!(r['zzmounted'] && r['zzmounted'].active)) ? true : false;
@@ -555,10 +481,7 @@ test.after(stopAll);
   }, test.limit.quick);
 
   const mount = function (opts) { return chrome.evaluate('(function () { var old = document.getElementById("faces"); if (old) { if (window.fsel) window.fsel.destroy(); old.remove(); } var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:1200px;height:800px;display:flex;flex-direction:column;background:#111"; document.body.appendChild(c); window.fsel = spirit.element.create(c, ' + JSON.stringify(opts) + '); if (window.fsel.parentNode !== c) c.appendChild(window.fsel); return true; }())'); };
-  // The labels drawn as tiles: every visible leaf under the tiles whose text is a label of the test's.
-  // LABELS is set by the world above it, so drawn() reads it when it runs.
   const drawn = function () { return chrome.evaluate('(function () { var c = document.getElementById("faces"); if (!c) return "[]"; var want = ' + JSON.stringify(LABELS) + '; var out = []; var all = c.querySelectorAll("*"); for (var i = 0; i < all.length; i++) { var e = all[i]; if (!e.getClientRects().length) continue; var t = String(e.innerText || e.textContent || "").trim(); if (!e.children.length && want.indexOf(t) !== -1 && out.indexOf(t) === -1) out.push(t); } return JSON.stringify(out.sort()); }())').then(function (s) { try { return JSON.parse(s); } catch (e) { return []; } }); };
-  // What each way of reaching the tiles drew, for the checks after it.
   const judged = {};
   const look = async function (how) {
     if (!W1.rows) return false;
@@ -573,7 +496,6 @@ test.after(stopAll);
     if (!J) return false;
     return J.d.indexOf(PLANT[k].label) === -1;
   };
-  // Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!" (since goal/G49.29 an app without a face): tiles from the start
   test.run('on the tiles from the start, the app with a face shows its tile', 0.2, async function () {
     if (!W1.rows) return false;
     LABELS = Object.keys(PLANT).map(function (k) { return PLANT[k].label; });
@@ -587,7 +509,6 @@ test.after(stopAll);
     return planted('tiles', 'zzcgionly');
   }, test.limit.quick);
 
-  // the same, tiles reached by the toggle from the pane
   test.run('the pane is mounted with a toggle, and the toggle is pressed', 0.2, async function () {
     if (!W1.rows) return false;
     await mount({ face: 'pane', toggle: true });
@@ -606,7 +527,6 @@ test.after(stopAll);
     return planted('toggled tiles', 'zzcgionly');
   }, test.limit.quick);
 
-  // the app app's own tiles, as boot.js mounts it: no options (goal/G43.32)
   test.run('on the app app\'s own tiles, the app with a face shows its tile', 0.2, async function () {
     if (!W1.rows) return false;
     await mount();
@@ -619,7 +539,6 @@ test.after(stopAll);
     return planted('the app app\'s tiles', 'zzcgionly');
   }, test.limit.quick);
 
-  // never: an app that loses its face on its disc loses its tile, no reload (goal/G49.29: the face is element/script.js)
   let el, away;
   test.run('its tile leaves the moment its element/script.js goes', 0.2, async function () {
     if (!W1.rows) return false;
@@ -645,12 +564,7 @@ test.after(stopAll);
   }
 }
 
-// ── THE shell PART ───────────────────────────────────────────────────────────────────────────────────────────
 {
-  // THE ONE SHELL (goal/G49.4, box v15; Andy: "spirit/element/script.js becomes the hard-coded only shell there is in
-  // SpiritOS", "the app manifests shell:true goes, and all the logic that goes with it, including any places where the
-  // \"current\" shell is stored", "the verb node.shell goes", "go!"). A real node on a scratch copy of the tracked files, and
-  // a real Chrome on the page Andy uses at home, / (spirit/shell/face.html). Neither Andy's node nor an agent's is touched.
 
   const os = require('os');
   const { spawn, execSync } = require('child_process');
@@ -677,7 +591,6 @@ test.after(stopAll);
   const W3 = {};
   let s, N, c;
   test.run('a scratch node comes up', 0.2, async function () {
-    // The part before is done: its scratch node and Chrome stop here.
     stopAll();
     s = { root: LABH.scratchTree().root };
     s.run = path.join(s.root, 'spirit', 'run');
@@ -721,26 +634,15 @@ test.after(stopAll);
     if (!first) return false;
     return (first.some(function (n) { return (/^\/spirit\/element\/search\/app\/script\.js(\?|$)/).test(n); }) && /\bContacts\b/.test(await text())) ? true : false;
   }, test.limit.quick);
-  // goal/G43.18, Andy: "the shell should exclude itself completely from the app-list, haha..."; since goal/G49.4 the shell is
-  // no app at all, so the list holds no row of it.
   test.run('the app list holds Contacts and no row of the shell', 0.2, async function () {
     if (!W3.opened) return false;
     const keys = await c.evaluate('Array.prototype.slice.call(document.querySelectorAll("[data-key]")).filter(function (e) { return e.offsetParent !== null; }).map(function (e) { return e.getAttribute("data-key"); })');
-    // A row's key is the app's id, its folder's path in dots (goal/G49.19).
     return (keys.indexOf('spirit.app.contact') !== -1 && keys.indexOf('spirit.app') === -1) ? true : false;
   }, test.limit.quick);
 
-  // ── THE remote PART (goal/G47.5, box v12: "all appServer faces now carry a Remote element in the center of their titlebar",
-  // "that title bar is a simple dropdown, that is filled by a \"remote\" request without argument to its appServer", "the
-  // Remote element shows only on apps that have a server"; Andy: "i understand that it touches the shared titlebar.") ──
-  // A scratch node of its own; Chat, an app with a server, switched on, and Testicle, whose manifest refuses client mode (goal/G49.8: node.remote false); Starter, an app with none. A tile pressed on the
-  // face opens the app as a layer, its title bar the row form naming the app. What the page asks is read from its fetches.
   const W4 = {};
   let N4 = null, c4 = null, CHAT = '', TESTICLE = '', STARTER = '';
-  // A new-format app's manifest.json, flat (goal/G49.29, G49.32: starter); an old one's <name>.json under identity (chat, testicle).
   const labelOf = function (n) { const m = readJson(path.join(RUN, 'spirit', 'app', n, 'manifest.json')); if (m) return String(m.label || ''); const j = readJson(path.join(RUN, 'spirit', 'app', n, n + '.json')); return String((j && j.identity && j.identity.label) || ''); };
-  // The title bar of the open layer: the visible row form whose words are the app's label; whether it holds the shared
-  // search's dropdown (its field, a button whose id ends in field).
   const barOf = function (label) { return c4.evaluate('(function () { var f = [].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(label) + ') !== -1; })[0]; if (!f) return "none"; return f.querySelector("button[id$=\'field\']") ? "dropdown" : "plain"; }())'); };
   const pressTile = function (label) { return c4.evaluate('(function () { var t = [].filter.call(document.querySelectorAll("*"), function (e) { return !e.children.length && e.offsetParent !== null && String(e.textContent || "").trim() === ' + JSON.stringify(label) + '; })[0]; if (!t) return false; t.click(); return true; }())'); };
   const asked = function () { return c4.evaluate('JSON.stringify(window.__zzAsked || [])').then(function (t) { return parsed(t) || []; }); };
@@ -758,12 +660,10 @@ test.after(stopAll);
     await c4.send('Page.navigate', { url: N4.base + '/' });
     await until(function () { return c4.evaluate('!!(window.spirit && window.spirit.readyPromise && spirit.app && spirit.app.activeApp)'); }, 20000);
     await c4.evaluate('spirit.app.activeApp({ key: "spirit.app.chat", active: true }); spirit.app.activeApp({ key: "spirit.app.testicle", active: true }); spirit.app.activeApp({ key: "spirit.app.starter", active: true }); true');
-    // The node answers spirit.branch as its branch names, { branches } (goal/G49.45; goal/G49.41, Q9): served once both are named in it.
     const served = await until(function () { return call(N4.base, 'spirit.branch').then(function (r) { const b = r.body && Array.isArray(r.body.branches) ? r.body.branches : []; return b.indexOf('spirit.app.chat') !== -1 && b.indexOf('spirit.app.testicle') !== -1; }); }, 60000);
     await c4.send('Page.navigate', { url: N4.base + '/' });
     await until(function () { return c4.evaluate('document.readyState === "complete" && !!window.spirit'); }, 20000);
     await sleep(3000);
-    // Every call the page makes, kept: its fetches to /spirit carry { call, args }.
     await c4.evaluate('(function () { window.__zzAsked = []; var f = window.fetch; window.fetch = function (u, o) { try { if (o && o.body) window.__zzAsked.push(String(o.body)); } catch (e) {} return f.apply(this, arguments); }; return true; }())');
     W4.up = !!served && !!CHAT && !!TESTICLE && !!STARTER;
     return W4.up || false;
@@ -779,10 +679,6 @@ test.after(stopAll);
     if (W4.bar !== 'dropdown') return false;
     return (await asked()).some(function (b) { const j = parsed(b) || {}; return /(^|\.)remote$/.test(String(j.call || '')) && /chat/.test(String(j.call || '')) && !(j.args && j.args.id); }) || false;
   }, test.limit.quick);
-  // WHAT IT RUNS ON, SHOWN (Andy: "the selector dropdown on andy-wsl's desk finds \"Andy Flinn\" but won't accept the
-  // selection, the setting remains on \"WSL ANDY VSCode\""; "nothing returned handles the data"; "all, agreed. spirit/client/script.js"):
-  // before any pick the field names the server remote answers as current; chat's published remote row reaches the page's
-  // spirit.client.chat.remote; and the field follows what lands there.
   const barForm = function () { return '[].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(CHAT) + ') !== -1; })[0]'; };
   const fieldText = function () { return c4.evaluate('(function () { var f = ' + barForm() + '; var b = f && f.querySelector("button[id$=\'field\']"); return b ? String(b.textContent || "") : ""; }())'); };
   test.run('before any pick the dropdown\'s field names the server remote answers as current', 0.2, async function () {
@@ -793,8 +689,6 @@ test.after(stopAll);
     if (!label) return false;
     return (await fieldText()).indexOf(label) !== -1 || false;
   }, test.limit.slow, { why: 'it asks the chat server for remote from the page' });
-  // goal/G49.23, box v22 Part 1 (cw's 66e1d112a, b313ce7eb): the store hands out no branch by name; the published remote row
-  // stands on the app's branch as its require hands it back, on its reads (its client, or its data for an old-shape api.js).
   test.run('chat\'s published remote row reaches the remote of the chat branch\'s reads, naming the same current', 0.2, async function () {
     if (W4.bar !== 'dropdown' || !W4.real || !W4.real.current) return false;
     return (await until(function () { return c4.evaluate('spirit.requireScript("spirit/app/chat/script.js").then(function (f) { var t = f && (f.client || f.data); return !!(t && t.remote && String(t.remote.current) === ' + JSON.stringify(String(W4.real.current)) + '); }, function () { return false; })'); }, 15000)) ? true : false;
@@ -805,13 +699,11 @@ test.after(stopAll);
     await c4.evaluate('(function () { window.spirit.client.takeJob({ id: "zz-remote-row", type: "app", module: "spirit.app.chat", app: { remote: ' + JSON.stringify(fake) + ' } }); return true; }())');
     await sleep(1000);
     const shown = await fieldText();
-    // The node's own row back, for what follows.
     if (W4.real && W4.real.current) await c4.evaluate('(function () { window.spirit.client.takeJob({ id: "zz-remote-row", type: "app", module: "spirit.app.chat", app: { remote: ' + JSON.stringify(W4.real) + ' } }); return true; }())');
     return shown.indexOf('zz Elsewhere') !== -1 || false;
   }, test.limit.slow, { why: 'it hands the page a row and waits 1 s' });
   test.run('picking a row of the dropdown sends remote with that row\'s id', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
-    // The dropdown's own rows, inside the title bar's row form (cw: the tiles under the open layer have data-key rows too).
     const inBar = '[].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(CHAT) + ') !== -1; })[0]';
     await c4.evaluate('(function () { var f = ' + inBar + '; var b = f && f.querySelector("button[id$=\'field\']"); if (b) b.click(); return !!b; }())');
     await sleep(1500);
@@ -819,9 +711,6 @@ test.after(stopAll);
     await sleep(1500);
     return (await asked()).some(function (b) { const j = parsed(b) || {}; return /(^|\.)remote$/.test(String(j.call || '')) && !!(j.args && j.args.id); }) || false;
   }, test.limit.slow, { why: 'it opens the dropdown and picks, 1.5 s each' });
-  // WHAT IT RUNS ON, SHOWN (Andy: "the selector dropdown on andy-wsl's desk finds \"Andy Flinn\" but won't accept the
-  // selection, the setting remains on \"WSL ANDY VSCode\""): the field names the server remote answers as current, and a
-  // switch the node refuses says why in the bar. The refusal is the node's answer, stood in for at the page's fetch.
   test.run('a switch the node refuses says why in the title bar', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
     await c4.evaluate('(function () { var f = window.fetch; window.__zzFetch = f; window.fetch = function (u, o) { var j = null; try { j = JSON.parse(String((o && o.body) || "")); } catch (e) {} if (j && /(^|\\.)remote$/.test(String(j.call || "")) && j.args && j.args.id) return Promise.resolve(new Response(JSON.stringify({ ok: false, code: "not-granted", error: "zz no grant on the sibling" }), { status: 403, headers: { "content-type": "application/json" } })); return f.apply(this, arguments); }; return true; }())');
@@ -842,8 +731,6 @@ test.after(stopAll);
     await sleep(3000);
     return (await barOf(STARTER)) === 'plain' || false;
   }, test.limit.slow, { why: 'it reloads the page and opens a tile, 3 s each' });
-  // AN APP THAT REFUSES CLIENT MODE HAS NO REMOTE (goal/G49.8, box v3: "the shell draws no remote in that app's title bar";
-  // testicle's manifest sets node.remote false): Testicle, though it has a server, opens with no dropdown.
   test.run('Testicle, whose manifest refuses client mode, opens with no dropdown in its title bar', 0.4, async function () {
     if (!W4.up) return false;
     await c4.send('Page.navigate', { url: N4.base + '/' });

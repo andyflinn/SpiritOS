@@ -1,23 +1,15 @@
 'use strict';
 
-// spirit/run/spirit/nodeSearches/test/script.js
-// The tests of spirit/nodeSearches/script.js, and of no other module (spec: ./script.md). Its own test, owed since the
-// rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// The node's jobs and files, searched rather than listed (puppets/G2): spirit.job.search, spirit.job.get and fs.search. The jobs
-// table is planted (listJobs, getJob, fsTreeEntries), and the files a contents search reads are in a scratch folder.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/nodeSearches/' + name + tempAsked); }
-test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/nodeSearches'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/nodeSearches'), { recursive: true, force: true }); } catch (e) {  } });
 require(path.join(RUN, 'spirit', 'script.js'));
 const { createNodeSearches } = S.requireScript('spirit/nodeSearches/script.js');
 const limits = S.requireScript('spirit/limits/script.js');
@@ -30,7 +22,6 @@ const JOBS = [
   { id: 'natter.relay', status: 'idle', data: { note: 'zanzibar' } },
   { id: 'desk.loop', status: 'running' },
 ];
-// A scratch run folder, and the tree entries the watcher would hold for it.
 const ROOT = ownTemp('spirit-nodesearches-');
 function put(rel, text) { fs.mkdirSync(path.dirname(path.join(ROOT, rel)), { recursive: true }); fs.writeFileSync(path.join(ROOT, rel), text); }
 put('app/notes.txt', 'nothing here\nthe quokka sleeps\nanother quokka line\n');
@@ -46,10 +37,6 @@ const TREE = [
   { name: 'picture.png', relativePath: 'app/picture.png', kind: 'file' },
   { name: 'quokka.txt', relativePath: 'app/quokka.txt', kind: 'file' },
 ];
-// THE TREE IS THE FS DATASET'S (goal/G49.2: fs.search reads spirit/fs/dataset/script.js's entries, never a tree handed in; the
-// planted fsTreeEntries went unread, goal/G49.41, cw's trace): this process says it is fed here, as the node's file watcher does
-// (spirit/fs/server/script.js, start), and each search plants its own tree there first, the way the watcher writes a row: a tree
-// command taken by the store as the spirit.fs job.
 const DATASET = S.requireScript('spirit/fs/dataset/script.js');
 DATASET.FedHere();
 const STORE = S.requireScript('spirit/client/script.js');
@@ -66,13 +53,11 @@ function searches(jobs, tree) {
   });
   const fsSearch = n.fsSearch, jobsGet = n.jobsGet;
   n.fsSearch = function (body) { plantTree(tree); return fsSearch.call(n, body); };
-  // The fs job's count is the dataset's too.
   n.jobsGet = function (body) { plantTree(tree); return jobsGet.call(n, body); };
   return n;
 }
 const N = searches(JOBS, TREE);
 
-// ── spirit.job.search ──
 test.run('spirit.job.search with no words, or *, is every job in the listing\'s order, key and label', 0.2, function () {
   const a = N.jobsSearch({ q: '' }), b = N.jobsSearch({ q: '*' });
   const want = [{ key: 'spirit.fs', label: 'spirit.fs (running)' }, { key: 'natter.relay', label: 'natter.relay (idle)' }, { key: 'desk.loop', label: 'desk.loop (running)' }];
@@ -90,14 +75,12 @@ test.run('spirit.job.search is cut by bytes, never by rows: what does not fit sa
   return (r.more === true && r.items.length > 0 && r.items.length < 2000 && bytes <= limits.PLAINTEXT_MAX) || false;
 }, test.limit.quick);
 
-// ── spirit.job.get ──
 test.run('spirit.job.get answers one job, without its internals whose names start with an underscore', 0.2, function () {
   const r = N.jobsGet({ key: 'natter.relay' }), fsJob = N.jobsGet({ key: 'spirit.fs' });
   return (r.ok && r.key === 'natter.relay' && !('data' in r.job) && !('app' in r.job) && fsJob.ok && !('_timer' in fsJob.job)) || false;
 }, test.limit.quick);
 test.run('the file watcher hands on nothing of what it published: no data, so no file list and no last command', 0.2, function () {
   const j = N.jobsGet({ key: 'spirit.fs' }).job || {};
-  // goal/G49.52 (Andy: only publish and subscribe carry what a process puts out): job.get has no data and no app.
   return (!('data' in j) && !('app' in j)) || false;
 }, test.limit.quick);
 test.run('spirit.job.get with no key answers 400 key required, and with an unknown key 404 job not found', 0.2, function () {
@@ -109,7 +92,6 @@ test.run('spirit.job.get of a job too big for a packet is refused, never cut', 0
   return (r.ok === false && r.status === 413) || false;
 }, test.limit.quick);
 
-// ── fs.search by name and path ──
 test.run('fs.search with no words is the whole tree in path order, a folder with its trailing slash', 0.2, function () {
   const got = keys(N.fsSearch({ q: '' }));
   return short(got) === short(['app/', 'app/big.txt', 'app/code.js', 'app/notes.txt', 'app/picture.png', 'app/quokka.txt']) || false;
@@ -131,10 +113,7 @@ test.run('fs.search is cut by bytes: a tree too big for one answer says more', 0
   return (r.more === true && r.items.length > 0 && r.items.length < 2000) || false;
 }, test.limit.quick);
 
-// ── fs.search inside the text files (goal/G29.11) ──
 const C = N.fsSearch({ q: 'quokka', contents: true });
-// goal/G49.61 (Andy: "every fucking search must return the fullest bucket possible"): every file is a row, the words only rank; a file they do not hit
-// takes the lowest place, score 0, and a text file is the only one read.
 const scoreOf = function (k) { const row = (C.items || []).filter(function (i) { return i.key === k; })[0]; try { return row ? JSON.parse(row.label).score : null; } catch (e) { return null; } };
 test.run('with contents set to yes, files are ranked by their contents alone, never by their names: the file holding the words stands above the file named by them, which takes the lowest place', 0.2, function () {
   const got = keys(C);

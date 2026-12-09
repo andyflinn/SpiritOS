@@ -1,22 +1,10 @@
 'use strict';
 
-// spirit/run/spirit/element/search/grant/row/test/script.js
-// The tests of spirit/element/search/grant/row/script.js, and of no other module (spec: ./script.md; goal/G41.14,
-// goal/G41.16). The browser file runs in node on a BARE window (rule/26): nothing is on the page until the row requires
-// it. The shared row element and the page's data set are real; the arming button is a stand-in that records what it was
-// handed. The grants table is the caller's, handed in as a configuration (goal/G41.16), each call recorded; two are
-// tried, so nothing of either is the row's own: the node's grants as the Grants app configures them (the rows the grant
-// branch's client keeps, spirit.grant.client, and its watch), and a second table shaped as the agent's grants by job were, its
-// rows in a store of the agent app's own client, spirit.app.agent.client, its branch that store's path then its table and its
-// watch that table's (goal/G49.39, box v12: each branch's rows at its own client, no node level). The grant branch's client is
-// loaded as a page's spirit.requireScript('spirit/grant/script.js') brings it (goal/G49.21), as the Grants app asks it.
 
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'grant', 'row', 'script.js');
@@ -34,24 +22,17 @@ function cell() {
   return c;
 }
 
-// A grants table as its caller describes it (goal/G41.16, Andy: "the callers (Grants and agent shell apps should boody
-// well know how to configure the damn grantsPanel element"): its data branch, its rows' key and label fields, how a grant
-// is revoked, and its watch, fn(id + newline + path, row), its client's (goal/G41.28).
 function grantsTable(o) {
   const t = { key: o.key, label: o.label, revoked: [], watch: o.watch,
     revoke: function (id, p) { t.revoked.push({ id: id, path: p }); return Promise.resolve({ ok: true }); } };
   Object.defineProperty(t, 'branch', Object.getOwnPropertyDescriptor(o, 'branch'));
   return t;
 }
-// As spirit/element/search/grant/grantsPanel/script.js, in the Grants app, configures the node's grants (goal/G41.28): the grant branch's client's branch and its watch (goal/G49.21).
-// goal/G49.23: the grant branch's client stands at its path, spirit.grant.client, never on the store by a short name.
 const NODE = grantsTable({ get branch() { return ((global.window.spirit.grant || {}).client || {}).branch || ''; }, key: 'key', label: 'label',
   watch: function (fn) { return global.window.spirit.grant.client.watch(fn); } });
-// A second table, its rows in the agent app's own client store (spirit.app.agent.client), its branch that store's grant table.
 const AGENT = grantsTable({ get branch() { return global.window.spirit.client.viewAt('spirit.app.agent').path('grant'); }, key: 'job_id', label: 'job',
   watch: function (fn) { const v = global.window.spirit.client.viewAt('spirit.app.agent'); return v.watch('grant', function (whole, row) { fn(v.row(whole, 'grant'), row); }); } });
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let SRC, required, loaded, armed, DATA, A, V, E;
 function noRow() { if (!A) return true; if (!E.search.grant.row || typeof E.search.grant.row.create !== 'function') return true; return false; }
 
@@ -61,9 +42,6 @@ test.run("the grant row runs on a bare window, with the page's data set real", 0
   required = [];
   armed = [];
   const STANDS = {
-    // ITS PARTS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never
-    // by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-    // fail/throw"): the real shared row element, run as the page's loader runs it, and the arming button's stand-in.
     'spirit/element/row/script.js': function () { return PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'element', 'row', 'script.js')); },
     'spirit/element/armingButton/script.js': function () { return { attach: function (b, o) { armed.push({ button: b, o: o }); return b; } }; },
   };
@@ -71,25 +49,17 @@ test.run("the grant row runs on a bare window, with the page's data set real", 0
   global.window = { spirit: { escapeHtml: function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }, readyPromise: Promise.resolve({}), element: {} } };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
   global.spirit = global.window.spirit;
-  // goal/G49.23: the store places nothing itself; run as the page's loader runs it, it stands at spirit.client, and is what it hands back.
   DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
-  // The agent app's own client store, where the second table's rows stand (goal/G49.39, box v12: a branch's rows at its client).
   global.window.spirit.app = { agent: { client: DATA.makeStore({}, 'spirit.app.agent', function () { return {}; }) } };
-  // The grant branch's client, run from its path as its branch brings it (goal/G49.21): the Grants app requires
-  // spirit/grant/script.js as it loads (spirit/element/search/grant/grantsPanel/script.js), and that script requires its client.
-  // goal/G49.23: run as the page's loader runs it, what the client puts out is the grant branch's client, placed at spirit.grant.client.
-  // The client files into the data set requireScript('spirit/client/script.js') hands back, the store this window ran above.
   const pageAsk = global.window.spirit.requireScript;
   global.window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? Promise.resolve(DATA) : pageAsk(p); };
   try { A = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')); } finally { global.window.spirit.requireScript = pageAsk; }
-  // The client stands at its place, spirit.grant.client, where the store finds its rows; the direct writes below are its own view.
   global.window.spirit.grant = Object.assign(global.window.spirit.grant || {}, { client: A });
   V = { set: function (p, v) { const view = DATA.viewAt('spirit.grant'); if (view) view.set(p, v); } };
   const made = {};
   global.window.spirit.requireScript = function (p) { required.push(String(p)); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
   PAGE_LOAD.runAsPage(FILE);
   await settle();
-  // What the row asked as it loaded; the runner's own asks after this test are not the row's.
   loaded = required.slice();
   E = global.window.spirit.element || {};
   return true;
@@ -101,7 +71,6 @@ test.run("the grant branch's data is on the page, and each table names a table o
     : false;
 }, test.limit.quick);
 
-// it loads what it uses itself (rule/26), and knows no grants table
 test.run('the grant row requires the shared row element and the arming button, and no data script', 0.2, function () {
   if (!A) return false;
   if (!loaded) return false;
@@ -116,8 +85,6 @@ test.run('the grant row registers spirit.element.search.grant.row.create', 0.2, 
   if (!A) return false;
   return E.search.grant.row && typeof E.search.grant.row.create === 'function' ? true : false;
 }, test.limit.quick);
-// UNCONFIGURED, IT THROWS NOTHING (goal/G41.19, box v23: "throws nothing even when unconfigured"): made with no grants
-// table it is a row of nothing, and never falls back to one.
 test.run('made with no grants table, the grant row throws nothing and is a row all the same', 0.2, function () {
   if (noRow()) return false;
   let thrown = null; let bare = null;
@@ -125,8 +92,6 @@ test.run('made with no grants table, the grant row throws nothing and is a row a
   return thrown === null && !!bare ? true : false;
 }, test.limit.quick);
 
-// A grant of each table: whose, the path, Revoke. Written out per table (goal/G46.1); the two tables' checks that once
-// shared a title carry the table's name (goal/G47.2: a title is unique in its suite).
 const TABLES = {
   node: { name: 'the node\'s grants', g: NODE, id: 'K1', label: 'Bob <b>', row: function (x) { return { key: x.id, path: x.path, label: x.label }; } },
   agent: { name: 'the agent\'s grants by job', g: AGENT, id: 'J1', label: 'Night <b>', row: function (x) { return { job_id: x.id, path: x.path, job: x.label }; } },
@@ -151,7 +116,6 @@ async function revokeOf(t) {
 function keyedOf(t) { const el = makeRow(t); return el.kind === 'grant' && el.key === t.id + '\ndesk.chat<add>' ? true : false; }
 function fieldsOf(t) { const k = Object.keys(cellsOf(made[t.name].el)); return JSON.stringify(k) === '["name","path","revoke"]' ? true : false; }
 
-// a grant of the node's grants: whose, the path, Revoke
 test.run('a node grant is a row of kind grant, keyed by its id and its path, the id read from the key field', 0.2, function () {
   if (noRow()) return false;
   return keyedOf(TABLES.node);
@@ -172,7 +136,6 @@ test.run('the second press of a node grant\'s Revoke revokes its id and path thr
   if (!made[TABLES.node.name]) return false;
   return revokeOf(TABLES.node);
 }, test.limit.quick);
-// a grant of the agent's grants by job: whose, the path, Revoke
 test.run('an agent grant is a row of kind grant, keyed by its id and its path, the id read from the job_id field', 0.2, function () {
   if (noRow()) return false;
   return keyedOf(TABLES.agent);
@@ -194,9 +157,6 @@ test.run('the second press of an agent grant\'s Revoke revokes its id and path t
   return revokeOf(TABLES.agent);
 }, test.limit.quick);
 
-// it translates no stream: a table's rows are its cache manager's (goal/G41.28)
-// Andy, the box: "anything not using the new spiritData.js and it's buddies clientCacheManager.js must do so in this
-// item. no exceptions."
 test.run('the grant row\'s code registers no translator and takes no stream', 0.2, function () {
   if (!SRC) return false;
   const takes = /\.translate\s*\(|onJob|\bstream\b|event\.subscribe/.test(SRC);
@@ -209,7 +169,6 @@ test.run('a table with no watch is no table: the row has no Revoke', 0.2, functi
   return !('revoke' in nwCells) || !/Revoke/.test(nwCells.revoke || '') ? true : false;
 }, test.limit.quick);
 
-// it repaints from its table's watch
 let live;
 test.run('when its row in its branch changes, the grant row repaints whose grant it is', 0.2, async function () {
   if (noRow()) return false;
@@ -228,8 +187,6 @@ test.run('another grant, or the same key in another table\'s branch, changes not
   return live.row.label === 'Ann, renamed' ? true : false;
 }, test.limit.quick);
 
-// NO DEPRECATED (goal/G47.4; Andy: "get rid of that deprecated filter and the field in the database if it's there as well,
-// what the hell is it even for?"): nothing marks a grant deprecated, and nothing asks whether a server serves its path.
 test.run('row.js names no deprecated and takes no serves, its comments left out', 0.2, function () {
   let src = '';
   try { src = fs.readFileSync(path.join(RUN, 'spirit/element/search/grant/row/script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return false; }

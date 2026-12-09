@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/api/openaiChat/proxy/test/script.js
-// The tests of spirit/api/openaiChat/proxy/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// WHAT IS THE CHAT API'S OWN, RUN IN THE PROXY (goal/G49.47, point 13; its models verb, goal/G49.48).
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');

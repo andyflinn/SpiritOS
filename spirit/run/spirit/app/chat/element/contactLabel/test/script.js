@@ -1,21 +1,13 @@
 'use strict';
 
-// spirit/run/spirit/app/chat/element/contactLabel/test/script.js
-// The tests of spirit/app/chat/element/contactLabel/script.js, and of no other module: a contact's name by key, in both modes (spec:
-// ./script.md). The browser file runs in node on a window and a document of its own, the document a small stub
-// of the few DOM calls the label makes, and the node behind spirit.readyPromise a recorder.
 
-// spirit.js, the loader, first and alone by node's require; every other file of the tree through it, by its path (goal/G49.6;
-// goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
 const LOADER = require('../../../../../script.js');
 const path = require('path');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
 const FILE = path.join(__dirname, '..', 'script.js');
 
-// The DOM the label touches: elements with children and listeners, and document's events.
 function node(tag) {
   const n = { tagName: tag, className: '', textContent: '', hidden: false, value: '', type: '', children: [], parentNode: null,
     isConnected: undefined, listeners: {} };
@@ -38,7 +30,6 @@ let labelAnswer = null; let labelRefuse = null;
 global.window = { spirit: {} };
 LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
 global.spirit = window.spirit;
-// What readyPromise answers holds no branch (goal/G49.6); the contact branch is answered by its api.js path.
 window.spirit.readyPromise = Promise.resolve({});
 const contactBranch = {
   get: function (b) { asked.push({ verb: 'contact.get', key: b.key });
@@ -46,21 +37,13 @@ const contactBranch = {
   label: function (b) { asked.push({ verb: 'contact.label', body: b });
     return labelRefuse ? Promise.reject(new Error(labelRefuse)) : Promise.resolve(labelAnswer); },
 };
-// ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers";
-// Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw"): the contact branch, and
-// the label type (goal/G48.4), a stand-in that refuses past 8. Any other path fails, as a script that is not there does:
-// fieldInput is not loaded here, so the label's input is drawn without it.
 const labelType = { isValid: function (t) { if (t.length > 8) throw new Error('too long'); return true; } };
 const STANDS = { 'spirit/contact/script.js': contactBranch, 'spirit/type/string/label/script.js': labelType };
 window.spirit.requireScript = function (p) {
   if (Object.prototype.hasOwnProperty.call(STANDS, String(p))) return Promise.resolve(STANDS[String(p)]);
   return Promise.reject(new Error('no stand-in for ' + p));
 };
-// goal/G49.23: no spirit.required; contactLabel.js keeps the label type as requireScript hands it back (STANDS above), so no
-// stand-in stands at a place.
-// The element, once the first test has run its file.
 let made = null;
-// Box v23: "every element gets a container and appends itself": each label here is made into a container of its own.
 const make = function (o) { return made.create(node('div'), o); };
 const tick = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
 const textOf = function (root) { return root.children[0].textContent; };
@@ -69,10 +52,8 @@ const inputOf = function (root) { return root.children.filter(function (c) { ret
 const gets = function (key) { return asked.filter(function (a) { return a.verb === 'contact.get' && a.key === key; }).length; };
 const rename = function (detail) { doc.fire('contact.rename', { detail: detail }); };
 
-// What the tests make, shared by the tests after them.
 let box, boxed, plain, edit, b1, b2, b3, a2, unknown, failed, placed, waiting, listening, input, n, lab;
 test.run('it registers spirit.app.chat.element.contactLabel with a create, and createContactLabel no more', 0.2, function () {
-  // the element
   made = PAGE_LOAD.runAsPage(FILE);
   return (made && typeof made.create === 'function' && (((window.spirit.app || {}).chat || {}).element || {}).contactLabel === made && !('createContactLabel' in window.spirit)) ? true : false;
 }, test.limit.quick);
@@ -90,7 +71,6 @@ test.run('the label holds a text span showing the caption given, and an error sp
   return (plain.children[0].className === 'contact-label-text' && plain.children[1].className === 'contact-label-error' && textOf(plain) === 'Anna') ? true : false;
 }, test.limit.quick);
 test.run('a label given no caption is blank while unanswered, never the key', 0.2, function () {
-  // given no caption it asks the book, once per key, blank until it answers
   b1 = make({ key: 'KB' });
   b2 = make({ key: 'KB' });
   return (textOf(b1) === '' && textOf(b2) === '') ? true : false;
@@ -119,7 +99,6 @@ test.run('a key the book could not name is asked again by the next label', 0.2, 
   return (gets('KU') === 2) ? true : false;
 }, test.limit.quick);
 test.run('a rename of its key redraws it; other keys stand', 0.2, function () {
-  // both modes hear a rename
   rename({ key: 'KB', caption: 'Bertie' });
   return (textOf(b1) === 'Bertie' && textOf(b3) === 'Bertie' && textOf(plain) === 'Anna') ? true : false;
 }, test.limit.quick);
@@ -147,7 +126,6 @@ test.run('the listener of the label that left the page is off the document', 0.2
   return ((doc.listeners['contact.rename'] || []).length === listening && textOf(placed) === 'P2') ? true : false;
 }, test.limit.quick);
 test.run('a display label has no click', 0.2, function () {
-  // mode 1 cannot be edited; mode 2 opens an input on click
   return (!(plain.listeners.click || []).length) ? true : false;
 }, test.limit.quick);
 test.run('a click opens an input holding the caption, before the error span, the text hidden', 0.2, function () {
@@ -164,7 +142,6 @@ test.run('Escape closes the input and the text comes back', 0.2, function () {
   return (!inputOf(edit) && edit.children[0].hidden === false) ? true : false;
 }, test.limit.quick);
 test.run('an empty name asks nothing, and the input stays', 0.2, async function () {
-  // mode 2 saves on Enter: checked, asked, drawn
   edit.fire('click');
   n = asked.length;
   inputOf(edit).value = '   ';

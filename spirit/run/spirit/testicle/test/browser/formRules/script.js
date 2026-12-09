@@ -1,39 +1,17 @@
 'use strict';
-// spirit/run/spirit/testicle/test/browser/formRules/script.js
-// A RULE MODULE OF THE GENERAL TEST: what a user types into a form is saved or sent, and nothing is taken from under their
-// hands (goal/G49.48). Andy: "all, in agent, those codeMirror items, they don't report \"saved\" and don't save when left....",
-// "wsl, is there any way that kind of practice can be checked with a test and flagged as failure?", "all, i smell bullshit,
-// like you cannot scan for input fields, activivate them, fill them (the must have a \"type\"?), leave them etc....", "all, you
-// can even tell if a form or a group of inputs has a \"send\" button", "wsl, write that test. i want utmost discipline in
-// our code."
-//
-// IT KNOWS NO FORM BY NAME. It opens an app on a node of its own as the node's page mounts it, presses each of its tools and
-// the first row of each of its lists, as a user does, and works on whatever fields it finds there:
-//   a field left            either what was typed reaches the node in a call (saved on leaving),
-//   a send button           or the button beside it sends it with the rest of its group,
-//   a search box            or it is a search's own box, which narrows and saves nothing.
-// While that happens the user stands in the next field, typing: no field on screen is replaced, the cursor stays there and
-// the typing in it stays. What a refused send was given stays on screen.
-// A field's value is made for its type: fieldInput.attach names each input's type file.
-//
-// Its runner is spirit/testicle/run/browser/script.js. Its own test: ./test/script.js. It hands out { appliesTo, resource,
-// own, forbids, checks, walk }.
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
-// An app's own face: spirit/app/<name>/element/script.js. Its tree is walked from there.
 const APP = /^spirit\/app\/([^/]+)\/element\/script\.js$/;
 function appliesTo(scriptPath) { return APP.test(String(scriptPath || '')); }
 
-// How long a save is given to reach the node and come back painted.
 const SETTLE_MS = 1200;
 const PER_PANEL = 8;
 const SEND_WORDS = '^(add|send|ask|save|create|post|log ?in|join|invite|claim|redeem|accept|connect|rename|change|set|apply|ok|go)\\b';
 
-// IN THE PAGE: what it needs to see and do. Every call to the node is kept; every input fieldInput holds to a type is named.
 const PAGE = "(function () { if (window.zzF) return true; var Z = window.zzF = { calls: [], n: 0 };" +
   " var f = window.fetch; window.fetch = function (u, o) { var c = { body: String((o && o.body) || ''), refused: false, done: false }; var p = f.apply(this, arguments); if (c.body) { Z.calls.push(c); p.then(function (r) { return r.clone().json().then(function (b) { c.refused = !r.ok || (!!b && b.ok === false); c.done = true; }, function () { c.refused = !r.ok; c.done = true; }); }, function () { c.refused = true; c.done = true; }); } return p; };" +
   " Z.seen = function (e) { return !!e && e.isConnected && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };" +
@@ -59,7 +37,6 @@ const PAGE = "(function () { if (window.zzF) return true; var Z = window.zzF = {
   " Z.rows = function () { var tables = []; return Array.prototype.filter.call(Z.root().querySelectorAll('tr[data-key]'), function (r) { var t = r.closest('table'); if (!Z.seen(r) || tables.indexOf(t) !== -1) return false; tables.push(t); return true; }).map(function (r) { return Z.id(r.querySelector('td[data-field=label]') || r.querySelector('td') || r); }); };" +
   " return true; }())";
 
-// The words typed into a field of this type, each unlike any other.
 function wordsFor(field, n) {
   if (field.input === 'number') return String(7000 + n);
   if (field.input === 'email' || /\/email\//.test(field.type)) return 'zz' + n + '@zz.example';
@@ -68,8 +45,6 @@ function wordsFor(field, n) {
   return 'zz' + n + 'zz';
 }
 
-// walk(page, opts): the app mounted in #zzapp of the page, walked. Answers what it judged and what it found at fault:
-// { fields, lost: [..], replaced: [..], cursor: [..], dropped: [..], refusals }. opts.settle, for its own test.
 async function walk(page, opts) {
   const o = opts || {};
   const settle = o.settle || SETTLE_MS;
@@ -86,11 +61,8 @@ async function walk(page, opts) {
     await H.sleep(field.code ? 400 : 100);
     return words;
   };
-  // A field as a form drawn anew would show it again: its words and kind, and which of those alike it is.
   const sig = function (f) { return f.words + '|' + f.input + '|' + f.code + '|' + f.nth; };
   const counted = function (all) { const n = {}; all.forEach(function (f) { const k = f.words + '|' + f.input + '|' + f.code; f.nth = n[k] = (n[k] || 0) + 1; }); return all; };
-  // Every field on screen not yet worked on, one after the other. A form drawn once keeps its fields when Add makes its row, so
-  // what was filled to add is worked on again where the row is then opened: done is kept for each panel.
   async function panel(where) {
     for (let turn = 0; turn < PER_PANEL; turn++) {
       const all = counted((await Z('fields')) || []);
@@ -104,9 +76,7 @@ async function walk(page, opts) {
       const words = await type(f, true);
       if (!words) continue;
       found.fields += 1;
-      // THE NEXT FIELD, TYPED IN WHILE THE FIRST IS SAVED: moving there is leaving the first.
       const next = all.filter(function (x) { return x.id !== f.id && !x.code; }).sort(function (a, b) { return Number(a.search) - Number(b.search); })[0];
-      // What stands on screen before the field is left, and what the next one should hold once typed in.
       const here = ((await Z('fields')) || []).map(function (x) { return x.id; });
       const key = next && next.input === 'number' ? '1' : 'k';
       const was = next ? String(await Z('value', next.id)) : '';
@@ -128,11 +98,9 @@ async function walk(page, opts) {
         }
         continue;
       }
-      // NOT SAVED ON LEAVING: the send button beside it, its whole group filled first.
       const send = (await Z('here', f.id)) ? await Z('sender', f.id) : null;
       if (!send) { found.lost.push(label); continue; }
       const given = [[f, words]];
-      // What the group asks to be picked is picked: the first row each of its dropdowns offers.
       for (const p of send.picks) {
         if (!(await Z('press', p))) continue;
         await H.sleep(settle);
@@ -154,7 +122,6 @@ async function walk(page, opts) {
       await H.sleep(settle);
       const out = await Z('sent', from, words);
       const standing = async function () { for (const [g, w] of given) if (!((await Z('here', g.id)) && String(await Z('value', g.id)).indexOf(w) !== -1)) return false; return true; };
-      // REFUSED BEFORE IT WAS SENT: the page says why and keeps all it was given. A press that does neither sends nothing.
       if (!out.length) { if ((await ev('zzF.root().innerText')) !== said && (await standing())) found.refusals += 1; else found.lost.push(label); continue; }
       found.saved += 1;
       const gone = [];
@@ -171,7 +138,6 @@ async function walk(page, opts) {
   for (const tool of tools.length ? tools : ['']) {
     if (tool) { if (!(await Z('tool', tool))) continue; await H.sleep(settle); }
     await panel(tool);
-    // WHAT ADD OPENS, as a user presses it: the new row's form is worked on too, and its row is then there to press.
     for (const add of (await Z('adds')) || []) {
       if (done.has('add ' + add)) continue;
       done.add('add ' + add);
@@ -180,7 +146,6 @@ async function walk(page, opts) {
       await panel(tool + ' add');
       if (tool) await Z('tool', tool);
     }
-    // THE FIRST ROW OF EACH LIST, PRESSED AS A USER PRESSES IT: what opens is worked on too.
     const rows = (await Z('rows')) || [];
         for (let i = 0; i < rows.length; i++) {
       if (tool) await Z('tool', tool);
@@ -192,7 +157,6 @@ async function walk(page, opts) {
   return found;
 }
 
-// The app mounted on a node of its own, its server on, as the page mounts an app.
 async function session(tools, rel) {
   const name = APP.exec(rel)[1];
   const W = { node: null, page: null, found: null };
@@ -212,8 +176,8 @@ async function session(tools, rel) {
     W.found = await walk(W.page);
     return W;
   } finally {
-    try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) { /* gone */ }
-    try { if (W.node) await W.node.release(); } catch (e) { /* gone */ }
+    try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  }
+    try { if (W.node) await W.node.release(); } catch (e) {  }
   }
 }
 
@@ -224,7 +188,6 @@ function checks(scriptPath, tools) {
     const f = W.found;
     if (!f) { test.run('the world: the app is mounted on a node of its own and walked', 0.4, function () { return false; }, test.limit.quick); return; }
     if (process.env.SPIRIT_SHOW_FORMS) console.log(JSON.stringify(f, null, 1));
-    // An app that shows no field has nothing to judge here: no test is made, so nothing is counted green.
     if (!f.fields) return;
     test.run('every field typed into reaches the node, saved when it is left or sent by the button beside it', 0.4, function () { return f.lost.length === 0; }, test.limit.quick);
     if (!f.saved) return;

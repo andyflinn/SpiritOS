@@ -1,18 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/element/search/contact/test/script.js
-// The tests of spirit/element/search/contact/script.js, and of no other module (spec: ./script.md; goal/G41.13, G43.32). The browser
-// file runs in node on a BARE window (rule/26): nothing is on the page until the picker requires it. Its list, the one
-// contact list (search/contact/list.js), is a stand-in that keeps what it was handed; what that list does (the
-// contacts, any ID table, filters, marks) is tested in its own folder.
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
@@ -30,7 +23,6 @@ function element(tag) {
   return n;
 }
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let code, lists, required, atLoad, loaded, made, box, drop, d, changes, pane, p, statuses;
 let hold = null;
 
@@ -40,9 +32,6 @@ test.run('the picker runs on a bare window', 0.2, async function () {
   code = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   lists = [];
   required = [];
-  // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never
-  // by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): the one contact list, a stand-in; contact's api and the row an object each.
   const STANDS = {
     'spirit/element/search/contact/list/script.js': { create: function (host, o) {
       const l = { host: host, o: o, refreshed: 0, marks: [], destroyed: 0 };
@@ -57,11 +46,9 @@ test.run('the picker runs on a bare window', 0.2, async function () {
   global.spirit = global.window.spirit;
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    // A held answer comes once the test lets it go, the same stand-in then.
     const answer = Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {};
     return hold ? hold.then(function () { return answer; }) : Promise.resolve(answer);
   };
-  // Its own answer, what the loader places at its place.
   const own = PAGE_LOAD.runAsPage(FILE, null, SRC);
   await settle();
   const E = global.window.spirit.element || {};
@@ -69,7 +56,6 @@ test.run('the picker runs on a bare window', 0.2, async function () {
   atLoad = required.slice();
   return true;
 }, test.limit.quick);
-// goal/G40.8: the old shell's list search is forbidden on the face; goal/G43.32: no list of its own either.
 test.run('it makes no list of its own, neither a probabilitySearch nor anything of the old shell\'s list search', 0.2, function () {
   if (!code) return false;
   const own = /shellCreateListSearch|listSearch\.js/.test(code) || /\.element\.search\.create\(/.test(code);
@@ -80,7 +66,6 @@ test.run('it places itself at spirit.element.search.contact, with a create', 0.2
   return made && typeof made.create === 'function' ? true : false;
 }, test.limit.quick);
 
-// one list, drawn in its dropdown and in its pane (Andy: "all, any search-unit has ONE list shared by popup and list modes.")
 test.run('create appends its root to the container it is given and answers that root', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   box = element('div');
@@ -88,7 +73,6 @@ test.run('create appends its root to the container it is given and answers that 
   drop = made.create(box, { placeholder: 'choose an ID…', all: 'every ID', table: 'spirit.app.agent.job', key: 'id', label: 'title', data: 'b/branch' });
   await settle();
   d = lists[0];
-  // What the picker required as it ran and as it drew, kept apart from what the runner asks of the page between tests.
   loaded = atLoad.concat(required.slice(from));
   return box.children.length === 1 && box.children[0] === drop ? true : false;
 }, test.limit.quick);
@@ -146,7 +130,6 @@ test.run('a caller that opens something itself has its details function handed o
   return lists[2] && typeof lists[2].o.details === 'function' ? true : false;
 }, test.limit.quick);
 
-// refresh and mark go to the list
 test.run('refresh asks the list again, and mark is the list\'s own mark', 0.2, function () {
   if (!p) return false;
   pane.refresh();
@@ -166,7 +149,6 @@ test.run('a mark said before the list is here is said to it once it is', 0.2, as
   return !!e && JSON.stringify(e.marks) === '[["K2","waiting"]]' ? true : false;
 }, test.limit.quick);
 
-// destroy
 test.run('destroy lets its list go and takes itself out of its container', 0.2, function () {
   if (!d) return false;
   drop.destroy();

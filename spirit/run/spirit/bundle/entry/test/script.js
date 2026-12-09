@@ -1,13 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/bundle/entry/test/script.js
-// THE TESTS OF spirit/bundle/entry/script.js, the spirit.bundle.entry branch's interface, and of no other script (spec: ./script.md).
-// goal/G49.39, box v12: "spirit.bundle.entry (Andy: \"wsl wins\"): add/get/delete {owner, label, path}, search {text?, owner?,
-// label?, path?}"; no number (Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC").
-// What each verb does is judged at the node in spirit/bundle/entry/server/test/script.js; here the interface it declares, its
-// documents and its client, and that a node serves it.
 
-// spirit.js, the loader, first and alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const SPIRIT = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -33,7 +26,6 @@ async function ask(base, call, args) {
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 
 let iface = null;
-// ITS VERBS ARE NAMES, each request in its <verb>.json (goal/G49.42): the requests as the files say them.
 const filed = function () { const out = {}; ['add', 'delete', 'get', 'search'].forEach(function (v) { const d = readJson(path.join(FOLDER, v + '.json')); if (d) out[v] = d.request; }); return out; };
 test.run('spirit/bundle/entry/script.js is there and loads', 0.2, function () {
   if (!fs.existsSync(SUBJECT)) return false;
@@ -75,11 +67,9 @@ test.run('requiring it brings its client to spirit.bundle.entry.client', 0.2, as
 const W = { node: null, tree: null };
 test.after(function () {
   const node = W.node || {};
-  try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (node.child) node.child.kill(); } catch (e) {  }
+  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
-// The node answers spirit.branch as its branch names, { branches }, and spirit.verb {branch, which: ''} as that branch's verb names,
-// { verbs } (goal/G49.45; goal/G49.41, Q9).
 const verbsOf = async function (branch) { const r = await ask(W.node.base, 'spirit.verb', { branch: branch, which: '' }); return r.body && Array.isArray(r.body.verbs) ? r.body.verbs : []; };
 test.run('a scratch node comes up, and its api is read', 0.2, async function () {
   W.node = await scratchNode();

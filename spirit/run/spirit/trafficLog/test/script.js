@@ -1,12 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/trafficLog/test/script.js
-// The tests of spirit/trafficLog/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1).
-//
-// createTrafficLog(opts): what this node sent and what it received, a row each, in node.db's `traffic` table, the
-// payload kept whole and never read. Every check runs on a scratch node home under the OS temp folder: real rows
-// written through note() and taken(), read back through the log's own readers, the store closed and opened again.
 
 require('../../script.js');
 const fs = require('fs');
@@ -14,32 +7,26 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/trafficLog/' + name + tempAsked); }
-// ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G49.7, as spirit/relay/processor/test/script.js does it, goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
-// folder holding an open database cannot be removed, and nodeStore keeps each store it opened open; every one under the
-// suite's folder (a node.db at <root>/spirit/state; a relay keeps no store of its own since goal/G49.43) is closed first.
 function closeStoresUnder(top) {
   const NS = S.requireScript('spirit/nodeStore/script.js');
   (function walk(dir, depth) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch (e) { return; }
-    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ } }
+    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) {  } }
     if (depth > 6) return;
-    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) { /* gone */ } });
+    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) {  } });
   }(top, 0));
 }
-test.after(function () { const top = tempFolder.path('spirit/test/trafficLog'); closeStoresUnder(top); try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { const top = tempFolder.path('spirit/test/trafficLog'); closeStoresUnder(top); try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) {  } });
 const T = S.requireScript('spirit/trafficLog/script.js');
 const nodeStore = S.requireScript('spirit/nodeStore/script.js');
 
 const ROOTS = [];
 function scratch() { const d = ownTemp('spirit-trafficlog-'); ROOTS.push(d); return d; }
 function hasDb(root) { return fs.existsSync(nodeStore.dbPath(root)); }
-// The same object, whatever order its keys came in.
 function canon(x) {
   if (Array.isArray(x)) return x.map(canon);
   if (x && typeof x === 'object') { const o = {}; Object.keys(x).sort().forEach(function (k) { o[k] = canon(x[k]); }); return o; }
@@ -51,7 +38,6 @@ function delivered(log, hash, extra) { return log.note(Object.assign({ dir: 'in'
 
 const W = { root: null, log: null };
 
-// ── what it is ──
 test.run('the module hands out a log maker, and a log answers every reader and writer a caller uses', 0.2, function () {
   if (typeof T.createTrafficLog !== 'function') return false;
   W.root = scratch();
@@ -64,7 +50,6 @@ test.run('a log has no reader of owner events', 0.2, function () {
   return (!!W.log && !('ownerEvents' in W.log)) || false;
 }, test.limit.quick);
 
-// ── no store yet ──
 test.run('a home with no database reads as no history from every reader', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch() });
   return (same(log.read(), []) && log.size() === 0 && same(log.arrivals(), []) && same(log.untaken(), []) &&
@@ -83,7 +68,6 @@ test.run('the first note writes the database, and the row it hands back is read 
   return (!!row && hasDb(W.root) && back.length === 1 && same(back[0], row)) || false;
 }, test.limit.quick);
 
-// ── the gate ──
 test.run('a log in relay mode writes nothing and makes no database, whatever it is handed', 0.8, function () {
   const root = scratch();
   const log = T.createTrafficLog({ rootDir: root, relayMode: true });
@@ -99,7 +83,6 @@ test.run('a log with no home, or a note with no entry, writes nothing', 0.4, fun
     same(none.read(), []) && log.note() === null && log.note(null) === null && !hasDb(root)) || false;
 }, test.limit.quick);
 
-// ── what a row is ──
 test.run('a row names its time, direction, kind, peer, relay, hash and outcome, each as text', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch() });
   const r = log.note({ dir: 'in', kind: 'reply', peer: 7, relay: 'https://r', hash: 99, outcome: 'delivered' });
@@ -126,7 +109,6 @@ test.run('status, code, time, queue wait and attempts are kept when given, numbe
     back.length === 3 && same(back[0], a) && same(back[1], b) && same(back[2], c)) || false;
 }, test.limit.quick);
 
-// ── the payload, whole and unread ──
 test.run('a payload is kept byte for byte and comes back exactly as it was written', 0.8, function () {
   const log = T.createTrafficLog({ rootDir: scratch() });
   const payload = '{"app":"chat","body":"grüße — 😀","n":1}\n  trailing  ';
@@ -157,7 +139,6 @@ test.run('a payload that is not text is not kept, and the row has no size', 0.4,
     back.every(function (r) { return !('payload' in r) && !('bytes' in r); })) || false;
 }, test.limit.quick);
 
-// ── no owner rows ──
 test.run('no row is written with the owner kind, nor with an owner event\'s facts', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch() });
   const r = log.note({ dir: 'in', kind: 'owner', hash: 'h', event: 'claim', label: 'andy', invite: '+49', key: 'pk', why: 'w',
@@ -173,7 +154,6 @@ test.run('a packet row does not take an owner event\'s facts', 0.4, function () 
   return (!('event' in r) && !('label' in r) && !('invite' in r) && !('cause' in r)) || false;
 }, test.limit.quick);
 
-// ── the stamp ──
 test.run('two rows written in one millisecond get distinct, increasing times', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch(), now: function () { return 1000; } });
   const a = log.note({ hash: 'a' }); const b = log.note({ hash: 'b' }); const c = log.note({ hash: 'c' });
@@ -203,7 +183,6 @@ test.run('read hands every row back in the order it was written', 0.4, function 
   return hashes(log.read()) === 'a,b,c,d' || false;
 }, test.limit.quick);
 
-// ── kept across a close ──
 test.run('the rows are still there when the store is closed and the log is made again', 0.8, function () {
   const root = scratch();
   const log = T.createTrafficLog({ rootDir: root });
@@ -221,7 +200,6 @@ test.run('a database file that is not a database reads as no history, and a note
   return (same(log.read(), []) && log.size() === 0 && same(log.arrivals(), []) && log.byHash('h') === null) || false;
 }, test.limit.quick);
 
-// ── arrivals ──
 const A = { log: null, rows: null };
 test.run('arrivals are delivered inbound rows only, oldest first: nothing sent, held or ignored', 0.8, function () {
   A.log = T.createTrafficLog({ rootDir: scratch() });
@@ -255,7 +233,6 @@ test.run('arrivals are capped: a limit of none, zero or below asks the default, 
     (log.arrivals({ limit: 10000 })[0] || {}).hash === 'n0') || false;
 }, test.limit.slow, { why: 'it notes 501 arrivals in a scratch log' });
 
-// ── taken ──
 const K = { log: null, at: null };
 test.run('taken marks the delivered inbound rows named and answers how many it marked', 0.4, function () {
   K.log = T.createTrafficLog({ rootDir: scratch() });
@@ -295,7 +272,6 @@ test.run('arrivals carry when each was taken', 0.4, function () {
   return (hashes(a) === 't1,t2,t3' && a.every(function (r) { return Number.isInteger(r.takenAt); })) || false;
 }, test.limit.quick);
 
-// ── untaken ──
 test.run('untaken is every delivered inbound row not yet taken, oldest first', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch() });
   delivered(log, 'u1'); delivered(log, 'u2'); delivered(log, 'u3');
@@ -322,7 +298,6 @@ test.run('arrivals written in one millisecond are none of them lost to a reader 
   return hashes(log.arrivals({ since: a.at })) === 'b,c' || false;
 }, test.limit.quick);
 
-// ── byHash ──
 test.run('byHash answers the newest row for that hash, with when it was taken', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch() });
   log.note({ dir: 'out', kind: 'request', hash: 'H', outcome: 'sent', payload: 'ask' });
@@ -339,7 +314,6 @@ test.run('byHash with no hash, an empty one or an unknown one is null', 0.4, fun
   return (log.byHash() === null && log.byHash('') === null && log.byHash('nope') === null && !!log.byHash('H')) || false;
 }, test.limit.quick);
 
-// ── size ──
 test.run('size answers the bytes the log takes, growing as rows are written', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch() });
   log.note({ hash: 'a', payload: 'x' });
@@ -351,7 +325,7 @@ test.run('size answers the bytes the log takes, growing as rows are written', 0.
 
 test.after(function () {
   ROOTS.forEach(function (root) {
-    try { if (hasDb(root)) nodeStore.open(root).close(); } catch (e) { /* not a database: nothing open */ }
-    try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) { /* scratch */ }
+    try { if (hasDb(root)) nodeStore.open(root).close(); } catch (e) {  }
+    try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) {  }
   });
 });

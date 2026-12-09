@@ -1,13 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/app/agent/test/script.js
-// The tests of spirit/app/agent/script.js, and of no other module (spec: ./api.md): the agent's branch at the app's top, one
-// <verb>.json beside it for each verb, and no file naming the folder it left (goal/G43.27, requirements 1, 3 and 4). Andy:
-// "spirit/app/<name>/ folders are now ALMOST the same shape as spirit/jobs/ and other system api-branches, EXCEPT, api.js
-// sits in a folder ./api.js", "i think the shape needs alignment.". The tree read as it is, comments stripped.
-// One test.run per test (goal/G47.2).
 
-// spirit.js first (goal/G47.1 box v73).
 require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -16,18 +9,14 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// The tree before the move: the commit the red was written on, which holds the agent's api.js one folder down.
 const BASE = '8baa09c3';
 const SELF = /spirit\/app\/agent\/test\/script\.(js|md)$/;
 
-// Line ends aside: a Windows checkout (autocrlf) holds CRLF where git holds LF.
 function read(rel) { const f = path.join(RUN, rel); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : ''; }
 
 const VERBS = ['provider', 'model', 'persona', 'job'];
-// What the tests make, for the tests after them.
 const X = { tracked: null, verbs: [] };
 
-// ── the world ──
 test.run('before the move, the agent\'s api.js one folder down declared provider, model, persona and job', 0.2, function () {
   const was = execSync('git show ' + BASE + ':spirit/run/spirit/app/agent/api/api.js', { cwd: REPO, encoding: 'utf8' });
   return VERBS.every(function (v) { return new RegExp('\\n\\s+' + v + ':').test(was); }) ? true : false;
@@ -37,17 +26,12 @@ test.run('the tracked files on disk are read', 0.2, function () {
   return X.tracked.length > 100 ? true : false;
 }, test.limit.quick);
 
-// ── 1. the agent's branch at the app's top ──
 const top = path.join(RUN, 'spirit', 'app', 'agent', 'script.js');
-// The tables' verbs, one for each action (goal/G49.50, box v2; Andy: "ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"),
-// and the publisher's subscribe and unsubscribe (goal/G43.32; Andy: "for now, it needs to declare them in api.js").
-// Without provider since goal/G49.48: agent's own provider table gave way to the provider system.
 const NOW = ['persona.add', 'persona.set', 'persona.delete', 'persona.get', 'persona.search',
   'model.add', 'model.set', 'model.delete', 'model.get', 'model.search', 'model.fill',
   'job.run', 'subscribe', 'unsubscribe'];
 test.run('spirit/app/agent/script.js is there, in git, with a verb for each action of persona and model, job.run, subscribe and unsubscribe, and no other', 0.2, function () {
   if (!X.tracked) return false;
-  // Its verbs by name since goal/G49.42 (the one place: each verb's request and reply are in its <verb>.json, which the loader reads).
   try { delete require.cache[top]; const v = require(top).verbs; X.verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { X.verbs = []; }
   return X.tracked.indexOf('spirit/run/spirit/app/agent/script.js') !== -1 && JSON.stringify(X.verbs.slice().sort()) === JSON.stringify(NOW.slice().sort())
     ? true : false;
@@ -61,12 +45,9 @@ test.run('no app keeps an ./api/ folder', 0.2, function () {
   return !sub.length ? true : false;
 }, test.limit.quick);
 
-// ── 3. one <verb>.json for each of the agent's verbs, as spirit/job/ has ──
 test.run('spirit/job/get.json is there to serve as the shape', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'job', 'get.json')) ? true : false;
 }, test.limit.quick);
-// ONE VERB PER ACTION, ITS REQUEST AND REPLY DECLARED FIELD BY FIELD IN ITS OWN VERB FILE (goal/G49.50, box v2, point 1). Each
-// verb below has the box's own fields: NEED a field that must be given, MAY one that may be left out.
 function verbJson(v) { let d = null; try { d = JSON.parse(read('spirit/app/agent/' + v + '.json')); } catch (e) { d = null; } return d; }
 function describes(d) { return !!d && typeof d.description === 'string' && d.description.trim().length > 0; }
 const NEED = true, MAY = false;
@@ -79,63 +60,48 @@ function asked(want, got) {
     return /\?$/.test(got[k]) === !want[k];
   });
 }
-// reply: the fields it declares; exact, those and no other; else (get answers the row) at least those.
 function declares(v, request, reply, exact) {
   const d = verbJson(v);
   if (!describes(d) || !asked(request, d.request) || !d.reply || typeof d.reply !== 'object') return false;
   const has = Object.keys(d.reply);
   return exact ? JSON.stringify(has.sort()) === JSON.stringify(reply.slice().sort()) : reply.every(function (k) { return has.indexOf(k) !== -1; });
 }
-// persona.add {icon, label, persona?, model?} -> {id}
 test.run('the verb persona.add declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.add', { icon: NEED, label: NEED, persona: MAY, model: MAY, temperature: MAY }, ['id'], true);
 }, test.limit.quick);
-// persona.set {id, icon?, label?, persona?, model?} -> {id}
 test.run('the verb persona.set declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.set', { id: NEED, icon: MAY, label: MAY, persona: MAY, model: MAY, temperature: MAY }, ['id'], true);
 }, test.limit.quick);
-// persona.delete {id} -> {id}
 test.run('the verb persona.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.delete', { id: NEED }, ['id'], true);
 }, test.limit.quick);
-// persona.get {id} -> the row
 test.run('the verb persona.get declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.get', { id: NEED }, ['id', 'icon', 'label', 'persona', 'model', 'temperature'], false);
 }, test.limit.quick);
-// persona.search {text?, icon?, label?, persona?, model?} -> {items, more}
 test.run('the verb persona.search declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.search', { text: MAY, icon: MAY, label: MAY, persona: MAY, model: MAY, temperature: MAY }, ['items', 'more'], true);
 }, test.limit.quick);
-// model.add {icon?, label?, offer?, capabilities?, task?, useProbability?} -> {id} (goal/G49.51, box v15: "model.add, model.set, model.get and model.search take and answer useProbability")
 test.run('the verb model.add declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.add', { icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['id'], true);
 }, test.limit.quick);
-// model.set {id, icon?, label?, offer?, capabilities?, task?} -> {id}
 test.run('the verb model.set declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.set', { id: NEED, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['id'], true);
 }, test.limit.quick);
-// model.delete {id} -> {id}
 test.run('the verb model.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.delete', { id: NEED }, ['id'], true);
 }, test.limit.quick);
-// model.get {id} -> the row
 test.run('the verb model.get declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.get', { id: NEED }, ['id', 'icon', 'label', 'offer', 'capabilities', 'task', 'useProbability'], false);
 }, test.limit.quick);
-// model.search {text?, icon?, label?, offer?, capabilities?, task?} -> {items, more}
 test.run('the verb model.search declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.search', { text: MAY, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['items', 'more'], true);
 }, test.limit.quick);
-// model.fill {provider?} -> {added, removed, failed}
 test.run('the verb model.fill declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.fill', { provider: MAY }, ['added', 'removed', 'failed'], true);
 }, test.limit.quick);
-// job.run {job, values, files?, callback} -> {run} (goal/G49.58: a job file, and the files list; this check reads a list as a member it NEEDs, the list's own ? is on its element)
 test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('job.run', { job: NEED, values: NEED, files: NEED, timeBudget: MAY, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
 }, test.limit.quick);
-// goal/G49.51, box v15, point 6 and the verbs: useProbability is of the type spirit.type.number.probability, "a number from 0 to 1,
-// default 0", in the request of the verbs that take it and in the reply of the ones that answer it.
 const PROB = 'spirit/type/number/probability/script.js';
 test.run('model.add, model.set and model.search declare useProbability as the type spirit.type.number.probability, a key the call may leave out', 0.2, function () {
   return ['model.add', 'model.set', 'model.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.useProbability === PROB + '?'; }) ? true : false;
@@ -147,8 +113,6 @@ test.run('model.get declares useProbability, the type spirit.type.number.probabi
 test.run('no job verb names a model in its request or its reply', 0.2, function () {
   return ['job.run'].every(function (v) { const d = verbJson(v); return !!d && !('model' in (d.request || {})) && !('model' in (d.reply || {})); }) ? true : false;
 }, test.limit.quick);
-// TEMPERATURE (goal/G49.51, box v18, point 11: "A job and a persona each get an optional field, temperature ... of the type
-// spirit.type.number.temperature, a number from 0 to 2, or -1 for none"): in the request of the verbs that take it, in the reply of the ones that answer it.
 const TEMP = 'spirit/type/number/temperature/script.js';
 test.run('persona.add, persona.set and persona.search declare temperature as the type spirit.type.number.temperature, a key the call may leave out', 0.2, function () {
   return ['persona.add', 'persona.set', 'persona.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.temperature === TEMP + '?'; }) ? true : false;
@@ -159,13 +123,10 @@ test.run('persona.get declares temperature, the type spirit.type.number.temperat
 test.run('persona.add and persona.set still declare a model', 0.2, function () {
   return ['persona.add', 'persona.set'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(d.request.model || '')); }) ? true : false;
 }, test.limit.quick);
-// "job.run takes what it takes today; its description says that agent picks the model and that the callback's into argument
-// takes the wrapped reply."
 test.run('job.run takes what it takes today, and its description says agent picks the model and into takes the wrapped reply', 0.2, function () {
   const d = verbJson('job.run');
   return describes(d) && /picks the model/i.test(d.description) && /wrapped reply/i.test(d.description) && !/to its model/i.test(d.description) ? true : false;
 }, test.limit.quick);
-// Point 3: "The old verbs go, with no alias; ... the op type files go."
 test.run('the old verbs persona, model and job are gone, their verb files with them', 0.2, function () {
   return X.verbs.length > 0 && ['persona', 'model', 'job'].every(function (v) { return X.verbs.indexOf(v) === -1 && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', v + '.json')); }) ? true : false;
 }, test.limit.quick);
@@ -173,21 +134,14 @@ test.run('the op types tableOp, modelOp and jobOp are gone', 0.2, function () {
   return ['tableOp', 'modelOp', 'jobOp'].every(function (t) { return !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'type', 'string', t, 'script.js')); }) ? true : false;
 }, test.limit.quick);
 
-// ── 4. no file names the old api/ folder ──
 test.run('no file names spirit/app/agent/api/', 0.2, function () {
   if (!X.tracked) return false;
-  // NOT THE REPORTS (goal/G49.42): the files publishData rewrites into platform/ from testicle's rows at every publish (platform/README.md
-  // and a platform folder's own files, spirit/app/publishData/cgi/script.js PUBLISHED) quote this test's own title; they name no folder.
   const REPORT = /^platform\/README\.md$|^platform\/(windows|wsl|ubuntu)\/[^/]+$/;
   const naming = X.tracked.filter(function (f) { return !SELF.test(f) && !REPORT.test(f) && /\.(js|md|json|html|txt)$/.test(f); })
     .filter(function (f) { return (/spirit\/app\/agent\/api\/|app\/agent\/api\b(?!\.js)|'agent', 'api'/).test(fs.readFileSync(path.join(REPO, f), 'utf8')); });
   return !naming.length ? true : false;
 }, test.limit.quick);
 
-// ── THE AGENT IN THE NEW APP FORMAT (goal/G49.30, box v19, Andy's Go) ──
-// Each script of the box at its new place and gone from its old one, the manifest the box gives, and the app taken by its
-// folders (spirit.isAppPath), no json named after it. The tests go with their scripts (box v19: "they fucking move according to
-// rules"): <its new folder>/test/script.js, its .md beside it.
 const A = 'spirit/app/agent/';
 const MOVED = [
   ['agent.json', 'manifest.json'],
@@ -199,8 +153,6 @@ const MOVED = [
   ['table/rowTable.js', 'row/script.js'], ['table/test/rowTable.js', 'row/test/script.js'],
   ['table/model/server.js', 'model/script.js'], ['table/model/test/server.js', 'model/test/script.js'],
   ['table/persona/server.js', 'persona/script.js'], ['table/persona/test/server.js', 'persona/test/script.js'],
-  // THE ELEMENTS THAT STOOD HERE MOVED ON (goal/G49.56): an intrinsic app holds no element but its face, so chatPane, slider,
-  // probabilitySlider and table went to spirit/element/, and this list ends with the face.
 ];
 const there = function (rel) { return fs.existsSync(path.join(RUN, A + rel)); };
 test.run('every file v19 moves is gone from its old place in spirit/app/agent', 0.2, function () {
@@ -225,9 +177,6 @@ test.run('spirit.isAppPath takes spirit/app/agent by its folders, with no agent.
   const readOf = function (p) { return read(p) || null; };
   return (!has(A + 'agent.json') && S.isAppPath('spirit/app/agent', has, readOf) === true) || false;
 }, test.limit.quick);
-// THE AGENT'S OWN TYPES (box v20: "non-intrinsic apps have their own <app>/type/* tree"; Andy: "how else can apps ever ship
-// separately???? from separate repos??"): the two only the agent uses, providerOp and secret, in its own type tree with their
-// tests, gone from spirit/type/, and nothing of the tree naming their old paths.
 const OWN_TYPES = ['providerOp', 'secret'];
 test.run('providerOp and secret are gone from spirit/type/string/', 0.2, function () {
   return OWN_TYPES.every(function (t) { return !fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', t)); }) || false;
@@ -240,9 +189,6 @@ test.run('no tracked file names spirit/type/string/providerOp or spirit/type/str
     .some(function (f) { return old.test(fs.readFileSync(path.join(REPO, f), 'utf8')); })) || false;
 }, test.limit.slow, { why: 'it reads every tracked file of the run folder' });
 
-// ── THE AGENT ON THE PROVIDER SYSTEM (goal/G49.48, box v7, Andy's Go) ──
-// A scratch node with the agent switched on, and a stand-in provider of this test's own on this machine: the agent's verbs asked
-// at the node's door.
 const { scratchNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const N = { node: null, one: '', other: '', p: '', q: '', persona: '' };
 
@@ -266,7 +212,7 @@ function standIn(q, s) {
   });
 }
 
-test.after(async function () { try { if (STAND.server) STAND.server.close(); } catch (e) { /* gone */ } try { if (N.node) await N.node.release(); } catch (e) { /* gone */ } });
+test.after(async function () { try { if (STAND.server) STAND.server.close(); } catch (e) {  } try { if (N.node) await N.node.release(); } catch (e) {  } });
 async function call(name, args) {
   if (!N.node || !N.node.up) return { status: 0, body: null };
   try {
@@ -278,9 +224,7 @@ const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== f
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
 const agent = function (verb, args) { return call('spirit.app.agent.' + verb, args); };
 const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500; };
-// A search answers each row as {key, label}, the label the shown fields in JSON text, as the agent's tables always have.
 const shownRow = function (i) { let o = {}; try { o = JSON.parse(i.label); } catch (e) { o = {}; } return Object.assign({ id: i.key }, o); };
-// The model rows by their names, each read whole; null when the table was not answered.
 async function models() {
   const r = await agent('model.search', { text: '' });
   if (!ok(r) || !Array.isArray(r.body.items)) return null;
@@ -290,10 +234,8 @@ async function models() {
 }
 const names = function (m) { return m ? Object.keys(m).sort().join(',') : null; };
 const askFill = function (provider) { return agent('model.fill', provider === undefined ? {} : { provider: provider }); };
-// What a fill answered, as added+removed-failed; empty when refused or not so shaped.
 const counts = function (r) { return ok(r) && Array.isArray(r.body.failed) ? r.body.added + '+' + r.body.removed + '-' + r.body.failed.length : ''; };
 async function fill(provider) { return counts(await askFill(provider)); }
-// The one text in failed names the provider by its label and says why.
 const names1 = function (r, label, why) { const f = ok(r) && r.body.failed; return Array.isArray(f) && f.length === 1 && String(f[0]).indexOf(label) !== -1 && why.test(String(f[0])); };
 const failed = function (r) { return !!r.body && r.body.code === 'provider-failed'; };
 const whyOf = function (r) { const b = r.body || {}; return String((b.extra && b.extra.why) || b.error || ''); };
@@ -316,8 +258,6 @@ test.run('the agent answers no provider verb any more', 0.2, async function () {
   const up = ok(await agent('DEBUG', {}));
   return (up && refused(await agent('provider.search', { text: '' }))) || false;
 }, test.limit.quick);
-// THE PROVIDER PICKED, OR ALL (goal/G49.48, box v10, point 11: "? [provider dropdown] [Ask]"; "spirit.app.agent.model with op
-// fill takes provider, a provider row's id, or nothing for all, and answers {added, removed, failed}").
 test.run('fill of a picked provider adds its models alone, and answers added, removed and no failure', 0.2, async function () {
   const said = await fill(N.p);
   return (said === '2+0-0' && names(await models()) === 'm-one,m-two') || false;
@@ -351,8 +291,6 @@ test.run('fill asks no other provider than the picked one', 0.2, async function 
   const asked = STAND.asked.slice(from).map(function (x) { return x.url; });
   return (said === '0+0-0' && asked.join(',') === '/v1/models') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-// FILLED AS BEFORE (box point 2): a provider that answers with no model takes none away (goal/G41.18; Andy: "only if a provider
-// answers with a list of more than 0 models").
 test.run('a provider that lists no model keeps the models it had', 0.2, async function () {
   STAND.lists['/v1/models'] = [];
   const said = await fill(N.p);
@@ -387,7 +325,6 @@ test.run('a picked provider whose list is not in within a few seconds is refused
   STAND.slow = '';
   return (failed(r) && whyOf(r).length > 0 && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.long, { why: 'it waits out a provider that does not answer in time' });
-// ONE THAT FAILS IS NAMED, THE OTHERS' MODELS ARRIVE (box v10, test 1).
 test.run('with nothing picked, a provider that refuses is named in failed with why, its models kept, and the others\' arrive', 0.2, async function () {
   STAND.refuse = '/v1/models';
   STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
@@ -414,8 +351,6 @@ test.run('with nothing picked and none answering, fill is refused provider-faile
   STAND.refuse = '';
   return (failed(r) && /401|authenticated/i.test(whyOf(r)) && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.slow, { why: 'the providers are asked' });
-// THE KIND OF TASK (goal/G49.48, box v13, point 14: "A model keeps the kind of task its provider names for it, such as
-// text-to-image"; field task, "empty when it gives none, written by Ask").
 const IMG = { id: 'm-img', task: 'text-to-image' };
 test.run('a model keeps the task its provider names for it, empty when it names none', 0.2, async function () {
   STAND.lists['/v1/models'] = ['m-one', IMG];
@@ -440,8 +375,6 @@ test.run('a task the provider names no more is emptied by the next Ask', 0.2, as
   const m = await models();
   return (!!m && !!m['m-one'] && m['m-one'].task === '' && !!m['m-img'] && m['m-img'].task === 'text-to-image') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-// AN OLD TABLE GETS THE COLUMN (box v13: "An agent table made before the task field gets the column added at start, with
-// nothing in it"). The scratch node's own agent.db is made old: the column dropped while the node is stopped.
 const dbFile = function (dir) {
   for (const e of require('fs').readdirSync(dir, { withFileTypes: true })) {
     const p = require('path').join(dir, e.name);
@@ -483,9 +416,6 @@ test.run('a persona takes a model', 0.2, async function () {
   const g = await agent('persona.get', { id: N.persona });
   return (N.persona !== '' && ok(g) && g.body.model === m['m-other'].id) || false;
 }, test.limit.quick);
-// THE USE PROBABILITY (goal/G49.51, box v15, points 1, 4 and 6: "A model row gets a new column, useProbability, that Andy fills
-// out for each model"; "A model that Fill adds starts at useProbability 0"; "of the type spirit.type.number.probability, a number
-// from 0 to 1, default 0").
 test.run('every model a fill added has useProbability 0', 0.2, async function () {
   const m = await models();
   return (!!m && Object.keys(m).length > 0 && Object.keys(m).every(function (k) { return m[k].useProbability === 0; })) || false;
@@ -535,9 +465,6 @@ test.run('with no chat provider left, fill with nothing picked removes the gone 
   return (ok(d) && said === '0+1-0' && names(await models()) === '') || false;
 }, test.limit.quick);
 
-// AN OLD TABLE GETS THE COLUMN, AND A JOB ROW OF AN OLDER AGENT KEEPS ITS OLD ONE UNREAD (goal/G49.51, box v15: "A job row an older agent
-// made may still hold a model value: job.get, job.search and job.run never read it. Nothing is migrated."; the field adds itself at
-// start, as task did). The scratch node's own agent.db is made old while the node is stopped.
 const asOld = async function (change) {
   await N.node.stop();
   const file = dbFile(require('path').join(N.node.run, 'spirit', 'state'));
@@ -560,9 +487,6 @@ test.run('an agent model table made before useProbability gets the column at sta
   return (has && !!got && ok(got) && got.body.label === 'zz-old-model' && got.body.useProbability === 0) || false;
 }, test.limit.long, { why: 'the node is restarted' });
 
-// THE TEMPERATURE OF A JOB AND OF A PERSONA (goal/G49.51, box v18, point 11: "A job and a persona each get an optional field, temperature
-// ... of the type spirit.type.number.temperature, a number from 0 to 2, or -1 for none ... Unset is -1, what a new row holds; 0 is a
-// value.", and test 11: "A temperature of 3, or below 0 [but -1], is refused on job.add and persona.add, naming the field").
 const TEMP_OF = { job: { icon: '🧰', job: 'zz' }, persona: { icon: '🧙', persona: 'zz' } };
 test.run('a persona added with no temperature holds -1, and get answers it', 0.2, async function () {
   const p = idOf(await agent('persona.add', { icon: '🧙', label: 'zz-temp-plain-persona', persona: 'zz' }));
@@ -618,16 +542,12 @@ test.run('a persona table made before temperature gets the column at start, its 
   return (has && !!b && ok(b) && b.body.label === 'zz-old-temp-persona' && b.body.temperature === -1) || false;
 }, test.limit.long, { why: 'the node is restarted' });
 
-// THE AGENT APP IS INTRINSIC (goal/G49.56, Andy 2026-12-08: "spirit.app.agent is intrinsic"): its manifest says so, as testicle's does.
-// The tree rules that follow from it (no type folder, no element but its face) are the app tree rule's own test, run on this app.
 test.run('The Agent app\'s manifest says intrinsic: true', 0.2, function () {
   let manifest = {};
   try { manifest = JSON.parse(read('spirit/app/agent/manifest.json')); } catch (e) { manifest = {}; }
   return manifest.intrinsic === true || false;
 }, test.limit.quick);
 
-// ── STEP 4 OF goal/G49.58: a job is a file, the job table goes (Andy, 2026-12-08 10:08: "throw out the job table in agent"; box v16:
-// the five job verbs, the table and the Jobs tab go; job.run stays and changes) ──
 test.run('the agent has no job verb but run: job.add, set, delete, get and search have no verb file and are not in its verbs, and job.run stays', 0.5, function () {
   const verbs = (/verbs: \[([^\]]*)\]/.exec(read('spirit/app/agent/script.js')) || [])[1] || '';
   const gone = ['add', 'set', 'delete', 'get', 'search'];

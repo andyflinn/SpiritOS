@@ -1,10 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/provider/element/test/script.js
-// The tests of spirit/app/provider/element/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// THE PROVIDERS APP (goal/G49.47, point 16: "a wrapper app and elements in spirit/element/").
-// A scratch node holding two providers, zalpha serving the chat api with one pairing and zbeta serving none, and one
-// headless Chrome: the module is mounted on the node's own page and judged by what is drawn and what it hands back.
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -14,15 +9,14 @@ const MODULE = 'spirit/app/provider/element/script.js';
 const API = 'spirit/api/openaiChat';
 const W = { node: null, chrome: null, alpha: '', beta: '', pair: '', boxes: 0 };
 test.after(async function () {
-  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (W.node) await W.node.release(); } catch (e) { /* gone */ }
+  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
+  try { if (W.node) await W.node.release(); } catch (e) {  }
 });
 async function call(name, args) {
   try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
 }
 const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined); };
 const soon = function (fn) { return until(fn, 6000); };
-// In the page: a box for each mount, what a box shows, its dropdown opened, and the innermost thing in it saying words, pressed.
 const HELPERS = "window.T = { mounts: {}, " +
   "mount: function (n, o) { var d = document.createElement('div'); d.id = n; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:600px;background:#fff;z-index:99999;display:flex;flex-direction:column;overflow:auto'; Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (x) { x.style.display = 'none'; }); d.setAttribute('data-t', ''); document.body.appendChild(d); var m = { box: d, changes: 0, picked: [] }; T.mounts[n] = m; d.addEventListener('change', function (e) { if (e.target === m.made) m.changes += 1; }); var opts = Object.assign({}, o, { pick: function (row, key) { m.picked.push([row && row.label, key]); } }); return spirit.requireScript('" + MODULE + "').then(function (M) { m.made = M.create(d, opts); return true; }); }," +
   " text: function (n) { return T.mounts[n].box.innerText; }," +
@@ -68,16 +62,13 @@ test.run('destroy takes what it drew away', 0.2, async function () {
   return (await page('(function () { var m = T.mounts.o; if (!m || !m.made) return false; m.made.destroy(); return m.box.innerText.trim() === ""; }())')) === true;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 
-// ── the app as its owner uses it (goal/G49.47, the UI as posted in its chat, Q3, with the faults found there mended) ──
-// A node and a page of its own: the element is mounted there and judged by what is drawn and what the node then holds. What
-// each element under it is built of is not judged here.
 {
 const KEY = 'sk-ui-red-0123456789abcdef';
 const NEW_KEY = 'sk-ui-new-9876543210fedcba';
 const W = { node: null, chrome: null, provider: '', offer: '' };
 test.after(async function () {
-  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (W.node) await W.node.release(); } catch (e) { /* gone */ }
+  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
+  try { if (W.node) await W.node.release(); } catch (e) {  }
 });
 
 async function call(name, args) {
@@ -91,7 +82,6 @@ const row = function () { return call('spirit.provider.get', { id: W.provider })
 const secrets = async function () { const r = await row(); return r && Array.isArray(r.secretsSet) ? r.secretsSet.join(',') : null; };
 const page = function (expr) { return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(expr) : Promise.resolve(undefined); };
 const soon = function (fn) { return until(fn, 4000); };
-// In the page: what is on screen now, and the controls in it. `shown` leaves out what a closed or covered layer hides.
 const HELPERS = "window.T = { root: function () { return document.getElementById('uit'); }," +
   " shown: function (sel) { return Array.prototype.filter.call(T.root().querySelectorAll(sel), function (e) { return e.getClientRects().length > 0; }); }," +
   " text: function () { return T.root().innerText; }," +
@@ -169,8 +159,6 @@ test.run('deleting a provider a pairing names takes two presses, is refused, and
   const said = await soon(async function () { const t = await page('T.text()'); return /pairing/i.test(String(t).split('Delete this provider')[1] || ''); });
   return (pressed === true && said && !!(await row())) || false;
 }, test.limit.slow, { why: 'it waits for the node to answer' });
-// NO MODEL AND NO COST ON ANY SCREEN (goal/G49.47; Andy: "throw out model and cost shit from the provider/api system"). Judged
-// only once the detail and its pairing are drawn: what is not drawn proves nothing.
 const SAYS = "(function () { return [T.text()].concat(T.shown('input').map(function (i) { return i.placeholder; })).join(' '); })()";
 const GONE = /model|price|spent|since/i;
 test.run('the provider\'s detail and its pairing rows show no model and no cost', 0.2, async function () {

@@ -1,19 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/type/string/httpMethod/test/script.js
-// The tests of spirit/type/string/httpMethod/script.js, and of no other module (spec: ./script.md). goal/G48.4, the box: "options for a
-// multiple-choice will be held in a separate script file for each field type that has its own options. so that
-// interpreters of data descriptions can use the same function for validation, without knowning if a field is one with
-// options....". What every type file keeps (defaultValue, null and undefined refused) ../../test/boolean-sibling-general.js
-// judges; here, its choices.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/type/string/httpMethod/script.js';
 const FILE = path.join(RUN, SUBJECT);
 

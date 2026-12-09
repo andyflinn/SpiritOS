@@ -1,18 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/type/boolean/test/script.js
-// The tests of spirit/type/boolean/script.js, and of no other module (spec: ./script.md). goal/G48.4, the box: "a type script.js
-// is an object containing static functions ... defaultValue() returns a default value that passes validation, and
-// isValid(something) return boolean true if something is valid and throws and error if something is NOT valid."
-// spirit.type.boolean: a boolean, true or false and nothing else (the box: "still have to make sure it's actually a fucking boolean"; "\"flags\" must be booleans").
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/type/boolean/script.js';
 const FILE = path.join(RUN, SUBJECT);
 

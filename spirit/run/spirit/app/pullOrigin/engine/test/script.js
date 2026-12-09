@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/pullOrigin/engine/test/script.js (spec: ./pullOrigin.md)
-// Each case its own clone with a bare origin and a second clone that pushes to it, all in the temp folder; no real repo
-// and no network are touched. The clones keep line endings as written (core.autocrlf false, set at each git clone),
-// as pushOrigin's test does. One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
@@ -11,21 +7,18 @@ const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
-// its temp folder, made empty when asked; nothing else builds a temp path"): each under its suite's route, removed after.
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/pullOrigin/test/pullOrigin/' + name + tempAsked); }
-test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/pullOrigin/test/pullOrigin'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/pullOrigin/test/pullOrigin'), { recursive: true, force: true }); } catch (e) {  } });
 
 function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8' }); }
 const FILE = path.join(RUN, 'spirit', 'app', 'pullOrigin', 'engine', 'script.js');
 const lib = function () { try { return require(FILE).pullOrigin; } catch (e) { return null; } };
 
 const W = { tmps: [] };
-test.after(function () { W.tmps.forEach(function (t) { try { fs.rmSync(t, { recursive: true, force: true }); } catch (e) { /* scratch */ } }); });
+test.after(function () { W.tmps.forEach(function (t) { try { fs.rmSync(t, { recursive: true, force: true }); } catch (e) {  } }); });
 
-// origin with one commit of shared.txt; clone (the owner's) and other (somebody else's) both on master.
 function world() {
   const tmp = ownTemp('spirit-pullorigin');
   W.tmps.push(tmp);
@@ -45,7 +38,6 @@ function world() {
   w.originHead = function () { return (git(['rev-parse', 'master'], origin).stdout || '').trim(); };
   w.commit = function (dir, file, text, msg) { if (text === null) fs.rmSync(path.join(dir, file)); else fs.writeFileSync(path.join(dir, file), text); git(['add', '-A'], dir); return git(['commit', '-q', '-m', msg], dir).status === 0; };
   w.theirs = function (file, text) { w.commit(other, file, text, 'theirs'); git(['push', '-q', 'origin', 'master'], other); };
-  // Ends at the front of master: on master, at origin's master, nothing left unsaved, nothing in progress.
   w.atFront = function () {
     const on = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim();
     const clean = (git(['status', '--porcelain'], clone).stdout || '').trim() === '';
@@ -66,7 +58,6 @@ test.run('given no repo, or a folder that is no clone, it answers ok false with 
   return true;
 }, test.limit.slow, { why: 'it runs pullOrigin on folders that are no clone' });
 
-// Andy: "push any changes i made".
 test.run('its owner\'s edited and new files are committed and pushed, and the clone ends at the front of master', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -77,7 +68,6 @@ test.run('its owner\'s edited and new files are committed and pushed, and the cl
   return (!!r && r.ok === true && there && w.atFront()) || false;
 }, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
 
-// Andy: "pull to the front of master".
 test.run('behind origin, it takes origin\'s newest and lays its owner\'s change on top', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -95,7 +85,6 @@ test.run('with nothing of its own and nothing new on origin, it ends well and ma
   return (!!r && r.ok === true && w.originHead() === was && w.atFront()) || false;
 }, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
 
-// Andy: "past any mess that sometimes blocks it": both changed the same line, and the owner's line wins.
 test.run('where its owner and origin changed the same line, its owner\'s line wins, and it is pushed', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -129,7 +118,6 @@ test.run('a merge left in progress is ended, and the clone ends at the front of 
   return (!!r && r.ok === true && w.atFront()) || false;
 }, test.limit.slow, { why: 'it makes a git clone mid-merge and syncs' });
 
-// A detached HEAD's own commits are never lost.
 test.run('a detached HEAD goes back to master, its own commit kept on a branch of its own', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -141,7 +129,6 @@ test.run('a detached HEAD goes back to master, its own commit kept on a branch o
   return (!!r && r.ok === true && kept && w.atFront()) || false;
 }, test.limit.slow, { why: 'it makes a detached git clone and syncs' });
 
-// What no side can win (one deleted what the other changed): the owner's commits are kept, and master is origin's.
 test.run('a clash no side wins leaves master at origin\'s, its owner\'s commit kept on a branch, and says so', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -153,7 +140,6 @@ test.run('a clash no side wins leaves master at origin\'s, its owner\'s commit k
   return (!!r && r.ok === true && kept && said && w.atFront()) || false;
 }, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
 
-// Run as Run starts it: the script and nothing more, from a folder that is no repo; it syncs the clone it lives in.
 test.run('run with no argument it syncs the clone it lives in, and its line says ok', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   const w = world();

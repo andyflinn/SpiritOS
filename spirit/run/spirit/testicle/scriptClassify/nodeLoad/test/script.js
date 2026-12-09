@@ -1,10 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
 
-// spirit/run/spirit/testicle/scriptClassify/nodeLoad/test/script.js
-// The test of spirit/testicle/scriptClassify/nodeLoad/script.js, and of no other module (spec: ./script.md): started as a
-// worker, as the classifier starts it, it tells what one script's load did; loaded any other way, it does nothing. The
-// classes the classifier makes of what it tells are the classifier's.
 
 const fs = require('fs');
 const path = require('path');
@@ -12,13 +8,10 @@ const { Worker } = require('worker_threads');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SUBJECT = 'spirit/testicle/scriptClassify/nodeLoad/script.js';
-// A script that throws as it loads, planted in a tree of its own in the temp folder, never in the checkout (goal/G49.41; Andy:
-// "shit going into my checkout is NOT acceptable, just because some other code cleans it up later, doesn't make it better"): a copy
-// of the module beside it and a stand-in spirit object, its loader alone, through which the copy loads it.
 const THROWS = 'spirit/zzNodeLoadThrows.js';
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/scriptClassify/nodeLoad/test/script';
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plantedTree() {
   const run = path.join(tempFolder(ROUTE), 'tree', 'spirit', 'run');
   const copy = path.join(run, ...SUBJECT.split('/'));
@@ -32,8 +25,6 @@ function plantedTree() {
 const listening = process.listenerCount('uncaughtException');
 const NODE_LOAD = SPIRIT.requireScript(SUBJECT);
 
-// What a worker of it told for rel, or null when it told nothing within ms.
-// main: the module file the worker starts, the checkout's by default.
 function inWorker(rel, ms, main) {
   return new Promise(function (resolve) {
     let w = null;

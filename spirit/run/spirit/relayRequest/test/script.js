@@ -1,13 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/relayRequest/test/script.js
-// The tests of spirit/relayRequest/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// The one outbound door onto a public relay (relayRequest, relayUpload) and the owner node's one hop to an app server on
-// its own box (pipeRequest). Every socket here is local: an http server planted on 127.0.0.1 port 0 stands for the relay,
-// one on the pipe appClient.pipePathFor names on a scratch root stands for the app server. No public host is reached: an
-// address assertRelayUrl refuses is refused before any socket opens, which is counted on http.request and https.request.
 
 const fs = require('fs');
 const http = require('http');
@@ -16,19 +8,16 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/relayRequest/' + name + tempAsked); }
-test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/relayRequest'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/relayRequest'), { recursive: true, force: true }); } catch (e) {  } });
 const limits = S.requireScript('spirit/limits/script.js');
 const pipePathFor = S.requireScript('spirit/app/adapter/script.js').pipePathFor;
 const R = S.requireScript('spirit/relayRequest/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 function caught(p) { return p.then(function (v) { return { value: v }; }, function (e) { return { error: e }; }); }
-// What each route of the planted server does; every request it took is kept.
 function handler(seen) {
   return function (req, res) {
     const chunks = [];
@@ -36,7 +25,7 @@ function handler(seen) {
     req.on('end', function () {
       const body = Buffer.concat(chunks).toString('utf8');
       seen.push({ method: req.method, url: req.url, headers: req.headers, body: body });
-      if (req.url === '/hold') return; // never answers
+      if (req.url === '/hold') return;
       if (req.url === '/refuse') { res.writeHead(404, { 'Content-Type': 'application/json' }); res.end('{"code":"no-such"}'); return; }
       if (req.url === '/big') { res.writeHead(200); res.end('x'.repeat(2000)); return; }
       if (req.url === '/huge') { res.writeHead(200); res.end('x'.repeat(limits.BODY_MAX + 1)); return; }
@@ -50,7 +39,6 @@ function handler(seen) {
 }
 const W = { relay: null, base: null, heard: [], pipe: null, pipeServer: null, pipeSeen: [], root: null, dead: null };
 
-// Counting sockets opened: http.request and https.request are what relayRequest's lib.request resolves to at call time.
 function counted(fn) {
   let n = 0;
   const h = http.request, s = https.request;
@@ -64,7 +52,6 @@ test.run('a relay is planted on 127.0.0.1 port 0, with an app server on its pipe
   await new Promise(function (r) { W.relay.listen(0, '127.0.0.1', r); });
   W.base = 'http://127.0.0.1:' + W.relay.address().port;
   W.root = ownTemp('rr-');
-  // The app by its folder, never a bare name (goal/G49.19: appClient.pipePathFor(root, dir)).
   W.pipe = pipePathFor(W.root, 'spirit/app/reqtest', process.platform);
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(W.pipe), { recursive: true });
   W.pipeServer = http.createServer(handler(W.pipeSeen));
@@ -76,7 +63,6 @@ test.run('a relay is planted on 127.0.0.1 port 0, with an app server on its pipe
   return (!!W.relay.address() && !!W.pipeServer.listening) || false;
 }, test.limit.quick);
 
-// ── relayRequest ──
 test.run('relayRequest brings the method, the path and the JSON body to the relay, and answers its status and text', 0.2, async function () {
   if (!W.base) return false;
   const n = W.heard.length;
@@ -87,7 +73,6 @@ test.run('relayRequest brings the method, the path and the JSON body to the rela
 test.run('relayRequest sets the Host header to the target\'s own, as server.js checks it, with the JSON type and the body\'s length', 0.2, async function () {
   if (!W.base) return false;
   const n = W.heard.length;
-  // Explicitly: on loopback Node would write the same Host itself, so the options handed to http.request are read too.
   let given = null;
   const h0 = http.request;
   http.request = function (opts) { given = opts && opts.headers; return h0.apply(http, arguments); };
@@ -151,7 +136,6 @@ test.run('relayRequest bounds an answer by limits.BODY_MAX by default', 0.2, asy
   return (over.error && over.error.code === 'relay-answer-too-large' && under.value && under.value.text.length === 2000) || false;
 }, test.limit.quick);
 
-// ── pipeRequest ──
 test.run('pipeRequest answers the status, text and type from the app server on its pipe, the method upper-cased', 0.2, async function () {
   if (!W.pipeServer) return false;
   const n = W.pipeSeen.length;
@@ -195,7 +179,6 @@ test.run('pipeRequest refuses an answer past answerMax as app-answer-too-large, 
   return (a.refused === 'app-answer-too-large' && a.max === 100 && a.bytes > 100) || false;
 }, test.limit.quick);
 
-// ── relayUpload ──
 test.run('relayUpload sends a streamed POST, chunked, as octet-stream, with Host the target\'s, and the writes arrive whole', 0.2, async function () {
   if (!W.base) return false;
   const n = W.heard.length;

@@ -1,16 +1,9 @@
 'use strict';
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../../../script.js');
 
-// spirit/run/spirit/element/search/bundle/entry/test/script.js
-// The tests of spirit/element/search/bundle/entry/script.js, and of no other module (spec: ./script.md; goal/G41.14, the branch
-// selector; goal/G49.39, box v12: a bundle's entries, known by bundle and path, no number). The browser file runs in node on a BARE
-// window (rule/26): no element is on the page until the selector requires it. Its list, ./list/script.js, is a stand-in that keeps
-// what it was handed; it is tested in its own folder.
 
 const fs = require('fs');
 const path = require('path');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const LIST = 'spirit/element/search/bundle/entry/list/script.js';
@@ -27,7 +20,6 @@ function element(tag) {
   return n;
 }
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let lists, required, E, made, box, root, list;
 const BUNDLE = { owner: 'node', label: 'Readers' };
 
@@ -35,7 +27,6 @@ test.run('the entry selector runs on a bare window', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   lists = [];
   required = [];
-  // ITS STAND-IN IS requireScript's ANSWER, made once (goal/G49.9, box v5): the list keeps what it was handed.
   const STANDS = {};
   STANDS[LIST] = function () { return { create: function (host, o) {
     const l = { host: host, o: o, refreshed: 0, destroyed: false, refresh: function () { l.refreshed += 1; }, destroy: function () { l.destroyed = true; } };
@@ -61,8 +52,6 @@ test.run('it registers spirit.element.search.bundle.entry with a create', 0.2, f
   return !!made && typeof made.create === 'function' ? true : false;
 }, test.limit.quick);
 
-// a thin selector over its own list (rule/26; the contactSelector's pattern; goal/G41.19, box v23: "every element gets a container
-// and appends itself")
 test.run('create appends its root to the container it is given and answers that root', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   box = element('div');
@@ -91,7 +80,6 @@ test.run('as a pane the selector is the list itself, and columns are handed to i
   return pane && pane.face === 'pane' && JSON.stringify(pane.columns) === '["path","delete"]' ? true : false;
 }, test.limit.quick);
 
-// a pick: an entry is known by its bundle and one path, no number (goal/G49.39, box v12)
 test.run("a pick sets the selector's value to the entry's owner, label and path, newlines between, and its row to the entry", 0.2, function () {
   if (!list) return false;
   list.o.pick({ owner: 'node', label: 'Readers', path: 'spirit.fs.read' }, 'node\nReaders\nspirit.fs.read');

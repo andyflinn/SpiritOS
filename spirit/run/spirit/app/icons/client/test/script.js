@@ -1,25 +1,16 @@
 'use strict';
 
-// spirit/run/spirit/app/icons/client/test/script.js
-// The tests of spirit/app/icons/client/script.js, and of no other module (spec: ./data.md; goal/G43.19, box v16). The box: "it
-// implements a database-table interface, also reflected in api.js and data.js", and 10: "data.js on every open page follows
-// that one job", spirit.app.icons. The translator runs as it does: in a window of its own beside the real store, spirit.client
-// (spirit/client/script.js), which it writes into; the runs' rows are handed in as the node's stream hands them, jobs of module
-// spirit.app.icons.
 
-// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
 const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
-// The sender's public key, base64 with a + and a / in it, as a node's key is.
 const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
 
 function world() {
@@ -27,22 +18,15 @@ function world() {
   win.window = win;
   win.spirit = {};
   vm.createContext(win);
-  // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
-  // answer, at once, to the data.js that asks for it.
   const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
   PAGE_LOAD.runAsPage(FILE, win);
   let n = 0;
-  // The branch is the app's id (goal/G49.19); its reads at its data.js's path, where the page's loader places it (goal/G49.23: the store hands out no branch by name).
-  // At its client's path since goal/G49.35 (data.js --> client/script.js): spirit.app.icons.client.
   const I = (((win.spirit || {}).app || {}).icons || {}).client;
   return { D: D, I: I,
-    // A run's publish as the stream hands it: a job of module spirit.app.icons whose app is the row.
     job: function (app, module) { D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.icons', data: {}, app: app }, SENDER); } };
 }
 
-// data.js: what a page knows of the icon set, following the one job spirit.app.icons (goal/G43.19).
-// One test.run per test (goal/G47.2). What the world made, for the tests after it.
 let w = null;
 test.run('the icons branch\'s data answers rows, row and watch', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
@@ -52,7 +36,6 @@ test.run('the icons branch\'s data answers rows, row and watch', 0.2, function (
   return typeof w.I.rows === 'function' && typeof w.I.row === 'function' && typeof w.I.watch === 'function' ? true : false;
 }, test.limit.quick);
 
-// the box, 10: a run's publish, { icons: { row } }, is on the page
 test.run('an added row is there, its glyph and keywords', 0.2, function () {
   if (!w) return false;
   w.job({ icons: { row: { glyph: '🌀', keywords: ['cyclone', 'spin'] } } });
@@ -69,7 +52,6 @@ test.run('a changed row replaces the one before', 0.2, function () {
   return JSON.stringify((w.I.row('🌀') || {}).keywords) === '["storm"]' || false;
 }, test.limit.quick);
 
-// a watch follows every change, and the row gone
 const heard = [];
 let off = null;
 test.run('it hears a new row by its glyph', 0.2, function () {
@@ -99,7 +81,6 @@ test.run('a released watch hears nothing more', 0.2, function () {
   return heard.length === before || false;
 }, test.limit.quick);
 
-// the attacker: what is not the icons job's publish changes nothing
 const snap = function () { return JSON.stringify(w.I.rows() || {}); };
 let was = '';
 test.run('a row on another app\'s job, spirit.app.desk, is not taken', 0.8, function () {

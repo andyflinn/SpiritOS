@@ -1,44 +1,27 @@
 'use strict';
 
-// spirit/run/spirit/app/backup/client/test/script.js
-// The tests of spirit/app/backup/client/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule "every
-// production script has its own test" (goal/G47.1, box v72).
-// What a client knows of the backup: nothing yet (goal/G49.31: status.get is gone, and Desk's backup line reads the app's job;
-// Andy: "looks like the backup app now can have a ui as soon as i decide to build one"), so it keeps no status and writes nothing. It runs as a page runs it: in a window of its own beside
-// the real store, spirit.client (spirit/client/script.js), which it writes into. In node it comes with its branch's interface,
-// spirit/app/backup/script.js (goal/G49.31: api.js --> script.js), the one script that requires it. One test.run per test (goal/G47.2).
 
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
-// The node's public key, base64 with a + and a / in it, as a node's key is.
 const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
-// THE ROWS A CLIENT HOLDS, ON ITS OWN STORE (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as table and
-// row"; no level per node): every row of every table of the store the client object carries, -1 when it carries none.
 const rowsHeld = function (X) { const d = X && Object.getOwnPropertyDescriptor(X, '_store'); const T = d && d.value ? d.value.tables : null; return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1; };
 
-// A window of its own, the real store in it, then this file.
 function world() {
   const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, unescape: unescape, encodeURIComponent: encodeURIComponent };
   win.window = win;
   win.spirit = {};
   vm.createContext(win);
-  // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
-  // answer, at once, to the client that asks for it.
   const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
   PAGE_LOAD.runAsPage(FILE, win);
-  // The branch is the app's id (goal/G49.19), its branch at <node>/spirit.app.backup/; its reads at its client's path,
-  // spirit.app.backup.client, where the page's loader puts a new app's client/script.js (goal/G49.23, box v22 Part 1: "they stand at
-  // <branch path>.client"; goal/G49.31: data.js --> client/script.js).
   const B = (((win.spirit || {}).app || {}).backup || {}).client;
   return { win: win, D: D, B: B && typeof B === 'object' ? B : null };
 }
@@ -65,12 +48,10 @@ test.run('it writes nothing: after it loads and a job of the backup on the strea
   return rowsHeld(w.B) === 0 || false;
 }, test.limit.quick);
 
-// ── in node, brought by its branch's interface, the one script that requires it ──
 test.run('in node, requiring the interface spirit/app/backup/script.js brings it, and it stands at its path, spirit.app.backup.client', 0.2, async function () {
   require(path.join(RUN, 'spirit', 'script.js'));
   const s = globalThis.spirit;
   try { await Promise.resolve(s.requireScript('spirit/app/backup/script.js')); } catch (e) { return false; }
-  // Its client/script.js where the loader placed it (goal/G49.23: the store hands out no branch by name).
   const B = s.app && s.app.backup && s.app.backup.client;
   return (!!B && typeof B === 'object') || false;
 }, test.limit.quick);

@@ -1,10 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/provider/plugin/anthropic/test/script.js
-// The tests of the Anthropic plugin, spirit/provider/plugin/anthropic/script.js, and of no other module (spec: ./script.md;
-// goal/G49.54, box v9). A provider row whose plugin is anthropic is paired with spirit.api.openaiChat; complete and models go
-// through the node to a stand-in of this test's own on this machine, which speaks Anthropic's native format and refuses what
-// Anthropic refuses. What the stand-in was sent is what is judged.
 
 const LOADER = require('../../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -18,8 +13,8 @@ const OLDER = 'claude-sonnet-4-5';
 const THINK = 'thinkingtextofthemodel';
 const ANSWER = 'anthword';
 const W = { node: null, server: null, port: 0, asked: [], provider: '', offer: '' };
-test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) { /* gone */ } });
-test.after(function () { try { if (W.server) W.server.close(); } catch (e) { /* gone */ } });
+test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });
+test.after(function () { try { if (W.server) W.server.close(); } catch (e) {  } });
 
 const parsed = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 async function call(name, args) {
@@ -33,8 +28,6 @@ async function call(name, args) {
 const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
 
-// Anthropic's native stand-in. It refuses what Anthropic refuses: a wrong key, a temperature changed with thinking on, a max_tokens
-// not above the budget, a budget on a newer model.
 function standIn(q, s) {
   let raw = '';
   q.setEncoding('utf8');
@@ -59,7 +52,6 @@ function standIn(q, s) {
   });
 }
 
-// complete or models from a process of the scratch tree, as any caller makes it: {out, text}.
 function ask(args, verb) {
   const code = "const a = JSON.parse(require('fs').readFileSync(0, 'utf8')); require('./spirit/script.js');" +
     "Promise.resolve(spirit.requireScript('spirit/api/openaiChat/script.js')).then(function (f) { return spirit.callOutcome(f['" + (verb || 'complete') + "'](a)); })" +
@@ -72,11 +64,10 @@ function ask(args, verb) {
     c.stdout.setEncoding('utf8');
     c.stdout.on('data', function (d) { text += d; });
     c.on('close', function () { clearTimeout(timer); done({ out: parsed(text), text: text }); });
-    c.stdin.on('error', function () { /* it ended early */ });
+    c.stdin.on('error', function () {  });
     c.stdin.end(JSON.stringify(args));
   });
 }
-// A chat with the Anthropic row: what was sent to the stand-in, and what the caller got.
 async function chat(model, thinking, more) {
   W.asked = [];
   const body = Object.assign({ model: model, messages: [{ role: 'user', content: 'answer with the word ready' }] }, more || {});
@@ -85,7 +76,6 @@ async function chat(model, thinking, more) {
   return { sent: W.asked[W.asked.length - 1] || null, count: W.asked.length, got: r.out && r.out.status === 200 ? r.out.body : null, r: r };
 }
 const refused = function (c) { return !c.got || c.got.status >= 400; };
-// A request that is Anthropic's own: to its messages path, with the key in x-api-key.
 const native = function (c) { return !!c.sent && /\/messages$/.test(c.sent.url) && c.sent.headers['x-api-key'] === KEY; };
 const answered = function (c) { const o = c.got ? parsed(c.got.body) : null; return !!c.got && c.got.status === 200 && !!o && Array.isArray(o.choices) && o.choices[0].message.content === ANSWER; };
 
@@ -106,14 +96,12 @@ test.run('a scratch node comes up, and a stand-in Anthropic with a row of plugin
   return (!!W.node && W.node.up === true && W.provider !== '' && W.offer !== '') || false;
 }, test.limit.slow, { why: 'a node is started' });
 
-// ── the list of effort names the chat pane's slider is made of: a data file the page loads by path (box v9, point 3) ──
 test.run('effort.json beside the plugin lists the names off, low, medium, high, extraHigh and max, in that order', 0.2, function () {
   const file = require('path').join(__dirname, '..', 'effort.json');
   const names = require('fs').existsSync(file) ? parsed(require('fs').readFileSync(file, 'utf8')) : null;
   return (Array.isArray(names) && names.join(',') === 'off,low,medium,high,extraHigh,max') || false;
 }, test.limit.quick);
 
-// ── models: the list agent's Fill reads ──
 test.run('models asks the provider\'s model list with the key in x-api-key and an anthropic-version, and no Bearer', 0.2, async function () {
   W.asked = [];
   const r = await ask({ offer: W.offer }, 'models');
@@ -124,7 +112,6 @@ test.run('models asks the provider\'s model list with the key in x-api-key and a
     !!b && b.status === 200 && b.body.indexOf(NEWER) !== -1) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
 
-// ── the native format ──
 test.run('complete sends Anthropic\'s native message to its messages path, the key in x-api-key, the model and a max_tokens above 0', 0.2, async function () {
   const c = await chat(NEWER, null);
   const a = c.sent;
@@ -151,7 +138,6 @@ test.run('the key is nowhere in what the caller gets', 0.2, async function () {
   return (answered(c) && c.r.text.indexOf(KEY) === -1) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
 
-// ── thinking off ──
 test.run('effort off: no thinking and no effort are sent, and the thinking text comes back empty', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'off' });
   return (!!c.sent && !('thinking' in c.sent.body) && !(c.sent.body.output_config && c.sent.body.output_config.effort) && !!c.got && c.got.thinking === '') || false;
@@ -165,7 +151,6 @@ test.run('effort off with a budget is off: nothing of thinking is sent', 0.2, as
   return (!!c.sent && !('thinking' in c.sent.body) && !!c.got && c.got.thinking === '') || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
 
-// ── a newer model takes the effort, adaptive ──
 test.run('a newer model with effort high is sent adaptive thinking and the effort high, and the thinking text comes back', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'high' });
   const a = c.sent;
@@ -192,7 +177,6 @@ test.run('thinking on, a temperature the caller gave is not sent changed, and th
   return (!!c.sent && (t === undefined || t === 1) && !!c.got && c.got.status === 200) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
 
-// ── an older model takes the budget ──
 test.run('an older model with a budget is sent enabled thinking with that budget, a max_tokens above it, and the thinking text comes back', 0.2, async function () {
   const c = await chat(OLDER, { budget: 2000 }, { max_tokens: 100 });
   const a = c.sent;
@@ -205,7 +189,6 @@ test.run('an older model with a temperature of the caller\'s and a budget is not
   return (!!c.sent && (t === undefined || t === 1) && !!c.got && c.got.status === 200) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
 
-// ── what is refused ──
 test.run('an effort name Anthropic\'s list does not hold is refused, and nothing goes to Anthropic', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'on' });
   return (c.count === 0 && refused(c) && JSON.stringify(c.r.out || '').toLowerCase().indexOf('effort') !== -1) || false;

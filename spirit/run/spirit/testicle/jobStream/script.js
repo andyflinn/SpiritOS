@@ -1,14 +1,6 @@
 'use strict';
 require('../../script.js');
 
-// spirit/run/spirit/testicle/jobStream/script.js
-// THE JOBS AS A NODE'S STREAM CARRIES THEM, for the suites that judge what a process put out (goal/G49.55). Since goal/G49.52 spirit.job.get no
-// longer gives a job's data and app, which only publish and subscribe carry: so a test asks the stream, as a page does. The snapshot the stream
-// opens with, then the events that follow it for a moment, merged by job id.
-//
-//   jobsOf(base, options?) -> Promise of the list of jobs, each as the stream gives it (id, status, log, data, app ...)
-//   jobOf(base, id, options?) -> Promise of the job with that id, or null
-//   options { ms }: how long the stream is read once its snapshot is in, 1500 by default.
 const MOST_MS = 1500;
 const POLL_MS = 400;
 
@@ -30,7 +22,7 @@ async function jobsOf(base, options) {
       text += dec.decode(got.value, { stream: true });
       if (!seen && text.indexOf('event: snapshot') !== -1 && text.indexOf('\n\n', text.indexOf('event: snapshot')) !== -1) seen = true;
     }
-  } catch (e) { /* aborted or ended: what came is judged */ }
+  } catch (e) {  }
   ctl.abort();
   text.split('\n\n').forEach(function (block) {
     const kind = (/^event: (.+)$/m.exec(block) || [])[1];

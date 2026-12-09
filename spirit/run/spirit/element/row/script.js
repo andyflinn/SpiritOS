@@ -1,36 +1,4 @@
 'use strict';
-// spirit/run/spirit/element/row/script.js
-// WHAT EVERY ROW ELEMENT SHARES (goal/G30.18). Andy's box:
-//
-//   rowElements carry the listeners and painters a subject needs for real-time updates, wherever they are used: a list
-//   row and a details panel show the same element, so nothing has to keep the two in sync. row does the shared
-//   work once: paints each field into its cell, registers the one listener, drops it on destroy, runs expandInfo and
-//   keeps its answer. Inheriting is plain: row.create(parts) builds the element from the parts a kind's row element
-//   (search/file/row.js, search/contact/row.js, ...) hands in; no class chains.
-//
-// row.create(parts)
-//   parts.kind, parts.key        what the subject is, and its identity (a path, a public key)
-//   parts.row                    its values, by field name
-//   parts.fields                 [{ name, paint(row), from }], in order: the default column order. paint draws the value;
-//                                from names the values a field is drawn from (a status from several), so a change of
-//                                any of them repaints it. Anything else on a field is the caller's: row reads
-//                                only these.
-//   parts.actions                [{ name, label, run(el, ctx) }]: what can be done to the subject, the same in a row and
-//                                in a details screen (add, block, remove, open). An action asks; it paints nothing.
-//   parts.expand(el)             fetches what is too large for a row (long text, attached lists, fan-out data): asked
-//                                once, the answer kept.
-//   parts.index                  the kind's index (row.index): the element registers its key there and leaves
-//                                on destroy.
-// -> { kind, key, row, fields, actions, cells(), mount(hosts), apply(changes), act(name, ctx), expandInfo(), destroy() }
-//   cells() is [{ name, html }] in field order; mount(hosts) takes a node per field name and paints each; apply(changes)
-//   merges new values and repaints only the fields that changed.
-//
-// row.index(subscribe)
-//   The stream dispatch of one kind (the box: it lives per kind, in the element's own file). subscribe(index) is called
-//   once, on the first add: one stream subscription for every row of that kind, however many. forKey(key) gives the
-//   elements registered for a subject, so an event costs one lookup. subscribe may answer its release: the index calls it
-//   when its last row leaves, and subscribes again on the next add (goal/G41.27, rule/8: an element's subscriptions go
-//   with it, the general UI test finding a kind's watch still held after its last row was destroyed).
 (function () {
   function create(parts) {
     var p = parts || {};
@@ -61,7 +29,6 @@
       fields.forEach(paint);
       return el;
     };
-    // New values from the stream: each field whose value changed repaints, and only those.
     el.apply = function (changes) {
       if (gone || !changes) return;
       var changed = {};
@@ -69,7 +36,6 @@
         if (el.row[k] !== changes[k]) { el.row[k] = changes[k]; changed[k] = true; }
       });
       fields.forEach(function (f) {
-        // A field repaints when its own value changed, or one it names in `from` (a status drawn from several values).
         var from = Array.isArray(f.from) ? f.from : [f.name];
         if (from.some(function (k) { return changed[k]; })) paint(f);
       });
@@ -108,7 +74,6 @@
         var i = list.indexOf(el);
         if (i !== -1) list.splice(i, 1);
         if (!list.length) delete byKey[key];
-        // The last row gone, its kind's subscription goes with it.
         if (subscribed && !Object.keys(byKey).length) {
           subscribed = false;
           if (typeof release === 'function') release();
@@ -121,6 +86,5 @@
     return idx;
   }
 
-  // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = { create: create, index: index };
 }());

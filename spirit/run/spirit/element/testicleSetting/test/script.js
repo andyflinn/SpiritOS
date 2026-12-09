@@ -1,8 +1,4 @@
 'use strict';
-// spirit/run/spirit/element/testicleSetting/test/script.js
-// The tests of spirit/element/testicleSetting/script.js, and of no other module (goal/G47.1, box v134-135). Asked of a
-// real browser: a scratch node with its DEBUG on and testicle turned on, a Chrome page on the element's DEBUG page, the panel
-// mounted in a box of its own; its switch pressed both ways, and the preference read back from the node.
 
 const S = require('../../../script.js');
 const fs = require('fs');
@@ -14,7 +10,6 @@ const REL = 'spirit/element/testicleSetting/script.js';
 
 const W = {};
 const ev = function (expr) { return W.page.evaluate(expr).catch(function () { return {}; }); };
-// A verb is called by the app's id (goal/G49.19): spirit.app.testicle.<verb>, never testicle.<verb>.
 const ask = function (verb, args) {
   return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) })
     .then(function (r) { return r.json(); }, function () { return null; });
@@ -49,8 +44,8 @@ test.run('a page loads the element by itself, and the panel is mounted', 0.2, as
 test.after(function () {
   if (W.page && W.page.kid) W.page.kid.kill();
   if (W.node && W.node.child) W.node.child.kill();
-  try { if (W.page && W.page.profile) fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-  try { if (W.node && W.node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W.node); } catch (e) { /* left */ }
+  try { if (W.page && W.page.profile) fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) {  }
+  try { if (W.node && W.node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W.node); } catch (e) {  }
 });
 
 test.run('its title is "⚙ Configuration"', 0.2, async function () {

@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/type/object/thinking/test/script.js
-// The tests of spirit/type/object/thinking/script.js, and of no other module (spec: ./script.md). goal/G49.54, box v9: a chat's
-// thinking is {effort?, budget?}, each member given or left out, judged by the one argument check (spirit.checkArgs). Which
-// effort names a provider holds is its plugin's, not this type's.
 
 const fs = require('fs');
 const path = require('path');
@@ -14,7 +10,6 @@ const SUBJECT = 'spirit/type/object/thinking/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 let T = null;
-// What the one argument check says of a value of this type: null when it takes it, else the refusal.
 const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };
 
 test.run('spirit/type/object/thinking/script.js exists and loads, with the members effort and budget, defaultValue and ruleDescription', 0.2, function () {

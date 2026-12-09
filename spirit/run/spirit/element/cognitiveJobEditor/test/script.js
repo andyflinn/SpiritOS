@@ -1,13 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/element/cognitiveJobEditor/test/script.js
-// The tests of spirit/element/cognitiveJobEditor/script.js, and of no other module (spec: ./script.md; goal/G49.59, box v21, "the cognitiveJob app").
-// The box: "the cognitiveJobEditor follows the same model as our codeMirror based \"text\" app (spirit/app/text/element/script.js): the same ideas,
-// a file picker at the top, its files filtered to those jobs, and below it the editor"; "rowForms edit the variable parts of the job json, the
-// members of spirit.type.object.cognitiveJob besides the prompt: temperature and maxTokens; a save is checked as that type first, else refused and
-// nothing is written"; "a codeMirror element edit the prompt itself"; and the file list's filter: "a function that says yes to any app's
-// cognitive/job/<name>.json, with flat on, so the picker lists those jobs only". A real node on a scratch tree and a real Chrome on its face;
-// neither Andy's node nor an agent's is touched.
 
 const SPIRIT = require('../../../script.js');
 const fs = require('fs');
@@ -17,7 +9,6 @@ const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLACE = 'spirit/element/cognitiveJobEditor/script.js';
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 
-// THE PLANTED FILES: two jobs of one app's cognitive/job/, and what the picker must leave out.
 const DIR = 'spirit/app/zzJobs/';
 const ALPHA = DIR + 'cognitive/job/alpha.json', BETA = DIR + 'cognitive/job/beta.json';
 const LEFT_OUT = [DIR + 'notes.json', DIR + 'cognitive/job/readme.md', DIR + 'cognitive/other/delta.json'];
@@ -29,12 +20,11 @@ test.after(function () {
   const page = X.page, node = X.node;
   if (page && page.kid) page.kid.kill();
   if (node && node.child) node.child.kill();
-  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-  try { if (node && node.root) H.freeTree(node); } catch (e) { /* left */ }
+  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
+  try { if (node && node.root) H.freeTree(node); } catch (e) {  }
 });
 const ev = function (expr) { return X.page.evaluate(expr).catch(function () { return null; }); };
 const onDisk = function (rel) { try { return JSON.parse(fs.readFileSync(path.join(X.node.root, 'spirit', 'run', rel), 'utf8')); } catch (e) { return null; } };
-// The editor mounted in a box of its own; the box's id says which. Its hands, as the text app's: data-text on the parts the box names.
 const MOUNT = function (id, opts) {
   return '(function () { var c = document.createElement("div"); c.id = ' + JSON.stringify(id) + '; c.style.cssText = "width:700px;height:500px;position:relative"; document.body.appendChild(c);' +
     ' return window.spirit.readyPromise.then(function () { return spirit.requireScript(' + JSON.stringify(PLACE) + '); }).then(function (E) {' +
@@ -74,7 +64,6 @@ test.run('mounted with no file, it shows the file picker, a search field, above 
   if (!X.ready) return false;
   return (await H.until(function () { return ev('!!' + IN('zzNone', 'input[id$=text]')).then(Boolean); }, H.WAIT)) || false;
 }, test.limit.slow, { why: 'it waits for the picker to be drawn' });
-// "its files filtered to those jobs", "with flat on, so the picker lists those jobs only"
 test.run('the picker lists the planted jobs, by their paths, and no folder', 0.2, async function () {
   if (!X.ready) return false;
   await ev('(function () { var i = ' + IN('zzNone', 'input[id$=text]') + '; i.value = "zzJobs"; i.dispatchEvent(new Event("input", { bubbles: true })); return true; }())');
@@ -114,7 +103,6 @@ test.run('a changed prompt, saved, lands in the file, and the temperature stays'
   const j = onDisk(ALPHA);
   return (!!ok && !!j && j.temperature === 0.5) || false;
 }, test.limit.slow, { why: 'it saves and waits for the file' });
-// "a save is checked as that type first, else refused and nothing is written"
 test.run('a temperature that is none (7), saved, is refused: the file is as it was, and the editor says so', 0.2, async function () {
   if (!X.ready) return false;
   const before = JSON.stringify(onDisk(ALPHA));
@@ -125,7 +113,6 @@ test.run('a temperature that is none (7), saved, is refused: the file is as it w
 }, test.limit.slow, { why: 'it saves a wrong value and waits 2.5 s' });
 test.run('what the editor saves holds the members of cognitiveJob only', 0.2, function () {
   const j = onDisk(ALPHA);
-  // A file the editor saved: the planted one was 0.3, the saves above made it 0.5, so a file never saved is no judgement.
   return (!!j && j.temperature === 0.5 && Object.keys(j).every(function (k) { return ['prompt', 'temperature', 'maxTokens'].indexOf(k) !== -1; })) || false;
 }, test.limit.quick);
 test.run('a job with a prompt alone shows its two fields empty, and saves with a temperature added', 0.2, async function () {

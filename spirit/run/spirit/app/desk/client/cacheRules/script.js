@@ -1,22 +1,5 @@
 'use strict';
 require('../../../../script.js');
-// spirit/run/spirit/app/desk/client/cacheRules/script.js
-// THE DESK BRANCH'S CACHE RULES, FOR NODE ALONE (goal/G41.28): what a subscribing appServer keeps of the desk's rows, and
-// the reads deskClient answers from them. A page loads client/script.js as a file of the app's folder,
-// and Andy, on G41.28: "the file has to fit into MAX_PAYLOAD." The rules are node's only, so they live here: client/script.js
-// requires them in node and exports them as its cache, which appServer's stream listener runs (keep, shed). The branch
-// names are client/script.js's alone: it hands them in (rules({ items, parts, state })).
-//
-// THE DESK'S ROWS IN A CLIENT'S CACHE (goal/G41.12). Andy, Q2: "it sits at the receiving end of the stream, it owns the
-// cache, it knows the default cache limit, IT DOESN't HAVE ASK OR TELL ANYBODY HOW IT's JOB IS DONE". The client's
-// appServer keeps the rows the desk sends and hands them here, oldest first; the newest row is the one last touched.
-//   keep(rows, row)          row placed last, the row of the same thing it makes old taken out: an item's facts, one
-//                            side row (its table, item and own key)
-//   shed(rows, limit, bytes) the rows that stay once bytes(rows), the cache file's size, is past limit
-// THE SHED ORDER IS ANDY'S (Q2): "FIRST YOU shed the longest untouched goal, lock, stock and barrel / when there is
-// only one goal, then you shed the longest untouched item, LOCK, stock and barrel, / when there is only one goal with
-// one item you shed the oldest chat line." A goal's own row is no item, so it stays with its goal. Rows of no goal are
-// never shed.
 function rules(N) {
   var ITEMS = N.items;
   var PARTS = N.parts;
@@ -38,7 +21,6 @@ function rules(N) {
   }
   function identity(row) {
     if (!row || typeof row !== 'object') return '';
-    // The current selection (goal/G49.8, box v4): one row of the desk's state, its newest kept.
     if (typeof row.current === 'string' && !row.item && !row.table) return 'current';
     if (row.table) { var k = sideKey(row); return k === null ? '' : 'side ' + row.table + ' ' + String(row.id || '') + ' ' + k; }
     if (row.item && row.item.id) return 'item ' + row.item.id;
@@ -49,7 +31,6 @@ function rules(N) {
     var id = identity(row);
     return rows.filter(function (r) { return !id || identity(r) !== id; }).concat([row]);
   }
-  // Each group's newest row: the one touched last is the one kept longest.
   function touched(rows, groupOf) {
     var at = new Map();
     rows.forEach(function (r, i) { var g = groupOf(r); if (g !== null) at.set(g, i); });
@@ -83,33 +64,25 @@ function rules(N) {
     }
     return kept;
   }
-  // THE CACHE ANSWERS A READ AS THE DESK WOULD (goal/G41.11's kept reads; box v15: "The client queries its own cache
-  // through that api.js"): item.get from an item's facts, item.box, item.checks and item.chat from the parts
-  // kept, each filled to room as the desk fills its answer; null when the cache does not hold it all, so the desk is
-  // asked. D is the client's data set as the desk's translator (spirit.app.desk.client) keeps it.
   function bytes(x) { return Buffer.byteLength(JSON.stringify(x), 'utf8'); }
   function answer(verb, args, D, room) {
     var id = String((args && args.id) || '');
     var row = id ? D.get(ITEMS + '/' + id) : null;
     var whole = id ? D.get(PARTS + '/' + id) : null;
-    // The facts come with the push (goal/G33.4, box v46); a part once it was read, or the stream brought it.
     if (verb === 'item.get' && row && typeof row.version === 'number') return { item: JSON.stringify(row), version: row.version, change: Number(D.get(STATE + '/change')) || 0 };
     if (!row || !whole) return null;
     if (verb === 'item.box' && typeof whole.box === 'string') return { box: whole.box, version: Number(whole.version) || 0 };
     if (verb === 'item.checks' && Array.isArray(whole.checks)) return { checks: whole.checks };
     if (verb === 'item.chat' && Array.isArray(whole.chat)) {
-      // Newest first into one answer, as the desk's item.chat fills its room; more says some were left out.
       var lines = [];
       for (var i = whole.chat.length - 1; i >= 0; i--) {
         if (bytes({ chat: [whole.chat[i]].concat(lines), chatMore: true }) > room) break;
         lines.unshift(whole.chat[i]);
       }
-      // Lines the stream brought before any read are the newest only (chatMore kept): older ones are the desk's.
       return { chat: lines, chatMore: lines.length < whole.chat.length || whole.chatMore === true };
     }
     return null;
   }
   return { keep: keep, shed: shed, answer: answer };
 }
-// What it hands out: an object holding its function (goal/G49.16; Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING OBJECT. PERIOD!").
 module.exports = { rules: rules };

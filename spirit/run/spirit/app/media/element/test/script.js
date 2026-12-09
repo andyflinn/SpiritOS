@@ -1,10 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/media/element/test/script.js
-// The tests of spirit/app/media/element/script.js for goal/G43.17, whose box built it first: "Four elements: file, fstat, text and media",
-// and "text and media take a file when mounted, and show their whole selves with it, the file picker too, also when launched from file". With
-// one is judged where Files hands it one (../../file/test/file.js); here it is mounted with none. A real node on a scratch copy of
-// the tracked files and a real Chrome on / (spirit/shell/face.html); neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
 const os = require('os');
@@ -12,7 +7,6 @@ const path = require('path');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-// Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -20,12 +14,8 @@ const { freePort, until, sleep, chromePage, findChrome } = SPIRIT.requireScript(
 
 const NAME = 'media';
 const APP = path.join(RUN, 'spirit', 'app', NAME);
-// Its id, its folder's path in dots (goal/G49.19): the key app.active takes and its tile carries.
 const KEY = 'spirit.app.' + NAME;
-// The box: "[✏️] "Text Editor:" + file-name; [icon] "Media Viewer:" + file-name, the icon ... the media viewer's own while no
-// file is picked (Q15)".
 const LABEL = { text: 'Text Editor', media: 'Media Viewer' }[NAME];
-// Its icon from its manifest.json, flat since goal/G49.32 (goal/G49.29, box v15).
 const ICON = NAME === 'text' ? '✏️' : (readJson(path.join(APP, 'manifest.json')) || {}).icon;
 
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -43,17 +33,14 @@ async function boot(run) {
   return { child: child, base: base, up: !!up };
 }
 
-// media.js: with no file it shows the file picker (goal/G43.17). One test.run per test (goal/G47.2).
-// What the world made, for the tests after it.
 const W = {};
 test.after(async function () {
-  if (W.child) { try { W.child.kill(); } catch (e) { /* gone */ } }
-  if (W.c && W.c.kid) { try { W.c.kid.kill(); } catch (e) { /* gone */ } }
+  if (W.child) { try { W.child.kill(); } catch (e) {  } }
+  if (W.c && W.c.kid) { try { W.c.kid.kill(); } catch (e) {  } }
   await sleep(300);
-  if (W.s) { try { LABH.freeTree(W.s); } catch (e) { /* a door still closing; the temp folder keeps it */ } }
+  if (W.s) { try { LABH.freeTree(W.s); } catch (e) {  } }
 });
 
-// the box: "Four elements: file, fstat, text and media", and "New never requires old"
 test.run('its element file is there', 0.2, function () {
   return !!code(path.join(APP, 'element', 'script.js')) || false;
 }, test.limit.quick);
@@ -87,25 +74,21 @@ test.run('the face shell has its spirit object', 0.2, async function () {
   return W.page || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
-// the box: "without one they show it"
 test.run('its element\'s create, given a container, answers an object with destroy', 0.2, async function () {
   if (!W.page) return false;
   const made = await W.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/app/' + NAME + '/element/script.js").then(function (E) { if (!E || typeof E.create !== "function") return ""; window.__m = E.create(b); return window.__m && typeof window.__m.destroy === "function" ? "ok" : ""; }, function () { return ""; }); }())');
   return made === 'ok' || false;
 }, test.limit.quick);
-// A file picker is the files list as a dropdown (G43.16's box): its field, a button (spirit/element/search/script.js).
 test.run('mounted with no file, it shows the file picker', 0.2, async function () {
   if (!W.page) return false;
   W.picker = await until(function () { return W.c.evaluate('Array.prototype.some.call(document.querySelectorAll("#zzBox button[id$=field]"), function (b) { return b.getClientRects().length > 0; })'); }, 10000);
   return !!W.picker || false;
 }, test.limit.quick);
-// The box: "That row is a bubble of the same kind as rowForm uses": rowForm's root is .shell-bubble (spirit/element/rowForm/script.js).
 test.run('the picker sits in a bubble of the kind rowForm uses', 0.2, async function () {
   if (!W.page) return false;
   const bubbled = await W.c.evaluate('Array.prototype.filter.call(document.querySelectorAll("#zzBox button[id$=field]"), function (b) { return b.getClientRects().length > 0; }).every(function (b) { return !!b.closest(".shell-bubble"); })');
   return !!W.picker && bubbled ? true : false;
 }, test.limit.quick);
-// The box: "Rows are inline, not boxes: they fold when the width gets smaller."
 test.run('in a narrow pane the row folds, with nothing past its edge', 0.2, async function () {
   if (!W.page) return false;
   const folded = await W.c.evaluate('(function () { var b = document.getElementById("zzBox"); b.style.width = "120px"; return new Promise(function (r) { setTimeout(r, 400); }).then(function () { var row = (document.querySelector("#zzBox button[id$=field]") || {}).closest ? document.querySelector("#zzBox button[id$=field]").closest(".shell-bubble") : null; if (!row) return ""; var w = row.getBoundingClientRect(), o = b.getBoundingClientRect(); var out = row.scrollWidth > row.clientWidth + 1 || w.right > o.right + 1; b.style.width = "100%"; return out ? "" : "ok"; }); }())');
@@ -117,7 +100,6 @@ test.run('destroy leaves its container empty', 0.2, async function () {
   return gone === 'ok' || false;
 }, test.limit.quick);
 
-// the box: its title bar, <icon> "<label>:" + file-name, and its own icon while no file is picked
 test.run('app.active switches the media app on', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const on = await fetch(W.N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: KEY, active: true } }) }).then(function (r) { return r.status; }, function () { return 0; });
@@ -137,7 +119,6 @@ test.run('the one bar in view reads its icon and its label, no file picked', 0.2
   return !!ICON && typeof bar === 'string' && bar.indexOf(ICON + ' ' + LABEL) === 0 ? true : false;
 }, test.limit.quick);
 
-// nothing threw on the page
 test.run('no uncaught error on the page', 0.2, async function () {
   if (!W.c) return false;
   await sleep(300);

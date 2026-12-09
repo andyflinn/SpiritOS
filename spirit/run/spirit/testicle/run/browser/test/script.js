@@ -1,27 +1,17 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
 
-// spirit/run/spirit/testicle/run/browser/test/script.js
-// THE RUNNER OF THE RESOURCE browser, ON MODULES PLANTED FOR IT (goal/G49.27, step 3; spec: ./script.md). The box: "all
-// browser modules run in one runner: one Chrome, one scratch node, a fresh page and a fresh spirit object per module, never a
-// Chrome per file"; "setup is its own timed step with its own limit: a node or Chrome that does not come up is red as that, by
-// name". Two tiny browser modules are planted in a tree of their own, one drawing a page a while for each script, and a module
-// of no browser; the runner's main() runs them, its node and Chrome stand-ins, on a reporter kept here, whose tests are run here
-// and not reported. No node and no Chrome are started.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const NONE = SPIRIT.requireScript('spirit/testicle/run/none/script.js');
 const BROWSER = SPIRIT.requireScript('spirit/testicle/run/browser/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/run/browser/test/script';
 const PLANT = tempFolder(ROUTE);
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
-// A planted browser module: each call kept on global.zzPageCalls, when it started and ended, with what it was handed; its page
-// takes 50 ms.
 function rule(name, resource) {
   return "'use strict';\n" +
     "function checks(p, tools) { const c = { name: '" + name + "', path: p, runner: tools.runner, batch: tools.batch, start: Date.now(), end: 0 };\n" +
@@ -44,8 +34,6 @@ function keeper() {
   };
   return { T: T, kept: kept };
 }
-// One run of the runner on the scripts given, its node never up and its Chrome a stand-in found or not, with the run's own
-// handed node and Chrome named nowhere while it runs (testicle may hand this suite its own).
 async function ran(given, chromeFound) {
   global.zzPageCalls = [];
   const K = keeper();

@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/type/object/textMap/test/script.js
-// The tests of spirit/type/object/textMap/script.js, and of no other module (spec: ./script.md). goal/G49.52, box v17, new types:
-// "spirit.type.object.textMap (names to texts)": job.run's values, net fetch's headers, provider add and set's secrets. A type
-// script.js is an object of static functions (goal/G48.4): defaultValue() passes its own check, isValid(v) answers true or throws.
 
 const fs = require('fs');
 const path = require('path');

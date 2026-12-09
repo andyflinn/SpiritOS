@@ -1,22 +1,12 @@
 'use strict';
-// spirit/run/spirit/element/search/branch/row/script.js
-// ONE BRANCH OF AN API TREE, AS A ROW ELEMENT (goal/G43.32; Andy: "uniformity, in the search elements and their folders,
-// contain list, row an detail elements."): the row of the branch list (../list/script.js), its one field the branch's name,
-// what the list drew before as its name column. row.js does the shared work; this file says what a branch is. A tree
-// read again replaces the list's rows whole, so there is no dispatch. Its contract and its test: ./test/script.md and
-// ./test/row.js.
-//
-//   spirit.element.search.row.create({ name }) -> the row element
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
     return a;
   }
   var S = window.spirit = window.spirit || {};
-  // WHAT IT DRAWS WITH, IT LOADS ITSELF (rule/26): the shared row element.
   keepAnswer('spirit/element/row/script.js');
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
@@ -37,7 +27,5 @@
     });
   }
 
-  // ITS PLACE ON THE SPIRIT OBJECT, AS ON DISC (goal/G43.18, Q5): merged into, so a search and the parts in its folder load in any order.
-  // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = { create: create };
 }());

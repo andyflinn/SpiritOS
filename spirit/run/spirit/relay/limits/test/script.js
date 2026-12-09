@@ -1,11 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/relay/limits/test/script.js
-// The tests of spirit/relay/limits/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// What the box can give and what a relay takes of it by default: pure arithmetic (ceilings, defaults, the parsers) and
-// one probe (measure) whose every dependency is handed in, so a Linux box, a container and a Windows box are planted.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
@@ -16,7 +10,6 @@ const L = S.requireScript('spirit/relay/limits/script.js');
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 const MB = 1024 * 1024;
 
-// ── the margins and the cap, as Andy set them ──
 test.run('the RAM margin is 25 MB', 0.2, function () {
   return L.RAM_MARGIN_MB === 25 || false;
 }, test.limit.quick);
@@ -27,7 +20,6 @@ test.run('the disc margin is larger than RAM\'s, a gigabyte or a twentieth of wh
   return (L.DISC_MARGIN_MB === 1024 && L.DISC_MARGIN_SHARE === 0.05) || false;
 }, test.limit.quick);
 
-// ── ceilings: availability, not capacity ──
 test.run('the RAM ceiling is what is available less 25 MB, not the total', 0.2, function () {
   const c = L.ceilings({ totalMB: 4096, availableMB: 1000 });
   return c.ramMaxMB === 975 || false;
@@ -49,7 +41,6 @@ test.run('a ceiling of a figure not measured is absent, not zero', 0.2, function
   return (!('ramMaxMB' in c) && !('discMaxMB' in c)) || false;
 }, test.limit.quick);
 
-// ── defaults: half the box, at most 256, clamped to the ceiling ──
 test.run('the defaults are half of what the box has', 0.2, function () {
   const d = L.defaults({ totalMB: 400, availableMB: 400, discTotalMB: 300, discFreeMB: 100000 });
   return (d.ramLimitMB === 200 && d.discLimitMB === 150) || false;
@@ -63,7 +54,6 @@ test.run('on a busy box the defaults are clamped to what the box can give', 0.2,
   return (d.ramLimitMB === 75 && d.discLimitMB === 50) || false;
 }, test.limit.quick);
 
-// ── the parsers ──
 test.run('parseMemAvailable reads MemAvailable in megabytes, and answers null without the line', 0.2, function () {
   const got = [L.parseMemAvailable('MemTotal:  8000000 kB\nMemFree:  100 kB\nMemAvailable:    2097152 kB\n'), L.parseMemAvailable('MemFree: 100 kB\n'), L.parseMemAvailable(null)];
   return (got[0] === 2048 && got[1] === null && got[2] === null) || false;
@@ -93,7 +83,6 @@ test.run('cgroupDirs lists no directory when no line matches', 0.2, function () 
   return (d[0].length === 0 && d[1].length === 0) || false;
 }, test.limit.quick);
 
-// ── measure, on planted boxes ──
 function box(files, extra) {
   return Object.assign({
     platform: 'linux',

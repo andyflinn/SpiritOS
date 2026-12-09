@@ -1,14 +1,6 @@
 'use strict';
 
 require('../../../../script.js');
-// spirit/run/spirit/type/object/cognitiveJob/test/script.js
-// The tests of spirit/type/object/cognitiveJob/script.js, and of no other module (spec: ./script.md). goal/G49.58, step 4, box v16;
-// Andy, 2026-12-08 10:08: "every <branch> may have a sub-folder set <branch>/cognitive/job/ that contains <name>.json files for job,
-// primarily the prompt. (optionally temparature and max_tokens", "the run verb accepts filenames for that format ... and defines
-// that in spirit/type/*". The name cognitiveJob and its members prompt, temperature and maxTokens are cw's proposal in the box
-// (Andy has not named them): the prompt, and optionally the temperature (spirit.type.number.temperature) and the token limit
-// (spirit.type.number.integer, 0 for no limit, as the job table's maxTokens was). An object type holds its members, each a name and
-// a type path, and is judged by the one argument check (spirit.checkArgs).
 
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +11,6 @@ const SUBJECT = 'spirit/type/object/cognitiveJob/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 let T = null;
-// What the one argument check says of a value of this type: null when it takes it, else the refusal.
 const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };
 
 test.run('spirit/type/object/cognitiveJob/script.js exists and loads, with members, defaultValue and ruleDescription', 0.2, function () {

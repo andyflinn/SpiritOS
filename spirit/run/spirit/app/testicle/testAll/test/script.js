@@ -1,12 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/testicle/testAll/test/script.js
-// The test of spirit/app/testicle/testAll/script.js, and of no other module (spec: ./script.md). goal/G47.6, box point 5: "npm test
-// points at a product test-all: one command that runs every suite through testicle's queue on a fresh checkout and fails
-// when anything is red." cw named it: "testAll.js, in testicle's own folder ... npm test runs it." Judged in minutes, not on
-// the whole tree (wsl's red, cw: "fine"): a scratch tree with one planted script whose own suite holds and one whose own
-// suite fails, testAll given those two; then given the holding one alone.
-// One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
@@ -22,9 +15,8 @@ const GREEN = 'spirit/zzAll/green.js', GREENS = 'spirit/zzAll/test/green.js';
 const RED = 'spirit/zzAll/red.js', REDS = 'spirit/zzAll/test/red.js';
 const SUITE_HEAD = "'use strict';\nconst path = require('path');\nconst test = require(path.join(__dirname, '..', '..', 'testicle', 'testReport', 'script.js'));\n";
 const T = { s: null, both: null, alone: null };
-test.after(function () { try { if (T.s) LABH.freeTree(T.s); } catch (e) { /* scratch */ } });
+test.after(function () { try { if (T.s) LABH.freeTree(T.s); } catch (e) {  } });
 
-// npm test runs it (cw: "npm test runs it"), from the repository's root.
 test.run('npm test runs spirit/app/testicle/testAll/script.js', 0.4, function () {
   let pkg = null;
   try { pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8')); } catch (e) { return false; }

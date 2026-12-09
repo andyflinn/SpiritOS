@@ -1,11 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/seal/test/script.js
-// The tests of spirit/seal/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule "every
-// production script has its own test" (goal/G47.1, box v71, 8: seal was red in the garbage rule because it had none).
-//
-// What the relay carries and cannot read (cycle 10, R4): seal, open, isSealed. Pure: keys and bytes in and out, so each
-// test makes its own X25519 keys in process.
 
 const path = require('path');
 const crypto = require('crypto');
@@ -14,7 +8,6 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const S = SPIRIT.requireScript('spirit/seal/script.js');
 
-// A seal keypair as identity.json holds one: spki and pkcs8 DER, base64.
 function sealKeys() {
   const k = crypto.generateKeyPairSync('x25519');
   return { pub: k.publicKey.export({ type: 'spki', format: 'der' }).toString('base64'), priv: k.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64') };
@@ -27,7 +20,6 @@ const TEXT = 'meet me at the quokka, 9 sharp';
 const AT = new Date('2026-11-13T09:00:00.000Z');
 const W = S.seal(BOB.pub, FROM, TO, TEXT, AT);
 
-// ── sealed, opened ──
 test.run('seal answers the wire object: sealed 1, the throwaway key, the nonce, the ciphertext', 0.2, function () {
   return (!!W && W.sealed === 1 && typeof W.e === 'string' && typeof W.n === 'string' && typeof W.c === 'string' && Buffer.from(W.n, 'base64').length === 12) || false;
 }, test.limit.quick);
@@ -54,7 +46,6 @@ test.run('each seal is its own: the same text twice gives another throwaway key,
   return (again.e !== W.e && again.n !== W.n && again.c !== W.c) || false;
 }, test.limit.quick);
 
-// ── refused: null, for every failure ──
 test.run('another key cannot open it', 0.2, function () {
   return S.open(EVE.priv, FROM, TO, W) === null || false;
 }, test.limit.quick);
@@ -84,7 +75,6 @@ test.run('seal refuses, null, with no recipient key, a bad one, or no sender or 
   return got.every(function (x) { return x === null; }) || false;
 }, test.limit.quick);
 
-// ── isSealed ──
 test.run('isSealed says a seal, as an object or as its JSON, is sealed', 0.2, function () {
   return (S.isSealed(W) === true && S.isSealed(JSON.stringify(W)) === true) || false;
 }, test.limit.quick);

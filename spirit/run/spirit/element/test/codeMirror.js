@@ -1,22 +1,13 @@
 'use strict';
 
-// spirit/run/spirit/element/test/codeMirror.js
-// The tests of spirit/element/codeMirror.js, and of no other module (spec: ./codeMirror.md; goal/G41.7). The browser file
-// runs in node on a window of its own: CodeMirror is a recorder standing in for the library, handed over when the
-// element requires the library's path; every loader the page offers (spirit.requireScript, fstat's read, a link
-// tag) writes down what it was asked for.
-// Its last part, libraryPart (once codeMirror-library.js, goal/G43.5), checks the library in spirit/element/codeMirror/ on
-// a real page: the one test file of codeMirror.js (spirit/run/spirit/test/TEST_SYSTEM.md).
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '../../..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const VENDORED_FOLDERS = LOADER.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/codeMirror.js';
 const FILE = path.join(RUN, SUBJECT);
 const CM = 'spirit/element/codeMirror/';
@@ -26,7 +17,6 @@ const settle = async function () {
   await new Promise(function (r) { setTimeout(r, 10); });
 };
 
-// A CodeMirror that keeps what it was made with and what was done to it.
 function fakeCodeMirror(made) {
   return function CodeMirror(host, cfg) {
     let value = String(cfg.value == null ? '' : cfg.value);
@@ -60,14 +50,11 @@ function world() {
     TextDecoder: TextDecoder, TextEncoder: TextEncoder, console: { log: function () {}, error: function () {} },
   };
   win.window = win;
-  // CODEMIRROR IS ON THE PAGE BEFORE THE ELEMENT RUNS (goal/G49.15, box v16: "the vendored codeMirror will be loaded by
-  // face.html with a script tag"): its library put window.CodeMirror there, as face.html's tags do.
   win.CodeMirror = CodeMirror;
   win.spirit = {
     elements: {
       fstat: { read: function (p) { w.read.push(String(p)); return Promise.resolve({ status: 200, type: 'text/css', bytes: new TextEncoder().encode('/* ' + p + ' */') }); } },
     },
-    // The one marking rule, as the list has it: every place a word stands, case ignored.
     matchRanges: function (text, words) {
       const out = [];
       String(words || '').toLowerCase().split(/\s+/).filter(Boolean).forEach(function (word) {
@@ -83,7 +70,6 @@ function world() {
       return Promise.resolve({});
     },
   };
-  // The recorder writes down only what the element asks for besides itself (spirit/testicle/headLessChrome/script.js pageSpirit).
   const own = win.spirit.requireScript;
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: [SUBJECT] });
   const pageRequire = win.spirit.requireScript;
@@ -94,7 +80,6 @@ function world() {
 function asked(w) { return w.required.concat(w.read).concat(w.links.map(function (l) { return String(l.href || ''); })); }
 
 
-// What the tests share, made by the first ones.
 const S = { there: false, src: '', w: null, win: null, E: null, read: null, atLine: null, edit: null, bare: null, views: {} };
 
 test.run('spirit/element/codeMirror.js exists', 0.2, function () {
@@ -105,16 +90,12 @@ test.run('spirit/element/codeMirror.js exists', 0.2, function () {
 test.run('it puts itself on window.spirit.element as codeMirror, with create', 0.2, async function () {
   const made = world();
   S.w = made.w; S.win = made.win;
-  // Run in its world by its path, through the page stand-in (goal/G49.6).
   if (S.there) S.win.spirit.requireScript(SUBJECT);
   await settle();
-  // goal/G49.23: placed on the spirit object itself, spirit.element.codeMirror.
   S.E = (S.win.spirit.element || {}).codeMirror;
   return (!!S.E && typeof S.E.create === 'function') || false;
 }, test.limit.quick);
 
-// IT LOADS NONE OF CODEMIRROR ITSELF (goal/G49.15, box v16: "the page list goes. the vendored codeMirror will be loaded by
-// face.html with a script tag"): no file of spirit/element/codeMirror/ is required, read or put on the page by it.
 test.run('it makes a read view with the CodeMirror face.html put on the page', 0.2, async function () {
   if (!S.E) return false;
   S.read = await S.E.create({ id: 'host-1' }, { mode: 'read', text: 'alpha beta\ngamma beta', words: 'beta', path: 'notes.md' });
@@ -133,7 +114,6 @@ test.run('nothing of it reads or asks for index.html', 0.2, function () {
   return (S.there && !!S.w && !asked(S.w).some(function (p) { return /index\.html/.test(p); }) && !/index\.html/.test(S.src.replace(/\/\/.*$/gm, ''))) || false;
 }, test.limit.quick);
 
-// Read mode: the text shown, not editable.
 test.run('a read view is a read-only CodeMirror', 0.2, function () {
   const r = S.w && S.w.made[0];
   return (!!S.read && S.read.mode === 'read' && !!r && r.cfg.readOnly === true) || false;
@@ -157,7 +137,6 @@ test.run('a .md file is coloured as markdown', 0.2, function () {
   return (!!r && r.cfg.mode === 'markdown') || false;
 }, test.limit.quick);
 
-// The words: every match marked, the first in view.
 test.run('every match is marked with the class text-view-match', 0.2, function () {
   const r = S.w && S.w.made[0];
   const live = r ? r.marks.filter(function (m) { return !m.cleared; }) : [];
@@ -194,7 +173,6 @@ test.run('a .txt file has no mode', 0.2, function () {
   return (!!l && (l.cfg.mode == null || l.cfg.mode === '')) || false;
 }, test.limit.quick);
 
-// Edit mode: the text editable, value() what was typed.
 test.run('an edit view is an editable CodeMirror', 0.2, async function () {
   if (!S.E) return false;
   S.edit = await S.E.create({ id: 'host-3' }, { mode: 'edit', text: '{"a":1}', path: 'x.json' });
@@ -223,12 +201,10 @@ test.run('a view given no mode is a read view, and one given no text shows the e
   const b = S.w.made[3];
   return (!!S.bare && S.bare.mode === 'read' && !!b && b.cfg.readOnly === true && b.cfg.value === '') || false;
 }, test.limit.quick);
-// Its mode file is face.html's, loaded before the element runs (goal/G49.15, box v16).
 test.run('a .js file is coloured as javascript', 0.2, function () {
   const b = S.w && S.w.made[3];
   return (!!b && b.cfg.mode === 'javascript') || false;
 }, test.limit.quick);
-// Each file kind, written out: a view of an empty text at that path, and the mode it is coloured in.
 const colouredAs = async function (p, mode) {
   if (!S.E) return false;
   const v = await S.E.create({ id: p }, { mode: 'read', text: '', path: p });
@@ -242,19 +218,12 @@ test.run('a .htm file is coloured as htmlmixed', 0.2, function () { return colou
 test.run('an .xml file is coloured as xml', 0.2, function () { return colouredAs('a.xml', 'xml'); }, test.limit.quick);
 test.run('an .svg file is coloured as xml', 0.2, function () { return colouredAs('a.svg', 'xml'); }, test.limit.quick);
 
-// In a fill box it takes exactly the box (rule/16; Andy, on G41.7).
 test.run('shell.css lets CodeMirror in a fill box take the box and scroll inside it', 0.2, function () {
   const css = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8');
   return /\.text-view\.fill\s*>\s*\.CodeMirror\s*\{[^}]*flex:\s*1 1 0[^}]*min-height:\s*0/.test(css) || false;
 }, test.limit.quick);
 
 
-// THE CodeMirror LIBRARY IN spirit/element/codeMirror/, codeMirror.js's OWN FOLDER (goal/G43.5; spec: ./codeMirror.md,
-// "The CodeMirror library"). Andy, live: "ALL move the fucking library inside run::/spirit/element/codeMirror/", and "only
-// access to codeMirror library is through the element!". Its 15 files stand there; no
-// product file but the element names the folder; on a real page the page starts with no CodeMirror, and the element draws
-// from there with its sheet, its marks and its search keys, asking no other place. That no file names the library's old
-// place is the rule modules' (goal/G47.1); textView.js, gone since, is no longer asked after.
 const REPO = path.resolve(RUN, '../..');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const L = { tracked: [], inRun: [], node: null, page: null, at: {}, cm: {}, fromHere: '' };
@@ -265,9 +234,6 @@ test.run('the library\'s 15 files, licence included, stand in spirit/element/cod
   const lib = L.inRun.filter(function (f) { return f.indexOf('spirit/element/codeMirror/') === 0; });
   return (lib.indexOf('spirit/element/codeMirror/lib/codemirror.js') !== -1 && lib.indexOf('spirit/element/codeMirror/LICENSE') !== -1 && lib.length === 15) || false;
 }, test.limit.slow, { why: 'it lists the tracked tree with git ls-files' });
-// WHO NAMES THE LIBRARY'S FOLDER (goal/G49.15, box v16: "the vendored codeMirror will be loaded by face.html with a script
-// tag", which ends G43.5's "only access to codeMirror library is through the element!"): face.html, which loads it, and
-// fileSystem.js's one list of vendored folders; no other product file, the element included.
 test.run('no product file but face.html and fileSystem.js names the library\'s folder', 0.2, function () {
   const allowed = ['spirit/run/spirit/shell/face.html', 'spirit/run/spirit/fs/fileSystem/script.js'];
   const asking = L.tracked.filter(function (f) { return /\.(js|html|css)$/.test(f) && f.indexOf('spirit/run/') === 0 && !/\/test\//.test(f) && allowed.indexOf(f) === -1 && f.indexOf('spirit/run/spirit/element/codeMirror/') !== 0; }).filter(function (f) {
@@ -304,17 +270,12 @@ test.run('the page asked the library\'s new place only', 0.2, function () {
 }, test.limit.quick);
 
 test.after(function () {
-  try { if (L.page && L.page.kid) L.page.kid.kill(); } catch (e) { /* gone */ }
-  try { if (L.node && L.node.child) L.node.child.kill(); } catch (e) { /* gone */ }
-  try { if (L.page && L.page.profile) fs.rmSync(L.page.profile, { recursive: true, force: true }); } catch (e) { /* left */ }
-  try { if (L.node && L.node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(L.node); } catch (e) { /* left */ }
+  try { if (L.page && L.page.kid) L.page.kid.kill(); } catch (e) {  }
+  try { if (L.node && L.node.child) L.node.child.kill(); } catch (e) {  }
+  try { if (L.page && L.page.profile) fs.rmSync(L.page.profile, { recursive: true, force: true }); } catch (e) {  }
+  try { if (L.node && L.node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(L.node); } catch (e) {  }
 });
 
-// REFRESHED WHEN IT BECOMES VISIBLE (goal/G48.5; Andy: "there's something that the codeMirror element does when it is
-// activated. and it makes the text display properly aligned inside the codeMirror box. It should do the same thing when it
-// becomes visible."). What CodeMirror does when activated is refresh(), its measure and redraw. The page's two ways of being told
-// a box is shown, IntersectionObserver and ResizeObserver, stand in the world as recorders; a view made in a hidden box is then
-// told its box shows, by whichever it watches with, and CodeMirror is refreshed once more.
 test.run('a view made in a hidden box is refreshed again when its box becomes visible', 0.4, async function () {
   if (!S.E) return false;
   const watched = [];
@@ -329,7 +290,7 @@ test.run('a view made in a hidden box is refreshed again when its box becomes vi
   host.offsetWidth = 400; host.offsetHeight = 200; host.getClientRects = function () { return [{ width: 400, height: 200 }]; };
   watched.forEach(function (o) {
     const entry = { target: o.targets[0] || host, isIntersecting: true, intersectionRatio: 1, contentRect: { width: 400, height: 200 } };
-    try { o.fn([entry], o); } catch (e) { /* a recorder the element does not use */ }
+    try { o.fn([entry], o); } catch (e) {  }
   });
   await settle();
   delete S.win.IntersectionObserver; delete S.win.ResizeObserver;

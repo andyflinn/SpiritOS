@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/provider/offer/test/script.js
-// The tests of the pairing table branch, spirit.provider.offer, and of no other module (spec: ./script.md; goal/G49.47). Each
-// one asks a scratch node at its one door. The names are the item's box's, "FIELD AND ARGUMENT NAMES".
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -10,7 +7,7 @@ const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/scr
 
 const API = 'spirit/api/openaiChat';
 const W = { node: null, one: '', two: '', first: '', second: '' };
-test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) { /* gone */ } });
+test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });
 
 const parsed = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 async function call(name, args) {
@@ -61,8 +58,6 @@ test.run('an api has one default row: setting default on another takes it from t
 test.run('add naming a provider row that is not there is refused', 0.2, async function () {
   return (!!W.first && refused(await ask('add', full(W.first)))) || false;
 }, test.limit.quick);
-// NO MODEL AND NO PRICE (goal/G49.47; Andy: "throw out model and cost shit from the provider/api system"): sent anyway, they are
-// refused, or the row made holds none of them.
 test.run('a pairing of openaiChat takes no model and no price', 0.2, async function () {
   const r = await ask('add', full(W.one, { label: 'sent a model', settings: { model: 'red-model', priceIn: 2, priceOut: 10 } }));
   if (refused(r)) return !!W.first || false;

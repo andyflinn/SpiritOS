@@ -1,22 +1,10 @@
 'use strict';
-// spirit/run/spirit/element/search/app/rowFormAppActive/script.js
-// ACTIVATE OR DEACTIVATE ONE APP, A rowFormToggle THAT HIDES ITSELF FOR AN INTRINSIC APP (goal/G43.15). Andy: "the
-// "activate/deacivate" should be an element, too, that self-hides if the app is intrinsic, that way nobody that uses that element
-// can forget to hide it....". Its contract and its test: ./test/script.md and ./test/rowFormAppActive.js.
-//
-//   spirit.element.search.app.rowFormAppActive.create(host, { key }) -> { destroy() }
-//
-// It follows the app's row in spirit.app.client (the row's active and intrinsic); a press asks the node, spirit.requireScript('spirit/app/script.js')'s answer.activeApp, and
-// the row the stream then brings redraws it. Its words name what the app mounts, from its folders: face, server, or both.
-// THE INTERFACES IT CALLS, IT REQUIRES ITSELF, AS IT RUNS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING
-// INTERFACES IT FUCKING NEEDS"): a require made while this file runs is part of its tree, so whoever requires it waits for them.
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js','spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  // WHAT IT ASKS FOR, KEPT AS spirit.requireScript HANDS IT BACK (goal/G49.9: never read at its place on the spirit object).
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () { /* not loaded: no answer */ }); else ANSWER[p] = a;
+    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
     return a;
   }
   keepAnswer('spirit/element/search/app/rowFormToggle/script.js');
@@ -32,18 +20,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function press() {
       var r = row();
       if (!r) return null;
-      // Its answer is the toggle's to wait on, busy (goal/G47.1, Q20).
-      return S.readyPromise.then(function () { return keepAnswer('spirit/app/script.js'); }).then(function (s) { return s.activeApp({ key: key, active: r.active !== true }); }).then(null, function () { /* the row stays */ });
+      return S.readyPromise.then(function () { return keepAnswer('spirit/app/script.js'); }).then(function (s) { return s.activeApp({ key: key, active: r.active !== true }); }).then(null, function () {  });
     }
     var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host, { on: false, words: '', press: press });
     t.root.hidden = true;
-    // SHOWN OR HIDDEN ONLY WHEN THAT CHANGES (the -browser test's write watch: hidden set again to what it was is still a change of
-    // the attribute, and it paints on every row change).
     function shown(on) { if (t.root.hidden === on) t.root.hidden = !on; }
     function paint() {
       if (gone) return;
       var r = row();
-      // An intrinsic shell-only app is always on and has no switch; one with a server has (goal/G49.36).
       if (!r || (r.intrinsic === true && r.nodeMount !== true)) { shown(false); return; }
       var on = r.active === true;
       t.set(on, [(on ? 'Deactivate' : 'Activate'), r.label].concat(parts.length ? [parts.join(' and ')] : []).join(' '));
@@ -52,17 +36,13 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function ask() {
       S.readyPromise.then(function () { return keepAnswer('spirit/app/script.js'); }).then(function (s) { return s.searchApp({ q: '' }); }).then(function (got) {
         if (!gone) readsOf('spirit/app/script.js').handle('apps').seat(got.items);
-      }, function () { /* the row comes with the stream */ });
+      }, function () {  });
     }
-    // WHAT IT MOUNTS, read from its row each time the row changes: a closed panel is kept, not made anew (goal/G43.17, the box: "A
-    // closed layer is hidden, not destroyed"). FROM THE ROW (goal/G49.29, box v15): the app manager writes its face and its server
-    // on the row, shellMount and nodeMount, from its folders (the old <name>.json is read no more, goal/G49.38).
     function readParts() {
       var r = row();
       parts = (r && r.shellMount === true ? ['face'] : []).concat(r && r.nodeMount === true ? ['server'] : []);
       paint();
     }
-    // WHO PAINTS, LISTENS (G41.32); a connect forgetting what is kept asks again.
     var offRow = readsOf('spirit/app/script.js').watch(key, function () { paint(); readParts(); });
     var offAll = readsOf('spirit/app/script.js').watch(function (k) { if (!k) ask(); });
     if (!row()) ask();
@@ -71,6 +51,5 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return { destroy: function () { gone = true; offRow(); offAll(); t.destroy(); } };
   }
 
-  // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
   module.exports = { create: create };
 }());

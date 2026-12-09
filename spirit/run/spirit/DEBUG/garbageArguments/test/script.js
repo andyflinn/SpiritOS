@@ -1,15 +1,8 @@
 'use strict';
 
-// spirit/run/spirit/DEBUG/garbageArguments/test/script.js
-// The tests of spirit/DEBUG/garbageArguments/script.js, and of no other module (spec: ./garbageArguments.md). Its own test, owed
-// since the rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// The worst arguments a server's api could be sent, made from what the server says about itself (goal/G41.19, G41.30).
-// In process: make is handed a planted server whose api() answers a planted tree, as DEBUG.js hands it a real one.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const G = LOADER.requireScript('spirit/DEBUG/garbageArguments/script.js');
@@ -19,16 +12,12 @@ function kindOf(v) { return v === null ? 'null' : Array.isArray(v) ? 'array' : t
 
 const EXTRA = 'noSuchArgumentFromDEBUG';
 const KINDS = ['string', 'number', 'boolean', 'null', 'object', 'array', 'missing'];
-// The bad characters the scheme names (goal/G41.30, the box: "every string argument is supplied in a few sizes, containing
-// bad characters"): a NUL, a lone surrogate, control characters, a quote and a backslash, a path piece.
 const BADS = [/\u0000/, /[\uD800-\uDBFF](?![\uDC00-\uDFFF])/, /[\u0001-\u001F]/, /"[\s\S]*\\|\\[\s\S]*"/, /\.\.\//];
-// A planted verb of three arguments, one of each of three kinds, and one of none.
 const REQ = { name: 'abc', count: 3, on: false };
 const TREE = { thing: { put: { request: REQ, reply: {} }, ping: { request: {}, reply: {} } } };
 const node = { kind: 'node', verbs: function () { return TREE; } };
 const relay = { kind: 'relay', verbs: function () { return TREE; } };
 
-// What the world makes, for the tests after it.
 let N = null, L = null, Rl = null, put = [], ping = [];
 
 test.run('make is asked for the planted node\'s branch, spirit/app/thing/thing, and for the same as a relay', 0.2, async function () {
@@ -42,7 +31,6 @@ test.run('make is asked for the planted node\'s branch, spirit/app/thing/thing, 
   return (put.length > 0 && ping.length > 0) || false;
 }, test.limit.quick);
 
-// make: what it answers
 test.run('make answers JSON, typed as application/json with charset utf-8', 0.2, function () {
   if (!N) return false;
   return (N.type === 'application/json; charset=utf-8' && Array.isArray(L)) || false;
@@ -62,7 +50,6 @@ test.run('the branch is the module\'s name, so a module of another name, with no
   return (got === null && none === null) || false;
 }, test.limit.quick);
 
-// the door as it is: on a node { call, args }, on a relay { body: { <verb>: args } }
 test.run('on a node each entry is a call naming <branch>.<verb>, with its args', 0.2, function () {
   if (!L) return false;
   const bad = L.filter(function (e) { return !/^thing\.(put|ping)$/.test(e.call) || !('args' in e); });
@@ -79,7 +66,6 @@ test.run('on a relay each entry is its ask, a body holding the verb and its args
   return (Rl.length > 0 && !bad.length && Rl.length === L.length - 2) || false;
 }, test.limit.quick);
 
-// the garbage scheme (goal/G41.30, the box)
 test.run('a verb that takes nothing is sent a string, a number, an array and an argument it does not declare', 0.2, function () {
   if (!L) return false;
   const want = JSON.stringify(['garbage', 12345, [1, 2, 3], { noSuchArgumentFromDEBUG: 1 }]);
@@ -145,7 +131,6 @@ test.run('a string argument comes with every bad character: a NUL, a lone surrog
   return !miss.length || false;
 }, test.limit.quick);
 
-// goal/G41.30, Andy: "fill this gap, in this item": the bad strings pass the gate and reach the handler
 test.run('the bad strings and the long one go alone, with every other argument as declared and nothing added', 0.2, function () {
   if (!L) return false;
   const alone = function (a) { return !!a && typeof a === 'object' && !Array.isArray(a) && !(EXTRA in a) && Object.keys(a).length === 3 && a.count === REQ.count && a.on === REQ.on; };
@@ -160,7 +145,6 @@ test.run('every other entry breaks the shape with an argument of a wrong kind, a
     if (!a || typeof a !== 'object' || Array.isArray(a)) return false;
     if (EXTRA in a) return false;
     if (!keys.every(function (k) { return k in a && kindOf(a[k]) === kindOf(REQ[k]); })) return false;
-    // the shape kept: only a bad or a long string may
     return !(typeof a.name === 'string' && (a.name.length > 1000 || BADS.some(function (re) { return re.test(a.name); })));
   });
   return !passes.length || false;

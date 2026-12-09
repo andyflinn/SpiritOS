@@ -1,30 +1,23 @@
 'use strict';
 
-// spirit/run/spirit/eventEngine/test/script.js
-// The tests of spirit/eventEngine/script.js (spec: ./script.md; goal/G43.3). Andy, the box: "no leftover timers after a stream
-// closes". spirit.subscribe (event.subscribe before goal/G49.23, box v22 Part 2) runs on a real http server here, with stand-ins for what feeds it, and a real client opens
-// the stream and closes it, the way a process does when its one reply has come.
 
 const LOADER = require('../../script.js');
 const http = require('http');
 const path = require('path');
 const { EventEmitter } = require('events');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { createEvents } = LOADER.requireScript('spirit/eventEngine/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 async function until(fn, ms) { for (let i = 0; i < ms / 20; i++) { if (fn()) return true; await sleep(20); } return !!fn(); }
 
-// The heartbeats alive: every setInterval made and not cleared since this suite began, whoever made it.
 const timers = new Set();
 const realSet = global.setInterval;
 const realClear = global.clearInterval;
 global.setInterval = function () { const t = realSet.apply(this, arguments); timers.add(t); return t; };
 global.clearInterval = function (t) { timers.delete(t); return realClear.call(this, t); };
 
-// What feeds event.js, each source counting the subscribers it holds.
 function source() {
   const subs = new Set();
   return { subs: subs, subscribe: function (fn) { subs.add(fn); return function () { subs.delete(fn); }; } };
@@ -36,9 +29,6 @@ function world() {
   const pageStreams = new Set();
   const events = createEvents({ jobs: jobs, relayEvents: relayEvents, arrivals: arrivals, renames: renames, pageStreams: pageStreams,
     readJsonBody: function () { return Promise.resolve({}); }, bodyRefused: function () {} });
-  // AS THE NODE'S DOOR HANDS IT OVER: the call's body read to its end first ({ call, args }, POST /spirit), so the
-  // request is over before handleSubscribe sees it. Called straight from the request, its close still comes, and the leak
-  // does not show.
   const server = http.createServer(function (req, res) {
     req.resume();
     req.on('end', function () { setTimeout(function () { events.handleSubscribe(req, res); }, 10); });
@@ -49,13 +39,12 @@ function world() {
   };
   return { jobs: jobs, server: server, held: held };
 }
-// One stream, open once its first bytes came: what it heard, and how it closes.
 function open(port, headers) {
   return new Promise(function (resolve, reject) {
     const heard = [];
     const req = http.request({ port: port, host: '127.0.0.1', method: 'POST', path: '/', headers: headers || {} }, function (res) {
       res.on('data', function (c) { heard.push(String(c)); });
-      res.on('error', function () { /* the close below */ });
+      res.on('error', function () {  });
       resolve({ heard: heard, req: req, res: res });
     });
     req.on('error', reject);
@@ -65,8 +54,6 @@ function open(port, headers) {
 const nothingHeld = { timers: 0, jobUpdated: 0, jobDeleted: 0, relay: 0, renames: 0, packets: 0, pageStreams: 0 };
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 
-// event.js: a stream that closed leaves nothing behind (goal/G43.3). One test.run per test (goal/G47.2).
-// What the world made, for the tests after it.
 const W = {};
 test.after(function () {
   if (W.w) { W.w.server.closeAllConnections(); W.w.server.close(); }
@@ -82,9 +69,6 @@ test.run('a server with spirit.subscribe on it listens', 0.2, async function () 
   return !!W.port || false;
 }, test.limit.quick);
 
-// A QUIET NODE IS NEVER TAKEN FOR DEAD (goal/G47.1, box v148: "the node beats each second when it has nothing else to send, on
-// the page's stream (spirit/eventEngine/script.js, every 20 s today)"). One stream open on a node with nothing to send, its bytes timed
-// as they come for 4 s: no gap between two of them is longer than 1.5 s.
 test.run('a quiet stream hears a beat each second, with no gap of more than 1.5 s in 4 s', 0.8, async function () {
   if (!W.port) return false;
   const times = [];
@@ -92,7 +76,7 @@ test.run('a quiet stream hears a beat each second, with no gap of more than 1.5 
   const s = await new Promise(function (resolve, reject) {
     const req = http.request({ port: W.port, host: '127.0.0.1', method: 'POST', path: '/' }, function (res) {
       res.on('data', function () { times.push(Date.now()); });
-      res.on('error', function () { /* closed below */ });
+      res.on('error', function () {  });
       resolve({ req: req, res: res });
     });
     req.on('error', reject);
@@ -106,7 +90,6 @@ test.run('a quiet stream hears a beat each second, with no gap of more than 1.5 
   for (let i = 1; i < marks.length; i++) worst = Math.max(worst, marks[i] - marks[i - 1]);
   return worst <= 1500 || false;
 }, test.limit.slow, { why: 'it listens to the stream for 4 seconds' });
-// an open stream holds its heartbeat and its listeners, and hears every event
 test.run('with one stream open, there is one heartbeat and one listener on the jobs', 0.2, async function () {
   if (!W.port) return false;
   const w = W.w;
@@ -123,7 +106,6 @@ test.run('the open stream hears a job change', 0.2, async function () {
   return heardIt || false;
 }, test.limit.quick);
 
-// closed by its client, as a process closes it when its reply has come
 test.run('once its client closes the stream, no heartbeat is left, and no listener on any source', 0.2, async function () {
   if (!W.live) return false;
   W.live.req.destroy();
@@ -131,7 +113,6 @@ test.run('once its client closes the stream, no heartbeat is left, and no listen
   return gone || false;
 }, test.limit.quick);
 
-// a server's stream the same (X-Spirit-Reader: server, every peerPost opens one)
 test.run('a server\'s stream, while open, witnesses the packets', 0.2, async function () {
   if (!W.port) return false;
   W.reader = await open(W.port, { 'x-spirit-reader': 'server' });
@@ -145,7 +126,6 @@ test.run('once a server\'s stream is closed, nothing is left', 0.2, async functi
   return readerGone || false;
 }, test.limit.quick);
 
-// twenty opened and closed, nothing grows
 test.run('after twenty streams are opened and closed, no heartbeat and no listener is left', 0.2, async function () {
   if (!W.port) return false;
   for (let i = 0; i < 20; i++) { const s = await open(W.port, { 'x-spirit-reader': 'server' }); s.req.destroy(); }
@@ -153,7 +133,6 @@ test.run('after twenty streams are opened and closed, no heartbeat and no listen
   return flat || false;
 }, test.limit.quick);
 
-// one closing leaves the other open
 test.run('when one of two streams closes, the other keeps its heartbeat and goes on hearing', 0.2, async function () {
   if (!W.port) return false;
   const w = W.w;
@@ -168,32 +147,26 @@ test.run('when one of two streams closes, the other keeps its heartbeat and goes
   return held.timers === 1 && bHeard ? true : false;
 }, test.limit.quick);
 
-// A PAGE'S CONNECT REACHES EVERY APP SERVER (goal/G47.5, part 2; Andy: "the node forwards a loopback connect to the as server as
-// a normal request, so that spirit/server/app/script.js knows a loopback client connected", "the connect to all app servers doesn't
-// need a loopback mark, it will reach the app server with the local node's ID", "47.5 WILL NOT HAVE ANY APP-SPECIFIC SHIT IN
-// IT.", "Go on 47.5 fix, part two"). On a scratch node of lab's: a planted app server whose bootstrap writes down every
-// subscriber that is its own node; a page opens the node's event stream, and that subscriber is written down.
 const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const fs = require('fs');
 const SELFSUB = 'zzselfsub';
 const N = {};
 test.after(async function () {
-  try { if (N.child) N.child.kill(); } catch (e) { /* gone */ }
+  try { if (N.child) N.child.kill(); } catch (e) {  }
   await sleep(500);
-  try { if (N.s) LABH.freeTree(N.s); } catch (e) { /* scratch */ }
+  try { if (N.s) LABH.freeTree(N.s); } catch (e) {  }
 });
 function selfSubTree() {
   const root = LABH.scratchTree().root;
   const run = path.join(root, 'spirit', 'run');
   const dir = path.join(run, 'spirit', 'app', SELFSUB);
-  // An app server of the one format (goal/G49.38): its manifest.json, its interface script.js, its client and its server/script.js.
   fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: SELFSUB, intrinsic: false }));
   fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
   fs.writeFileSync(path.join(dir, 'server', 'script.js'), [
     "'use strict';",
-    "require('../../../script.js');", // the loader is spirit/script.js (goal/G49.23; spirit.js is gone)
+    "require('../../../script.js');",
     "const fs = require('fs');",
     "const path = require('path');",
     "const SEEN = path.join(__dirname, '..', '..', '..', 'state', 'app', '" + SELFSUB + "', 'seen.json');",
@@ -205,7 +178,6 @@ function selfSubTree() {
     "});",
   ].join('\n') + '\n');
   fs.writeFileSync(path.join(dir, 'script.js'), 'module.exports = { verbs: { ping: {} } };\n');
-  // Its state folder by spirit.statePath (goal/G49.17): spirit/state/app/<name>/, where active switches its server on.
   const state = path.join(run, ...LOADER.statePath('spirit/app/' + SELFSUB).split('/'));
   fs.mkdirSync(state, { recursive: true });
   fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));

@@ -1,26 +1,14 @@
 'use strict';
 
-// spirit/run/spirit/element/search/job/detail/test/script.js
-// The tests of spirit/element/search/job/detail/script.js, jobDetail.js until goal/G43.32, and of no other module (spec: ./script.md; goal/G43.29, box v3): "The detail
-// is today's shell/jobsDetails dialog, drawn by a spirit/element/ file of its own", and "Each works exactly as the old one".
-// Written from reading the old module: its facts (Status, Id, Kind, Updated); Cancel for a process or a user-operated
-// server, never a node's own job; Delete once the job is terminal, the screen going with the job; the job's last events,
-// live, a click putting one into the Extract box as JSON.stringify(object, null, 2); a job no longer there said so.
-// spirit.element.search.job.detail.create(host, { id, close }) mounted alone in a box of a real Chrome on a scratch node's face
-// page; a running job and a failed one from two planted cgi apps (goal/G49.32, G49.38), switched on, one run. One test.run per test (goal/G47.2).
 
 const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-// A CGI APP OF THE TEST'S OWN (goal/G49.32: the one-shot kind is a cgi app with a verb run; goal/G49.38: the new format alone):
-// manifest.json, script.js naming run, client/script.js, and cgi/script.js serving run, whose body is work. Switched on, the
-// node keeps one job for it, spirit.app.<name>, running; a run publishes on that job (spirit/job/processJob/script.js).
 function plantCgi(run, name, work) {
   const dir = path.join(run, 'spirit', 'app', name);
   fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
@@ -48,14 +36,13 @@ function plantCgi(run, name, work) {
     ''].join('\n'));
 }
 
-// What the world and the tests make, for the tests after them.
 let node, chrome, call, jobOf, loaded, mount, text, buttons, press, t1, heard;
 
 test.after(function () {
-  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
-  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
+  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
+  try { if (node && node.child) node.child.kill(); } catch (e) {  }
+  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 test.run('a scratch node of its own comes up with two planted apps, and Chrome opens its face page', 0.2, async function () {
   node = await scratchNode();
@@ -84,7 +71,6 @@ test.run('it loads through requireScript as spirit.element.search.job.detail, wh
   return loaded === 'loaded' ? true : false;
 }, test.limit.slow, { why: 'the page loads the element from the node' });
 
-// a node's own job, spirit.fs: its facts, and neither Cancel nor Delete ("never for a node-operated one")
 test.run('it shows spirit.fs, running', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   await mount('spirit.fs');
@@ -114,18 +100,13 @@ test.run('spirit.fs offers no Cancel and no Delete', 0.2, async function () {
   return b1.indexOf('Cancel') === -1 && b1.indexOf('Delete') === -1 ? true : false;
 }, test.limit.quick);
 
-// "A live monitor of what the job publishes": an event of spirit.fs, and the Extract box
 test.run('it shows its events box', 0.2, function () {
   if (t1 === undefined) return false;
   return /Events/.test(t1) ? true : false;
 }, test.limit.quick);
-// Through spirit.fs, as an agent changes a file ("an agent's file changes through spirit.fs"), in a folder of its own:
-// fs.save refuses a file at the run folder's top. Judged by a line naming the file, never by the count: the window is
-// full at 256 from the boot scan, so a new line pushes one off the top.
 const touched = 'zzTouched/zz-touched-' + Date.now() + '.txt';
 test.run('a file is saved through fs.save', 0.2, async function () {
   if (!call) return false;
-  // goal/G49.23: the fs branch's verbs are named by its path, spirit.fs.<verb> (goal/G49.19).
   const saved = await call('spirit.fs.save', { path: touched, content: 'a change for spirit.fs to report\n' });
   return saved.status >= 200 && saved.status < 300 ? true : false;
 }, test.limit.slow, { why: 'it saves a file on the node and waits for its answer' });
@@ -141,8 +122,6 @@ test.run('a click puts the event line into the Extract box, written out as JSON 
   return pretty ? true : false;
 }, test.limit.slow, { why: 'it waits for the Extract box to fill' });
 
-// A RUNNING CGI APP'S JOB IS THE NODE'S (goal/G49.32: no process and no user-operated server can be started any more, so the old
-// Cancel path has nothing to cancel): switched on, its job runs, and it offers neither Cancel nor Delete, as spirit.fs offers none.
 test.run('zzSleep is switched on', 0.2, async function () {
   if (!call) return false;
   await until(function () { return call('spirit.app.search', { q: 'zzSleep' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzSleep'; }); }); }, 30000);
@@ -159,7 +138,6 @@ test.run('a running cgi app\'s job offers neither Cancel nor Delete', 0.2, async
   return (!!shown && b.indexOf('Cancel') === -1 && b.indexOf('Delete') === -1) ? true : false;
 }, test.limit.long, { why: 'it waits for the job to run and the detail to show it' });
 
-// a failed process stays (G29.16): Delete and no Cancel; Delete, and the screen goes with the job
 test.run('zzFail is switched on and run', 0.2, async function () {
   if (!call) return false;
   await until(function () { return call('spirit.app.search', { q: 'zzFail' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzFail'; }); }); }, 30000);
@@ -187,7 +165,6 @@ test.run('after Delete the screen goes with the job, as close is called', 0.2, a
   return (await until(function () { return chrome.evaluate('window.closes.length >= 1'); }, 5000)) ? true : false;
 }, test.limit.slow, { why: 'it waits for close to be called' });
 
-// "Deleted or never there: say so"
 test.run('a job not there says it is no longer listed', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   await mount('spirit.app.zzNeverThere');
@@ -199,7 +176,6 @@ test.run('a job not there shows no button', 0.2, async function () {
   return b3.indexOf('Cancel') === -1 && b3.indexOf('Delete') === -1 ? true : false;
 }, test.limit.quick);
 
-// destroy
 test.run('destroy empties its host', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   const empty = await chrome.evaluate('(function () { window.made.destroy(); window.made = null; return document.getElementById("box").children.length === 0; }())');

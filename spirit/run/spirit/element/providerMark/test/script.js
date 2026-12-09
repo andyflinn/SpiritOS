@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/element/providerMark/test/script.js
-// The tests of the provider mark (spec: ./script.md; goal/G49.54): the page script run in node on a window of its own, the
-// offers and the agent's model search stood in for.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
@@ -10,7 +7,6 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const file = path.join(__dirname, '..', 'script.js');
 
-// The mark's load, given offers (id and provider) and what each offer's model search answers (rows holding useProbability).
 function loaded(offers, models, failing) {
   const saw = [];
   global.window = { spirit: { requireScript: function (p) {

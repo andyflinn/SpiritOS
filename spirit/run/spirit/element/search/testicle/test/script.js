@@ -1,21 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/element/search/testicle/test/script.js
-// The tests of spirit/element/search/testicle/script.js, the testicle search, and of the parts in its folder, and of no other module
-// (spec: ./script.md; goal/G47.1, the cycle "the testicle search"). The box: "the testicle search,
-// spirit/element/search/testicle/script.js, with its companion folder holding its row and detail", "a script selector,
-// unselected (all) the default", "a suite selector, unselected (all) the default", "two filters, red and green; at least one
-// of the two is selected at all times", "The test row also shows its severity, two decimal places, even for 0 and 1", "The
-// list is sortable by all its columns", "The script selector: the file search as a dropdown, production scripts only", "with
-// the script selector blank (all scripts), the suite selector lists every suite, each once", "The script column and the suite column show the
-// file name only, no path; hovering over a script or a suite shows its full name as a tooltip", "The test title is shown in
-// full", "The columns, in this order: the result first, as an icon, ❌ for a failure, ✅ for a success; severity second; the
-// title third; then the script name (no path), then the suite name (no path)", "The search is the standard search over
-// the testicle verb, op search, a view of the testicle branch its client keeps, the current rows shown".
-//
-// A real node on a scratch copy of the tracked files, testicle turned on there, tests of planted scripts set on it through
-// the testicle verb, op set, and the search mounted alone in a real Chrome on / (spirit/shell/face.html). Neither Andy's node nor an agent's is
-// touched. Where it opens a test's detail is the face's (spirit/app/testicle/element/test/script.js, the face's own test).
 
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
@@ -23,7 +7,6 @@ const os = require('os');
 const path = require('path');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -33,9 +16,7 @@ function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return ''; } }
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'testicle', 'script.js');
-// Its folder in spirit/element since goal/G49.36, its row and its detail each a folder of their own.
 const FOLDER = path.join(RUN, 'spirit', 'element', 'search', 'testicle');
-// THE PLANTED SCRIPTS, under one folder of their own, each with its own test.
 const Z = 'spirit/zzTsearch/';
 const A = Z + 'alpha.js';
 const B = Z + 'beta.js';
@@ -47,21 +28,12 @@ PLANT[B] = '\'use strict\';\n// beta\n';
 PLANT[AS] = '\'use strict\';\n// the test of alpha\n';
 PLANT[BS] = '\'use strict\';\n// the test of beta\n';
 PLANT[Z + 'notes.md'] = '# no script\n';
-// THE REDS (goal/G47.1, the box: "Opened with no words and no selector, the page shows the reds first"): gamma, in a folder of
-// its own so the checks of the three tests above never count its rows, fails 2 tests, so they and the planted rows fit one answer however long a title is (it is cut by bytes). ONE ANSWER, NO PAGING (Q17, Andy: "WTF is
-// search paging"; testicle.search answers once, about 13 rows): gamma's 30 of the paging days filled that one answer, so the
-// planted rows the checks below read never showed, and every one of them went red.
 const Z2 = 'spirit/zzTsearchRed/';
 const G = Z2 + 'gamma.js';
 const GS = Z2 + 'test/gamma.js';
 const GAMMA_REDS = 2;
 PLANT[G] = '\'use strict\';\n// gamma\n';
 PLANT[GS] = '\'use strict\';\n// the test of gamma\n';
-// THE TESTS SET: alpha's long title passing at 1, beta's failing at 1, alpha's flip in a general suite at 0, passing then
-// failing, so two rows of it are kept and one is current. A PASS SHOWN UNNARROWED IS AT 1 (Q17, one answer, no paging): the
-// scratch node's own classifier passes every script of its tree at 0.8 while this test runs, so a planted pass below that
-// never reaches the one answer of an unnarrowed ask (on Windows, where it classifies fast, every check reading alpha's pass
-// went red). A pass at 0 is the quiet pass, shown only to a narrower ask, as the fresh page's checks below say.
 const LONG = 'alpha answers every question it is asked, however long the question, and this title is shown in full';
 const FAILS = 'beta fails';
 const FLIPS = 'alpha flips';
@@ -70,21 +42,15 @@ function scratch() {
   const root = LABH.scratchTree().root;
   const run = path.join(root, 'spirit', 'run');
   Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  // testicle turned on there, as an owner turns a server on (spirit/testicle/headLessChrome/script.js scratchNode).
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
   fs.mkdirSync(on, { recursive: true });
   fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
-  // THE GENERAL SUITES TAKEN AWAY (goal/G47.1, the queue cycle): the scratch node's testicle runs every flagged suite by
-  // itself, and the real general suites, run for the planted scripts, would draw rows of their own among the planted ones.
-  // This test judges the search, not them: every general suite file keeps its name, so its reach is the same (a general
-  // test's name is its reach), and its contents become a stub that judges and reports nothing.
   const gen = generalFor(run, A);
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f) || /spirit\/testicle\/run\/(none|node|browser)\/script\.js$/.test(f); })
     .forEach(function (f) { fs.writeFileSync(path.join(root, f), '\'use strict\';\n// a stub in this scratch tree: it judges nothing\n'); });
   return { root: root, run: run, gen: gen };
 }
-// A verb is called by the app's id (goal/G49.19): spirit.app.testicle.<verb>, never testicle.<verb>.
 async function call(base, verb, args) {
   try {
     const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
@@ -100,21 +66,13 @@ async function boot(run) {
   return { child: child, base: base, up: !!up };
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
-// A general suite that judges alpha: since goal/G49.27 the general tests are rule runners, one per resource ("one runner per
-// resource starts it once"); spirit/testicle/run/none/script.js judges every script, alpha among them.
 function generalFor(run, name) {
   const rel = 'spirit/testicle/run/none/script.js';
   return name && fs.existsSync(path.join(run, rel)) ? rel : '';
 }
-// What a list shows for a script or a suite: testicleWords' name (goal/G49.36, box v11, step 5: "testicle names a script or a suite by
-// what tells it apart ... no column shows script.js"), judged itself in spirit/element/testicleWords/test/script.js.
 const WORDS = require(path.join(RUN, 'spirit', 'element', 'testicleWords', 'script.js'));
 function base(p) { return String(WORDS.name(p)); }
 
-// THE PAGE'S HANDS: what shows in #zzBox. The list's rows are tr[data-key] outside the selector row; a cell is a td; a header
-// that sorts is th[data-sort] (spirit/element/search/script.js); a filter's choice is button[data-filter][data-value], drawn bold
-// when on; a selector is the span ending selector<i> in the row ending selectors, a dropdown there opened by its button
-// ending field, its rows in its popup, its None button ending none.
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +
   'function seen(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; }' +
@@ -139,32 +97,27 @@ const HANDS = '(function () {' +
   '  noneSel: function (i) { var s = sel(i); var n = s ? s.querySelector("button[id$=\\"none\\"]") : null; if (!n) return false; n.click(); return true; },' +
   '}; return "hands"; }())';
 
-// What the tests share, made by the tests in order.
 let s = null, N = null, c = null, made = '', GEN = '', planted = false, drawn = [], cols = [], byTitle = {};
 const live = [];
 const T = function (expr) { return c.evaluate('window.__t.' + expr); };
 const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 10000); };
 const mounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };
-// The title cell: by its field where the list names it (while words are typed the list draws a column more), else the third.
 const titleOf = function (row) { const t = row && row.cells ? row.cells.filter(function (cl) { return cl.field === 'test'; })[0] || row.cells[2] : null; return t ? t.text : ''; };
 let current = {};
 
 test.after(async function () {
-  try { if (c && c.kid) c.kid.kill(); } catch (e) { /* gone */ }
+  try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
   for (const k of live) await stop(k);
-  try { if (s) LABH.freeTree(s); } catch (e) { /* scratch */ }
+  try { if (s) LABH.freeTree(s); } catch (e) {  }
 });
 
-// the box: "spirit/element/search/testicle/script.js, with its companion folder holding its row and detail"
 test.run('spirit/element/search/testicle/script.js is there', 0.2, function () {
   return fs.existsSync(MODULE) || false;
 }, test.limit.quick);
 test.run('its folder spirit/element/search/testicle/ holds its row and its detail, each its own script.js', 0.2, function () {
   return (fs.existsSync(path.join(FOLDER, 'row', 'script.js')) && fs.existsSync(path.join(FOLDER, 'detail', 'script.js'))) || false;
 }, test.limit.quick);
-// the box: "The script selector: the file search as a dropdown"
 test.run('its script selector is the file search, spirit/element/search/file/script.js, which it loads', 0.2, function () {
-  // The module and its parts, each a folder of its own since goal/G49.36: list, row, detail.
   const parts = fs.existsSync(FOLDER) ? fs.readdirSync(FOLDER).filter(function (d) { return d !== 'test'; }).map(function (d) { return path.join(FOLDER, d, 'script.js'); }).filter(function (p) { return fs.existsSync(p); }) : [];
   const src = [MODULE].concat(parts).map(code).join('\n');
   return /['"]spirit\/element\/search\/file\/script\.js['"]/.test(src) || false;
@@ -185,8 +138,6 @@ test.run('tests of the planted scripts are set on the node', 0.2, async function
     { script: A, suite: GEN, test: FLIPS, verified: true, severity: 0 },
   ];
   const out = [];
-  // THE TESTICLE SERVER UP FIRST (goal/G49.23, cw's find): until it runs, a set answers 503 app-not-running. The first set,
-  // asked again until the server takes it; a set of the same test replaces its row, so the asks before count for nothing.
   let first = null;
   await until(function () { return plant(sets[0]).then(function (r) { first = r; return r.status !== 503; }); }, 30000);
   out.push(first);
@@ -197,9 +148,6 @@ test.run('tests of the planted scripts are set on the node', 0.2, async function
   out.forEach(function (r, i) { const b = r.body || {}; if (r.status === 200 && b.key) current[i === 3 ? FLIPS : i === 0 ? LONG : i === 1 ? FAILS : 'replaced'] = b; });
   return planted || false;
 }, test.limit.slow, { why: 'it waits for testicle, then sets four rows' });
-// A real run ends each suite with suite.set, which clears the suite row's 'needs running' flag; a failed row of a flagged suite
-// is pending, not red (goal/G49.55), so a planting test ends its suites the same way.
-// A plant is asked again while the node answers 503 app-not-running: testicle's server may come up between two results.
 const plant = async function (args) { let r = null; for (let i = 0; i < 300; i++) { r = await call(N.base, 'spirit.app.testicle.testicle.result', args); if (r.status !== 503) return r; await sleep(100); } return r; };
 const settle = async function (script, suite, success) { return call(N.base, 'spirit.app.testicle.suite.set', { script: script, suite: suite, success: success }); };
 let gammaPlanted = false;
@@ -224,7 +172,6 @@ test.run('the face page has its spirit', 0.2, async function () {
   return !!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
 }, test.limit.long, { why: 'it opens the face page in Chrome' });
 
-// its place: spirit.element.search.testicle, with a create
 test.run('it loads through spirit.requireScript and mounts with create(container), answering destroy', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!c || c.error || !c.evaluate) return false;
@@ -236,10 +183,6 @@ test.run('it loads through spirit.requireScript and mounts with create(container
   return made === 'made' || false;
 }, test.limit.slow, { why: 'it loads the search in the page and mounts it' });
 
-// goal/G47.1, the box: "The testicle search's default equals testicle.red: all scripts, all suites, reds only, most severe
-// first" (Andy: "the default setting for testicle search should be EQUAL the the RED verb of testicle."); and earlier
-// (Andy: "the empty search string with no script or suite selected should already fill up with more that 20 reds when i
-// open the app!"). gamma's 30 reds are more than one answer holds.
 test.run('when opened, red is on and green is off', 0.2, async function () {
   if (mounted()) return false;
   await waitFor('filter("red") && filter("green")', 10000);
@@ -266,7 +209,6 @@ test.run('green is pressed, and both filters are on', 0.2, async function () {
   return !!ok || false;
 }, test.limit.slow, { why: 'it presses green and waits for the filters' });
 
-// the box: "the current rows shown"
 test.run('the list draws the planted tests', 0.2, async function () {
   if (mounted()) return false;
   return !!(await waitFor('keys().filter(function (k) { return k.indexOf("' + Z + '") === 0; }).length >= 3', 15000)) || false;
@@ -285,16 +227,10 @@ test.run('the cells of each planted row can be read', 0.2, async function () {
   return Object.keys(byTitle).length === 3 || false;
 }, test.limit.quick);
 
-// goal/G47.1, the box: "The testicle search finds the reds" (Andy: "the empty search string with no script or suite
-// selected should already fill up with more that 20 reds when i open the app!, and typing in the search bar sends requests
-// and returns NOTHING$! WTF!"): "Every test search answers its failed tests first", "the page asks for the following
-// answers while the server says there are more, up to 100 tests", "typed words show the tests they find".
 test.run('typed words show the tests they find, the best match first', 0.2, async function () {
   if (mounted()) return false;
   if (!gammaPlanted) return false;
   if (!(await T('typeMain(' + JSON.stringify('gamma fails its question ' + GAMMA_REDS) + ')'))) return false;
-  // While words are typed the list draws its match column first (spirit/element/search/script.js headHtml): the title is
-  // looked for among the row's cells.
   const titled = function (row) { return !!row && row.cells.some(function (cl) { return cl.text === 'gamma fails its question ' + GAMMA_REDS; }); };
   const ok = await until(function () { return T('cells()').then(function (rows) { return !!rows && rows.length > 0 && titled(rows[0]); }); }, 10000);
   await T('typeMain("")');
@@ -302,8 +238,6 @@ test.run('typed words show the tests they find, the best match first', 0.2, asyn
   return !!ok || false;
 }, test.limit.slow, { why: 'it types words and waits for the matches' });
 
-// the box: "The columns, in this order: the result first, as an icon ... severity second; the title third; then the script
-// name (no path), then the suite name (no path)"
 test.run('each row has five columns', 0.2, function () {
   if (mounted()) return false;
   const bad = drawn.filter(function (r) { return r.cells.length !== 5; });
@@ -316,19 +250,16 @@ test.run('the first column is the result as an icon: ❌ for a failure, ✅ for 
   const fl = (byTitle[FLIPS] || { cells: [] }).cells[0] || {};
   return (f.text === '❌' && p.text === '✅' && fl.text === '❌') || false;
 }, test.limit.quick);
-// the box: "The test row also shows its severity, two decimal places, even for 0 and 1 (0.00, 1.00)"
 test.run('the second column is the severity with two decimals, 0.00 and 1.00 too', 0.2, function () {
   if (mounted()) return false;
   const got = [LONG, FAILS, FLIPS].map(function (t) { return ((byTitle[t] || { cells: [] }).cells[1] || {}).text; });
   return JSON.stringify(got) === JSON.stringify(['1.00', '1.00', '0.00']) || false;
 }, test.limit.quick);
-// the box: "The test title is shown in full"
 test.run('the third column is the title, shown in full', 0.2, function () {
   if (mounted()) return false;
   const t = (byTitle[LONG] || { cells: [] }).cells[2] || {};
   return (t.text === LONG && !t.clipped) || false;
 }, test.limit.quick);
-// the box: "The script column and the suite column show the file name only, no path", since goal/G49.36 what tells it apart (step 5)
 test.run("the fourth column is the script as testicleWords names it", 0.2, function () {
   if (mounted()) return false;
   const got = [LONG, FAILS].map(function (t) { return ((byTitle[t] || { cells: [] }).cells[3] || {}).text; });
@@ -339,7 +270,6 @@ test.run("the fifth column is the suite as testicleWords names it", 0.2, functio
   const got = [LONG, FLIPS].map(function (t) { return ((byTitle[t] || { cells: [] }).cells[4] || {}).text; });
   return JSON.stringify(got) === JSON.stringify([base(AS), base(GEN)]) || false;
 }, test.limit.quick);
-// the box: "hovering over a script or a suite shows its full name as a tooltip"
 test.run('hovering over a script name shows its full name', 0.2, function () {
   if (mounted()) return false;
   const tip = ((byTitle[FAILS] || { cells: [] }).cells[3] || {}).tip;
@@ -351,13 +281,11 @@ test.run('hovering over a suite name shows its full name', 0.2, function () {
   return tip === GEN || false;
 }, test.limit.quick);
 
-// the box: "The list is sortable by all its columns"
 test.run('every one of its five column headers is a sort trigger', 0.2, async function () {
   if (mounted()) return false;
   cols = (await T('heads()')) || [];
   return (cols.length === 5 && cols.every(function (h) { return !!h.sort; })) || false;
 }, test.limit.quick);
-// The order of one column's cells, of the planted rows, as drawn.
 async function columnNow(i) {
   const rows = ((await T('cells()')) || []).filter(function (r) { return String(r.key).indexOf(Z) === 0; });
   return rows.map(function (r) { return (r.cells[i] || {}).text; });
@@ -371,7 +299,6 @@ const ordered = function (list, i, dir) {
   }
   return true;
 };
-// One test per column: a press sorts by it, a second press reverses.
 const sortsBy = async function (i) {
   if (mounted()) return false;
   if (!(await T('sortBy(' + i + ')'))) return false;
@@ -400,8 +327,6 @@ test.run('a press on the header of the result sorts the failures and the success
   return (grouped(first) && grouped(second) && first[0] !== second[0]) || false;
 }, test.limit.slow, { why: 'it presses the header twice, 200 ms apart' });
 
-// the box: "two filters, red and green; at least one of the two is selected at all times: the only combination forbidden is
-// both off"
 test.run('it has the filters red and green, both on once green was pressed', 0.2, async function () {
   if (mounted()) return false;
   const red = await T('filter("red")'), green = await T('filter("green")');
@@ -445,7 +370,6 @@ test.run('both filters are on again', 0.2, async function () {
   return (!!red && !!green && red.on && green.on) || false;
 }, test.limit.slow, { why: 'it presses green and waits 300 ms' });
 
-// the box: "a script selector, unselected (all) the default", "the file search as a dropdown, production scripts only"
 test.run('it has two selectors, the script selector first, the suite selector second, each a dropdown', 0.2, async function () {
   if (mounted()) return false;
   const sels = (await T('selectors()')) || [];
@@ -472,11 +396,9 @@ test.run('a script chosen narrows the rows to that script\'s tests', 0.2, async 
   return !!ok || false;
 }, test.limit.slow, { why: 'it picks a script and waits for the rows' });
 
-// the box: "a suite selector, unselected (all) the default"
 test.run('with a script chosen, the suite selector lists that script\'s suites', 0.2, async function () {
   if (mounted()) return false;
   await T('openSel(1)');
-  // The rows come as their answer lands: waited for until the two it judges are in, not merely the first two rows.
   await waitFor('selRows(1).filter(function (k) { return k === ' + JSON.stringify(AS) + ' || k === ' + JSON.stringify(A + '|' + AS) + ' || k === ' + JSON.stringify(GEN) + ' || k === ' + JSON.stringify(A + '|' + GEN) + '; }).length >= 2', 15000);
   const keys = (await T('selRows(1)')) || [];
   const has = function (suite) { return keys.some(function (k) { return k === suite || k === A + '|' + suite; }); };
@@ -504,17 +426,11 @@ test.run('with the script unselected again, every script\'s tests show', 0.2, as
   const ok = await until(function () { return columnNow(3).then(function (l) { return l.indexOf(base(A)) !== -1 && l.indexOf(base(B)) !== -1; }); }, 5000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it unselects the script and waits for the rows' });
-// goal/G47.1, the box: "The testicle search can search by a suite alone: with the script selector blank (all scripts), the
-// suite selector lists every suite, each once, and suite.search given no script answers that list; a suite chosen with
-// the script blank shows every test of that suite, whichever script it ran for." It replaces the line "with all scripts,
-// there is no suite to choose" (Andy: "the testicle search must be able to search for test with the fucking script filter
-// blank AND a suite selected!!!"). GEN judges both planted scripts, so it is one suite of two scripts.
 function suiteKeysOf(keys, suite) { return keys.filter(function (k) { return k === suite || String(k).slice(-(suite.length + 1)) === '|' + suite; }); }
 test.run('with no script chosen, the suite selector lists the suites of every script', 0.2, async function () {
   if (mounted()) return false;
   await T('openSel(1)');
   await T('typeSel(1, "zzTsearch")');
-  // The dropdown holds the empty ask's suites before the worded answer lands, so it waits for the planted suites themselves.
   const ok = await until(function () {
     return T('selRows(1)').then(function (keys) { return suiteKeysOf(keys || [], AS).length > 0 && suiteKeysOf(keys || [], BS).length > 0; });
   }, 15000);
@@ -522,7 +438,6 @@ test.run('with no script chosen, the suite selector lists the suites of every sc
 }, test.limit.slow, { why: 'it types in the selector and waits for the suites' });
 test.run('with no script chosen, a suite of two scripts is listed once', 0.2, async function () {
   if (mounted()) return false;
-  // The general suite's own word, its folder: every suite's file is script.js since the flag-day moves (goal/G49.12).
   await T('typeSel(1, ' + JSON.stringify(path.posix.basename(path.posix.dirname(GEN))) + ')');
   await waitFor('selRows(1).length > 0', 10000);
   await sleep(500);
@@ -550,37 +465,20 @@ test.run('with the suite unselected and no script chosen, every script\'s tests 
   return !!ok || false;
 }, test.limit.slow, { why: 'it unselects the suite and waits for the rows' });
 
-// the box: "a view of the testicle branch data.js keeps": a test set on the node shows by itself.
 test.run('a test set on the node shows in the list with no press', 0.2, async function () {
   if (mounted()) return false;
-  // A pass, so at 1, above the classifier's passes (see THE TESTS SET).
   const r = await plant({ script: B, suite: BS, test: 'beta answers later', verified: true, severity: 1 });
   if (r.status !== 200) return false;
   const ok = await until(function () { return T('cells()').then(function (rows) { return (rows || []).some(function (x) { return titleOf(x) === 'beta answers later'; }); }); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it sets a row on the node and waits for the draw' });
 
-// destroy
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (mounted()) return false;
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');
   return (after === '' || after === 'gone') || false;
 }, test.limit.quick);
 
-// goal/G47.1, the box, the search fix (Andy: "the empty search string with no script or suite selected should already fill
-// up with more that 20 reds when i open the app!, and typing in the search bar sends requests and returns NOTHING$!",
-// "ALL, GO BOX IT, FIX IT!!!!!!!!!!", and to wsl: "YOU RIGHT SOME EXHAUSTIVE FUCKING TESTS FOR THE MOTHERFUKCING SEARCH
-// NOW"): "Every test search answers its failed tests first, then by severity. Red, green, the script and the suite go to
-// the server with the words, so the server narrows before it cuts an answer; a change of any of them asks again. One
-// answer holds about 12 tests, so the page asks for the following answers while the server says there are more, up to 100
-// tests. Opened with no words and no selector, the page shows the reds first, more than 20 when there are; typed words show
-// the tests they find." Q17 (Andy: "WTF is search paging") replaced the following answers: one ask, one answer, about 13 rows;
-// so the checks below ask for what one answer holds, never for 100 or more than 20 (goal/G47.1, the paging checks contradicted
-// Q17 and could never be green).
-// THE WORLD: 110 passing tests of beta at severity 1, 25 failing tests of alpha at severity 0.3, and alpha's quiet pass
-// (the word quokka) at severity 0, set before a fresh page opens, so what the page shows came from its own asks, not from
-// the stream of the sets. With what was set above (gamma's 30 failures among them), 114 passing tests and 57 failing ones
-// are current: 171, past 100. Rows of both planted folders are counted, spirit/zzTsearch/ and spirit/zzTsearchRed/.
 const LOUDB = function (i) { return 'beta passes loudly, number ' + i; };
 const REDA = function (i) { return 'alpha fails, number ' + i; };
 const QUOKKA = 'alpha passes quietly, the quokka';
@@ -612,13 +510,10 @@ test.run('a fresh page opens the search again with no words and no selector', 0.
     ' var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:1400px;height:800px;display:flex;"; document.body.appendChild(b);' +
     ' window.__made = E.create(b, {}); return window.__made && typeof window.__made.destroy === "function" ? "made" : false; }, function () { return false; })');
   if (opened !== 'made') return false;
-  // Settled: the count of rows the same twice, a second apart.
   let last = -1, now = 0;
   for (let i = 0; i < 30; i++) { now = ((await results()) || []).length; if (now === last && now > 0) break; last = now; await sleep(1000); }
   return now > 0 || false;
 }, test.limit.long, { why: 'it reloads the page and mounts the search again' });
-// goal/G47.1, the box: "The testicle search's default equals testicle.red: all scripts, all suites, reds only, most severe
-// first". Opened, the 57 reds alone; then green pressed, both on, for the checks of the following answers.
 const severities = function () { return plantedCells().then(function (rows) { return rows.map(function (r) { return Number((r.cells[1] || {}).text); }); }); };
 test.run('when opened with no words and no selector, the reds one answer holds show, and no success', 0.2, async function () {
   if (reopened()) return false;
@@ -681,7 +576,6 @@ test.run('with the script unselected, alpha\'s own suite chosen and green alone,
   await sleep(500);
   await T('openSel(1)');
   await T('typeSel(1, "zzTsearch")');
-  // Not any row: the empty ask's suites are in before the worded answer brings alpha's.
   await until(function () { return T('selRows(1)').then(function (keys) { return suiteKeysOf(keys || [], AS).length > 0; }); }, 15000);
   const k = suiteKeysOf((await T('selRows(1)')) || [], AS)[0];
   if (!k || !(await T('pickSel(1, ' + JSON.stringify(k) + ')'))) return false;

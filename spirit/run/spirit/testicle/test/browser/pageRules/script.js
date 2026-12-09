@@ -1,78 +1,35 @@
 'use strict';
-// spirit/run/spirit/testicle/test/browser/pageRules/script.js
-// A RULE MODULE OF THE -browser GENERAL TEST (goal/G49.27, step 2b; box v5, Andy's Go: "spirit/testicle/ is the faceless test
-// system", the general rules become modules, one rule set one module). Its checks are the part "GIVEN A FILE: ITS CODE, THEN
-// ITS PAGE" of the old -browser runner of spirit/test/ (session, oneFile and what they stand on), moved here unchanged in what
-// they check and in their titles; its runner now, which loads this module and calls it, is spirit/testicle/run/browser/script.js. Its own test: ./test/script.js.
-// A rule module hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/test/any/typeRules/script.js says
-// each); this one's checks(scriptPath, tools) answers a promise, settled once the script's page is drawn and its checks said.
-//
-// As it stood in the file it came from (its contract: ./test/script.md):
-// HOW: a scratch copy of spirit/run (the tracked files) on a node of its own, on a free port, its DEBUG switched on, so
-// neither Andy's node nor an agent's is touched. Headless Chrome, driven over its debugging port with node's own
-// WebSocket, opens the node's DEBUG page for the file (goal/G41.19, spirit/DEBUG/test/script.md; Andy: "wsl's element
-// mount tests must be the first user of this DEBUG feature"), /DEBUG/<path>/<module>/headLessBrowser.html: spirit.js
-// alone, then the one app or element, mounted by itself into a box of the whole page. What the page reports, and the
-// real layout it drew, are judged here. A run handed several scripts draws each on the node and the Chrome the runner
-// booted for the whole run (SPIRIT_MOUNT_BASE, SPIRIT_CHROME_PORT), one after the other.
 
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const REPO = path.join(RUN, '..', '..');
-// The reporter of the run, handed by the runner (checks, below).
 let test = null;
 
-// Every path handed: one that is no file, or no page script, is red in its checks ('the file it was handed is there'). Given
-// none, the tree's page rules judge (../placeRules/script.js, which runs each page script through this module alone), as
-// the old -browser runner sent a run with no file there (goal/G49.27, step 3: the runner asks appliesTo, nothing else).
 function appliesTo(scriptPath) {
   return !!scriptPath;
 }
-// The file judged now, its path and its page's address: set by useScript for each script handed (checks, below).
 let full = '';
 let rel = '';
-// EVERY TEST NAME STARTS WITH THE PATH (goal/G41.19; Andy: "please start the test descriptions always with the exact URL
-// to the server, without \"/DEBUG\" service", and, box v13, "EVERY MOTHERFUCKING TEST NAME in the product three STARTS
-// WITH THE MUTHERCUCKING PATH"): each section is named by the address this file's page is opened at, /DEBUG left off.
 let ADDRESS = '';
-// ONE SCRIPT OF A BATCH AT A TIME (goal/G47.1, box v144): the file, its path and its page's address, set for each script a
-// batch draws and judges in this one process.
 function useScript(a) {
   full = '';
   for (const p of [path.resolve(a), path.join(RUN, a), path.join(REPO, a)]) { if (a && fs.existsSync(p) && fs.statSync(p).isFile()) { full = p; break; } }
   rel = full ? path.relative(RUN, full).split(path.sep).join('/') : a;
   ADDRESS = '/DEBUG/' + rel.replace(/\.js$/, '') + '/headLessBrowser.html';
 }
-// A PAGE SCRIPT IT JUDGES (goal/G47.1, box v121: "it judges the scripts scriptClassify says load in a page"; testicle hands it
-// only those): known by its path alone, no code read; whether it installs an element the bare page says (session).
 function pageScript(file) {
   const f = String(file || '');
-  // A script the node never serves to a page (spirit/DEBUG/, spirit/server/, an app's server/) is no page script (goal/G49.23:
-  // the system's own rule, fileServable, is asked; its pages were judged red on a 404).
   return EXEMPT.indexOf(f) === -1 && /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && SERVABLE.fileServable(f);
 }
 const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const WAIT = 20000;
-// THE SERVERS ITS PAGES STAND ON, TURNED ON (goal/G41.28): the agent tables' pages draw the agent branch's cache, which
-// is there only while the agent server runs. Its owner turns it on; so does the scratch node, so its pages are judged
-// as they are used, not refused: scratchNode turns it on by active in spirit/state/app/agent/node.json (spirit/job/engine/script.js).
 const SERVERS = { servers: ['spirit.app.agent'] };
-// A REDRAW PROVED IN THE PAGE'S OWN TEST (Andy, Q24, "yes."): a page whose watch draws only for what a bare mount never has; its
-// own test's check, by its words, stands for it here. deskDetails' proof, a verifier publish redrawing the run, went with the
-// verifier (its test: "no Verify button, no run and nothing of a verifier loaded"), and a bare deskDetails watches nothing the
-// probe writes, so it has no entry.
 const OWN_PROOF = {
-  // Join draws only the join news on the spirit job, which a marked row in the jobs or the contacts cannot change (Andy,
-  // goal/G43.32: "cw, yes", to "shall join's own test prove that it redraws, as you ruled for deskDetails in Q24?"). The
-  // Join app is joinList mounted, so its page takes the same proof.
   'spirit/element/joinList/script.js': { test: 'spirit/element/joinList/test/script.js', check: 'a new join on the spirit job, taken into the client of the job branch, redraws the steps' },
-  // Join's face at its place in the one format (goal/G49.38): spirit/app/join/element/script.js, element.js before.
   'spirit/app/join/element/script.js': { test: 'spirit/element/joinList/test/script.js', check: 'a new join on the spirit job, taken into the client of the job branch, redraws the steps' },
 };
-// THE LONGEST FIELD THE TYPES ALLOW (goal/G49.13: the type files hold the field limits): the largest MAX_BYTES a type file under
-// spirit/type/ holds; a field that keeps more than this holds no rule at all.
 const MOST_BYTES = (function () {
   const out = [];
   (function walk(d) {
@@ -85,17 +42,6 @@ const MOST_BYTES = (function () {
   })('spirit/type');
   return out.length ? Math.max.apply(null, out) : 0;
 })();
-// THE PAGE WATCHED FROM BEFORE ITS FIRST SCRIPT (goal/G41.27): put on the page ahead of spirit.js, it keeps what the
-// rules below are judged by, each call known by the file whose code made it (a module runs with its path as its
-// sourceURL). Spirit's own code is spirit.js, its branches (spirit-interface/), spirit/client/ and the page's data set
-// (spirit/client/script.js); shell/boot.js, the face's own transport, is the one exception the network rule names
-// (Andy: "boot.js MUST be an exception to the rules.").
-//   net:   every fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon, with the file that made it;
-//   subs:  every spirit.eventStream.subscribe and spirit.client.watchPath (a branch view's, spirit.client.viewAt(branch path).watch, among them), live until let go, and whether a module made it;
-//   writes: every call to the node a module made that changes something (not the stream or an interface, no read op,
-//           no read verb);
-//   moved: what the box changed while a write was out, other than a busy mark, a button's disabled state or fine print.
-// The loader's file, the spirit object's own, by where require resolves it (goal/G49.23).
 const LOADER_REL = path.relative(RUN, require.resolve('../../../../script.js')).split(path.sep).join('/');
 const WATCH = String.raw`(function () {
   // The longest a probe waits for a redraw before it says none came (a limit, not a wait: its redraw ends it).
@@ -384,44 +330,18 @@ const WATCH = String.raw`(function () {
   hook(real);
 }());
 //# sourceURL=spiritWatch.js`;
-// NOTHING JUDGED IS NO PASS (goal/G41.28; Andy: "You fucking fudge tests to get away with total fucking sloppyness!"):
-// a rule that found nothing to judge on this page says so, and counts as neither green nor red. It is judged where it
-// can be: in the code, or on a page that gives it something. So a rule is said (its test.run) only when its page gave it
-// something to judge (goal/G47.2: every test one test.run); the rest are said as comments.
-// The scratch node and headless Chrome, shared with any test that opens a page (spirit/testicle/headLessChrome/script.js).
 const { sleep, until, findChrome, scratchNode, chromePage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-// A path's place on the spirit object itself (goal/G49.23, no spirit.required): its first key spirit the object, a folder's
-// script.js at its folder's own name (goal/G49.9), spirit/fs/script.js at spirit.fs.
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
-// True when no rule broke.
 function listed(bad) { return !bad.length; }
 
-// ── GIVEN A FILE: ITS CODE, THEN ITS PAGE ───────────────────────────────────────────────────────────────────────────────
-// The page is drawn, pressed and probed first, in one session (below), and what it drew kept in P; then each rule is
-// said, a rule its page gave nothing to judge said as a comment only. A step that could not run fails "the world:" test of
-// it, and every rule after it fails on it, so nothing is skipped in silence.
 const PAGE_MS = 300000;
 async function session() {
   const P = { stage: 'chrome', fail: false };
   const chrome = findChrome();
   if (!chrome) { P.fail = true; return P; }
-  // ITS OWN APP'S SERVER ON TOO (goal/G47.1, cleaning, Andy's testicle's first red: the backup app's api.js never loaded,
-  // "no interface for the branch backup", since backup was not turned on on the scratch node): a script of
-  // spirit/app/<name>/ is loaded with <name>'s server running, as on a node that uses it.
-  // APP-OWNED ELEMENTS, THEIR SERVER STARTED FIRST (goal/G47.1; Andy: "for any element in a spirit/app/<name>/<name>.json
-  // folder\" a server MUST be mounted if a mountable server exists in that app folder before a test is conducted", "wsl,
-  // quickly fix the -browser.js general test to account for app-owned elements and the required server start when
-  // necessary"): an app whose folder holds its server, spirit/app/<name>/server/script.js beside its manifest.json (goal/G49.38, box
-  // v15; <name>.js and its <name>.json node.mount before), is turned on, and the page is opened only once that server answers its verbs;
-  // one that never does fails the world, never the element.
   const own = (/^spirit\/app\/([^/]+)\//.exec(rel) || [])[1];
-  // Mountable: its folder holds server/script.js; a cgi app runs per call and mounts none.
   const ownServer = !!own && fs.existsSync(path.join(RUN, 'spirit', 'app', own, 'manifest.json')) && fs.existsSync(path.join(RUN, 'spirit', 'app', own, 'server', 'script.js'));
-  // Its server by its id, its folder in dots (goal/G49.19).
   const ownId = own ? SPIRIT.dottedPath('spirit/app/' + own) : '';
-  // THE BRANCHES AN ELEMENT OUTSIDE AN APP'S FOLDER REQUIRES (spirit/app/<name>/script.js in its source), THEIR SERVERS ON TOO: the
-  // settings panel of testicle stands in spirit/element/ and asks testicle's preferences; with that server off, no row of it is ever
-  // held and nothing it watches could redraw it.
   const needed = [];
   try {
     const src = fs.readFileSync(path.join(RUN, rel), 'utf8');
@@ -432,11 +352,10 @@ async function session() {
       const parts = SPIRIT.appParts(m[0]);
       if (id !== ownId && needed.indexOf(id) === -1 && fs.existsSync(path.join(RUN, ...m[0].split('/'), 'manifest.json')) && fs.existsSync(path.join(RUN, ...parts.server.split('/')))) needed.push(id);
     }
-  } catch (e) { /* unreadable: none */ }
+  } catch (e) {  }
   const node = P.node = await scratchNode({ shared: true, servers: SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []).concat(needed.filter(function (id) { return SERVERS.servers.indexOf(id) === -1; })) });
   if (!node.up) { P.fail = true; return P; }
   if (!node.debug) { P.fail = true; return P; }
-  // Served once the node answers its branch's verb names, spirit.verb's { verbs }, [] before (goal/G49.45; goal/G49.41, Q9).
   if (ownServer) {
     const served = await until(function () {
       return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.verb', args: { branch: ownId, which: '' } }) })
@@ -448,18 +367,12 @@ async function session() {
   OPENED.push(page);
   drawing = P;
   if (page.error) { P.fail = true; return P; }
-  // SETTLED, NOT SLEPT (goal/G47.1, box v144: "no fixed sleeps in the checks: each wait ends the moment the page has settled"):
-  // nothing of the element's own on the wire (spiritWatch.out), then two frames drawn; never longer than 2 s. The fixed sleeps it
-  // replaces (500, 400, 150, 300, 200, 200 ms) were ~2.6 s a script of a run's ~10 s.
   const quiet = async function () {
     const t0 = Date.now();
     while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate('(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.out) || 0')) await sleep(QUIET_POLL_MS);
     await page.evaluate('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
   };
 
-  // it loads by itself
-  // THE BARE MOUNT PAGE: spirit.js alone, then this one file, mounted by itself (rule/26: "every element loads its own
-  // parts via spirit.requireScript; nothing is preloaded"). The node's DEBUG page for it, made from its address.
   P.stage = 'debug page';
   const address = ADDRESS;
   const mountPage = await fetch(node.base + address);
@@ -475,29 +388,14 @@ async function session() {
   }, WAIT);
   await quiet();
   P.report = report;
-  // THE MOUNT PAGE'S OWN NAMES, read before the probe frame below adds one of its own (a frame is an index on the window):
-  // its window's names and its global lexical names, held against a bare page that loaded spirit.js alone (goal/G49.42; Andy:
-  // "WTF is spiritMount ????", "was spiritMount caught by the suites???", "are you going to apply all those rules to run://,
-  // gobalThis AND window??????", "GO!").
   P.pageNames = JSON.parse(await page.evaluate('JSON.stringify(Object.getOwnPropertyNames(window))'));
   P.pageLexical = await page.send('Runtime.globalLexicalScopeNames', {}).then(function (r) { return (r.result && r.result.names) || null; }, function () { return null; });
   P.thrown = page.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; }).map(function () { return true; });
-  // A file asked for and not there is missing; the door's answers (a refusal answers 404 too) and the browser's own
-  // favicon ask are not files the page asked for. The door is /spirit itself and the relay's routes sit under
-  // /spirit/relay/ (goal/G49.18); every other path under /spirit/ is a file.
   const notFile = function (url) { return /\/spirit(\?|$)|\/spirit\/relay\/|\/favicon\.ico$/.test(String(url || '').replace(/^[a-z]+:\/\/[^/]+/, '')); };
   P.errors = page.heard.filter(function (m) { return (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') || (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && !notFile(m.params.entry.url)); })
     .map(function () { return true; });
   P.missing = page.heard.filter(function (m) { return m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !notFile(m.params.response.url); }).map(function () { return true; })
     .concat(page.heard.filter(function (m) { return m.method === 'Network.loadingFailed' && !m.params.canceled; }).map(function () { return true; }));
-  // IT DOES NOT POLLUTE THE WINDOW NAMESPACE (goal/G47.1; Andy: "a test \"does NOT pullute the windows namespace\" NOW!!!!",
-  // and "if fucking spirit allready holds motherfucking spirit.required, for motherfucking scripts"): a page loads each file
-  // by a plain script tag, so a name it declares outside a function of its own lands on the whole window, or in its global
-  // scope (let, const, class). What it shares belongs on the spirit object. Judged on this one file alone: in a frame of
-  // the same origin that loads spirit.js and nothing else, its spirit.requireScript held so none of its parts load, the file is
-  // loaded, and the frame's own window names and global lexical names after it are held against those before it.
-  // Judged after the page's errors are counted, so what the file does in that frame, its parts held back, is never taken
-  // for the page's.
   P.leaked = await (async function () {
     const FRAME = 'zz-window-probe';
     await page.evaluate('new Promise(function (r) { var f = document.createElement("iframe"); f.id = ' + JSON.stringify(FRAME) + '; f.style.display = "none"; f.src = "about:blank"; f.onload = function () { r(true); }; document.body.appendChild(f); })');
@@ -509,7 +407,6 @@ async function session() {
     const ctx = (page.heard.filter(function (m) { return m.method === 'Runtime.executionContextCreated' && m.params.context.auxData && m.params.context.auxData.frameId === frameId && m.params.context.auxData.isDefault; }).pop() || { params: { context: {} } }).params.context.id;
     const lexical = async function () { if (!ctx) return null; const r = await page.send('Runtime.globalLexicalScopeNames', { executionContextId: ctx }); return (r.result && r.result.names) || null; };
     const lexBefore = await lexical();
-    // The bare page's names, spirit.js alone loaded: what the mount page is held against.
     const bare = JSON.parse(await page.evaluate('JSON.stringify(Object.getOwnPropertyNames(document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow))'));
     P.pageLeaked = (Array.isArray(P.pageNames) && Array.isArray(P.pageLexical) && lexBefore) ?
       P.pageNames.filter(function (k) { return bare.indexOf(k) === -1; }).concat(P.pageLexical.filter(function (k) { return lexBefore.indexOf(k) === -1; })) : null;
@@ -519,30 +416,15 @@ async function session() {
     if (own === null || lexBefore === null || lexAfter === null) return null;
     return JSON.parse(own).concat(lexAfter.filter(function (k) { return lexBefore.indexOf(k) === -1; }));
   }());
-  // NO ELEMENT INSTALLED, KNOWN BY THE PAGE, NOT BY READING ITS CODE (goal/G47.1, box v121: "no code reading: after
-  // loading, the page looks at window.spirit.required at the script's own path, where [the loader, since goal/G49.9]
-  // puts an element with its create (a helper goes to spirit.required)"; "with no element installed these are skipped, never counted
-  // green"): the bare page says so when nothing with a create stands there (spirit/DEBUG/headLessBrowser/script.js).
-  // Since goal/G49.5's step 2 an element stands at its path; since goal/G49.23 the bare page says the file hands back none.
   if (report && report.state === 'failed' && /(?:places|hands back) no element with a create/.test(report.error)) { P.noElement = true; P.stage = 'no element'; return P; }
   if (!report || report.state !== 'mounted') return P;
   P.stage = 'mounted';
 
-  // MOUNTED EMPTY, JUDGED AS DRAWN (goal/G47.1, box v121, before any press or typing). What create() put into its
-  // container is the element's box: the mount box's own children (Q4, "create() returns a node in some elements and a
-  // handle like { destroy() } in others (chat, desk): may the check judge the node create() puts into its container?";
-  // Andy: "wsl, yes.").
-  // 1. "its create() box declares a constraint in its computed style: overflow not visible (hidden, clip, auto, scroll);
-  //    wrapping and ellipsis only on top of that. overflow visible is red."
   P.unbounded = JSON.parse(await page.evaluate('JSON.stringify(Array.prototype.map.call(document.getElementById("mount-box").report.box.children, function (el) { var cs = getComputedStyle(el); return { x: cs.overflowX, y: cs.overflowY }; }).filter(function (b) { return b.x === "visible" || b.y === "visible"; }))'));
   P.boxCount = await page.evaluate('document.getElementById("mount-box").report.box.children.length');
-  // 2. "every input in it has a maxlength."
   const INPUTS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("textarea, input"), function (el) { return el.tagName === "TEXTAREA" || /^(|text|email|search|url|tel|password|number)$/.test(el.type || ""); })';
   P.inputCount = await page.evaluate(INPUTS + '.length');
   P.noMax = JSON.parse(await page.evaluate('JSON.stringify(' + INPUTS + '.filter(function (el) { return !(el.maxLength > 0); }).map(function () { return true; }))'));
-  // 3. "every input and button in it has a listener on itself or on a node between it and the mounted element's box (read
-  //    through Chrome's debugger, DOMDebugger.getEventListeners, no code reading); one on the document or window does not
-  //    count. none: red at 0.6."
   const PRESSABLE = 'Array.prototype.concat.call([], ' + INPUTS + ', Array.prototype.slice.call(document.getElementById("mount-box").report.box.querySelectorAll("button")))';
   P.pressableCount = await page.evaluate(PRESSABLE + '.length');
   P.deaf = [];
@@ -559,51 +441,23 @@ async function session() {
     }
     if (!heard) P.deaf.push(true);
   }
-  // 4. "no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (read
-  //    from the page's style sheets)". The bare page's own <style> (html, body) is the page's, not the element's.
   const SPACING = '/(^|;)\\s*(margin|padding|gap|row-gap|column-gap)(-[a-z-]+)?\\s*:/i';
-  // CODEMIRROR'S OWN NODES ARE THE LIBRARY'S (as its scrollbars are, below, goal/G41.28): it lays out its sizer and the lines
-  // in it with margins and paddings it measures as it draws; no script of ours writes them (box v109: "style issues like
-  // margin, padding and gap do NOT belong in UI scripts"). Every other node, inside the editor or not, is judged.
   P.spacedNodes = JSON.parse(await page.evaluate('JSON.stringify(Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("*"), function (el) { return !el.closest(".CodeMirror-sizer") && ' + SPACING + '.test(el.getAttribute("style") || ""); }).map(function () { return true; }))'));
-  // CodeMirror's own sheets (spirit/element/codeMirror.js loads the library's css, each a <style> of its own): a rule on its
-  // classes, .CodeMirror and .cm-, is the library's layout, as its nodes are above; any other rule a sheet sets is judged.
   P.spacedRules = JSON.parse(await page.evaluate('JSON.stringify([].concat.apply([], Array.prototype.filter.call(document.styleSheets, function (s) { var o = s.ownerNode; return o && o.tagName === "STYLE" && !/^\\s*html, body \\{ height: 100%; margin: 0; \\}/.test(o.textContent); }).map(function (s) { var out = []; try { Array.prototype.forEach.call(s.cssRules, function (r) { if (r.style && !/(^|[\s,>+~])\.(CodeMirror|cm-)/.test(r.selectorText || "") && ' + SPACING + '.test(r.style.cssText)) out.push(true); }); } catch (e) { out.push(true); } return out; })))'));
 
-  // EVERY BOX INSIDE IT BOUNDED, TALL AND WIDE (goal/G41.19, box v23; rule/16; Andy: "list-in-a-sized-box
-  // (anything-in-a-sized-box) are really a test of the container", "any container that mounts unknown stuff inside it
-  // should be bounded in vertically and horizontally"). Judged by the layout itself, so the page names no element:
-  // every box it drew that scrolls (overflow auto or scroll, either way), shown, is given a child far taller than it,
-  // then one far wider, and must keep its height and its width, inside the mount box. A box only as tall or as wide as
-  // its content, anywhere above it, lets it grow. A dropdown's list is hidden until it opens, and is not asked. It is
-  // judged as drawn, and again after each tool and tab button it draws is pressed in turn. Each box that grows is named
-  // by this file's path and the box's id chain (Andy: "only if the test is properly named can the problem be diagnosed
-  // quickly").
   const PROBE = '(function () { var box = document.getElementById("mount-box").report.box; var out = [];' +
-    // WHAT IS SEEN, NOT THE BOX (goal/G41.27; Andy: "change the test for codeMirror."): a box is judged by what the
-    // boxes above it that clip (overflow other than visible) leave of it on screen. CodeMirror's scroller is 50px
-    // larger than its frame on purpose, to hide the browser's own scrollbars, and its frame cuts it off: nothing spills.
     ' function seen(el) { var r = el.getBoundingClientRect(); var v = { top: r.top, left: r.left, bottom: r.bottom, right: r.right };' +
     '  for (var n = el.parentElement; n; n = n.parentElement) { var cs = getComputedStyle(n); if (cs.overflowX === "visible" && cs.overflowY === "visible") { if (n === box) break; continue; } var c = n.getBoundingClientRect();' +
     '   if (cs.overflowX !== "visible") { v.left = Math.max(v.left, c.left); v.right = Math.min(v.right, c.right); } if (cs.overflowY !== "visible") { v.top = Math.max(v.top, c.top); v.bottom = Math.min(v.bottom, c.bottom); } if (n === box) break; }' +
     '  v.height = Math.max(0, v.bottom - v.top); v.width = Math.max(0, v.right - v.left); return v; }' +
     ' function grows(el, prop, kid) { var before = seen(el)[prop]; el.appendChild(kid); var after = seen(el); var bx = box.getBoundingClientRect();' +
     '  var r = { kept: Math.abs(after[prop] - before) <= 1, inside: after.bottom <= bx.bottom + 1 && after.right <= bx.right + 1, spilt: box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1 }; el.removeChild(kid); return r; }' +
-    // CODEMIRROR'S OWN SCROLLBARS ARE NOT CONTAINERS (goal/G41.28): each holds only the library's own sizer, which
-    // the library makes as long as the text; nothing is ever mounted in one. The editor's scroller is still judged.
     ' Array.prototype.forEach.call(box.querySelectorAll("*"), function (el) { var cs = getComputedStyle(el); if (!/auto|scroll/.test(cs.overflowY + cs.overflowX) || !el.getClientRects().length) return;' +
     '  if (el.closest(".CodeMirror") && /(^|\\s)CodeMirror-[vh]scrollbar(\\s|$)/.test(el.className)) return;' +
     '  var tall = document.createElement("div"); tall.style.cssText = "height:5000px;width:1px;flex:none";' +
     '  var wide = document.createElement("div"); wide.style.cssText = "width:5000px;min-width:5000px;height:1px;flex:none";' +
     '  var t = grows(el, "height", tall), w = grows(el, "width", wide);' +
     '  out.push({ tall: t, wide: w }); }); return out; }())';
-  // EVERY ICON THROUGH THE ICON ELEMENT (goal/G41.23; Andy, goal/G41.21: "this element will replace icons painting all
-  // shell elements and apps."; box v5: "new-face apps will be updated to use the new \"icon\" element."; Q1: "all apps
-  // that use icons."): every glyph it draws that is a pictograph (Unicode Extended_Pictographic, as its icons are) and
-  // stands alone, its element's whole text, lies inside an element of the class the icon element carries. A glyph among
-  // words is a character of the text (Andy: "glyphs are legal in labels and description true, and in that context they
-  // don't need special handling"; "narrow the rules so."). The class is read from an icon made after the mount, so
-  // nothing is preloaded (rule/26). Judged as drawn, and after each press, as the boxes are.
   const ICONS = '(function () { var box = document.getElementById("mount-box").report.box; var mark = document["spirit/testicle/test/browser/pageRules"].iconMark || ""; var out = [];' +
     ' var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); var n;' +
     ' while ((n = walk.nextNode())) { var g = n.textContent.match(/\\p{Extended_Pictographic}/gu); if (!g) continue; var el = n.parentElement;' +
@@ -614,7 +468,6 @@ async function session() {
   P.iconMark = await page.evaluate('document["spirit/testicle/test/browser/pageRules"].iconMark || ""');
   const loose = {};
   const iconProbe = async function () { const s = await page.evaluate('JSON.stringify(' + ICONS + ')'); (s ? JSON.parse(s) : []).forEach(function (x) { loose[x] = true; }); };
-  // The page settled first: a glyph still being replaced by its icon element is not a loose one (a loaded node draws late).
   await quiet();
   await iconProbe();
   const seen = P.boxes = {};
@@ -631,11 +484,6 @@ async function session() {
   P.loose = Object.keys(loose);
   P.spills = await page.evaluate('(function () { var b = document.getElementById("mount-box").report.box; return b.scrollHeight > b.clientHeight + 1 || document.documentElement.scrollWidth > document.documentElement.clientWidth + 1; }())');
 
-  // A ROW DETAIL HAS ITS OWN PANEL (goal/G49.8, point 4, box v7; Andy: "a row detail has it's own panel and doesn't share it
-  // with other row details of the same kind", "a test, general, hopefully, should enforce that", "a more general \"if-block\"
-  // in a spirit-child-browser test"; the panel rule, spirit/element/panel/script.js, Q2: "a closed layer is hidden, not destroyed"):
-  // for an app, spirit/app/<name>/element.js, mounted by itself and before anything is typed or pressed, two of its rows are pressed and each panel they open closed
-  // with its ✕, then the first row pressed again. An app whose row press opens no panel here has nothing to judge.
   if (/^spirit\/app\/[^/]+\/element\.js$/.test(rel)) {
     const ROWS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("[data-key]"), function (x) { return x.getClientRects().length && !x.closest(".app-container"); })';
     const BOXES = 'Array.prototype.slice.call(document.getElementById("mount-box").report.box.querySelectorAll(".app-container"))';
@@ -662,13 +510,7 @@ async function session() {
       }
     }
   }
-  // EVERY INPUT HELD AT ITS LIMIT (goal/G41.27; Andy: "in the general UI tests (headless browser), any input field must
-  // be checked for size-limits, and get a \"red\" if it violates that rule."): every text field it draws, as drawn and
-  // after its tools are pressed, is typed far past the longest field the rules allow, as a hand would type it, and must
-  // keep no more than that. A field nothing holds keeps it all.
   const typed = 'x'.repeat(MOST_BYTES * 2);
-  // Typed through the browser's own input (Input.insertText), which fires beforeinput as a hand's typing does; a script's
-  // execCommand does not, and would type past any field.
   const FIELDS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("textarea, input"), function (el) { return (el.tagName === "TEXTAREA" || /^(|text|email|search|url|tel|password)$/.test(el.type || "")) && el.getClientRects().length && !el.disabled && !el.readOnly; })';
   const fieldCount = await page.evaluate(FIELDS + '.length');
   const fields = P.fields = [];
@@ -681,67 +523,39 @@ async function session() {
     fields.push({ at: at, kept: kept });
   }
 
-  // EVERY BUTTON PRESSED, AND WHAT A PRESS DOES WATCHED (goal/G41.27): each button it draws is pressed in turn, and what
-  // leaves the page, what it listens to and what it draws are judged by the rules that follow.
   let pressed = 0;
   for (let i = 0; i < 60; i++) {
     if (!(await page.evaluate('document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.press(' + i + ')'))) break;
     pressed += 1;
-    // Its writes answered, or two seconds, whichever comes first.
     const t0 = Date.now();
     await quiet();
     await page.evaluate('document["spirit/testicle/test/browser/pageRules"].watch.settle()');
   }
-  // Read without the live listeners and intervals (goal/G48.4): each holds the window or the document it was put on, which no
-  // JSON holds, so the whole read came back undefined for any element that listened there; the cleanup check reads them on
-  // the page (held()).
   const W = P.W = JSON.parse(await page.evaluate('JSON.stringify(document["spirit/testicle/test/browser/pageRules"].watch || null, function (k, v) { return k === "listeners" || k === "intervals" ? undefined : v; })')) || { net: [], subs: [], writes: [], moved: [] };
-  // THE BRANCHES IT USES, AND WHETHER IT LOADED THEIR INTERFACES ITSELF (Andy: "JUST BECAUSE api branches are intrinsic doesn't
-  // fucking mean the browser has interfaces for them already loaded, EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT
-  // FUCKING NEEDS"): the branches it called, and those whose branches of the store it watched; on a bare page each one's api.js
-  // (spirit/<branch>/api.js or spirit/app/<branch>/api.js) stands at its path on the spirit object (goal/G49.23) only if this file loaded it.
-  // goal/G49.23: a branch is its folder's path (spirit.app.desk, spirit.job), so a call or a store branch is taken to the
-  // longest prefix that is a branch folder of the tree (it holds script.js and client/script.js), and looked up at its path on the
-  // spirit object, its api (old shape) or its verbs (new shape) there. The spirit branch itself is the loader's: never asked.
   const branchOfName = function (name) {
     const n = String(name || '');
     const parts = (n === 'spirit' || n.indexOf('spirit.') === 0 ? n : 'spirit.' + n).split('.');
     for (let i = parts.length; i > 1; i--) {
       const dir = path.join(RUN, ...parts.slice(0, i));
-      // A BRANCH IS A FOLDER HOLDING script.js AND client/script.js (spirit.isBranchPath; goal/G49.38: no api.js shape left): a table
-      // folder of an app (spirit/app/agent/provider/, a script.js alone) is no branch, so its calls belong to the app's branch.
-      try { if (fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, 'script.js')) && fs.existsSync(path.join(dir, 'client', 'script.js'))) return parts.slice(0, i).join('.'); } catch (e) { /* no folder */ }
+      try { if (fs.statSync(dir).isDirectory() && fs.existsSync(path.join(dir, 'script.js')) && fs.existsSync(path.join(dir, 'client', 'script.js'))) return parts.slice(0, i).join('.'); } catch (e) {  }
     }
     return '';
   };
   P.usedBranches = [];
   const used = function (name) { const b = branchOfName(name); if (b && P.usedBranches.indexOf(b) === -1) P.usedBranches.push(b); };
   (W.branches || []).forEach(used);
-  // A STORE PATH IS <branch path>/<table>/<row> SINCE goal/G49.39 PART 2: the branch is its first part, whole; a table named job is no spirit.job.
   (W.subs || []).forEach(function (x) { if (x.mine && x.kind === 'data.watch' && x.path) used(String(x.path).split('/')[0]); });
   P.unloaded = JSON.parse(await page.evaluate('JSON.stringify(' + JSON.stringify(P.usedBranches) + '.filter(function (f) { var at = f.split(".").slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit || {}); return !(at && (at.api || at.verbs)); }))'));
 
-  // AND ITS WATCHING REDRAWS IT (goal/G41.28; Andy: "YOUR TEST WILL MAKE SURE THAT THE CACHING AND LISTENING IS DONE TO
-  // FUCKING SPEC AS GOOD AS YOU POSSIBLY CAN"): a marked row written into each path of the store it watches must change
-  // its box. A watch that redraws nothing is not listening.
-  // A ROW IT WATCHES IS PROBED ONCE THE STORE HOLDS IT: an element asks its branch once it stands (testicle's settings panel asks
-  // preferences and keeps the answer), and the row it watches is not in the store before that answer; probed first, a row of
-  // marks was written that the element drew nothing from. Each watched path naming a row (branch/table/row) is waited for, never
-  // past QUIET_LIMIT_MS; a path that never holds one (a table, a row nobody keeps) is probed as before.
   await until(function () {
     return page.evaluate('(function () { var D = window.spirit && window.spirit.client; var paths = []; ((document["spirit/testicle/test/browser/pageRules"].watch || {}).subs || []).forEach(function (x) { if (x.mine && x.live && x.kind === "data.watch" && x.path && /^[^/]+\\/[^/]+\\/[^/]+/.test(x.path)) paths.push(x.path); }); return !D || typeof D.getPath !== "function" || paths.every(function (p) { return D.getPath(p) !== undefined; }); }())').then(function (held) { return !!held; }, function () { return true; });
   }, HELD_LIMIT_MS);
   let probed = JSON.parse(await page.evaluate('Promise.resolve(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.probe ? document["spirit/testicle/test/browser/pageRules"].watch.probe() : []).then(function (x) { return JSON.stringify(x); })'));
-  // A CLOSED DROPDOWN DRAWS ITS LIST WHEN IT OPENS (spirit/element/search/script.js, setOpen: "opened, ... draw()"): while
-  // nothing it watches has redrawn, each closed dropdown on the page is opened in turn, what it watches written again,
-  // and shut. A path that redrew in any of them redrew.
   const DROPDOWNS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("button[id$=field]"), function (b) { var p = document.getElementById(b.id.replace(/field$/, "popup")); return p && p.hidden && b.getClientRects().length; })';
   const closed = probed.some(function (x) { return x.redrew; }) ? 0 : await page.evaluate(DROPDOWNS + '.length');
   for (let i = 0; i < closed; i++) {
     await page.evaluate('(function () { var b = ' + DROPDOWNS + '[' + i + ']; if (b) b.click(); }())');
     await quiet();
-    // Asked as the first probe is (above): a page whose answer comes back empty is one with nothing redrawn, never a session
-    // thrown away (goal/G49.6: JSON.parse(undefined) here threw, and every check of agent's table elements went red).
     let again = [];
     try { again = JSON.parse(await page.evaluate('Promise.resolve(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.probe ? document["spirit/testicle/test/browser/pageRules"].watch.probe() : []).then(function (x) { return JSON.stringify(x || []); })') || '[]'); } catch (e) { again = []; }
     probed = probed.map(function (x) { const y = again.filter(function (z) { return z.path === x.path; })[0]; return y && y.redrew ? Object.assign({}, x, { redrew: true, hidden: false }) : x; });
@@ -751,14 +565,9 @@ async function session() {
   P.probed = probed;
   P.outside = JSON.parse(await page.evaluate('JSON.stringify(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.drawnOutside ? document["spirit/testicle/test/browser/pageRules"].watch.drawnOutside() : [])'));
   P.destroyed = await page.evaluate('(function () { var m = document.getElementById("mount-box").report; if (typeof m.destroy !== "function") return "none"; m.destroy(); return m.box.childElementCount === 0 ? "empty" : "left"; }())');
-  // EVERY ELEMENT BRINGS ITS OWN SUBSCRIPTIONS, AND LETS THEM GO (rule/8; goal/G41.27): destroyed, nothing it listened to
-  // is still held.
   if (P.destroyed !== 'none') {
     await quiet();
     P.after = JSON.parse(await page.evaluate('JSON.stringify((document["spirit/testicle/test/browser/pageRules"].watch || { subs: [] }).subs)'));
-    // A CREATE AND A DESTROY MORE, IN A BOX OF ITS OWN (goal/G48.4, Andy: "make sure that elements get cleaned up"): what
-    // the page holds before, and after the element was created there, left a second to draw, and destroyed; the box taken
-    // away. All it made is gone again: no listener on window or document, no interval, no element anywhere on the page.
     P.cycle = JSON.parse(await page.evaluate('(function () { var W = document["spirit/testicle/test/browser/pageRules"].watch; var file = ' + JSON.stringify(rel) + ';' +
       ' var el = ' + JSON.stringify(placeKeys(rel)) + '.reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit);' +
       ' if (!W || !W.held || !el || typeof el.create !== "function") return JSON.stringify(null);' +
@@ -771,34 +580,22 @@ async function session() {
   P.stage = 'done';
   return P;
 }
-// The session, bounded: one that has not finished in PAGE_MS fails its world, as a hang does.
-// A HUNG PAGE IS GIVEN UP AT ONCE (goal/G47.1, box v144: "only a hung page is reloaded: a main page that does not answer within 1 s
-// is hung"): while a script's page is drawn it is asked twice a second for an answer; one it does not give within 1 s ends that
-// script's session as hung, its page closed (its renderer with it; box v144: "only a hung page is reloaded"), and the run goes
-// on with the next script in the same Chrome. Before, a script that never ended held
-// the whole run for PAGE_MS.
-// The page is asked every PING_MS, and one that gives no answer in HANG_MS is hung (limits, not waits).
 const PING_MS = 500;
-// quiet(): asked every QUIET_POLL_MS whether its calls are back, at most QUIET_LIMIT_MS; a node load ended at KILL_LIMIT_MS.
 const QUIET_POLL_MS = 20;
 const QUIET_LIMIT_MS = 2000;
-// THE LONGEST A WATCHED ROW IS WAITED FOR before the probe, in the store; it ends the moment the store holds the row (the element asks its branch as it stands, a loaded node answers late).
 const HELD_LIMIT_MS = 10000;
 const KILL_LIMIT_MS = 20000;
 const HANG_MS = 1000;
 let drawing = null;
 let drawingGen = 0;
-// The pages a script's session opened, closed together once the script is drawn (the batch loop, above).
 const OPENED = [];
 function hungPage(gen) {
   return new Promise(function (resolve) {
     const tick = async function () {
       const P = drawing;
-      // Only while its script loads (stage debug page, from its address set until it mounts): after that the page's thread is
-      // busy with the checks' own long reads (typing past every field, probing every box), and busy is not hung.
       if (P && P.page && P.page.evaluate && P.stage === 'debug page') {
         const answered = await Promise.race([Promise.resolve(P.page.evaluate('1')).then(function () { return true; }, function () { return true; }), new Promise(function (r) { setTimeout(function () { r(false); }, HANG_MS); })]);
-        if (!answered && gen === drawingGen && drawing === P && P.stage === 'debug page') { try { P.page.kid.kill(); } catch (e) { /* gone */ } resolve({ stage: P.stage, fail: true }); return; }
+        if (!answered && gen === drawingGen && drawing === P && P.stage === 'debug page') { try { P.page.kid.kill(); } catch (e) {  } resolve({ stage: P.stage, fail: true }); return; }
       }
       if (gen === drawingGen) setTimeout(tick, PING_MS); else resolve(null);
     };
@@ -808,26 +605,21 @@ function hungPage(gen) {
 function bounded(work) {
   drawing = null;
   const gen = ++drawingGen;
-  const stall = hungPage(gen).then(function (h) { return h || new Promise(function () { /* the session ended first */ }); });
+  const stall = hungPage(gen).then(function (h) { return h || new Promise(function () {  }); });
   return Promise.race([work.then(null, function () { return { stage: 'chrome', fail: true }; }), stall,
     new Promise(function (r) { setTimeout(function () { r({ stage: 'chrome', fail: true }); }, PAGE_MS); })]).then(function (P) { drawing = null; if (gen === drawingGen) drawingGen += 1; return P; });
 }
 
 function oneFile(P) {
-  // Its own script, kept: in a batch, rel, full and ADDRESS move on to the next script before its checks run.
   const ownRel = rel, ownFull = full;
-  // ON ITS PAGE: what the session drew, each rule said as the old checks were.
   test.run('a scratch node with its DEBUG on and a Chrome page are ready', 0.2, function () {
     return !P.fail || false;
   }, test.limit.quick);
   const before = function () { return !!P.fail; };
-  // <address>: it loads by itself
   test.run('the node answers its DEBUG page for it', 0.4, function () {
     return !before() && P.debugStatus === 200;
   }, test.limit.quick);
   const noMount = function () { return before() || P.debugStatus !== 200; };
-  // A PAGE SCRIPT THAT INSTALLS NO ELEMENT (goal/G47.1, box v121): loaded on the bare page, what it runs is judged; the
-  // element rules are skipped, said as a comment, never counted green.
   if (P.noElement) {
     test.run('with no element installed, nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; }, test.limit.quick);
     test.run('with no element installed, every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
@@ -838,23 +630,16 @@ function oneFile(P) {
     return;
   }
   const ownCode = fs.readFileSync(ownFull, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
-  // "if it throws when mounted empty, red at 0.8; this enforces rule 26 (an element loads its own stuff)" (box v121).
   test.run('it mounts by itself on a bare page that loads spirit.js and then this file alone', 0.8, function () {
     return !noMount() && !!P.report && P.report.state === 'mounted';
   }, test.limit.quick);
   test.run('nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; }, test.limit.quick);
   test.run('every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
   test.run('it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
-  // <address>: it does not pollute the window namespace. Not judged (the probe frame did not load) is red, never green.
   test.run('it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
-  // The page it is mounted on, a page a script serves (spirit/DEBUG/headLessBrowser/script.js): the same one slot, window.spirit.
   test.run('the page it is mounted on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
   const mounted = P.stage === 'done';
   const notDrawn = function () { return noMount() || !mounted; };
-  // MOUNTED EMPTY (goal/G47.1, box v121): the four element rules, judged as drawn before any press.
-  // A ROW ELEMENT PUTS NO BOX INTO A CONTAINER (cw: "a row's create takes a row, not a container, and draws into the cells
-  // its list hands it"): with nothing put into its container there is no box of its own to judge (Q4); said as a comment,
-  // never green. Its list's box is judged with the list.
   if (mounted && !P.boxCount) {}
   else test.run('mounted empty, the box it puts into its container declares a constraint: overflow not visible', 0.4, function () {
     if (notDrawn()) return false;
@@ -879,9 +664,7 @@ function oneFile(P) {
     const bad = (P.spacedNodes || []).concat(P.spacedRules || []);
     return !bad.length || false;
   }, test.limit.quick);
-  // Said when it drew a scrolling box; each box that grows named in the answer.
   if (!mounted || Object.keys(P.boxes).length) {
-    // <address>: sized box <id chain>
     test.run('it keeps its height and its width when given far more than it holds', 0.4, function () {
       if (notDrawn()) return false;
       return listed(Object.keys(P.boxes).filter(function (k) {
@@ -890,17 +673,14 @@ function oneFile(P) {
       }));
     }, test.limit.quick);
   }
-  // <address>: every icon it paints is the icon element
   test.run('every pictograph it draws lies inside the icon element', 0.4, function () {
     if (notDrawn()) return false;
     return (!!P.iconMark && !P.loose.length) || false;
   }, test.limit.quick);
-  // <address>: its box never grows
   test.run('it never grows its box, and the page never scrolls sideways', 0.4, function () {
     if (notDrawn()) return false;
     return P.spills === false || false;
   }, test.limit.quick);
-  // <address>: every field it draws stops at its limit
   if (mounted && !P.fields.length) {}
   else {
     test.run('every field it draws stops at its limit, typed past it', 0.4, function () {
@@ -910,40 +690,20 @@ function oneFile(P) {
     }, test.limit.quick);
   }
   const W = (P.W) || { net: [], subs: [], writes: [], moved: [], searches: [] };
-  // EVERY CALL ON THE WIRE THROUGH SPIRIT (goal/G41.27; Andy: "can it assert that no element posts or fetches by itself,
-  // and that all wire-stuff goes through spirit?", "boot.js MUST be an exception to the rules."): each one the page made
-  // was made by spirit's own code.
-  // <address>: all it sends goes through spirit
   test.run('every call it puts on the wire goes through spirit', 0.4, function () {
     if (notDrawn()) return false;
     const own = W.net.filter(function (c) { return !c.spirit; });
-    // OUTSIDE goal/G41.28, AND STILL RED (Andy, G41.28: "WSL will drop Q23 from this item, and mark those two related reds as
-    // outside it"): login fetches its steps file before the page has a link to its node, and the file viewer fetches a
-    // file at home piece by piece. It is not met, so it is not green.
-    // shell/login/login.js is no longer in the tree; the file viewer's spirit/element/fstat/script.js is.
     return !own.length || false;
   }, test.limit.quick);
 
-  // WHO ASKS FOR A CHANGE LISTENS FOR IT (goal/G41.27; Andy: "elements that change things, also subscribe to the changes
-  // they cause, since andy request an element generates would imply that it must listen for confirmation of the
-  // results"): one that sent a write holds, while mounted, a listener on the page's stream of its own making.
-  // THROUGH SPIRIT.DATA, NOT THE RAW STREAM (goal/G41.28; Andy: "EVERY FUCKING ELEMENT is verified to make sure when it
-  // changes shit it listens to fucking update via the spirit object"): what it listens with is a watchPath of the store (spirit.client, goal/G49.23) of
-  // its own making, its searches' included. A subscription of its own to the raw stream, taken into a store of its own,
-  // is how the Desk List kept rows the store never held: it does not count.
-  // <address>: what it watches in the store redraws it
   const probed = P.probed || [];
   const seenProbe = probed.filter(function (x) { return !x.hidden; });
   if (mounted && !probed.length) {}
   else if (mounted && !seenProbe.length) {}
   else if (mounted && OWN_PROOF[ownRel] && !seenProbe.some(function (x) { return x.redrew; })) {
-    // PROVED IN ITS OWN TEST (Andy, Q24: "Shall deskDetails' own test be the proof that it redraws from the verifier,
-    // since the page sweep opens no item?" "yes."): what it watches draws only for an item open, and this page opens
-    // none. Its own test is run here, and the check is green only if its own redraw check passed.
     test.run('what it watches redraws it, proved in its own test', 0.4, function () {
       const p = OWN_PROOF[ownRel];
       const said = require('child_process').spawnSync(process.execPath, [path.join(RUN, p.test)], { cwd: RUN, encoding: 'utf8', timeout: 120000 }).stdout || '';
-      // Its pass as the report says it: the check's title, then the pass mark (spirit/testicle/testReport/script.js, ICON.SUCCESS).
       return said.split('\n').some(function (l) { return l.indexOf(p.check + ' \u2705') !== -1; }) || false;
     }, test.limit.long, { why: 'it runs its own test in a child process' });
   }
@@ -953,7 +713,6 @@ function oneFile(P) {
       return seenProbe.some(function (x) { return x.redrew; }) || false;
     }, test.limit.quick);
   }
-  // <address>: every interface it needs, it requires itself
   if (mounted && !(P.usedBranches || []).length) {}
   else {
     test.run('every BRANCH it calls or watches, it required that BRANCH\'s interface itself', 0.8, function () {
@@ -961,7 +720,6 @@ function oneFile(P) {
       return !P.unloaded.length || false;
     }, test.limit.quick);
   }
-  // <address>: what it changes, it listens for through the store
   if (mounted && !W.writes.length) {}
   else {
     test.run('it sent writes and watches the store\'s paths for them', 0.4, function () {
@@ -970,10 +728,6 @@ function oneFile(P) {
       return watching > 0 || false;
     }, test.limit.quick);
   }
-  // IT DRAWS ONLY WHAT THE STREAM SAYS (rule/19; goal/G41.27, the box: "after a press, until the stream answers, an
-  // element may change only its busy spinner, its button's disabled state and its fine print; any other change it makes
-  // is red"): judged while a write it sent is out, until the node answers it.
-  // <address>: while a write is out, it draws nothing of its own
   if (mounted && !W.writes.length) {}
   else {
     test.run('while its writes were out it changed only busy marks, disabled buttons and fine print', 0.4, function () {
@@ -981,13 +735,6 @@ function oneFile(P) {
       return !W.moved.length || false;
     }, test.limit.quick);
   }
-  // EVERY SEARCH FROM SPIRIT.DATA (goal/G41.28; Andy, box v15: "general test for screen objects will make sure that all
-  // damn data is cached in spirit data.", and "every probabilitySearch on a page is made with a spirit.required.spirit.data branch (its
-  // data option), and draws only rows that branch holds. A list fed by its own rows() or by answers alone goes red.").
-  // <address>: every search it makes ranks the store
-  // ITS searches: the ones the module makes. When the module handed is the search itself (spirit/element/search/script.js),
-  // the test's own mounts of it, bare in the mount box and once more in the create-and-destroy box, are the test's, not
-  // searches the module made, and are not judged; every search the module makes inside them is.
   const made = (W.searches || []).filter(function (x) { return !x.mount; });
   if (mounted && !made.length) {}
   else {
@@ -997,8 +744,6 @@ function oneFile(P) {
       return !off.length || false;
     }, test.limit.quick);
   }
-  // "and draws only rows that branch holds": every row a search shows, after its tools and buttons are pressed, is a
-  // row of its branch in the store. A list that keeps its rows anywhere else draws what the branch does not hold.
   const outside = P.outside || [];
   const drew = outside.reduce(function (n, x) { return n + x.drawn; }, 0);
   if (mounted && !drew) {}
@@ -1009,12 +754,10 @@ function oneFile(P) {
       return !strays.length || false;
     }, test.limit.quick);
   }
-  // goal/G49.8, point 4: an app's row details, each in its own panel, shown again as left (the if-block in session()).
   if (P.rowPanels && P.rowPanels.judged) {
     test.run('a row pressed in it opens its detail in a panel of its own, not in another row\'s', 0.4, function () { return P.rowPanels.own === true || false; }, test.limit.quick);
     test.run('a row pressed again shows its own panel as it was left, not a new one', 0.4, function () { return P.rowPanels.left === true || false; }, test.limit.quick);
   }
-  // <address>: destroy leaves its box empty
   if (mounted && P.destroyed === 'none') test.run('it has no destroy of its own (an app is closed by the face)', 0.4, function () { return P.destroyed === 'none' || false; }, test.limit.quick);
   else {
     test.run('destroyed, its box is empty', 0.4, function () {
@@ -1030,7 +773,6 @@ function oneFile(P) {
         return !held.length || false;
       }, test.limit.quick);
     }
-    // goal/G48.4, Andy: "please use an effective test in script-sibling-browser to make sure that elements get cleaned up."
     test.run('created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page', 0.4, function () {
       if (notDrawn()) return false;
       const c = P.cycle;
@@ -1039,35 +781,22 @@ function oneFile(P) {
   }
   pageAfter(P);
 }
-// The page and its scratch node, gone when the file's checks are said.
 function pageAfter(P) {
   test.after(async function () {
     const page = P.page; const node = P.node;
-    if (page && page.sock) try { page.sock.close(); } catch (e) { /* gone */ }
-    if (page && page.kid) try { page.kid.kill(); } catch (e) { /* gone */ }
-    // ITS OWN NODE FREED, NEVER DELETED (goal/G47.1: a lab node's root removed here was rebuilt by the next test); a shared
-    // node and a shared Chrome are their run's, which ends them; a page of the shared Chrome closes alone (kill, above).
+    if (page && page.sock) try { page.sock.close(); } catch (e) {  }
+    if (page && page.kid) try { page.kid.kill(); } catch (e) {  }
     if (node && !node.shared) {
-      try { if (typeof node.release === 'function') await node.release(); else SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* freed when this process ends */ }
+      try { if (typeof node.release === 'function') await node.release(); else SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
     }
-    // Its own Chrome's profile, once that Chrome has ended (its watcher deletes it too, should a file still be held).
-    if (page && page.profile) { if (page.kid && page.kid.exitCode === null && page.kid.signalCode === null && page.kid.once) await new Promise(function (r) { page.kid.once('exit', r); }); try { fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) { /* its watcher takes it */ } }
+    if (page && page.profile) { if (page.kid && page.kid.exitCode === null && page.kid.signalCode === null && page.kid.once) await new Promise(function (r) { page.kid.once('exit', r); }); try { fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  } }
   });
 }
 
-// A FILE HANDED THAT IT CANNOT JUDGE, red, each title said in one place (goal/G49.23: the title rule, "no suite says one title
-// twice"); hoisted, so batch() above says them too.
 function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }, test.limit.quick); }
 function handedNoPage() { test.run('the file it was handed is a page script of the tree', 0.2, function () { return false; }, test.limit.quick); }
 
-// CODEMIRROR IS EXEMPT (goal/G49.55; Andy: "codeMirror is loaded by the html page.... and is exempt from rules"): face.html's own
-// tags load the library it draws with, so on a bare page that loads spirit.js and this file alone it cannot mount; handed it, no
-// check of this module is made (as noFuckingGarbage does for the same file, goal/G49.41).
 const EXEMPT = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_LOADERS;
-// checks(scriptPath, tools): tools { test, run, spirit, batch }. Alone (tools.batch false), as the file it came from judged its
-// one argument: its page drawn, then its rules said. In a batch (tools.batch true, the runner's node and Chrome named in
-// SPIRIT_MOUNT_BASE and SPIRIT_CHROME_PORT), each script's page drawn and closed at once, then its checks said for it
-// (test.forScript), while the runner holds the run open.
 function checks(scriptPath, tools) {
   test = tools.test;
   const one = String(scriptPath || '');
@@ -1081,17 +810,11 @@ function checks(scriptPath, tools) {
   return (async function () {
     useScript(one);
     const d = { rel: rel, full: full };
-    if (EXEMPT.indexOf(rel) !== -1) { test.forScript(rel, function () { /* exempt: nothing is judged */ }); return; }
+    if (EXEMPT.indexOf(rel) !== -1) { test.forScript(rel, function () {  }); return; }
     d.P = d.full && pageScript(d.rel) ? await bounded(session()) : null;
-    // Its page closed at once: its checks read only what the drawing kept, and twenty pages left open slowed the later ones
-    // past their mount (seen: three never mounted, two read as hung).
-    // EVERY PAGE ITS SESSION OPENED, WHATEVER CAME OF IT (goal/G49.6; Andy: "FIX THE FUCKING BROWSER TOOL"): a session that
-    // stalled or timed out answers without its page, and that page stayed open. Chrome holds six connections to one host,
-    // and each page left open keeps its stream to the node: from the sixth on, no page of the node loaded, and every later
-    // script of the run was charged red (Andy's WSL, 2026-11-23: 4408 reds on 177 scripts).
     OPENED.splice(0).concat(d.P && d.P.page ? [d.P.page] : []).forEach(function (pg) {
-      try { if (pg.sock) pg.sock.close(); } catch (e) { /* gone */ }
-      try { if (pg.kid) pg.kid.kill(); } catch (e) { /* gone */ }
+      try { if (pg.sock) pg.sock.close(); } catch (e) {  }
+      try { if (pg.kid) pg.kid.kill(); } catch (e) {  }
     });
     useScript(d.full || d.rel);
     test.forScript(d.rel, function () {
@@ -1102,8 +825,5 @@ function checks(scriptPath, tools) {
   }());
 }
 
-// The names its checks look for: none (goal/G49.27, Andy: "All, cw's way").
 const FORBIDS_NAMES = [];
-// Its node: the scratch node it asks (shared, the run's when one is handed) and the app servers it turns on there (own false:
-// it changes nothing of its node but its own pages).
 module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: FORBIDS_NAMES, checks: checks };

@@ -1,40 +1,28 @@
 'use strict';
 
-// spirit/run/spirit/seenPeers/test/script.js
-// The tests of spirit/seenPeers/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// Who this node has seen, and what they are called: the rules of what is learned and when a row goes, over the seen
-// table of nodeStore. A store is opened on a scratch home, the same path the node takes ("the suites open a store in a
-// temp home"), and a planted clock stamps each note.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/seenPeers/' + name + tempAsked); }
-// ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
-// folder holding an open database cannot be removed, and nodeStore keeps each store it opened open; every one under the
-// suite's folder (a node.db at <root>/spirit/state/node.db) is closed first.
 function closeStoresUnder(top) {
   const NS = S.requireScript('spirit/nodeStore/script.js');
   (function walk(dir, depth) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch (e) { return; }
-    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ } }
+    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) {  } }
     if (depth > 6) return;
-    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) { /* gone */ } });
+    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) {  } });
   }(top, 0));
 }
 test.after(function () {
   const top = tempFolder.path('spirit/test/seenPeers');
   closeStoresUnder(top);
-  try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
+  try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) {  }
 });
 const P = S.requireScript('spirit/seenPeers/script.js');
 const nodeStore = S.requireScript('spirit/nodeStore/script.js');
@@ -42,8 +30,8 @@ const nodeStore = S.requireScript('spirit/nodeStore/script.js');
 const HOME = ownTemp('spirit-seenPeers-');
 const opened = [];
 process.on('exit', function () {
-  opened.forEach(function (s) { try { s.close(); } catch (e) { /* closed */ } });
-  try { fs.rmSync(HOME, { recursive: true, force: true }); } catch (e) { /* gone */ }
+  opened.forEach(function (s) { try { s.close(); } catch (e) {  } });
+  try { fs.rmSync(HOME, { recursive: true, force: true }); } catch (e) {  }
 });
 let homes = 0;
 function freshStore() {
@@ -57,7 +45,6 @@ function tick() { clock += 1000; return clock; }
 const ALICE = 'MCowBQYDK2VwAyEAalicealicealicealicealicealicealicealiceali=';
 const BOB = 'MCowBQYDK2VwAyEAbobbobbobbobbobbobbobbobbobbobbobbobbobbobb=';
 
-// ── the store it needs ──
 test.run('with no store and no rootDir it refuses, a thrown error: a caller with no store gets no memory', 0.2, function () {
   try { P.createSeenPeers({}); } catch (e) { return /needs a store/.test(e.message) || false; }
   return false;
@@ -69,7 +56,6 @@ test.run('with a rootDir it opens nodeStore there', 0.2, function () {
   return (s.note(ALICE, {}) === true && s.get(ALICE) !== null && fs.existsSync(path.join(root, 'spirit', 'state'))) || false;
 }, test.limit.quick);
 
-// ── note and get ──
 const W = { s: null };
 test.run('a store opens on a scratch home with a planted clock', 0.2, function () {
   W.s = P.createSeenPeers({ store: freshStore(), now: tick });
@@ -102,7 +88,6 @@ test.run('no route is kept, so a row carries no route, via or road', 0.2, functi
   return (Object.keys(r).length > 0 && found.length === 0) || false;
 }, test.limit.quick);
 
-// ── greedy, rank first ──
 test.run('a label learned is not blanked by a later note that has none, and seen still moves', 0.2, function () {
   if (!W.s) return false;
   W.s.note(BOB, { label: 'Bob', rank: P.PROVED });
@@ -134,7 +119,6 @@ test.run('the ranks are HOST 1, PROVED 2, ARRIVED 3 and HEARSAY 4, and the lower
   return (P.HOST === 1 && P.PROVED === 2 && P.ARRIVED === 3 && P.HEARSAY === 4) || false;
 }, test.limit.quick);
 
-// ── seen, presence, relay ──
 test.run('a caller holding the moment the word was said passes it as seen, and that is stamped', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, { seen: 777 });
@@ -158,7 +142,6 @@ test.run('relay: true is kept, and the flag never goes back to false here', 0.2,
   return s.get(ALICE).relay === true || false;
 }, test.limit.quick);
 
-// ── the owner's flags, listed, forget, reset ──
 test.run('set writes a row\'s flags, the row made when there is none, and answers the row', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   const r = s.set(BOB, { keep: true, myLabel: 'my Bob' });
@@ -187,7 +170,6 @@ test.run('reset empties the table', 0.2, function () {
   return s.size() === 0 || false;
 }, test.limit.quick);
 
-// ── the space bound, bytes (0016, 0021) ──
 test.run('the default bound is twenty megabytes, Andy\'s anchor: "say 20 MBytes = 10 jpeg images"', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore() });
   return (P.MAX_BYTES === 20 * 1024 * 1024 && s.maxBytes === P.MAX_BYTES) || false;
@@ -202,7 +184,6 @@ test.run('there is no age limit, so a row a year old is not forgotten while ther
   return (s.get(ALICE) !== null && s.size() === 2) || false;
 }, test.limit.quick);
 
-// One store filled with rows: kept, ignored (the oldest of all) and plain. The bound is then set under what they take.
 const F = { store: null, bytes: 0, kept: [], ignored: [], plain: [] };
 test.run('a store holds 600 rows with long labels, 20 kept, 40 ignored as the oldest, and the rest plain', 0.2, function () {
   F.store = freshStore();
@@ -230,8 +211,6 @@ test.run('a note sheds too: the bound holds after a write, not only when asked t
   if (!F.store) return false;
   const s = P.createSeenPeers({ store: F.store, maxBytes: Math.floor(F.bytes / 4) });
   s.note('MCowNEWONE', { label: 'n' });
-  // The bound holds, or nothing but the kept rows is left (a kept row is never shed, and 20 of them fill the store file's own pages,
-  // which may be more than a quarter of what 600 rows took).
   const onlyKept = F.kept.every(function (k) { return s.get(k) !== null; }) && F.store.contact.size() === F.kept.length;
   return (F.store.contact.bytes() <= s.maxBytes || onlyKept) && F.plain.every(function (k) { return s.get(k) === null; }) || false;
 }, test.limit.quick);

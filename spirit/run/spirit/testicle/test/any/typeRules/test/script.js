@@ -1,33 +1,24 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/typeRules/test/script.js
-// THE TYPE RULES MODULE ON A TREE OF ITS OWN (goal/G49.27, step 2a; spec: ./script.md). The box: "Each module has its own
-// test ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red." Two type
-// files are planted in a scratch run, one that keeps the rule and one that breaks it; ../script.js judges each, its tests
-// kept here and not reported, and the verdict of the rule's title is read.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/typeRules/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/typeRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); }
 
 const KEEPS = 'spirit/type/zz/keeps/script.js';
 const BREAKS = 'spirit/type/zz/breaks/script.js';
 plant(KEEPS, "'use strict';\nmodule.exports = { defaultValue: function () { return 'a'; }, isValid: function (v) { if (v === null || v === undefined) throw new Error('none'); return typeof v === 'string'; }, ruleDescription: function () { return 'a string'; } };\n");
-// It answers false for null and undefined, never throws.
 plant(BREAKS, "'use strict';\nmodule.exports = { defaultValue: function () { return 'a'; }, isValid: function (v) { return typeof v === 'string'; }, ruleDescription: function () { return 'a string'; } };\n");
-// The planted run's loader: its type files by their run path.
 const LOADER = { requireScript: function (rel) { return require(path.join(PLANT, rel)); } };
 
-// What checks says for one path, kept and not reported; the verdict of one title, true, false, or null when it was not said.
 const RULE_TITLE = 'for every type file, isValid throws an error for null and for undefined';
 async function verdict(scriptPath, title, forbids) {
   const kept = [];
@@ -51,10 +42,6 @@ test.run('a planted type file whose isValid answers false for null is red', 0.4,
   return (await verdict(BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
 
-// A TYPE'S FACE IS AN ELEMENT THAT EXISTS (goal/G49.58, step 5; Andy, 2026-12-08 13:41: "optional on any type", "and general tests will assert that any type
-// specified actually exists?", then "i mean, test assert that any element script specified actually exists?"; the member's name, face, is cw's):
-// a type may name the element that draws a value of it, face, the path of an element script; one that names a path with no file there is red,
-// one that names none (the member is optional) or an element that is there keeps the rule. The title is mine.
 const FACE_TITLE = 'for every type file that names a face, the face is an element script that exists';
 const FACE_KEEPS = 'spirit/type/zz/faceKeeps/script.js';
 const FACE_BREAKS = 'spirit/type/zz/faceBreaks/script.js';
@@ -72,8 +59,6 @@ test.run('a planted type that names a face with no element script there is red',
   return (await verdict(FACE_BREAKS, FACE_TITLE)) === false;
 }, test.limit.quick);
 
-// AN APP'S OWN TYPE IS A TYPE FILE TOO (goal/G49.30; Andy: "non intrinsic app ... must keep their own types in <app>/type/",
-// "the tests must adapt accordingly"): a type under spirit/app/<name>/type/ is judged as one under spirit/type/ is.
 const APP_KEEPS = 'spirit/app/zzapp/type/string/keeps/script.js';
 const APP_BREAKS = 'spirit/app/zzapp/type/string/breaks/script.js';
 plant(APP_KEEPS, fs.readFileSync(path.join(PLANT, KEEPS), 'utf8'));
@@ -88,9 +73,6 @@ test.run('a planted app type whose isValid answers false for null is red', 0.4, 
   return (await verdict(APP_BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
 
-// A MODULE'S OWN FORBIDDEN NAME IS SKIPPED, ONLY IN ITS OWN FILES (goal/G49.27; Andy: "All, cw's way"): a planted rule module
-// that names the gone type, handed out as its forbids, keeps the name rule; the same name in another script is red. The
-// planted run is made a git tree, since the rule reads the tree from git.
 const NAME_TITLE = 'no script of the tree names spirit.type.string.line or spirit.type.string.lineSelect';
 const OWN = { dir: 'spirit/testicle/test/zzRule' };
 const GIT = { made: false };

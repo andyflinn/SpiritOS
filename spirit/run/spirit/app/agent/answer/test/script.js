@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/agent/answer/test/script.js
-// The tests of spirit/app/agent/answer/script.js, and of no other module (spec: ./script.md; goal/G49.49): what the agent app
-// reads out of an answer, for its model table, its job runs and its chat pane. One assertion per function it hands out.
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');

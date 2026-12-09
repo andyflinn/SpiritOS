@@ -1,19 +1,10 @@
 'use strict';
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../../../../script.js');
 
-// spirit/run/spirit/element/search/bundle/entry/list/test/script.js
-// The tests of spirit/element/search/bundle/entry/list/script.js, and of no other module (spec: ./script.md; goal/G41.14, the branch
-// list; goal/G49.39, box v12: a bundle's entries, known by bundle and one path, no number). The browser file runs in node on a BARE
-// window (rule/26): nothing is on the page until the list requires it. Then the search element is a recorder in its place, so this
-// tests the list and not the search under it; the row element and the branch picker are stand-ins that keep what they were handed.
-// The entry branch is the spirit object's, each search recorded; its client, spirit/bundle/entry/client/script.js, is the real one,
-// on the page's real data set.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'bundle', 'entry', 'list', 'script.js');
@@ -36,7 +27,6 @@ function node(tag) {
 }
 function within(root, x) { if (root === x) return true; return (root.kids || []).some(function (k) { return within(k, x); }); }
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let asked, required, loaded, lists, pickers, E, host, made, l, o, picker, sel, entryClient, got;
 const BUNDLE = { owner: 'node', label: 'Readers' };
 const ITEM = { owner: 'node', label: 'Readers', path: 'spirit.fs.read' };
@@ -49,7 +39,6 @@ test.run("the entry list runs on a bare window, with the page's data set real", 
   required = [];
   lists = [];
   pickers = [];
-  // The entry branch's search, one verb (goal/G49.39): each ask recorded.
   const entryBranch = { search: function (a) { asked.push(a); return Promise.resolve({ items: [{ key: 'node\nReaders\nspirit.fs.read', label: JSON.stringify(ITEM) }], more: false }); } };
   const STANDS = {};
   STANDS['spirit/element/search/script.js'] = function () { return { create: function (h, op) {
@@ -57,23 +46,19 @@ test.run("the entry list runs on a bare window, with the page's data set real", 
     lists.push(x); return x;
   } }; };
   STANDS[ROW_EL] = function () { return { create: function (row) { return { kind: 'entry', row: row }; } }; };
-  // The branch picker: the shell's element shape (goal/G41.19), a value that is the chosen branch's path, '' for every branch.
   STANDS[PICKER] = function () { return { create: function (c, op) { const p = node('picker'); p.o = op || {}; p.container = c; p.value = ''; p.destroyed = false; p.destroy = function () { p.destroyed = true; }; pickers.push(p); c.appendChild(p); return p; } }; };
   global.Event = function (type, op) { this.type = type; this.bubbles = !!(op && op.bubbles); };
   global.document = { createElement: function (t) { return node(t); } };
   global.window = { spirit: { escapeHtml: function (s) { return String(s); }, readyPromise: Promise.resolve({}), element: {} } };
   PAGE_LOAD.pageSpirit(window.spirit);
   global.spirit = global.window.spirit;
-  // The page's one data set (spirit/client/script.js), run as the page's loader runs it (goal/G49.23).
   const DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
-  // The entry branch's store stands on its client at its place, spirit.bundle.entry.client (goal/G49.39, box v12).
   global.window.spirit.bundle = { entry: entryBranch };
   let recording = true;
   const made0 = {};
   entryClient = function () { return entryBranch.client; };
   global.window.spirit.requireScript = function (p) {
     if (recording) required.push(String(p));
-    // The entry branch's script.js brings its client, as the real one does; what the client asks as it runs is the branch's.
     if (p === 'spirit/bundle/entry/script.js') {
       if (!entryBranch.client) { recording = false; try { entryBranch.client = PAGE_LOAD.runAsPage('spirit/bundle/entry/client/script.js'); } finally { recording = true; } }
       return Promise.resolve(entryBranch);
@@ -90,7 +75,6 @@ test.run("the entry list runs on a bare window, with the page's data set real", 
   return true;
 }, test.limit.quick);
 
-// it loads what it uses itself (rule/26)
 test.run('it requires the search element, its row element and the branch picker through spirit.requireScript', 0.2, function () {
   if (!required) return false;
   return ['spirit/element/search/script.js', ROW_EL, PICKER].every(function (p) { return required.indexOf(p) !== -1; }) ? true : false;
@@ -103,7 +87,6 @@ test.run('it registers spirit.element.search.bundle.entry.list.create', 0.2, fun
   return listed() ? true : false;
 }, test.limit.quick);
 
-// one bundle's entries, searched at spirit.bundle.entry.search
 test.run('it draws one probabilitySearch inside the host it is given', 0.2, async function () {
   if (!listed()) return false;
   host = node('host');
@@ -117,7 +100,6 @@ test.run('it fills as soon as it is drawn', 0.2, function () {
   if (!l) return false;
   return l.refreshes >= 1 ? true : false;
 }, test.limit.quick);
-// goal/G41.14: a view of the node's entries, kept current by the node's stream; goal/G49.23: a handle on them, not their path.
 test.run("it is a view of the entry branch's rows as its client keeps them", 0.2, function () {
   if (!l) return false;
   const C = entryClient ? entryClient() : null;
@@ -147,8 +129,6 @@ test.run('it hands its search no matched function of its own, so the whole row i
   if (!l) return false;
   return typeof o.matched !== 'function' ? true : false;
 }, test.limit.quick);
-// A picked entry is shown by the spirit path it holds (Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely
-// and profoundly IDIOTIC").
 test.run('a picked entry is shown as its path, never a number', 0.2, function () {
   if (!l) return false;
   return typeof o.name === 'function' && o.name(ITEM, 'node\nReaders\nspirit.fs.read') === 'spirit.fs.read' ? true : false;
@@ -159,7 +139,6 @@ test.run("its bundle filter keeps the bundle's own entries and no other bundle's
   return (!!f && f.test(ITEM) === 1 && f.test({ owner: 'node', label: 'Writers', path: 'spirit.fs.read' }) === 0 && f.test({ owner: 'spirit.app.desk', label: 'Readers', path: 'spirit.fs.read' }) === 0) || false;
 }, test.limit.quick);
 
-// its filter: the branch picker, in the search's 🪣 row (goal/G41.26; goal/G49.39: the file selector listing branch folders)
 test.run('it makes one branch picker and hands it to the search, for its 🪣 row', 0.2, function () {
   if (!l) return false;
   picker = pickers[0];
@@ -193,7 +172,6 @@ test.run('a branch chosen searches again, narrowed by its path', 0.2, async func
   return l.refreshes > r0 && asked[0] && asked[0].path === 'spirit.fs' ? true : false;
 }, test.limit.quick);
 
-// refresh and destroy are the search element's
 test.run("refresh and destroy reach the search element and the picker, and the handle's list is that element", 0.2, function () {
   if (!l) return false;
   const r2 = l.refreshes;

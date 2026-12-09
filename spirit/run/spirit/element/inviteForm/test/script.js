@@ -1,19 +1,12 @@
 'use strict';
 
-// spirit/run/spirit/element/inviteForm/test/script.js
-// The tests of spirit/element/inviteForm/script.js, and of no other module (spec: ./script.md; goal/G49.37; Andy, of lifting the
-// relay details' redeem-invite form into a shell element of its own, shared by Join and the relay details: "yes."). The browser
-// file runs in node on a window and a document of its own, a small stub of the DOM calls the form makes; the contact branch is a
-// recorder handed as requireScript's answer (goal/G49.9, box v5), and the word and label types are the real ones.
 
-// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
 const LOADER = require('../../../script.js');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 
-// The DOM the form touches: elements found by class, inputs with values, listeners and clicks.
 function node(tag) {
   const n = { tagName: String(tag || '').toUpperCase(), className: '', textContent: '', value: '', hidden: false, children: [], parentNode: null, listeners: {}, html: '' };
   n.addEventListener = function (t, fn) { (n.listeners[t] = n.listeners[t] || []).push(fn); };
@@ -22,7 +15,6 @@ function node(tag) {
   n.closest = function (sel) { let at = n; while (at) { if (sel.charAt(0) === '.' && (' ' + at.className + ' ').indexOf(' ' + sel.slice(1) + ' ') !== -1) return at; at = at.parentNode; } return null; };
   return n;
 }
-// innerHTML is parsed only as far as the form needs: each tag with a class becomes an element of that class, nested in order.
 function box() {
   const b = node('div');
   Object.defineProperty(b, 'innerHTML', {
@@ -54,7 +46,6 @@ global.spirit = window.spirit;
 window.spirit.readyPromise = Promise.resolve({});
 window.spirit.escapeHtml = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
 const LABEL = LOADER.requireScript('spirit/type/string/label/script.js');
-// Its fields' types, the real ones: the invite name and token are words, the public label a label.
 const WORD = LOADER.requireScript('spirit/type/string/word/script.js');
 const STANDS = { 'spirit/contact/script.js': contactBranch, 'spirit/type/string/label/script.js': LABEL, 'spirit/type/string/word/script.js': WORD };
 window.spirit.requireScript = function (p) {
@@ -73,7 +64,6 @@ test.run('it loads and hands out create and send', 0.2, async function () {
   await tick();
   return (!!F && typeof F.create === 'function' && typeof F.send === 'function') || false;
 }, test.limit.quick);
-// "the order of the phone call": invite name, invite token, then the optional public label, and its button.
 test.run('its fields stand in Andy\'s order: invite name, invite token, my public label, then Claim', 0.2, function () {
   if (!F) return false;
   b = box();

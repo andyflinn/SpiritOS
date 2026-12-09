@@ -1,30 +1,15 @@
 'use strict';
 
-// spirit/run/spirit/element/table/row/test/script.js
-// The tests of spirit/element/table/row/script.js, and of no other module (spec: ./row.md; goal/G41.4, goal/G41.28).
-// Its tables' shared element (../list/script.js, spirit.element.table.list) is part of its tree and runs real beside it.
-// The browser file runs in node on a window of its own, over the real store, spirit.client (spirit/client/script.js). The boxes,
-// the probabilitySearch element, the icon selector and the agent server's interface are stubs that keep what was asked
-// of them; the agent server answers as rowTable.js does.
-// One test.run per test (goal/G47.2): each test does its step and judges it; what the steps make is kept below for the
-// tests after them.
 
-// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
 const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "One helper on the spirit object hands a process
-// its temp folder, made empty when asked; nothing else builds a temp path"): each under its suite's route, removed after.
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/element/table/test/row/' + name + tempAsked); }
-// THE DATABASES IT OPENS ARE CLOSED BEFORE ITS TEMP FOLDER GOES (goal/G47.1, no pollution; testicle's "it leaves no temp
-// folder behind", red on Andy's node 2026-11-18): Windows deletes no open file, so a database still open kept the folder.
-// Every DatabaseSync opened from here on, by the test or by what it requires, is recorded and closed first.
 const OPEN_DBS = [];
 {
   const sqlite = require('node:sqlite');
@@ -32,22 +17,18 @@ const OPEN_DBS = [];
   sqlite.DatabaseSync = class extends RealDb { constructor() { super(...arguments); OPEN_DBS.push(this); } };
 }
 test.after(function () {
-  OPEN_DBS.forEach(function (d) { try { d.close(); } catch (e) { /* closed */ } });
-  try { require('fs').rmSync(tempFolder.path('spirit/element/table/test/row'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
+  OPEN_DBS.forEach(function (d) { try { d.close(); } catch (e) {  } });
+  try { require('fs').rmSync(tempFolder.path('spirit/element/table/test/row'), { recursive: true, force: true }); } catch (e) {  }
 });
 
 const FILE = path.join(__dirname, '..', 'script.js');
 const SHARED = path.join(__dirname, '..', '..', 'list', 'script.js');
 const AGENT = 'spirit/app/agent/script.js';
-// The page's own node, as node.card answers it: a public key in base64, its + and / kept, so the data set names it in
-// base64url (the store's nodeId).
 const HOME_KEY = 'MCowBQYDK2VwAyEA+home/node+key/for+the+page/test0000000=';
 function load(file) { return PAGE_LOAD.runAsPage(file); }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
 
-// ── the stubs ──────────────────────────────────────────────────────────────────────────────────────────────────────
-// A box: its markup makes a part per id, each with its tag's value and its own listeners; a new markup makes new parts.
 function box(name) {
   let html = '';
   const b = { name: name, className: '', style: {}, parts: {}, isConnected: true,
@@ -76,24 +57,16 @@ function part(tag) {
     addEventListener: function (type, fn) { (heard[type] = heard[type] || []).push(fn); },
     appendChild: function (c) { n.children.push(c); return c; },
     click: function () { (heard.click || []).slice().forEach(function (fn) { fn({}); }); },
-    // An edit finished, as the browser says it: change, then a blur.
     fire: function (type) { (heard[type] || []).slice().forEach(function (fn) { fn({ type: type, target: n }); }); } };
   return n;
 }
-// The parts of a box whose id ends in the given name.
 function the(b, end) { const k = Object.keys(b.parts).filter(function (id) { return id.slice(-end.length - 1) === '-' + end; })[0]; return k ? b.parts[k] : null; }
 
-// The world: the agent server's interface answering as rowTable.js does, the searches made, the icon selectors made.
 function world() {
   const w = { calls: [], searches: [], icons: [], arming: [], required: [], answer: null };
-  // Not a thenable: Promise.resolve hands the interface itself on.
   w.branch = new Proxy({}, { get: function (o, table) {
     if (table === 'then') return undefined;
-    // ITS ROWS ON THE BRANCH, AT ITS CLIENT (goal/G49.38: no old-shape branch is left, so no .data; goal/G49.39: a branch's rows live at
-    // spirit.<branch path>.client): the real client/script.js's, once it has run.
     if (table === 'client') return w.agentRows;
-    // A table's actions, each a verb of its own (goal/G49.50), bound on the branch by its whole name, as a branch binds a
-    // dotted verb: agent['<table>.<action>'](args).
     const dot = String(table).indexOf('.');
     if (dot < 0) return undefined;
     const name = String(table).slice(0, dot);
@@ -109,7 +82,6 @@ function world() {
 function refused(why) { const e = new Error('no-such-argument'); e.body = { ok: false, error: 'no-such-argument', extra: { why: why } }; return e; }
 
 
-// What the tests make, for the tests after them.
 let w = null;
 let D = null;
 let AT = null;
@@ -118,31 +90,18 @@ let rowPath = null;
 let BRANCH = null;
 const E = {};
 
-// ── its file ──
 test.run('the shared element runs on a window of its own, over the real store, spirit.client', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   w = world();
   global.window = { spirit: { get element() { return this.elements; }, elements: {}, isBrowser: function () { return false; } } };
   global.spirit = global.window.spirit;
-  // THE STORE AS THE LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as requireScript's answer below.
   D = load(path.join(RUN, 'spirit', 'client', 'script.js'));
-  // THE WINDOW AS THE PAGE NOW STARTS (goal/G41.28): the data set knows its home node, the page's own, from node.card,
-  // kept as spirit.nodeFacts.key; the row element requires the agent branch's interface (spirit/app/agent/script.js), which brings
-  // its data.js; the stand-in require below runs that data.js through the real one, which in node reads it from its own
-  // disk. The agent branch's data.js (spirit/app/agent/client/script.js) keeps the tables' branches, spirit.app.agent/<table>, and answers them through
-  // what it put out, its reads (w.agentRows; goal/G49.23: the store hands out no branch by name), the branch named by the app's id (goal/G49.19).
   global.window.spirit.nodeFacts = { key: HOME_KEY };
-  // A row's whole path in its table's branch, as the agent branch's cache manager names it.
   rowPath = function (table, id) { return w.agentRows.branch(table) + '/' + id; };
   BRANCH = function (table) { return 'spirit.app.agent/' + table; };
   global.window.spirit.readyPromise = Promise.resolve(global.window.spirit);
-  // EACH PART'S ANSWER IS requireScript's (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
-  // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): the agent branch, the real shared element as it loaded, and stand-ins for the parts tested in their own folders
-  // (the are-you-sure button, the search and the icon search, fieldInput); any other part an empty object.
   w.fieldInput = { attach: function (el) { return el; } };
   const STANDS = {
-    // The are-you-sure button (spirit/element/armingButton/script.js): its first press arms, its second runs, as the real one.
     'spirit/element/armingButton/script.js': { attach: function (button, opts) {
       const a = { button: button, opts: opts || {}, armed: false };
       w.arming.push(a);
@@ -154,32 +113,24 @@ test.run('the shared element runs on a window of its own, over the real store, s
         refresh: function () { s.refreshed += 1; }, destroy: function () { s.destroyed = true; } };
       w.searches.push(s); return s;
     } },
-    // The shell's element shape (goal/G41.19): create(container, options) appends the dropdown and answers it.
     'spirit/element/search/icon/script.js': { create: function (c, opts) { const sel = { value: (opts && opts.value) || '', opts: opts, container: c }; w.icons.push(sel); c.appendChild(sel); return sel; } },
     'spirit/element/fieldInput/script.js': w.fieldInput,
   };
   global.window.spirit.requireScript = function (p) {
     w.required.push(String(p));
-    // The agent branch's interface brings its data.js, as the real api.js does: run once, as the page runs it, into
-    // this page's store (branch data).
     if (p === AGENT && !w.agentData) {
       w.agentData = true; w.agentRows = load(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js'));
-      // AT ITS PLACE, AS THE PAGE'S LOADER PUTS IT (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client"): the store
-      // finds the agent branch's rows on the client object there.
       const sp = global.window.spirit; sp.app = sp.app || {}; sp.app.agent = sp.app.agent || {}; sp.app.agent.client = w.agentRows;
     }
     if (p === AGENT) return Promise.resolve(w.branch);
-    // The store, the real one run above (goal/G49.23: the elements and data.js keep it as handed back).
     if (p === 'spirit/client/script.js') return Promise.resolve(D);
     if (p === 'spirit/element/table/list/script.js') return Promise.resolve(w.shared || {});
     if (Object.prototype.hasOwnProperty.call(STANDS, p)) return Promise.resolve(STANDS[p]);
     return Promise.resolve({});
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
-  // Its tree as the page loads it: the shared element first, then this file.
   w.shared = load(SHARED);
   await settle();
-  // At its path on the spirit object itself (goal/G49.23: no spirit.required).
   AT = function () { return (((global.window.spirit.element || {}).table) || {}); };
   return true;
 }, test.limit.quick);
@@ -191,8 +142,6 @@ test.run('row.js places spirit.element.table.row, with create', 0.2, async funct
   if (!AT) return false;
   load(FILE);
   await settle();
-  // One file, one element (goal/G41.28; the general test: a file registers one element). goal/G43.32: at its path,
-  // spirit.element.table.row (goal/G49.23).
   E.agentRow = AT().row;
   return E.agentRow && typeof E.agentRow.create === 'function' ? true : false;
 }, test.limit.quick);
@@ -204,8 +153,6 @@ test.run('the row element registers no other element: agentTable is list.js\'s',
   return !/E\.agentTable\s*=/.test(fs.readFileSync(FILE, 'utf8')) ? true : false;
 }, test.limit.quick);
 
-// ── unconfigured, the row says so and throws nothing (goal/G41.19, box v23) ──
-// The general test mounts every element by itself, handed nothing; the shared element says it is not configured.
 const U = { bare: null, made: null };
 test.run('agentRow.create, handed a box and no options, throws nothing and says it is not configured', 0.2, async function () {
   if (!E.agentRow) return false;
@@ -221,7 +168,6 @@ test.run('the unconfigured row\'s destroy leaves the box empty', 0.2, function (
   return U.bare.innerHTML === '' ? true : false;
 }, test.limit.quick);
 
-// ── a row's editor: from the server's get, put where the stream writes it ──
 const FIELDS = [{ field: 'label', label: 'Label', kind: 'name' }, { field: 'url', label: 'URL', kind: 'url' }, { field: 'on', label: 'On', kind: 'bool' }, { field: 'tags', label: 'Tags', kind: 'list' }];
 const ROW = { id: 'KR', icon: '', label: 'Row one', url: 'https://one.example', on: true, tags: ['a', 'b'] };
 const look = { icon: '🏢', name: 'Persona' };
@@ -265,10 +211,6 @@ test.run('the icon selector, made with iconSelector.create in the icon field, st
   return sel && sel.container === the(ed, 'icon') && the(ed, 'icon').children.indexOf(sel) !== -1 ? true : false;
 }, test.limit.quick);
 
-// ── the Add mode: "Add new <name>", and nothing made until every mandatory field is filled (goal/G41.21) ──
-// Andy: "with an "Add new <persona|job>" button at the bottom. Only when all fields, including icon, are filled,
-// will the "Add" button not respopnd with an error."; "# mandatory fields (server AND ui) - provider: icon, label,
-// valid URL". The table hands its editor its mandatory fields, as its server names them (o.required).
 const A = { ea: null, ra: null, addBtn: null };
 const addButtonOf = function (b) { return Object.keys(b.parts).filter(function (k) { return new RegExp('id="' + k + '"[^>]*>\\s*Add new Persona').test(b.innerHTML); }).map(function (k) { return b.parts[k]; })[0] || null; };
 test.run('with no row, the editor asks no get', 0.2, async function () {
@@ -311,7 +253,6 @@ test.run('with every mandatory field filled, Add adds the whole row once, asking
 }, test.limit.quick);
 test.run('once added, the editor is the new row\'s, with the title Change', 0.2, function () {
   if (!A.ea) return false;
-  // The form is drawn once (goal/G49.48): the title then stands in its own part, written there alone.
   const head = the(A.ea, 'head');
   const title = head && typeof head.innerHTML === 'string' ? head.innerHTML : A.ea.innerHTML;
   const verdict = /<b>Change<\/b>/.test(title) && !/Add new Persona/.test(title) ? true : false;
@@ -319,7 +260,6 @@ test.run('once added, the editor is the new row\'s, with the title Change', 0.2,
   return verdict;
 }, test.limit.quick);
 
-// ── the editor follows its row in the store ──
 test.run('a row written to its path shows at once, with nothing listening by hand', 0.2, async function () {
   if (!ed) return false;
   D.mergePath(rowPath('persona', 'KR'), { label: 'From the stream' });
@@ -327,10 +267,6 @@ test.run('a row written to its path shows at once, with nothing listening by han
   return the(ed, 'label').value === 'From the stream' ? true : false;
 }, test.limit.quick);
 
-// ── a field changed saves the whole row at once; there is no Save (goal/G41.21) ──
-// Andy: "and why the fuck does a row not automatically save when i make a change to a field?", and on Q2, does the Save
-// button go: "yes, send the whole row for update. it costs nothing, and we don't need more fucking verbs than
-// necessary."
 const sets = function () { return w.calls.filter(function (c) { return c.verb === 'set'; }); };
 test.run('the editor has no Save button', 0.2, function () {
   if (!ed) return false;
@@ -342,8 +278,6 @@ test.run('changing the label saves the whole row at once, every field and its ic
   the(ed, 'label').value = 'Typed';
   the(ed, 'label').fire('change'); await settle();
   const whole = sets()[0];
-  // The whole row as the editor shows it: every field, the icon its chooser shows (the table's while the row has none:
-  // "all table rows will have an icon, by default the tables icon").
   return sets().length === 1 && whole.table === 'persona' && JSON.stringify(whole.args) === JSON.stringify({ id: 'KR', icon: '🏢', label: 'Typed', url: 'https://one.example', on: true, tags: JSON.stringify(['a', 'b']) })
     ? true : false;
 }, test.limit.quick);
@@ -353,7 +287,6 @@ test.run('the editor draws nothing it typed into the row: the row changes only b
 }, test.limit.quick);
 test.run('a tick changed saves the whole row too, with the label as typed', 0.2, async function () {
   if (!ed) return false;
-  // The server takes it and its stream says so, as rowTable publishes every row it changes.
   D.mergePath(rowPath('persona', 'KR'), { label: 'Typed' }); await settle();
   w.calls.length = 0;
   the(ed, 'on').checked = false;
@@ -374,8 +307,6 @@ test.run('a refused save says the server\'s reason', 0.2, async function () {
   return verdict;
 }, test.limit.quick);
 
-// ── Delete is an are-you-sure button; the stream says it is gone (goal/G41.21) ──
-// Andy: "and why are the 'Delete' buttons in the detail panels not armingButtons?"
 test.run('the editor\'s Delete button is an armingButton, loaded by the editor itself', 0.2, function () {
   if (!ed) return false;
   w.calls.length = 0;
@@ -400,10 +331,6 @@ test.run('once the row is deleted from its branch, the editor says Deleted.', 0.
   return (/Deleted\./).test(ed.innerHTML) ? true : false;
 }, test.limit.quick);
 
-// ── a row already in its branch is read whole by get (goal/G41.18) ──
-// A search answers only what a list shows (Andy: "only the ID and the fields shown in a table"), so a row in the branch
-// may be that slim row: the editor asks get as it opens, whatever the branch holds (Andy: "that exactly what GET is
-// for, to bring in the rest for detail panels etc...").
 let ed2 = null;
 let r2 = null;
 test.run('the editor asks persona for a get by its id, though the branch holds a row', 0.2, async function () {
@@ -438,9 +365,6 @@ test.run('once destroyed, the editor empties its box and hears its row no more',
   return verdict;
 }, test.limit.quick);
 
-// ── an output field shows, and is never picked or sent (goal/G41.21) ──
-// Andy: "In model, the fucking <provider> field is OUTPUT ONLY. I NEVER ordered a fucking picker for that.............".
-// goal/G49.48: the model's pairing is such a field, shown in the words its shown(value) resolves to.
 const O = { eo: null, ro: null, before: 0, asked: [] };
 test.run('an output field with shown() shows the words it resolves to for the row\'s value', 0.2, async function () {
   if (!E.agentRow) return false;
@@ -468,14 +392,8 @@ test.run('a save of the row never sends the output field', 0.2, async function (
   return verdict;
 }, test.limit.quick);
 
-// ── a pick on a real persona row saves, whatever else is unpicked (goal/G41.21) ──
-// Andy: "when i pick a persona, provider, or a bundle, the UI responds to ALL three of those picker changes with exactly
-// these words: "Not saved: agent.job: provider must be a peer's public key".... WTF!", and "that message could not be more
-// stupid, when the user just selected a key by label for the respective table!!!!!". The server here is the real persona
-// and model tables on a scratch agent.db. The job table is gone (goal/G49.58, step 4).
 const J = { scratch: '', sctx: null, ep: null, rp: null, before: 0 };
 test.after(function () { if (J.scratch) fs.rmSync(J.scratch, { recursive: true, force: true }); });
-// A verb asked of the real tables by its name, <table>.<action> (goal/G49.50).
 const viaTables = function (name, a) {
   const at = String(name).split('.');
   try { return J.sctx.tables[at[0]].verbs[at[1]].handler(a); } catch (e) { return refused(String((e.extra && e.extra.why) || e.message)); }
@@ -492,8 +410,6 @@ test.run('picking a model saves the persona, and nothing says Not saved', 0.2, a
   const { DatabaseSync } = require('node:sqlite');
   J.scratch = ownTemp('spirit-list');
   J.sctx = { db: new DatabaseSync(path.join(J.scratch, 'agent.db')), dbFile: path.join(J.scratch, 'agent.db'), tables: {}, publish: function () {} };
-  // A server runs in node, where spirit is spirit.js itself (goal/G43.32); the page's stand-in is the global spirit only
-  // for the page's scripts.
   const pageSpiritObj = global.spirit;
   global.spirit = require(path.join(RUN, 'spirit', 'script.js'));
   try {
@@ -516,14 +432,10 @@ test.run('picking a model saves the persona, and nothing says Not saved', 0.2, a
   return verdict;
 }, test.limit.quick);
 
-// ── a code field left is saved, and says so (goal/G49.48) ──
-// Andy: "in agent, those codeMirror items, they don't report \"saved\" and don't save when left....", and "flaky is it,
-// sometimes they save but i can't tell." A real node and a real page: the persona editor as the app mounts
-// them, typed into with the keyboard and left for the label field. Nothing else of the row is changed.
 const B = { node: null, chrome: null, persona: '' };
 test.after(async function () {
-  try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (B.node) await B.node.release(); } catch (e) { /* gone */ }
+  try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }
+  try { if (B.node) await B.node.release(); } catch (e) {  }
 });
 async function nodeAsk(table, args) {
   if (!B.node || !B.node.up) return null;
@@ -534,19 +446,16 @@ async function nodeAsk(table, args) {
 }
 const inPage = function (expr) { return B.chrome && B.chrome.evaluate ? B.chrome.evaluate(expr) : Promise.resolve(undefined); };
 const saysIn = "((document.querySelector('#zzcode [id$=\"-note\"]') || {}).textContent || '')";
-// The table's editor for the row, mounted alone on the node's page, drawn with its code field.
 async function editorOf(table, id) {
   await inPage("(function () { if (window.zzrow) window.zzrow.destroy(); var old = document.getElementById('zzcode'); if (old) old.remove();" +
     " var d = document.createElement('div'); d.id = 'zzcode'; d.className = 'fill'; d.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d);" +
     " return spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/" + table + "/row/script.js'); }).then(function (R) { window.zzrow = R.create(d, " + JSON.stringify(String(id)) + "); return true; }); }())");
   return PAGE_LOAD.until(function () { return inPage("!!(document.querySelector('#zzcode .CodeMirror') || {}).CodeMirror"); }, 10000);
 }
-// Typed at the end of the code field as a keyboard types, then left: the focus goes to the label field.
 async function typeAndLeave(words) {
   const there = await inPage("(function () { var c = (document.querySelector('#zzcode .CodeMirror') || {}).CodeMirror; if (!c) return false; c.focus(); c.setCursor(c.lineCount(), 0); return c.hasFocus(); }())");
   if (!there) return false;
   await B.chrome.send('Input.insertText', { text: words });
-  // A person pauses before they click away: the editor has taken the typing in.
   await PAGE_LOAD.sleep(400);
   if (!(await inPage("document.querySelector('#zzcode .CodeMirror').CodeMirror.getValue().indexOf(" + JSON.stringify(words) + ") !== -1"))) return false;
   return inPage("(function () { var i = document.querySelector('#zzcode [id$=\"-label\"]'); if (!i) return false; i.focus(); return document.activeElement === i; }())");
@@ -568,7 +477,6 @@ test.run('a scratch node comes up with a persona, and Chrome on its page', 0.2, 
   const page = await PAGE_LOAD.until(function () { return inPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
   return (!!up && B.persona !== '' && !!page) || false;
 }, test.limit.slow, { why: 'a node and a browser are started' });
-// One field's three checks, each under its own title below.
 const LEFT = {};
 async function saved(table) {
   if (!B[table] || !(await editorOf(table, B[table]))) return false;
@@ -576,7 +484,6 @@ async function saved(table) {
   return (LEFT[table] && !!(await holds(table, table, B[table], 'zzone'))) || false;
 }
 async function said(table) { return (LEFT[table] && !!(await saysSaved())) || false; }
-// The editor is drawn again after a save: the field drawn then saves when left as the first did.
 async function savedAgain(table) {
   if (!LEFT[table]) return false;
   await PAGE_LOAD.sleep(500);
@@ -588,10 +495,8 @@ const SAID = { why: 'it waits for the page to say it' };
 test.run('a persona\'s text typed and left is saved', 0.2, function () { return saved('persona'); }, test.limit.slow, HELD);
 test.run('a persona\'s text typed and left says Saved.', 0.2, function () { return said('persona'); }, test.limit.slow, SAID);
 test.run('a persona\'s text typed and left a second time is saved too', 0.2, function () { return savedAgain('persona'); }, test.limit.slow, HELD);
-// Closed is left too: the editor taken down with the cursor still in the field.
 test.run('a persona\'s text typed and not yet left is saved when its editor is closed', 0.2, async function () {
   if (!B.persona || !(await editorOf('persona', B.persona))) return false;
-  // Opened and settled, as a person finds it.
   await PAGE_LOAD.sleep(500);
   const there = await inPage("(function () { var c = document.querySelector('#zzcode .CodeMirror').CodeMirror; c.focus(); c.setCursor(c.lineCount(), 0); return c.hasFocus(); }())");
   if (!there) return false;

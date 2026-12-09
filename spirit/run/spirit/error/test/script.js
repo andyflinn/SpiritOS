@@ -1,32 +1,20 @@
 'use strict';
 
-// spirit/run/spirit/error/test/script.js
-// The tests of spirit/error/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, the cycle "the top 10 reds of Andy's testicle", 10: spiritErrors
-// was red in the garbage rule because it had none).
-//
-// What an error means, one place for the relay and the node: define, classify, classifyAnswer, byCode, all, UNKNOWN.
-// Judged in a child process of its own where it defines, so the node's catalogue in this process is not grown.
 
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../script.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/error/script.js';
 const FILE = path.join(RUN, SUBJECT);
-// A file not there yet is no crash at load: each check below finds nothing and is red (goal/G49.4, the move).
 let E = {};
 try { E = LOADER.requireScript(SUBJECT); } catch (e) { E = {}; }
 
-// ── byCode and all: the catalogue ──
 test.run('byCode answers the entry of a code it knows: peer-unreachable, 503, absent, the target\'s', 0.2, function () {
   const e = E.byCode('peer-unreachable');
   return (!!e && e.status === 503 && e.presence === false && e.fault === 'target' && e.texts.indexOf('peer not reachable') !== -1) || false;
 }, test.limit.quick);
-// goal/G49.49, box point 13: "New refusal code provider-busy."
 test.run('byCode knows provider-busy', 0.2, function () {
   const e = E.byCode('provider-busy');
   return (!!e && e.code === 'provider-busy') || false;
@@ -46,7 +34,6 @@ test.run('all answers a copy: a caller emptying it empties nothing of the catalo
   return E.all().length === n || false;
 }, test.limit.quick);
 
-// ── classify: what arrives, mapped to a meaning ──
 test.run('classify takes a code it knows as meant, whatever the sentence says', 0.2, function () {
   const e = E.classify(503, 'target is busy', { code: 'peer-unreachable' });
   return (!!e && e.code === 'peer-unreachable') || false;
@@ -76,7 +63,6 @@ test.run('UNKNOWN itself claims nothing: its presence is null and it asks no ret
   return (E.UNKNOWN.code === 'unknown' && E.UNKNOWN.presence === null && E.UNKNOWN.retry === 'no') || false;
 }, test.limit.quick);
 
-// ── classifyAnswer: a post's answer ──
 test.run('classifyAnswer of an answer that is ok is null', 0.2, function () {
   return E.classifyAnswer({ ok: true, status: 200 }) === null || false;
 }, test.limit.quick);
@@ -86,7 +72,6 @@ test.run('classifyAnswer of a refusal reads its status, its error and its marker
   return ((byText || {}).code === 'peer-unreachable' && (byMark || {}).code === 'target-busy') || false;
 }, test.limit.quick);
 
-// ── define: a process declaring its own refusals ──
 let defined = null;
 test.run('in a process of its own, a refusal is defined, then defined again', 0.2, function () {
   const src = [

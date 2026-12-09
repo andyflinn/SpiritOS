@@ -1,28 +1,10 @@
 'use strict';
-// spirit/run/spirit/testicle/test/any/deadPathRules/script.js
-// A RULE MODULE OF THE GENERAL TEST: a document names no path that is gone (goal/G49.42; Andy: "this one i myself DO consider a
-// mortal sin::: Docs that name what is gone", then "all, fix md files and comments. go."). Every path a tracked .md file names, under spirit/, bash/, lab/ or platform/, stands
-// in the repository: beside the document, in the run folder, or from the repository's root. One row under each document that
-// names one that does not. The same for every path a comment of a tracked .js file names, a row under each such script; in a
-// comment Andy's words are quoted "...", so a double-quoted span there is his and left alone. Its runner is spirit/testicle/run/none/script.js; its own test ./test/script.js; spec ./test/script.md.
-// A rule module hands out { appliesTo, resource, own, forbids, checks } (spirit/testicle/test/any/oldNameRules/script.js says each).
-//
-// NOT JUDGED, each because it names no path of this tree as it stands:
-//   - Andy's own words, quoted *"..."* or on a line starting "> ": what he said stays as he said it, old paths and all;
-//   - a path with a placeholder or a pattern in it (<name>, *, {a,b}, $VAR): it names a shape, not a file;
-//   - a path with a part starting "zz": a test's planted name, made in a scratch tree;
-//   - what a running node, the lab or npm makes and git never holds: spirit/state/ and relay-state/ (a node's state), lab/node/
-//     and lab/relay/ (the lab's trees), node_modules/;
-//   - in a rule module's own files, the names it hands out as forbids (Andy: "All, cw's way"): it names what it forbids;
-//   - the vendored libraries' own documents (spirit/fs/fileSystem/script.js's VENDORED_FOLDERS).
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
-  // Every path: given no file, the repository's documents are judged from git; given a file, nothing.
   return true;
 }
 
-// The paths a document's text names, its quotes of Andy blanked first.
 const PATH_AT = /(?:^|[\s`'"(\[])((?:spirit|bash|lab|platform)\/[A-Za-z0-9_.\/<>*{},$-]+)/g;
 const blank = function (q) { return q.replace(/[^\n]/g, ' '); };
 function namedPaths(text, quoted) {
@@ -39,14 +21,8 @@ function namedPaths(text, quoted) {
   }
   return found;
 }
-// A document quotes Andy *"..."*, up to the first "* (a quote of his may hold \" or a plain " inside; cw's find), within one
-// paragraph; a comment quotes him "...", over as many comment lines as his words run.
 const DOC_QUOTE = /\*"(?:[^\n]|\n(?![ \t]*\n))*?"\*/g;
 const COMMENT_QUOTE = /"[^"]*"/g;
-// The comments of a script, read as JavaScript reads them: every /* */ block and every // to its line's end, and never what
-// stands inside a string, a template or a regular expression (a '/*' in a // comment or in a string opens no block; cw's find).
-// A / starts a regular expression where a value is expected: at the start, after an operator or an opening bracket, or after
-// a word such as return.
 const REGEX_AFTER = /[(,=:[!&|?{};+\-*%<>~^]/;
 const REGEX_WORD = /(?:^|[^\w$])(?:return|typeof|case|in|of|void|delete|throw|new|else|do|yield|await)\s*$/;
 function commentsOf(src) {
@@ -82,9 +58,6 @@ function commentsOf(src) {
   }
   return out.join('\n');
 }
-// NOT THE RULE'S DOCUMENTS: Andy's own notes, andy/ (cw: "the andy/ folder is Andy's own notes"; left as he wrote them), and
-// the reports publishData writes into platform/ (spirit/app/publishData/cgi/script.js, ./agentReadme/script.js): a platform
-// folder's own .md files and platform/README.md, rewritten from testicle's rows at every publish.
 const NOT_JUDGED_DOC = /^andy\/|^platform\/README\.md$|^platform\/(windows|wsl|ubuntu)\/[^/]+\.md$/;
 
 function checks(scriptPath, tools) {
@@ -95,7 +68,6 @@ function checks(scriptPath, tools) {
   const RUN = tools.run;
   const REPO = path.join(RUN, '..', '..');
   const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-  // Each document by its path in the run when it lies there (the path testicle keys a row by), else in the repository.
   const asRun = function (f) { return f.indexOf('spirit/run/') === 0 ? f.slice('spirit/run/'.length) : f; };
   const inRepo = function (f) { return fs.existsSync(path.join(RUN, f)) ? path.join(RUN, f) : path.join(REPO, f); };
   const documents = function () {
@@ -104,8 +76,6 @@ function checks(scriptPath, tools) {
     const docs = out.split('\n').filter(Boolean).filter(function (f) { return !NOT_JUDGED_DOC.test(f); }).map(asRun).filter(function (f) { return !(vendored && vendored.holds(f)) && fs.existsSync(inRepo(f)); });
     return docs.length ? docs : null;
   };
-  // A MODULE'S OWN FORBIDDEN NAMES ARE NOT ITS FAULT (as spirit/testicle/test/any/oldNameRules/script.js): in a rule module's
-  // script.js and its test/, each name it hands out as forbids is blanked before the file is read.
   const FORBIDS = tools.forbids || {};
   const unforbidden = function (rel, text) {
     const own = Object.keys(FORBIDS).filter(function (dir) { return (path.posix.dirname(rel) === dir && path.posix.basename(rel) === 'script.js') || rel.indexOf(dir + '/test/') === 0; })[0];

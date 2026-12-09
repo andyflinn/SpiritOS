@@ -1,11 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
 
-// spirit/run/spirit/testicle/headLessChrome/relayPreload/test/script.js
-// The test of spirit/testicle/headLessChrome/relayPreload/script.js, and of no other module (spec: ./script.md): what it reads
-// from SPIRIT_SCRATCH_RELAY, and what it does in a process of its own, preloaded (-r) as headLessChrome preloads it: nothing
-// when nothing is asked, the spirit object's DEBUG for a plain relay, the relay's members seated for a relay with faces. The
-// relays it serves, started on lab relays, are headLessChrome's own test (scratchRelay) and the relay suites' (scratchFaceRelay).
 
 const fs = require('fs');
 const path = require('path');
@@ -14,12 +9,11 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const PRELOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/relayPreload/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/headLessChrome/relayPreload/test/script';
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const FILE = path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'relayPreload', 'script.js');
 const ASK = 'SPIRIT_SCRATCH_RELAY';
-// A process preloaded with it, asked ask (none when undefined), running code after; its IPC messages and its output kept.
 function preloaded(ask, code, cwd, ms) {
   const env = Object.assign({}, process.env);
   delete env[ASK];
@@ -28,8 +22,8 @@ function preloaded(ask, code, cwd, ms) {
   const got = { out: '', messages: [] };
   kid.stdout.on('data', function (d) { got.out += d; });
   return new Promise(function (resolve) {
-    const t = setTimeout(function () { try { kid.kill(); } catch (e) { /* gone */ } }, ms || 30000);
-    kid.on('message', function (m) { got.messages.push(m); if (m && m.ready) { try { kid.kill(); } catch (e) { /* gone */ } } });
+    const t = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, ms || 30000);
+    kid.on('message', function (m) { got.messages.push(m); if (m && m.ready) { try { kid.kill(); } catch (e) {  } } });
     kid.on('close', function () { clearTimeout(t); resolve(got); });
   });
 }
@@ -58,11 +52,9 @@ test.run('preloaded for a plain relay, the spirit object\'s DEBUG is as asked, o
 }, test.limit.slow, { why: 'two processes of their own load the spirit object' });
 test.run('preloaded for faces, the relay the process makes seats each member, logged in, and says it is ready', 0.4, async function () {
   const root = tempFolder(ROUTE + '/faces');
-  // An identity and an owner of its own, as the one server and scratchFaceRelay give a lab relay before the relay is made.
   const A = SPIRIT.requireScript('spirit/relayAuth/script.js');
   A.saveIdentity(root, A.generateIdentity('relay'));
   A.writeOwner(root, A.generateIdentity('owner').publicKey);
-  // Its face domain, as scratchFaceRelay writes it: a face logs in only where the relay has one.
   fs.writeFileSync(path.join(root, 'spirit', 'state', 'face.json'), JSON.stringify({ domain: 'relay.example' }));
   const code = 'const S = require(' + SPIRIT_FILE + '); S.requireScript("spirit/relay/processor/script.js").createRelay(process.cwd(), {});';
   const got = await preloaded({ faces: ['harbour', 'quay'], domain: 'relay.example' }, code, root);

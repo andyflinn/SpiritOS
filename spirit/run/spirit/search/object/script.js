@@ -1,40 +1,13 @@
 'use strict';
 
-// ONE SCOPE OF ITS OWN (goal/G27.14): loaded into a page as a plain script, its names stay its own.
 (function () {
 
-// spirit/run/spirit/search/object/script.js
-// HOW LIKELY A STRING IS WHAT AN OBJECT HOLDS, AS A PROBABILITY — goal/G18.3, the second of the probabilit* modules.
-//
-//   Andy, 2026-10-12, the item: "1. the input must be valid string and object, empty string will return 0", "2. We
-//   "measure" the object ... extracts every valid string from the object and places it in a table", "3. ... the
-//   shortest string in the object gets the highest weight, the longest string in the object gets the smallest weight,
-//   and all the weights of the string in the table must add up to 1.0", "4. the overall input string is then matched
-//   agains all strings in the object, using pobabilityStringMatch(). each of those results is then multiplied by the
-//   weight of the corresponding object-string, and added to the overall result.", "5. the overall result is returned."
-//   And, decided with him: empty strings stay out of the table; "nested objects will be searched for strings to put
-//   into the table."; "if keys are string, they are included, this is supposed to be "dumb""; the weights his
-//   (S - L) / S, divided by n - 1 so they add up to 1 ("you formula-correction is accepted"), one string alone 1.0.
-//   SINCE goal/G41.28 (Andy, box v15): "probabilityStringObjectMatch can easily convert numbers in an object to strings,
-//   for matching", "if a boolean is true, then it's key serves as string to be evaluated. if the boolean is false, it's
-//   key will NOT be evaluated.", and "probabilityStringObjectMatch will scan arrays as well.": numbers go in as text, a
-//   key whose value is false stays out, and every element of an array is a value of its own.
-//
-// A WEIGHTED SUM, NOT THE BEST FIELD, ON PURPOSE: a perfect hit on one field among many is diluted, and that is
-// accepted: "when searching a table of objects, dilution doesn't matter because we look for the best matching contact
-// not for the perfect one (this will become obvious in our 3rd item: probabilityBucket)".
-//
-// NO I/O, NO CLOCK, NO STATE.
 
-// In node the module beside it; in a page the one at spirit.search.string, read when it is called (goal/G41.18): a
-// part that loads both itself may have this one run first, so nothing is read from the page as this file loads.
-// On a page, the string match as spirit.requireScript hands it back (goal/G49.23), kept once it has loaded; this file's own
-// load waits for it, being part of its tree.
 var stringMatch = typeof require === 'function'
   ? require('../../script.js').requireScript('spirit/search/string/script.js').probabilityStringMatch
   : null;
 if (!stringMatch && typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') {
-  Promise.resolve(window.spirit.requireScript('spirit/search/string/script.js')).then(function (got) { stringMatch = got && got.probabilityStringMatch; }, function () { /* not loaded: a search answers nothing */ });
+  Promise.resolve(window.spirit.requireScript('spirit/search/string/script.js')).then(function (got) { stringMatch = got && got.probabilityStringMatch; }, function () {  });
 }
 function probabilityStringMatch(a, b) {
   return stringMatch ? stringMatch(a, b) : 0;
@@ -42,11 +15,6 @@ function probabilityStringMatch(a, b) {
 
 function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 
-// MEASURE THE OBJECT: every key (but one whose value is false), every string value, every number as text, of it, of
-// the plain objects inside it and of every array element, in the order met. Empty strings are left out. An object or an
-// array met again (a cycle) is measured once.
-// EACH STRING WITH ITS JS OBJECT PATH (goal/G43.6; Andy, box: "assembled by scanning the row without knowing its meaning, with the
-// one scan probabilityStringObjectMatch uses"): stats.cpu, files[0].name. A key's own row says isKey, and flag when its value is true.
 function measureObject(object) {
   var table = [];
   var seen = [];
@@ -70,8 +38,6 @@ function measureObject(object) {
   return table;
 }
 
-// THE WEIGHTS: the shortest heaviest, adding up to 1. S is the length of all strings added; a string of length L
-// weighs (S - L) / S, and over n strings those add up to n - 1, so each is divided by n - 1. One string alone: 1.0.
 function weigh(table) {
   if (table.length === 1) { table[0].weight = 1.0; return table; }
   var S = table.reduce(function (sum, row) { return sum + row.objectString.length; }, 0);
@@ -87,6 +53,5 @@ function probabilityStringObjectMatch(string, object) {
   return table.reduce(function (sum, row) { return sum + probabilityStringMatch(string, row.objectString) * row.weight; }, 0);
 }
 
-// IN NODE AND IN A PAGE ALIKE (goal/G27.14): a page finds it at spirit.search.object.
 if (typeof module !== 'undefined' && module && module.exports) module.exports = { measureObject: measureObject, probabilityStringObjectMatch: probabilityStringObjectMatch };
 }());

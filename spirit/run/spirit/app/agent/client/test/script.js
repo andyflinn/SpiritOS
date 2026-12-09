@@ -1,55 +1,35 @@
 'use strict';
 
-// spirit/run/spirit/app/agent/client/test/script.js
-// The tests of spirit/app/agent/client/script.js, and of no other module (spec: ./data.md). Its own test, owed since the rule "every
-// production script has its own test" (goal/G47.1, box v72).
-// What a client knows of the agent server's tables (goal/G41.28): job, model and persona, each its own branch,
-// id -> the row, under the node that served it; the rows the server publishes merged in (goal/G41.16), and the reads the
-// tables' lists and editors ask. It runs as a page runs it: in a window of its own beside the real store, spirit.client
-// (spirit/client/script.js), which it writes into; the rows are handed in as the stream hands them, jobs of module spirit.app.agent.
-// In node it comes with the branch's api.js, spirit.requireScript('spirit/app/agent/script.js'). One test.run per test (goal/G47.2).
 
 const S = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// A TABLE OF A BRANCH'S OWN STORE, BY ITS WHOLE PATH (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as
-// table and row"; no level per node): read through that branch's view, viewAt(branch path).branch(table).
 const tableAt = function (D, p) { const s = String(p); const i = s.lastIndexOf('/'); const v = D.viewAt(s.slice(0, i)); return v ? v.branch(s.slice(i + 1)) : {}; };
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
-// The sender's public key, base64 with a + and a / in it, as a node's key is; and another node's.
 const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
-// THE JOB TABLE IS GONE (goal/G49.58, step 4: jobs are files, <branch>/cognitive/job/<name>.json): the agent server has a model and a persona table.
 const TABLES = ['model', 'persona'];
 
 const W = {};
 let n = 0;
-// A row as the stream hands it: a job of module spirit.app.agent whose app is the agent server's publish (rowTable.js).
 const job = function (app, module, from) { W.D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.agent', data: {}, app: app }, from || HOME_KEY); };
-// The branch is the app's id (goal/G49.19), its rows at spirit.app.agent/<table>; its reads are its client/script.js's, at spirit.app.agent.client (goal/G49.30)
-// (goal/G49.23: the store hands out no branch by name).
 const at = function (table, id) { return W.D.getPath('spirit.app.agent/' + table + '/' + id); };
 
 test.run('loaded in a window beside the real data set, the agent branch\'s reads stand at its path, spirit.app.agent.client', 0.2, function () {
   const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, unescape: unescape, encodeURIComponent: encodeURIComponent };
   win.window = win;
-  // A page's window: the data set knows it is on a page, so its home is the page's node, whatever node a row came from.
   win.spirit = { isBrowser: function () { return true; } };
   try {
     vm.createContext(win);
-    // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required): run as the page runs it, and handed
-    // as spirit.requireScript's answer, at once, to the data.js that asks for it.
     W.D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
     PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': W.D });
     PAGE_LOAD.runAsPage(FILE, win);
   } catch (e) { return false; }
-  // At its client's path, spirit.app.agent.client, where the page's loader places it (goal/G49.23: the store hands out no branch by name).
   const A = (((win.spirit || {}).app || {}).agent || {}).client;
   W.A = A && typeof A.row === 'function' ? A : null;
   return !!W.A || false;
@@ -59,7 +39,6 @@ test.run('its tables are model and persona', 0.2, function () {
   return JSON.stringify(W.A.tables) === JSON.stringify(TABLES) || false;
 }, test.limit.quick);
 
-// ── the translator: the rows the server publishes (goal/G41.16) ──
 test.run('a row published with its table is merged into its table\'s branch under the node that served it', 0.2, function () {
   if (!W.A) return false;
   job({ agent: { table: 'persona', row: { id: 'P1', label: 'Unsloth', url: 'http://x' } } });
@@ -100,7 +79,6 @@ test.run('a row with no id writes nothing', 0.2, function () {
   return JSON.stringify(tableAt(W.D, 'spirit.app.agent/model')) === before || false;
 }, test.limit.quick);
 
-// ── the reads ──
 test.run('the branch of a table is the table\'s whole path, spirit.app.agent/<table>', 0.2, function () {
   if (!W.A) return false;
   const wrong = TABLES.filter(function (t) { return W.A.branch(t) !== 'spirit.app.agent/' + t; });
@@ -119,7 +97,6 @@ test.run('row answers null for a row not kept, for no id, and for a table it doe
   if (!W.A) return false;
   return (W.A.row('persona', 'NOPE') === null && W.A.row('persona', '') === null && W.A.row('bundle', 'P1') === null) || false;
 }, test.limit.quick);
-// Andy, goal/G43.32: "that's a decision: a BRANCHE's what is called \"watch\"", "the branch is already implied in it's containing object."
 test.run('each table is its own object with a watch, the branch implied by the object it is on', 0.2, function () {
   if (!W.A) return false;
   const bad = TABLES.filter(function (t) { return !W.A[t] || typeof W.A[t].watch !== 'function'; });
@@ -163,12 +140,10 @@ test.run('a table\'s watch with no id and no function watches nothing and answer
   return typeof r === 'function' || false;
 }, test.limit.quick);
 
-// ── in node, brought by its api.js (goal/G47.1: "every api.js requires it's companion data.js") ──
 test.run('in node, requiring the agent interface brings its client/script.js, its reads with row and branch', 0.2, async function () {
   require(path.join(RUN, 'spirit', 'script.js'));
   const s = globalThis.spirit;
   try { await Promise.resolve(s.requireScript('spirit/app/agent/script.js')); } catch (e) { return false; }
-  // Its client where the loader placed it, spirit.app.agent.client (goal/G49.30) (goal/G49.23: the store hands out no branch by name).
   const A = s.app && s.app.agent && s.app.agent.client;
   return (!!A && typeof A.row === 'function' && typeof A.branch === 'function') || false;
 }, test.limit.quick);

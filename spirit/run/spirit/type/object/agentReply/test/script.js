@@ -1,12 +1,6 @@
 'use strict';
 require('../../../../script.js');
 
-// spirit/run/spirit/type/object/agentReply/test/script.js
-// The tests of spirit/type/object/agentReply/script.js, and of no other module (spec: ./script.md). goal/G49.58, box v16; Andy,
-// 2026-12-08 10:19: "the callback argument must be defined as type, and it includes meta info about with provider and model took
-// how long to execute the job?". The name agentReply and the head and reply are cw's proposal in the box, which Andy has not
-// changed: the reply is the answer text, the head the meta. This asserts what Andy named, the provider, the model and how long it
-// took, in the head beside the reply text, judged by the one argument check (spirit.checkArgs), and nothing he did not.
 
 const fs = require('fs');
 const path = require('path');
@@ -17,7 +11,6 @@ const SUBJECT = 'spirit/type/object/agentReply/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 let T = null;
-// What the one argument check says of a value of this type: null when it takes it, else the refusal.
 const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };
 const HEAD = { job: 'spirit/app/desk/cognitive/job/review.json', model: 'a-model', provider: 'a-provider', mode: 'answered', why: '', startTime: Date.UTC(2026, 11, 8, 10, 0, 0), executionTime: 1234, tokensIn: 5, tokensOut: 7 };
 const good = function () { return { head: Object.assign({}, HEAD), reply: 'the answer' }; };

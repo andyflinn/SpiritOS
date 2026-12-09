@@ -1,40 +1,28 @@
 'use strict';
 
-// spirit/run/spirit/job/joinStepsJob/test/script.js
-// The tests of spirit/job/joinStepsJob/script.js, and of no other module (spec: ./script.md). Its own test, owed since the
-// rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// Where the join steps stand, as a stream (goal/G30.1, goal/G43.20): facts(rootDir) read from the node's own records,
-// published as news of the job spirit, kind join, only when they change. Run in process on a scratch root under the
-// temp folder; the jobs table is a planted one that records each ownNews it is asked.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/joinStepsJob/' + name + tempAsked); }
-// ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
-// folder holding an open database cannot be removed, and nodeStore keeps each store it opened open; every one under the
-// suite's folder (a node.db at <root>/spirit/state/node.db) is closed first.
 function closeStoresUnder(top) {
   const NS = S.requireScript('spirit/nodeStore/script.js');
   (function walk(dir, depth) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch (e) { return; }
-    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ } }
+    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) {  } }
     if (depth > 6) return;
-    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) { /* gone */ } });
+    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) {  } });
   }(top, 0));
 }
 test.after(function () {
   const top = tempFolder.path('spirit/test/joinStepsJob');
   closeStoresUnder(top);
-  try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
+  try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) {  }
 });
 require(path.join(RUN, 'spirit', 'script.js'));
 const J = S.requireScript('spirit/job/joinStepsJob/script.js');
@@ -44,7 +32,6 @@ const contacts = spirit.requireScript('spirit/contact/engine/script.js');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
-// A jobs table as job.js's: ownNews(id, kind, data) answers the job whose data is the news; every call is recorded.
 function plantedJobs() {
   const said = [];
   const job = { id: 'spirit', data: {} };
@@ -60,7 +47,6 @@ test.run('a scratch node root is made with an identity of its own and nothing el
   return !!W.me || (W.root = null, false);
 }, test.limit.quick);
 
-// ── facts ──
 test.run('the facts of a node with nothing say it is not seated and has no relay, no contact and no face, and they carry no email field', 0.2, function () {
   if (!W.root) return false;
   const f = J.facts(W.root);

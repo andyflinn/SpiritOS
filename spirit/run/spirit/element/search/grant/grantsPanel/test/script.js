@@ -1,28 +1,12 @@
 'use strict';
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../../../script.js');
 
-// spirit/run/spirit/element/search/grant/grantsPanel/test/script.js
-// The tests of spirit/element/search/grant/grantsPanel/script.js, and of no other module (spec: ./script.md; goal/G41.16). The browser file
-// runs in node on a BARE window (rule/26): each element is put on the page only once the panel requires it, a stand-in
-// that keeps what the panel handed it: the selectors and the grant list (tested in their own folders). The panel knows no
-// table: its caller hands it the ID table and the grants table (Andy: "the callers (Grants and agent shell apps should
-// boody well know how to configure the damn grantsPanel element"); here a grants table shaped as the agent's is, so
-// nothing of the node's auth grants can be the panel's own. The node's bundles and api tree are stubs. It asks its verbs
-// through the spirit object (goal/G43.24; Andy: "every fucking element gets the interfaces it needs"), so no api.verb is
-// handed: the branches stand as spirit.js binds them, each verb a function answering its body or throwing its refusal; the
-// node's own branches by their script paths, a server's through spirit.requireScript of its path. Then the table it offers by
-// name, grantsPanel.nodeGrants (moved here from the Grants app), over the real grant branch's client, which its script requires
-// (goal/G49.21; goal/G49.39: a bundle's entries are the spirit.bundle.entry branch's, by owner, label and path, no number).
-// This is the one test file of its script (spirit/test/TEST_SYSTEM.md): the authSource and noWarning parts, once files of
-// their own, are sections at its end, run after the checks above and counted with them. One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/search/grant/grantsPanel/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SRC = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
@@ -30,7 +14,6 @@ const SRC = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 20; i++) await tick(); };
 
-// A node whose markup makes a child per tag; found by #id or [attr="value"], anywhere below it.
 const byId = {};
 function node(tag) {
   const heard = {}; let html = '';
@@ -66,18 +49,12 @@ function node(tag) {
   return n;
 }
 const TREE = { fs: { search: {}, loadFile: {} }, jobs: { list: {} } };
-// The caller's configuration: the ID table, as the contact selector takes it, and the grants table those IDs are granted
-// in, every call recorded.
 function config(w) {
   return {
     ids: { table: 'spirit.app.agent.job', key: 'id', label: 'label' },
     grants: { branch: 'agent.grant', key: 'job_id', label: 'job',
-      // Its rows as a grants table answers them (goal/G47.4): { key, label } with the row as JSON in label, every one at once.
-      // w.searchCap set, it answers that many at most and says more, as one packet does.
       search: function (text) {
         w.calls.push({ name: 'grants.search', args: text });
-        // Best first, as the node's search ranks by the text (cw): a row holding more of its words comes first, ties as
-        // the table holds them.
         const words = String(text || '').split(/[^\w]+/).filter(Boolean);
         const score = function (r) { const s = r.job_id + ' ' + r.path + ' ' + r.job; return words.filter(function (x) { return s.indexOf(x) !== -1; }).length; };
         const ranked = w.grantRows.map(function (r, i) { return { r: r, i: i, s: score(r) }; }).sort(function (a, b) { return b.s - a.s || a.i - b.i; });
@@ -86,19 +63,15 @@ function config(w) {
         return Promise.resolve({ items: items, more: items.length < all.length });
       },
       grant: function (id, p) { w.calls.push({ name: 'grants.grant', args: { id: id, path: p } }); return Promise.resolve(w.grantAnswer ? w.grantAnswer(id, p) : { ok: true }); },
-      // A revoked grant is gone from the table, as the node's is.
       revoke: function (id, p) {
         w.calls.push({ name: 'grants.revoke', args: { id: id, path: p } });
         w.grantRows = w.grantRows.filter(function (r) { return !(r.job_id === id && r.path === p); });
         return Promise.resolve({ ok: true });
       },
-      // Its own watch, as the auth cache manager hands it (goal/G41.28): fn(id + newline + path, row), answering its release.
       watch: function (fn) { w.grantWatchers.push(fn); return function () { w.grantWatchers = w.grantWatchers.filter(function (x) { return x !== fn; }); }; } },
   };
 }
 
-// A branch as spirit.js binds it (spirit/script.js, bind): each verb a function of its args, answering the body on a 2xx or
-// throwing { status, body }. No FS set rides on a branch (goal/G43.20).
 function bound(w, name, verbs) {
   const f = {};
   const call = function (verb, fn) { return function (args) {
@@ -113,31 +86,22 @@ function bound(w, name, verbs) {
 function world() {
   const w = { required: [], calls: [], bundles: [], ids: [], pickers: [], grantLists: [], grantAnswer: null, entriesOf: {}, treeAsked: 0, tree: null, busy: [], arming: [], grantRows: [], rowForms: [], grantWatchers: [], warnings: {}, confirms: [], confirmAnswer: true, ran: {} };
   const E = nestSearch({
-    // The shell's element shape (goal/G41.19): create(container, options) appends the control and answers it.
     'search.bundle': { create: function (c, opts) { const b = node('bundle'); b.container = c; b.opts = opts; b.value = ''; b.row = null; w.bundles.push(b); c.appendChild(b); return b; } },
     'search.contact': { create: function (c, opts) { const x = node('contact'); x.container = c; x.opts = opts || {}; x.value = ''; x.row = null; w.ids.push(x); c.appendChild(x); return x; } },
-    // The branch picker (goal/G49.39, box v12), tested in its own folder: its branch, its verb and its value by spirit path.
     'search.branch': { create: function (c, opts) { const f = node('picker'); f.container = c; f.opts = opts; f.branch = ''; f.verb = ''; f.value = ''; w.pickers.push(f); c.appendChild(f); return f; } },
-    // The busyButton (goal/G41.23), tested in its own folder: a stand-in that keeps the button and the request it is
-    // handed, and runs the request on a press, keeping what it answers.
     busyButton: { attach: function (button, opts) {
       const a = { button: button, opts: opts || {}, answers: [] };
       w.busy.push(a);
       button.addEventListener('click', function () { if (typeof a.opts.run === 'function') a.answers.push(a.opts.run()); });
       return button;
     } },
-    // The one-row form (goal/G41.27), tested in its own folder: a stand-in answering { root, span, button } as the real
-    // one does, its root appended to the container it is given.
     rowForm: { create: function (c, opts) {
       const f = { container: c, opts: opts || {}, root: node('<div>'), span: node('<span>'), button: node('<button>') };
       f.root.appendChild(f.span); f.root.appendChild(f.button); c.appendChild(f.root); w.rowForms.push(f);
-      // A press calls press, the mounter's request, and keeps what it answers, as the real one's busyButton waits on it.
       f.answers = [];
       f.button.addEventListener('click', function () { if (typeof f.opts.press === 'function') f.answers.push(f.opts.press()); });
       return f;
     } },
-    // The arming button (goal/G41.9), tested in its own folder: a stand-in that keeps the button and its options; the first
-    // press arms it, the second disarms it and runs, keeping what run answers.
     armingButton: { attach: function (button, opts) {
       const a = { button: button, opts: opts || {}, armed: false, answers: [] };
       w.arming.push(a);
@@ -150,8 +114,6 @@ function world() {
     } },
     'search.grant': { create: function (host, opts) { const l = { host: host, opts: opts || {}, redrawn: 0, list: { redraw: function () { l.redrawn += 1; } } }; w.grantLists.push(l); return l; } },
   });
-  // The node's own tables (goal/G49.21, G49.39): the entry branch, a bundle's entries by owner, label and path, the one dictionary
-  // both kinds of grant are made from; and the grant table, the node's grants table, nodeGrants' (below).
   const entryTable = bound(w, 'spirit.bundle.entry', {
     search: function (args) {
       const k = String((args && args.owner) || '') + '\n' + String((args && args.label) || '');
@@ -159,53 +121,39 @@ function world() {
     },
   });
   const grantTable = bound(w, 'spirit.grant', {
-    // spirit.grant.search answers whose grant it is as name (spirit/grant/auth/script.js search), the stream as label.
     search: function () { return { status: 200, body: { ok: true, items: [{ key: 'K1\nfs.search', label: JSON.stringify({ name: 'Bob', key: 'K1', path: 'fs.search' }) }, { key: 'K2\njobs.list', label: 'not json' }], more: true } }; },
     add: function (args) { return args.path === 'fs.search' ? { status: 409, body: { ok: false, code: 'already-granted', error: 'already granted' } } : { status: 200, body: { ok: true } }; },
     delete: function () { return { status: 200, body: { ok: true } }; },
   });
-  // The node's own branches by their script paths; a server's (jobs here) bound through spirit.requireScript of its path.
   const branches = { fs: bound(w, 'fs', { search: function () { return { status: 200, body: {} }; } }) };
   const servers = { jobs: bound(w, 'jobs', { list: function () { return { status: 200, body: {} }; } }) };
-  // ITS PARTS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ... never by
-  // writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a function... or
-  // fail/throw"): each element the panel draws with is the stand-in its path answers.
   const FILES = { 'spirit/element/search/bundle/script.js': function () { return E.search.bundle; }, 'spirit/element/search/contact/script.js': function () { return E.search.contact; },
     'spirit/element/search/branch/script.js': function () { return E.search.branch; }, 'spirit/element/search/grant/script.js': function () { return E.search.grant; },
     'spirit/element/busyButton/script.js': function () { return E.busyButton; }, 'spirit/element/rowForm/script.js': function () { return E.rowForm; },
     'spirit/element/armingButton/script.js': function () { return E.armingButton; } };
-  // goal/G49.21: a branch of the new shape, spirit/<x>/script.js, has its client at spirit/<x>/client/script.js.
   const companionOf = function (p) {
     const m = /^spirit\/(.+)\/api\.js$/.exec(String(p));
     const n = /^spirit\/(.+)\/script\.js$/.exec(String(p));
     const companion = m ? 'spirit/' + m[1] + '/data.js' : n ? 'spirit/' + n[1] + '/client/script.js' : '';
-    // By its path, through the page stand-in, which runs it in this window (goal/G49.6).
     if (companion && !w.ran[companion] && fs.existsSync(path.join(RUN, companion))) { w.ran[companion] = true; pageRequire(companion); }
   };
-  // goal/G49.23, box v22 Part 1: a branch carries what its client put out, its reads, as the loader's branch does, read at each use.
   Object.defineProperty(grantTable, 'client', { get: function () { return (win.spirit.grant || {}).client; } });
   Object.defineProperty(entryTable, 'client', { get: function () { return ((win.spirit.bundle || {}).entry || {}).client; } });
   const appApi = function (name) { return 'spirit/app/' + String(name || '') + '/api.js'; };
   const win = {
-    // No node level in the store (goal/G49.39, box v12): a branch's rows stand on its client at its place.
     spirit: {
       requireScript: function (p) {
         w.required.push(String(p));
         const server = Object.keys(servers).filter(function (k) { return appApi(k) === p; })[0];
         if (server) return Promise.resolve(servers[server]);
-        // The node's own branches by their script paths (goal/G49.6: never by a name): grant, the bundle entries, and fs.
         if (p === 'spirit/fs/script.js') return Promise.resolve(branches.fs);
         if (p === 'spirit/grant/script.js') { companionOf(p); return Promise.resolve(grantTable); }
         if (p === 'spirit/bundle/entry/script.js') { companionOf(p); return Promise.resolve(entryTable); }
-        // A branch's api.js: its real companion data.js run once on this window over the real data set, as the real api.js
-        // requires it (goal/G47.1), so the server jobs the test hands spirit.client reach the panel as the page's would, and
-        // the grant table's grants reach nodeGrants.
         companionOf(p);
         return Promise.resolve(FILES[p] ? FILES[p]() : {});
       },
      
       apiTree: function () { w.treeAsked += 1; return Promise.resolve(w.tree || TREE); },
-      // The spirit object's outcome as spirit.js has it: a call's answer as { status, body }, 0 when nothing answered.
       callOutcome: function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; }); },
       escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); } },
     document: { createElement: function (t) { return node('<' + t + '>'); }, getElementById: function (id) { return byId[id] || null; } },
@@ -217,7 +165,6 @@ function world() {
   win.window = win;
   win.spirit.readyPromise = Promise.resolve(win.spirit);
   const recorder = win.spirit.requireScript;
-  // The files of the tree it loads as they are, by their paths, through the page's requireScript (goal/G49.6).
   const REAL = [SUBJECT, 'spirit/client/script.js'];
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: function (p) { return REAL.indexOf(p) !== -1 || /^spirit\/.+\/data\.js$/.test(p) || /^spirit\/.+\/client\/script\.js$/.test(p); } });
   const pageRequire = win.spirit.requireScript;
@@ -229,10 +176,8 @@ function world() {
   return w;
 }
 
-// THE ELEMENT NAMES SINCE goal/G43.18: a stand-in keyed by its place, 'search.contact' and so on, nested where the page has it.
 function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
 
-// What the world and the tests make, for the tests after them.
 let w, E, GP, code, unset, box, cfg, rf, inSpan, filterId, filterPicker, formId, gl, sels, D, dep, grantBtn, press, at0, gb, gbusy, gReq, gSettled, g, A, found;
 const pass = function (r) { return sels.every(function (f) { return typeof f.test !== 'function' || f.test(r) > 0; }); };
 const NIGHT = { job_id: 'J1', path: 'fs.search', job: 'Night' };
@@ -244,14 +189,11 @@ test.run('the grants panel runs on a bare window', 0.2, async function () {
   code = SRC.replace(/\/\/.*$/gm, '');
   w = world();
   await settle();
-  // goal/G43.32, G49.23: the elements stand at their paths on the spirit object itself, spirit.element.
   E = (w.win.spirit.element || {});
-  // Since goal/G43.32 the panel stands in the grant search: spirit.element.search.grant.grantsPanel.
   GP = ((E.search || {}).grant || {}).grantsPanel;
   return true;
 }, test.limit.quick);
 
-// a shell element that loads what it uses itself (rule/26), and knows no table
 test.run('it requires spirit/element/search/contact/script.js', 0.2, function () {
   if (!w) return false;
   return w.required.indexOf('spirit/element/search/contact/script.js') !== -1 ? true : false;
@@ -260,7 +202,6 @@ test.run('it requires spirit/element/search/bundle/script.js', 0.2, function () 
   if (!w) return false;
   return w.required.indexOf('spirit/element/search/bundle/script.js') !== -1 ? true : false;
 }, test.limit.quick);
-// goal/G49.39, box v12: the branch picker takes the api picker's place in grants.
 test.run('it requires the branch picker, spirit/element/search/branch/script.js', 0.2, function () {
   if (!w) return false;
   return w.required.indexOf('spirit/element/search/branch/script.js') !== -1 ? true : false;
@@ -273,25 +214,16 @@ test.run('it requires no data script', 0.2, function () {
   if (!w) return false;
   return !w.required.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
 }, test.limit.quick);
-// The grants table and the ID table are its caller's; the node's bundles and their entries (spirit.bundle, spirit.bundle.entry)
-// are the one dictionary both kinds of grant are made from, so a bundle's entries are the panel's to read.
-// The panel itself, create(): the node's grants table beside it (nodeGrants, below) is one its caller picks by name.
-// goal/G43.32: create() runs up to where the script places itself, as it ran up to E.grantsPanel = before.
 test.run('the panel names no grants or ID table: no grant table verb, not nodeGrants, no agent verb, no loopback location, no branch', 0.2, function () {
   if (!code) return false;
-  // create's code ends where the script hands itself out, module.exports, as the loader places it (goal/G49.9, box v5;
-  // Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw").
   const end = code.indexOf('module.exports');
   const made = end > code.indexOf('function create(') ? code.slice(code.indexOf('function create('), end) : '';
   return made.length > 0 && !/auth\.(grant|revoke|search)\b|spirit\.grant\b|'spirit\/grant\/script\.js'|nodeGrants|data\.auth|data\.grant\b|agent\.|loopback:\/\/|contact\.search|job_id|'grants'|"grants"/.test(made) ? true : false;
 }, test.limit.quick);
-// Andy: "every fucking element gets the interfaces it needs".
 test.run('it asks its verbs through the spirit object, with no api.verb and no api.escapeHtml', 0.2, function () {
   if (!code) return false;
   return !/\.verb\s*\(|\bapi\.(verb|escapeHtml)\b/.test(code) ? true : false;
 }, test.limit.quick);
-// Since goal/G47.4 (no deprecated) it follows no server jobs, so the job branch's interface is not its to load (cw).
-// goal/G49.21, G49.39: the grant branch's interface and the entry branch's, whose entries a bundle's paths are; no spirit.branch.
 test.run("it requires the grant branch's interface, spirit/grant/script.js, and the entry branch's, spirit/bundle/entry/script.js, and not the job branch's or spirit/branch/script.js", 0.2, function () {
   if (!w) return false;
   return (w.required.indexOf('spirit/grant/script.js') !== -1 && w.required.indexOf('spirit/bundle/entry/script.js') !== -1 &&
@@ -301,8 +233,6 @@ test.run('it registers spirit.element.search.grant.grantsPanel.create', 0.2, fun
   if (!w) return false;
   return GP && typeof GP.create === 'function' ? true : false;
 }, test.limit.quick);
-// Unconfigured, it mounts and says so, throwing nothing (goal/G41.19, box v23: "throws nothing even when unconfigured
-// (it says it is not configured)").
 test.run('made without its ID table or its grants table, it throws nothing', 0.2, async function () {
   if (!GP || typeof GP.create !== 'function') return false;
   unset = [];
@@ -326,29 +256,18 @@ test.run('the unconfigured panel\'s destroy empties the host', 0.2, function () 
   return unset.every(function (u) { return u.empties; }) ? true : false;
 }, test.limit.quick);
 
-// the grant form, a rowForm: ➕ [ID] [bundle] [Grant] (goal/G41.27)
-// Andy, on G41.27: "grantsPanel:\n\n➕ [choose an ID… ▾][choose a bundle… ▾][Grant]". The box: "new shell element:
-// rowForm",
-// "spirit.element.spirit.element.rowForm.create(container, { icon, button }) -> { root, span, button }", "The mounter drops
-// its form elements into span and wires the button itself (a busyButton or a click)." Since goal/G47.1 (Q20) it hands the
-// rowForm its request as press.
 test.run('it makes one bundle selector, three ID selectors (form, filter, delete row) and two api selectors (filter, delete row)', 0.2, async function () {
   if (!GP || typeof GP.create !== 'function') return false;
   box = node('panel');
   cfg = config(w);
   GP.create(box, Object.assign({}, cfg));
   await settle();
-  // The grant form is the ➕ one: the panel makes a second rowForm, the ❌ delete row (goal/G47.4).
   rf = w.rowForms.filter(function (f) { return f.opts.icon === '➕'; })[0];
-  // Where a selector stands in the form's span: itself, or the slot it was made in.
   inSpan = function (el) { if (!rf) return -1; return rf.span.kids.findIndex(function (k) { return k === el || k === el.container || (k.kids || []).indexOf(el) !== -1; }); };
-  // The filters are the selectors in neither row form's span.
   const inAForm = function (el) { return w.rowForms.some(function (f) { return f.span.kids.some(function (k) { return k === el || k === el.container || (k.kids || []).indexOf(el) !== -1; }); }); };
-  // The filter's ID selector says every ID when none is chosen; the form's has no such choice.
   filterId = w.ids.filter(function (c) { return !!c.opts.all && !inAForm(c); })[0];
   filterPicker = w.pickers.filter(function (f) { return !inAForm(f); })[0];
   formId = w.ids.filter(function (c) { return c !== filterId && inSpan(c) !== -1; })[0];
-  // Since goal/G47.4 the delete row holds an ID selector and a branch picker of its own (goal/G49.39).
   return w.bundles.length === 1 && w.ids.length === 3 && w.pickers.length === 2 ? true : false;
 }, test.limit.quick);
 test.run('each selector is made with a container of its own, by its create with that container and options', 0.2, function () {
@@ -383,17 +302,11 @@ test.run('the rowForm\'s button is the Grant, the grant its press', 0.2, functio
   return !!rf && typeof rf.opts.press === 'function' ? true : false;
 }, test.limit.quick);
 
-// its selectors go into the search's 🪣 row: no filter line of its own (goal/G41.26)
-// Andy, on G41.26: "any searchSelector in our system must go into the probabilitySearch's selectorRow, so that the
-// user-can see, which elements belong to the search.", and "do it for all probabilitySearch object in the new
-// face-shell. go." The shape (cw, under that go): the grant panel hands its ID selector and branch picker to the 🪣 row, its
-// own filter line goes, and its deprecated becomes a plain 🗜 toggle.
 test.run('it draws no filter line of its own, and no deprecated button', 0.2, function () {
   if (!box) return false;
   const html = box.innerHTML;
   return filterId && filterPicker && !/data-grants="filters"/.test(html) && !/data-grants="deprecated"/.test(html) ? true : false;
 }, test.limit.quick);
-// the list: the grant list, of the same grants table, the one box that fills (rule/16)
 test.run('one grant list, handed the grants table it was given, in a fill box', 0.2, function () {
   if (!box) return false;
   gl = w.grantLists[0];
@@ -401,7 +314,6 @@ test.run('one grant list, handed the grants table it was given, in a fill box', 
   return w.grantLists.length === 1 && gl && gl.opts.grants === cfg.grants && /\bfill\b/.test(String(gl.host.className || '')) ? true
     : false;
 }, test.limit.quick);
-// WHAT IT NEEDS, IT REQUIRES ITSELF (goal/G43.24): mounted with no api, it hands the grant list none.
 test.run('it hands the grant list no api: its rows\' arming buttons hear a click elsewhere themselves', 0.2, function () {
   if (!gl) return false;
   return !('api' in gl.opts) ? true : false;
@@ -417,7 +329,6 @@ test.run('it hands the grant list its selectors: the ID filter, then the branch 
     : false;
 }, test.limit.quick);
 
-// the selectors narrow it, by the grants table's own key field
 test.run('with nothing chosen, every grant passes', 0.2, function () {
   if (!gl) return false;
   return pass(NIGHT) && pass(DAY) ? true : false;
@@ -447,9 +358,6 @@ test.run('a verb chosen narrows to that verb', 0.2, function () {
   return r;
 }, test.limit.quick);
 
-// NO DEPRECATED (goal/G47.4; Andy: "get rid of that deprecated filter and the field in the database if it's there as well,
-// what the hell is it even for?"). It was no field: the panel read the node's api tree and hid a grant no server served
-// today. It goes: no filter of it, nothing handed to the list to judge it by, no tree read and no servers followed for it.
 test.run('it hands the grant list no deprecated filter', 0.2, function () {
   if (!gl) return false;
   return !(gl.opts.filters || []).some(function (f) { return f && /deprecated/i.test(String(f.name || '') + String(f.word || '')); }) ? true : false;
@@ -475,20 +383,11 @@ test.run('grantsPanel.js names no deprecated', 0.2, function () {
   return !/deprecated/i.test(code || '') ? true : false;
 }, test.limit.quick);
 
-// the grants app, goal/G47.4 (box): "the dropdown filters are include ID (contact), branch and verb (if a
-// branch is selected)", "for any dropdown the default is (unselected==ALL)", "the search therefore must find any user that
-// has grants for any branch/verb combination", "every row still has a revoke button.", "sticky, at the bottom, a rowForm:
-// ❌ \"Delete all Grants you see\" [Delete-armingButton]". Andy, on its chat: "the more i modify the search, the more records
-// will be cached i'll be able to zero in on things i can delete.. if i delete the first few of your grants invisible ones
-// will become visible, right now i cant even fucking find ANYTHING." The verb half showing only once a branch is chosen is
-// the branch picker's, tested in its own folder.
 test.run('its branch filter says every branch when none is chosen, in its placeholder and its first row', 0.2, function () {
   const pk = filterPicker;
   if (!pk) return false;
   return /\bevery branch\b/i.test(String(pk.opts.all || '')) && /\bevery branch\b/i.test(String(pk.opts.placeholder || '')) ? true : false;
 }, test.limit.quick);
-// The search must find any user (box): a filter chosen asks the grants table's search again, so what comes is cached and
-// the exact filter picks from it.
 let searched;
 test.run('choosing an ID asks the grants table\'s search again, with that ID in its text', 0.2, async function () {
   if (!filterId) return false;
@@ -523,20 +422,11 @@ test.run('choosing a verb asks the grants table\'s search again, with its branch
   return s.some(function (c) { const t = String(c.args); return t.indexOf('desk') !== -1 && t.indexOf('chat') !== -1; }) ? true : false;
 }, test.limit.quick);
 
-// the delete row, sticky at the bottom (box): "a rowForm for delete: ❌ [ID-dropdown] [branch-dropdown] [verb-dropdown]
-// [Delete-armingButton]. It acts on what is chosen in it, not on what the list shows", "only a contact selected: every
-// grant of that contact is revoked", "a contact and a branch selected: every grant of that branch is revoked for that
-// contact", "all three selected: only the one grant row for that contact, branch and verb.", "No new verb: the node revokes
-// one exact grant, so the panel searches the chosen contact, branch and verb, revokes each match, and asks again until none
-// is left." The branch and verb dropdowns are the branch picker's two halves (goal/G49.39; its verb half shows once a branch is chosen).
-// Here the grants table answers at most two rows at a time, saying more, and a revoked grant is gone from it, so one
-// search alone cannot find every grant of a contact.
 let del, delArm, delAt, delId, delPicker;
 const ROWS = [{ job_id: 'J1', path: 'fs.search', job: 'Night' }, { job_id: 'J1', path: 'jobs.list', job: 'Night' },
   { job_id: 'J2', path: 'fs.loadFile', job: 'Day' }, { job_id: 'J1', path: 'fs.loadFile', job: 'Night' }, { job_id: 'J1', path: 'gone.verb', job: 'Night' }];
 const revoked = function () { return w.calls.slice(delAt).filter(function (c) { return c.name === 'grants.revoke'; }).map(function (c) { return c.args.id + ' ' + c.args.path; }).sort(); };
 const inDel = function (el) { return !!del && del.span.kids.some(function (k) { return k === el || k === el.container || (k.kids || []).indexOf(el) !== -1; }); };
-// Chooses in the delete row: a contact, a branch and a verb ('' for none), then two presses, arming and confirming.
 const deleteWith = async function (id, branch, verb) {
   w.grantRows = ROWS.map(function (r) { return Object.assign({}, r); });
   w.searchCap = 2;
@@ -621,7 +511,6 @@ test.run('it acts on what is chosen in it, not on what the list\'s filters choos
   return JSON.stringify(r) === JSON.stringify(['J1 fs.search']) ? true : false;
 }, test.limit.quick);
 
-// Grant: the bundle's branches, through the grants table it was handed
 test.run('with no bundle or no ID chosen, Grant asks nothing', 0.2, async function () {
   if (!box) return false;
   D = w.win.spirit.client;
@@ -631,7 +520,6 @@ test.run('with no bundle or no ID chosen, Grant asks nothing', 0.2, async functi
   press(); await settle();
   return !w.calls.slice(at0).some(function (c) { return c.name === 'grants.grant'; }) ? true : false;
 }, test.limit.quick);
-// goal/G49.39, box v12: a bundle is known by its owner and label, an entry by its bundle and one path; no number.
 test.run("Grant reads the chosen bundle's entries by asking spirit.bundle.entry.search for that bundle's owner and label, no number", 0.2, async function () {
   if (!press) return false;
   if (!formId || !w.bundles[0]) return false;
@@ -662,8 +550,6 @@ test.run('Grant reads no grant again', 0.2, function () {
   if (!press) return false;
   return !w.calls.slice(at0).some(function (c) { return c.name === 'grants.search'; }) ? true : false;
 }, test.limit.quick);
-// Andy: "EVERY FUCKING ELEMENT is verified to make sure when it changes shit it listens to fucking update via the spirit
-// object": the grants it sent come back through the grants table's own watch, and the panel says they arrived.
 test.run('a grant it sent, arriving through the grants table\'s watch, is said as arrived', 0.2, async function () {
   if (!press) return false;
   const said0 = box.innerHTML;
@@ -677,9 +563,6 @@ test.run('a grant refused for another reason says so', 0.2, async function () {
   press(); await settle();
   return /owner-only|owner only/.test(box.innerHTML) ? true : false;
 }, test.limit.quick);
-// ONE FAILED PATH STOPS NO OTHER (goal/G47.5; Andy: "when i tried to grant the faulty bundle, the grant-loop seemed to have
-// exited the loop when it encountered a non-existing verb.... it should have registered the rest...."): the bundle's first
-// path (jobs.list) fails outright, its grant throwing; the paths after it are granted all the same, and the failed one said.
 let failAt = 0;
 test.run('a grant that fails outright on one path still grants every other path of the bundle', 0.2, async function () {
   if (!press) return false;
@@ -697,8 +580,6 @@ test.run('the path that failed is said as not granted, and only it', 0.2, functi
   return r;
 }, test.limit.quick);
 
-// no warning before a grant (goal/G43.27)
-// Andy: "compare that to giving a linux user root authority, he then can fuck up the whole system, not our problem."
 let conf0;
 test.run('Grant reads no <verb>.warning.txt', 0.2, async function () {
   if (!press) return false;
@@ -724,20 +605,11 @@ test.run('the grant goes out at once', 0.2, function () {
 test.run('grantsPanel.js holds no warning reading and no confirm', 0.2, function () {
   return !/warning\.txt|window\.confirm/.test(fs.readFileSync(path.join(RUN, 'spirit', 'element', 'search', 'grant', 'grantsPanel', 'script.js'), 'utf8').replace(/\/\/[^\n]*/g, '')) ? true : false;
 }, test.limit.quick);
-// That no <verb>.warning.txt is left in the tree, the old auth folder's grant.warning.txt among them, is the general test's,
-// the old general rules module (split into the rule modules with goal/G49.27) (goal/G47.1). The noWarning part once at the end of this file said the same as the
-// two checks above, and is folded into them.
 
-// Grant waits, busy, until every grant is answered (goal/G41.23; box: "first users: Ask in the agent's Update model list, and
-// Grant in the grants panel"). Since goal/G47.1 (Q20; Andy: "mark the button busy from press until the mounter's answer
-// comes") the grant is the rowForm's press, and the rowForm's own busyButton waits on it: a second one attached to the same
-// button was cleared by the first at once.
 test.run('it attaches no busyButton of its own: the rowForm\'s waits on its press', 0.2, function () {
   if (!w) return false;
   return w.busy.length === 0 ? true : false;
 }, test.limit.quick);
-// The panel may draw its form again when it says something: its Grant button is found again.
-// Since goal/G41.27 it is the rowForm's button.
 test.run('its Grant is handed to the rowForm as press, the grant its request', 0.2, function () {
   if (!box) return false;
   gb = rf ? rf.button : null;
@@ -767,13 +639,9 @@ test.run('the request settles once every grant is answered, so the button is pla
   return gSettled ? true : false;
 }, test.limit.quick);
 
-// grantsPanel.nodeGrants: the node's own grants table, one a caller picks by name (goal/G43.24)
-// goal/G43.24: "Still its own: the panel's data source, auth.search and auth.grant / auth.revoke over the auth cache
-// (GR_GRANTS). It moves into grantsPanel." Since goal/G49.21: spirit.grant.search, add and delete over the grant branch's client.
 test.run('grantsPanel.nodeGrants\'s branch is a handle on the grant client\'s branch, keyed by key, labelled by label', 0.2, function () {
   if (!GP) return false;
   g = GP.nodeGrants;
-  // goal/G49.23: the grant branch's client, at its path spirit.grant.client, never the store by a short name.
   A = (w.win.spirit.grant || {}).client;
   return !!g && !!A && !!g.branch && typeof g.branch.whole === 'function' && g.branch.path === A.branch && g.key === 'key' && g.label === 'label' ? true : false;
 }, test.limit.quick);
@@ -795,7 +663,6 @@ test.run('the search of nodeGrants asks spirit.grant.search with the text and an
   const s = w.calls.slice(at)[0];
   return s && s.name === 'spirit.grant.search' && s.args.text === 'bo' && found && Array.isArray(found.items) && found.more === true ? true : false;
 }, test.limit.quick);
-// Found by cw live (goal/G41.16): spirit.grant.search (auth.search before goal/G49.21) says whose grant it is as name, and the panel reads its table's label field.
 test.run('a found grant carries whose it is in the table\'s label field, label', 0.2, function () {
   if (!found || !Array.isArray(found.items)) return false;
   let hit = null; try { hit = JSON.parse(found.items[0].label); } catch (e) { hit = null; }
@@ -824,8 +691,6 @@ test.run('the revoke of nodeGrants asks spirit.grant.delete with the key and the
   const rv = w.calls.slice(at)[0];
   return rv && rv.name === 'spirit.grant.delete' && rv.args.key === 'K3' && rv.args.path === 'jobs.list' && rvd && rvd.ok === true ? true : false;
 }, test.limit.quick);
-// WHO ASKS FOR A CHANGE LISTENS FOR IT (goal/G41.27, G41.28): a grant the node's job spirit.grant hands (goal/G49.21) comes
-// back through watch.
 let heard, off;
 test.run('the watch of nodeGrants hears a grant in the grant branch\'s client as <key>\\n<path> with its row, once revoked none', 0.2, function () {
   if (!g || !A) return false;
@@ -843,19 +708,12 @@ test.run('its release ends the watch', 0.2, function () {
   return typeof off === 'function' && heard.length === 2 ? true : false;
 }, test.limit.quick);
 
-// ── THE AUTHSOURCE PART (once its own file; one test file per script: spirit/test/TEST_SYSTEM.md) ──
-// GRANTS' DATA SOURCE IS grantsPanel'S (goal/G43.24, requirement 6; spec: ./script.md, section "authSource"). The box: "Still its
-// own: the panel's data source, auth.search and auth.grant / auth.revoke over the auth cache (GR_GRANTS). It moves into
-// grantsPanel." Andy: "no i want those apps to basically be wrappers for spirit/element/ things....". grantsPanel.js read as
-// it is, comments stripped.
-// authSource: Grants' data source is grantsPanel's (goal/G43.24); the box, 6: Grants' data source "moves into grantsPanel"
 function codeOf(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
 let panel = '';
 test.run('spirit/element/search/grant/grantsPanel/script.js is there', 0.2, function () {
   panel = codeOf(path.join(RUN, 'spirit', 'element', 'search', 'grant', 'grantsPanel', 'script.js'));
   return panel.length > 0 ? true : false;
 }, test.limit.quick);
-// goal/G49.21: auth.search, auth.grant and auth.revoke are spirit.grant.search, add and delete.
 test.run('Grants\' data source has moved into grantsPanel, which asks spirit.grant.search', 0.2, function () {
   return /'spirit\/grant\/script\.js',\s*'search'/.test(panel) ? true : false;
 }, test.limit.quick);

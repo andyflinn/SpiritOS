@@ -1,11 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/element/mdViewer/test/script.js
-// The tests of spirit/element/mdViewer/script.js, and of no other module (spec: ./script.md; goal/G49.62, box v5, step 4 and 5). Asked of a
-// real browser: a scratch node and a Chrome page on its face, which loads markdown-it by its own script tag (step 2); the viewer is mounted alone.
-// Andy, 2026-12-09 10:15: "a standard element spirit.element.mdViewer to wrap it", and (G49.59) "makes md files look as pretty as the VSCode
-// Preview"; the box: create(container, { text }) answers { setText(text), destroy() }; headings, lists, tables, quotes, links, code blocks; code
-// blocks coloured by the CodeMirror modes the repository has; "raw html in the text is shown as text, never run".
 
 const SPIRIT = require('../../../script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -19,7 +13,6 @@ test.after(function () {
   if (node && node.child) node.child.kill();
 });
 const ev = function (expr) { return X.page.evaluate(expr).catch(function () { return null; }); };
-// A viewer mounted in a box of its own, handed the text; the box's id says which.
 const MOUNT = function (id, text) {
   return '(function () { var c = document.createElement("div"); c.id = ' + JSON.stringify(id) + '; c.style.cssText = "width:600px;height:400px"; document.body.appendChild(c);' +
     ' return window.spirit.readyPromise.then(function () { return spirit.requireScript(' + JSON.stringify(PLACE) + '); }).then(function (E) {' +

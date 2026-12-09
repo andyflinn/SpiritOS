@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/tempFolder/test/script.js
-// The tests of spirit/tempFolder/script.js, and of no other module (spec: ./script.md; goal/G47.1, the box, OTHER STUFF, no
-// pollution: names and folders). Every folder it makes is under the system temp folder and removed after.
 require('../../script.js');
 const fs = require('fs');
 const os = require('os');
@@ -11,9 +8,6 @@ const crypto = require('crypto');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// IT EXPOSES AN OBJECT, NEVER A BARE FUNCTION (goal/G49.16, Andy: "A FUNCTION MUST ALWAYS BE INSTALLED INSIDE A CONTAINING
-// OBJECT. PERIOD!"; box v4: "spirit/tempFolder/script.js { tempFolder, path }"): asked in a process of its own, spirit.requireScript answers an
-// object holding tempFolder and path, each a function.
 test.run('spirit/tempFolder/script.js exposes an object holding tempFolder and path, never a bare function', 0.2, function () {
   const P = require('path');
   let run = __dirname;
@@ -26,9 +20,8 @@ test.run('spirit/tempFolder/script.js exposes an object holding tempFolder and p
 const FILE = path.join(RUN, 'spirit', 'tempFolder', 'script.js');
 let T = null;
 const made = [];
-test.after(function () { made.forEach(function (d) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } }); });
+test.after(function () { made.forEach(function (d) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {  } }); });
 
-// A run of its own, with a key of its own, in the system temp folder.
 const KEY = 'zz-test-public-key';
 const FAKE_RUN = fs.mkdtempSync(path.join(os.tmpdir(), 'spirit-tempFolder-run-'));
 made.push(FAKE_RUN);
@@ -36,13 +29,11 @@ fs.mkdirSync(path.join(FAKE_RUN, 'spirit', 'state'), { recursive: true });
 fs.writeFileSync(path.join(FAKE_RUN, 'spirit', 'state', 'identity.json'), JSON.stringify({ publicKey: KEY }));
 const NODE = crypto.createHash('sha256').update(KEY).digest('hex').slice(0, 16);
 
-// Its place since goal/G49.23: on the spirit object itself, spirit.tempFolder (no spirit.required).
 test.run('it loads through spirit.requireScript and stands at spirit.tempFolder', 0.4, function () {
   if (!fs.existsSync(FILE)) return false;
   T = spirit.requireScript('spirit/tempFolder/script.js').tempFolder;
   return typeof T === 'function' && !!spirit.tempFolder && spirit.tempFolder.tempFolder === T || false;
 }, test.limit.quick);
-// The box: "the system temp folder, then spirit, then the node, then the route".
 test.run('a job\'s folder is the system temp folder, then spirit, then the node, then the route', 0.4, function () {
   if (!T) return false;
   const d = T('spirit.app.zzJob', { run: FAKE_RUN }); made.push(path.join(os.tmpdir(), 'spirit', NODE));
@@ -53,7 +44,6 @@ test.run('a suite\'s path makes a folder of each of its parts', 0.4, function ()
   const d = T('spirit/zz/test/zzSuite', { run: FAKE_RUN });
   return d === path.join(os.tmpdir(), 'spirit', NODE, 'spirit', 'zz', 'test', 'zzSuite') && fs.statSync(d).isDirectory() || false;
 }, test.limit.quick);
-// "The node is named by the first 16 hex characters of the hash of its key."
 test.run('the node is named by the first 16 hex characters of the sha256 of its key', 0.4, function () {
   if (!T) return false;
   return path.basename(path.dirname(T.path('zzRoute', { run: FAKE_RUN }))) === NODE || false;
@@ -65,12 +55,10 @@ test.run('two runs with different keys never share a folder', 0.4, function () {
   fs.writeFileSync(path.join(other, 'spirit', 'state', 'identity.json'), JSON.stringify({ publicKey: 'zz-other-key' }));
   return T.path('zzRoute', { run: other }) !== T.path('zzRoute', { run: FAKE_RUN }) || false;
 }, test.limit.quick);
-// "No process id in a temp path."
 test.run('no process id is in the path', 0.4, function () {
   if (!T) return false;
   return T.path('spirit.app.zzJob', { run: FAKE_RUN }).split(path.sep).indexOf(String(process.pid)) === -1 || false;
 }, test.limit.quick);
-// "made empty when asked"
 test.run('asked again, it hands the folder back empty', 0.4, function () {
   if (!T) return false;
   const d = T('spirit.app.zzEmpty', { run: FAKE_RUN });
@@ -95,9 +83,6 @@ test.run('a run with no key yet is named by its own path, hashed the same way', 
   return path.basename(path.dirname(T.path('zzRoute', { run: bare }))) === want || false;
 }, test.limit.quick);
 
-// IT LEAVES NO GARBAGE (goal/G49.23; Andy: "make sure spirit/tempFolder/ leaves NO garbage, use tests to ensure that"): a
-// test or a process that is killed, by its time limit or a crash, never cleans its own spot; so each spot is marked with the
-// process that asked for it, and every hand-out removes the spots whose process is gone. A live process's spots stay.
 const CP = require('child_process');
 function childMakes(route, stay) {
   const code = "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder(" + JSON.stringify(route) + "); process.stdout.write(d + '\\n');" + (stay ? ' setInterval(function () {}, 1000);' : '');
@@ -123,7 +108,7 @@ test.run('a spot whose process still runs stays through another hand-out', 0.2, 
     if (!dir || !fs.existsSync(dir)) return false;
     made.push(T2.tempFolder('zzLeft/another'));
     return fs.existsSync(dir) || false;
-  } finally { try { kid.kill(); } catch (e) { /* gone */ } made.push(dir); }
+  } finally { try { kid.kill(); } catch (e) {  } made.push(dir); }
 }, test.limit.slow, { why: 'it runs a child process and waits for its spot' });
 test.run('a process\'s own spot stays through its own next hand-out', 0.2, function () {
   const T2 = S.requireScript('spirit/tempFolder/script.js');
@@ -133,11 +118,6 @@ test.run('a process\'s own spot stays through its own next hand-out', 0.2, funct
   return fs.existsSync(mine) || false;
 }, test.limit.quick);
 
-// EVERY NODE'S ROOT IS SWEPT (goal/G49.27; Andy: "the test system is STILL littering all over the TEMP folders"; cw measured 191
-// run folders in his Windows temp, most holding only .owners): a hand-out in a fresh process sweeps every root under
-// <tmp>/spirit, not its own alone. Three planted roots of other nodes: one with a spot of a dead process (the spot goes, and with
-// no live owner left and an hour untouched the root goes too), one with no owner at all and an hour old (it goes whole), and one
-// whose owner is this test, alive, though as old (it stays).
 const os2 = require('os');
 const ROOTS = path.join(os2.tmpdir(), 'spirit');
 function plantRoot(name, ownerPid, ageMs) {
@@ -159,7 +139,6 @@ test.run('a hand-out in a fresh process sweeps three planted roots of other node
   PLANT.dead = plantRoot('zzRootDead' + process.pid, DEAD, 2 * 3600000);
   PLANT.none = plantRoot('zzRootNone' + process.pid, null, 2 * 3600000);
   PLANT.live = plantRoot('zzRootLive' + process.pid, process.pid, 2 * 3600000);
-  // the planted spots' mtimes were set on the roots after writing into them; the hand-out runs in a process of its own
   const r = CP.spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('zzSweepAll/one'); process.stdout.write(d);"], { cwd: RUN, encoding: 'utf8', timeout: 20000 });
   if (r.stdout) made.push(r.stdout);
   return (r.status === 0 && !!r.stdout) || false;
@@ -172,7 +151,7 @@ test.run('a root no process owns, untouched for an hour, is removed whole', 0.2,
 }, test.limit.quick);
 test.run('a root whose owner still runs stays, its spot with it, however old', 0.2, function () {
   const kept = !!PLANT.live && fs.existsSync(PLANT.live.spot);
-  if (PLANT.live) try { fs.rmSync(PLANT.live.root, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
+  if (PLANT.live) try { fs.rmSync(PLANT.live.root, { recursive: true, force: true }); } catch (e) {  }
   return kept || false;
 }, test.limit.quick);
 test.run('the socket file of a door stands directly in the system temp folder, short, the same for the same checkout and app, outside spirit/', 0.2, function () {

@@ -1,30 +1,23 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/deadPathRules/test/script.js
-// THE DEAD PATH RULES MODULE ON A REPOSITORY OF ITS OWN (goal/G49.42; spec: ./script.md). The box: "Each module has its own test
-// ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red." ../script.js judges
-// the documents planted, its tests kept here and not reported, and the verdict of each document under its title is read.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/deadPathRules/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/deadPathRules/test/script';
 const ROOT = tempFolder(ROUTE);
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
 const TITLE = 'every path a document names stands in the repository';
 const RUN = path.join(ROOT, 'spirit', 'run');
 function write(at, text) { fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 
-// What stands: one script in the run, one host script at the root.
 write(path.join(RUN, 'spirit', 'zzStands', 'script.js'), "'use strict';\nmodule.exports = {};\n");
 write(path.join(RUN, 'spirit', 'here', 'script.js'), "'use strict';\nmodule.exports = {};\n");
 write(path.join(ROOT, 'bash', 'tool'), '#!/bin/sh\n');
-// The documents, each a case.
 const DOCS = {
   'KEEPS.md': 'The script `spirit/here/script.js`, run by bash/tool, and its folder spirit/here/.\n',
   'spirit/run/spirit/here/NEAR.md': 'Beside me: script.js. From the run: spirit/here/script.js.\n',
@@ -39,10 +32,8 @@ const DOCS = {
   'andy/NOTES.md': 'Andy\'s own notes name spirit/gone/script.js.\n',
   'platform/wsl/testState.md': 'A report publishData wrote names spirit/gone/script.js.\n',
 };
-// Not the rule's documents: Andy's own notes and the reports publishData writes.
 const LEFT_OUT = ['andy/NOTES.md', 'platform/wsl/testState.md'];
 Object.keys(DOCS).forEach(function (d) { write(path.join(ROOT, d), DOCS[d]); });
-// The scripts, each a case of its comments, in the run.
 const SCRIPTS = {
   'spirit/keeps/script.js': "'use strict';\n// spirit/run/spirit/keeps/script.js, beside spirit/here/script.js; Andy: \"spirit/gone/script.js moves here\".\n/* run by bash/tool */\nmodule.exports = {};\n",
   'spirit/inCode/script.js': "'use strict';\n// Its own path: spirit/run/spirit/inCode/script.js.\nconst OLD = 'spirit/gone/script.js';\nmodule.exports = { OLD: OLD };\n",
@@ -63,7 +54,6 @@ try {
   made = true;
 } catch (e) { made = false; }
 
-// What checks says, kept and not reported: under the title, the verdict for each document, true, false, or null when not judged.
 const V = { docs: null, of: {}, scripts: null, ofScript: {} };
 const COMMENT_TITLE = 'every path a comment names stands in the repository';
 async function judged() {

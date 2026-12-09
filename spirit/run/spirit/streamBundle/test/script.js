@@ -1,10 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/streamBundle/test/script.js
-// The tests of spirit/streamBundle/script.js (spec: ./script.md; goal/G48.7). Andy: "spirit/server/app/script.js and console would
-// need to share the module that unpacks the collated stream packages, i would NOT want that to be done in two places", and
-// Q1, where it lives: "the module is spirit/streamBundle/script.js". The box: both halves of a bundle and nothing else, pack and
-// unpack; the app server packs and unpacks with it, and parses no delivery's json itself.
 
 const fs = require('fs');
 const path = require('path');
@@ -13,20 +8,16 @@ const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const limits = S.requireScript('spirit/limits/script.js');
 
-// The module, or null while it does not stand (every check below is then red, never a crash).
 let B = null;
 try { B = S.requireScript('spirit/streamBundle/script.js'); } catch (e) { B = null; }
 const has = function (name) { return !!B && typeof B[name] === 'function'; };
 
-// One delivery, as the publisher sends it: the bundle's JSON as the json string of a listener request. Its room is the
-// app server's own, half a sealed packet less 512 bytes for its envelope (spirit/server/app/script.js, BUNDLE_ROOM).
 const ROOM = Math.floor(limits.SEALED_MAX / 2) - 512;
 const deliveryBytes = function (bundle) { return Buffer.byteLength(JSON.stringify({ json: JSON.stringify(bundle) }), 'utf8'); };
 const entry = function (n, size) { return { run: 'r1', n: n, row: { item: { id: 'a' + n, title: 'x'.repeat(size || 40) } } }; };
 const many = function (count, size) { const out = []; for (let i = 1; i <= count; i++) out.push(entry(i, size)); return out; };
 const ids = function (list) { return Array.isArray(list) ? list.map(function (e) { return e && e.row && e.row.item ? e.row.item.id : ''; }) : []; };
 
-// ── pack ──
 test.run('pack keeps the entries in order: what it packs is the first of them, as they came', 0.2, function () {
   if (!has('pack')) return false;
   const all = many(5);
@@ -54,7 +45,6 @@ test.run('a single entry too big for one delivery still goes, alone', 0.2, funct
   return (Array.isArray(got) && got.length === 1 && ids(got)[0] === 'a1') || false;
 }, test.limit.quick);
 
-// ── unpack ──
 test.run('unpack returns the entries of a bundle, each a plain object, in order', 0.2, function () {
   if (!has('unpack')) return false;
   const all = many(4);
@@ -75,7 +65,6 @@ test.run('what pack packs, unpack gives back the same', 0.2, function () {
   return JSON.stringify(B.unpack(JSON.stringify(packed))) === JSON.stringify(packed) || false;
 }, test.limit.quick);
 
-// ── its users: the app server, in one place ──
 const APP = path.join(RUN, 'spirit', 'server', 'app', 'script.js');
 const appText = function () { try { return fs.readFileSync(APP, 'utf8'); } catch (e) { return ''; } };
 test.run('spirit/server/app/script.js requires spirit/streamBundle/script.js', 0.2, function () {

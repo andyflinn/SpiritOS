@@ -1,27 +1,17 @@
 'use strict';
 
-// spirit/run/spirit/type/string/signature/test/script.js
-// The tests of spirit/type/string/signature/script.js, and of no other module (spec: ./script.md). goal/G49.25, Q13 (cw: "a new
-// type spirit/type/string/signature for a signature"; Andy: "does not the node also check signatures for incoming peer
-// requests?", then "i agree to a signature type."): one type for every signed argument, node and relay alike. A signature is
-// what the tree signs with, spirit/relayAuth/script.js's sign(): its signatures pass; what is no signature throws. The type
-// contract (goal/G48.4): "defaultValue() returns a default value that passes validation, and isValid(something) return boolean
-// true if something is valid and throws and error if something is NOT valid."
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/type/string/signature/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const auth = LOADER.requireScript('spirit/relayAuth/script.js');
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
-// Real signatures, made as the tree makes them: two identities, three texts.
 const SIGNED = (function () {
   const out = [];
   ['zzA', 'zzB'].forEach(function (n) {

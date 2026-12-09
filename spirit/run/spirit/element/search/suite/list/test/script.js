@@ -1,14 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/element/search/suite/list/test/script.js
-// The tests of spirit/element/search/suite/list/script.js, and of no other module (spec: ./script.md). Its own test,
-// owed since the rule "every production script has its own test" (goal/G47.1, box v72). The suite list: the suites of one
-// production file, a view of testicle's suite rows, what testicle's file detail draws through the suite selector.
-//
-// The world of spirit/element/search/testicle/test/script.js, as it is: a real node on a scratch copy of the tracked files,
-// testicle turned on there, the general suites stubbed, tests of planted scripts set through the testicle verb, op set (which
-// makes their script and suite rows), and the list mounted alone in a real Chrome on / (spirit/shell/face.html). Neither Andy's node nor an
-// agent's is touched.
 
 const S = require('../../../../../script.js');
 const fs = require('fs');
@@ -16,7 +7,6 @@ const os = require('os');
 const path = require('path');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -25,7 +15,6 @@ const { freePort, until, sleep, chromePage, findChrome } = S.requireScript('spir
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'suite', 'list', 'script.js');
-// THE PLANTED SCRIPTS, under one folder of their own, each with its own test.
 const Z = 'spirit/zzSuiteList/';
 const A = Z + 'alpha.js';
 const B = Z + 'beta.js';
@@ -41,20 +30,15 @@ function scratch() {
   const root = LABH.scratchTree().root;
   const run = path.join(root, 'spirit', 'run');
   Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  // testicle turned on there, as an owner turns a server on (spirit/testicle/headLessChrome/script.js scratchNode).
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
   fs.mkdirSync(on, { recursive: true });
   fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
-  // THE GENERAL SUITES TAKEN AWAY, as spirit/element/search/testicle/test/script.js does: each keeps its name, so its reach, and
-  // judges and reports nothing.
   const gen = generalFor(run, A);
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f) || /spirit\/testicle\/run\/(none|node|browser)\/script\.js$/.test(f); })
     .forEach(function (f) { fs.writeFileSync(path.join(root, f), '\'use strict\';\n// a stub in this scratch tree: it judges nothing\n'); });
   return { root: root, run: run, gen: gen };
 }
-// A verb is called by the app's id (goal/G49.19): spirit.app.testicle.<verb>, never testicle.<verb>.
-// A CALL TO AN APP JUST SWITCHED ON is refused app-not-running until its server stands, though the node answers: asked again for a few seconds.
 async function call(base, verb, args) {
   for (let left = 25; ; left -= 1) {
     let out = null;
@@ -71,28 +55,20 @@ async function boot(run) {
   const port = await freePort();
   const child = LABH.startNodeOn(run, port);
   const base = 'http://127.0.0.1:' + port;
-  // THE NODE UP AND TESTICLE'S SERVER ANSWERING (a call before it is refused app-not-running): its busy verb, which takes nothing, answers.
   const up = await until(function () { return call(base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); }, 60000);
   return { child: child, base: base, up: !!up };
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
-// A general suite that judges alpha: since goal/G49.27 the general tests are rule runners, one per resource ("one runner per
-// resource starts it once"); spirit/testicle/run/none/script.js judges every script, alpha among them.
 function generalFor(run, name) {
   const rel = 'spirit/testicle/run/none/script.js';
   return name && fs.existsSync(path.join(run, rel)) ? rel : '';
 }
-// What a list shows for a script or a suite: testicleWords' name (goal/G49.36, box v11, step 5: "testicle names a script or a suite by
-// what tells it apart ... no column shows script.js"), judged itself in spirit/element/testicleWords/test/script.js.
 const WORDS = require(path.join(RUN, 'spirit', 'element', 'testicleWords', 'script.js'));
 function base(p) { return String(WORDS.name(p)); }
 
-// What the tests share, made by the tests in order.
 let s = null, N = null, c = null, made = '', planted = false, GEN = '';
 const live = [];
-// True when the world failed: no scratch node, no page, the list not mounted, or no tests set.
 const notMounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };
-// What a box shows: its headers, each row's key and cells, its text.
 const view = function (id) {
   return c.evaluate('(function () { var b = document.getElementById(' + JSON.stringify(id) + '); if (!b) return null;' +
     ' function seen(e) { return !!e && e.getClientRects().length > 0; }' +
@@ -109,9 +85,9 @@ const mount = function (id, opts) {
 const keysOf = function (v) { return ((v && v.rows) || []).map(function (r) { return r.key; }); };
 
 test.after(async function () {
-  try { if (c && c.kid) c.kid.kill(); } catch (e) { /* gone */ }
+  try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
   for (const k of live) await stop(k);
-  try { if (s) LABH.freeTree(s); } catch (e) { /* scratch */ }
+  try { if (s) LABH.freeTree(s); } catch (e) {  }
 });
 
 test.run('spirit/element/search/suite/list/script.js is there', 0.2, function () {
@@ -121,7 +97,6 @@ test.run('a scratch node comes up with testicle on', 0.2, async function () {
   s = scratch();
   N = await boot(s.run); live.push(N.child);
   if (!N.up) return false;
-  // Its testicle answers once its app server runs, a moment after the node.
   N.up = !!(await until(function () { return call(N.base, 'spirit.app.testicle.busy').then(function (r) { return r.status === 200; }); }, 30000));
   return N.up || false;
 }, test.limit.long, { why: 'it starts a scratch node and waits for testicle' });
@@ -154,8 +129,6 @@ test.run('it loads alone through spirit.requireScript and mounts with create, ha
   return made === 'made' || false;
 }, test.limit.slow, { why: 'it loads the list in the page and mounts it' });
 
-// the box: "So suite.search takes the production file and answers that file's suite rows only, each suite once, with its
-// filename and its status"
 test.run('it lists the script\'s own suite rows: its own test and the general suite', 0.2, async function () {
   if (notMounted()) return false;
   const want = [A + '|' + AS, A + '|' + GEN];
@@ -172,7 +145,6 @@ test.run('it lists each suite once', 0.2, async function () {
   const k = keysOf(await view('zzBox'));
   return (k.length > 0 && new Set(k).size === k.length) || false;
 }, test.limit.quick);
-// goal/G47.1, the run cycle: "the 🏃‍♂️ column first, no sort"
 test.run('its columns are the run button first with no sort, then Suite and Status, each a sort trigger', 0.2, async function () {
   if (notMounted()) return false;
   const h = ((await view('zzBox')) || {}).heads || [];
@@ -180,7 +152,6 @@ test.run('its columns are the run button first with no sort, then Suite and Stat
 }, test.limit.quick);
 test.run('its rows are sorted by suite, ascending', 0.2, async function () {
   if (notMounted()) return false;
-  // By the suite itself, the row's key's second half: the cell shows its name (goal/G49.36, step 5), the order is the suite's.
   const suites = (((await view('zzBox')) || {}).rows || []).map(function (r) { return String(r.key || '').split('|')[1] || ''; });
   const sorted = suites.slice().sort(function (a, b) { return a.localeCompare(b); });
   return (suites.length > 1 && JSON.stringify(suites) === JSON.stringify(sorted)) || false;
@@ -200,13 +171,10 @@ test.run('a row pressed is handed to pick, by its key', 0.2, async function () {
   return (Array.isArray(got) && got.indexOf(k) !== -1) || false;
 }, test.limit.slow, { why: 'it presses a row and waits 300 ms' });
 
-// the box: "with the script selector blank (all scripts), the suite selector lists every suite, each once"
 test.run('with no script, it lists every suite, each once: the general suite of both scripts once', 0.2, async function () {
   if (notMounted()) return false;
   const m = await mount('zzAll', { script: '' });
   if (m !== 'made') return false;
-  // A node's every suite is more than one answer holds (a lab node is the whole tree; Andy: "I'll barely read through the
-  // last 10"): what shows is each suite once, and words narrow to the planted ones ("the words narrow among them").
   await until(function () { return view('zzAll').then(function (v) { return keysOf(v).length > 0; }); }, 15000);
   const shown = keysOf(await view('zzAll'));
   const type = function (w) { return c.evaluate('(function () { var t = document.querySelector("#zzAll input[id$=\\"text\\"]"); if (!t) return false; t.value = ' + JSON.stringify(w) + '; t.dispatchEvent(new Event("input", { bubbles: true })); return true; }())'); };
@@ -221,7 +189,6 @@ test.run('with no script, it lists every suite, each once: the general suite of 
   return (shown.length > 0 && new Set(shown).size === shown.length && !!own && new Set(k1).size === k1.length && !!gen && gens.length === 1) || false;
 }, test.limit.slow, { why: 'it mounts a second list and waits for its rows' });
 
-// "The server publishes every row it writes, so a suite written for the file shows by itself"
 test.run('a script with no suite row yet says no suite concerns it', 0.2, async function () {
   if (notMounted()) return false;
   const m = await mount('zzGamma', { script: C });
@@ -236,8 +203,6 @@ test.run('a suite row written for the script shows by itself', 0.2, async functi
   const ok = await until(function () { return view('zzGamma').then(function (v) { return keysOf(v).indexOf(C + '|' + CS) !== -1; }); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it sets a row on the node and waits for the draw' });
-// box v143: "all of testicle's elements must subscribe to the data they display": a row already drawn follows its suite
-// row as the server rewrites it, with no press and no new mount.
 const statusIn = function (id, key) { return view(id).then(function (v) { const r = ((v && v.rows) || []).filter(function (x) { return x.key === key; })[0]; return r ? r.cells[2] : null; }); };
 test.run('a drawn row follows its suite row: when a success is reported for it, the row shows "green" by itself', 0.4, async function () {
   if (notMounted()) return false;
@@ -255,7 +220,6 @@ test.run('when a failure is reported after that success, the same row shows "sti
   return (!!ok && k.length === 1) || false;
 }, test.limit.slow, { why: 'it reports a failure and waits for the row' });
 
-// "face, placeholder, all, pick   handed to the search as they are"
 test.run('as a dropdown, it shows its placeholder in its field', 0.2, async function () {
   if (notMounted()) return false;
   const m = await mount('zzDrop', { script: A, face: 'dropdown', placeholder: 'pick a suite' });

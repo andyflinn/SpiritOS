@@ -1,16 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/runArgumentsRules/test/script.js
-// THE RUN-ARGUMENTS RULES MODULE ON A TREE OF ITS OWN (goal/G49.58, box v41, "AGREED, NOT BUILT", Andy 2026-12-08 20:16 to 20:35:
-// "NO FUCKING PRODUCTION CODE READS FUCKING PRODUCTION CODE! - addendum to app manifest format: runArguments:spirit.type.boolean",
-// "if the fuckin app has no fuckin run-arguments, the fuckin app needs no fuckin face on its own"; the box: "Tests (they may read
-// code): runArguments is true exactly when run.json's request is not empty; an app with it true has an element built on the common part
-// that draws no form, button or status of its own"). The module ../script.js hands out the usual { appliesTo, resource, own, forbids,
-// checks } and says two tests, each judging the app a script handed to it belongs to (none handed: every app of the tree):
-//   'its manifest says runArguments exactly when its run.json asks for arguments'
-//   'an app that takes run arguments has an element built on the common part, drawing nothing of its own'
-// Planted in a scratch run, apps with a manifest.json, a run.json and an element/script.js of each shape.
 
 const fs = require('fs');
 const path = require('path');
@@ -18,10 +8,9 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/any/runArgumentsRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); }
 
-// The module is loaded inside each test, so one that does not exist yet is each test red and not a suite that never ran.
 function module_() { try { return SPIRIT.requireScript('spirit/testicle/test/any/runArgumentsRules/script.js'); } catch (e) { return null; } }
 
 const MANIFEST = function (extra) { return JSON.stringify(Object.assign({ icon: '🎲', label: 'Zz', intrinsic: false }, extra || {})); };
@@ -32,19 +21,16 @@ const OWN_BUTTON = "'use strict';\nconst common = spirit.requireScript('spirit/e
 const OWN_FORM = "'use strict';\nconst common = spirit.requireScript('spirit/element/oneShotJobElement/script.js');\nmodule.exports = { create: function (host) { host.innerHTML = '<input><div class=status></div>'; return common.create(host, {}); } };\n";
 const NOT_ON_COMMON = "'use strict';\nmodule.exports = { create: function (host) { var s = document.createElement('span'); host.appendChild(s); return { destroy: function () { s.remove(); } }; } };\n";
 
-// An app: its folder under spirit/app/, a manifest (runArguments as given), a run.json when given, an element when given.
 function app(name, o) {
   const dir = 'spirit/app/' + name;
   plant(dir + '/manifest.json', MANIFEST(o.manifest));
   plant(dir + '/script.js', "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
-  // runArguments applies to cgi apps (Andy, 2026-12-08 21:08, c): an app is judged when it has cgi/script.js.
   if (!o.noCgi) plant(dir + '/cgi/script.js', "'use strict';\n");
   if (o.server) plant(dir + '/server/script.js', "'use strict';\n");
   if (o.run) plant(dir + '/run.json', o.run);
   if (o.element) plant(dir + '/element/script.js', o.element);
   return dir + '/script.js';
 }
-// THE FIRST TEST: runArguments exactly when the request is not empty.
 const SAYS_AND_ASKS = app('zzSaysAndAsks', { manifest: { runArguments: true }, run: REQUEST, element: ON_COMMON });
 const SAYS_NOT_NO_ASK = app('zzNoneNoAsk', { manifest: {}, run: NO_REQUEST });
 const FALSE_NO_ASK = app('zzFalseNoAsk', { manifest: { runArguments: false }, run: NO_REQUEST });
@@ -53,22 +39,16 @@ const ASKS_NOT_SAID = app('zzAsksNotSaid', { manifest: {}, run: REQUEST, element
 const ASKS_SAID_FALSE = app('zzAsksSaidFalse', { manifest: { runArguments: false }, run: REQUEST, element: ON_COMMON });
 const SAYS_NO_ASK = app('zzSaysNoAsk', { manifest: { runArguments: true }, run: NO_REQUEST, element: ON_COMMON });
 const SAYS_NO_RUN = app('zzSaysNoRun', { manifest: { runArguments: true }, element: ON_COMMON });
-// THE SECOND TEST: an element on the common part, drawing nothing of its own.
 const OWN_BUTTON_APP = app('zzOwnButton', { manifest: { runArguments: true }, run: REQUEST, element: OWN_BUTTON });
 const OWN_FORM_APP = app('zzOwnForm', { manifest: { runArguments: true }, run: REQUEST, element: OWN_FORM });
 const NOT_COMMON_APP = app('zzNotCommon', { manifest: { runArguments: true }, run: REQUEST, element: NOT_ON_COMMON });
 const NO_ELEMENT_APP = app('zzNoElement', { manifest: { runArguments: true }, run: REQUEST });
-// An app with no arguments keeps any element it likes: its face is its own, and it keeps its tile.
 const FACE_APP = app('zzFace', { manifest: {}, run: NO_REQUEST, element: NOT_ON_COMMON });
 const FACE_BUTTON_APP = app('zzFaceButton', { manifest: { runArguments: false }, run: NO_REQUEST, element: OWN_BUTTON });
-// An app with no cgi script is no cgi app and is not judged (Andy, 2026-12-08 21:08: "the manifest:runArguments applies to cgi apps"): the testicle, a server app whose run takes a suite.
 const SERVER_APP = app('zzServerApp', { manifest: {}, run: REQUEST, server: true, noCgi: true, element: NOT_ON_COMMON });
 const NO_CGI_APP = app('zzNoCgi', { manifest: { runArguments: true }, run: NO_REQUEST, noCgi: true });
-// A job app nested as the real ones are: spirit/app/cognitive/job/<name>/.
 const NESTED = app('cognitive/job/zzNested', { manifest: { runArguments: true }, run: REQUEST, element: ON_COMMON });
 
-// What checks says for one path, kept and not reported; the verdict of one title: true, false, or null when it was not said or the
-// module is missing.
 async function verdict(scriptPath, title) {
   const RULE = module_();
   if (!RULE) return null;

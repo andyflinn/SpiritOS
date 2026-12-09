@@ -1,8 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/provider/client/test/script.js
-// The tests of spirit/provider/client/script.js, and of no other module (spec: ./script.md). Its own test, owed since goal/G49.47.
-// A CLIENT'S ROWS (goal/G49.47). A scratch node and one headless Chrome: the page holds the branch, the node changes its rows.
 
 const S = require('../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -12,8 +9,8 @@ const MODULE = 'spirit/provider/script.js';
 const API = 'spirit/api/openaiChat';
 const W = { node: null, chrome: null, id: '', other: '', pair: '', second: '' };
 test.after(async function () {
-  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (W.node) await W.node.release(); } catch (e) { /* gone */ }
+  try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
+  try { if (W.node) await W.node.release(); } catch (e) {  }
 });
 async function call(name, args) {
   try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }

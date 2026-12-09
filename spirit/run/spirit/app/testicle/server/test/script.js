@@ -1,14 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
 
-// spirit/run/spirit/app/testicle/server/test/script.js
-// The tests of spirit/app/testicle/server/script.js, testicle's server, and of no other module (spec: ./script.md). What the
-// server holds since goal/G49.36 (box v11): the verbs ../../script.js declares, each handed to the engine, ../../engine/script.js,
-// whose own suite judges what the engine does. Judged here is what the server adds: which verbs it serves, one per action
-// (goal/G49.50, box v2; Andy: "ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"), none taking an op.
-//
-// A real node on a scratch copy of the tracked files, testicle switched on there in debug mode (its tables kept to
-// spirit/app/testicle/), interactive, so its runner runs nothing by itself. Neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
 const path = require('path');
@@ -26,8 +18,6 @@ async function call(base, verb, args) {
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null || c.signalCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 const codeOf = function (r) { return (r && r.body && r.body.code) || ''; };
-// A ROW IS LEAN, ONLY ITS KEY AND THE FIELDS THE LISTS DRAW (goal/G49.55, Andy: "all UI searches get only the keys ... and the fields they
-// draw"): a test row's script, suite, test and id are read off its key, script|suite|test|id.
 const itemsOf = function (r) {
   return ((r && r.body && r.body.items) || []).map(function (i) {
     const row = parsed(i.label) || {};
@@ -37,19 +27,16 @@ const itemsOf = function (r) {
   });
 };
 
-// The script and the suite the table checks use: one of testicle's own, tracked, so the scratch copy holds both.
 const SCRIPT = 'spirit/app/testicle/job/analyze/script.js';
 const SUITE = 'spirit/app/testicle/job/analyze/test/script.js';
 const TITLE = 'zz a result the server test sets';
-// The verbs the box has added beside the table verbs (goal/G49.55: testicle.timeLimit, runLimit.get and set, red).
 const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
-// The verbs that go: the three op verbs, with no alias (goal/G49.50, point 3), and what went before them (goal/G49.36).
 const GONE = ['script', 'suite', 'testicle', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title', 'hold'];
 const W = { s: null, child: null, base: '', up: false, none: null };
 const ask = function (verb, args) { return call(W.base, 'spirit.app.testicle.' + verb, args || {}); };
 test.after(async function () {
   await stop(W.child);
-  try { if (W.s) LABH.freeTree(W.s); } catch (e) { /* scratch */ }
+  try { if (W.s) LABH.freeTree(W.s); } catch (e) {  }
 });
 
 test.run('a scratch node comes up with testicle switched on, its server answering', 0.2, async function () {
@@ -83,7 +70,6 @@ test.run('the nine old verbs are gone: each is refused as a verb it has not', 0.
   return asked.every(asNone) || false;
 }, test.limit.quick);
 
-// ── ONE VERB PER ACTION ──
 test.run('an op among a table verb\'s arguments is refused at the door', 0.2, async function () {
   if (!W.up) return false;
   const r = await ask('script.get', { script: SCRIPT, op: 'get' });
@@ -95,9 +81,6 @@ test.run('script.get answers the row of the script it names', 0.2, async functio
   await until(function () { return ask('script.get', { script: SCRIPT }).then(function (a) { r = a; return a.status === 200; }); }, 60000);
   return (!!r && r.status === 200 && !!r.body && r.body.name === SCRIPT) || false;
 }, test.limit.slow, { why: 'it waits for testicle to have read its tree at start' });
-// ── THE SCRIPT SEARCH (goal/G49.58, box v54: the testicle's script table is the one source of scripts) ──
-// A script the page's file cache lacks: testicle's own server, named UNSERVABLE by spirit/fs/fileSystem (fileServable false). The scratch node
-// runs testicle in debug mode, its table holding testicle's own scripts only, so an unservable one inside that scope stands for the relay processor.
 const UNSERVABLE_SCRIPT = 'spirit/app/testicle/server/script.js';
 const namesOf = function (r) { return itemsOf(r).map(function (i) { return i.row.name; }); };
 test.run('script.search asked with no words answers a payload of rows, with more a boolean', 0.4, async function () {
@@ -160,7 +143,6 @@ test.run('testicle.hold of the red result just set, asked without holder, answer
   return (r.status === 200 && !!r.body && r.body.holder === '') || false;
 }, test.limit.quick);
 
-// ── THE APP'S OWN VERBS ──
 test.run('busy answers a boolean', 0.2, async function () {
   if (!W.up) return false;
   const r = await call(W.base, 'spirit.app.testicle.busy', {});

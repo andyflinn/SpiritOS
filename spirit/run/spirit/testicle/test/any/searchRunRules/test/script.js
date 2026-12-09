@@ -1,25 +1,18 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/searchRunRules/test/script.js
-// THE SEARCH RUN RULES MODULE ON A TREE OF ITS OWN (goal/G49.61, box v10; spec: ./script.md). The box: "Each module has its own
-// test ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red." Two
-// scripts are planted in a scratch run, one that hands its search the row and one that hands it fields picked by hand;
-// ../script.js judges each, its tests kept here and not reported, and the verdict of the rule's title is read.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/searchRunRules/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/searchRunRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 
-// Three planted search verbs, each a verb file of the planted run; the node is a stand-in: a global fetch that answers by the verb called.
 const verb = function (name) { return plant('spirit/zz/' + name + '.search.json', JSON.stringify({ description: 'planted', request: { text: 'spirit/type/string/descriptionSelect/script.js?' }, reply: { items: [], more: 'spirit/type/boolean/script.js' } })); };
 verb('keeps'); verb('drops'); verb('empty');
 const ROWS = [{ key: 'a', label: '{}' }, { key: 'b', label: '{}' }, { key: 'c', label: '{}' }];
@@ -37,7 +30,6 @@ function stub(which, plain) {
 }
 const RULE_DROPPED = 'every search answers as many rows for words that fit nothing as for no words: the words only rank';
 const RULE_JUDGED = 'every search was judged: none refused, none without a row on the scratch node';
-// What checks says on the planted run with the stand-in node answering only the verbs named, the verdict of one title.
 async function verdict(which, title, plain) {
   const real = global.fetch;
   global.fetch = stub(which, plain);

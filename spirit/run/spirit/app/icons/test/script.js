@@ -1,14 +1,6 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/app/icons/test/script.js
-// The tests of spirit/app/icons/script.js, its interface (once api.js), and of no other module (spec: ./api.md; goal/G43.19, box v16). The box, 7: "api.js is
-// the branch's interface, the verbs and arguments the node checks a call against and a page binds by, not the code that
-// handles a call (Andy: "appClient does NOT route to api.js, that file has a different purpose")"; Q5: "api.js at the app's
-// top with no api/ folder"; 5: "the api branch is icons, and icons.<verb> can be granted to a peer like any branch". A
-// scratch node with Icons switched on, raw calls and a real Chrome on its face page; whether a call started a run is read
-// from the job spirit.app.icons, which names the pid of its last run. Who checks a call is goal/G43.32's decided 9: the
-// app's run, spirit/server/app/script.js in front of icons.js, not the node.
 
 const fs = require('fs');
 const path = require('path');
@@ -16,36 +8,29 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
-// The interface and its companion where they stand (goal/G49.35: api.js --> script.js, data.js --> client/script.js).
 const FRESH = fs.existsSync(path.join(__dirname, '..', 'script.js'));
 const FILE = path.join(__dirname, '..', FRESH ? 'script.js' : 'api.js');
 const IFACE = FRESH ? 'spirit/app/icons/script.js' : 'spirit/app/icons/api.js';
 const COMPANION = FRESH ? 'spirit/app/icons/client/script.js' : 'spirit/app/icons/data.js';
-// The branch is the app's id, its folder's path in dots (goal/G49.19): spirit.app.icons, its calls spirit.app.icons.<verb>.
 const ID = 'spirit.app.icons';
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-// api.js: the icons branch's interface, which the node checks a call against and a page binds by (goal/G43.19).
-// One test.run per test (goal/G47.2). What the world made, for the tests after it.
 const W = {};
 test.after(function () {
   const chrome = W.chrome || {}, node = W.node || {};
-  try { if (chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
-  try { if (chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (chrome.sock) chrome.sock.close(); } catch (e) {  }
+  try { if (chrome.kid) chrome.kid.kill(); } catch (e) {  }
+  try { if (node.child) node.child.kill(); } catch (e) {  }
+  try { if (node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 const call = async function (name, args) {
   const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args }) });
   const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
   return { status: r.status, body: b, text: t };
 };
-// THE PID OF THE LAST RUN, AS THE STREAM CARRIES IT (goal/G49.52: job get no longer gives a job's data; goal/G49.55: spirit/testicle/jobStream).
 const lastRun = async function () { const job = await S.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, 'spirit.app.icons', { ms: 800 }); return job && job.data ? String(job.data.pid || '') : ''; };
 
-// ITS VERBS BY NAME, THEIR RULES FROM THE VERB FILES (goal/G49.42, the one place): the names copied as the file says them, the
-// table as every caller gets it, spirit.requireScript (the loader puts it on this same export, so the names are copied first).
 test.run('the icons interface names its verbs', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   let api = null;
@@ -55,15 +40,11 @@ test.run('the icons interface names its verbs', 0.2, async function () {
   W.v = W.verbs[0];
   return W.verbs.length >= 1 || false;
 }, test.limit.quick);
-// A rule may also name a type by its path (goal/G48.4, the box: "a type identifier is ALWAYS spirit.type.*"), or one of the app's own
-// types in its own type folder, never another app's (goal/G49.39: a type only non-intrinsic apps use stands in the app that uses it).
 test.run('each argument of each icon verb carries a rule', 0.2, function () {
   if (!W.verbs || !W.verbs.length || !W.api || !W.api.verbs) return false;
   const good = function (r) { return typeof r === 'string' && (/^[a-z]+\??$/i.test(r) || /^spirit(\/app\/icons)?\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(r)); };
   return W.verbs.every(function (v) { const rules = W.api.verbs[v]; return !!rules && Object.keys(rules).every(function (k) { return good(rules[k]); }); });
 }, test.limit.quick);
-// goal/G47.1, Andy: "every api.js requires it's companion data.js, and is the only script to require that data.js": the one
-// path it asks for, in node and on a page, is spirit/app/icons/client/script.js (spirit.js itself, its door in node, aside).
 test.run('the icons interface handles nothing: it requires only its companion client', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   const code = fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, '');
@@ -80,9 +61,6 @@ test.run('a scratch node comes up with Icons switched on, and a Chrome page open
   return W.up || false;
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
 
-// the node finds it at the app's top: spirit.verb {branch: icons, which: ''} answers the verb names the owner may call, { verbs }, every
-// verb of this file among them (goal/G49.45; goal/G49.41, Q9: "when call with a valid branch, a list of verbs"; the interface file itself is the caller's own copy). The
-// verbs every app server adds (DEBUG, listener, subscribe...) are served too, so the list is not this file's alone.
 test.run('spirit.verb asked for the icons branch answers a list holding every verb of its interface file', 0.2, async function () {
   if (!W.up) return false;
   const fam = await call('spirit.verb', { branch: ID, which: '' });
@@ -90,10 +68,6 @@ test.run('spirit.verb asked for the icons branch answers a list holding every ve
   return fam.status === 200 && !!listed && W.verbs.length > 0 && W.verbs.every(function (v) { return listed.indexOf(v) !== -1; }) || false;
 }, test.limit.quick);
 
-// goal/G43.32, decided 9, which replaces this box's 7 on who checks: the check runs in the app's process, its run started
-// as spirit/server/app/script.js in front of icons.js, never in the node. Andy: "isolation, we don't want the NODE to run the
-// validation", "for one-shot servers, appClient launches appServer with the argument "spirit/app/<name>/name.js"".
-// goal/G43.32, decided 9: a call that breaks it is refused by a run of the app, appServer.js in front of it, not by the node
 test.run('a call the icons api allows starts a run, and the job names a new pid each time', 0.2, async function () {
   if (!W.up) return false;
   const r0 = await call(ID + '.icon.search', { text: '' });
@@ -104,9 +78,7 @@ test.run('a call the icons api allows starts a run, and the job names a new pid 
   const p2 = await lastRun();
   return r0.status === 200 && r1.status === 200 && !!p1 && !!p2 && p1 !== p2 ? true : false;
 }, test.limit.slow, { why: 'it calls the node twice, waiting 300 ms each' });
-// One crooked call: its answer, and whether a run of the app was started for it.
 const crooked = async function (name, args) {
-  // A verb the branch does not name yet would be refused whatever its arguments: nothing is judged until it is there.
   if (!W.up || (!/zzNoSuchVerb$/.test(name) && (W.verbs || []).indexOf(name.slice(ID.length + 1)) === -1)) return null;
   const before = await lastRun();
   const r = await call(name, args);
@@ -142,7 +114,6 @@ test.run('an op, which icon.search takes no more, is refused', 0.2, async functi
 }, test.limit.slow, { why: 'it calls the node and reads its job stream for a run' });
 test.run('an op is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
 
-// "a page binds by" it: its verbs on a page are what spirit.requireScript('spirit/app/icons/script.js') answers (goal/G49.9)
 test.run('on a page, spirit.requireScript of its interface answers icon.search as a function', 0.2, async function () {
   if (!W.up) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
@@ -161,13 +132,7 @@ test.run('an argument the icons api does not name is refused on the page too', 0
   return pageBad === 'refused' || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
-// ── ICONS IN THE NEW FORMAT, A CGI APP (goal/G49.35, box v3: "icons runs once per call, a cgi-style app since G43.19: it moves into
-// the new format as a cgi app, as pushOrigin did (G49.32)") ── Read from the run folder, so this suite judges the same wherever it
-// stands: test/api.js moves to test/script.js.
 const ICONS = path.join(RUN, 'spirit', 'app', 'icons');
-// ONE VERB PER ACTION (goal/G49.50, box v2, point 1; Andy: "ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM ALL"):
-// each declared in the branch, its request and reply field by field in its own verb file; '?' marks the optional ones.
-// Its names as the file lists them, copied by the first test.
 const hasVerb = function (verb) { return (W.verbs || []).indexOf(verb) !== -1; };
 const verbShape = function (verb, request, reply) {
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(ICONS, verb + '.json'), 'utf8')); } catch (e) { return false; }
@@ -185,7 +150,6 @@ test.run('the old verb icon is gone, from the branch and its verb file', 0.4, fu
 }, test.limit.quick);
 test.run('the icons op type is gone', 0.4, function () { return !fs.existsSync(path.join(ICONS, 'type', 'string', 'tableOp', 'script.js')); }, test.limit.quick);
 const at = function (rel) { try { return fs.statSync(path.join(ICONS, rel)).isFile(); } catch (e) { return false; } };
-// The box's moves, each from --> to.
 const MOVED = [
   ['icons.json', 'manifest.json'],
   ['server/server.js', 'engine/script.js'],
@@ -199,7 +163,6 @@ const MOVED = [
   ['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],
   ['test/element.js', 'element/test/script.js'], ['test/element.md', 'element/test/script.md'],
 ];
-// Its verb files and AGENTS.md stand at its top; icon.json went with goal/G49.50.
 const STAY = ['icon.search.json', 'icon.get.json', 'icon.add.json', 'icon.set.json', 'icon.delete.json', 'AGENTS.md'];
 test.run('none of icons\' old files is left where it stood', 0.4, function () {
   return MOVED.every(function (m) { return !at(m[0]); }) || false;
@@ -221,11 +184,9 @@ test.run('icons is a cgi app with a face, no server, and a branch', 0.4, functio
   return (has(p.cgi) && has(p.face) && !has(p.server) && !fs.existsSync(path.join(ICONS, 'server')) && S.isAppPath('spirit/app/icons', has, read) === true &&
     !has('spirit/app/icons/icons.json') && S.isBranchPath('spirit/app/icons', has) === true) || false;
 }, test.limit.quick);
-// "it stays intrinsic, where it is: spirit/element/search/icon/script.js, with its list and its row"
 test.run('the icon selector stays where it is, with its list and its row', 0.4, function () {
   return ['script.js', 'list/script.js', 'row/script.js'].every(function (f) { return fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'icon', f)); }) || false;
 }, test.limit.quick);
-// "spirit/type/object/iconRow/script.js, new, intrinsic ... the icons app's engine and the selector's list each check a row they read with iconRow"
 test.run('the shared format is the type spirit/type/object/iconRow/script.js, with its test', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit', 'type', 'object', 'iconRow', 'script.js')) && fs.existsSync(path.join(RUN, 'spirit', 'type', 'object', 'iconRow', 'test', 'script.js'))) || false;
 }, test.limit.quick);

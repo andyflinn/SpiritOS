@@ -1,22 +1,16 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/dateMigrationRules/test/script.js
-// THE DATEMIGRATIONRULES MODULE ON A TREE OF ITS OWN (goal/G49.59, box v21; spec: ./script.md). The box: "Each module has its own test ... planting a tiny script
-// breaking a rule and one keeping it, so a module that passes everything is red." Files are planted in a scratch run; ../script.js judges the tree,
-// its tests kept here and not reported, and the verdict of the rule's title is read.
 
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/dateMigrationRules/script.js');
-// ITS TEMP FOLDER FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"), removed when the suite ends.
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/dateMigrationRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); }
-// Words built from parts, so this file holds no name that a rule over the tree would judge.
 const MIG = 'migrate' + 'Times', FROM = 'from' + 'Texts', BEFORE = 'before' + '-dates';
 const run = function (name, files) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); Object.keys(files).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), files[f]); }); return root; };
 const KEEPS = run('keeps', { 'spirit/zz/script.js': "'use strict';\n// the " + MIG + " is gone\nmodule.exports = 1;\n" });
@@ -28,7 +22,6 @@ const LEFT_IN_NODESTORE = run('leftInNodeStore', { 'spirit/nodeStore/script.js':
 const LEFT_IN_ENGINE = run('leftInEngine', { 'spirit/nodeStore/script.js': "'use strict';\nfunction " + MIG + "() {}\nmodule.exports = 1;\n", 'spirit/app/desk/engine/script.js': "'use strict';\nfunction " + MIG + "() {}\nmodule.exports = 1;\n" });
 const EMPTY = run('empty', { 'spirit/zz/x.md': 'no script' });
 
-// What checks says on the planted run, kept and not reported: the verdict of one title, every title before it run first, true, false, or null when it was not said.
 async function verdict(title, run) {
   const kept = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? files() : files; if (!l || !l.length) return false; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };

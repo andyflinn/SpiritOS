@@ -1,20 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/search/object/test/script.js
-// The tests of spirit/search/object/script.js, and of no other module (spec: ./probabilityStringObjectMatch.md).
-// Its own test, owed since the rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// probabilityStringObjectMatch(string, object): how likely a string is what an object holds (goal/G18.3), a weighted sum
-// over every string the object holds, the shortest heaviest; measureObject, the one scan, with each string's path
-// (goal/G43.6). Pure; the page half is loaded in a vm with a planted window.
 
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/search/object/script.js';
 const O = LOADER.requireScript(SUBJECT);
 const p = O.probabilityStringObjectMatch;
@@ -23,7 +14,6 @@ function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x))
 function near(a, b) { return typeof a === 'number' && Math.abs(a - b) < 1e-9; }
 function strings(table) { return table.map(function (r) { return r.objectString; }); }
 
-// ── 1. the input ──
 test.run('an empty string, or a string that is no string, gives 0', 0.2, function () {
   const got = [p('', { andy: 'andy' }), p(null, { andy: 'andy' }), p(5, { 5: 5 })];
   return got.every(function (x) { return x === 0; }) || false;
@@ -36,7 +26,6 @@ test.run('an object that holds no string gives 0', 0.2, function () {
   return p('andy', {}) === 0 || false;
 }, test.limit.quick);
 
-// ── 2. measure the object ──
 test.run('measureObject takes every key and every string value, in the order met, keys included, as "this is supposed to be dumb"', 0.2, function () {
   return short(strings(O.measureObject({ name: 'Andy', city: 'Basel' }))) === short(['name', 'Andy', 'city', 'Basel']) || false;
 }, test.limit.quick);
@@ -75,7 +64,6 @@ test.run('in measureObject a key\'s own row says isKey, and a value\'s row does 
   return (t[0].isKey === true && t[0].flag === false && !t[1].isKey) || false;
 }, test.limit.quick);
 
-// ── 3. the weights: the shortest heaviest, adding up to 1 ──
 test.run('the weights add up to 1: a string every row of the object matches exactly gives 1.0', 0.2, function () {
   const got = [p('andy', { andy: 'andy' }), p('andy', { andy: { andy: 'andy' } }), p('andy', { andy: ['andy', 'andy'] })];
   return got.every(function (x) { return near(x, 1); }) || false;
@@ -93,7 +81,6 @@ test.run('the shortest weighs most: the same hit counts more beside a longer str
   return a > b || false;
 }, test.limit.quick);
 
-// ── 4. a weighted sum, not the best field, on purpose ──
 test.run('a perfect hit on one field among many is diluted, as accepted: not 1.0, and lower the more fields there are', 0.2, function () {
   const a = p('andy', { name: 'andy' });
   const b = p('andy', { name: 'andy', city: 'basel', role: 'owner' });
@@ -111,9 +98,6 @@ test.run('a key whose value is false is never matched', 0.2, function () {
   return p('away', { away: false, zz: 'q' }) === 0 || false;
 }, test.limit.quick);
 
-// ── in a page ──
-// goal/G49.23 (box v21, Part 1): where a script stands is the loader's to test (spirit/test/script.js); this judges what the
-// script puts out when the page's loader runs it, and that the string match it uses is the one spirit.requireScript hands it.
 test.run('in a page, run as the loader runs it, it puts out measureObject and probabilityStringObjectMatch, matching through the string match spirit.requireScript hands it', 0.2, async function () {
   const asked = [];
   const stub = { probabilityStringMatch: function (a, b) { return a === b ? 1 : 0; } };

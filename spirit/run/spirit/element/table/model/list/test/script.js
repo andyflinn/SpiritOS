@@ -1,21 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/element/table/model/list/test/script.js
-// The tests of spirit/element/table/model/list/script.js, and of no other module (spec: ../list/script.md). Its
-// own test, owed since the rule "every production script has its own test" (goal/G47.1, box v72).
-// The model table in the page (goal/G41.4): its rows in the tables' shared element (../list/script.js, tested in its own
-// folder), a row picked opening in its editor (../row/script.js), and the row ? [provider dropdown] [Ask] that fills it
-// from the providers (goal/G49.48, box point 11). The browser file runs in node on a window of its own; the shared element and the row editor are
-// stand-ins that keep what they were handed, placed as their own files place them.
-// One test.run per test (goal/G47.2).
 
-// spirit.js first (goal/G47.1 box v73).
 require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -28,26 +18,19 @@ const PROVIDER = 'spirit/element/search/provider/script.js';
 function load(file) { PAGE_LOAD.runAsPage(file); }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
-// A place on the spirit object itself, spirit.<its path> (goal/G49.23: no spirit.required; its first key spirit the object).
 const at = function (place) { return String(place).split('.').slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, global.window.spirit); };
 
-// ── the world ──
-// W.tables: each shared table made { container, o, said, refreshed, destroyed }; W.rows: each row editor made; W.asks: each
-// call of a table verb; W.answer: what it answers (a promise or a value).
 const W = { required: [], tables: [], rows: [], asks: [], answer: null, held: null, forms: [], picks: [], notes: [] };
 function world() {
   global.window = { spirit: { elements: {}, get element() { return this.elements; }, set element(v) { this.elements = v; }, isBrowser: function () { return false; } } };
   global.spirit = global.window.spirit;
   global.document = { createElement: function () { const n = { style: {}, textContent: '', className: '' }; W.notes.push(n); return n; } };
-  // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5): each part for its path, any other {}.
   const STANDS = {};
   STANDS[SHARED] = {
     create: function (container, o) {
       const t = { container: container, o: o, said: [], refreshed: 0, destroyed: false, say: function (s) { t.said.push(String(s)); }, refresh: function () { t.refreshed += 1; }, destroy: function () { t.destroyed = true; } };
       W.tables.push(t); return t;
     },
-    // As the shared element's call answers: the verb's body, a refusal as { refused: why }.
-    // Kept as the verb asked, <table>.<action>, and its arguments, however the call is handed them.
     call: function () { const a = Array.prototype.slice.call(arguments); W.asks.push([a.filter(function (x) { return typeof x === 'string'; }).join('.'), a.filter(function (x) { return x && typeof x === 'object'; })[0] || {}]); return Promise.resolve(W.answer); },
   };
   STANDS[ROW] = { create: function (box, id, added, detail) { const r = { box: box, id: id, added: added, detail: detail }; W.rows.push(r); return r; } };
@@ -61,13 +44,11 @@ function world() {
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
 }
-// A container whose title row the shared table drew; what is put after it is kept.
 const box = function () { const put = []; return { innerHTML: '', put: put, querySelector: function (s) { return s === '.agent-title' ? { nextSibling: null, parentNode: { insertBefore: function (n) { put.push(n); } } } : null; } }; };
 const detail = { look: function (t) { return { icon: '🧠', name: t }; } };
 const E = {};
 const form = function () { return E.form; };
 const press = function () { return E.form.o.press(); };
-// What stands under the row: the words of the note the list made.
 const said = function () { return E.note ? E.note.textContent : undefined; };
 
 test.run('the file runs on a window of its own, with stand-ins for its parts placed as the page places them', 0.2, function () {
@@ -88,7 +69,6 @@ test.run('it places spirit.element.table.model.list, with create', 0.2, async fu
   return (!!E.table && typeof E.table.create === 'function') || false;
 }, test.limit.quick);
 
-// ── create(container, detail) ──
 test.run('create, handed a container and the detail pane, makes the tables\' shared element in it', 0.2, async function () {
   if (!E.table) return false;
   E.box = box();
@@ -101,7 +81,6 @@ test.run('create, handed a container and the detail pane, makes the tables\' sha
   E.note = W.notes[had];
   return (!!E.t && E.t.container === E.box) || false;
 }, test.limit.quick);
-// "WHAT IT USES, IT LOADS ITSELF (rule/26)".
 test.run('it loads what it uses itself: the shared element, its row editor, the row form and the provider search', 0.2, function () {
   if (!W.up) return false;
   return [SHARED, ROW, ROWFORM, PROVIDER].every(function (p) { return W.required.indexOf(p) !== -1; }) || false;
@@ -110,12 +89,10 @@ test.run('the shared element is told its table, model, and the page\'s detail pa
   if (!E.t) return false;
   return (E.t.o.table === 'model' && E.t.o.detail === detail) || false;
 }, test.limit.quick);
-// Andy, on G41.18: "get RID of [Add a Model] button in the left panes model mode. NOT required."
 test.run('it has no Add, since a model comes from its provider\'s list', 0.2, function () {
   if (!E.t) return false;
   return E.t.o.add === false || false;
 }, test.limit.quick);
-// Which columns a model row shows (offerIcon, then the name) is the shared table's, tested in its folder.
 test.run('it names no columns of its own, so the shared table\'s columns for model stand', 0.2, function () {
   return (!!E.t && E.t.o.columns === undefined) || false;
 }, test.limit.quick);
@@ -128,7 +105,6 @@ test.run('picking a row opens the model row editor in the detail pane, made for 
   return (!!r && got === r && r.box === b && r.id === 'M7' && r.added === false && r.detail === detail) || false;
 }, test.limit.quick);
 
-// ── filling (goal/G49.48, box point 11; Andy: "a rowForm: ? [provider:dropdown] [ask]") ──
 test.run('under its title stands a row form with a question mark and an Ask button', 0.2, function () {
   const f = form();
   return (!!f && /[?❓]/.test(String(f.o.icon)) && f.o.button === 'Ask' && typeof f.o.press === 'function' && E.box.put.indexOf(f.host) !== -1) || false;
@@ -181,7 +157,6 @@ test.run('a refusal is said with its reason', 0.2, async function () {
   return /the provider is down/.test(said()) || false;
 }, test.limit.quick);
 
-// ── refresh and destroy ──
 test.run('its refresh refreshes the shared table', 0.2, function () {
   if (!E.made || !E.t) return false;
   E.made.refresh();
@@ -213,21 +188,17 @@ test.run('before its parts have loaded, refresh throws nothing; destroyed then, 
   return W.tables.length === n || false;
 }, test.limit.quick);
 
-// ── the provider filter in a real page (goal/G49.54; Andy: "model-search needs a provider:dropdown filter so can easily find gemma from
-// google, openrouter, unsloth etc"): a scratch node with the agent and two providers, each with models, and the list mounted in Chrome ──
 const R = { node: null, chrome: null, server: null };
 test.after(async function () {
-  try { if (R.chrome && R.chrome.kid) R.chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (R.server) R.server.close(); } catch (e) { /* gone */ }
-  try { if (R.node) await R.node.release(); } catch (e) { /* gone */ }
+  try { if (R.chrome && R.chrome.kid) R.chrome.kid.kill(); } catch (e) {  }
+  try { if (R.server) R.server.close(); } catch (e) {  }
+  try { if (R.node) await R.node.release(); } catch (e) {  }
 });
 const rCall = async function (name, args) {
   try { const r = await fetch(R.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
 };
 const rPage = function (code) { return R.chrome.evaluate(code); };
-// The models the list shows, in the words of its rows.
 const rShown = async function () { return String(await rPage("(document.getElementById('ml').innerText.match(/gemma-[ab]|other-a/g) || []).sort().join(',')")); };
-// A provider picked in the dropdown of the search's 🪣 row: it is the second dropdown of the page, the first being Ask's.
 const rPick = async function (words) {
   const H = PAGE_LOAD;
   await rPage("(function () { var f = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }); (f[1] || {click: function () {}}).click(); })()");
@@ -279,8 +250,6 @@ test.run('with none picked again the list shows every model', 0.2, async functio
   await rNone();
   return (await rShown() === 'gemma-a,gemma-b,other-a') || false;
 }, test.limit.slow, { why: 'a page is driven' });
-// The default order (goal/G49.54; Andy: "it be super-usefull if the default sort order for models would be my rating, which would pin them to the top"):
-// the higher use probability first while no words are typed and no column is sorted; unrated ones after the rated, in the order they came.
 const rOrder = async function () { return String(await rPage("(document.getElementById('ml').innerText.match(/gemma-[ab]|other-a/g) || []).join(',')")); };
 test.run('with ratings set, the list with no words and no sorted column puts the higher rating first and the unrated last', 0.2, async function () {
   await rNone();
@@ -293,7 +262,6 @@ test.run('with ratings set, the list with no words and no sorted column puts the
   await PAGE_LOAD.sleep(2500);
   return (await rOrder() === 'gemma-b,other-a,gemma-a') || false;
 }, test.limit.slow, { why: 'a page is driven' });
-// The mark (goal/G49.54; Andy: "this mark: 🟢"): a model with a rating above 0 shows 🟢 in its row, an unrated one none.
 const rMarked = async function (name) { return rPage("(function () { var e = Array.from(document.querySelectorAll('#ml *')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf('🟢') !== -1 : null; }())"); };
 test.run('a model with a rating shows 🟢 in its row', 0.2, async function () {
   return (await rMarked('gemma-b') === true && await rMarked('other-a') === true) || false;

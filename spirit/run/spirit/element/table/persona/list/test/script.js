@@ -1,20 +1,11 @@
 'use strict';
 require('../../../../../script.js');
 
-// spirit/run/spirit/element/table/persona/list/test/script.js
-// The tests of spirit/element/table/persona/list/script.js, and of no other module (spec: ../list/script.md). Its
-// own test, owed since the rule "every production script has its own test" (goal/G47.1, box v72).
-// The persona table in the page (goal/G41.4): its rows in the tables' shared element (../list/script.js, tested in its own
-// folder), a row picked opening in its editor (../row/script.js, tested by ../row/script.js here). The browser file runs in
-// node on a window of its own; the shared element and the row editor are stand-ins handed as
-// spirit.requireScript's answers, keeping what they were handed. The same world as the other tables' list tests.
-// One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require('../../../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -25,19 +16,12 @@ const ROW = 'spirit/element/table/persona/row/script.js';
 function load(file) { PAGE_LOAD.runAsPage(file); }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
-// A place on the spirit object itself, spirit.<its path> (goal/G49.23: no spirit.required; its first key spirit the object).
 const at = function (place) { return String(place).split('.').slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, global.window.spirit); };
 
-// ── the world: a window of its own, the shared element and the row editor stand-ins ──
-// W.tables: each shared table made, { container, o, refreshed, destroyed }. W.rows: each row editor made. W.held: while
-// set, the files it asks for have not loaded yet.
 const W = { required: [], tables: [], rows: [], held: null };
 function world() {
   global.window = { spirit: { elements: {}, get element() { return this.elements; }, set element(v) { this.elements = v; }, isBrowser: function () { return false; } } };
   global.spirit = global.window.spirit;
-  // ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers ...
-  // never by writing them into spirit.required"; Andy: "spirit.requireScript must allways return either an object or a
-  // function... or fail/throw"): the shared element and the row editor, each for its path; any other path an empty object.
   const STANDS = {};
   STANDS[SHARED] = { create: function (container, o) {
     const t = { container: container, o: o, refreshed: 0, destroyed: false, refresh: function () { t.refreshed += 1; }, destroy: function () { t.destroyed = true; } };
@@ -52,7 +36,6 @@ function world() {
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
 }
-// The page's detail pane, handed on as it is.
 const detail = { look: function (t) { return { icon: '•', name: t }; } };
 const E = {};
 
@@ -68,9 +51,7 @@ test.run('before it runs, the page has no persona table element', 0.2, function 
 }, test.limit.quick);
 test.run('it places spirit.element.table.persona.list, with create', 0.2, async function () {
   if (!W.up) return false;
-  // Its row editor's file run first, as the page's loader runs it, so it stands at its own place by the loader's placing
-  // (goal/G49.9), never written there by this test; then this file, whose place sits beside it.
-  try { PAGE_LOAD.runAsPage(path.join(RUN, ROW)); } catch (e) { /* a row editor that throws as it loads stands nowhere: the place check says so */ }
+  try { PAGE_LOAD.runAsPage(path.join(RUN, ROW)); } catch (e) {  }
   load(FILE);
   await settle();
   E.table = at('spirit.element.table.persona.list');
@@ -82,7 +63,6 @@ test.run('the row editor keeps its own place beside it, at spirit.element.table.
   return (!!r && typeof r.create === 'function') || false;
 }, test.limit.quick);
 
-// ── create(container, detail): the shared table, for the persona table ──
 test.run('create, given a container and the detail pane, makes the tables\' shared element in that container', 0.2, async function () {
   if (!E.table) return false;
   E.box = { id: 'box' };

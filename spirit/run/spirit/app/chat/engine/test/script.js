@@ -1,14 +1,6 @@
 'use strict';
 require('../../../../script.js');
 
-// spirit/run/spirit/app/chat/engine/test/script.js
-// The tests of spirit/app/chat/engine/script.js, and of no other module (spec: ./script.md; goal/G43.31). The box:
-// "chat/server/server.js is today's chatClerver.js, working as it does, its verbs as api.js lists them. Its database is chat.db in
-// the node's state" (Andy: "how about calling the db chat.db ??????", and "that ruling is replaced."); "The branch name is
-// the folder's: chat"; "No old chat data is rescued" (Andy: "don't even THINK of rescuing any old chat data, that an
-// ABSOLUTE NO."). Written from reading chatClerver.js. A scratch node of its own (spirit/testicle/headLessChrome/script.js), the
-// app switched on as he switches it on, and every verb asked over HTTP as the owner asks it on loopback. A line written to a key nobody answers is kept and
-// stays unsent: one node judges all of it. One test.run per test (goal/G47.2).
 
 const fs = require('fs');
 const path = require('path');
@@ -19,25 +11,20 @@ const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
 const limits = SPIRIT.requireScript('spirit/limits/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
-// The app is known by its id, its folder's path in dots (goal/G49.19): its key, its calls and the grant to answer.
 const ID = 'spirit.app.chat';
 
-// A file's code, comments blanked; '' when it is not there.
 function code(f) {
   try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); } catch (e) { return ''; }
 }
 function labels(body) { return ((body && body.items) || []).map(function (it) { try { return JSON.parse(it.label); } catch (e) { return null; } }).filter(Boolean); }
 
-// What the tests make, for the tests after them.
 const X = { src: '', node: null, state: '', call: null, up: false, K: '' };
 test.after(function () {
   const node = X.node;
-  try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (node && node.child) node.child.kill(); } catch (e) {  }
+  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
-// ── its code: no held path and no contact.accept (goal/G43.23, the checks of chatClerver-noHeld.js) ──
-// Andy, G43.17: "Didn't i say remove ALL code referencing "admit" and "hold". it was a hair-brained scheme, and it HAS TO GO."
 test.run('spirit/app/chat/engine/script.js is there, and its code holds line.write', 0.2, function () {
   X.src = code(FILE);
   return (/'line\.write'/).test(X.src) ? true : false;
@@ -64,7 +51,6 @@ test.run('a scratch node of its own comes up for this suite', 0.2, async functio
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node' });
 
-// ── switched on, it serves the branch chat ──
 test.run('switched on, the server answers spirit.app.chat.chats.search', 0.2, async function () {
   if (!X.call) return false;
   await X.call('spirit.app.active', { key: ID, active: true });
@@ -82,7 +68,6 @@ test.run('no chatClerver verb is a verb of this node, because the branch is chat
   return old.status >= 400 ? true : false;
 }, test.limit.quick);
 
-// ── its database is chat.db, started empty ──
 test.run('chat.db is in the node\'s state, in spirit/state/app/chat/data/', 0.2, function () {
   if (!X.up) return false;
   return fs.existsSync(path.join(X.state, 'chat.db')) ? true : false;
@@ -93,7 +78,6 @@ test.run('chats.search answers no chat at the start', 0.2, async function () {
   return empty.status === 200 && labels(empty.body).length === 0 ? true : false;
 }, test.limit.quick);
 
-// ── the owner writes a line to a key nobody answers: kept, numbered, unsent ──
 test.run('line.write answers seq 1, refused or pending, because nobody took it', 0.2, async function () {
   if (!X.up) return false;
   X.K = auth.generateIdentity('quiet').publicKey;
@@ -118,18 +102,15 @@ test.run('the next line is seq 2', 0.2, async function () {
 }, test.limit.quick);
 test.run('the line is also the grant to answer, so K may call spirit.app.chat.line.receive', 0.2, async function () {
   if (!X.K) return false;
-  // goal/G49.21: auth.query is spirit.grant.get.
   const grant = await X.call('spirit.grant.get', { key: X.K, path: ID + '.line.receive' });
   return grant.status === 200 && !!grant.body && grant.body.allowed === true ? true : false;
 }, test.limit.quick);
-// A grant under the old name would let K reach what nobody granted it.
 test.run('K may never call spirit.app.chatClerver.line.receive', 0.8, async function () {
   if (!X.K) return false;
   const oldGrant = await X.call('spirit.grant.get', { key: X.K, path: 'spirit.app.chatClerver.line.receive' });
   return oldGrant.status === 200 && !!oldGrant.body && oldGrant.body.allowed === false ? true : false;
 }, test.limit.quick);
 
-// ── chat.search, by text and by who ──
 test.run('a search for hello by me finds the line written', 0.2, async function () {
   if (!X.K) return false;
   const me = labels((await X.call(ID + '.chat.search', { peer: X.K, text: 'hello', who: 'me' })).body);
@@ -141,14 +122,11 @@ test.run('a search by them finds nothing, because nothing was received', 0.2, as
   return them.length === 0 ? true : false;
 }, test.limit.quick);
 
-// ── the attacker: a line with no to, a line too large to travel ──
 test.run('a line with no to is refused, as the caller\'s error', 0.2, async function () {
   if (!X.up) return false;
   const noTo = await X.call(ID + '.line.write', { to: '', text: 'zz to nobody', re: { writer: '', seq: 0 } });
   return noTo.status >= 400 && noTo.status < 500 ? true : false;
 }, test.limit.quick);
-// Since goal/G48.4 a line's text is a spirit.type.string.paragraph, at most 2048 bytes: a line too large is refused at the door,
-// by its type, before the server's own line-too-large check could see it.
 test.run('a line too large to travel is refused at the door, by its type, with a code', 0.2, async function () {
   if (!X.K) return false;
   const big = await X.call(ID + '.line.write', { to: X.K, text: 'x'.repeat(limits.PAYLOAD_MAX), re: { writer: '', seq: 0 } });
@@ -159,7 +137,6 @@ test.run('neither refused line was kept, and the chat holds its two lines', 0.2,
   const after = labels((await X.call(ID + '.chat.read', { peer: X.K, before: 0, after: 0 })).body);
   return after.length === 2 ? true : false;
 }, test.limit.quick);
-// before and after are UTC times, milliseconds since 1970, 0 for none (goal/G48.4, Q5, Andy: "times are fucking numbers").
 test.run('chat.read before a line\'s UTC time answers the line before it, and after the first line\'s time the one after', 0.2, async function () {
   if (!X.K) return false;
   const two = labels((await X.call(ID + '.chat.read', { peer: X.K, before: 0, after: 0 })).body);
@@ -170,10 +147,6 @@ test.run('chat.read before a line\'s UTC time answers the line before it, and af
   return (before.length === 1 && before[0].seq === 1 && after.length === 1 && after[0].seq === 2) || false;
 }, test.limit.quick);
 
-// ── A SEARCH IS BOUNDED (goal/G49.42; Andy: "Fail fast, forget systematically", searches bounded; cw's 2cb8d63d5: "it now reads
-// newest first up to MAX_SCANNED_LINES (1000) ... and says more when it stopped there"; cw: "a check with more than a thousand lines
-// that the search answers with more set, and that the newest lines are the ones searched"). An old needle, a thousand lines on
-// top of it, a new needle last: the search finds the new one, never the old one, and says more. ──
 test.run('past a thousand lines, chat.search finds the newest needle, never the oldest, and says more', 0.6, async function () {
   if (!X.K) return false;
   const write = function (text) { return X.call(ID + '.line.write', { to: X.K, text: text, re: { writer: '', seq: 0 } }); };

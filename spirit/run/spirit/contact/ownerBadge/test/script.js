@@ -1,41 +1,29 @@
 'use strict';
 require('../../../script.js');
 
-// spirit/run/spirit/contact/ownerBadge/test/script.js
-// The tests of spirit/contact/ownerBadge/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// The owner badge and the relay list's rules: which relays this node lists (its own state, goal/G16.3), which may come
-// off it, and, per listed relay, whether its card names this node's key as owner (probe). The rules are pure; the list
-// is kept in a scratch home of its own, and probe's request is planted: it answers a card's text per url.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/ownerBadge/' + name + tempAsked); }
-// ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
-// folder holding an open database cannot be removed, and nodeStore keeps each store it opened open; every one under the
-// suite's folder (a node.db at <root>/spirit/state/node.db) is closed first.
 function closeStoresUnder(top) {
   const NS = S.requireScript('spirit/nodeStore/script.js');
   (function walk(dir, depth) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch (e) { return; }
-    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ } }
+    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) {  } }
     if (depth > 6) return;
-    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) { /* gone */ } });
+    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) {  } });
   }(top, 0));
 }
 test.after(function () {
   const top = tempFolder.path('spirit/test/ownerBadge');
   closeStoresUnder(top);
-  try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
+  try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) {  }
 });
 const B = S.requireScript('spirit/contact/ownerBadge/script.js');
 const relayKeys = S.requireScript('spirit/peer/relay/key/script.js');
@@ -49,7 +37,6 @@ const KEY_MINE = 'MCowBQYDK2VwAyEAMINEMINEMINEMINEMINEMINEMINEMINEMINEMINEMINEMI
 const KEY_OTHER = 'MCowBQYDK2VwAyEAOTHROTHROTHROTHROTHROTHROTHROTHROTHROTHROTHROTH=';
 const ME = 'my-node-key';
 
-// ── the rules, pure ──
 test.run('normalizeUrl trims the url and its trailing slashes', 0.2, function () {
   return (B.normalizeUrl('  https://a.example//  ') === 'https://a.example' && B.normalizeUrl(null) === '') || false;
 }, test.limit.quick);
@@ -92,7 +79,6 @@ test.run('chooseUrl takes the url picked if it is listed, the one url when there
   return (got[0].ok && got[0].url === OTHER && got[1].status === 403 && got[2].url === MINE && got[3].status === 503 && got[4].status === 400 && got[4].error === 'pick a relay url') || false;
 }, test.limit.quick);
 
-// ── the list, the node's own state ──
 const W = { home: null };
 test.run('a fresh home gets noderoutes.net at boot, and nothing else', 0.2, function () {
   W.home = scratch();
@@ -107,10 +93,8 @@ test.run('the seed asserted again at the next boot is left as it is, still one r
 test.run('a successful claim appends its relay under the key it learned', 0.2, function () {
   if (!W.home) return false;
   B.addRelay(W.home, MINE + '/', 'mine', KEY_MINE);
-  // The list's order is the first time each was seen: two added in one millisecond tie and fall to their keys, so the second waits
-  // for the clock to move.
   const t0 = Date.now();
-  while (Date.now() === t0) { /* the next millisecond */ }
+  while (Date.now() === t0) {  }
   const rows = B.addRelay(W.home, OTHER, 'other', KEY_OTHER);
   return short(rows.map(function (r) { return r.url; })) === short([KEPT, MINE, OTHER]) || false;
 }, test.limit.quick);
@@ -127,7 +111,6 @@ test.run('removeRelay refuses noderoutes.net with 409, an unknown url with 404 a
 test.run('removeRelay refuses a relay this node owns, and takes one where it holds a seat off the list (goal/G49.55)', 0.2, function () {
   if (!W.home) return false;
   const owned = B.removeRelay(W.home, MINE, { owned: true });
-  // A relay of its own for the seat, so the list the tests after it read is as it was.
   const SEATED = 'https://seated.example';
   B.addRelay(W.home, SEATED, 'seated', 'MCowBQYDK2VwAyEASEATSEATSEATSEATSEATSEATSEA=');
   relayKeys.seat(W.home, SEATED);
@@ -140,7 +123,6 @@ test.run('removeRelay takes any other relay off the list', 0.2, function () {
   return (r.ok && r.key === OTHER && short(B.configuredUrls(W.home)) === short([KEPT, MINE])) || false;
 }, test.limit.quick);
 test.run('a list that cannot be read gives no relays and never throws', 0.2, function () {
-  // A home that is a file: its store cannot be opened.
   const notAHome = path.join(scratch(), 'a-file');
   fs.writeFileSync(notAHome, 'not a folder');
   let rows = null;
@@ -148,7 +130,6 @@ test.run('a list that cannot be read gives no relays and never throws', 0.2, fun
   return (Array.isArray(rows) && rows.length === 0) || false;
 }, test.limit.quick);
 
-// ── probe: who each listed relay says owns it ──
 let P = null;
 test.run('probe asks each listed relay for its card and signs nothing', 0.2, async function () {
   const h = scratch();

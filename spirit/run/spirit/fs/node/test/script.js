@@ -1,25 +1,16 @@
 'use strict';
 
-// spirit/run/spirit/fs/node/test/script.js
-// The tests of spirit/fs/node/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-// The node half of spirit.fs (goal/G49.2): answer(verb, args) -> { status, body }, what the node's fs verbs answer, done on the
-// process's own disc through spirit/fs/fileSystem/script.js; undefined for a verb it does not answer (search).
-// The reads are asked of this tree. What writes is asked in a copy of the tree in this suite's temp folder, by a process of
-// its own, so nothing of this tree is written: the file system it uses is pinned to the run folder it stands in.
 
-// spirit.js, the loader, first and alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/fs/node/script.js';
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/fs/node/test/script';
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 let N = {};
@@ -34,8 +25,6 @@ test.run('stat of a file there answers 200 with its size, mtimeMs and birthtimeM
   const size = fs.statSync(path.join(RUN, SUBJECT)).size;
   return (!!r && r.status === 200 && same(Object.keys(r.body).sort(), ['birthtimeMs', 'mtimeMs', 'size']) && r.body.size === size && typeof r.body.mtimeMs === 'number') || false;
 }, test.limit.quick);
-// Q18, Andy: "yes, it's no http failure when i ask a verb and it properly responds with an error that belongs to the api-protocol..."
-// (goal/G49.25): a missing file is the protocol's no, answered 200.
 test.run('stat of a file not there answers 200, ok false, code not-found', 0.2, function () {
   const r = ask('stat', { path: 'spirit/fs/node/test/zzNoSuchFile.txt' });
   return (!!r && r.status === 200 && !!r.body && r.body.ok === false && r.body.code === 'not-found') || false;
@@ -56,14 +45,12 @@ test.run('a verb it does not answer, search among them, answers undefined', 0.2,
   return (N.answer && N.answer('search', { q: 'x' }) === undefined && N.answer('nope', {}) === undefined) || false;
 }, test.limit.quick);
 
-// THE WRITES, IN A COPY: a run folder of the tree's spirit/ without its state, media/zzNode/ a folder a caller may write.
 const W = {};
 test.run('the world: a copy of the tree asks its own node half to save and delete', 0.2, function () {
   const root = tempFolder(ROUTE + '/copy');
   fs.cpSync(path.join(RUN, 'spirit'), path.join(root, 'spirit'), { recursive: true, filter: function (src) { return src !== path.join(RUN, 'spirit', 'state'); } });
   fs.mkdirSync(path.join(root, 'media', 'zzNode', 'aFolder'), { recursive: true });
   fs.writeFileSync(path.join(root, 'media', 'zzNode', 'gone.txt'), 'to be deleted');
-  // THE NODE'S STATE, in the copy (goal/G49.63: the one place the owner is refused).
   fs.mkdirSync(path.join(root, 'spirit', 'state'), { recursive: true });
   fs.writeFileSync(path.join(root, 'spirit', 'state', 'zzOwnerState.json'), 'state kept');
   W.root = root;
@@ -114,8 +101,6 @@ test.run('save writes the file and answers 204', 0.2, function () {
   try { text = fs.readFileSync(path.join(W.root, 'media', 'zzNode', 'saved.txt'), 'utf8'); } catch (e) { text = null; }
   return (same(o.save, { status: 204, body: {} }) && text === 'saved here') || false;
 }, test.limit.quick);
-// THE OWNER HAS FULL ACCESS (goal/G49.63, Andy 2026-12-09 11:01: "Full file access for node owner. only spirit/state/ i protected."): the
-// verbs answer what the door lets in, and refuse nothing of the tree but spirit/state/ and a path that leaves it.
 test.run('save of a root-level file or a core file answers 204, and the file is written', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.saveRoot, { status: 204, body: {} }) && same(o.saveCore, { status: 204, body: {} })
@@ -152,7 +137,6 @@ test.run('save to a path of spirit/state/ answers 403 forbidden, and writes noth
   return (same(o.saveState, no) && same(o.saveStateKept, no) && !fs.existsSync(path.join(W.root, 'spirit', 'state', 'zzOwnerNew.json'))
     && fs.readFileSync(path.join(W.root, 'spirit', 'state', 'zzOwnerState.json'), 'utf8') === 'state kept') || false;
 }, test.limit.quick);
-// Andy, 2026-12-09 11:20: "fileServable blocks nothing for owner: i feel the need to easily view ANYTHING, event state."
 test.run('load and stat of a path of spirit/state/ answer the owner', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (!!o.loadState && o.loadState.status === 200 && o.loadState.body.text === 'state kept'
@@ -179,7 +163,6 @@ test.run('delete that the disc refuses answers 500 failed', 0.2, function () {
   return (same(o.delFolder, { status: 500, body: { code: 'failed' } }) && fs.existsSync(path.join(W.root, 'media', 'zzNode', 'aFolder'))) || false;
 }, test.limit.quick);
 
-// A MEMBER KEEPS THE OLD RULES (goal/G49.63; Andy 11:14: "the old rules still apply for everyone but the owner", 11:16: "I LIKE the system how it was").
 test.run('a member saves a file of an open folder and reads it back', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.mSave, { status: 204, body: {} }) && !!o.mLoadOwn && o.mLoadOwn.status === 200 && o.mLoadOwn.body.text === 'member saved') || false;

@@ -1,15 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/app/desk/type/string/replyMode/test/script.js
-// The tests of spirit/app/desk/type/string/replyMode/script.js, and of no other module (spec: ./script.md). goal/G49.51: spirit.app.desk.type.string.replyMode, the mode of a job reply: answered, cut short or not answered.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/app/desk/type/string/replyMode/script.js';
 const FILE = path.join(RUN, SUBJECT);
 

@@ -1,29 +1,15 @@
 'use strict';
 
-// spirit/run/spirit/element/search/app/list/test/script.js
-// The tests of spirit/element/search/app/list/script.js, and of no other module (spec: ./script.md). Its own test, owed
-// since the rule "every production script has its own test" (goal/G47.1, box v72); until now it was judged only through
-// its selector (../../test/script.js). Here it is mounted alone.
-//
-// The app list, a drop-in element (goal/G43.2): a view of the app branch's cache, asked of app.search. A real Chrome on a
-// scratch node's face page, the world of ../../test/script.js; neither Andy's node nor an agent's is touched. What each face
-// must list is read from the tree: each spirit/app/<name>/<name>.json.
 
 const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'app', 'list', 'script.js');
 
-// THE TREE'S APPS, BY THE SYSTEM'S OWN RULE (goal/G49.23; Andy: "the system has clear rules for old and new format branches and
-// apps"): every folder of the run root that spirit.isAppPath takes for an app, wherever it stands (the fs cache flags the same
-// folders, and app.search answers them). Each keyed by its folder's path in dots, spirit.app.desk (goal/G49.19); which show a
-// tile, by its face, element/script.js (goal/G49.29; the old format went with goal/G49.38). No app only runs any more: the
-// one-shot kind went with goal/G49.32, a cgi app is switched on like any other.
 const APP = { app: LOADER.isAppPath };
 const has = function (q) { return fs.existsSync(path.join(RUN, q)); };
 const readOf = function (q) { try { return fs.readFileSync(path.join(RUN, q), 'utf8'); } catch (e) { return null; } };
@@ -39,26 +25,23 @@ const DIRS = [];
   });
 }('spirit'));
 const TREE = DIRS.map(function (dir) {
-  // An app whose manifest says runArguments has its element for the Run row of its detail, and no tile (goal/G49.58; Andy: "the manifest:runArguments applies to cgi apps and means app search does NOT draw a tile for it").
   let held = null;
   try { held = JSON.parse(readOf(dir + '/manifest.json')); } catch (e) { held = null; }
   return { key: dir.split('/').join('.'), tile: has(dir + '/element/script.js') && !(held && held.runArguments === true) };
 });
 const keysOf = function (f) { return TREE.filter(f).map(function (a) { return a.key; }).sort(); };
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let node, chrome, loaded, made;
-// The keys a list in #<id> shows: its visible rows or tiles (a row the list hides stays in the page), never its selector rows.
 const shown = function (id) { return chrome.evaluate('(function () { var b = document.getElementById(' + JSON.stringify(id) + '); if (!b) return []; var out = []; Array.prototype.forEach.call(b.querySelectorAll("[data-key]"), function (r) { if (!r.getClientRects().length) return; var k = r.getAttribute("data-key"); if (out.indexOf(k) === -1) out.push(k); }); return out.sort(); }())'); };
 const fieldsOf = function (id) { return chrome.evaluate('(function () { var r = Array.prototype.filter.call(document.getElementById(' + JSON.stringify(id) + ').querySelectorAll("tr[data-key]"), function (x) { return x.getClientRects().length; })[0]; return r ? Array.prototype.map.call(r.querySelectorAll("td[data-field]"), function (td) { return td.getAttribute("data-field"); }) : null; }())'); };
 const make = function (id, opts) { return chrome.evaluate('(function () { var c = document.createElement("div"); c.id = ' + JSON.stringify(id) + '; c.style.cssText = "position:relative;width:900px;height:700px;display:flex;"; document.body.appendChild(c); window[' + JSON.stringify(id) + '] = spirit.element.search.app.list.create(c, ' + opts + '); var m = window[' + JSON.stringify(id) + ']; return !!m && !!m.list && typeof m.refresh === "function" && typeof m.destroy === "function"; }())'); };
 const openDropdown = function (id) { return chrome.evaluate('(function () { var f = document.getElementById(' + JSON.stringify(id) + ').querySelector("button[id$=\\"field\\"]"); if (!f) return false; f.click(); return true; }())'); };
 
 test.after(function () {
-  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
-  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
+  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
+  try { if (node && node.child) node.child.kill(); } catch (e) {  }
+  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 test.run('a scratch node comes up, with Chrome on its face page', 0.2, async function () {
@@ -75,10 +58,8 @@ test.run('it loads through spirit.requireScript and is spirit.element.search.app
   return loaded === true || false;
 }, test.limit.slow, { why: 'it loads the script into the page from the node' });
 
-// create(host, opts) -> { list, refresh(), destroy() }
 test.run('create, given a host and options, answers an object holding list, refresh and destroy', 0.2, async function () {
   if (loaded !== true) return false;
-  // goal/G49.23: the app branch is spirit.app itself, what spirit.requireScript('spirit/app/script.js') hands back, its function searchApp on it (no spirit.app.api).
   await chrome.evaluate('(function () { window.asked = []; var real = spirit.app.searchApp; spirit.app.searchApp = function (a) { window.asked.push(a); return real.call(spirit.app, a); }; window.picks = []; return true; }())');
   made = await make('pane', '{ face: "pane", pick: function (row, key) { window.picks.push({ row: row, key: key }); } }');
   return made === true || false;
@@ -89,13 +70,11 @@ test.run('as a pane it lists every app of the tree', 0.2, async function () {
   const ok = await until(function () { return shown('pane').then(function (k) { return JSON.stringify(k) === JSON.stringify(want); }); }, 10000);
   return ok || false;
 }, test.limit.slow, { why: 'it waits for the pane to list every app' });
-// Andy, box: "no filters, just a search string"
 test.run('it asks app.search with a search string and nothing more', 0.2, async function () {
   if (made !== true) return false;
   const asked = JSON.parse(await chrome.evaluate('JSON.stringify(window.asked)'));
   return (asked.length > 0 && asked.every(function (a) { return JSON.stringify(Object.keys(a)) === '["q"]' && typeof a.q === 'string'; })) || false;
 }, test.limit.quick);
-// Andy, box: "with the (de)activate buttons at the end of each row"
 test.run('as a pane each row has the icon, the label, and the active cell at its end', 0.2, async function () {
   if (made !== true) return false;
   const f = await fieldsOf('pane');
@@ -113,7 +92,6 @@ test.run('refresh asks app.search again', 0.2, async function () {
   return again === true || false;
 }, test.limit.slow, { why: 'it refreshes and waits 800 ms for the ask' });
 
-// goal/G43.20; Andy: "MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"; a face is element/script.js since goal/G49.29.
 test.run('as tiles it shows only the apps with a face, element/script.js', 0.2, async function () {
   if (loaded !== true) return false;
   await make('tiles', '{ face: "tiles" }');
@@ -121,8 +99,6 @@ test.run('as tiles it shows only the apps with a face, element/script.js', 0.2, 
   const ok = await until(function () { return shown('tiles').then(function (k) { return JSON.stringify(k) === JSON.stringify(want); }); }, 10000);
   return (!!ok && want.length < TREE.length) || false;
 }, test.limit.slow, { why: 'it waits for the tiles to show' });
-// THE DROPDOWN (goal/G43.21; Andy: "the appSelector will only show icon and label"). Its old check, that it lists no app that
-// only runs, went with that kind (goal/G49.32): nothing is left for it to leave out.
 test.run('as a dropdown it lists apps of the tree', 0.2, async function () {
   if (loaded !== true) return false;
   await make('drop', '{ face: "dropdown" }');
@@ -137,7 +113,6 @@ test.run('as a dropdown each row shows the icon and the label only', 0.2, async 
   const f = await fieldsOf('drop');
   return JSON.stringify(f) === JSON.stringify(['icon', 'label']) || false;
 }, test.limit.quick);
-// goal/G43.18: "this filter is hidden by default"; Q4: the caller makes it visible, by servers: true
 test.run('the server filter is hidden by default, and shown by servers: true', 0.2, async function () {
   if (loaded !== true) return false;
   await make('servers', '{ face: "pane", servers: true }');

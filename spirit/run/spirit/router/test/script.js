@@ -1,11 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/router/test/script.js
-// The tests of spirit/router/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule "every
-// production script has its own test" (goal/G47.1, box v71, 9: router was red in the garbage rule because it had none).
-//
-// createRouter(opts): the relay's pending-request table, hash -> who asked, who was asked. Each test makes a router of
-// its own on a planted clock, so a route's age is set, not waited for.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
@@ -13,7 +7,6 @@ const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const R = S.requireScript('spirit/router/script.js');
 
-// A router on a clock the test moves: r.clock.t is now.
 function router(opts) {
   const clock = { t: 1000000 };
   const r = R.createRouter(Object.assign({ now: function () { return clock.t; } }, opts || {}));
@@ -22,14 +15,10 @@ function router(opts) {
 }
 const sent = function () { return true; };
 
-// THE TIME A ROUTE IS GRANTED, WRITTEN OUT (goal/G47.1: "a value a test reads from its script is first
-// written out in that test"; router.js:115: "FIVE SECONDS, and it replaced 20000"). The tests below use R.DEFAULT_TTL_MS; this
-// one goes red if it changes, so they do not follow a changed value along unseen.
 test.run('a route is granted five seconds when it asks for none: DEFAULT_TTL_MS is 5000', 0.2, function () {
   return R.DEFAULT_TTL_MS === 5000 || false;
 }, test.limit.quick);
 
-// ── open: register, then deliver ──
 test.run('open files the route, then delivers, and answers 202 with the hash and the time granted', 0.2, function () {
   const r = router();
   let filedAtDelivery = null;
@@ -65,7 +54,6 @@ test.run('a hash already in flight answers 409, inFlight, and delivers nothing',
   return (a.status === 409 && a.inFlight === true && called === false) || false;
 }, test.limit.quick);
 
-// ── the caps ──
 test.run('by default one is in flight per requester, and a second is refused 429, too many in flight', 0.2, function () {
   const r = router();
   r.open('h1', 'alice', 'bob', sent);
@@ -104,7 +92,6 @@ test.run('a number for maxPerRequester sets every class; an object sets them apa
   return (a.caps.member === 3 && a.maxPerRequester === 3 && b.caps.member === 2) || false;
 }, test.limit.quick);
 
-// ── time: granted, not taken ──
 test.run('a requester asking less than the ceiling gets what it asked; asking more gets the ceiling', 0.2, function () {
   const r = router({ maxPerRequester: 5, maxPerTarget: 5 });
   const less = r.open('h1', 'a', 'b', sent, null, { kind: R.MEMBER, ttlMs: 1200 });
@@ -127,7 +114,6 @@ test.run('a route expires at its own granted time, and is then gone to has, size
   return (still === true && r.has('h1') === false && again.ok === true && r.size() === 1) || false;
 }, test.limit.quick);
 
-// ── answer, cancel, release ──
 test.run('the target\'s answer gets 200, the requester, the target and what was carried, and the route is gone', 0.2, function () {
   const r = router();
   const carry = function () {};

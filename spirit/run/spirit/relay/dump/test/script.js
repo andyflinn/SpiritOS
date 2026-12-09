@@ -1,25 +1,15 @@
 'use strict';
 
-// spirit/run/spirit/relay/dump/test/script.js
-// The tests of spirit/relay/dump/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// What a relay holds, asked over SSH, read-only: run(rootDir, args, out) answers an exit code and says its lines through
-// `out`. A relay's members are made on a scratch root under the temp folder with this tree's node store, owner.json beside it.
-// THE ONE STORE (goal/G49.43, box points 4, 12 and 5: "no relay keeps a store of its own"; "one label column";
-// "one kind of time: milliseconds"): the members are rows of node.db, written through nodeStore's members, labelled label.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/relayDump/' + name + tempAsked); }
-test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/relayDump'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/relayDump'), { recursive: true, force: true }); } catch (e) {  } });
 const nodeStore = S.requireScript('spirit/nodeStore/script.js');
 const DB = function (root) { return path.join(root, 'spirit', 'state', 'node.db'); };
 const MS = function (iso) { return Date.parse(iso); };
@@ -37,7 +27,7 @@ test.run('the relay\'s node.db holds 12 members with the label "crowd", one "sol
   W.empty = ownTemp('relayDump-empty-');
   let s = null;
   try { s = nodeStore.open(W.root); } catch (e) { return false; }
-  if (!s.members || !s.invites) { try { s.close(); } catch (e) { /* closed */ } return false; }
+  if (!s.members || !s.invites) { try { s.close(); } catch (e) {  } return false; }
   for (let i = 0; i < 12; i += 1) s.members.put({ publicKey: key('m' + i), publicLabel: 'crowd', claimedAt: MS('2026-11-0' + (i % 9 + 1) + 'T00:00:00.000Z') });
   s.members.put({ publicKey: key('solo'), publicLabel: 'solo', claimedAt: MS('2026-11-10T00:00:00.000Z') });
   s.members.put({ publicKey: OWNER, publicLabel: 'andy', claimedAt: MS('2026-11-10T00:00:00.000Z') });
@@ -96,7 +86,6 @@ test.run('an unknown verb, or a verb without its argument, says the usage and ex
 test.run('with no node.db under the root it says so, exits 1 and makes none, being read-only', 0.2, function () {
   if (!W.empty) return false;
   const r = said(W.empty, []);
-  // Its words are the dump's own; the box names none.
   return (r.code === 1 && r.lines.length === 1 && !fs.existsSync(DB(W.empty))) || false;
 }, test.limit.quick);
 test.run('the dump writes nothing: the node.db is byte for byte as before', 0.2, function () {

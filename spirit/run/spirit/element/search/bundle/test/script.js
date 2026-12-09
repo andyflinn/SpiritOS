@@ -1,25 +1,14 @@
 'use strict';
 
-// spirit/run/spirit/element/search/bundle/test/script.js
-// The tests of spirit/element/search/bundle/script.js, and of no other module (spec: ./script.md; goal/G41.14). The browser
-// file runs in node on a BARE window (rule/26: "every shell element loads its own elements dynamically through the ...
-// spirit.requireScript functionality"): no element is on the page until the selector requires it. Its list,
-// search/bundle/list.js, is a stand-in that keeps what it was handed; it is tested in its own folder.
 
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// ITS STAND-INS ARE requireScript's ANSWERS (goal/G49.9, box v5: "a test hands its stand-ins as requireScript's answers";
-// Andy: "spirit.requireScript must allways return either an object or a function... or fail/throw"): a script answers what
-// stands at its place (a folder's script.js at its folder's name), a stand-in or a real file loaded; nothing there is refused.
 function placedAnswer(p, w) {
   const keys = String(p).replace(/\.js$/, '').split('/');
   if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
-  // goal/G49.23: on the spirit object itself, its first key spirit the object.
   const at = keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, (w || global.window).spirit);
   if (at && (typeof at === 'object' || typeof at === 'function')) return Promise.resolve(at);
   const no = Promise.reject(new Error('no stand-in for ' + p));
@@ -39,8 +28,6 @@ function element(tag) {
   return n;
 }
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
-// An element that counts on what it did not load throws inside a promise: the reporter fails the test it ran in.
 let SRC, code, lists, required, E, made, box, root, list;
 
 test.run('the selector runs on a bare window', 0.2, async function () {
@@ -49,7 +36,6 @@ test.run('the selector runs on a bare window', 0.2, async function () {
   code = SRC.replace(/\/\/.*$/gm, '');
   lists = [];
   required = [];
-  // goal/G49.23: a stand-in is requireScript's answer, made once (goal/G49.9, box v5).
   const STANDS = {
     'spirit/element/search/bundle/list/script.js': function () { return { create: function (host, o) {
       const l = { host: host, o: o, refreshed: 0, refresh: function () { l.refreshed += 1; }, destroy: function () {} };
@@ -72,7 +58,6 @@ test.run('the selector runs on a bare window', 0.2, async function () {
   made = E.search.bundle;
   return true;
 }, test.limit.quick);
-// goal/G40.8: the old shell's list search is forbidden on the face.
 test.run("it names nothing of the old shell's list search", 0.2, function () {
   if (!code) return false;
   const names = /shellCreateListSearch|listSearch\.js/.test(code);
@@ -83,8 +68,6 @@ test.run('it registers spirit.element.search.bundle with a create, beside the ot
   return made && typeof made.create === 'function' && !('createBundleSelector' in E) ? true : false;
 }, test.limit.quick);
 
-// a thin selector over its own list (rule/26; the contactSelector's pattern)
-// Box v23: "every element gets a container and appends itself".
 test.run('create appends its root to its container and answers it', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   box = element('div');
@@ -105,7 +88,6 @@ test.run('its list is drawn into its root, a dropdown by default, its placeholde
   if (!box) return false;
   return list && list.host === root && list.o.face === 'dropdown' && list.o.placeholder === 'choose a bundle…' ? true : false;
 }, test.limit.quick);
-// goal/G41.26: "the Label should now just be an output": editable is no option, so none is handed on.
 test.run('with face pane it is the list itself, its columns handed to it and no editable', 0.2, async function () {
   if (!list) return false;
   made.create(element('div'), { face: 'pane', columns: ['label', 'edit', 'delete'], editable: true }); await settle();
@@ -113,10 +95,6 @@ test.run('with face pane it is the list itself, its columns handed to it and no 
   return pane && pane.face === 'pane' && JSON.stringify(pane.columns) === '["label","edit","delete"]' && !pane.editable ? true : false;
 }, test.limit.quick);
 
-// goal/G41.25: mounted for an app server
-// Andy, box: "the bundleSelector can be optionally configured with an <AppServerName> at mount-time", and "if the
-// bundleSelector IS configured for an appServer, then it will only list bundles \"owned\" by that Appserver". The listing
-// is its list's (search/bundle/list.js), so the owner, the app server's dotted path (goal/G49.39), is handed to it.
 test.run('create given an owner hands that owner to its list', 0.2, async function () {
   if (!list) return false;
   made.create(element('div'), { owner: 'spirit.app.agent' }); await settle();
@@ -128,7 +106,6 @@ test.run('mounted for no app server, it hands its list no owner', 0.2, function 
   return !list.o.owner ? true : false;
 }, test.limit.quick);
 
-// a pick: a bundle is known by its owner and its label, no number (goal/G49.39, box v12)
 test.run("a pick sets its value to the bundle's owner and label, a newline between, and its row to the bundle", 0.2, function () {
   if (!list) return false;
   list.o.pick({ owner: 'node', label: 'Reader' }, 'node\nReader');

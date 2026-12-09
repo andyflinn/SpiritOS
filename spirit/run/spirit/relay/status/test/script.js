@@ -1,11 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/relay/status/test/script.js
-// The tests of spirit/relay/status/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// What a relay tells its owner about itself: a pure function from facts to a report, every fact (the clock included)
-// handed in, so each check plants its own.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
@@ -15,7 +9,6 @@ const S = SPIRIT.requireScript('spirit/relay/status/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 const NOW = Date.parse('2026-11-13T09:00:00.000Z');
-// The store holds an invite's expiry in ms since goal/G49.43.
 const INVITES = [
   { token: 'tok-live', label: 'ann', expiresAt: Date.parse('2026-11-20T00:00:00.000Z'), invitedBy: 'owner' },
   { token: 'tok-used', label: 'bob', expiresAt: Date.parse('2026-11-20T00:00:00.000Z'), invitedBy: 'owner', consumedAt: '2026-11-12T00:00:00.000Z' },
@@ -42,7 +35,6 @@ const R = S.report({
   invites: INVITES,
 });
 
-// ── liveInvites ──
 test.run('liveInvites counts a token as live if it is unused and unexpired, and has a label', 0.2, function () {
   const live = S.liveInvites(INVITES, NOW).map(function (r) { return r.token; });
   return short(live) === short(['tok-live']) || false;
@@ -52,7 +44,6 @@ test.run('liveInvites finds no invite in what is not an array', 0.2, function ()
   return (got[0].length === 0 && got[1].length === 0) || false;
 }, test.limit.quick);
 
-// ── report ──
 test.run('report tells who and what the relay is: its owner, mode, key and version', 0.2, function () {
   return (R.owner === 'andy' && R.mode === 'public' && R.key === 'relay-key' && R.version === 'v9') || false;
 }, test.limit.quick);

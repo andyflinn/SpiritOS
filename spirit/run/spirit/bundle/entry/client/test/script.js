@@ -1,25 +1,14 @@
 'use strict';
 
-// spirit/run/spirit/bundle/entry/client/test/script.js
-// The tests of spirit/bundle/entry/client/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-// What a client knows of what a node's bundles hold (goal/G49.39, box v12: "spirit.bundle.entry (Andy: \"wsl wins\"): add/get/delete
-// {owner, label, path}"): the rows of node.db's entry table, from the node's job spirit.bundle.entry, each changed row, gone when
-// deleted; no number (Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC").
-// It runs as it does: in a window of its own beside the real spirit.client (spirit/client/script.js), the stream's events handed
-// in as spirit.client hands them (takeJob). In node it comes with its branch's script (spirit/bundle/entry/script.js).
 
-// spirit.js, the loader, first and alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../../script.js');
 const vm = require('vm');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/bundle/entry/client/script.js';
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
 
-// A window of its own: the real spirit.client, then the file, as a page loads them.
 function world() {
   const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
   win.window = win;
@@ -29,7 +18,6 @@ function world() {
   win.spirit.requireScript('spirit/client/script.js');
   win.spirit.requireScript(SUBJECT);
   const D = win.spirit.client;
-  // goal/G49.23: the reads stand at the client's path, spirit.bundle.entry.client.
   const X = win.spirit.bundle && win.spirit.bundle.entry && win.spirit.bundle.entry.client;
   return { D: D, X: X, job: function (job) { D.takeJob(job, SENDER); } };
 }
@@ -96,8 +84,6 @@ test.run('watch hears each change by the row\'s key, undefined once gone, and no
   w.job(job({ row: { owner: 'node', label: 'h', path: 'spirit.grant' } }));
   return (typeof off === 'function' && same(heard, [[K('node', 'h', 'spirit.peer'), 'spirit.peer'], [K('node', 'h', 'spirit.peer'), undefined]])) || false;
 }, test.limit.quick);
-// NO NODE IN A PATH (goal/G49.39, box v12; Andy: "WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."): the table's whole path is the
-// branch's path, then the table.
 test.run('branch is the rows\' whole path, spirit.bundle.entry/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
   const pre = 'spirit.bundle.entry/';

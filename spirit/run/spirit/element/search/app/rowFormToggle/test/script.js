@@ -1,24 +1,18 @@
 'use strict';
 
-// spirit/run/spirit/element/search/app/rowFormToggle/test/script.js
-// The tests of spirit/element/search/app/rowFormToggle/script.js, and of no other module (spec: ./script.md; goal/G43.15). Andy: "it
-// acts exactly like the two toggle switches in appSelector:detail", "it is configurable with a description of what is being
-// toggled." A real Chrome on a scratch node's face page; neither Andy's node nor an agent's is touched.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let node, chrome, loaded;
 
 test.after(function () {
-  try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.root) require(require('path').join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js')).freeTree(node); } catch (e) { /* scratch */ }
+  try { if (node && node.child) node.child.kill(); } catch (e) {  }
+  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
+  try { if (node && node.root) require(require('path').join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js')).freeTree(node); } catch (e) {  }
 });
 
 test.run('a scratch node comes up with a Chrome on its face page', 0.2, async function () {
@@ -41,7 +35,6 @@ test.run('create, handed a host with on, words and press, answers a toggle with 
   return made === true ? true : false;
 }, test.limit.quick);
 
-// the box: "it acts exactly like the two toggle switches": the state as 🟢 or 🔴, the button the other
 test.run('the toggle draws one rowForm with the words it was handed', 0.2, async function () {
   if (made !== true) return false;
   off = await seen();
@@ -52,7 +45,6 @@ test.run('when off, the toggle shows 🔴 and its button shows 🟢', 0.2, funct
   return off.text.indexOf('🔴') !== -1 && off.button === '🟢' ? true : false;
 }, test.limit.quick);
 
-// a press asks; the state changes only when it is handed one
 test.run('a press on the button calls press once', 0.2, async function () {
   if (made !== true) return false;
   await chrome.evaluate('document.querySelector("#t button").click(); 1');
@@ -80,8 +72,6 @@ test.run('a press on the redrawn button calls press again', 0.2, async function 
   const n = await chrome.evaluate('window.__pressed');
   return n === 2 ? true : false;
 }, test.limit.quick);
-// goal/G47.1, Q20, Andy: "mark the button busy from press until the mounter's answer comes": a press whose answer has not
-// come leaves the button busy, read once the press itself is done; once it comes, the button is plain again.
 let waited = null;
 test.run('a press whose answer has not come leaves its button busy: disabled, with its turning mark', 0.2, async function () {
   if (made !== true) return false;

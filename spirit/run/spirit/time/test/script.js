@@ -1,20 +1,14 @@
 'use strict';
 
-// spirit/run/spirit/time/test/script.js
-// The tests of spirit/time/script.js, and of no other module (spec: ./script.md; goal/G49.59, box v21, "dates, everywhere"). Andy, 2026-12-09: "dates are
-// always stored as UTC integer, and always painted as local time, and generated as utc string when in docs like the ones in publishData"; the box: "a new
-// helper spirit/time/script.js: local(ms) for a person ... and written through utc(ms) of the same helper".
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/time/script.js';
 
 let T = null;
-// A moment on a whole second, so a string that drops the milliseconds still reads back as it.
 const MS = Date.UTC(2026, 11, 9, 11, 22, 33);
 const D = new Date(MS);
 
@@ -47,7 +41,6 @@ test.run('utc(ms) says it is UTC: it holds the UTC year and day, in a Z, UTC or 
   const s = T.utc(MS);
   return (typeof s === 'string' && /Z$|UTC|GMT/.test(s) && s.indexOf(String(D.getUTCFullYear())) !== -1) || false;
 }, test.limit.quick);
-// It is the one place that calls the platform's own string makers (goal/G49.59 rules 3 and 4): the helper is where toLocale and toISOString may stand.
 test.run('the helper holds no state: the same moment asked twice is the same string, local and utc', 0.4, function () {
   if (!T) return false;
   return (T.local(MS) === T.local(MS) && T.utc(MS) === T.utc(MS)) || false;

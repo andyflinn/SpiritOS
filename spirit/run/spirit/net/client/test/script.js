@@ -1,34 +1,18 @@
 'use strict';
 
-// spirit/run/spirit/net/client/test/script.js
-// The tests of spirit/net/client/script.js, and of no other module (spec: ./data.md). Its own test, owed since the rule "every
-// production script has its own test" (goal/G47.1, box v72).
-// What a client knows of the net branch (goal/G41.28): nothing, net.fetch answering one fetch, not a row read again.
-// It runs as it does: in a window of its own beside the real spirit.client (spirit/client/script.js), which it writes into, the
-// stream's events handed in as spirit.client hands them (takeJob, takeRename), each from the node that served it. In node
-// it comes with its branch's interface, spirit/net/script.js, the one script that requires it. The reads alone are read,
-// never a branch.
 
 const LOADER = require('../../../script.js');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/net/client/script.js';
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
-// THE ROWS A CLIENT HOLDS, ON ITS OWN STORE (goal/G49.39, box v12: "a branch's rows live at spirit.<branch path>.client, as table and
-// row"; no level per node): every row of every table of the store the client object carries.
 const rowsHeld = function (X) { const d = X && Object.getOwnPropertyDescriptor(X, '_store'); const T = d && d.value ? d.value.tables : null; return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1; };
-// Two nodes' public keys, base64 with a + and a / in them, as a node's key is.
 const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
 
-// The store at its place since goal/G49.23, spirit.client (no spirit.required).
-// A window of its own: the real spirit.client, then the file, as a page loads them. Each translator the file adds is kept,
-// so an event spirit.client hands no suite (a job gone) can be handed as spirit.client hands it.
 function world() {
   const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };
   win.window = win;
@@ -41,15 +25,12 @@ function world() {
   const add = D.addTranslator;
   D.addTranslator = function (t) { translators.push(t); return add(t); };
   win.spirit.requireScript(SUBJECT);
-  // goal/G49.23: the store hands no branch out by name; the reads stand at the branch's path, spirit.net.client, and its rows
-  // are the store's under the branch spirit.net.
   const X = win.spirit.net && win.spirit.net.client;
   return { win: win, D: D, X: X, translators: translators,
     job: function (job, from) { D.takeJob(job, from || SENDER); },
     held: function () { return rowsHeld(X); } };
 }
 
-// What the tests make, each in order, read by the tests after it.
 let w = null;
 
 test.run('in node, requiring the interface spirit/net/script.js brings it, and it stands at spirit.net.client', 0.2, async function () {
@@ -57,7 +38,6 @@ test.run('in node, requiring the interface spirit/net/script.js brings it, and i
   const S = globalThis.spirit;
   let threw = null;
   try { await Promise.resolve(S.requireScript('spirit/net/script.js')); } catch (e) { threw = e; }
-  // goal/G49.23, box v22 Part 1: a new-shape client stands at <branch path>.client, spirit.net.client; goal/G49.24 made net new-shape.
   const X = S.net && S.net.client;
   return (!threw && !!X && typeof X === 'object') || false;
 }, test.limit.quick);
@@ -66,7 +46,6 @@ test.run('run beside spirit.client, it makes its branch there', 0.2, function ()
   return (!!w.X && typeof w.X === 'object') || false;
 }, test.limit.quick);
 
-// IT KEEPS NOTHING: net.fetch answers one fetch the node made for the caller, not a row anyone reads again.
 test.run('it has no reads yet', 0.2, function () {
   if (!w) return false;
   return Object.keys(w.X).length === 0 || false;

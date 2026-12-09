@@ -1,23 +1,13 @@
 'use strict';
 
-// spirit/run/spirit/element/rotateKey/test/script.js
-// The tests of spirit/element/rotateKey/script.js, and of no other module (spec: ./script.md; goal/G43.24, requirement 8;
-// cycle-10/R13; goal/G41.9). The browser file runs in node on a window of its own. The arming button is the real one
-// (spirit/element/armingButton/script.js, tested in its own file), put on the page when the element requires it, so a press here
-// is a press as the page has it. The node is the spirit branch (spirit/script.js), a stub that records every rotateCipher and
-// answers as the node would (its body, or a refusal thrown with its status and body). How it opens over Info is judged in
-// ../../nodeInfo/test/script.js and, on a real page, in ./nodeInfoRotate.js.
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/rotateKey/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SRC = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
@@ -25,7 +15,6 @@ const CODE = SRC.replace(/\/\/.*$/gm, '');
 
 const settle = async function () { for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); }); };
 
-// The explanation and the button "as they are" (the box, 8): the words of the dialog it was, read as the page reads them.
 const EXPLAINED = [
   'Rotate this node\'s cipher key',
   'When to use it: you believe this node\'s cipher key has been copied or seen, for example because the box was broken into or a backup of its home went somewhere it should not.',
@@ -37,7 +26,6 @@ const EXPLAINED = [
 const BUTTON = 'Rotate the key';
 const ARMED = 'Rotate the key: press again';
 
-// A node whose markup makes a child per tag, a button keeping its own words; found by [attr] or [attr="value"].
 function node(tag) {
   const heard = {}; let html = ''; const attrs = {};
   const n = { tag: tag || '', nodes: [], kids: [], textContent: '', value: '', style: {}, className: '', disabled: false,
@@ -65,21 +53,16 @@ function node(tag) {
     },
     appendChild: function (c) { n.kids.push(c); c.parentNode = n; return c; },
     addEventListener: function (t, fn) { (heard[t] = heard[t] || []).push(fn); },
-    // A disabled button is not clicked, as a browser has it.
     fire: function (t, e) { if (t === 'click' && n.disabled) return; (heard[t] || []).slice().forEach(function (fn) { fn(e || {}); }); },
   };
   return n;
 }
 function under(n) { const out = []; (function walk(x) { x.nodes.concat(x.kids).forEach(function (c) { out.push(c); walk(c); }); }(n)); return out; }
-// What the dialog says, as words: its markup with the tags out.
 function words(host) { return under(host).map(function (k) { return k.innerHTML; }).join(' ').replace(/<[^>]*>/g, ' ').replace(/&#39;/g, '\'').replace(/\s+/g, ' '); }
 
-// The world: a bare window (rule/26), the arming button put on the page only once the element requires it; the spirit
-// object's escapeHtml and outcome as spirit.js has them, and its node branch's rotateCipher, which records every call.
 function world(answer) {
   const w = { required: [], calls: [], listening: 0, attached: [], release: null };
   const win = {
-    // The document's click listeners counted: an armed arming button listens there for a click elsewhere itself (goal/G43.24).
     document: { createElement: function (t) { return node('<' + t + '>'); },
       addEventListener: function (t) { if (t === 'click') w.listening += 1; }, removeEventListener: function (t) { if (t === 'click') w.listening -= 1; } },
     setTimeout: setTimeout, Promise: Promise, JSON: JSON, Object: Object, Array: Array, String: String,
@@ -91,10 +74,6 @@ function world(answer) {
     requireScript: function (p) {
       w.required.push(String(p));
       if (p === 'spirit/element/armingButton/script.js') {
-        // Loaded as it is, by its path, through the page stand-in (goal/G49.6), which runs it in this world at once, and handed
-        // back as requireScript's answer (goal/G49.9, box v5; Andy: "spirit.requireScript must allways return either an object or
-        // a function... or fail/throw"). Every attach recorded on that answer, so what the button was handed is judged; the real
-        // attach does the arming.
         return Promise.resolve(pageRequire('spirit/element/armingButton/script.js')).then(function (M) {
           if (M && !M.zzRecorded) {
             const real = M.attach;
@@ -104,13 +83,10 @@ function world(answer) {
           return M;
         });
       }
-      // The spirit branch by its path, the one place rotateKey reaches it (goal/G49.6: nothing hands out a branch by name;
-      // goal/G49.23 Part 2: the node branch's verbs are the spirit branch's, spirit/script.js).
       if (p === 'spirit/script.js') return Promise.resolve(win.spirit.zzSpiritBranch);
       return w.hold ? w.hold : Promise.resolve({});
     },
     escapeHtml: function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
-    // readyPromise, as the page names it since goal/G49.6's renames; the node branch is then required by its path (above).
     get readyPromise() { return Promise.resolve(win.spirit); },
     callOutcome: function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; }); },
     zzSpiritBranch: {
@@ -133,16 +109,13 @@ function world(answer) {
 }
 const rotated = function () { return { status: 200, body: { ok: true, at: 2, relays: 1 } }; };
 
-// What the tests make, shared by the tests after them.
 let w, at, E, host, made, said, missing, b, a, rot, after, slow, h2, b2, busy, no, h3, b3, again, none, h4, b4, h5,
   b5, late, letGo, h6, m6;
 test.run('spirit/element/rotateKey/script.js is there', 0.2, function () {
   return (!!SRC) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey.js sets spirit.element.rotateKey to an object with create', 0.2, function () {
-  // an element mounted the new shell's way (goal/G43.24, requirements 7 and 8)
   w = world(rotated);
-  // goal/G43.32: it stands at its path; goal/G49.23: on the spirit object itself, spirit.element.
   at = w.win.spirit.element || {};
   E = at.rotateKey;
   return (!!E && typeof E.create === 'function') ? true : false;
@@ -151,11 +124,6 @@ test.run('rotateKey.js uses no spirit.shell.activateApp and no dialog of the old
   return (!/\bactivateApp\b|\bspirit\.shell\b|\bcallDialog\b|\bcloseDialog\b/.test(CODE)) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey asks the node through the spirit object, by the spirit branch\'s rotateCipher, and never by api.verb', 0.2, function () {
-  // Andy: "every fucking element gets the interfaces it needs": the node's own verb, through the spirit object, no api.verb.
-  // Since goal/G49.6 the branch is required by its path, and its verb called on what that answers; since goal/G49.23 Part 2
-  // the branch is the spirit branch, spirit/script.js.
-  // Since goal/G49.9 (box v5) it keeps requireScript's answer by one helper of its own, keepAnswer(path), which calls
-  // spirit.requireScript with it: asking that helper for the path is asking requireScript for it.
   const asks = /requireScript\(\s*['"]spirit\/script\.js['"]\s*\)/.test(CODE) ||
     (/function keepAnswer\(p\)[\s\S]*?requireScript\(p\)/.test(CODE) && /keepAnswer\(\s*['"]spirit\/script\.js['"]\s*\)/.test(CODE));
   return (!/\.verb\s*\(/.test(CODE) && asks && /\.rotateCipher\s*\(/.test(CODE)) ? true : false;
@@ -164,15 +132,12 @@ test.run('rotateKey loads spirit/element/armingButton/script.js itself, through 
   return (w.required.indexOf('spirit/element/armingButton/script.js') !== -1) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey has no data-armed of its own', 0.2, function () {
-  // nothing hand-rolled: the are-you-sure is the arming button's (goal/G41.9)
   return (!/data-armed/.test(CODE)) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey calls no armUntilElsewhere itself', 0.2, function () {
   return (!/armUntilElsewhere/.test(CODE)) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey takes no api and hands none on', 0.2, function () {
-  // Andy: "anybody can mount any element without knowing what it actually needs...." (goal/G43.24).
-  // Judged on its code, its strings left out: the path of the node branch's api.js it requires is no api taken or handed on.
   return (!/\bapi\b/.test(CODE.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, "''"))) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey has no armed flag and no armed class of its own', 0.2, function () {
@@ -185,7 +150,6 @@ test.run('create, handed its container alone, answers an object with destroy', 0
   return (!!made && typeof made.destroy === 'function') ? true : false;
 }, test.limit.quick);
 test.run('rotateKey says its title, when to use it, what it does, what it costs, what it does not do, and that it is a crisis measure', 0.2, function () {
-  // its explanation first, as it is
   said = words(host);
   missing = EXPLAINED.filter(function (l) { return said.indexOf(l) === -1; });
   return (!missing.length) ? true : false;
@@ -198,7 +162,6 @@ test.run('the explanation stands before the button', 0.2, function () {
   return (said.indexOf(EXPLAINED[5]) !== -1 && said.indexOf(BUTTON) > said.indexOf(EXPLAINED[5])) ? true : false;
 }, test.limit.quick);
 test.run('the rotateKey button is attached as an armingButton', 0.2, function () {
-  // its button, the shell's two-press armingButton
   a = w.attached.filter(function (x) { return x.button === b; }).pop();
   return (!!a) ? true : false;
 }, test.limit.quick);
@@ -230,7 +193,6 @@ test.run('after a disarm the next press only arms the button again: two presses 
   return (w.calls.length === 0) ? true : false;
 }, test.limit.quick);
 test.run('the second press asks the spirit branch\'s rotateCipher once, with no arguments', 0.2, async function () {
-  // the second press: one rotateCipher, the result said
   b.fire('click', { preventDefault: function () {} });
   await settle();
   rot = w.calls.filter(function (c) { return c.name === 'spirit.rotateCipher'; });
@@ -247,7 +209,6 @@ test.run('once the key is rotated, the explanation stays', 0.2, function () {
   return (EXPLAINED.every(function (l) { return after.indexOf(l) !== -1; })) ? true : false;
 }, test.limit.quick);
 test.run('once the node is asked, the button is drawn disabled until the answer lands', 0.2, async function () {
-  // while the node has not answered, the button waits
   slow = world(function () { return { wait: true, body: { ok: true, at: 3, relays: 2 } }; });
   h2 = node('<div>');
   slow.win.spirit.element.rotateKey.create(h2, {});
@@ -268,7 +229,6 @@ test.run('the node\'s late answer, when it lands, is said', 0.2, async function 
   return (slow.calls.length === 1 && /number 3, handed to 2 relay/.test(words(h2))) ? true : false;
 }, test.limit.quick);
 test.run('the node\'s refusal is said, escaped, and nothing claims a rotation', 0.2, async function () {
-  // a refusal is said, and the button stays to try again
   no = world(function () { return { status: 403, body: { ok: false, code: 'owner-only', error: 'owner <only>' } }; });
   h3 = node('<div>');
   no.win.spirit.element.rotateKey.create(h3, {});
@@ -295,7 +255,6 @@ test.run('a node that does not answer is said as no answer', 0.2, async function
   return (/no answer/.test(words(h4))) ? true : false;
 }, test.limit.quick);
 test.run('made again after a rotation, rotateKey shows its button, disarmed, and no result', 0.2, async function () {
-  // every create starts disarmed and without an old result
   h5 = node('<div>');
   E.create(h5, {});
   await settle();
@@ -303,20 +262,14 @@ test.run('made again after a rotation, rotateKey shows its button, disarmed, and
   return (!!b5 && b5.getAttribute('data-armed') === null && !/Rotated/.test(words(h5)) && w.calls.length === 1) ? true : false;
 }, test.limit.quick);
 test.run('destroy empties its container', 0.2, function () {
-  // destroy
   made.destroy();
   return (host.innerHTML === '') ? true : false;
 }, test.limit.quick);
 test.run('destroyed before its arming button loads, rotateKey draws and attaches nothing', 0.2, async function () {
-  // The arming button not yet loaded (its require held), the file run again on that window: an element destroyed before
-  // it lands attaches nothing.
   late = world(rotated);
   letGo = null;
   late.hold = new Promise(function (r) { letGo = r; });
-  // goal/G43.32: the run again takes the place of a fresh page's, where no element stands yet.
   delete late.win.spirit.element.rotateKey;
-  // Its text run here, not through spirit.requireScript (goal/G49.6): requireScript loads a file once and hands back the same
-  // one, as a page does, and this check needs it run a second time on a window that ran it already.
   PAGE_LOAD.runAsPage(FILE, late.win, SRC);
   h6 = node('<div>');
   m6 = late.win.spirit.element.rotateKey.create(h6, {});

@@ -1,17 +1,9 @@
 'use strict';
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require('../../../../script.js');
 
-// spirit/run/spirit/element/search/branch/test/script.js
-// The tests of spirit/element/search/branch/script.js, the branch picker, and of no other module (spec: ./script.md; goal/G49.39,
-// box v12: "branch picker = file selector filtered to branch folders + verb dropdown"; Andy: "a file selection filtered to "branch"
-// folders selects a branch, and a verb-dropdown then optionally can limit the grant to a verb"). The browser file runs in node on a
-// BARE window (rule/26): nothing is on the page until the picker requires it. Its two halves, the file selector and the verb
-// dropdown, are stand-ins that keep what they were handed; each is tested in its own folder.
 
 const fs = require('fs');
 const path = require('path');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -32,9 +24,7 @@ function element(tag) {
   return n;
 }
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let required, selectors, verbHalves, E, made, box, root, files, verbs;
-// How often the picker asked the node for its whole api tree (spirit.apiTree).
 let treeAsked = 0;
 const TREE = { 'spirit.app.desk': { read: {}, write: {} }, 'spirit.fs': { list: {} } };
 const changes = function () { return root.events.filter(function (e) { return e.type === 'change'; }).length; };
@@ -48,7 +38,6 @@ test.run('the branch picker runs on a bare window', 0.2, async function () {
   STANDS[FILES] = function () { return { create: function (c, o) { const s = { container: c, o: o, destroyed: false, destroy: function () { s.destroyed = true; } }; selectors.push(s); return s; } }; };
   STANDS[VERBS] = function () { return { create: function (c, o) { const v = element('verbs'); v.o = o; v.shown = []; v.destroyed = false;
     v.show = function (tree, branch) { v.shown.push({ tree: tree, branch: branch }); }; v.destroy = function () { v.destroyed = true; }; verbHalves.push(v); c.appendChild(v); return v; } }; };
-  // A branch's own script, its verbs as a loaded branch script hands them out (spirit/grant/script.js: verbs search, get, add, delete).
   STANDS['spirit/app/desk/script.js'] = function () { return { verbs: { read: {}, write: {} } }; };
   STANDS['spirit/script.js'] = function () { return { client: {} }; };
   const made0 = {};
@@ -89,15 +78,12 @@ test.run('its branch half is the file selector as a dropdown, its placeholder an
   if (!files) return false;
   return files.o.face === 'dropdown' && files.o.placeholder === 'choose a branch…' && files.o.all === 'every branch' ? true : false;
 }, test.limit.quick);
-// Andy: "a file selection filtered to "branch" folders selects a branch".
 test.run('the file selector lists branch folders alone: a folder the tree marks a branch, never a plain folder or a file', 0.2, function () {
   if (!files || typeof files.o.folder !== 'function') return false;
   const f = files.o.folder;
   return (f({ kind: 'folder', branch: true, path: 'spirit/fs' }) === true && f({ kind: 'folder', path: 'spirit/fs/server' }) === false &&
     f({ kind: 'file', branch: true, path: 'spirit/fs/script.js' }) === false && f(null) === false) || false;
 }, test.limit.quick);
-// A branch is named by its spirit path, never by a number (Andy: "ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely
-// and profoundly IDIOTIC").
 test.run('a branch folder is shown by its spirit path', 0.2, function () {
   if (!files || typeof files.o.name !== 'function') return false;
   return files.o.name({ path: 'spirit/app/desk' }) === 'spirit.app.desk' ? true : false;
@@ -115,16 +101,10 @@ test.run('the verb half is shown the chosen branch', 0.2, async function () {
   const last = verbs.shown[verbs.shown.length - 1] || {};
   return last.branch === 'spirit.app.desk' || false;
 }, test.limit.quick);
-// A VIEW OF THE FS CACHE, NOTHING ASKED OF THE NODE (goal/G49.41; Andy: "the branch picker is supposed to be a motherfucking view of the
-// fs-cache...."): its branches are the cache's folders marked branch, and a chosen branch's verbs come from what the cache holds; it never
-// asks the node for its whole api tree (the old fuckingGarbage index is deleted, eeb922321).
 test.run('picking a branch, the branch picker never asks the node for its whole api tree', 0.2, function () {
   if (!verbs) return false;
   return treeAsked === 0 || false;
 }, test.limit.quick);
-// Andy: "what are you loading???? <branch>/script.js ?????? and there's no verbs there? are you kidding me??": a branch's verbs are what
-// its own script.js hands out. That load is the verb half's (../verb/test/script.js), since goal/G49.45; the picker hands that half the
-// branch picked and loads nothing itself.
 test.run("picking a branch, the branch picker hands the verb half that branch to show its verbs, and loads no script.js of the branch itself", 0.2, function () {
   if (!required || !verbs || !verbHalves.length) return false;
   const shown = verbHalves[0].shown || [];

@@ -1,11 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/relayUrl/test/script.js
-// The tests of spirit/relayUrl/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v71, 10: relayUrl was red in the garbage rule because it
-// had none).
-//
-// Which address a relay may be reached at: https, or http to loopback (goal/G22.4). It sends nothing.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
@@ -13,7 +7,6 @@ const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const U = S.requireScript('spirit/relayUrl/script.js');
 
-// What assertRelayUrl answers: the URL's href, or 'throws: <message>'.
 function asked(url) { try { return U.assertRelayUrl(url).href; } catch (e) { return 'throws: ' + e.message; } }
 
 test.run('isLoopbackHost takes localhost, 127.0.0.1 and ::1, in any case, as loopback', 0.2, function () {

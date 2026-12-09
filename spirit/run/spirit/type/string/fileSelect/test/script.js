@@ -1,17 +1,11 @@
 'use strict';
 
-// spirit/run/spirit/type/string/fileSelect/test/script.js
-// The tests of spirit/type/string/fileSelect/script.js, and of no other module (spec: ./script.md). goal/G48.4, Andy:
-// "<type>Select.js requires <type>.js, when validating <type>Select.js FIRST checks for \"\", and returns true if the value
-// is \"\", it otherwise it lets <type>.js handle the check". spirit.type.string.fileSelect: the file a search narrows to: empty for all, else a file as spirit.type.string.file is.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/type/string/fileSelect/script.js';
 const FILE = path.join(RUN, SUBJECT);
 

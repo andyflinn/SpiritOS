@@ -1,19 +1,10 @@
 'use strict';
 
-// spirit/run/spirit/app/desk/client/test/script.js
-// One file for every test of its script (Andy: "there is ONE FUCKING test file in the test folder per script file, and every fucking
-// test that applies to that file must be inserted in the that one file"; spirit/test/TEST_SYSTEM.md): each part below is its own
-// section at the end: noTeamChat.
-// The tests of spirit/app/desk/client/script.js, and of no other module (spec: ./script.md;
-// goal/G41.11, goal/G41.24). The translator
-// runs as it does: in a window of its own beside the real store, spirit.client (spirit/client/script.js), which it writes into;
-// the desk's rows are handed in as appServer's listener hands them, jobs of module spirit/app/desk.
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -26,20 +17,12 @@ function world() {
   win.window = win;
   win.spirit = {};
   vm.createContext(win);
-  // THE STORE AS THE PAGE'S LOADER HANDS IT BACK (goal/G49.23: no spirit.required), and handed as spirit.requireScript's
-  // answer, at once, to the data.js that asks for it.
   const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);
   PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });
   PAGE_LOAD.runAsPage(FILE, win);
   let n = 0;
-  // The branch is the app's id (goal/G49.19); its reads at its client's path, spirit.app.desk.client, where the page's loader places
-  // it (goal/G49.34: data.js --> client/script.js; goal/G49.23: the store hands out no branch by name).
   const X = (((win.spirit || {}).app || {}).desk || {}).client;
-  // THE ROWS UNDER THE NODE THAT SERVED THEM (goal/G41.28; Andy, the box: "The RAM-CACHE-is organized BY SERVER-NODE-ID at
-  // it's lowest level."): a row comes as appServer hands it, with its sender's key (take(job, key)); every read is
-  // the store's desk branch's, which alone names the desk's branches.
   return { win: win, D: D, X: X,
-    // A row as the stream hands it: a job of module spirit/app/desk whose app is the desk's publish, from SENDER.
     job: function (app, module) { D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.desk', data: {}, app: app }, SENDER); },
     item: function (id) { return X ? X.item(id) : undefined; },
     part: function (id) { return X ? X.part(id) : undefined; },
@@ -47,21 +30,14 @@ function world() {
     change: function () { return X ? X.change() : 0; },
     ids: function () { return X ? Object.keys(X.items()) : []; } };
 }
-// The sender's public key, base64 with a + and a / in it, as a node's key is.
 const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';
 const it = function (id, goal, more) { return Object.assign({ id: id, goal: goal, title: id }, more || {}); };
 const whole = function (f) { return { verb: 'goal.whole', item: f }; };
-// THE CURRENT GOAL IS ITS OWN STREAMED ROW (goal/G49.8, point 2; Andy: "the \"current\" selection is just another streamed
-// item, that part of the apps (desks) state....that's all.", "go!"; the row's shape is cw's, { change, current: <goal id> }).
 const cur = function (g, change) { return { change: change || 0, current: g }; };
 
 
-// The one file holds what the desk knows of its rows at the receiving end: the translator, and the cache rules (keep,
-// shed, answer), which it requires from ./cacheRules/script.js in node and exports (goal/G41.24, goal/G41.28). That no other file or doc names another way is the general rules', for the whole repo.
-// What the tests below make, each in order, read by the tests after it.
 let inNode, CACHE, DESK_API, w, wb, wt, threw, wn, ws, chat, checks, wm;
 
-// goal/G41.24: where it lives
 test.run('spirit/app/desk/client/script.js is there', 0.2, function () {
   return (fs.existsSync(FILE)) ? true : false;
 }, test.limit.quick);
@@ -75,15 +51,12 @@ test.run('the desk branch\'s api.js holds its verbs alone, with no cache', 0.2, 
   return (!('cache' in DESK_API)) ? true : false;
 }, test.limit.quick);
 
-// Its translator is tested below, run as the page and the subscribing appServer run it; without the file there is none.
 test.run('with the store it answers the desk branch\'s data with published and took', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
-  // it registers on the store
   w = world();
   return (!!w.X && typeof w.X.published === 'function' && typeof w.X.took === 'function') ? true : false;
 }, test.limit.quick);
 
-// a goal pushed whole: its rows kept; which goal is current, its own row says (goal/G49.8)
 test.run('goal.whole keeps the item\'s facts and leaves the current goal as it is', 0.2, function () {
   if (!w) return false;
   w.job(whole(it('goal/G9.1', 'goal/G9')));
@@ -91,7 +64,6 @@ test.run('goal.whole keeps the item\'s facts and leaves the current goal as it i
 }, test.limit.quick);
 test.run('a current row makes its goal the current one', 0.2, function () {
   if (!w) return false;
-  // A goal no goal.whole named: only the current row can make it current.
   w.job(cur('goal/G11', 1));
   const named = w.current() === 'goal/G11';
   w.job(cur('goal/G9', 1));
@@ -113,9 +85,6 @@ test.run('a row that is not goal.whole is kept and drops nothing', 0.2, function
   return (w.current() === 'goal/G9' && w.item('goal/G9.1') && w.item('goal/G7.1')) ? true : false;
 }, test.limit.quick);
 
-// another goal pushed whole: it is current, and nothing kept of others goes (goal/G41.12)
-// Andy, goal/G41.12, box v15: "The cache keeps everything the server sends, every goal, no filtering on the client
-// side"; goal/G41.24, his decision: "the three bundle checks go, and the other three assert my G41.12 words."
 test.run('a second goal pushed whole and named by a current row becomes current, and the first goal\'s items, parts and boxes stay in the cache', 0.2, function () {
   if (!w) return false;
   w.X.took('item.box', { id: 'goal/G9.1' }, { box: 'the box', version: 3 });
@@ -134,8 +103,6 @@ test.run('a row of the new goal that came before it was pushed stays', 0.2, func
   w.job(cur('goal/G6', 3));
   return (w.current() === 'goal/G6' && w.item('goal/G6.1') && w.item('goal/G6')) ? true : false;
 }, test.limit.quick);
-// A CACHE REPLAYED AT A PAGE'S CONNECT (goal/G49.8, point 2): a client node hands its whole cache, oldest first, and an old
-// goal's goal.whole rows came ahead of the current goal's, so the page went to the old goal and its List went blank.
 test.run('an old goal\'s goal.whole rows replayed after the current row leave the current goal as it is', 0.2, function () {
   if (!w) return false;
   w.job(whole(it('goal/G48.1', 'goal/G48', { status: 'closed' })));
@@ -158,7 +125,6 @@ test.run('a removed row deletes its facts and its parts', 0.2, function () {
   return (!w.item('goal/G6.2') && !w.part('goal/G6.2')) ? true : false;
 }, test.limit.quick);
 
-// the change number: the newest heard, never lowered
 test.run('the change heard is raised to 5 and not lowered by 3', 0.2, function () {
   if (!w) return false;
   w.job({ change: 5, verb: 'item.row', item: it('goal/G6.1', 'goal/G6') });
@@ -171,16 +137,12 @@ test.run('a change that is not a number is not taken', 0.2, function () {
   return (w.change() === 5) ? true : false;
 }, test.limit.quick);
 
-// a bundle is appServer's: the translator takes one row at a time (goal/G41.12)
-// The three bundle checks are gone (goal/G41.24, Andy: "the three bundle checks go"; "i think the translator has no
-// business knowing anything about \"bundling\""): appServer opens a bundle and hands its rows in one by one.
 test.run('a single row is taken as it comes', 0.2, function () {
   wb = world();
   wb.job({ verb: 'goal.whole', item: it('goal/G9.3', 'goal/G9') });
   return (wb.item('goal/G9.3')) ? true : false;
 }, test.limit.quick);
 
-// took: a part read for an item of the current goal is kept
 test.run('item.box is kept as the box and its version, as a number', 0.2, function () {
   wt = world();
   wt.job(whole(it('goal/G9.1', 'goal/G9')));
@@ -213,14 +175,12 @@ test.run('before any current row a part read is not kept, though its goal was pu
   return (!wn.part('goal/G9.1')) ? true : false;
 }, test.limit.quick);
 
-// side rows keep current a part once read, and only then
 test.run('a box the stream brings is kept though the item was never read', 0.2, function () {
   ws = world();
   ws.job(whole(it('goal/G9.1', 'goal/G9')));
   ws.job(whole(it('goal/G9.2', 'goal/G9')));
   ws.job(cur('goal/G9', 1));
   ws.job({ table: 'box', id: 'goal/G9.1', row: { text: 'never read' } });
-  // goal/G41.12: "The cache keeps everything the server sends": a box the stream brings is kept, read or not.
   return (!!ws.part('goal/G9.1') && ws.part('goal/G9.1').box === 'never read') ? true : false;
 }, test.limit.quick);
 test.run('a chat line the stream brings is kept too, though the item was never read', 0.2, function () {
@@ -242,7 +202,6 @@ test.run('a box row replaces the box read, with its version', 0.2, function () {
   return (ws.part('goal/G9.1').box === 'new' && ws.part('goal/G9.1').version === 2) ? true : false;
 }, test.limit.quick);
 
-// side rows: chat lines join, a take replaces
 test.run('a new chat line joins, the same line by its by, at and text replaces, and a removed or row-less one changes nothing', 0.2, function () {
   if (!ws) return false;
   ws.X.took('item.chat', { id: 'goal/G9.1' }, { chat: [{ by: 'a', at: '1', text: 't', taken: false }] });
@@ -254,7 +213,6 @@ test.run('a new chat line joins, the same line by its by, at and text replaces, 
   return (chat.length === 2 && chat[0].taken === true && chat[1].text === 'u') ? true : false;
 }, test.limit.quick);
 
-// side rows: the checks panel holds the open and the decided
 test.run('a new check joins, a decided one replaces in place, an answered one goes', 0.2, function () {
   if (!ws) return false;
   ws.job({ table: 'checks', id: 'goal/G9.1', row: { number: '1', state: 'open' } });
@@ -273,7 +231,6 @@ test.run('a cleared check goes, and so does a removed one, by its number at', 0.
   return (checks.length === 0) ? true : false;
 }, test.limit.quick);
 
-// only the desk's jobs are read
 test.run('a job of another module, or an app that is no object, keeps nothing', 0.2, function () {
   wm = world();
   wm.job(whole(it('goal/G9.1', 'goal/G9')), 'spirit.app.files');
@@ -288,16 +245,9 @@ test.run('published takes a row handed to it directly', 0.2, function () {
   return (wm.item('goal/G9.1') && wm.current() === 'goal/G12') ? true : false;
 }, test.limit.quick);
 
-// ── THE noTeamChat PART ──────────────────────────────────────────────────────────────────────────────────────────
-// The noTeamChat part of ../script.js.
-// THE DESK PAGE CACHE TREATS NO TEAM CHAT GOAL APART (goal/G43.22; spec: ./data.md, its noTeamChat section): spirit/app/desk/client/script.js.
-// Andy, the box: "the apps and plugin system goes.", "there will only be goals, items and rules left, plus the verifier stuff
-// can stay for now.". Q5: "G0 goes, from ui and server, kept in database.". The tree read as it is, comments left out.
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, ''); } catch (e) { return ''; } }
 const DESK = path.join(RUN, 'spirit', 'app', 'desk');
 
-// noTeamChat: the desk page cache treats no goal/G0 apart (goal/G43.22)
-// Andy: "G0 goes, from ui and server"
 test.run('the desk page cache treats no goal/G0 apart', 0.2, function () {
   const cache = code(path.join(DESK, 'client', 'script.js'));
   return (!!cache && !/goal\/G0['"]/.test(cache)) ? true : false;

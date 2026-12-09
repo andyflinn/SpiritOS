@@ -1,7 +1,4 @@
 'use strict';
-// spirit/run/spirit/type/string/sealed/script.js
-// THE TYPE spirit.type.string.sealed (goal/G49.52): sealed bytes as a text, what a face's request is on its way through the relay, which
-// reads none of it: any text with something in it. The same file on the node and on a page. Its test: ./test/script.js.
 (function (root) {
   function no(why) { throw new Error(why); }
   var T = {

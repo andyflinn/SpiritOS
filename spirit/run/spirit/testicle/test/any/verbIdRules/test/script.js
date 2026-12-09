@@ -1,14 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
 
-// spirit/run/spirit/testicle/test/any/verbIdRules/test/script.js
-// THE VERB-ID RULES MODULE ON A TREE OF ITS OWN (goal/G49.58, box v44, 5c; Andy, 2026-12-08 21:13: "WHAT THE FUCK, AN APP ID IS A MOTHERFUCKING
-// SPIRIT-PATH YOU FUCKING MORONS!"; the box: "an app id, a branch id and a type are spirit paths; a verb file never declares one as a 32-byte word; a
-// general test asserts it; the grant and bundle-entry verbs and anything the test finds are fixed"). The module ../script.js hands out the usual
-// { appliesTo, resource, own, forbids, checks } and says one test, 'no verb file declares an app id, a branch id or an api path as a 32-byte word',
-// judging the verb file handed (none handed: every verb file of the tree). A verb file is a .json outside any test folder whose "request" names
-// its arguments, each a type path (a trailing ? makes it optional). An argument NAMED app, branch or path is such an id, and its type must not be
-// spirit/type/string/word/script.js. Planted in a scratch run.
 
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +8,7 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/any/verbIdRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, value) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, JSON.stringify(value)); return rel; }
 function module_() { try { return SPIRIT.requireScript('spirit/testicle/test/any/verbIdRules/script.js'); } catch (e) { return null; } }
 

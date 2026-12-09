@@ -1,12 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/relay/faceRoute/test/script.js
-// The tests of spirit/relay/faceRoute/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// Where a face name lives (public-app-server/G17, the route): nameOf (which name a visitor asked for), faceLabel (one
-// face name by the host parser's rule, goal/G30.1) and createRouteCache (the puppet's memory of the owner's answers, in
-// RAM). Pure: a planted clock, and routes signed in process with real Ed25519 keys.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
@@ -19,14 +12,11 @@ function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x))
 const OWNER = auth.generateIdentity('owner');
 const OTHER = auth.generateIdentity('other');
 const NL = String.fromCharCode(10);
-// A route signed as the spec says: 'face-route', owner key, name, to, until, the face's own key, one per line.
 function signed(by, ownerKey, name, to, until, face) {
   return { route: 'to', name: name, to: to, until: until, face: face, sig: auth.sign(by.privateKey, ['face-route', ownerKey, name, to, String(until), face].join(NL)) };
 }
-// A cache on a planted clock, the owner's key and the real verify.
 function cache(clock) { return F.createRouteCache({ ownerKey: OWNER.publicKey, verify: auth.verify, now: function () { return clock.t; } }); }
 
-// ── nameOf ──
 test.run('nameOf answers the one label under the face domain as the name asked for', 0.2, function () {
   return F.nameOf('join.face.spirit.x', 'face.spirit.x') === 'join' || false;
 }, test.limit.quick);
@@ -45,7 +35,6 @@ test.run('nameOf finds no name in a label the host parser would refuse', 0.2, fu
   return F.nameOf('bad_name.face.spirit.x', 'face.spirit.x') === null || false;
 }, test.limit.quick);
 
-// ── faceLabel (goal/G30.1) ──
 test.run('faceLabel makes andy and Andy one name, lowercased and trimmed', 0.2, function () {
   return (F.faceLabel('Andy') === 'andy' && F.faceLabel(' andy ') === 'andy') || false;
 }, test.limit.quick);
@@ -58,12 +47,10 @@ test.run('faceLabel answers null for 64 characters, a hyphen at either end, a do
   return no.every(function (x) { return x === null; }) || false;
 }, test.limit.quick);
 
-// ── how long a route is kept ──
 test.run('a route is kept an hour, and a "no such route" a minute', 0.2, function () {
   return (F.ROUTE_MS === 3600000 && F.NONE_MS === 60000) || false;
 }, test.limit.quick);
 
-// ── only the owner's answer to this question counts ──
 test.run('an answer from any key but the owner\'s is not taken', 0.2, function () {
   const c = cache({ t: 0 });
   const r = c.take({ route: 'owner', name: 'join', to: 'k' }, OTHER.publicKey, 'h1', 'h1');
@@ -79,7 +66,6 @@ test.run('a cache with no owner key takes nothing', 0.2, function () {
   return c.take({ route: 'owner', name: 'join', to: 'k' }, undefined, 'h', 'h') === false || false;
 }, test.limit.quick);
 
-// ── the answers ──
 test.run('a "none" answer is kept a minute, then asked again', 0.2, function () {
   const clock = { t: 1000 };
   const c = cache(clock);
@@ -152,7 +138,6 @@ test.run('an answer of no known kind, or with no name, is not taken', 0.2, funct
   return r.every(function (x) { return x === false; }) || false;
 }, test.limit.quick);
 
-// ── storeAs, drop, a restart ──
 test.run('storeAs keeps the route under the host asked about (the VPS never knows names)', 0.2, function () {
   const c = cache({ t: 0 });
   c.take({ route: 'owner', name: 'join', to: 'k' }, OWNER.publicKey, 'h', 'h', 'join.face.spirit.x');

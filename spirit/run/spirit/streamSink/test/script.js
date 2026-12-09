@@ -1,18 +1,10 @@
 'use strict';
 
-// spirit/run/spirit/streamSink/test/script.js
-// The tests of spirit/streamSink/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, the cycle "the top 10 reds of Andy's testicle", 10: streamSink
-// was red in the garbage rule because it had none).
-//
-// createStreamSink(res, opts) is the sink a relay hands relay.js for one held stream. Here res is a hand that keeps what
-// is done to it, and its writableLength is set by the test, so a reader that stops reading is planted, not waited for.
 
 const S = require('../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { createStreamSink, sayGoingAway } = S.requireScript('spirit/streamSink/script.js');
 
-// A held response, as the relay holds one: what was written, its head, whether it was destroyed or ended.
 function res() {
   return { heads: [], chunks: [], writableLength: 0, destroyed: 0, ended: 0,
     writeHead: function (status, headers) { this.heads.push({ status: status, headers: headers }); },
@@ -22,7 +14,6 @@ function res() {
 }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 
-// THE HEAD, WRITTEN LAZILY
 const A = res();
 const a = createStreamSink(A, { backlogMax: 100 });
 test.run('a sink made writes no head until its first write', 0.2, function () {
@@ -49,7 +40,6 @@ test.run('closing the sink ends the response', 0.2, function () {
   return A.ended === 1 || false;
 }, test.limit.quick);
 
-// A READER THAT STOPPED READING: the backlog past its cap after a write
 const B = res();
 const told = [];
 const b = createStreamSink(B, { backlogMax: 100, onStall: function (n) { told.push(n); } });
@@ -84,7 +74,6 @@ test.run('a cut sink takes nothing more, so a later write throws and writes noth
   return (!!again && B.chunks.length === 2) || false;
 }, test.limit.quick);
 
-// THE CAP BY DEFAULT: limits.STREAM_BACKLOG_MAX
 test.run('with no cap given, the cap is the stream backlog maximum set in limits.js', 0.2, function () {
   const limits = S.requireScript('spirit/limits/script.js');
   const max = limits.STREAM_BACKLOG_MAX;
@@ -99,7 +88,6 @@ test.run('with no cap given, the cap is the stream backlog maximum set in limits
   return (!at && !!over) || false;
 }, test.limit.quick);
 
-// GOING AWAY: sayGoingAway moved here from spirit/relay/presence (goal/G49.37), so a plain node loads no relay module to say it.
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 test.run('sayGoingAway writes a retry hint to each sink, then closes each, and counts those told', 0.2, function () {
   const order = [];

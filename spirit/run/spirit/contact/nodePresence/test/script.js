@@ -1,41 +1,28 @@
 'use strict';
 
-// spirit/run/spirit/contact/nodePresence/test/script.js
-// The tests of spirit/contact/nodePresence/script.js, and of no other module (spec: ./script.md). Its own test, owed since the
-// rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// The personal node's half of presence: one held stream to every relay it holds a seat on, merged into one table,
-// published to the shell as news of spirit.contact. In process, on a scratch folder holding an identity and two seated
-// relays; the stream (connectImpl), the router, the jobs and every hook are planted, and each stream is driven by
-// calling the onOpen, onEvent and onClose its connect was handed, which is what a relay does to this module.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/presenceNode/' + name + tempAsked); }
-// ITS STORES CLOSED BEFORE ITS FOLDER GOES (goal/G48.4; Andy, of the 0.7s: "it leaves no temp folder behind"): on Windows a
-// folder holding an open database cannot be removed, and nodeStore keeps each store it opened open; every one under the
-// suite's folder (a node.db at <root>/spirit/state/node.db) is closed first.
 function closeStoresUnder(top) {
   const NS = S.requireScript('spirit/nodeStore/script.js');
   (function walk(dir, depth) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch (e) { return; }
-    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) { /* closed */ } }
+    if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) {  } }
     if (depth > 6) return;
-    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) { /* gone */ } });
+    names.forEach(function (n) { const p = path.join(dir, n); try { if (fs.statSync(p).isDirectory()) walk(p, depth + 1); } catch (e) {  } });
   }(top, 0));
 }
 test.after(function () {
   const top = tempFolder.path('spirit/test/presenceNode');
   closeStoresUnder(top);
-  try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
+  try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) {  }
 });
 require(path.join(RUN, 'spirit', 'script.js'));
 const PN = S.requireScript('spirit/contact/nodePresence/script.js');
@@ -53,20 +40,16 @@ const FRIEND = 'friend-key';
 const STRANGER = 'stranger-key';
 const BOOK = { 'friend-key': true, 'friend2-key': true };
 
-// What the planted world saw. A call of the relay's own, spirit.relay.<verb>, named beside its text too (goal/G49.25).
 function asked(x, verb) { return x.packet.call === 'spirit.relay.' + verb && !!x.packet.args && x.how.call === x.packet.call; }
 const W = { home: null, me: null, p: null, streams: {}, news: [], posts: [], noted: [], requests: [], replies: [], edges: [], relayEvents: [], ownerEvents: [], routes: [], faces: [], pins: [], clock: 5000, started: null };
 function plantedRouter() {
   return {
     onRequest: function (url, data) { W.requests.push({ url: url, data: data }); },
     onReply: function (data) { W.replies.push(data); },
-    // goal/G49.25, box v27 ("one shape for every request to a relay"): the relay's own verb is asked by its call, the text the
-    // same { call, args }, its name handed beside it (how.call); was a packet { app: 'relay', body: { <verb> } }.
     post: function (url, key, packet, how) {
       const p = JSON.parse(packet);
       W.posts.push({ url: url, key: key, packet: p, how: how || {} });
       const own = function (verb) { return p.call === 'spirit.relay.' + verb && !!p.args && (how || {}).call === p.call; };
-      // The relay's own search: on relay A it names the friend and a stranger; relay B refuses the verb.
       if (own('search') && url === URL_A) return Promise.resolve({ text: JSON.stringify({ body: { ok: true, matches: [{ publicKey: 'friend2-key' }, { publicKey: STRANGER }] } }) });
       if (own('search')) return Promise.reject(new Error('unknown verb'));
       return Promise.resolve({ text: '{}' });
@@ -92,24 +75,19 @@ function presence(extra) {
     onFaceClose: function (url) { W.faces.push(['close', url]); },
   }, extra || {}));
 }
-// A relay's stream, by the address it was opened at: the relay's one door (goal/G49.25, box v25; was streamUrl, the key in its query).
 function stream(url) { return W.streams[PN.doorUrl(url)]; }
 function event(url, name, data) { stream(url).opts.onEvent({ event: name, data: data }); }
 function dot(key) { const t = W.p.table(); return t[key] ? (t[key].present ? 'green' : 'red') : 'white'; }
 
-// ── the construction ──
 test.run('createPresence refuses to be built without the router it posts from (half an interface)', 0.2, function () {
   try { PN.createPresence({ rootDir: ownTemp('noRouter') }); return false; }
   catch (e) { return /router/.test(e.message) || false; }
 }, test.limit.quick);
-// goal/G49.25, box v25 ("with only ONE, SINGLE door: /spirit"): the stream door /spirit/relay/stream?key= went with streamUrl; the
-// stream is the call spirit.relay.stream at the relay's one door, the key in its arguments.
 test.run('doorUrl is the relay\'s one door, /spirit, a trailing slash dropped, and streamUrl is gone', 0.2, function () {
   const u = PN.doorUrl('https://r.example//');
   return (u === 'https://r.example/spirit' && PN.streamUrl === undefined) || false;
 }, test.limit.quick);
 
-// ── the world ──
 test.run('a scratch node with an identity, seated on two relays, is started', 0.2, async function () {
   W.home = ownTemp('spirit-presencenode-');
   auth.saveIdentity(W.home, auth.generateIdentity('presencenode-test'));
@@ -119,7 +97,6 @@ test.run('a scratch node with an identity, seated on two relays, is started', 0.
   W.started = await W.p.start(function () { return Promise.resolve({ status: 200, text: '{}' }); });
   return (!!W.me && short((W.started || []).slice().sort()) === short([URL_A, URL_B])) || false;
 }, test.limit.quick);
-// goal/G49.25: at the relay's one door, the call spirit.relay.stream, the node's key in its arguments (was the stream door's query).
 test.run('start opens one stream to each seated relay, at its one door, the call spirit.relay.stream under this node\'s key', 0.2, function () {
   if (!W.started) return false;
   const opened = [URL_A, URL_B].every(function (u) {
@@ -133,7 +110,6 @@ test.run('start owns the spirit.contact job', 0.2, function () {
   if (!W.started) return false;
   return W.p.jobId() === 'spirit.contact' || false;
 }, test.limit.quick);
-// goal/G49.25: the signature is in the call's arguments, never a header or the address.
 test.run('each attempt is signed afresh, in the call\'s arguments, for that relay\'s pinned key alone', 0.2, function () {
   if (!W.started) return false;
   const b = stream(URL_A).opts.body();
@@ -147,7 +123,6 @@ test.run('the relay\'s key is pinned as its stream opens', 0.2, function () {
   return (W.pins.indexOf(URL_A) !== -1 && W.pins.indexOf(URL_B) !== -1) || false;
 }, test.limit.quick);
 
-// ── a stream opens ──
 test.run('both streams open', 0.2, async function () {
   if (!W.started) return false;
   stream(URL_A).opts.onOpen(); stream(URL_B).opts.onOpen();
@@ -184,7 +159,6 @@ test.run('the table goes to the shell as news of spirit.contact, its presence an
   return (n.id === 'spirit.contact' && n.kind === 'presence' && short(Object.keys(n.data || {})) === '["presence"]' && !!n.data.presence[KEY_RA]) || false;
 }, test.limit.quick);
 
-// ── broadcasts: the relay broadcasts, the node filters ──
 test.run('a present broadcast for a contact makes it green', 0.2, function () {
   if (!W.p) return false;
   W.clock = 6000;
@@ -221,7 +195,6 @@ test.run('gone is not absent: the key leaves, and named nowhere it is white', 0.
   return dot(FRIEND) === 'white' || false;
 }, test.limit.quick);
 
-// ── heard: a relay just carried this key ──
 test.run('heard, for a relay with a stream, marks a contact green and answers true', 0.2, function () {
   if (!W.p) return false;
   W.clock = 7000;
@@ -234,7 +207,6 @@ test.run('heard, for a relay with no stream, answers false, and a stranger it he
   return (short(got) === short([false, true, false]) && dot('yet-another') === 'white') || false;
 }, test.limit.quick);
 
-// ── the rest of what the stream carries ──
 test.run('a request goes to the router with its relay, a reply to the router', 0.2, function () {
   if (!W.p) return false;
   event(URL_A, 'request', { hash: 'h1' }); event(URL_A, 'reply', { hash: 'h2' });
@@ -273,7 +245,6 @@ test.run('handOverCardEverywhere hands the card to every open stream at once, an
   return (n === 2 && after === before + 2) || false;
 }, test.limit.quick);
 
-// ── a stream closes ──
 test.run('a closed stream stops asserting: what only it said is gone, the close edge told to onEdge with its reason', 0.2, function () {
   if (!W.p) return false;
   event(URL_A, 'presence', { key: 'friend2-key', present: true });
@@ -286,7 +257,6 @@ test.run('stop closes every stream and empties the table', 0.2, function () {
   return (stream(URL_A).closed === 1 && stream(URL_B).closed === 1 && short(W.p.table()) === '{}') || false;
 }, test.limit.quick);
 
-// ── no filter given ──
 test.run('with no knows, every key is kept, as the in-process suites need', 0.2, async function () {
   if (!W.home) return false;
   W.streams = {};

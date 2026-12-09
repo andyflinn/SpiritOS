@@ -1,10 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/type/string/sealed/test/script.js
-// The tests of spirit/type/string/sealed/script.js, and of no other module (spec: ./script.md). goal/G49.52, new types (cw: "name
-// faceCall's request type spirit.type.string.sealed"): relay faceCall's request, a call sealed for the face, bytes the relay passes on and does not read, so a text and
-// nothing the relay looks into. A type script.js is an object of static functions (goal/G48.4): defaultValue() passes its own check,
-// isValid(v) answers true or throws.
 
 const fs = require('fs');
 const path = require('path');

@@ -1,10 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/file/element/test/script.js
-// The tests of spirit/app/file/element/script.js, and of Files as Andy sees it (spec: ./file.md; goal/G43.17). Andy: "file should be the
-// same as files is. i don't want to loose all the nice stuff files has...". A real node on a scratch copy of the tracked files,
-// with a folder of planted files, and real clicks in a real Chrome on / (spirit/shell/face.html), on the appSelector as the shell app makes it.
-// Neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
 const os = require('os');
@@ -12,7 +7,6 @@ const path = require('path');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-// Every node this test uses is one of lab's (goal/G47.3): its tree by scratchTree, its node by startNodeOn.
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -23,12 +17,8 @@ function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x))
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
-// The box: "An element mounts over ALL of the one that mounts it, its title bar too", so one bar is in view, and it reads what it
-// is told: "[✏️] "Text Editor:" + file-name; [icon] "Media Viewer:" + file-name, the icon the file's own".
 function barIs(b, want) { return Array.isArray(b) && b.length === 1 && (want instanceof RegExp ? want.test(b[0]) : b[0] === want); }
-// How often a word shows in a text: the box, "No name line: the file's name is in the panel's title bar", and "No title line".
 function times(text, re) { return (String(text).match(re) || []).length; }
-// A real picture, far bigger than any pane: 2400 by 1600, one colour, so the box has to shrink it both ways.
 function png(w, h) {
   const zlib = require('zlib');
   const crc = function (buf) { let c, k = -1; for (let n = 0; n < buf.length; n++) { c = (k ^ buf[n]) & 0xff; for (let i = 0; i < 8; i++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; k = (k >>> 8) ^ c; } return (k ^ -1) >>> 0; };
@@ -38,13 +28,11 @@ function png(w, h) {
   const raw = Buffer.concat(Array.from({ length: h }, function () { return row; }));
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
-// Every file under a folder.
 function filesUnder(dir) {
   const out = [];
   (function walk(d) { (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []).forEach(function (e) { if (VENDORED_FOLDERS.holds(path.join(d, e.name)) || e.name === 'state' || e.name === 'agents') return; const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else out.push(p); }); }(dir));
   return out;
 }
-// The code of the tree, its comments out, its tests out: what runs.
 function codeNaming(re) {
   return filesUnder(RUN).filter(function (f) { return /\.(js|html)$/.test(f) && f.split(path.sep).indexOf('test') === -1; })
     .filter(function (f) { return re.test(code(f).replace(/<!--[\s\S]*?-->/g, '')); })
@@ -52,7 +40,6 @@ function codeNaming(re) {
 }
 
 const APP = path.join(RUN, 'spirit', 'app', 'file');
-// The planted folder: one file of each kind, a folder inside, and a word in the contents of two files, twice in one.
 const PLANT = {
   'zzFiles/notes.txt': 'alpha\nbeta\nzzquokka and zzquokka\n',
   'zzFiles/pic.png': png(2400, 1600),
@@ -61,7 +48,6 @@ const PLANT = {
   'zzFiles/blob.zzq': 'of no kind',
   'zzFiles/inner/deep.txt': 'one zzquokka\n',
 };
-// The box: "text 📜, video 📹, image 🌇, audio 🔊; a folder 📁 shut and 📂 open; any other file, of unknown kind, ❔".
 const ICON = { 'zzFiles/notes.txt': '📜', 'zzFiles/clip.mp4': '📹', 'zzFiles/pic.png': '🌇', 'zzFiles/song.mp3': '🔊', 'zzFiles/blob.zzq': '❔', 'zzFiles/inner': '📁' };
 
 function scratch() {
@@ -86,7 +72,6 @@ async function boot(run) {
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 
-// THE PAGE'S HANDS, put on the page once: everything judged is what shows in #zzBox, a hidden layer never counts.
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +
   'function seen(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; }' +
@@ -107,35 +92,26 @@ const HANDS = '(function () {' +
   '  bars: function () { return all("button").filter(function (b) { return String(b.textContent).trim() === "✕" && !/clear$/.test(b.id || ""); }).map(function (b) { return String(b.parentElement.innerText || "").replace("✕", "").replace(/\\s+/g, " ").trim(); }); },' +
   '  close: function (label) { var b = all("button").filter(function (b) { return String(b.textContent).trim() === "✕" && !/clear$/.test(b.id || "") && String(b.parentElement.innerText || "").indexOf(label) !== -1; }); if (!b.length) return false; b[b.length - 1].click(); return true; },' +
   '  count: function (sel) { return all(sel).length; },' +
-  // A file picker is the files list as a dropdown (G43.16's box): its field, a button (spirit/element/search/script.js).
   '  pickers: function () { return all("button[id$=field]").length; },' +
   '  marked: function () { return all(".text-view-match").map(function (m) { return String(m.textContent); }); },' +
-  // The box: "That row is a bubble of the same kind as rowForm uses": rowForm's root is .shell-bubble (spirit/element/rowForm/script.js).
   '  inBubble: function (word) { var b = all("button").filter(function (x) { return String(x.textContent).indexOf(word) !== -1; })[0]; return b ? !!b.closest(".shell-bubble") : null; },' +
-  // The pane made w by h; then what sel draws, its rect against the pane's, and the one bar still in view inside it.
   '  sized: function (sel, w, h) { var b = box(); b.style.width = w + "px"; b.style.height = h + "px"; return new Promise(function (r) { setTimeout(r, 500); }).then(function () { var e = all(sel)[0], o = b.getBoundingClientRect(); if (!e) return { none: true }; var r = e.getBoundingClientRect(), x = all("button").filter(function (k) { return String(k.textContent).trim() === "✕" && !/clear$/.test(k.id || ""); })[0]; var xr = x ? x.getBoundingClientRect() : null; return { left: r.left - o.left, top: r.top - o.top, right: o.right - r.right, bottom: o.bottom - r.bottom, w: r.width, h: r.height, fit: getComputedStyle(e).objectFit, bar: !!xr && xr.top >= o.top - 1 && xr.bottom <= o.bottom + 1 }; }); },' +
   '  unsized: function () { var b = box(); b.style.width = "100%"; b.style.height = "100%"; return true; },' +
-  // A row in a narrow pane: true when nothing of the bubble holding word goes past its edge or the pane's.
   '  folds: function (word, w) { var b = box(); b.style.width = w + "px"; return new Promise(function (r) { setTimeout(r, 500); }).then(function () { var k = all("button").filter(function (x) { return String(x.textContent).indexOf(word) !== -1; })[0]; var row = k && k.closest(".shell-bubble"); var out = !!row && !(row.scrollWidth > row.clientWidth + 1 || row.getBoundingClientRect().right > b.getBoundingClientRect().right + 1); b.style.width = "100%"; return out; }); },' +
   '  order: function (words) { var t = window.__t.text(); return words.map(function (w) { return t.indexOf(w); }); },' +
   '}; return "hands"; }())';
 
-// file.js: Files in spirit/app/file/, as Andy sees it (goal/G43.17). One test.run per test (goal/G47.2).
-// What the world made, for the tests after it.
 const W = { live: [] };
 test.after(async function () {
-  W.live.forEach(function (x) { try { x.kill(); } catch (e) { /* gone */ } });
-  if (W.c && W.c.kid) { try { W.c.kid.kill(); } catch (e) { /* gone */ } }
+  W.live.forEach(function (x) { try { x.kill(); } catch (e) {  } });
+  if (W.c && W.c.kid) { try { W.c.kid.kill(); } catch (e) {  } }
   await sleep(300);
-  if (W.s) { try { LABH.freeTree(W.s); } catch (e) { /* a door still closing; the temp folder keeps it */ } }
+  if (W.s) { try { LABH.freeTree(W.s); } catch (e) {  } }
 });
-// ITS MANIFEST, FLAT (goal/G49.32; goal/G49.29, box v15): icon, label and intrinsic; what kind of app it is, its folders say
-// (spirit.appParts).
 const OWN = function () { return readJson(path.join(APP, 'manifest.json')) || {}; };
 const PARTS = SPIRIT.appParts('spirit/app/file');
 const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
 
-// the box: "The old shell's Files app moves to spirit/app/file/, and its old shell folder goes"
 test.run('shell/files/ is gone', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'shell', 'files')) || false;
 }, test.limit.quick);
@@ -147,10 +123,6 @@ test.run('no code names shell/files', 0.2, function () {
   return !oldApp.length || false;
 }, test.limit.quick);
 
-// the box: "file.json: icon 📁, label "Files", intrinsic true, shell.mount true, shell.tile true, node.mount false"; since goal/G49.32
-// its manifest.json, flat, and its folders.
-// WHICH ICON IS ANDY'S, AND IT CHANGES (goal/G47.1, Andy: "I'm not sure if it's worth testing for specific icons.. hey will
-// only settle slowly over the next while...", then "yes" to keeping 'it has an icon' and dropping which one).
 test.run('it has an icon', 0.2, function () {
   const id = OWN();
   return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;
@@ -170,7 +142,6 @@ test.run('it has no server: no server/script.js, no cgi/script.js, and no api fo
   return (!partThere(PARTS.server) && !partThere(PARTS.cgi) && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'file', 'api'))) || false;
 }, test.limit.quick);
 
-// the box: "New never requires old", and "The list of files stays where every app shares it (Q8)"
 test.run('no script of spirit/app/file/ names the old shell or a shell/ path', 0.2, function () {
   const mine = filesUnder(APP).filter(function (f) { return /\.js$/.test(f) && f.split(path.sep).indexOf('test') === -1; });
   const old = mine.filter(function (f) { return /shell\/|spirit\.shell\b|\.shell\./.test(code(f)); }).map(function (f) { return path.relative(RUN, f); });
@@ -203,20 +174,17 @@ test.run('the face shell opens in that page with its spirit ready', 0.2, async f
   return W.page || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 const T = function (expr) { return W.c.evaluate('window.__t.' + expr); };
-// Every hand in expr is the page's, not only the first: "rows() ... && tiles()" asks both.
 const waitFor = function (expr, ms) { return until(function () { return W.c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
 const selector = function (face) {
   return W.c.evaluate('(function () { if (window.__sel) window.__sel.destroy(); var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function (E) { window.__sel = E.create(b, { face: ' + JSON.stringify(face) + ' }); return "made"; }); }())');
 };
 
-// the box: "file.js is an element, spirit.element.spirit.app.file.element.create(container) -> { destroy() }"
 test.run('create(container) draws into it and answers { destroy }, and destroy leaves it empty', 0.2, async function () {
   if (!W.page) return false;
   const made = await W.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzOwn"; b.style.cssText = "position:absolute;left:0;top:0;width:50%;height:50%"; document.body.appendChild(b); return spirit.requireScript("spirit/app/file/element/script.js").then(function (E) { if (!E || typeof E.create !== "function") return false; var m = E.create(b); if (!m || typeof m.destroy !== "function") return false; return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { var full = b.innerHTML.length > 0; m.destroy(); var empty = b.innerHTML === ""; b.remove(); return full && empty ? "ok" : false; }); }, function () { return false; }); }())');
   return made === 'ok' || false;
 }, test.limit.slow, { why: 'it loads the element in Chrome and draws it' });
 
-// the box: intrinsic, so its tile is there with nothing pressed; the tile opens the list
 test.run('the tiles show Files, with nothing pressed', 0.2, async function () {
   if (!W.page) return false;
   await selector('tiles');
@@ -236,7 +204,6 @@ test.run('Files has no title line and is named only once, in its bar', 0.2, asyn
   return times(await T('text()'), /\bFiles\b/g) === 1 || false;
 }, test.limit.quick);
 
-// the box: "the list of files as a pane, its Name, Size and Changed columns each sortable"
 test.run('the pane has the Name, Size and Changed headers, each a sort', 0.2, async function () {
   if (!W.page) return false;
   const heads = await T('heads()');
@@ -253,7 +220,6 @@ test.run('pressing Name again turns the order round', 0.2, async function () {
   return before.length > 1 && short(after) === short(before.slice().reverse()) ? true : false;
 }, test.limit.slow, { why: 'it presses Name twice and waits 800 ms' });
 
-// the box: "the folder tree, a folder opening and closing while the search is empty"
 test.run('with no words a folder starts shut, its files not shown', 0.2, async function () {
   if (!W.page) return false;
   return (await T('rows()')).indexOf('zzFiles') !== -1 && (await T('rows()')).indexOf('zzFiles/notes.txt') === -1 ? true : false;
@@ -276,7 +242,6 @@ test.run('a folder\'s press opens nothing over the list', 0.2, async function ()
   return barIs(await T('bars()'), '📁 Files') || false;
 }, test.limit.quick);
 
-// the box: "A file's icon is by its kind, in the pane and the tiles alike"
 test.run('in the pane a text file shows 📜, a video 📹, an image 🌇, an audio file 🔊, a folder 📁 and any other file ❔', 0.2, async function () {
   if (!W.page) return false;
   const paneIcons = W.paneIcons = {};
@@ -290,7 +255,6 @@ test.run('a file of unknown kind is no longer 📄', 0.2, function () {
   return blob !== 'null' && blob.indexOf('📄') === -1 ? true : false;
 }, test.limit.quick);
 
-// the box: "It gains a tiles mode, with the toggle between pane and tiles"
 test.run('the list has the toggle', 0.2, async function () {
   if (!W.page) return false;
   W.toggled = await T('toggle()');
@@ -312,7 +276,6 @@ test.run('the toggle turns the tiles back into the pane', 0.2, async function ()
   return W.toggled && await T('toggle()') && await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1 && tiles().length === 0') ? true : false;
 }, test.limit.quick);
 
-// the box: "search in names or in contents, contents ranked by match"
 test.run('a name is found while its folder is shut', 0.2, async function () {
   if (!W.page) return false;
   await T('type("deep")');
@@ -323,8 +286,6 @@ test.run('in contents both files holding the word are found, ranked above the fi
   await T('filter("in", "contents")');
   await T('type("zzquokka")');
   await T('search()');
-  // Nothing is cut (probabilitySearch, G43.6), so both files are in the list before the node answers: found means ranked above
-  // every file the word misses, which only the contents answer does.
   const hits = 'rows().indexOf("zzFiles/notes.txt") !== -1 && rows().indexOf("zzFiles/inner/deep.txt") !== -1 && rows().slice(0, 3).indexOf("zzFiles/notes.txt") !== -1 && rows().slice(0, 3).indexOf("zzFiles/inner/deep.txt") !== -1';
   return await waitFor(hits, 15000) ? true : false;
 }, test.limit.slow, { why: 'it searches the contents on the node and waits' });
@@ -334,7 +295,6 @@ test.run('the file with two matches ranks above the one with one', 0.2, async fu
   return ranked.indexOf('zzFiles/notes.txt') !== -1 && ranked.indexOf('zzFiles/notes.txt') < ranked.indexOf('zzFiles/inner/deep.txt') ? true : false;
 }, test.limit.quick);
 
-// the box: "A contents match opens text at its line, the words marked"
 test.run('the text opens with the words marked', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/notes.txt")');
@@ -367,8 +327,6 @@ test.run('the list is as it was left, its words kept', 0.2, async function () {
   return (await T('rows()')).indexOf('zzFiles/notes.txt') !== -1 && (await T('words()')) === 'zzquokka' ? true : false;
 }, test.limit.quick);
 
-// the box: "A press opens the file over all of file: text for text, media for video, image and audio, fstat only for a file of
-// unknown kind (❔)". Each of the three media files: pressed, judged four ways, closed.
 async function mediaOpens(file, tag) {
   if (!W.page) return false;
   if (!W.namesBack) { await T('type("")'); await T('filter("in", "names")'); await waitFor('rows().indexOf("zzFiles/pic.png") !== -1'); W.namesBack = true; }
@@ -406,14 +364,12 @@ test.run('song.mp3 has one bar, 🔊 Media Viewer: song.mp3, with the file\'s ow
 test.run('song.mp3 shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('song.mp3'); }, test.limit.quick);
 test.run('song.mp3 is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('song.mp3'); }, test.limit.quick);
 
-// the box: "A picture or video is constrained as list boxes are: it fills the room it is given, never wider or taller"
 test.run('the 2400 by 1600 picture pic.png is opened and drawn', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/pic.png")');
   W.drawn = await until(function () { return W.c.evaluate('(function () { var i = document.querySelector("#zzBox img"); return !!i && i.complete && i.naturalWidth === 2400; }())'); }, 10000);
   return W.drawn ? true : false;
 }, test.limit.quick);
-// The pane made w by h, and what the picture does in it: inside it both ways, under its bar; and shrunk, not cropped.
 async function sizedInside(w, h) {
   if (!W.page) return false;
   const m = W.m = W.drawn ? await T('sized("img", ' + w + ', ' + h + ')') : { none: true };
@@ -435,7 +391,6 @@ test.run('in a pane 300 by 900 it is shrunk, not cropped', 0.2, async function (
   return r;
 }, test.limit.quick);
 
-// the box: text "separate from fstat", "No title line in text", and its row "a bubble of the same kind as rowForm uses"
 test.run('notes.txt opens in text, no media', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/notes.txt")');
@@ -459,7 +414,6 @@ test.run('the Save row is inline and folds: in a pane 120px wide nothing of it g
   return r;
 }, test.limit.quick);
 
-// the box: fstat, "the facts (MIME type, size, changed, created) ... No name line"; no annotations since goal/G43.20
 test.run('blob.zzq opens in fstat, its facts shown', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/blob.zzq")');
@@ -496,7 +450,6 @@ test.run('fstat has no Open with in it', 0.2, async function () {
   return r;
 }, test.limit.quick);
 
-// nothing threw on the page
 test.run('the page throws no uncaught error, all the way through', 0.2, async function () {
   if (!W.c) return false;
   const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });

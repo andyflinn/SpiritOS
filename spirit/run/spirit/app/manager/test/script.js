@@ -1,9 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/app/manager/test/script.js
-// The tests of spirit/app/manager/script.js and its branch, and of no other module (spec: ./script.md; goal/G43.2). Andy, box: "we build a
-// skeleton core-api-branch, not a separate server, precisely the OLD way, the new branch is called \"app\"". Raw calls over
-// http to a scratch node's door; neither Andy's node nor an agent's is touched.
 
 const SPIRIT = require('../../../script.js');
 const fs = require('fs');
@@ -11,8 +7,6 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-// Up here, before the first result: under the verifier testReport.js loads spirit.js for its records with the global
-// put aside, and a server module required after that finds no global spirit.
 const { faceRefuses } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -21,25 +15,18 @@ async function ask(base, call, args) {
   const text = await r.text();
   return { status: r.status, text: text, body: parsed(text) };
 }
-// The rows of a search that answered as every probability search does, or null.
 function rows(r) { return r && r.status === 200 && r.body && Array.isArray(r.body.items) ? r.body.items : null; }
 function holds(items, words) { return !!items && items.some(function (i) { return JSON.stringify(i).indexOf(words) !== -1; }); }
 
-// What the tests share: the scratch node, the branch's api and what the steps before a test found.
 const W = {};
 const FILE = path.join(RUN, 'spirit', 'app', 'manager', 'script.js');
 const FOLDER = path.join(RUN, 'spirit', 'app');
 function noNode() { return !(W.node && W.node.up); }
 function scratchApp(...p) { return path.join(W.node.root, 'spirit', 'run', 'spirit', 'app', ...p); }
-// An app's state folder is spirit.statePath of its folder (goal/G49.17): spirit/state/app/agent for spirit/app/agent.
 const stateFile = function (k) { return path.join(W.node.root, 'spirit', 'run', ...SPIRIT.statePath(SPIRIT.slashedPath(idOf(k))).split('/'), 'node.json'); };
 const activeIn = function (k) { try { return JSON.parse(fs.readFileSync(stateFile(k), 'utf8')).active; } catch (e) { return undefined; } };
 const stateRead = function (k) { try { return JSON.parse(fs.readFileSync(stateFile(k), 'utf8')); } catch (e) { return {}; } };
-// AN APP IS KNOWN BY ITS ID (goal/G49.19): its folder's path in dots, spirit.app.agent for spirit/app/agent; every key app.search
-// answers and app.active, app.label and app.icon take is one.
 const idOf = function (n) { return 'spirit.app.' + n; };
-// An intrinsic shell-only app is always active (goal/G43.14; an intrinsic app server is off by default, goal/G49.36), so it is no app the user set. id: the app's id, its manifest in its folder.
-// An app's own file (goal/G49.29, G49.32): its manifest.json, flat; the old <name>.json is read no more (goal/G49.38).
 const identityIn = function (dir) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch (e) { return null; } };
 const intrinsicApp = function (id) { const dir = SPIRIT.slashedPath(id).split('/'); const own = identityIn(path.join(W.node.root, 'spirit', 'run', ...dir)); return !!own && own.intrinsic === true; };
 
@@ -49,40 +36,26 @@ test.run('spirit/app/AGENTS.md is there, as in every core branch', 0.2, function
 test.run('spirit/app/client/script.js is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'client', 'script.js')) || false; }, test.limit.quick);
 test.run('spirit/app/search.json is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'search.json')) || false; }, test.limit.quick);
 
-// THE ONE VERB (Andy, box: "the first verb of the app api is app.search", "no filters, just a search string").
-// ITS VERBS AS EVERY CALLER GETS THEM (goal/G49.42, the one place): its script.js names them, the loader puts the table from each
-// <verb>.json in their place; spirit.requireScript hands that table.
 const appVerbs = function () { return Promise.resolve(SPIRIT.requireScript('spirit/app/script.js')).then(function (b) { return (b && b.verbs) || null; }, function () { return null; }); };
 test.run("search, active, icon and label are the branch's verbs, and app.shell is gone", 0.2, async function () {
-  // The branch's interface is spirit/app/script.js since goal/G49.20.
   const verbs = W.verbs = await appVerbs();
   return (!!verbs && Object.keys(verbs).sort().join() === 'active,icon,label,search') || false;
 }, test.limit.quick);
 test.run('search takes one optional search string, q, and no filters', 0.2, function () {
   const verbs = W.verbs;
-  // Each argument names its type script by its path, optional with a ? (goal/G49.13): q a string type's, optional.
   const q = !!verbs && !!verbs.search ? String(verbs.search.q) : '';
   return (!!verbs && Object.keys(verbs.search || {}).join() === 'q' && /^spirit\/type\/string\/[\w/]+\/script\.js\?$/.test(q)) || false;
 }, test.limit.quick);
 
-// A PLUGIN'S DESCRIPTION (Andy, box: "containing identity:icon and identity:label").
-// That <name>.json names both is a rule of every app branch, judged in spirit/testicle/test/any/branchRules/script.js (goal/G43.32).
-// THE APP JUDGED HERE IS THE TEXT EDITOR: the dummy server app these checks were written on is gone (25a95142, "delete dummy
-// app"); the text editor is not intrinsic (goal/G43.17), so it starts off and takes a label of the node's, and it mounts no
-// server on the node.
 const SERVER = path.join(FOLDER, 'text');
-// Its manifest.json since goal/G49.32 (flat: icon, label, intrinsic).
 const identity = identityIn(SERVER);
 const label = identity && typeof identity.label === 'string' ? identity.label : '';
 const icon = identity && typeof identity.icon === 'string' ? identity.icon : '';
 
-// A FACE CAN CALL IT (Andy, box: "and yes, a face with no star can call appSearch"; since goal/G43.18, box v29, "A face is
-// whole, or there is none": the node answers a face only from a starred relay, faceStar.js, and that face calls every verb).
 test.run('a face may call app.search', 0.2, function () {
   const said = faceRefuses({ call: 'spirit.app.search', args: {} });
   return said === '' || false;
 }, test.limit.quick);
-// faceable's name is spirit.contact.faceable since goal/G49.22.
 test.run('the same question refuses spirit.contact.faceable, so it can refuse', 0.8, function () {
   return faceRefuses({ call: 'spirit.contact.faceable', args: {} }) !== '' || false;
 }, test.limit.quick);
@@ -93,27 +66,21 @@ test.run('the scratch node comes up', 0.2, async function () {
 }, test.limit.slow, { why: 'it starts a scratch node' });
 test.after(function () {
   const node = W.node || {};
-  try { if (node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (node.child) node.child.kill(); } catch (e) {  }
+  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
-// IT GIVES THE NODE ITS API (Andy, box: "sit nicely beside all other branches").
-// spirit.branch answers the list of the node's branch names, { branches } (goal/G49.45; goal/G49.41, Q9: "when call with a valid branch,
-// a list of verbs"; with none, the branches).
 const inTree = function (name) { const b = W.tree && W.tree.body; return !!b && Array.isArray(b.branches) && b.branches.indexOf(name) !== -1; };
 test.run("the node's api names jobs, so this question can answer", 0.2, async function () {
   if (noNode()) return false;
   W.tree = await ask(W.node.base, 'spirit.branch', {});
-  // The job branch by its path since goal/G49.19, spirit.job.
   return inTree('spirit.job') || false;
 }, test.limit.quick);
 test.run("the node's api names the app branch beside the others", 0.2, function () {
   if (!W.tree) return false;
-  // The app branch by its path since goal/G49.20, as spirit.job and spirit.fs.
   return inTree('spirit.app') || false;
 }, test.limit.quick);
 
-// THE SEARCH (Andy, box: "styled like other probability searches"; "It is JUST there to be found").
 test.run('app.search answers a list, as other searches do', 0.2, async function () {
   if (noNode()) return false;
   const all = await ask(W.node.base, 'spirit.app.search', {});
@@ -137,7 +104,6 @@ test.run('searching its label finds it', 0.2, async function () {
 }, test.limit.quick);
 test.run('words sharing no letter with it still list it: the words only rank, nothing is cut', 0.2, async function () {
   if (noNode()) return false;
-  // goal/G49.61 (Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one"): words made of letters its label does not hold.
   const words = label ? 'qzxjkvwyp'.split('').filter(function (c) { return String(label).toLowerCase().indexOf(c) === -1; }).join('') : '';
   const none = await ask(W.node.base, 'spirit.app.search', { q: words });
   return (!!words && !!rows(none) && holds(rows(none), label)) || false;
@@ -148,13 +114,6 @@ test.run('a filter is refused at the door: there are none', 0.2, async function 
   return (filter.status >= 400 && filter.status < 500) || false;
 }, test.limit.quick);
 
-// ONLY A FOLDER WITH ITS OWN <name>/<name>.json IS A PLUGIN (Andy, G43.1 box: "the new \"default\" pattern in that module
-// is: /<name>/<name>.json"), and it comes from the disk, not from a list naming server.
-// The plugins are exactly the folders of spirit/app/ the app rule takes, read from the disk here too (goal/G43.13, G43.14);
-// appSelector and test are not taken for apps.
-// WHAT IS AN APP IS THE SYSTEM'S RULE (goal/G49.20, box v31; Andy: "STOP THIS FUCKING LIST SHIT"): every folder of the scratch
-// tree that spirit.isAppPath takes for an app, wherever it stands (goal/G49.19: "every folder
-// the fs cache flags app, anywhere"), vendored folders and the state left out as the fs cache leaves them. None found is red.
 function appsOnDisc(run) {
   const filter = { app: SPIRIT.isAppPath };
   const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
@@ -176,7 +135,6 @@ test.run('the plugins are the folders the app rule takes: appSelector and test a
   const keys = (W.items || []).map(function (i) { return i.key; }).sort().join();
   return (keys === onDisc && keys.split(',').indexOf(idOf('appSelector')) === -1 && keys.split(',').indexOf(idOf('test')) === -1) || false;
 }, test.limit.quick);
-// A new-format app planted on the scratch node: its manifest.json and its face.
 function plantApp(name, label) {
   const dir = scratchApp(name);
   fs.mkdirSync(path.join(dir, 'element'), { recursive: true });
@@ -184,7 +142,6 @@ function plantApp(name, label) {
   fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nmodule.exports = { create: function () { return {}; } };\n");
   return dir;
 }
-// goal/G43.6; Andy, box: "spirit.app also holds the branch's verb, search, so no app may take the name of a verb."
 test.run("a folder named after the branch's verb is no app", 0.2, async function () {
   if (noNode()) return false;
   const verbNamed = plantApp('search', 'Verb Named Label');
@@ -198,8 +155,6 @@ test.run('a second folder with its manifest.json and a face is found: the list f
   const seen = await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { return holds(rows(r), 'Zz Plugin Label'); }); }, 5000);
   return seen || false;
 }, test.limit.slow, { why: 'it plants a folder and waits for the app list' });
-// NO OLD FORMAT (goal/G49.38; Andy: "eliminate ALL support and documentation for legacy app support"): a folder holding its own
-// <name>.json, identity and all, beside <name>.js, is no app, and the list leaves it out.
 test.run('a folder of the old format, its own <name>.json beside <name>.js, is no app: the list leaves it out', 0.2, async function () {
   if (noNode()) return false;
   const old = scratchApp('zzoldapp');
@@ -217,9 +172,6 @@ test.run('a folder with no manifest is not one', 0.2, async function () {
   const bare = await ask(W.node.base, 'spirit.app.search', { q: 'zzbare' });
   return (!!rows(bare) && !holds(rows(bare), 'zzbare')) || false;
 }, test.limit.quick);
-// A NEW APP'S ROW, FROM ITS manifest.json AND ITS FOLDERS (goal/G49.29, box v15: "every reader of an old app's <name>.json reads a
-// new app's manifest.json and folders too: the app manager's rows (label, icon, intrinsic, its face, its server, its run)"). Two
-// planted on the scratch node: zznewapp with a face and an app server, its manifest saying remote false; zznewrun a cgi app (goal/G49.31: the one-shot kind went; its rows say cgi in place of run, and runOnly goes).
 const NEW_PARTS = { zznewapp: ['element/script.js', 'server/script.js', 'client/script.js', 'script.js'], zznewrun: ['cgi/script.js', 'script.js', 'client/script.js'],
   zzjobel: ['cgi/script.js', 'script.js', 'client/script.js', 'element/script.js'], zzcgiface: ['cgi/script.js', 'script.js', 'client/script.js', 'element/script.js'] };
 const NEW_MANIFEST = { zznewapp: { icon: '🧪', label: 'Zz New App', intrinsic: false, remote: false }, zznewrun: { icon: '🏃', label: 'Zz New Run', intrinsic: false },
@@ -264,11 +216,6 @@ test.run("a new app's manifest giving no remote leaves its row's remote true", 0
   const r = NEW_ROWS.zznewrun;
   return (!!r && r.nodeRemote === true) || false;
 }, test.limit.quick);
-// THE APP LIST COMES FROM THE COMMON FILE/FOLDER CACHE (goal/G49.2; Andy: "portion to use the common file/folder cache?",
-// "fix spirit/app/manager/script.js, NOW"; G49.1's box: "the modules that scan folder data (apps, api folders, plugins) move onto
-// spirit/fs/dataset/script.js one at a time", "each disc scan goes in the same commit that moves its client onto spirit/fs/dataset/script.js"). app.js's
-// code, comments left out, reaches the dataset through its one entry, and scans no folder on disc any more: its readdirSync
-// of spirit/app/ and its existsSync of each api.js go. A manifest's content is no row of the cache, so its read stays.
 function appCode() { let t = ''; try { t = fs.readFileSync(FILE, 'utf8'); } catch (e) { return ''; } return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); }
 test.run('spirit/app/manager/script.js reaches the file/folder cache through spirit/fs/dataset/script.js', 0.2, function () {
   return /require(?:Script)?\(\s*['"][^'"]*spirit\/fs\/dataset\/script\.js['"]\s*\)/.test(appCode()) || false;
@@ -277,9 +224,6 @@ test.run('spirit/app/manager/script.js scans no folder on disc: no readdirSync a
   const c = appCode();
   return (c.length > 0 && !/\breaddirSync\b|\breaddir\b|\bexistsSync\b/.test(c)) || false;
 }, test.limit.quick);
-// AN APP ROW'S branch IS THE CACHE'S FLAG (named api until goal/G49.45, box v11, point 4; goal/G49.2, Q1; Andy: "sure, retrofit that where we would have put the flag in 49.1"): since
-// goal/G49.38 the old api mark went, so the flag is the branch mark, script.js beside client/script.js. On the scratch node an app
-// of the new format with its face alone has a row with branch false; once its script.js and client/script.js come, true.
 async function apiOf(key) {
   const row = (rows(await ask(W.node.base, 'spirit.app.search', { q: '' })) || []).filter(function (i) { return i.key === key; })[0];
   return row ? (parsed(row.label) || {}).branch : undefined;
@@ -303,9 +247,6 @@ test.run('once its script.js and client/script.js come, the same row says branch
   return flipped || false;
 }, test.limit.slow, { why: 'it writes the branch files and waits for the app list' });
 
-// ── app.active (goal/G43.9) ──
-// The box: "spirit.app gains a verb: "active"", "app.active { key, active } sets it; only the owner may."
-// The table as every caller gets it (goal/G49.42), filled by the first test that loads it.
 const V = {};
 const withV = async function () { const v = await appVerbs(); if (v) Object.keys(v).forEach(function (k) { V[k] = v[k]; }); return !!v; };
 test.run('spirit/app/script.js names the verb with key and active', 0.2, async function () {
@@ -318,8 +259,6 @@ test.run('the verb has its file, active.json', 0.2, function () {
 test.run('app.search stays "just a search string"', 0.2, function () {
   return Object.keys(V.search || {}).join() === 'q' || false;
 }, test.limit.quick);
-// The box: "The user sets active, so Monitor and server start off" (the server app is gone; the text editor stands for it).
-// Monitor is intrinsic since Andy's 7f6ebbbe ("intrinsic flag"), so always on: the Agent, intrinsic false, is the app switched here.
 test.run('neither is active before a press', 0.2, function () {
   if (noNode()) return false;
   return (activeIn('agent') !== true && activeIn('text') !== true) || false;
@@ -330,15 +269,11 @@ test.run("no row but an intrinsic app's says active before a press", 0.2, async 
   const lit = before.filter(function (i) { return (parsed(i.label) || {}).active === true && !intrinsicApp(i.key); }).map(function (i) { return i.key; });
   return (before.length > 0 && !lit.length) || false;
 }, test.limit.quick);
-// The box: "The node writes spirit/state/<key>/node.json".
 test.run('active true lands in spirit/state/app/agent/node.json', 0.2, async function () {
   if (noNode()) return false;
   const on = await ask(W.node.base, 'spirit.app.active', { key: idOf('agent'), active: true });
   return (on.status === 200 && activeIn('agent') === true) || false;
 }, test.limit.quick);
-// Andy: "on first activate, spirit/state/<name>/node.json should be initialized with the values from spirit/app/<name>/<name>.json", and on Q7: "it just holds active (boolean), icon (glyph), label(string) and shell (boolean),"
-// AN APP'S OWN FILE (goal/G49.30): a new-format app's manifest.json, its icon and label at its top; an old one's <name>.json, under
-// identity. The agent is of the new format since goal/G49.30.
 const ownFile = function (name) { return fs.existsSync(scratchApp(name, 'manifest.json')) ? scratchApp(name, 'manifest.json') : scratchApp(name, name + '.json'); };
 const identityOf = function (name) { const j = JSON.parse(fs.readFileSync(ownFile(name), 'utf8')); return /manifest\.json$/.test(ownFile(name)) ? j : j.identity; };
 test.run("the first activate copies label and icon from the app's own file, its manifest.json, and no shell", 0.2, function () {
@@ -366,8 +301,6 @@ test.run('active false lands in node.json too', 0.2, async function () {
   await ask(W.node.base, 'spirit.app.active', { key: idOf('agent'), active: true });
   return verdict;
 }, test.limit.quick);
-// ── intrinsic (goal/G43.14) ──
-// The box: "intrinsic true: the app is always active", "app.active does not switch it off".
 const rowFor = async function (k) { const got = rows(await ask(W.node.base, 'spirit.app.search', { q: '' })) || []; const r = got.filter(function (i) { return i.key === k; })[0]; return r ? parsed(r.label) : null; };
 test.run("contact's manifest.json says intrinsic true", 0.2, function () {
   if (noNode()) return false;
@@ -378,8 +311,6 @@ test.run('its row says active with no press, and nothing was written for it', 0.
   const c0 = W.c0 = await rowFor(idOf('contact'));
   return (!!c0 && c0.active === true && activeIn('contact') === undefined) || false;
 }, test.limit.quick);
-// goal/G43.15, the box: "an app's row carries intrinsic, the row shows no Activate/Deactivate for it, and app.active refuses an
-// intrinsic app by name, writing nothing."
 test.run('its row carries intrinsic true', 0.2, function () {
   return (!!W.c0 && W.c0.intrinsic === true) || false;
 }, test.limit.quick);
@@ -402,11 +333,6 @@ test.run('app.active false does not switch it off: its row still says active', 0
   const c1 = await rowFor(idOf('contact'));
   return (!!c1 && c1.active === true) || false;
 }, test.limit.quick);
-// AN INTRINSIC APP SERVER IS INSTALLED BUT OFF BY DEFAULT (goal/G49.36; Andy: "I'm considering making intrinsic shell-only apps
-// always-on. I'm not so sure about intrinsic app-servers, because that is also a resource (RAM) issue", then "that the rule from
-// now on", "testicle will be installed, not removable, but off/inactive by default"). Contact above is the intrinsic shell-only
-// app, always on; zzintrinsicserver, planted here, is an intrinsic app with a server of its own: off until its user switches it,
-// and switched on and off by app.active as any other app.
 const INTRINSIC_SERVER = 'zzintrinsicserver';
 test.run('an intrinsic app with a server of its own is found, its row intrinsic true and its server said', 0.2, async function () {
   if (noNode()) return false;
@@ -436,16 +362,12 @@ test.run('app.active false on an intrinsic app with a server is taken: its row s
   const r = await rowFor(idOf(INTRINSIC_SERVER));
   return (off.status === 200 && !!r && r.active === false && activeIn(INTRINSIC_SERVER) === false) || false;
 }, test.limit.quick);
-// TESTICLE TURNS INTRINSIC, OFF BY DEFAULT (goal/G49.36, box v11; Andy: "testicle will be installed, not removable, but off/inactive
-// by default"): its manifest.json, flat, says intrinsic true and remote false (as its old node.remote false), its old-format testicle.json is gone, and on the scratch node its row says
-// intrinsic true and not active before any press.
 const TESTICLE_MANIFEST = { icon: '🧑‍⚕️', label: 'Testicle', intrinsic: true, remote: false };
 test.run('testicle holds its manifest.json, flat: its icon, its label, intrinsic true and remote false, and nothing else', 0.4, function () {
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(FOLDER, 'testicle', 'manifest.json'), 'utf8')); } catch (e) { return false; }
   return (!!j && JSON.stringify(Object.keys(j).sort()) === JSON.stringify(Object.keys(TESTICLE_MANIFEST).sort()) &&
     Object.keys(TESTICLE_MANIFEST).every(function (k) { return j[k] === TESTICLE_MANIFEST[k]; })) || false;
 }, test.limit.quick);
-// The old format's own file is what goes, not the name: testicle.json may stand as the testicle verb's document (goal/G49.36).
 test.run('testicle holds no old-format testicle.json: no identity, shell or node in it', 0.4, function () {
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(FOLDER, 'testicle', 'testicle.json'), 'utf8')); } catch (e) { return true; }
   return (!!j && !('identity' in j) && !('shell' in j) && !('node' in j)) || false;
@@ -456,7 +378,6 @@ test.run("on the scratch node testicle's row says intrinsic true and not active 
   return (!!r && r.intrinsic === true && r.active === false && activeIn('testicle') === undefined) || false;
 }, test.limit.quick);
 
-// The box: "A key not in spirit/app is refused, so no path can be written through it."
 const refuses = async function (bad) {
   if (noNode()) return false;
   const r = await ask(W.node.base, 'spirit.app.active', { key: bad, active: true });
@@ -474,7 +395,6 @@ test.run('none of the refused keys wrote anything', 0.8, function () {
   const root = W.node.root;
   return (!fs.existsSync(path.join(root, 'spirit', 'run', 'spirit', 'state', 'nosuchapp')) && !fs.existsSync(path.join(root, 'spirit', 'run', 'spirit', 'evil')) && !fs.existsSync(path.join(root, 'spirit', 'run', 'evil'))) || false;
 }, test.limit.quick);
-// Q4: "Do a label change and allow-as-shell go in spirit/state/<name>/node.json, through two new verbs app.label and app.shell?", Andy: "yes."
 test.run('app.label names key and label, and has its file', 0.2, function () {
   return (!!V.label && 'key' in V.label && 'label' in V.label && fs.existsSync(path.join(RUN, 'spirit', 'app', 'label.json'))) || false;
 }, test.limit.quick);
@@ -500,7 +420,6 @@ test.run('app.icon writes node.json', 0.2, async function () {
   const iconed = await ask(W.node.base, 'spirit.app.icon', { key: idOf('agent'), icon: '🧪' });
   return (iconed.status === 200 && stateRead('agent').icon === '🧪') || false;
 }, test.limit.quick);
-// app.shell went (goal/G43.18, Q10): whether an app may be a shell is its <name>.json's alone.
 test.run('the app branch has no verb shell', 0.2, function () {
   return (Object.keys(V).length > 0 && !V.shell) || false;
 }, test.limit.quick);
@@ -519,7 +438,6 @@ test.run('app.icon refuses an empty key', 0.2, function () { return refusesAs('s
 test.run('app.label refuses nosuchapp, no app', 0.2, function () { return refusesAs('spirit.app.label', 'nosuchapp'); }, test.limit.quick);
 test.run('app.label refuses ../evil, a path up', 0.8, function () { return refusesAs('spirit.app.label', '../evil'); }, test.limit.quick);
 test.run('app.label refuses an empty key', 0.2, function () { return refusesAs('spirit.app.label', ''); }, test.limit.quick);
-// The box: "spirit/state/ is not servable, so a page cannot read other apps' state through a plain GET."
 test.run('the file to ask for is there', 0.2, function () {
   if (noNode()) return false;
   return activeIn('agent') === true || false;
@@ -531,9 +449,6 @@ test.run('a plain GET does not hand it over', 0.8, async function () {
   return (got.status !== 200 && gotText.indexOf('active') === -1) || false;
 }, test.limit.quick);
 
-// THE ONE-SHOTS ARE CGI APPS, SWITCHED ON LIKE ANY OTHER (goal/G49.32, the box: "the remaining one-shot jobs become cgi apps with a
-// verb run", "the old run kind goes": "the app manager's run and runOnly rows" go; before it goal/G43.21 refused app.active for an app
-// of the node.run kind). publishData and pushOrigin take app.active, and their rows say cgi true and carry no run and no runOnly.
 const ONE_SHOTS = ['publishData', 'pushOrigin'];
 async function takesActive(key) {
   if (noNode()) return false;
@@ -546,12 +461,6 @@ test.run('the node takes app.active for publishData, a cgi app; its row says cgi
 test.run('the node takes app.active for pushOrigin, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[1]); }, test.limit.quick);
 
 
-// ── THE SHELL-ONLY APPS IN THE NEW FORMAT (goal/G49.32; the box: "this item is only for SHELL-ONLY, NO-BRANCH apps", "<app>/<app>.json
-// --> compliant <app>/manifest.json", "<app>/element.js --> <app>/element/script.js", "starter will lose it's description", "the
-// join app is left out") ──
-// Each one's identity as its <app>.json held it before the move: its manifest.json is that, and nothing else (remote is an app
-// server's alone, goal/G49.29). Its test moves with its script (one test file per module): test/element.js -->
-// element/test/script.js, test/element.md --> element/test/script.md.
 const SHELL_ONLY = {
   contact: { icon: '🪪', label: 'Contacts', intrinsic: true },
   file: { icon: '📁', label: 'Files', intrinsic: true },
@@ -598,7 +507,6 @@ test.run("each shell-only app's test moved with its script: element/test/script.
     return isThere(appFile(n, 'element/test/script.js')) && isThere(appFile(n, 'element/test/script.md')) && !isThere(appFile(n, 'test/element.js')) && !isThere(appFile(n, 'test/element.md'));
   }) || false;
 }, test.limit.quick);
-// A production file, not a test: a test may name an old path to judge it is gone, as this one does.
 test.run("no production file of the tree names a shell-only app's old element.js or <app>.json", 0.4, function () {
   const own = path.relative(RUN, __filename).split(path.sep).join('/');
   let files = [];
@@ -610,15 +518,7 @@ test.run("no production file of the tree names a shell-only app's old element.js
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;
 }, test.limit.slow, { why: 'it reads every file of the tree' });
-// G49.32 left join out ("the join app is left out ... must be discussed separately"); goal/G49.37 moved it, and its layout is judged
-// by its own test, spirit/app/join/element/test/script.js.
 
-// ── THE ONE-SHOTS AS CGI APPS WITH A VERB run (goal/G49.32; Andy: "is it possible to migrate all remaining one-shot jobs to cgi
-// apps with a run verb, and have the app-ui provide a run button for cgi apps with a run verb??", "cw, add this to this box.") ──
-// The box: each "a flat manifest.json, script.js declaring the one verb run, client/script.js (a branch with no reads),
-// cgi/script.js serving run ..., a run.json and an AGENTS.md, since a cgi app is a branch"; run takes nothing; "the push itself
-// ... moves out of both apps into a trunk module, spirit/git/push/script.js ..., so no app requires another"; the tests move with
-// their scripts.
 const CGI3 = {
   publishData: { icon: '📝', label: 'Publish Data', intrinsic: false },
   pushOrigin: { icon: '🚜', label: 'Push Origin', intrinsic: false },
@@ -645,8 +545,6 @@ test.run('each one-shot is a cgi app and a branch: cgi/script.js, script.js and 
     return has(p.cgi) && has(p.script) && has(p.client) && !has(p.server) && !has(p.face) && SPIRIT.isAppPath(d, has, read) === true && SPIRIT.isBranchPath(d, has) === true;
   }) || false;
 }, test.limit.quick);
-// Its file lists run by name, the loader puts the table from run.json in its place (goal/G49.42, the one place): the name copied as
-// read, the table as every caller gets it.
 test.run("each one-shot's script.js declares the one verb run, taking nothing", 0.4, async function () {
   let ok = C3.length > 0;
   for (const n of C3) {
@@ -699,8 +597,6 @@ test.run("the one-shots' tests moved with their scripts, and none is left under 
   return (moved.every(function (m) { return isThere(appFile(m[0], m[1] + '/test/script.js')) && isThere(appFile(m[0], m[1] + '/test/script.md')); }) &&
     gone.every(function (g) { return !isThere(appFile(g[0], 'test/' + g[1] + '.js')) && !isThere(appFile(g[0], 'test/' + g[1] + '.md')); })) || false;
 }, test.limit.quick);
-// THE OLD RUN KIND GOES (the box: "the job engine's start of it, the app manager's run and runOnly rows, the app list's pane-only
-// filter of run apps, the monitor task's old-format reading and appFacts' run go with it"): none of those five reads node.run.
 test.run('the job engine, the app manager, the app list, the monitor task and appFacts read no node.run and no runOnly', 0.4, function () {
   const five = ['spirit/job/engine/script.js', 'spirit/app/manager/script.js', 'spirit/element/search/app/list/script.js', 'spirit/element/monitor/task/script.js', 'spirit/fs/coreFiles/script.js'];
   return five.every(function (f) {
@@ -709,14 +605,10 @@ test.run('the job engine, the app manager, the app list, the monitor task and ap
   }) || false;
 }, test.limit.quick);
 
-// AN APP THAT TAKES RUN ARGUMENTS GIVES NO TILE (goal/G49.58, step 5; Andy, 2026-12-08 20:12: "WHY THE FUCK WOULD I WANT ANOTHER TILE CLUTTERING UP THE FUCKING SHEL"; 20:30:
-// "NO FUCKING PRODUCTION CODE READS FUCKING PRODUCTION CODE! - addendum to app manifest format: runArguments:spirit.type.boolean"): an app whose manifest.json says runArguments true
-// has its element and its row says shellMount false, so the shell draws no tile for it; an app whose manifest says nothing keeps its tile, whatever its element is built on.
 test.run('an app whose manifest says runArguments true has its element and its row says shellMount false, no tile', 0.2, async function () {
   if (noNode()) return false;
   plantNew('zzjobel');
   plantNew('zzcgiface');
-  // zzcgiface has an element built on the common part too, and its manifest says nothing of runArguments: nothing reads code to know it (Andy: "NO FUCKING PRODUCTION CODE READS FUCKING PRODUCTION CODE"), so it keeps its tile.
   fs.writeFileSync(path.join(scratchApp('zzcgiface'), 'element', 'script.js'), "'use strict';\nvar T = window.spirit.requireScript('spirit/element/oneShotJobElement/script.js');\nmodule.exports = { create: function (host) { return Promise.resolve(T).then(function (c) { return c.create(host, { app: 'spirit/app/zzcgiface/script.js' }); }); } };\n");
   fs.writeFileSync(path.join(scratchApp('zzjobel'), 'element', 'script.js'), "'use strict';\nvar T = window.spirit.requireScript('spirit/element/oneShotJobElement/script.js');\nmodule.exports = { create: function (host) { return Promise.resolve(T).then(function (c) { return c.create(host, { app: 'spirit/app/zzjobel/script.js' }); }); } };\n");
   await until(function () { return newRow('zzjobel').then(function (r) { return !!r; }); }, 5000);
@@ -731,9 +623,6 @@ test.run('a cgi app whose manifest does not say runArguments keeps its tile, she
   return (!!r && r.cgi === true && r.shellMount === true) || false;
 }, test.limit.quick);
 
-// A NESTED APP IS SWITCHED, LABELLED AND ICONED BY ITS OWN KEY (goal/G49.58; Andy, 2026-12-08 21:09: "i still cannot active docStaleness"). The first job app is
-// spirit/app/cognitive/job/identifyDocStaleness, its key spirit.app.cognitive.job.identifyDocStaleness (46 bytes, dots in it): the app search hands it out as a key, and
-// active, label and icon refused it, "key must be a word is at most 32 bytes". Planted: a nested cgi app whose key is as long and as dotted.
 const NESTED_KEY = 'spirit.app.zzgroup.zzjob.zzLongNamedNestedJobApp';
 test.run('a nested app with a long key is planted and its row comes in the app list', 0.2, async function () {
   if (noNode()) return false;

@@ -1,16 +1,10 @@
 'use strict';
 
-// spirit/run/spirit/app/cognitive/job/identifyDocStaleness/client/test/script.js
-// The tests of spirit/app/cognitive/job/identifyDocStaleness/client/script.js, and of no other module (spec: ./script.md). Its own test, owed by the
-// rule "every production script has its own test" (goal/G47.1, box v72). The client of this app knows nothing of its own: it keeps no rows and
-// translates nothing (what its runs did goes out on the app's job). It runs as a page runs it, in a window of its own beside the real store,
-// spirit.client (spirit/client/script.js). One test.run per test (goal/G47.2).
 
 const SPIRIT = require('../../../../../../script.js');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
-// A page script run as the page's loader runs it, in a module box (goal/G49.9).
 const PAGE_LOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');

@@ -1,17 +1,5 @@
 'use strict';
-if (typeof require === 'function') require('../../script.js'); // node only: a page has the global spirit already, and no require
-// spirit/run/spirit/shell/seal/script.js (goal/G41.3: moved from face/seal.js unchanged)
-// THE NODE'S SEAL, IN THE BROWSER (goal/G30.11). Andy's box: "The seal is the node's own (X25519, HKDF-SHA256,
-// AES-256-GCM), done in the browser with WebCrypto." Byte for byte spirit/seal/script.js: ephemeral-static X25519, HKDF-SHA256
-// salted with the ephemeral and the recipient's keys and bound to the pair (from, to) under the label, AES-256-GCM with
-// the same pair as associated data, the plaintext { at, text }, the tag after the ciphertext. What one seals the other
-// opens; the keys are SPKI DER in base64, as the node's are.
-//
-// The face makes one key for its session (newKey) and keeps the private half in memory only, so it is lost with the
-// session. A browser whose WebCrypto lacks X25519 answers supported() false and the face runs unsealed, warned.
-//
-// Every call is a promise (WebCrypto is asynchronous). Served by the relay beside face.html and loaded by spirit.js's
-// link (requireOne) onto spirit.shell.seal; also a module, so the suites can hold it against spirit/seal/script.js.
+if (typeof require === 'function') require('../../script.js');
 
 (function (root) {
   'use strict';
@@ -61,7 +49,6 @@ if (typeof require === 'function') require('../../script.js'); // node only: a p
     });
   }
 
-  // Sealed to the recipient's seal key, as spirit/seal/script.js seal(toSealKey, fromKey, toKey, text).
   function seal(toSealKey, fromKey, toKey, text) {
     return subtle.generateKey(X, true, ['deriveBits']).then(function (eph) {
       return subtle.exportKey('spki', eph.publicKey).then(function (spki) {
@@ -77,7 +64,6 @@ if (typeof require === 'function') require('../../script.js'); // node only: a p
     });
   }
 
-  // Opened with the face's own key, as spirit/seal/script.js open(mySealPrivate, fromKey, toKey, value); null when it does not open.
   function open(myPrivate, myPublicB64, fromKey, toKey, value) {
     var v = value;
     if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { return Promise.resolve(null); } }
@@ -91,8 +77,5 @@ if (typeof require === 'function') require('../../script.js'); // node only: a p
   }
 
   var api = { LABEL: LABEL, supported: supported, newKey: newKey, seal: seal, open: open, toB64: toB64, fromB64: fromB64 };
-  // WHAT IT HANDS OUT GOES THROUGH THE LOADER (goal/G49.23, box v9: "spirit.requireScript() places it's return objects"; goal/G49.9:
-  // a script reaches another only through what spirit.requireScript hands back): on a page as in node, the module box the loader
-  // hands every own script; it places the object at its path, and nothing here writes the spirit object.
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 }(typeof window !== 'undefined' ? window : globalThis));

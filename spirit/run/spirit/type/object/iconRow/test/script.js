@@ -1,13 +1,6 @@
 'use strict';
 
-// spirit/run/spirit/type/object/iconRow/test/script.js
-// The tests of spirit/type/object/iconRow/script.js, and of no other module (spec: ./script.md; goal/G49.35, the box: "the ony
-// thing they share is a json-file format which should be a spirit.type.object.iconRow and spirit.type.string.glyph"; box v3: "one
-// row of an icon set, its glyph (spirit/type/string/glyph/script.js) and its keywords, the words it is found by"). A type script.js
-// is an object of static functions (goal/G48.4): defaultValue() passes its own check, isValid(v) answers true or throws. The glyph's
-// good and bad values are its own type's, read from that type; the system set is read from the run folder.
 
-// spirit.js first (goal/G47.1 box v73, Andy: "if a module requires anything, it must require spirit.js first").
 const LOADER = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +18,6 @@ test.run('spirit/type/object/iconRow/script.js exists and loads', 0.2, function 
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object' && typeof T.isValid === 'function' && typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function') || false;
 }, test.limit.quick);
-// The glyph's own type: a value it takes (its default) and one it refuses (two characters).
 const GLYPH = LOADER.requireScript('spirit/type/string/glyph/script.js');
 const ok = function () { return { glyph: GLYPH.defaultValue(), keywords: ['sun', 'sky'] }; };
 const with_ = function (k, v) { const r = ok(); r[k] = v; return r; };
@@ -72,7 +64,6 @@ test.run('what is no object is refused: null, a list, a string', 0.2, function (
   if (!T) return false;
   return (throws(null) && throws([]) && throws('☀')) || false;
 }, test.limit.quick);
-// The system set, rows keyed by their glyph (the box: "an icon set file is rows keyed by their glyph, { glyph: [keywords] }").
 test.run('every row of the system set, spirit/iconSet.json, is an icon row', 0.2, function () {
   if (!T) return false;
   let set = null; try { set = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'iconSet.json'), 'utf8')); } catch (e) { return false; }
@@ -80,10 +71,6 @@ test.run('every row of the system set, spirit/iconSet.json, is an icon row', 0.2
   return (glyphs.length > 0 && glyphs.every(function (g) { return valid({ glyph: g, keywords: set[g] }); })) || false;
 }, test.limit.quick);
 
-// ── ITS MEMBERS, JUDGED BY THE ONE ARGUMENT CHECK (goal/G49.52, box v17, decided 1 and the cleanup; Andy: "an object has members, and
-// members have a type which can be another object") ── The type holds its members under the one name `members`, written as a verb
-// file writes a request, and no check of its own is left for a member: the keywords are a list of one description there, and their
-// hand check is deleted.
 const SOURCE = fs.readFileSync(FILE, 'utf8');
 test.run('it holds its members under the one name members: glyph by the glyph type, keywords a list of one description', 0.2, function () {
   if (!T) return false;

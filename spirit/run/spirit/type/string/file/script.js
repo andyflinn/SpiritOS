@@ -1,11 +1,4 @@
 'use strict';
-// spirit/run/spirit/type/string/file/script.js
-// THE TYPE spirit.type.string.file (goal/G48.4, the box: "spirit/type/string/file/script.js (one string value!)"; Q7, Andy: "yes.",
-// to "is that the whole path with slashes, as the file verbs take it today, spirit/app/desk/item.get.json?"): a file, one
-// string, its whole path from the run folder with slashes: names joined by /, never one that leaves the run folder (no
-// leading /, no drive, no .. and no . part, no backslash), nothing invisible, at most 1024 bytes. The same file on the node
-// and on a page: on the node it is this module, on a page it stands at spirit.type.string.file.
-// Its test: ./test/file.js.
 (function (root) {
   var MAX_BYTES = 1024;
   var BAD = [[0x0, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x200B, 0x200F], [0x2028, 0x202E], [0x2060, 0x2064], [0x2066, 0x206F], [0xFEFF, 0xFEFF]];

@@ -1,30 +1,18 @@
 'use strict';
 
-// spirit/run/spirit/sendMail/test/script.js
-// The tests of spirit/sendMail/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// The relay sends mail through a driver, never a vendor (goal/G30.2): createSender reads spirit/state/mail.json and
-// loads the driver it names from sendMail/. Each test writes its own mail.json in a scratch home, never the owner's.
-// NO MAIL LEAVES THE MACHINE: the platform fetch is replaced by one that refuses, and the sender is handed a planted
-// fetch that keeps what it was asked.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/sendMail/' + name + tempAsked); }
-test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/sendMail'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/sendMail'), { recursive: true, force: true }); } catch (e) {  } });
 const M = SPIRIT.requireScript('spirit/sendMail/script.js');
 
-// The platform fetch never reaches past this machine: a mail that would leave it is a thrown error instead.
 const netFetched = [];
-// The test reporter's own posts to this machine's node pass; anything else is kept and refused.
 const platformFetch = globalThis.fetch;
 globalThis.fetch = function (url, init) {
   if (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(String(url))) return platformFetch(url, init);
@@ -33,8 +21,7 @@ globalThis.fetch = function (url, init) {
 };
 
 const HOME = ownTemp('spirit-sendMail-');
-process.on('exit', function () { try { fs.rmSync(HOME, { recursive: true, force: true }); } catch (e) { /* gone */ } });
-// A scratch home whose mail.json is the value given (a string is written as it is; undefined writes none).
+process.on('exit', function () { try { fs.rmSync(HOME, { recursive: true, force: true }); } catch (e) {  } });
 let n = 0;
 function home(mail) {
   n += 1;
@@ -49,7 +36,6 @@ function planted() {
   return { asked: asked, fetch: function (url, init) { asked.push({ url: url, init: init }); return Promise.resolve({ ok: true, status: 200 }); } };
 }
 
-// ── no driver named, no mail ──
 test.run('with no mail.json there is no sender: null', 0.2, function () {
   return M.createSender(home(undefined)) === null || false;
 }, test.limit.quick);
@@ -74,7 +60,6 @@ test.run('settings the driver will not take, such as mailgun with no key, give n
   return M.createSender(home(Object.assign({}, MAILGUN, { key: '' })), { fetch: planted().fetch }) === null || false;
 }, test.limit.quick);
 
-// ── a driver named, a sender ──
 let S = null;
 let P = null;
 test.run('a mail.json naming mailgun gives a sender of the driver mailgun, with its send', 0.2, function () {

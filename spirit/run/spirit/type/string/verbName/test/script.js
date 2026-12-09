@@ -1,11 +1,6 @@
 'use strict';
 require('../../../../script.js');
 
-// spirit/run/spirit/type/string/verbName/test/script.js
-// The tests of spirit/type/string/verbName/script.js, and of no other module (spec: ./script.md). goal/G49.52, box v17, new types:
-// "spirit.type.string.verbName (a whole verb name, at least two folders after spirit)": job.run's callback.call, a verb said by its whole
-// name, which the path type does not say (it takes spirit alone). A type script.js is an object of static functions (goal/G48.4):
-// defaultValue() passes its own check, isValid(v) answers true or throws.
 
 const fs = require('fs');
 const path = require('path');

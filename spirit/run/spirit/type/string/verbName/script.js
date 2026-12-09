@@ -1,8 +1,4 @@
 'use strict';
-// spirit/run/spirit/type/string/verbName/script.js
-// THE TYPE spirit.type.string.verbName (goal/G49.52): a verb by its whole name, spirit, then at least two folders, a dot between each:
-// spirit.app.desk.chat.reply. The path type takes spirit alone; a call names a verb, and a verb is at least a branch and a name.
-// The same file on the node and on a page. Its test: ./test/script.js.
 (function (root) {
   var MAX_BYTES = 1024;
   var NAME = /^spirit(\.[A-Za-z0-9_-]+){2,}$/;

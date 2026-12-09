@@ -1,26 +1,17 @@
 'use strict';
 
-// spirit/run/spirit/nodeSettings/test/script.js
-// The tests of spirit/nodeSettings/script.js, and of no other module (spec: ./script.md). Its own test, owed since the
-// rule "every production script has its own test" (goal/G47.1, box v72).
-//
-// What the owner has decided about their own node: spirit/state/node.json, read once at startup and never written by
-// the node. Each test writes node.json into a scratch home of its own.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-// ITS TEMP FOLDERS FROM THE ONE HELPER (goal/G47.1, the box: "nothing else builds a temp path"): one of its own for each
-// it asks, under its suite's path, the whole of it removed when the suite ends.
 const tempFolder = require('../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/nodeSettings/' + name + tempAsked); }
-test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/nodeSettings'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/nodeSettings'), { recursive: true, force: true }); } catch (e) {  } });
 const S = SPIRIT.requireScript('spirit/nodeSettings/script.js');
 
-// A scratch home, holding node.json with the text given (or none).
 function home(text) {
   const h = ownTemp('spirit-nodesettings-');
   if (text !== undefined) { fs.mkdirSync(path.join(h, 'spirit', 'state'), { recursive: true }); fs.writeFileSync(path.join(h, 'spirit', 'state', 'node.json'), text); }

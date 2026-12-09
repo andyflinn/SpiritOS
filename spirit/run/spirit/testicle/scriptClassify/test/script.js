@@ -1,16 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../script.js');
 
-// spirit/run/spirit/testicle/scriptClassify/test/script.js
-// The test of spirit/testicle/scriptClassify/script.js, the classifier, and of no other module (spec: ./script.md). Run as
-// testicle runs it, a process of its own handed a list of scripts, it loads each on the node and in a page and reports, per
-// script, its one test "it loads, so it can be classified", and tells testicle the class of each it could classify.
-//
-// HOW IT IS TRIED (testReport's test's way, spirit/testicle/testReport/test/script.js): a lab tree (headLessChrome's
-// scratchTree) holding this tree's classifier, three planted scripts (one for the node, one for a page, one that fails to
-// load) and one more it is not handed. Its environment.json names the port of a stand-in node this test stands up, which
-// keeps every report it is sent; testicle's interface is read from disc, never asked of the node (goal/G49.41, goal/G49.45). The classifier boots its own
-// scratch node and Chrome, as it does when nothing is handed. Neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
 const path = require('path');
@@ -22,10 +12,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 
 const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
 const OWN = [SUBJECT, 'spirit/testicle/scriptClassify/nodeLoad/script.js'];
-// The classifier's one test, its title and severity (its spec: "titled it loads, so it can be classified, severity 0.8").
 const TITLE = 'it loads, so it can be classified';
-// The planted scripts (zz: planted on purpose), each as it is: one that needs the node, one that needs a page, one that throws
-// as it loads anywhere, and one the classifier is not handed.
 const NODE = 'spirit/zzClassify/nodeSide.js';
 const PAGE = 'spirit/zzClassify/pageSide.js';
 const BROKEN = 'spirit/zzClassify/broken.js';
@@ -37,13 +24,9 @@ PLANTED[BROKEN] = "'use strict';\nthrow new Error('it fails to load');\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
 const HANDED = [NODE, PAGE, BROKEN];
 
-// testicle's branch on the wire is its id, its folder's path in dots (goal/G49.19).
 const TESTICLE = 'spirit.app.testicle';
-// Each report answered as its verb file describes the reply (goal/G49.42: the caller checks every reply by it).
 const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity, ms: 0, limitMs: 0 }; };
 const successOf = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
-// The stand-in node: its door, /spirit, keeping each report, suite success and class it is
-// sent: testicle.result, suite.set and script.set (goal/G49.50, box v2).
 function standInNode() {
   const kept = { set: [], success: [], classify: [] };
   const server = http.createServer(function (req, res) {
@@ -58,8 +41,6 @@ function standInNode() {
       const row = function () { return Object.assign({}, msg.args); };
       if (verb === 'testicle.result') { kept.set.push(row()); return send(200, rowOf(msg.args)); }
       if (verb === 'suite.set') { kept.success.push(row()); return send(200, successOf(msg.args)); }
-      // The script row as spirit/app/testicle/script.set.json describes its reply (goal/G49.42: the caller checks every reply by it,
-      // and since goal/G49.45 this stand-in hands no interface of its own, so the one on disc judges).
       if (verb === 'script.set') { const kind = row(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'zzhash', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
@@ -69,8 +50,6 @@ function standInNode() {
   });
 }
 
-// The classifier run as testicle runs it (spirit/app/testicle/server/script.js launch): its file, the scripts as arguments, the
-// run folder its working folder, a message channel, nothing handed (no SPIRIT_ variable), so it boots its own world.
 function classify(run, scripts) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
@@ -79,20 +58,18 @@ function classify(run, scripts) {
     let out = '';
     kid.stdout.on('data', function (c) { out += c; });
     kid.stderr.on('data', function (c) { out += c; });
-    const timer = setTimeout(function () { try { kid.kill('SIGKILL'); } catch (e) { /* gone */ } }, test.limit.long - 20000);
+    const timer = setTimeout(function () { try { kid.kill('SIGKILL'); } catch (e) {  } }, test.limit.long - 20000);
     kid.on('close', function (code) { clearTimeout(timer); resolve({ code: code, out: out }); });
   });
 }
 
 const W = { node: null, tree: null, ran: null };
 test.after(function () {
-  try { if (W.node) W.node.close(); } catch (e) { /* closed */ }
-  try { if (W.tree) LABH.freeTree(W.tree); } catch (e) { /* freed when this process ends */ }
+  try { if (W.node) W.node.close(); } catch (e) {  }
+  try { if (W.tree) LABH.freeTree(W.tree); } catch (e) {  }
 });
-// What the stand-in node kept for one script.
 const setsOf = function (rel) { return ((W.node && W.node.set) || []).filter(function (s) { return s && s.script === rel; }); };
 const classOf = function (rel) { return ((W.node && W.node.classify) || []).filter(function (c) { return c && c.script === rel; }); };
-// Its one test for rel reported once, under its suite and title, at 0.8, verified as want.
 const reportedOnce = function (rel, want) {
   const s = setsOf(rel);
   return s.length === 1 && s[0].suite === SUBJECT && s[0].test === TITLE && s[0].severity === 0.8 && s[0].verified === want;

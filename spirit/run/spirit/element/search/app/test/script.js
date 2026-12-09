@@ -1,13 +1,9 @@
 'use strict';
 
-// spirit/run/spirit/element/search/app/test/script.js
-// The tests of spirit/element/search/app/script.js, and of no other module (spec: ./script.md; goal/G43.2). A real Chrome on a
-// scratch node's face page; neither Andy's node nor an agent's is touched.
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -15,18 +11,16 @@ const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spi
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'app', 'script.js');
 const ROW = { key: 'zzapp', label: 'Zz App Label', icon: '🧩' };
 
-// One test.run per test (goal/G47.2). What the world and the tests make, for the tests after them.
 let node, chrome, loaded, text, identity, own, mounted, MOUNT, drawnIn, press, plainNow, want;
 const ask = async function (verb, args) { const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); try { return JSON.parse(await r.text()); } catch (e) { return null; } };
-const activeOf = async function (k) { const got = await ask('spirit.app.search', { q: '' }); const r = ((got && got.items) || []).filter(function (i) { return i.key === k; })[0]; let v = null; try { v = JSON.parse(r.label); } catch (e) { /* none */ } return v ? v.active : undefined; };
-// Which of the apps are active, as the node answers; the filter's set is that and node.mount, from the tree.
+const activeOf = async function (k) { const got = await ask('spirit.app.search', { q: '' }); const r = ((got && got.items) || []).filter(function (i) { return i.key === k; })[0]; let v = null; try { v = JSON.parse(r.label); } catch (e) {  } return v ? v.active : undefined; };
 const wantOn = async function () { const out = []; for (const a of mounted) { if ((await activeOf(a.key)) === true) out.push(a.label); } return out.sort(); };
 
 test.after(function () {
-  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) { /* gone */ }
-  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.child) node.child.kill(); } catch (e) { /* gone */ }
-  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) { /* scratch */ }
+  try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
+  try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
+  try { if (node && node.child) node.child.kill(); } catch (e) {  }
+  try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 test.run('a scratch node comes up with Chrome on its face page', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
@@ -43,7 +37,6 @@ test.run('it loads through spirit.requireScript', 0.2, async function () {
   loaded = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/script.js"); }).then(function () { var c = document.createElement("div"); c.id = "under-test"; document.body.appendChild(c); return "loaded"; }, function () { return false; })');
   return loaded === 'loaded' ? true : false;
 }, test.limit.slow, { why: 'it loads the script into the page from the node' });
-// The app branch is asked of the loader, as the list asks it (goal/G49.20: its interface is spirit/app/script.js).
 test.run('its create makes a list in the host it is given', 0.2, async function () {
   if (!text) return false;
   const made = await chrome.evaluate('spirit.requireScript("spirit/app/script.js").then(function (b) { window.asked = []; var real = b.searchApp; b.searchApp = function (a) { window.asked.push(a); return real.call(b, a); }; window.picks = []; window.list = spirit.element.search.app.create(document.getElementById("under-test"), { face: "pane", pick: function (row) { window.picks.push(row); } }); return true; })');
@@ -51,8 +44,6 @@ test.run('its create makes a list in the host it is given', 0.2, async function 
 }, test.limit.slow, { why: 'it loads the app branch into the page' });
 test.run('it draws what app.search finds', 0.2, async function () {
   if (!text) return false;
-  // An app every node has: grants (the app called server, read here before, is gone from the tree).
-  // Its manifest flat since goal/G49.29 (box v15: icon, label, intrinsic, remote): the label at its top.
   identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'grants', 'manifest.json'), 'utf8'));
   const drawn = await until(function () { return text().then(function (x) { return x.indexOf(identity.label) !== -1; }); }, 8000);
   return drawn ? true : false;
@@ -83,13 +74,7 @@ test.run('destroy empties its host', 0.2, async function () {
   return empty === true ? true : false;
 }, test.limit.quick);
 
-// goal/G43.18. Andy, box: "The app search gains a server filter, node.mount true and active ... this filter is hidden by
-// default."; Q4: "The programmer who uses app:search makes it visible", by create's servers: true (cw's 64c04fd2).
-// goal/G43.18: the server filter, hidden by default, shown by servers: true
 test.run('the tree has an app that runs on the node, and apps that do not', 0.2, function () {
-  // Which apps run on the node, from the tree: an app is a folder spirit.isAppPath accepts, its manifest.json flat (goal/G49.29,
-  // box v15; the old <name>/<name>.json and its node.mount went with goal/G49.38); one runs on the node when it holds a
-  // server/script.js ("this is a spirit.server.app"). Each keyed by its id, spirit.app.<name> (goal/G49.19).
   const APPS = path.join(RUN, 'spirit', 'app');
   const has = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
   const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
@@ -102,8 +87,6 @@ let plainB, serversB;
 test.run('without the servers option it shows no filter', 0.2, async function () {
   if (!text) return false;
   if (!MOUNT) return false;
-  // The labels a list draws: the leaves that show whose text is an app's label (a row the list hides stays in the page,
-  // goal/G47.1, the search keeps its rows).
   drawnIn = function (id) { return chrome.evaluate('(function () { var want = ' + JSON.stringify(own.map(function (a) { return a.label; })) + '; var out = []; var all = document.getElementById(' + JSON.stringify(id) + ').querySelectorAll("*"); for (var i = 0; i < all.length; i++) { if (!all[i].getClientRects().length) continue; var t = String(all[i].innerText || "").trim(); if (!all[i].children.length && want.indexOf(t) !== -1 && out.indexOf(t) === -1) out.push(t); } return out.sort(); }())'); };
   const filterButtons = function (id) { return chrome.evaluate('document.getElementById(' + JSON.stringify(id) + ').querySelectorAll("button[data-filter]").length'); };
   const makeList = function (id, servers) { return chrome.evaluate('(function () { var c = document.createElement("div"); c.id = ' + JSON.stringify(id) + '; document.body.appendChild(c); window[' + JSON.stringify(id) + '] = spirit.element.search.app.create(c, ' + (servers ? '{ face: "pane", servers: true }' : '{ face: "pane" }') + '); return true; }())'); };
@@ -120,7 +103,6 @@ test.run('with the servers option set to true it shows the one filter', 0.2, fun
   return serversB === 1 ? true : false;
 }, test.limit.quick);
 
-// goal/G43.18: pressed, only the active apps with node.mount true stay
 test.run('the app that runs on the node is switched on', 0.2, async function () {
   if (!press) return false;
   await ask('spirit.app.active', { key: MOUNT.key, active: true });
@@ -143,7 +125,6 @@ test.run('the list without the filter still draws every app', 0.2, async functio
   plainNow = await drawnIn('plain');
   return plainNow.length > want.length ? true : false;
 }, test.limit.quick);
-// "and active": switched off, it leaves the filter's list.
 test.run('once switched off, the app leaves the filtered list', 0.2, async function () {
   if (!press) return false;
   await ask('spirit.app.active', { key: MOUNT.key, active: false });

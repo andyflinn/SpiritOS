@@ -1,26 +1,18 @@
 'use strict';
 
-// spirit/run/spirit/element/appInstaller/test/script.js
-// The tests of spirit/element/appInstaller/script.js, and of no other module (spec: ./script.md; goal/G41.1, box v14). The
-// browser file runs in node on a window of its own: the spirit object's app branch and the app branch's cache
-// (the app branch's client, on the branch requireScript answers; goal/G43.9, G49.23) are stubs that keep what the element asked of them, and the test plays the node's
-// answers and the cache's changes.
 
 const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-// What it judges, by its run-root path, the one place it is named (goal/G49.6).
 const SUBJECT = 'spirit/element/appInstaller/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
 
-// A host: its markup's one button, if any, as a node that hears clicks.
 function host() {
   let html = '';
   const h = { button: null,
@@ -40,15 +32,12 @@ function host() {
 }
 const onOf = function (h) { return !!h.button && /data-on="true"/.test(h.button.attrs); };
 
-// A world: the app rows the cache holds, what was asked of the node, the cache's watchers, the paths required.
 function world(rows) {
   const w = { rows: rows, asked: [], watchers: {}, released: 0, required: [], fsAsked: 0 };
   const fsApi = {
     getAnnotations: function () { w.fsAsked += 1; return Promise.resolve({}); },
     annotate: function () { w.fsAsked += 1; return Promise.resolve({ ok: true }); },
   };
-  // The app branch's client (goal/G49.23, box v22 Part 1: the element reads the rows from the branch spirit.requireScript hands
-  // back, and asks no client script): its reads, a stub.
   const STORE = { app: { data: {
     rows: function () { return w.rows; },
     watch: function (key, fn) { (w.watchers[key] = w.watchers[key] || []).push(fn); return function () { w.released += 1; w.watchers[key] = w.watchers[key].filter(function (x) { return x !== fn; }); }; },
@@ -56,35 +45,25 @@ function world(rows) {
   const BRANCHES = { 'spirit/fs/script.js': fsApi,
     'spirit/app/script.js': { activeApp: function (a) { w.asked.push(JSON.parse(JSON.stringify(a))); return Promise.resolve({ ok: true }); }, client: STORE.app.data } };
   const win = { spirit: {
-    // What readyPromise answers holds no branch (goal/G49.6); a branch is answered by its api.js path.
     readyPromise: Promise.resolve({}),
-    // The one loader, a recorder: every path it is asked for.
     requireScript: function (p) { w.required.push(String(p)); return Promise.resolve(BRANCHES[String(p)] || true); },
     escapeHtml: function (s) { return String(s); },
-    // The real path helpers every page has (spirit.js): an app is keyed by its dotted path (goal/G49.19).
     dottedPath: LOADER.dottedPath, slashedPath: LOADER.slashedPath,
   }, setTimeout: setTimeout, Promise: Promise, JSON: JSON, console: { log: function () {}, error: function () {} } };
   win.window = win;
-  // goal/G43.32: appInstaller.js places itself at its path as it runs (spirit/testicle/headLessChrome/script.js pageSpirit).
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: [SUBJECT] });
   win.spirit.requireScript(SUBJECT);
-  // goal/G49.23: placed on the spirit object itself, spirit.element.appInstaller.
   w.E = win.spirit.element || {};
   w.put = function (key, row) { w.rows[key] = row; (w.watchers[key] || []).slice().forEach(function (fn) { fn(row); }); };
   return w;
 }
 
-// What the tests make, shared by the tests after them.
 let w0, PATH, w, h, inst, e1, wi, hi, ws, hs, hx;
 test.run('it registers spirit.element.appInstaller.create', 0.2, function () {
-  // it is a standard shell element
   w0 = world({});
   return (w0.E.appInstaller && typeof w0.E.appInstaller.create === 'function') ? true : false;
 }, test.limit.quick);
 test.run('it requires the app branch\'s interface, spirit/app/script.js, and no data script', 0.2, async function () {
-  // an app in spirit/app: on while its row says active, by the app branch's cache (goal/G43.9)
-  // The app's folder, as the app detail hands it (goal/G49.38: path spirit.slashedPath(key), no <name>.js names it); its row is
-  // keyed by the app's id, the folder's path in dots (goal/G49.19; spirit/app/manager/script.js rowOf: key idOf(dir)).
   PATH = 'spirit/app/zz';
   w = world({ 'spirit.app.zz': { key: 'spirit.app.zz', active: false } });
   h = host();
@@ -134,7 +113,6 @@ test.run('nothing is drawn after destroy', 0.2, async function () {
   return (!onOf(h)) ? true : false;
 }, test.limit.quick);
 test.run('an app whose row says intrinsic gets no button and no note', 0.2, async function () {
-  // an intrinsic app gets no button (goal/G43.15)
   wi = world({ 'spirit.app.core': { key: 'spirit.app.core', active: true, intrinsic: true } });
   hi = host();
   wi.E.appInstaller.create(hi, { path: 'spirit/app/core' });
@@ -142,7 +120,6 @@ test.run('an app whose row says intrinsic gets no button and no note', 0.2, asyn
   return (!hi.button && hi.innerHTML === '') ? true : false;
 }, test.limit.quick);
 test.run('a shell app\'s script gets nothing, and no face part is read', 0.2, async function () {
-  // the old shell's face parts are gone (goal/G43.20, Andy: "drop the old shells face parts altogether.")
   ws = world({});
   hs = host();
   ws.E.appInstaller.create(hs, { path: 'shell/icons/icons.js' });

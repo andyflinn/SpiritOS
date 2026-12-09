@@ -1,11 +1,5 @@
 'use strict';
 
-// spirit/run/spirit/peer/post/queue/test/script.js
-// The tests of spirit/peer/post/queue/script.js, and of no other module (spec: ./script.md). Its own test, owed since the rule
-// "every production script has its own test" (goal/G47.1, box v72).
-//
-// createQueue(opts): which request goes next, and nothing else; a decision structure peerPost drives. No sockets, no
-// timers: each test makes a queue on a planted clock and moves the clock by hand.
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
@@ -14,7 +8,6 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const Q = S.requireScript('spirit/peer/post/queue/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
-// A queue on a planted clock: clock.t is now.
 function planted(extra) {
   const clock = { t: 1000 };
   const q = Q.createQueue(Object.assign({ now: function () { return clock.t; } }, extra || {}));
@@ -23,7 +16,6 @@ function planted(extra) {
 const R1 = 'https://relay-one.example';
 const R2 = 'https://relay-two.example';
 
-// ── the numbers decided ──
 test.run('one request is in flight per relay, the relay\'s own per-member cap', 0.2, function () {
   return (Q.IN_FLIGHT_PER_RELAY === 1 && planted().q.perRelay === 1) || false;
 }, test.limit.quick);
@@ -34,7 +26,6 @@ test.run('a timeout backs off from 2 s, never beyond 5 minutes', 0.2, function (
   return (Q.BACKOFF_START_MS === 2000 && Q.BACKOFF_MAX_MS === 300000) || false;
 }, test.limit.quick);
 
-// ── order: class, then age; eligibility selects ──
 test.run('add answers a sequence that grows, even in one millisecond (a sequence, not a clock)', 0.2, function () {
   const { q } = planted();
   const s = [q.add({ relayUrl: R1, toKey: 'a' }), q.add({ relayUrl: R1, toKey: 'b' }), q.add({ relayUrl: R1, toKey: 'c' })];
@@ -86,7 +77,6 @@ test.run('done drops the entry, its bytes and its slot', 0.2, function () {
   return (ok && q.size() === 0 && q.bytes() === 0 && q.inFlightFor(R1) === 0 && q.find(a) === null) || false;
 }, test.limit.quick);
 
-// ── a timeout and a refusal back off differently ──
 test.run('a timeout doubles the wait per pair, 2 s, 4 s, 8 s', 0.2, function () {
   const { q, clock } = planted();
   const a = q.add({ relayUrl: R1, toKey: 'a', patienceMs: 1e9 });
@@ -152,10 +142,6 @@ test.run('a backed-off target is eligible again once its wait lapses', 0.2, func
   return (held === null && !!e && e.seq === a) || false;
 }, test.limit.quick);
 
-// ── a post's life (goal/G49.28, box v11) ──
-// The box: "one timeout only, the hash's life cycle limit (today's patience): 256 seconds when none is given"; "the queue holds
-// the life cycle's upper limit for every post, 10 minutes for now; past it the post ends by itself as expired". So an entry
-// expires at its life's end whether it was tried, is on the wire, or never went (patience no longer bounds only retrying).
 test.run('an untried entry given no patience expires at 256 s, and not a millisecond before', 0.2, function () {
   const { q, clock } = planted();
   const a = q.add({ relayUrl: R1, toKey: 'a' });
@@ -198,8 +184,6 @@ test.run('given no patience, a tried entry may try again within its 256 s, and n
   return (within === true && q.mayRetry(a) === false) || false;
 }, test.limit.quick);
 
-// ── when to wake ──
-// The box: every post has a life, so a held post always waits on a clock, its end; an empty queue waits on none.
 test.run('nextWakeMs is null for an empty queue, and while a post is held it is never null, its life\'s end being a clock', 0.2, function () {
   const { q } = planted();
   const a = q.add({ relayUrl: R1, toKey: 'a' }); q.add({ relayUrl: R1, toKey: 'b' });
@@ -217,7 +201,6 @@ test.run('nextWakeMs is the soonest backoff or patience still ahead', 0.2, funct
   return (first === 2000 && second === 8000) || false;
 }, test.limit.quick);
 
-// ── refusing at the door ──
 test.run('accepts refuses what would pass the bytes held, and takes what fits', 0.2, function () {
   const { q } = planted({ maxBytes: 1000 });
   q.add({ relayUrl: R1, toKey: 'a', bytes: 600 });
@@ -237,7 +220,6 @@ test.run('a refusal at the door leaves the queue as it was (no drop from the mid
   return (q.size() === 1 && q.bytes() === 900) || false;
 }, test.limit.quick);
 
-// ── a restart ──
 test.run('restoreItem keeps the order given, its clock, its attempts, and is never sending', 0.2, function () {
   const { q } = planted();
   const a = q.restoreItem({ relayUrl: R1, toKey: 'old', at: 5, until: 9999, attempts: 2, bytes: 10, sending: true });
@@ -245,8 +227,6 @@ test.run('restoreItem keeps the order given, its clock, its attempts, and is nev
   const it = q.find(a);
   return (a < b && it.at === 5 && it.until === 9999 && it.attempts === 2 && it.sending === false && q.bytes() === 10) || false;
 }, test.limit.quick);
-// The box: "after a try that may have arrived, the post waits": a restored entry already tried may have arrived before the
-// restart, so it is parked, never sent again; one never tried goes.
 test.run('a restored entry already tried is never eligible, and one never tried is', 0.2, function () {
   const { q } = planted();
   const a = q.restoreItem({ relayUrl: R1, toKey: 'old', at: 5, until: 9999, attempts: 2, bytes: 10 });
