@@ -401,7 +401,7 @@ test.run('the new tab is the active one', 0.2, async function () {
   return t1.selected === true || false;
 }, test.limit.quick);
 test.run('its header shows the file name without its path', 0.2, function () {
-  return t1.label === 'shown.js' || false;
+  return /^(📜\s*)?shown\.js$/.test(t1.label) || false;
 }, test.limit.quick);
 test.run('its tab is closable', 0.2, async function () {
   if (!face()) return false;
@@ -448,7 +448,7 @@ test.run('a click on another file opens a second tab', 0.2, async function () {
 test.run('the newest tab is the active one, and only it', 0.2, async function () {
   if (!face()) return false;
   two = ((await T('tabs()')) || []).slice(2);
-  return (two.length === 2 && two.filter(function (t) { return t.selected; }).length === 1 && (two.filter(function (t) { return t.selected; })[0] || {}).label === 'alsoShown.js') || false;
+  return (two.length === 2 && two.filter(function (t) { return t.selected; }).length === 1 && /^(📜\s*)?alsoShown\.js$/.test((two.filter(function (t) { return t.selected; })[0] || {}).label)) || false;
 }, test.limit.quick);
 test.run('every script tab is closable', 0.2, function () {
   return (two.length === 2 && two.every(function (t) { return t.closable; })) || false;
@@ -457,6 +457,29 @@ test.run('the testicle search\'s tab stays first, and not closable', 0.2, async 
   if (!face()) return false;
   const first = ((await T('tabs()')) || [])[0] || {};
   return first.closable === false || false;
+}, test.limit.quick);
+// THE COGNITIVE TAB (goal/G49.65, box v23: "One FIXED testicle tab, always there like the search tab: a row per judged script read from the cognitive suite's rows (a search, not 370 file reads): gaps worst first, the hash, current or to be re-judged. It reads test/script.json with spirit.fs.load"): planted here, one script judged with two gaps under a hash that is no hash of its texts, and the two rows the cognitive suite filed for it.
+const COG_SUITE = 'spirit/testicle/test/any/cognitiveRules/script.js';
+const COG_HASH = 'ab12cd34' + '0'.repeat(56);
+test.run('the Cognitive tab shows a judged script by its name, its gaps worst severity first, its hash and that it is to be re-judged', 0.2, async function () {
+  if (!face()) return false;
+  const dir = path.join(s.run, path.dirname(F1), 'test');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'script.json'), JSON.stringify({ documentationJudged: { hash: COG_HASH, gaps: [{ sentence: 'cogtab gap low', severity: 0.1 }, { sentence: 'cogtab gap high', severity: 0.9 }] } }));
+  await call(N.base, 'spirit.app.testicle.testicle.result', { script: F1, suite: COG_SUITE, test: 'cognitive: cogtab gap low', verified: false, severity: 0.1 });
+  await call(N.base, 'spirit.app.testicle.testicle.result', { script: F1, suite: COG_SUITE, test: 'cognitive: cogtab gap high', verified: false, severity: 0.9 });
+  const was = (((await T('tabs()')) || []).filter(function (t) { return t.selected; })[0] || {}).name;
+  if (!(await T('selectTab("cognitive")'))) return false;
+  const shownText = async function () { const x = await T('shown()'); return String((x && x.text) || ''); };
+  const got = await until(async function () { const t = await shownText(); return t.indexOf('cogtab gap high') !== -1 && t.indexOf('cogtab gap low') !== -1; }, 15000);
+  const t = await shownText();
+  if (was) await T('selectTab(' + JSON.stringify(was) + ')');
+  return (!!got && t.indexOf('cogtab gap high') < t.indexOf('cogtab gap low') && t.indexOf('shown.js') !== -1 && t.indexOf(COG_HASH.slice(0, 8)) !== -1 && /to be re-judged/.test(t)) || false;
+}, test.limit.slow, { why: 'it plants a judged script, files its rows and waits for the tab to draw them' });
+test.run('the Cognitive tab is the second tab and stays first-class: a script tab opened later does not take its place, and it cannot be closed', 0.2, async function () {
+  if (!face()) return false;
+  const tabs = (await T('tabs()')) || [];
+  return (tabs.length > 2 && tabs[1].name === 'cognitive' && tabs[1].closable === false && tabs.slice(2).every(function (t) { return t.name !== 'cognitive'; })) || false;
 }, test.limit.quick);
 test.run('the active tab shows its own file\'s detail', 0.2, async function () {
   if (!face()) return false;
@@ -549,7 +572,7 @@ test.run('gone.js, once removed, is still there to click', 0.2, async function (
 }, test.limit.quick);
 test.run('its tab opens and is the active one, though script.get will refuse', 0.2, async function () {
   if (!face()) return false;
-  return !!(await waitFor('tabs().some(function (t) { return t.label === "gone.js" && t.selected; })', 5000)) || false;
+  return !!(await waitFor('tabs().some(function (t) { return /^(📜\\s*)?gone\\.js$/.test(t.label) && t.selected; })', 5000)) || false;
 }, test.limit.slow, { why: 'it waits for the tab to open' });
 test.run('below the title line it shows the error script.get gives: no such file', 0.2, async function () {
   if (!face()) return false;
@@ -565,7 +588,7 @@ test.run('the removed script\'s tab shows no suite search', 0.2, async function 
 test.run('a tab\'s close button takes it away', 0.2, async function () {
   if (!face()) return false;
   before = ((await T('tabs()')) || []).length;
-  return (await T('closeTab(' + JSON.stringify(F4) + ')') && !!(await waitFor('tabs().length === ' + (before - 1) + ' && !tabs().some(function (t) { return t.label === "gone.js"; })', 3000))) || false;
+  return (await T('closeTab(' + JSON.stringify(F4) + ')') && !!(await waitFor('tabs().length === ' + (before - 1) + ' && !tabs().some(function (t) { return /^(📜\\s*)?gone\\.js$/.test(t.label); })', 3000))) || false;
 }, test.limit.slow, { why: 'it closes a tab and waits for it to go' });
 
 // goal/G47.1, the cycle "the test table streamed, and the page showing the current tests", the box: "The testicle server
@@ -1181,25 +1204,3 @@ test.run("no production file of the tree names testicle's old element paths or w
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;
 }, test.limit.slow, { why: 'it reads every file of the tree' });
-
-// THE COGNITIVE TAB (goal/G49.65, box v23: "One FIXED testicle tab, always there like the search tab: a row per judged script read from the cognitive suite's rows (a search, not 370 file reads): gaps worst first, the hash, current or to be re-judged. It reads test/script.json with spirit.fs.load"): planted here, one script judged with two gaps under a hash that is no hash of its texts, and the two rows the cognitive suite filed for it.
-const COG_SUITE = 'spirit/testicle/test/any/cognitiveRules/script.js';
-const COG_HASH = 'ab12cd34' + '0'.repeat(56);
-test.run('the Cognitive tab shows a judged script by its name, its gaps worst severity first, its hash and that it is to be re-judged', 0.2, async function () {
-  if (!face()) return false;
-  const dir = path.join(s.run, path.dirname(F1), 'test');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'script.json'), JSON.stringify({ documentationJudged: { hash: COG_HASH, gaps: [{ sentence: 'cogtab gap low', severity: 0.1 }, { sentence: 'cogtab gap high', severity: 0.9 }] } }));
-  await call(N.base, 'spirit.app.testicle.testicle.result', { script: F1, suite: COG_SUITE, test: 'cognitive: cogtab gap low', verified: false, severity: 0.1 });
-  await call(N.base, 'spirit.app.testicle.testicle.result', { script: F1, suite: COG_SUITE, test: 'cognitive: cogtab gap high', verified: false, severity: 0.9 });
-  if (!(await T('selectTab("cognitive")'))) return false;
-  const shownText = async function () { const x = await T('shown()'); return String((x && x.text) || ''); };
-  const got = await until(async function () { const t = await shownText(); return t.indexOf('cogtab gap high') !== -1 && t.indexOf('cogtab gap low') !== -1; }, 15000);
-  const t = await shownText();
-  return (!!got && t.indexOf('cogtab gap high') < t.indexOf('cogtab gap low') && t.indexOf('shown.js') !== -1 && t.indexOf(COG_HASH.slice(0, 8)) !== -1 && /to be re-judged/.test(t)) || false;
-}, test.limit.slow, { why: 'it plants a judged script, files its rows and waits for the tab to draw them' });
-test.run('the Cognitive tab is the second tab and stays first-class: a script tab opened later does not take its place, and it cannot be closed', 0.2, async function () {
-  if (!face()) return false;
-  const tabs = (await T('tabs()')) || [];
-  return (tabs.length > 2 && tabs[1].name === 'cognitive' && tabs[1].closable === false && tabs.slice(2).every(function (t) { return t.name !== 'cognitive'; })) || false;
-}, test.limit.quick);
