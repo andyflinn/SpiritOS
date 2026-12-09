@@ -1014,13 +1014,13 @@ test.run('a press on Script opens one more tab, the active one, showing the scri
 // script source tab (✏️ + containing folder name)". Judged on a script.js, whose containing folder is panel.
 const PANEL = T_SPIRIT + 'zzPanel/panel/script.js', PANEL_TEST = T_SPIRIT + 'zzPanel/panel/test/script.js', PANEL_MD = T_SPIRIT + 'zzPanel/panel/test/script.md';
 const LABELS = function () { return T('tabs()').then(function (t) { return (t || []).map(function (x) { return x.label; }); }); };
-test.run('the original script tab of a script.js is labelled by the containing folder\'s name alone, no icon', 0.2, async function () {
+test.run('the original script tab of a script.js is labelled 📜 and the containing folder\'s name', 0.2, async function () {
   if (!face()) return false;
   if (!(await T('selectTab("testicle search")'))) return false;
   await T('type("zzPanel")');
   await waitFor('rows().indexOf(' + JSON.stringify(PANEL) + ') !== -1', 10000);
   if (!(await T('click(' + JSON.stringify(PANEL) + ')'))) return false;
-  const ok = await waitFor('tabs().some(function (t) { return t.name === ' + JSON.stringify(PANEL) + ' && t.selected && t.label === "panel"; })', 10000);
+  const ok = await waitFor('tabs().some(function (t) { return t.name === ' + JSON.stringify(PANEL) + ' && t.selected && /^📜\\s*panel$/.test(t.label); })', 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it clicks the file and waits for its tab' });
 test.run('the test script tab is labelled 🔴 and the containing folder\'s name', 0.2, async function () {

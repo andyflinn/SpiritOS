@@ -101,6 +101,29 @@ test.run('a scratch desk answers, and its interface names its verbs, item.get am
   const verbs = W.verbs = on ? own : [];
   return (verbs.length > 5 && verbs.indexOf('item.get') !== -1) || false;
 }, test.limit.slow, { why: 'it starts a desk server as a process' });
+// THE DEAD TABLES GO (Andy, 2026-12-09 13:41, asked "drop them" for the three desk.db tables no code reads or writes, claims, agents and files; goal/G49.59): a desk.db that holds them
+// has them dropped at the engine's start, as the rule tables are, and the tables the desk uses are left as they were.
+test.run('a desk.db holding the old tables claims, agents and files has them dropped at start, and keeps the items table', 0.2, async function () {
+  const scratch = ownTemp('dead');
+  const state = path.join(scratch, 'state');
+  fs.mkdirSync(state, { recursive: true });
+  const { DatabaseSync } = require('node:sqlite');
+  const old = new DatabaseSync(path.join(state, 'desk.db'));
+  old.exec("CREATE TABLE claims (k TEXT, at TEXT); INSERT INTO claims VALUES ('a', 'x'); CREATE TABLE agents (k TEXT, at TEXT); INSERT INTO agents VALUES ('a', 'x'); CREATE TABLE files (k TEXT); INSERT INTO files VALUES ('a');");
+  old.close();
+  const pipe = appClient.pipePathFor(scratch, 'spirit/app/desk', process.platform);
+  if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
+  const kid = spawn(process.execPath, [path.join(DESK, 'server', 'script.js'), '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  let names = [];
+  const until = Date.now() + 15000;
+  while (Date.now() < until) {
+    await new Promise(function (r) { setTimeout(r, 300); });
+    try { const d = new DatabaseSync(path.join(state, 'desk.db'), { readOnly: true }); names = d.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(function (x) { return x.name; }); d.close(); } catch (e) { names = []; }
+    if (names.indexOf('items') !== -1) break;
+  }
+  try { kid.kill(); } catch (e) { /* gone */ }
+  return (names.indexOf('items') !== -1 && ['claims', 'agents', 'files'].every(function (n) { return names.indexOf(n) === -1; })) || false;
+}, test.limit.slow, { why: 'it starts a desk server on an old db' });
 test.run('its api serves no verb of a plugin', 0.2, function () {
   const verbs = W.verbs || [];
   const plug = verbs.filter(function (v) { return /^(stackFrameChecks|vision|fallout)\./.test(v); });
