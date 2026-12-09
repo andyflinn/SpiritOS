@@ -37,14 +37,11 @@ const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 
 function code(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, ' '); }).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 }
-// THE ONE MIGRATION LEFT, UNTIL ITS STEP (box v24, THE RELAY UPDATE, step 8; cw 14:02): the traffic table's migration of nodeStore, and the time helper it reads old texts with, stand until every node and
-// relay is ticked on the new tag; then this list is emptied and the rule judges the whole tree again.
-const LEFT_UNTIL_STEP_8 = ['spirit/nodeStore/', 'spirit/time/'];
-const allowed = function (f) { return LEFT_UNTIL_STEP_8.some(function (p) { return f.indexOf(p) === 0; }); };
+// NO MIGRATION IS LEFT ANYWHERE (cw 14:18, Andy 14:17: the old traffic log is not worth keeping; the node drops it at open): the rule judges the whole tree, nodeStore and time too.
 const GONE = new RegExp(['migrate' + 'Times', 'from' + 'Texts', 'before' + '-dates'].join('|'));
 test.run('there are scripts to judge', 0.2, function () { return FILES.length > 0 || false; }, test.limit.quick);
 // <script>: no migration of times, no helper that reads old texts, no copy kept before the dates.
-test.over('no script names the migration of times, its helper of old texts, or its copy', 0.4, function () { return FILES.length ? FILES : null; }, function (f) { return allowed(f) || !GONE.test(code(read(f))); }, test.limit.quick);
+test.over('no script names the migration of times, its helper of old texts, or its copy', 0.4, function () { return FILES.length ? FILES : null; }, function (f) { return !GONE.test(code(read(f))); }, test.limit.quick);
 }
 
 // No name its checks look for is skipped in its files (goal/G49.27, Andy: "All, cw's way"): it forbids none by name.

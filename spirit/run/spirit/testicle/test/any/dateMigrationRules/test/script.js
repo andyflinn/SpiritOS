@@ -24,8 +24,8 @@ const BREAKS = run('breaks', { 'spirit/zz/script.js': "'use strict';\nfunction "
 const BREAKS_HELPER = run('breaksHelper', { 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return t." + FROM + "(1); };\n" });
 const BREAKS_COPY = run('breaksCopy', { 'spirit/zz/script.js': "'use strict';\nmodule.exports = 'x.db." + BEFORE + "';\n" });
 const BREAKS_TEST = run('breaksTest', { 'spirit/zz/test/script.js': "'use strict';\ntest.run('" + MIG + " runs once', 0.1, function () { return true; });\n" });
-const LEFT = run('left', { 'spirit/nodeStore/script.js': "'use strict';\nfunction " + MIG + "() {}\nmodule.exports = 1;\n", 'spirit/time/script.js': "'use strict';\nmodule.exports = { " + FROM + ": 1 };\n", 'spirit/zz/script.js': "'use strict';\nmodule.exports = 1;\n" });
-const LEFT_BUT_ENGINE = run('leftButEngine', { 'spirit/nodeStore/script.js': "'use strict';\nfunction " + MIG + "() {}\nmodule.exports = 1;\n", 'spirit/app/desk/engine/script.js': "'use strict';\nfunction " + MIG + "() {}\nmodule.exports = 1;\n" });
+const LEFT_IN_NODESTORE = run('leftInNodeStore', { 'spirit/nodeStore/script.js': "'use strict';\nfunction " + MIG + "() {}\nmodule.exports = 1;\n", 'spirit/time/script.js': "'use strict';\nmodule.exports = { " + FROM + ": 1 };\n", 'spirit/zz/script.js': "'use strict';\nmodule.exports = 1;\n" });
+const LEFT_IN_ENGINE = run('leftInEngine', { 'spirit/nodeStore/script.js': "'use strict';\nfunction " + MIG + "() {}\nmodule.exports = 1;\n", 'spirit/app/desk/engine/script.js': "'use strict';\nfunction " + MIG + "() {}\nmodule.exports = 1;\n" });
 const EMPTY = run('empty', { 'spirit/zz/x.md': 'no script' });
 
 // What checks says on the planted run, kept and not reported: the verdict of one title, every title before it run first, true, false, or null when it was not said.
@@ -67,9 +67,9 @@ test.run('a test that names the migration is red on the rule: tests are judged t
 test.run('a run with no script is red on the rule: never green on nothing', 0.4, async function () {
   return (await verdict(TITLE, EMPTY)) === false;
 }, test.limit.quick);
-test.run('the traffic table\'s migration in nodeStore and the helper in spirit/time are left until the relay update\'s step 8, and keep the rule', 0.4, async function () {
-  return (await verdict(TITLE, LEFT)) === true;
+test.run('the migration left in nodeStore or the helper left in spirit/time is red on the rule: no exception is left', 0.4, async function () {
+  return (await verdict(TITLE, LEFT_IN_NODESTORE)) === false;
 }, test.limit.quick);
-test.run('the same migration left in a desk engine, outside nodeStore and spirit/time, is red on the rule', 0.4, async function () {
-  return (await verdict(TITLE, LEFT_BUT_ENGINE)) === false;
+test.run('the same migration left in a desk engine is red on the rule', 0.4, async function () {
+  return (await verdict(TITLE, LEFT_IN_ENGINE)) === false;
 }, test.limit.quick);
