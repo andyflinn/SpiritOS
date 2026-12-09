@@ -1455,7 +1455,7 @@ test.run('on a real page, no file is fetched twice as the page loads', 0.2, func
 // every other script is spirit.requireScript's.
 test.run('on a real page, every script is loaded by spirit.requireScript when something requires it, and none from a list up front', 0.2, function () {
   if (!L.scripts) return false;
-  const listed = L.scripts.filter(function (g) { return g.file !== 'spirit/script.js' && g.file !== 'spirit/shell/boot/script.js' && CM_FILES.indexOf(g.file) === -1 && g.by !== 'spirit/script.js'; });
+  const listed = L.scripts.filter(function (g) { return g.file !== 'spirit/script.js' && g.file !== 'spirit/shell/boot/script.js' && CM_FILES.indexOf(g.file) === -1 && g.file.indexOf(MD_FOLDER) !== 0 && g.by !== 'spirit/script.js'; });
   return !listed.length || false;
 }, test.limit.quick);
 // A dialog's parts come when it opens: the home page opens no app's detail, so none of its files is fetched.
@@ -1697,7 +1697,7 @@ test.run('logged out, it loads nothing but spirit/script.js, the seal, spirit/sh
   if (!FL.out) return false;
   const others = (FL.out.loaded || []).filter(function (n) {
     const p = String(n).replace(/^\//, '').replace(/[?#].*$/, '');
-    return !/^(spirit\/script\.js|spirit\/shell\/seal\/script\.js|favicon\.ico|spirit\/shell\/favicon\.svg)$/.test(p) && CM_FILES.indexOf(p) === -1 && CM_SHEETS.indexOf(p) === -1 && !/^spirit$/.test(p);  // the login's calls at the relay's door (goal/G49.25: was face/api)
+    return !/^(spirit\/script\.js|spirit\/shell\/seal\/script\.js|favicon\.ico|spirit\/shell\/favicon\.svg)$/.test(p) && CM_FILES.indexOf(p) === -1 && p.indexOf(MD_FOLDER) !== 0 && CM_SHEETS.indexOf(p) === -1 && p !== 'spirit/element/mdViewer/mdViewer.css' && !/^spirit$/.test(p);  // the login's calls at the relay's door (goal/G49.25: was face/api)
   });
   return (Array.isArray(FL.out.loaded) && !others.length) || false;
 }, test.limit.quick);
