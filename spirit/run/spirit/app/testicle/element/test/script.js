@@ -1009,35 +1009,45 @@ test.run('a press on Script opens one more tab, the active one, showing the scri
   return (!!ok && !!r && r.readOnly === true) || false;
 }, test.limit.slow, { why: 'it presses the button and waits for CodeMirror' });
 
-// Andy, 2026-12-09 11:53: "script tabs (4 types) should use the same labeling logic as the columns in testicle search: the scripts containing folder name."
-// The columns' logic is spirit/element/testicleWords/script.js name(path): a <folder>/script.js by its folder's name, a <folder>/test/script.js by the folder it
-// tests, any other file by its own name.
+// Andy, 2026-12-09 11:57 (after 11:53: "script tabs (4 types) should use the same labeling logic as the columns in testicle search: the scripts containing
+// folder name"): "the original script tab: as is; the document tab (📖 + containing folder name); the test script tab (🔴 + containing folder name); the
+// script source tab (✏️ + containing folder name)". Judged on a script.js, whose containing folder is panel.
 const PANEL = T_SPIRIT + 'zzPanel/panel/script.js', PANEL_TEST = T_SPIRIT + 'zzPanel/panel/test/script.js', PANEL_MD = T_SPIRIT + 'zzPanel/panel/test/script.md';
-const NAMED = function (p) { return 'window.spirit.requireScript("spirit/element/testicleWords/script.js").then(function (W) { return W.name(' + JSON.stringify(p) + '); })'; };
-test.run('a script.js\'s own tab is labelled by its folder\'s name, as the testicle search\'s columns label it', 0.2, async function () {
+const LABELS = function () { return T('tabs()').then(function (t) { return (t || []).map(function (x) { return x.label; }); }); };
+test.run('the original script tab of a script.js is as it is: labelled by its file name, script.js', 0.2, async function () {
   if (!face()) return false;
   if (!(await T('selectTab("testicle search")'))) return false;
   await T('type("zzPanel")');
   await waitFor('rows().indexOf(' + JSON.stringify(PANEL) + ') !== -1', 10000);
   if (!(await T('click(' + JSON.stringify(PANEL) + ')'))) return false;
-  const ok = await waitFor('tabs().some(function (t) { return t.name === ' + JSON.stringify(PANEL) + ' && t.selected; })', 10000);
-  const t = ((await T('tabs()')) || []).filter(function (x) { return x.name === PANEL; })[0] || {};
-  return (!!ok && t.label === 'panel' && (await c.evaluate(NAMED(PANEL))) === 'panel') || false;
+  const ok = await waitFor('tabs().some(function (t) { return t.name === ' + JSON.stringify(PANEL) + ' && t.selected && t.label === "script.js"; })', 10000);
+  return !!ok || false;
 }, test.limit.slow, { why: 'it clicks the file and waits for its tab' });
-test.run('the Test tab of a script.js is labelled by the folder it tests, as the columns label a suite', 0.2, async function () {
+test.run('the test script tab is labelled 🔴 and the containing folder\'s name', 0.2, async function () {
   if (!face()) return false;
   if (!(await c.evaluate(PANEL_PRESS('Test')))) return false;
   const ok = await waitFor('tabs().some(function (t) { return t.name === ' + JSON.stringify(PANEL_TEST) + ' && t.selected; })', 10000);
   const t = ((await T('tabs()')) || []).filter(function (x) { return x.name === PANEL_TEST; })[0] || {};
-  return (!!ok && t.label === 'panel') || false;
+  return (!!ok && /^🔴\s*panel$/.test(t.label)) || false;
 }, test.limit.slow, { why: 'it presses the button and waits for the tab' });
-test.run('every tab of a script, its own, its test\'s and its md file\'s, is labelled by testicleWords name of its path', 0.2, async function () {
+test.run('the document tab is labelled 📖 and the containing folder\'s name', 0.2, async function () {
   if (!face()) return false;
-  const tabs = ((await T('tabs()')) || []).filter(function (x) { return [DOC, DOC_TEST, DOC_MD, PANEL, PANEL_TEST].indexOf(x.name) !== -1; });
-  if (tabs.length < 4) return false;
-  for (const t of tabs) { if (t.label !== (await c.evaluate(NAMED(t.name)))) return false; }
-  return true;
-}, test.limit.slow, { why: 'it asks the page for each name' });
+  if (!(await T('selectTab(' + JSON.stringify(PANEL) + ')'))) return false;
+  await waitFor('shown() && shown().first === ' + JSON.stringify(PANEL), 5000);
+  if (!(await c.evaluate(PANEL_PRESS('Document')))) return false;
+  const ok = await waitFor('tabs().some(function (t) { return t.name === ' + JSON.stringify(PANEL_MD) + ' && t.selected; })', 10000);
+  const t = ((await T('tabs()')) || []).filter(function (x) { return x.name === PANEL_MD; })[0] || {};
+  return (!!ok && /^📖\s*panel$/.test(t.label)) || false;
+}, test.limit.slow, { why: 'it presses the button and waits for the tab' });
+test.run('the script source tab is labelled ✏️ and the containing folder\'s name', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab(' + JSON.stringify(PANEL) + ')'))) return false;
+  await waitFor('shown() && shown().first === ' + JSON.stringify(PANEL), 5000);
+  const before = ((await T('tabs()')) || []).length;
+  if (!(await c.evaluate(PANEL_PRESS('Script')))) return false;
+  const ok = await waitFor('tabs().length === ' + (before + 1) + ' && tabs().some(function (t) { return t.selected && /^✏️\\s*panel$/.test(t.label); })', 10000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it presses the button and waits for the tab' });
 
 // destroy
 test.run('destroy leaves its container empty', 0.2, async function () {

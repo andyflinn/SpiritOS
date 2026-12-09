@@ -155,3 +155,5 @@ shows a prettily decorated test/script.md in spirit.element.mdViewer"*; the docu
   served, whose [Script] button says so: for the owner every file loads since goal/G49.63.
 - Its test must try to break: a button missing or below the suites; a date blank, or painted by anything but the shared painter;
   a second press opening a second tab; CodeMirror editable; the md shown as raw text.
+- Tab labels (Andy, 11:57): the original script tab as is; the test script tab 🔴 and the containing folder's name; the document tab 📖 and it; the
+  script source tab ✏️ and it. Judged on a script.js, whose containing folder is panel.
