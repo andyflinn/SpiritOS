@@ -981,8 +981,6 @@ const CM_FILES = ['spirit/element/codeMirror/lib/codemirror.js', 'spirit/element
   'spirit/element/codeMirror/mode/htmlmixed/htmlmixed.js', 'spirit/element/codeMirror/addon/dialog/dialog.js',
   'spirit/element/codeMirror/addon/search/searchcursor.js', 'spirit/element/codeMirror/addon/search/search.js',
   'spirit/element/codeMirror/addon/search/jump-to-line.js'];
-// The libraries face.html loads: codeMirror's files and markdown-it's (goal/G49.62), and their sheets.
-const LIB_FILES = CM_FILES.concat(['spirit/element/markdownIt/lib/markdown-it.umd.min.js']);
 const faceScripts = function () {
   const faceHtml = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html'), 'utf8');
   return (faceHtml.replace(/<!--[\s\S]*?-->/g, '').match(/<script\b[^>]*>[\s\S]*?<\/script>/g) || []).map(function (s) { const m = /^<script src="\/([^"]+)"><\/script>$/.exec(s); return m ? m[1] : s; });
@@ -995,19 +993,25 @@ test.run('face.html loads codeMirror\'s library, its modes and its add-ons, each
   const s = faceScripts();
   return CM_FILES.every(function (f) { return s.indexOf(f) !== -1; }) || false;
 }, test.limit.quick);
-// MARKDOWN-IT AND THE VIEWER'S SHEET, THE SAME WAY (goal/G49.62; Andy: "preload that library with the html page same as codeMirror").
-test.run('face.html loads the markdown-it library by a script tag and the markdown viewer sheet by a link', 0.2, function () {
-  const faceHtml = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html'), 'utf8').replace(/<!--[^]*?-->/g, '');
-  return (faceScripts().indexOf('spirit/element/markdownIt/lib/markdown-it.umd.min.js') !== -1 && faceHtml.indexOf('href="/spirit/element/mdViewer/mdViewer.css"') !== -1) || false;
-}, test.limit.quick);
 test.run('face.html loads codeMirror\'s library before its modes and add-ons', 0.2, function () {
   const s = faceScripts();
   const lib = s.indexOf(CM_FILES[0]);
   return (lib !== -1 && CM_FILES.slice(1).every(function (f) { return s.indexOf(f) > lib; })) || false;
 }, test.limit.quick);
-test.run('face.html loads no other script than spirit/script.js and codeMirror\'s files', 0.2, function () {
+// goal/G49.62 (Andy: "preload that library with the html page same as codeMirror"; box v5 step 2 and 4): markdown-it by a script tag of its own, a file of
+// spirit/element/markdownIt/ that is there, and the viewer's sheet, spirit/element/mdViewer/mdViewer.css, linked beside it.
+const MD_FOLDER = 'spirit/element/markdownIt/';
+test.run('face.html loads markdown-it by a script tag of its own, a file of spirit/element/markdownIt/ that exists', 0.2, function () {
+  const mine = faceScripts().filter(function (f) { return f.indexOf(MD_FOLDER) === 0; });
+  return (mine.length === 1 && fs.existsSync(path.join(RUN, mine[0])) && fs.existsSync(path.join(RUN, MD_FOLDER, 'LICENSE'))) || false;
+}, test.limit.quick);
+test.run('face.html links the viewer\'s sheet, spirit/element/mdViewer/mdViewer.css, and it is there', 0.2, function () {
+  const faceHtml = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  return (/<link[^>]*href="\/spirit\/element\/mdViewer\/mdViewer\.css"/.test(faceHtml) && fs.existsSync(path.join(RUN, 'spirit', 'element', 'mdViewer', 'mdViewer.css'))) || false;
+}, test.limit.quick);
+test.run('face.html loads no other script than spirit/script.js, codeMirror\'s files and markdown-it\'s', 0.2, function () {
   const s = faceScripts();
-  return (s.length > 0 && s.every(function (f) { return f === 'spirit/script.js' || LIB_FILES.indexOf(f) !== -1; })) || false;
+  return (s.length > 0 && s.every(function (f) { return f === 'spirit/script.js' || CM_FILES.indexOf(f) !== -1 || f.indexOf(MD_FOLDER) === 0; })) || false;
 }, test.limit.quick);
 test.run('the node serves face.html byte for byte as it is on disk', 0.2, async function () {
   const served = await new Promise(function (resolve) {
@@ -1451,7 +1455,7 @@ test.run('on a real page, no file is fetched twice as the page loads', 0.2, func
 // every other script is spirit.requireScript's.
 test.run('on a real page, every script is loaded by spirit.requireScript when something requires it, and none from a list up front', 0.2, function () {
   if (!L.scripts) return false;
-  const listed = L.scripts.filter(function (g) { return g.file !== 'spirit/script.js' && g.file !== 'spirit/shell/boot/script.js' && LIB_FILES.indexOf(g.file) === -1 && g.by !== 'spirit/script.js'; });
+  const listed = L.scripts.filter(function (g) { return g.file !== 'spirit/script.js' && g.file !== 'spirit/shell/boot/script.js' && CM_FILES.indexOf(g.file) === -1 && g.by !== 'spirit/script.js'; });
   return !listed.length || false;
 }, test.limit.quick);
 // A dialog's parts come when it opens: the home page opens no app's detail, so none of its files is fetched.
@@ -1693,7 +1697,7 @@ test.run('logged out, it loads nothing but spirit/script.js, the seal, spirit/sh
   if (!FL.out) return false;
   const others = (FL.out.loaded || []).filter(function (n) {
     const p = String(n).replace(/^\//, '').replace(/[?#].*$/, '');
-    return !/^(spirit\/script\.js|spirit\/shell\/seal\/script\.js|favicon\.ico|spirit\/shell\/favicon\.svg)$/.test(p) && LIB_FILES.indexOf(p) === -1 && CM_SHEETS.concat(['spirit/element/mdViewer/mdViewer.css']).indexOf(p) === -1 && !/^spirit$/.test(p);  // the login's calls at the relay's door (goal/G49.25: was face/api)
+    return !/^(spirit\/script\.js|spirit\/shell\/seal\/script\.js|favicon\.ico|spirit\/shell\/favicon\.svg)$/.test(p) && CM_FILES.indexOf(p) === -1 && CM_SHEETS.indexOf(p) === -1 && !/^spirit$/.test(p);  // the login's calls at the relay's door (goal/G49.25: was face/api)
   });
   return (Array.isArray(FL.out.loaded) && !others.length) || false;
 }, test.limit.quick);
