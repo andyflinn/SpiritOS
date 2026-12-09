@@ -40,7 +40,7 @@ const MOUNT = function (id, opts) {
     ' return window.spirit.readyPromise.then(function () { return spirit.requireScript(' + JSON.stringify(PLACE) + '); }).then(function (E) {' +
     '  window["e_" + ' + JSON.stringify(id) + '] = E.create(c, ' + JSON.stringify(opts || {}) + '); return !!window["e_" + ' + JSON.stringify(id) + '] && typeof window["e_" + ' + JSON.stringify(id) + '].destroy === "function"; }); }())';
 };
-const IN = function (id, sel) { return 'document.querySelector("#' + id + ' ' + sel + '")'; };
+const IN = function (id, sel) { return 'document.querySelector(' + JSON.stringify('#' + id + ' ' + sel) + ')'; };
 const SET = function (id, field, value) { return '(function () { var i = ' + IN(id, '[data-text="' + field + '"]') + '; if (!i) return false; i.value = ' + JSON.stringify(String(value)) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return true; }())'; };
 const PRESS_SAVE = function (id) { return '(function () { var b = ' + IN(id, '[data-text="save"]') + '; if (!b) return false; b.click(); return true; }())'; };
 const CM = function (id) { return '(function () { var e = ' + IN(id, '.CodeMirror') + '; return e && e.CodeMirror ? { text: e.CodeMirror.getValue(), readOnly: !!e.CodeMirror.getOption("readOnly") } : null; }())'; };
