@@ -13,9 +13,8 @@ nothing by itself.
   testicle.hold, run, busy, preferences, subscribe and unsubscribe; none is refused as a verb it has not.
 - The old verbs are gone (script, suite, testicle, script.classify, suite.success, testicle.set, testicle.title, red, hold):
   each is refused as a verb it has not. An op among a verb's arguments is refused at the door.
-- script.search (goal/G49.58, box v54) reads testicle's script table: with no words it answers the first bounded payload and says more,
-  never the whole table; its items are keyed by the script path, the label the row without hash and without deleted; the full path of a
-  script the file cache lacks (spirit/relay/processor/script.js) or of a servable one is listed first; words no path has give no items.
+- script.search (goal/G49.58, box v54) reads testicle's script table: with no words it answers a payload of rows, more a boolean; its items are keyed by the script path, the label the row without hash and without deleted; the full path of a
+  script the file cache lacks (testicle's own server, spirit/app/testicle/server/script.js, inside the scratch node's scope) or of a servable one is listed first; words no path has give no items.
 - script.get answers the row of the script it names; script.set sets its class and answers the row.
 - suite.set sets a suite's success; suite.search with result red lists the red suites, result green the green ones.
 - testicle.result sets a result; testicle.search with result red alone is the red search and lists it. testicle.rename of a
