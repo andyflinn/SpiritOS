@@ -112,6 +112,23 @@ test.run('its lines are the branch spirit.app.chat\'s cache, read at its client\
   return await H.until(function () { return page.evaluate('!!(spirit.app && spirit.app.chat && spirit.app.chat.client && typeof spirit.app.chat.client.lines === \"function\")'); }, 10000) ? true : false;
 }, test.limit.quick);
 
+// goal/G49.61 (Andy: "every fucking search must return the fullest bucket possible"; "the empty string fits all"): the open chat's search asks the node
+// chat.search even with no words, which answers the chat's lines. Its data source is taken from the element's file and run on stand-ins.
+test.run('the open chat\'s search with no words still asks the node chat.search for the open peer: the empty words fit all', 0.2, async function () {
+  const src = code(FILE);
+  const at = src.indexOf('search: function (body) {');
+  const end = src.indexOf('branch: \'spirit/app/chat/script.js\'', at);
+  if (at === -1 || end === -1) return false;
+  const text = src.slice(at + 'search: function '.length, end).replace(/[\s,]+$/, '');
+  const asked = [];
+  const chAsk = function (verb, args) { asked.push({ verb: verb, args: args }); return Promise.resolve({ items: [] }); };
+  const C = { keyOf: function () { return 'k'; } };
+  let one = null;
+  try { one = new Function('chPeer', 'chAsk', 'chItemsToLines', 'C', 'return (function ' + text + ');')('peer-key', chAsk, function () { return []; }, C); } catch (e) { return false; }
+  await one({ text: '' });
+  return asked.length === 1 && asked[0].verb === 'chat.search' && asked[0].args.peer === 'peer-key' && asked[0].args.text === '' ? true : false;
+}, test.limit.quick);
+
 // ── destroy ──
 test.run('destroy empties its container', 0.2, async function () {
   const page = X.page;
