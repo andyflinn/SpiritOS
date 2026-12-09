@@ -46,7 +46,7 @@ async function verdict(which, title, plain) {
   const write = process.stderr.write;
   process.stderr.write = function () { return true; };
   try {
-    RULE.checks('', { test: T, run: PLANT, spirit: SPIRIT, node: { node: { up: true, base: 'http://stub' } } });
+    RULE.checks('', { test: T, run: PLANT, spirit: SPIRIT, node: { node: { up: true, planted: true, base: 'http://stub' } } });
     for (const t of kept) {
       let v = null;
       try { v = (await t.body()) === true; } catch (e) { v = null; }
