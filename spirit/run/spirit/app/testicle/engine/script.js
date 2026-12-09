@@ -142,6 +142,8 @@ db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, seve
 // read the whole table, 37 ms of this one thread for every report that lands on a table of 30,000 rows, and the analyze tool's
 // reading held the writes 2.3 s; with it 0.1 ms. Made once as the server starts, nothing old changed.
 db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
+const COGNITIVE_SUITE = 'spirit/testicle/test/any/cognitiveRules/script.js';
+const NOT_COGNITIVE = "suite <> '" + COGNITIVE_SUITE + "'";
 const T = {
   current: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
   add: db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)'),
@@ -153,7 +155,7 @@ const T = {
   // The current rows in the index's order: the failed first, then most severe first, the newest report first among equals
   // (goal/G47.1, the box: "Every test search answers its failed tests first, then by severity").
   currents: db.prepare('SELECT * FROM testicle WHERE current = 1 ORDER BY verified, severity DESC, tested DESC'),
-  reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, tested DESC'),
+  reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' ORDER BY severity DESC, tested DESC'),
   row: db.prepare('SELECT * FROM testicle WHERE id = ?'),
   // A red's hold (goal/G49.7): its holder and since when, cleared as '' and 0.
   hold: db.prepare('UPDATE testicle SET heldBy = ?, heldSince = ? WHERE id = ?'),
@@ -1173,7 +1175,7 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
 // down the current-rows index, and takes what it found by then.
 const TOP_SCRIPTS = 10;
 const TOP_WALK = 500;
-const redsBySeverity = db.prepare('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, tested DESC LIMIT ' + TOP_WALK);
+const redsBySeverity = db.prepare('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' ORDER BY severity DESC, tested DESC LIMIT ' + TOP_WALK);
 const topScripts = {
   all: function () {
     const out = [];
@@ -1189,7 +1191,7 @@ const topScripts = {
     return out;
   },
 };
-const redSuitesOf = db.prepare('SELECT suite, MAX(severity) AS worst FROM testicle WHERE current = 1 AND verified = 0 AND script = ? GROUP BY suite ORDER BY worst DESC, suite');
+const redSuitesOf = db.prepare('SELECT suite, MAX(severity) AS worst FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' AND script = ? GROUP BY suite ORDER BY worst DESC, suite');
 function topFix(rel) {
   if (isSuite(rel) || !topScripts.all().some(function (r) { return r.script === rel; })) return;
   // Its red suites at the head of the queue, the most severe first (the classifier, owed first, runs before them all).
@@ -1413,13 +1415,13 @@ const owedClassifications = db.prepare('SELECT COUNT(*) AS n FROM script WHERE r
 // by the reds index, sent beside owed, the same way: when it moved, and kept in the job's data for a page that connects.
 // THE ERROR COUNT IS THE PLAIN COUNT of failed current rows, one index read, pending or not (Andy, 07:53: pending was about what the red verb answers,
 // "NOT about changing the error-count"); only the red search leaves pending rows out.
-const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0');
+const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE);
 // THE TWO LEADERS OF THE REDS (goal/G48.4, Andy: "would knowledge of the largest contributors to the reds help in prioritizing
 // a fixing strategy?", "when idle, the status bar could show the most relevant information regarding these priorities", then
 // "agreed on the how of streaming the info... then go!"): the test, a title in its suite, red for the most scripts, and the
 // script with the most reds, each with its count; counted from the current reds when their number moves, sent beside it.
-const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
-const topScript = db.prepare('SELECT script, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 GROUP BY script ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
+const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
+const topScript = db.prepare('SELECT script, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' GROUP BY script ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
 function leadersNow() {
   const t = topTest.get();
   const s = topScript.get();

@@ -294,7 +294,8 @@ test.run = function (title, severity, body, limitMs, opts) {
   // module and its check"; the runners of spirit/testicle/run/ name it), said with a red on stderr as the red ends.
   const ruleModule = opts && typeof opts.module === 'string' ? opts.module : '';
   const why = opts && typeof opts.why === 'string' ? opts.why.trim() : '';
-  queue.push({ title: title, severity: severity, body: body, limit: limitMs, why: why, script: own, module: ruleModule });
+  const ownSuite = opts && typeof opts.suite === 'string' ? opts.suite : '';
+  queue.push({ title: title, severity: severity, body: body, limit: limitMs, why: why, script: own, module: ruleModule, suite: ownSuite });
   start();
   wake();
 };
@@ -312,7 +313,8 @@ test.over = function (title, severity, files, judge, limitMs, opts) {
   const own = opts && typeof opts.script === 'string' && opts.script ? opts.script : forScript;
   const ruleModule = opts && typeof opts.module === 'string' ? opts.module : '';
   const why = opts && typeof opts.why === 'string' ? opts.why.trim() : '';
-  const t = { title: title, severity: severity, limit: limitMs, why: why, script: own, module: ruleModule, over: true, judge: judge };
+  const ownSuite = opts && typeof opts.suite === 'string' ? opts.suite : '';
+  const t = { title: title, severity: severity, limit: limitMs, why: why, script: own, module: ruleModule, suite: ownSuite, over: true, judge: judge };
   t.body = typeof judge !== 'function' ? null : async function () {
     const list = typeof files === 'function' ? await files() : files;
     // No list (a floor not reached: too few files to judge): a red under the script, at its severity.
@@ -548,7 +550,7 @@ async function runAll() {
         if (t.module) process.stderr.write(ICON.ERROR + ' ' + rowScript + ' | ' + t.module + ' | ' + title + '\n');
       }
       if (!pass) held[rowScript] = false;
-      const result = { script: rowScript, suite: SUITE_FILE, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
+      const result = { script: rowScript, suite: t.suite || SUITE_FILE, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
       if (pass && t.tookMs > 0) result.ms = t.tookMs;
       reportToTesticle(result);
     };
