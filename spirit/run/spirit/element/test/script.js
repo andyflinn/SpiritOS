@@ -123,7 +123,7 @@ test.after(stopAll);
     return (detail) ? true : false;
   }, test.limit.slow, { why: 'it waits for the detail to show on the page' });
 
-  test.run('typed words that fit nothing rank it at nothing: the shared list cuts no row', 0.2, async function () {
+  test.run('typed words sharing no letter with its label rank it at the lowest place, 0%: the shared list cuts no row', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var c = document.querySelector("#under-test .app-container-close"); if (c) c.click(); return !!c; }())');
     // THE WORDS.
