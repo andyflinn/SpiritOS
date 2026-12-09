@@ -27,7 +27,6 @@
 
 // The spirit object first, as the global spirit (goal/G40.1).
 require('../../../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one painter and parser of a time (goal/G49.59, dates everywhere)
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -47,8 +46,7 @@ if (!STATE) {
 }
 fs.mkdirSync(STATE, { recursive: true });
 
-const DB_FILE = path.join(STATE, 'chat.db');
-const db = new DatabaseSync(DB_FILE);
+const db = new DatabaseSync(path.join(STATE, 'chat.db'));
 // In WAL a reader never blocks the writer, so a backup can copy this file while it is written.
 db.exec('PRAGMA busy_timeout=5000');
 db.exec('PRAGMA journal_mode=WAL');
@@ -58,40 +56,6 @@ const LINES_TABLE = 'CREATE TABLE IF NOT EXISTS lines (peer TEXT NOT NULL, sent 
   " refused TEXT NOT NULL DEFAULT '', refusedMs INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (peer, sent, seq));";
 const PEERS_TABLE = 'CREATE TABLE IF NOT EXISTS peers (peer TEXT PRIMARY KEY, highestSent INTEGER NOT NULL DEFAULT 0,' +
   ' highestReceived INTEGER NOT NULL DEFAULT 0, born INTEGER NOT NULL);';
-// THE OLD TEXT TIMES, MIGRATED ONCE (goal/G49.59, box v22; Andy, 2026-12-09 12:18: "can the old strings be transferred once to the new integers so that no code ever references the
-// strings anymore"). A db made before has at, receivedAt and refusedAt of text in lines and bornAt in peers: a copy of the file is made beside it first (chat.db.before-dates, kept once), each row's
-// texts are read as milliseconds into the new table, and the old one is dropped. A ROW WHOSE TEXT DOES NOT PARSE TAKES ITS NEIGHBOUR'S TIME (Andy, 12:19: "a row whose text does not parse, set it
-// to its neighbour"): the nearest row before it that parsed, else after it, else 0 (spirit/time/script.js fromTexts). A db with no old column, a new one among them, is left as it is.
-function migrateTimes() {
-  const names = function (t) { return db.prepare('PRAGMA table_info(' + t + ')').all().map(function (c) { return c.name; }); };
-  const oldLines = names('lines').indexOf('at') !== -1, oldPeers = names('peers').indexOf('bornAt') !== -1;
-  if (!oldLines && !oldPeers) return;
-  db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
-  if (!fs.existsSync(DB_FILE + '.before-dates')) fs.copyFileSync(DB_FILE, DB_FILE + '.before-dates');
-  db.exec('BEGIN');
-  try {
-    if (oldLines) {
-      const rows = db.prepare('SELECT * FROM lines ORDER BY peer, sent, seq').all();
-      const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
-      const received = spiritTime.fromTexts(rows.map(function (r) { return r.receivedAt; }));
-      const refusedMs = spiritTime.fromTexts(rows.map(function (r) { return r.refusedAt; }));
-      db.exec(LINES_TABLE.replace('IF NOT EXISTS lines', 'lines_new'));
-      const put = db.prepare('INSERT INTO lines_new (peer, sent, seq, created, text, received, reWriter, reSeq, refused, refusedMs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-      rows.forEach(function (r, i) { put.run(r.peer, r.sent, r.seq, created[i], r.text, received[i], r.reWriter, r.reSeq, r.refused, refusedMs[i]); });
-      db.exec('DROP TABLE lines; ALTER TABLE lines_new RENAME TO lines;');
-    }
-    if (oldPeers) {
-      const rows = db.prepare('SELECT * FROM peers ORDER BY rowid').all();
-      const born = spiritTime.fromTexts(rows.map(function (r) { return r.bornAt; }));
-      db.exec(PEERS_TABLE.replace('IF NOT EXISTS peers', 'peers_new'));
-      const put = db.prepare('INSERT INTO peers_new (peer, highestSent, highestReceived, born) VALUES (?, ?, ?, ?)');
-      rows.forEach(function (r, i) { put.run(r.peer, r.highestSent, r.highestReceived, born[i]); });
-      db.exec('DROP TABLE peers; ALTER TABLE peers_new RENAME TO peers;');
-    }
-    db.exec('COMMIT');
-  } catch (e) { db.exec('ROLLBACK'); throw e; }
-}
-migrateTimes();
 db.exec(
   // THE TABLE OF CHAT LINES (goal/G4.8). sent: 1 written here, 0 received ("one flagbit indicates the direction").
   // created: the writer's UTC time; received: this node's, for a received line. reWriter and reSeq: the line answered

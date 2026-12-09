@@ -26,7 +26,6 @@
 
 // The spirit object first, as the global spirit (goal/G40.1).
 require('../../../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one painter and parser of a time (goal/G49.59, dates everywhere)
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -45,8 +44,7 @@ if (!STATE) {
 }
 fs.mkdirSync(STATE, { recursive: true });
 
-const DB_FILE = path.join(STATE, 'desk.db');
-const db = new DatabaseSync(DB_FILE);
+const db = new DatabaseSync(path.join(STATE, 'desk.db'));
 // WRITING WHILE THE BACKUP READS. Andy, 2026-09-29: "Desk could not keep its
 // log: the handler failed": in the default journal a reader copying the file
 // holds it against this writer. In WAL a reader never blocks the writer; the
@@ -275,64 +273,6 @@ const GOAL_RE = /^goal\/G(\d+)(?:\.(\d+))?$/;
 function numbersOf(id) { const m = GOAL_RE.exec(String(id || '')); return m ? [Number(m[1]), Number(m[2] || 0)] : null; }
 function idOf(goal, item) { return 'goal/G' + goal + (item ? '.' + item : ''); }
 
-// THE OLD TEXT TIMES, MIGRATED ONCE (goal/G49.59, box v22; Andy, 2026-12-09 12:18: "can the old strings be transferred once to the new integers so that no code ever references the strings
-// anymore"). A desk.db made before has the time of an item, a chat line and a box version as text in the column at, and in the JSON of the item, the line and the check as the field at: a copy
-// of the file is made beside it first (desk.db.before-dates, kept once), each text is read as milliseconds into the column created and the field created of the same row, and the old column and
-// field are gone. A ROW WHOSE TEXT DOES NOT PARSE TAKES ITS NEIGHBOUR'S TIME (Andy, 12:19: "a row whose text does not parse, set it to its neighbour"): the nearest row before it that parsed,
-// else after it, else 0 (spirit/time/script.js fromTexts). A db with no old column, a new one among them, is left as it is.
-function migrateTimes() {
-  const names = function (t) { return db.prepare('PRAGMA table_info(' + t + ')').all().map(function (c) { return c.name; }); };
-  const old = ['items', 'chat', 'box'].filter(function (t) { return names(t).indexOf('at') !== -1; });
-  const oldChecks = names('checks').length > 0;
-  if (!old.length && !oldChecks) return;
-  db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
-  if (old.length && !fs.existsSync(DB_FILE + '.before-dates')) fs.copyFileSync(DB_FILE, DB_FILE + '.before-dates');
-  // The JSON of a row, its time field turned: at gone, created the number given.
-  const turned = function (json, created) {
-    let d = null;
-    try { d = JSON.parse(json); } catch (e) { return json; }
-    if (!d || typeof d !== 'object' || !('at' in d)) return json;
-    delete d.at;
-    d.created = created;
-    return JSON.stringify(d);
-  };
-  db.exec('BEGIN');
-  try {
-    if (old.indexOf('items') !== -1) {
-      const rows = db.prepare('SELECT goal, item, at, data FROM items ORDER BY goal, item').all();
-      const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
-      db.exec('ALTER TABLE items ADD COLUMN created INTEGER NOT NULL DEFAULT 0');
-      const put = db.prepare('UPDATE items SET created = ?, data = ? WHERE goal = ? AND item = ?');
-      rows.forEach(function (r, i) { put.run(created[i], turned(r.data, created[i]), r.goal, r.item); });
-      db.exec('ALTER TABLE items DROP COLUMN at');
-    }
-    if (old.indexOf('chat') !== -1) {
-      const rows = db.prepare('SELECT goal, item, seq, at, data FROM chat ORDER BY goal, item, seq').all();
-      const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
-      db.exec('DROP INDEX IF EXISTS chat_at');
-      db.exec('ALTER TABLE chat ADD COLUMN created INTEGER NOT NULL DEFAULT 0');
-      const put = db.prepare('UPDATE chat SET created = ?, data = ? WHERE goal = ? AND item = ? AND seq = ?');
-      rows.forEach(function (r, i) { put.run(created[i], turned(r.data, created[i]), r.goal, r.item, r.seq); });
-      db.exec('ALTER TABLE chat DROP COLUMN at');
-    }
-    if (old.indexOf('box') !== -1) {
-      const rows = db.prepare('SELECT goal, item, version, at FROM box ORDER BY goal, item, version').all();
-      const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
-      db.exec('ALTER TABLE box ADD COLUMN created INTEGER NOT NULL DEFAULT 0');
-      const put = db.prepare('UPDATE box SET created = ? WHERE goal = ? AND item = ? AND version = ?');
-      rows.forEach(function (r, i) { put.run(created[i], r.goal, r.item, r.version); });
-      db.exec('ALTER TABLE box DROP COLUMN at');
-    }
-    // A check keeps its time in its JSON alone (a text, '' for one nobody asked), turned the same way.
-    const checks = db.prepare('SELECT goal, item, number, data FROM checks ORDER BY goal, item, pos').all();
-    const parsed = checks.map(function (r) { try { return JSON.parse(r.data); } catch (e) { return null; } });
-    const created = spiritTime.fromTexts(parsed.map(function (d) { return d && typeof d.at === 'string' ? d.at : ''; }));
-    const putCheck = db.prepare('UPDATE checks SET data = ? WHERE goal = ? AND item = ? AND number = ?');
-    checks.forEach(function (r, i) { if (parsed[i] && 'at' in parsed[i]) putCheck.run(turned(r.data, created[i]), r.goal, r.item, r.number); });
-    db.exec('COMMIT');
-  } catch (e) { db.exec('ROLLBACK'); throw e; }
-}
-migrateTimes();
 db.exec(
   // THE RULES ARE GONE FROM THE DESK (goal/G47.4, box v36; Andy: "Next we kill rules from desk. nobody observes them",
   // "box the rule tables auto-kill"): their three tables are not made, and an old desk.db's are dropped here at start.
