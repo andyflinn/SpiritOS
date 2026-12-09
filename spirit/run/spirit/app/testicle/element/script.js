@@ -90,7 +90,20 @@
     // A CLICK ON A PRODUCTION FILE: its tab opened and made active, at once; its detail asks script.get from there.
     function open(file) {
       if (gone || !tabs) return;
-      tabs.add({ name: file, label: file.slice(file.lastIndexOf('/') + 1), closable: true, mount: function (box) { return ANSWER['spirit/element/search/script/detail/script.js'].create(box, { script: file }); } });
+      tabs.add({ name: file, label: file.slice(file.lastIndexOf('/') + 1), closable: true, mount: function (box) { return ANSWER['spirit/element/search/script/detail/script.js'].create(box, { script: file, open: openFile }); } });
+    }
+    // A CLICK ON ONE OF A SCRIPT'S THREE BUTTONS (goal/G49.59): the file's own tab, opened and made active; a second click only activates it. The test's
+    // and the md file's tabs are named by their own full paths; the script's text has its own tab beside the detail that bears the script's path, so
+    // its name adds '|source' (as a test row's tab is named with its '|').
+    function openFile(file, kind) {
+      if (gone || !tabs || !file) return;
+      var dir = file.slice(0, file.lastIndexOf('/') + 1), base = file.slice(file.lastIndexOf('/') + 1);
+      var path = kind === 'test' ? dir + 'test/' + base : kind === 'document' ? dir + 'test/' + base.replace(/.js$/, '') + '.md' : file;
+      var name = kind === 'script' ? file + '|source' : path;
+      tabs.add({ name: name, label: path.slice(path.lastIndexOf('/') + 1) + (kind === 'script' ? ' (source)' : ''), closable: true, mount: function (box) {
+        box.className = 'fill';
+        return ANSWER['spirit/element/search/script/detail/script.js'].view(box, { script: file, kind: kind });
+      } });
     }
     // A CLICK ON A TEST ROW: its history in a closable tab, opened and made active.
     function openTest(row) {

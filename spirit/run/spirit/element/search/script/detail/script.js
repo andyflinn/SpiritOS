@@ -15,7 +15,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 // you're doing with this monolith style of coding, your avoiding precise quality control"). It was fileDetail in
 // ../element.js. Its test: ./test/script.js.
 //
-//   spirit.element.search.script.detail.create(container, { script }) -> { destroy() }
+//   spirit.element.search.script.detail.create(container, { script, open(script, kind) }) -> { destroy() }; .view(container, { script, kind }) is a file's own tab (goal/G49.59)
 //
 // THE FILE DETAIL (goal/G47.1, the UI cycle). The box: "The detail shows as title row the full file name, and below it a
 // standard testicle.suite.search", "The tab opens first, with its title line; then file.get runs, and below the title line it
@@ -45,6 +45,71 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   // A NODE WITH NO TESTICLE refuses its interface: the detail says so below its title; the refusal is never left unhandled.
   parts.catch(function () {});
 
+  // THE THREE FILES OF A SCRIPT (goal/G49.59, box v21): the script, its own test (the folder test/ beside it, the same file name) and
+  // its own md file (the same name, .md).
+  function filesOf(file) {
+    var dir = file.slice(0, file.lastIndexOf('/') + 1);
+    var base = file.slice(file.lastIndexOf('/') + 1);
+    return { script: file, test: dir + 'test/' + base, md: dir + 'test/' + base.replace(/\.js$/, '') + '.md' };
+  }
+  // THE THREE DATES (goal/G49.59): each the modified time of its file, from the file system (spirit.fs.stat, no verb change), painted by
+  // the one painter, spirit/time/script.js; a file that is not there leaves its date blank.
+  function drawDates(box, file) {
+    var f = filesOf(file);
+    var lines = [['script last modified', f.script], ['own suite last modified', f.test], ['own md file last modified', f.md]];
+    box.innerHTML = '';
+    var cells = lines.map(function (l) {
+      var line = document.createElement('div');
+      line.className = 'testicle-date';
+      var name = document.createElement('span');
+      name.textContent = l[0] + ': ';
+      var value = document.createElement('span');
+      line.appendChild(name);
+      line.appendChild(value);
+      box.appendChild(line);
+      return value;
+    });
+    Promise.all([window.spirit.requireScript('spirit/fs/script.js'), window.spirit.requireScript('spirit/time/script.js')]).then(function (m) {
+      lines.forEach(function (l, i) {
+        Promise.resolve(m[0].statFile(l[1])).then(function (st) { cells[i].textContent = st && typeof st.mtimeMs === 'number' ? m[1].local(st.mtimeMs) : ''; }, function () { /* a refused stat leaves it blank */ });
+      });
+    }, function () { /* no painter, no dates */ });
+  }
+  // WHAT A FILE'S TAB SHOWS (goal/G49.59): the title (the file's full path), the same three dates, and the file below, in the CodeMirror
+  // element read only, or, for the md file, in spirit.element.mdViewer. view(container, { script, kind }) -> { destroy() }; kind is
+  // 'script', 'test' or 'document'.
+  function view(container, options) {
+    var file = String((options && options.script) || '');
+    var kind = String((options && options.kind) || 'script');
+    var f = filesOf(file);
+    var shown = kind === 'test' ? f.test : kind === 'document' ? f.md : f.script;
+    var gone = false;
+    var made = null;
+    container.innerHTML = '<div class="testicle-detail fill" style="overflow:auto"><div class="testicle-title"></div><div class="testicle-dates"></div>' +
+      '<div class="testicle-file-body" style="height:70%;min-height:200px"></div></div>';
+    container.querySelector('.testicle-title').textContent = shown;
+    drawDates(container.querySelector('.testicle-dates'), file);
+    var body = container.querySelector('.testicle-file-body');
+    Promise.all([window.spirit.requireScript('spirit/fs/script.js')]).then(function (m) {
+      return m[0].loadFile(shown);
+    }).then(function (text) {
+      if (gone) return null;
+      if (text === null) { body.textContent = 'no such file'; return null; }
+      if (kind === 'document') {
+        return Promise.resolve(window.spirit.requireScript('spirit/element/mdViewer/script.js')).then(function (md) { if (!gone) made = md.create(body, { text: text }); });
+      }
+      return Promise.resolve(window.spirit.requireScript('spirit/element/codeMirror.js')).then(function (cm) { if (!gone) return cm.create(body, { mode: 'read', text: text, path: shown }).then(function (c) { made = c; }); });
+    }).then(null, function (e) { if (!gone) body.textContent = String((e && e.message) || e || 'the file could not be shown'); });
+    return {
+      destroy: function () {
+        gone = true;
+        if (made && typeof made.destroy === 'function') made.destroy();
+        made = null;
+        container.innerHTML = '';
+      },
+    };
+  }
+
   function create(container, options) {
     var file = String((options && options.script) || '');
     var gone = false;
@@ -52,9 +117,21 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
     var release = null;
     // Its box keeps what it holds inside (the box: "an element container always must constrain its children's display to
     // its own size"; overflow not visible).
-    container.innerHTML = '<div class="testicle-detail fill" style="overflow:auto"><div class="testicle-title"></div>' +
-      '<div class="testicle-own-missing" style="color:#c00"></div><div class="testicle-below fill"></div></div>';
+    container.innerHTML = '<div class="testicle-detail fill" style="overflow:auto"><div class="testicle-title"></div><div class="testicle-own-missing" style="color:#c00"></div><div class="testicle-dates"></div><div class="testicle-buttons"></div>' +
+      '<div class="testicle-below fill"></div></div>';
     container.querySelector('.testicle-title').textContent = file;
+    if (file) {
+      drawDates(container.querySelector('.testicle-dates'), file);
+      // THE THREE BUTTONS (goal/G49.59): each opens a tab of the one thing it names, through the open the page hands in.
+      var buttons = container.querySelector('.testicle-buttons');
+      [['script', 'Script'], ['test', 'Test'], ['document', '📖Document']].forEach(function (b) {
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = b[1];
+        el.addEventListener('click', function () { if (options && typeof options.open === 'function') options.open(file, b[0]); });
+        buttons.appendChild(el);
+      });
+    }
     var below = container.querySelector('.testicle-below');
     var ownLine = container.querySelector('.testicle-own-missing');
     if (file) {
@@ -101,6 +178,6 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   }
 
   // What it hands out, as the loader places it (goal/G49.9: module.exports, on the node and on a page alike).
-  module.exports = { create: create };
+  module.exports = { create: create, view: view };
 }());
 }());
