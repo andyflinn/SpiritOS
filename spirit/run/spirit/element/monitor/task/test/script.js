@@ -93,6 +93,13 @@ test.run('for an app of the old node.run kind, a face-only app, or no app at all
   return seen.every(function (l) { return !l.form && !l.button && l.text === ''; }) ? true : false;
 }, test.limit.slow, { why: 'it waits 1.5 s for anything to be drawn' });
 
+const cancelButton = function (app) { return chrome.evaluate('(function () { var c = document.getElementById("task-' + app + '"); var bs = c ? Array.prototype.slice.call(c.querySelectorAll("button")) : []; var b = bs.filter(function (x) { return /^\\s*Cancel\\s*$/.test(x.textContent || ""); })[0]; return b ? (b.offsetParent !== null ? "shown" : "hidden") : "none"; }())'); };
+const pressCancel = function (app) { return chrome.evaluate('(function () { var c = document.getElementById("task-' + app + '"); var bs = c ? Array.prototype.slice.call(c.querySelectorAll("button")) : []; var b = bs.filter(function (x) { return /^\\s*Cancel\\s*$/.test(x.textContent || ""); })[0]; if (!b) return false; b.click(); return true; }())'); };
+test.run('with no job running the row has no Cancel button shown', 0.4, async function () {
+  if (!newShown) return false;
+  const c = await cancelButton('zznewtask');
+  return (c === 'none' || c === 'hidden') || false;
+}, test.limit.quick);
 let ran;
 test.run('pressed, Run is busy while the node is asked: disabled, with its turning mark', 0.4, async function () {
   if (!newShown) return false;
@@ -111,6 +118,22 @@ test.run('pressed again while that run goes, the node refuses it, and the refusa
   const said = await until(function () { return look('zznewtask').then(function (l) { return /already[ -]running/.test(l.text) ? l : null; }); }, 15000);
   return said ? true : false;
 }, test.limit.long, { why: 'it presses Run during a run and waits for the refusal' });
+test.run('while the job runs the row shows a Cancel button beside the status line', 0.4, async function () {
+  if (!running) return false;
+  const shown = await until(function () { return cancelButton('zznewtask').then(function (c) { return c === 'shown'; }); }, 15000);
+  return !!shown || false;
+}, test.limit.long, { why: 'it waits for the job line to say it runs' });
+test.run('pressed, Cancel ends the job through job.cancel: the button goes, and a new Run is taken, not refused as already running', 0.4, async function () {
+  if (!running) return false;
+  if (!(await pressCancel('zznewtask'))) return false;
+  const gone = await until(function () { return cancelButton('zznewtask').then(function (c) { return c !== 'shown'; }); }, 15000);
+  if (!gone) return false;
+  await new Promise(function (r) { setTimeout(r, 1500); });
+  await press('zznewtask');
+  await new Promise(function (r) { setTimeout(r, 3000); });
+  const l = await look('zznewtask');
+  return (l.line === NEW_TASK.label + ': new halfway' && !/already[ -]running/.test(l.text)) || false;
+}, test.limit.long, { why: 'it presses Cancel and runs the job again' });
 const mountWith = function (app) { return chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "task-' + app + '"; document.body.appendChild(c); window["t_' + app + '"] = spirit.element.monitor.task.create(c, { id: "spirit.app.' + app + '", args: function () { return { word: "zzvalue" }; } }); return true; }())'); };
 test.run('given a function that gives its args, a press calls run with them: the line shows what run published of them', 0.4, async function () {
   if (loaded !== 'loaded') return false;
