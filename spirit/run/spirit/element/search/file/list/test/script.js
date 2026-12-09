@@ -159,6 +159,13 @@ test.run('searched by contents a file ranks by the node\'s score, and searched b
   if (!l) return false;
   return o.score({ path: 'docs/a.md' }, { in: 'contents' }) === 0.9 && o.score({ path: 'docs/a.md' }, { in: 'names' }) === null ? true : false;
 }, test.limit.quick);
+// goal/G49.61 (Andy: "every fucking search must return the fullest bucket possible"; "the empty string fits all"): no words is still a search, the node answers the tree.
+test.run('a search by contents with no words still asks fs.search, which answers every file: the empty words fit all', 0.2, async function () {
+  if (!l) return false;
+  const before = asked.length;
+  await o.search(o.args('', { in: 'contents' }), 'search');
+  return asked.length === before + 1 && asked[asked.length - 1].q === '' && asked[asked.length - 1].contents === true ? true : false;
+}, test.limit.quick);
 
 // the tree: folded folders, the app's types
 test.run('the tree filter is drawn as no button', 0.2, function () {
