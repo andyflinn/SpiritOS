@@ -1,7 +1,8 @@
 # spirit/element/search/script/row/script.js
 
-`spirit/run/spirit/element/search/script/row/script.js` is one production script as a row (goal/G49.55, Andy 13:04: the script a search of
-its own): the file row, `spirit/element/search/file/row/script.js`, for the same row. Its test is `./script.js`.
+`spirit/run/spirit/element/search/script/row/script.js` is one script of testicle's script table as a row (goal/G49.58, the box "Script search cleanup"). Its test is `./script.js`.
 
-- The row handed to `create` goes to the file row's `create`, and its element comes back.
-- It hands out `create` and nothing else.
+- It is made on the shared row element (`spirit/element/row/script.js`), of kind `script`, keyed by the script's path, holding the row it was handed.
+- Its fields are the path and the class: `browser`, `node`, or empty for a script that runs on both.
+- It draws a script by its name only: no content of the script and no hash is a field.
+- It hands out `create` and `classOf` and nothing else.

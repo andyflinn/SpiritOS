@@ -78,7 +78,7 @@ const plant = function (run) {
   const one = function (name, md, json0, code) {
     const dir = path.join(run, 'spirit', 'zz', 'doc', name);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\n// " + (code || 'CODE' + name) + "\nmodule.exports = {};\n");
+    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nvar marker = '" + (code || 'CODE' + name) + "'; // a comment: the run-job service strips it (goal/G49.58)\nmodule.exports = {};\n");
     // THE DOCUMENT AND THE COMPLAINT ARE IN THE TEST FOLDER (Andy, 2026-12-08 21:46: "a file test/script.json beside the existing motherfucking test/script.md").
     fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'test', 'script.md'), md);

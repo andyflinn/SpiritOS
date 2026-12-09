@@ -1,9 +1,8 @@
 'use strict';
 // spirit/run/spirit/element/search/script/script.js
-// THE SCRIPT SELECTOR, A THIN ELEMENT OVER ITS OWN LIST, ./list/script.js, WHICH IT LOADS ITSELF (rule/26), as ../file/script.js is over
-// file/list. The production scripts of the tree, by path, no folders: testicle's left pane (goal/G47.1, the box: "The file viewer is the
-// existing file list with a filter for production *.js files"), its script detail in ./detail/script.js (Andy, 2026-12-07: "yes
-// spirit/element/search/script/detail/script.js").
+// THE SCRIPT SELECTOR, A THIN ELEMENT OVER ITS OWN LIST, ./list/script.js, WHICH IT LOADS ITSELF (rule/26). A search over testicle's SCRIPT TABLE
+// (goal/G49.58, the box "Script search cleanup"; Andy, 2026-12-09), no longer the file list: testicle's left pane as a pane, and every place a script is chosen
+// as a dropdown (the type scriptSelect's face), its detail in ./detail/script.js (Andy, 2026-12-07: "yes spirit/element/search/script/detail/script.js").
 //
 //   spirit.element.search.script.create(container, options) -> the list (value, row, words(), refresh(), redraw(), sort(), destroy())
 //     options        handed to the list as they are (face, placeholder, all, empty, name, pick)
