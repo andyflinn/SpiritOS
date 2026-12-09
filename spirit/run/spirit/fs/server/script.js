@@ -339,20 +339,20 @@ function verbs(node) {
     'search': { handler: node.proxyVerb(function (b) { return node.nodeSearches.fsSearch(b); }) },
     'stat': { handler: function (req, res) {
       return readJsonBody(req).then(function (body) {
-        const stats = fileSystem.statFile(String((body && body.path) || ''));
+        const stats = fileSystem.statOwned(String((body && body.path) || ''));
         // A FILE THAT IS NOT THERE IS THE PROTOCOL'S NO, NOT AN HTTP FAILURE (goal/G49.25, Q18; Andy: "it's no http failure when i ask a
         // verb and it properly responds with an error that belongs to the api-protocol"): answered 200, { ok: false, code: 'not-found', error: 'no such file' }.
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify(stats || { ok: false, code: 'not-found', error: 'no such file' }));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
-    // THE READ AS A VERB (goal/G14.8): a file's text by path, through loadFile, so fileServable decides as it does for the
-    // static route; 404 by name when there is none. Andy, 2026-10-10: "i'm more inclined to deny URL fetch, and allow
+    // THE READ AS A VERB (goal/G14.8): a file text by path, through loadOwned (goal/G49.63: the owner reads what a page is never served;
+    // only spirit/state/ and a path off the tree answer 404); 404 by name when there is none. Andy, 2026-10-10: "i'm more inclined to deny URL fetch, and allow
     // loadFile, it's much narrower."
     'load': { handler: function (req, res) {
       return readJsonBody(req, FS_UNBOUNDED).then(function (body) {
         const filePath = String((body && body.path) || '');
-        const text = fileSystem.loadFile(filePath);
+        const text = fileSystem.loadOwned(filePath);
         if (text === null) {
           res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
           res.end('Not found');
@@ -365,12 +365,12 @@ function verbs(node) {
     // No annotations and no annotate: ANNOTATIONS ARE THE NODE'S ONLY (goal/G43.20). The two writes answer 204, no body.
     'save': { handler: function (req, res) {
       readJsonBody(req, FS_UNBOUNDED).then(function (body) {
-        writeFsResult(res, fileSystem.saveFile(body.path, body.content));
+        writeFsResult(res, fileSystem.saveOwned(body.path, body.content));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     'delete': { handler: function (req, res) {
       readJsonBody(req).then(function (body) {
-        writeFsResult(res, fileSystem.deleteFile(body.path));
+        writeFsResult(res, fileSystem.deleteOwned(body.path));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     // LOCAL: this node's own disk.

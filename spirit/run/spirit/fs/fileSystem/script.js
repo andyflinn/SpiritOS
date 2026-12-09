@@ -100,8 +100,6 @@ const APP_SERVER_FOLDER = /^spirit\/app\/[^/]+\/server\//;
 // script.js"): never served, as the node's own server folder and each app's are.
 const BRANCH_SERVER_FOLDER = /^spirit\/[^/]+\/server\//;
 
-// Path-only, caller-independent by design: nothing server-side can verify
-// which app is really asking, only whether the path itself is allowed.
 // The one shape every gate below depends on: a caller-supplied path
 // reduced to its ROOT_DIR-relative, forward-slashed canonical form, or
 // null if it escapes ROOT_DIR entirely.
@@ -205,6 +203,43 @@ function fileServable(filePath) {
   // "go." on the fix).
   if (canonical.split('/').indexOf('relay-state') !== -1 || NODE_STATE.test(canonical)) return false;
   return true;
+}
+
+// THE FS VERBS' OWN FUNCTIONS (goal/G49.63; Andy, 2026-12-09 11:01: "Full file access for node owner. only spirit/state/ i
+// protected.", 11:06: "the callers identity is known and needs no extra"): the door (apiDoor) lets the owner, or whom he granted,
+// reach an fs verb, so these ask no caller. They refuse a path that leaves the tree (or has an alias segment) and a path of
+// spirit/state/, nothing else: core, vendored, sidecar, root files and the node's own code are the owner's. fileWritable and
+// fileServable stay the gates of what a page loads and what the node's own callers write.
+function ownerPath(filePath) {
+  const canonical = gatePath(filePath);
+  return canonical !== null && !NODE_STATE.test(canonical);
+}
+function loadOwned(filePath) {
+  return ownerPath(filePath) ? loadFileInternal(filePath) : null;
+}
+function statOwned(filePath) {
+  if (!ownerPath(filePath)) return null;
+  try {
+    const stats = fs.statSync(fsPath(ROOT_DIR, filePath));
+    return { size: stats.size, mtimeMs: stats.mtimeMs, birthtimeMs: stats.birthtimeMs };
+  } catch (err) {
+    return null;
+  }
+}
+function saveOwned(filePath, content) {
+  if (!ownerPath(filePath)) return { ok: false, reason: 'forbidden' };
+  return saveFileInternal(filePath, content);
+}
+function deleteOwned(filePath) {
+  if (!ownerPath(filePath)) return { ok: false, reason: 'forbidden' };
+  try {
+    fs.unlinkSync(fsPath(ROOT_DIR, filePath));
+    return { ok: true };
+  } catch (err) {
+    if (err.code === 'ENOENT') return { ok: true };
+    error(err);
+    return { ok: false, reason: 'error' };
+  }
 }
 
 function saveFileInternal(filePath, content) {
@@ -416,6 +451,10 @@ module.exports = {
   fileWritable: fileWritable,
   fileServable: fileServable,
   loadFile: loadFile,
+  loadOwned: loadOwned,
+  statOwned: statOwned,
+  saveOwned: saveOwned,
+  deleteOwned: deleteOwned,
   statFile: statFile,
   saveFile: saveFile,
   loadJsonValue: loadJsonValue,
