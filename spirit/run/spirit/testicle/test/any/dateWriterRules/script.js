@@ -55,8 +55,9 @@ test.over('toISOString and toUTCString stand only in the doc writers', 0.4, func
 // NO TIME IS KEPT OR SENT AS TEXT (Andy, 2026-12-09 13:44: "i want date stuff EVERYWHERE as integers"; cw: "iso(ms) leaves spirit/time"): the helper hands out no iso, and no script calls it.
 // The places that made a time text with it (the relay and its status, the seal, peer.post, the fs stream, the traffic log, the console's wait pointer) hand a number, a doc writer writes utc(ms).
 const ISO_CALL = /(^|[^\w$])(?:[\w$]+\.)?iso\s*\(/;
+let isoAll = null;
 function isoCallers() {
-  return FILES.filter(function (f) { return /\.js$/.test(f) && f !== 'spirit/time/script.js' && code(read(f)).split('\n').some(function (l) { return ISO_CALL.test(l) && !/function\s+iso\s*\(/.test(l); }); });
+  return isoAll || (isoAll = FILES.filter(function (f) { return /\.js$/.test(f) && f !== 'spirit/time/script.js' && code(read(f)).split('\n').some(function (l) { return ISO_CALL.test(l) && !/function\s+iso\s*\(/.test(l); }); }));
 }
 test.run('the shared helper hands out no iso: no time is made text through it', 0.4, function () {
   const src = code(read('spirit/time/script.js'));
@@ -67,8 +68,9 @@ test.over('no script makes a time text with iso(ms)', 0.4, function () { return 
 // NO TIME IS MADE BY HAND (Andy, 2026-12-09 14:09: "I NEED THIS DATE SHIT COMPLETELY CLEANED UP AND ASSERTED"; the name-free rule wsl and cw offered at 14:07): new Date(, Date.parse(, Date.UTC( and the getFullYear, getHours... family stand only in
 // spirit/time/script.js, the one helper. A script reads a moment as a number (Date.now()) and gives it to the helper to paint or write; it never builds or parses a date itself.
 const BY_HAND = /(^|[^\w$.])(new\s+Date\s*\(|Date\s*\.\s*(parse|UTC)\s*\()|\.(getFullYear|getMonth|getDate|getDay|getHours|getMinutes|getSeconds|getMilliseconds|getTimezoneOffset|setHours|setDate|setMonth|setFullYear)\s*\(/;
+let handAll = null;
 function byHand() {
-  return FILES.filter(function (f) { return /\.js$/.test(f) && f !== 'spirit/time/script.js' && BY_HAND.test(code(read(f))); });
+  return handAll || (handAll = FILES.filter(function (f) { return /\.js$/.test(f) && f !== 'spirit/time/script.js' && BY_HAND.test(code(read(f))); }));
 }
 // <script>: no date is built or parsed in it.
 test.over('no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time', 0.4, function () { return FILES.filter(function (f) { return /\.js$/.test(f); }); }, function (f) { return byHand().indexOf(f) === -1; }, test.limit.quick);
