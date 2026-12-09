@@ -145,8 +145,8 @@ function createNodeSearches(opts) {
       if (!servable(f.relativePath)) continue;
       var p = f.relativePath + (f.kind === 'folder' ? '/' : '');
       if (contents) {
-        var found = f.kind === 'file' && isText(f.name) ? contentsScore(f, words, ws) : null;
-        if (!found || !(found.score > 0)) continue;
+        // EVERY FILE IS A ROW, THE WORDS ONLY RANK (goal/G49.61): a file the words do not hit, or no text file, takes the lowest place, 0.
+        var found = (f.kind === 'file' && isText(f.name) ? contentsScore(f, words, ws) : null) || { score: 0, line: 0 };
         bucket.seatFor(found.score * (1 - 1e-9) + 1e-9 / (1 + i), { key: p, label: JSON.stringify({ path: p, score: found.score, line: found.line }) });
         continue;
       }
