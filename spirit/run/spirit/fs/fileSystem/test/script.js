@@ -172,11 +172,11 @@ test.run('the node writes no preferences.json', 0.2, function () {
 // move of chokidar and readdirp itself is ./job.js, its vendoredLibraries part. The tree read as it is. No node, no port.
 // fileSystem-vendoredFolders: one list of vendored folders, in fileSystem.js, read by every walker (goal/G43.25).
 // 6. one list of vendored folders, in fileSystem.js, read by every walker.
-const VENDORED = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror'];
+const VENDORED = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];
 function trim(p) { return String(p).replace(/\\/g, '/').replace(/^\.?\//, '').replace(/^spirit\/run\//, '').replace(/\/+$/, ''); }
 const fsm = FS;
 const V = { listName: '', scanned: [] };
-test.run('it exports the vendored folders, spirit/fs/chokidar, spirit/fs/readdirp and spirit/element/codeMirror, as one list', 0.2, function () {
+test.run('it exports the vendored folders, spirit/fs/chokidar, spirit/fs/readdirp, spirit/element/codeMirror and spirit/element/markdownIt, as one list', 0.2, function () {
   V.listName = Object.keys(fsm).filter(function (k) {
     const v = fsm[k];
     const arr = Array.isArray(v) ? v : (v instanceof Set ? Array.from(v) : null);
