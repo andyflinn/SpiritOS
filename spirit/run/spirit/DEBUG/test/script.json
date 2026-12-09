@@ -1,0 +1,27 @@
+{
+  "documentationJudged": {
+    "hash": "925da010ba7d0b3a12f16c900e4037510017cb37c85348ab4c343b9b9b1ecc95",
+    "gaps": [
+      {
+        "sentence": "the scratch node comes up is a test that no spec line asks for",
+        "severity": 0.3
+      },
+      {
+        "sentence": "the scratch relay comes up with DEBUG off is a test that no spec line asks for",
+        "severity": 0.3
+      },
+      {
+        "sentence": "the scratch relay comes up with DEBUG on is a test that no spec line asks for",
+        "severity": 0.3
+      },
+      {
+        "sentence": "the node's DEBUG page mounts that one module alone is a spec line that no test exercises",
+        "severity": 0.5
+      },
+      {
+        "sentence": "there must be at least one, or nothing reached a handler is a spec line that no test exercises",
+        "severity": 0.5
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "documentationJudged": {
+    "hash": "193535a2dcbf84c91e353b6b82a58861161b3126c81a3f58351c315ecd096854",
+    "gaps": [
+      {
+        "sentence": "the spec says the script source is /spirit.js, but the script uses /spirit/script.js",
+        "severity": 0.7
+      },
+      {
+        "sentence": "the spec describes an app feature that the script does not implement",
+        "severity": 0.7
+      },
+      {
+        "sentence": "the spec line about the app has no test",
+        "severity": 0.7
+      },
+      {
+        "sentence": "the test 'the page puts no name on the window' is not asked for by the spec",
+        "severity": 0.7
+      },
+      {
+        "sentence": "the test 'the debug page puts no activateApp on spirit.shell' is not asked for by the spec",
+        "severity": 0.7
+      }
+    ]
+  }
+}
