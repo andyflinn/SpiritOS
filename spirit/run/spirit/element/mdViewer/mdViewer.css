@@ -1,5 +1,5 @@
 /* spirit/run/spirit/element/mdViewer/mdViewer.css: the sheet of the markdown viewer (goal/G49.62), a GitHub-like page as VSCode's preview draws it. Loaded by face.html. */
-.md-view { padding: 1em 1.4em; line-height: 1.6; font-size: 15px; color: var(--spirit-text, #24292f); overflow: auto; word-wrap: break-word; }
+.md-view { padding: 1em 1.4em; line-height: 1.6; font-size: 15px; color: inherit; overflow: auto; word-wrap: break-word; }
 .md-view h1, .md-view h2, .md-view h3, .md-view h4, .md-view h5, .md-view h6 { font-weight: 600; line-height: 1.25; margin: 1.4em 0 0.6em; }
 .md-view h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
 .md-view h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
@@ -8,7 +8,7 @@
 .md-view p, .md-view ul, .md-view ol, .md-view blockquote, .md-view table, .md-view pre { margin: 0 0 1em; }
 .md-view ul, .md-view ol { padding-left: 2em; }
 .md-view li + li { margin-top: 0.25em; }
-.md-view a { color: #0969da; text-decoration: none; }
+.md-view a { color: var(--shell-link, #8ec9ff); text-decoration: none; }
 .md-view a:hover { text-decoration: underline; }
 .md-view blockquote { padding: 0 1em; color: rgba(128, 128, 128, 0.95); border-left: 0.25em solid rgba(128, 128, 128, 0.45); }
 .md-view code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 85%; padding: 0.2em 0.4em; background: rgba(128, 128, 128, 0.18); border-radius: 4px; }
