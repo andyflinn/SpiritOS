@@ -56,7 +56,8 @@ function statFile(filePath, owner) {
   if (!resolved) return null;
   try {
     const stats = fs.statSync(resolved);
-    return { size: stats.size, mtimeMs: stats.mtimeMs, birthtimeMs: stats.birthtimeMs };
+    // WHOLE MILLISECONDS (goal/G49.59, dates everywhere): a time is spirit.type.number.UTC, a whole number; the file system's own are fractional.
+    return { size: stats.size, mtimeMs: Math.floor(stats.mtimeMs), birthtimeMs: Math.floor(stats.birthtimeMs) };
   } catch (err) {
     return null;
   }

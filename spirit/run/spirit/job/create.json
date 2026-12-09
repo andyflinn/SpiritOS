@@ -9,8 +9,8 @@
     "id": "spirit/type/string/path/script.js",
     "kind": "spirit/type/string/word/script.js",
     "status": "spirit/type/string/word/script.js",
-    "createdAt": "spirit/type/number/integer/script.js",
-    "updatedAt": "spirit/type/number/integer/script.js",
+    "createdAt": "spirit/type/number/UTC/script.js",
+    "updatedAt": "spirit/type/number/UTC/script.js",
     "log": [
       {
         "timestamp": "spirit/type/number/integer/script.js",

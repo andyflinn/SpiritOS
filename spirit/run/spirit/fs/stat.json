@@ -5,8 +5,8 @@
   },
   "reply": {
     "size": "spirit/type/number/integer/script.js?",
-    "mtimeMs": "spirit/type/number/float/script.js?",
-    "birthtimeMs": "spirit/type/number/float/script.js?",
+    "mtimeMs": "spirit/type/number/UTC/script.js?",
+    "birthtimeMs": "spirit/type/number/UTC/script.js?",
     "ok": "spirit/type/boolean/script.js?",
     "code": "spirit/type/string/word/script.js?",
     "error": "spirit/type/string/label/script.js?"

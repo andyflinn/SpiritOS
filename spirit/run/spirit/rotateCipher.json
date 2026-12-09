@@ -4,6 +4,6 @@
   "reply": {
     "relays": "spirit/type/number/integer/script.js",
     "ok": "spirit/type/boolean/script.js",
-    "at": "spirit/type/number/integer/script.js"
+    "at": "spirit/type/number/UTC/script.js"
   }
 }
