@@ -16,3 +16,8 @@ A call in a comment taken for a call; a writer outside the list judged as one of
 
 - The shared helper spirit/time/script.js hands out no `iso`, and no script calls `iso(ms)`: *"the shared helper hands out no iso: no time is made text through it"* and *"no script makes a time text with iso(ms)"*. A name in a comment is no call.
 - What its test must try to break: a call of iso(ms) taken for a comment; a helper that still hands out iso passing.
+
+## No date made by hand (Andy, 2026-12-09 14:09: "I NEED THIS DATE SHIT COMPLETELY CLEANED UP AND ASSERTED")
+
+- *"no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time"*: a script reads a moment as a number and gives it to the helper. A name in a comment is no call.
+- What its test must try to break: new Date and Date.parse each taken for a comment; the helper itself judged as a violator.

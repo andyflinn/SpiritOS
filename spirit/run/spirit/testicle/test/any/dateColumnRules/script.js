@@ -37,7 +37,7 @@ function code(src) {
 }
 // A NAME THAT HOLDS A TIME: at, time, date, when, until, modified, created, updated, or ending At, Time, Date, Ms, Modified. A name that says a
 // length of time, not a moment (timeout, interval, duration, delay, elapsed, ttl, age, wait, limit, granted, patience), is none.
-const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated|claimed|received|born)$|(At|Time|Date|Ms|Modified)$/;
+const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated|claimed|received|born|seen|expires|stamp)$|(At|Time|Date|Ms|Modified)$/;
 const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;
 const holdsTime = function (name) { return TIMEY.test(name) && !SPAN.test(name); };
 // THE OLD TEXT TIME COLUMNS ARE MIGRATED ONCE AND GONE (Andy, 2026-12-09 12:18 and 12:19: "can the old strings be transferred once to the new integers so that no code ever references the strings anymore", a row that does not parse "set it to its neighbour"): no column is left alone, the old name is judged like any other.

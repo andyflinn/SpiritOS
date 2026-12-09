@@ -27,6 +27,9 @@ const ISOC = 'i' + 'so';
 const HELPER_ISO = "'use strict';\nfunction utc(ms) { return new Date(ms)." + ISO + "(); }\nfunction " + ISOC + "(ms) { return utc(ms); }\nmodule.exports = { utc: utc, " + ISOC + ": " + ISOC + " };\n";
 const CALLS_ISO = run('callsIso', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return { at: spiritTime." + ISOC + "(t) }; };\n" });
 const NAMES_ONLY = run('namesOnly', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\n// the " + ISOC + "(ms) text is gone\nmodule.exports = function (t) { return { at: t }; };\n" });
+const HAND_NEW = run('handNew', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t).getTime(); };\n" });
+const HAND_PARSE = run('handParse', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return Date.parse(t); };\n" });
+const HAND_NONE = run('handNone', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\n// a new Date(t) is not built here\nmodule.exports = function () { return Date.now(); };\n" });
 const NO_HELPER = run('noHelper', { 'spirit/zz/script.js': "'use strict';\nmodule.exports = 1;\n" });
 
 // What checks says on the planted run, kept and not reported: the verdict of one title, every title before it run first, true, false, or null when it was not said.
@@ -46,6 +49,7 @@ async function verdict(title, run) {
   } finally { process.stderr.write = write; }
 }
 const TITLE_ISO = 'no script makes a time text with iso(ms)', TITLE_HELPER = 'the shared helper hands out no iso: no time is made text through it';
+const TITLE_HAND = 'no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time';
 const TITLE = 'toISOString and toUTCString stand only in the doc writers';
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
@@ -74,4 +78,13 @@ test.run('a helper that still hands out iso is red on the rule', 0.4, async func
 }, test.limit.quick);
 test.run('a helper that hands out utc alone keeps the rule', 0.4, async function () {
   return (await verdict(TITLE_HELPER, KEEPS)) === true;
+}, test.limit.quick);
+test.run('a script that builds a date with new Date is red on the rule', 0.4, async function () {
+  return (await verdict(TITLE_HAND, HAND_NEW)) === false;
+}, test.limit.quick);
+test.run('a script that parses a date with Date.parse is red on the rule', 0.4, async function () {
+  return (await verdict(TITLE_HAND, HAND_PARSE)) === false;
+}, test.limit.quick);
+test.run('a script that reads Date.now and names new Date only in a comment keeps the rule', 0.4, async function () {
+  return (await verdict(TITLE_HAND, HAND_NONE)) === true;
 }, test.limit.quick);

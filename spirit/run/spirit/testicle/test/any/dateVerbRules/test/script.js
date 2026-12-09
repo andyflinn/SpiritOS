@@ -27,6 +27,7 @@ const claim = function (name, reply) { const root = path.join(tempFolder(ROUTE +
 const OLD_KEPT = claim('oldKept', { claimed: 'spirit/type/number/UTC/script.js' });
 const OLD_ONLY = claim('oldOnly', { claimedAt: 'spirit/type/string/description/script.js' });
 const OLD_NEW = claim('oldNew', { claimedAt: 'spirit/type/string/description/script.js', claimed: 'spirit/type/number/integer/script.js' });
+const BREAKS_SEEN = run('breaksSeen', { seen: 'spirit/type/string/label/script.js', expires: 'spirit/type/number/integer/script.js' });
 const EMPTY = run('empty', { path: 'spirit/type/string/file/script.js' });
 
 // What checks says on the planted run, kept and not reported: the verdict of one title, every title before it run first, true, false, or null when it was not said.
@@ -73,4 +74,7 @@ test.run('a claim verb whose old string stays beside a number that is not the UT
 }, test.limit.quick);
 test.run('a run holding none of the new numbers is red on the rule that asks for them', 0.4, async function () {
   return (await verdict('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', EMPTY)) === false;
+}, test.limit.quick);
+test.run('a verb field called seen as text, or expires as any other number, is red on the rule: both names hold a time', 0.4, async function () {
+  return (await verdict(TITLE, BREAKS_SEEN)) === false;
 }, test.limit.quick);
