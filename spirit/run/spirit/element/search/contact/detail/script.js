@@ -787,8 +787,7 @@ function ndLocalHtml() {
 }
 
 function ndRefusedHtml(refused) {
-  var since = new Date(refused.at);
-  var when = isNaN(since.getTime()) || !ndTime ? String(refused.at || 'an unknown time') : ndTime.local(since.getTime());
+  var when = Number(refused.at) > 0 && ndTime ? ndTime.local(Number(refused.at)) : String(refused.at || 'an unknown time');
   var remove = ndRemoveBody();
   return '<div class="stat-tile wide">' +
     '<div class="panel-heading">' + '⚠️' + ' This relay refused this node</div>' +
@@ -1500,12 +1499,6 @@ function ndAllocRestart(button) {
 // neither tells you which jazz you were talking to in March.
 //
 // The relay writes ISO in UTC; it is painted local, by the one shared painter.
-function ndWhen(iso) {
-  if (!iso) return '';
-  var at = new Date(iso);
-  if (isNaN(at.getTime())) return '';
-  return ndTime ? ndTime.local(at.getTime()) : '';
-}
 
 
 // ── THE PARTNER RELAYS PANEL STOOD HERE ──────────────────────────────

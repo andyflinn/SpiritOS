@@ -308,10 +308,10 @@ test.run('without columns the row itself is matched', 0.2, function () {
 const sorted = function (field, direction) { return keys(PS.order(S, { columns: cols, sort: { field: field, direction: direction } })); };
 test.run('a text sort ignores case and keeps equal ones in arrival order', 0.2, function () {
   // order: a column sort
-  S = [{ key: 'k1', row: { t: 'beta', n: '10', d: '2026-01-02', p: 'docs-old' }, at: 0 },
+  S = [{ key: 'k1', row: { t: 'beta', n: '10', d: 1767312000000, p: 'docs-old' }, at: 0 },
     { key: 'k2', row: { t: 'Alpha', n: '9', d: 'garbage', p: 'docs/z.txt' }, at: 1 },
-    { key: 'k3', row: { t: 'gamma', n: 'x', d: '2025-12-31', p: 'docs' }, at: 2 },
-    { key: 'k4', row: { t: 'alpha', n: '9', d: '2026-01-02', p: 'Docs/a.txt' }, at: 3 }];
+    { key: 'k3', row: { t: 'gamma', n: 'x', d: 1767139200000, p: 'docs' }, at: 2 },
+    { key: 'k4', row: { t: 'alpha', n: '9', d: 1767312000000, p: 'Docs/a.txt' }, at: 3 }];
   cols = [{ field: 't', sort: 'text' }, { field: 'n', sort: 'number' }, { field: 'd', sort: 'date' }, { field: 'p', sort: 'path' }, { field: 'u' },
     { field: 'shown', from: 't', sort: 'text' }];
   return (sorted('t', 'asc') === 'k2,k4,k1,k3') ? true : false;

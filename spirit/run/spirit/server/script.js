@@ -497,7 +497,7 @@ function refuseListenError(server, port, entry) {
 // shown (goal/G40.1; rule/13: "the machine name as its default name").
 function firstDescription(kind, now) {
   // 2026-09-17 14:23:07 UTC, by the one painter of a time (goal/G49.59)
-  return 'this ' + kind + ' described for the first time ' + spiritTime.utc((now instanceof Date ? now : new Date()).getTime());
+  return 'this ' + kind + ' described for the first time ' + spiritTime.utc(now instanceof Date ? now.getTime() : Date.now());
 }
 function ensureFirstRun(rootDir, opts) {
   const kind = opts && opts.kind === 'relay' ? 'relay' : 'node';

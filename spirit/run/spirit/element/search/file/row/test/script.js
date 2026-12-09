@@ -162,7 +162,7 @@ test.run('another job\'s command, or a command with no path, writes nothing', 0.
 // one file or folder as a row
 test.run('it makes a row element of kind file, keyed by its path, with its facts from data.files', 0.2, function () {
   if (noRow()) return false;
-  D.takeJob(cmd({ op: 'createFile', path: 'web/page<1>.html', size: 2048, modified: '2030-01-02T03:04:00Z', core: false }));
+  D.takeJob(cmd({ op: 'createFile', path: 'web/page<1>.html', size: 2048, modified: Date.parse('2030-01-02T03:04:00Z'), core: false }));
   el = E.search.file.row.create({ path: 'web/page<1>.html' });
   return el.kind === 'file' && el.key === 'web/page<1>.html' && el.row.size === 2048 && el.row.name === 'page<1>.html' ? true : false;
 }, test.limit.quick);
@@ -205,7 +205,7 @@ test.run('when its path in data.files changes, the row repaints its size', 0.2, 
   if (!el) return false;
   hosts = { name: { innerHTML: '' }, size: { innerHTML: '' }, changed: { innerHTML: '' } };
   el.mount(hosts);
-  D.takeJob(cmd({ op: 'changeFile', path: 'web/page<1>.html', size: 4096, modified: '2030-01-02T03:04:00Z', core: false }));
+  D.takeJob(cmd({ op: 'changeFile', path: 'web/page<1>.html', size: 4096, modified: Date.parse('2030-01-02T03:04:00Z'), core: false }));
   await settle();
   return el.row.size === 4096 && hosts.size.innerHTML === '4 KB' ? true : false;
 }, test.limit.quick);

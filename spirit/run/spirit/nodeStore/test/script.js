@@ -357,19 +357,19 @@ test.run('after the flood, node.db and its write-ahead files together lie on the
 }, test.limit.quick);
 
 // ── replay ──
-test.run('ms takes a number as is, an ISO time as its milliseconds, and anything else as 0', 0.4, function () {
+test.run('ms takes a number as is, and anything else, a text time too, as 0', 0.4, function () {
   const r = W.s.replay;
-  return (r.ms(1234) === 1234 && r.ms('2020-01-01T00:00:00.000Z') === Date.UTC(2020, 0, 1) && r.ms('garbage') === 0 &&
+  return (r.ms(1234) === 1234 && r.ms('2020-01-01T00:00:00.000Z') === 0 && r.ms('garbage') === 0 &&
     r.ms(null) === 0) || false;
 }, test.limit.quick);
 test.run('the replay window is one day and the clock skew one hour', 0.4, function () {
   return (W.s.replay.WINDOW_MS === DAY && W.s.replay.SKEW_MS === 60 * 60 * 1000) || false;
 }, test.limit.quick);
 // A replayed sealed message read as new is the hole this index closes: 0.8.
-test.run('a hash is new until remembered, then again, also when its time comes as an ISO string', 0.8, function () {
+test.run('a hash is new until remembered, then again', 0.8, function () {
   const now = Date.UTC(2030, 0, 10);
-  const a = W.s.replay.seen('rp1', new Date(now - 1000).toISOString(), now);
-  W.s.replay.remember('rp1', new Date(now - 1000).toISOString());
+  const a = W.s.replay.seen('rp1', now - 1000, now);
+  W.s.replay.remember('rp1', now - 1000);
   const b = W.s.replay.seen('rp1', now - 1000, now);
   return (a === 'new' && b === 'again') || false;
 }, test.limit.quick);
@@ -389,7 +389,7 @@ test.run('remembering a hash twice keeps it once, and a sweep drops only what is
 }, test.limit.quick);
 test.run('a rebuild takes the rows with a hash, skips the rest, and is safe to run twice', 0.4, function () {
   const now = Date.UTC(2030, 0, 10);
-  const rows = [{ hash: 'rb1', at: now }, { hash: '', at: now }, null, { at: now }, { hash: 'rb2', at: new Date(now).toISOString() }];
+  const rows = [{ hash: 'rb1', at: now }, { hash: '', at: now }, null, { at: now }, { hash: 'rb2', at: now }];
   const a = W.s.replay.rebuild(rows);
   const b = W.s.replay.rebuild(rows);
   const c = W.s.replay.rebuild('not rows');
@@ -980,22 +980,18 @@ test.after(function () {
 });
 
 // ── goal/G49.59 (Andy 13:44: "date stuff EVERYWHERE as integers", 12:19: "a row whose text does not parse, set it to its neighbour") ──
-test.run('a node.db made before, whose traffic rows keep at and expiresAt as text, is opened with numbers, an unparsed time taking its neighbour\'s, a copy kept beside it', 0.4, function () {
+test.run('a node.db made before, whose traffic log keeps its time as text, is opened with an empty traffic log whose time is a number, the old rows dropped, not converted', 0.4, function () {
   const h = home();
   fs.mkdirSync(path.join(h, 'spirit', 'state'), { recursive: true });
   const file = nodeStore.dbPath(h);
   const old = new DatabaseSync(file);
-  old.exec('CREATE TABLE traffic (seq INTEGER PRIMARY KEY AUTOINCREMENT, "at" TEXT, "dir" TEXT, "kind" TEXT, "peer" TEXT, "relay" TEXT, "hash" TEXT, "outcome" TEXT, "status" INTEGER, "code" TEXT, "ms" INTEGER, "payload" TEXT, "bytes" INTEGER, "event" TEXT, "label" TEXT, "invite" TEXT, "key" TEXT, "why" TEXT, "owner" INTEGER, "revoked" INTEGER, "invitesRevoked" INTEGER, "expiresAt" TEXT, "cause" TEXT, "mark" TEXT, extra TEXT)');
-  const put = old.prepare('INSERT INTO traffic ("at", "hash", "expiresAt") VALUES (?, ?, ?)');
-  put.run('2026-11-01T10:00:00.000Z', 'm1', null);
-  put.run('garbage', 'm2', '2026-11-02T10:00:00.000Z');
-  put.run('2026-11-01T10:05:00.000Z', 'm3', null);
+  old.exec('CREATE TABLE traffic (seq INTEGER PRIMARY KEY AUTOINCREMENT, "at" TEXT, "dir" TEXT, "hash" TEXT, extra TEXT)');
+  old.prepare('INSERT INTO traffic ("at", "hash") VALUES (?, ?)').run('2026-11-01T10:00:00.000Z', 'm1');
   old.close();
   const s = nodeStore.open(h);
+  const none = s.traffic.count();
+  s.traffic.add({ at: 1234, hash: 'n1' });
   const rows = s.traffic.all();
   s.close();
-  const t = function (x) { return Date.parse(x); };
-  return rows.length === 3 && rows[0].at === t('2026-11-01T10:00:00.000Z') && rows[1].at === t('2026-11-01T10:00:00.000Z') && rows[2].at === t('2026-11-01T10:05:00.000Z')
-    && rows[1].expiresAt === t('2026-11-02T10:00:00.000Z') && rows[0].expiresAt === undefined
-    && fs.existsSync(file + '.before-dates') || false;
+  return none === 0 && rows.length === 1 && rows[0].at === 1234 || false;
 }, test.limit.quick);

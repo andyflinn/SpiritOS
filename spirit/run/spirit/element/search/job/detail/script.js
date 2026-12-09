@@ -101,7 +101,7 @@
       var l = lines();
       if (!l.length) return '<div class="job-log-empty">(no events heard yet)</div>';
       return l.map(function (e, i) {
-        return '<div class="job-log-entry" data-event="' + i + '" title="' + esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(new Date(e.at).getTime()) : '') +
+        return '<div class="job-log-entry" data-event="' + i + '" title="' + esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(e.at) || 0) : '') +
           '" style="cursor:pointer;white-space:nowrap">' + esc(e.json) + '</div>';
       }).join('');
     }

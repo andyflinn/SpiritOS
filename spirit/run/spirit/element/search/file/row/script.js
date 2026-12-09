@@ -65,12 +65,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var f = window.spirit && spirit.formatBytes;
     return typeof n !== 'number' ? '' : (f ? f(n) : n + ' B');
   }
-  function when(iso) {
-    if (!iso) return '';
-    var d = new Date(iso);
+  function when(ms) {
+    if (!ms) return '';
     // PAINTED BY THE ONE SHARED PAINTER, spirit/time/script.js local(ms) (goal/G49.59, dates everywhere).
     var T = ANSWER['spirit/time/script.js'];
-    return isNaN(d.getTime()) || !T ? String(iso) : T.local(d.getTime());
+    return !T || !Number(ms) ? String(ms) : T.local(Number(ms));
   }
 
   // THE RESERVED WORDS IN COLOUR (goal/G43.4; Andy, the box: a path element coloured "if their names match a reserved word

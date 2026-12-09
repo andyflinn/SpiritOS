@@ -45,6 +45,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   // What it reads, it asks for itself, as it runs (goal/G49.9; rule/26).
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
+  // A TIME IS PAINTED BY THE ONE SHARED PAINTER, spirit/time/script.js (goal/G49.59).
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/desk/script.js')).catch(function () {});
@@ -627,11 +629,9 @@ function deskMountList() {
 }
 
 // The local HH:MM of an arrival time.
-function deskTime(at) {
-  var d = new Date(at);
-  if (isNaN(d.getTime())) return deskEsc(at);
-  var two = function (n) { return (n < 10 ? '0' : '') + n; };
-  return two(d.getHours()) + ':' + two(d.getMinutes());
+function deskTime(ms) {
+  var T = ANSWER['spirit/time/script.js'];
+  return deskEsc(T && Number(ms) ? T.clock(Number(ms)) : '');
 }
 // Ending design mode is his decision: a press on the goal, which Desk reads back (deskDesignOn) and the agents obey.
 // NEITHER BY ACCIDENT (desk/G1.12). Andy: "re-arm both design on and off,

@@ -24,7 +24,7 @@ const limits = S.requireScript('spirit/limits/script.js');
 
 const MB = 1048576;
 
-const CAP = { relayAtRestRss: 100 * MB, perReachablePeerBytes: 2048, measuredAt: '2026-10-26T08:00:00Z', commit: 'abcdef1234567' };
+const CAP = { relayAtRestRss: 100 * MB, perReachablePeerBytes: 2048, measuredAt: Date.UTC(2026, 9, 26, 8, 0, 0), commit: 'abcdef1234567' };
 
 // What the tests below make, each in order, read by the tests after it.
 test.after(function () { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* scratch */ } });
@@ -75,10 +75,10 @@ test.run('no capacity, or no memory at rest measured, is null', 0.2, function ()
   if (!R) return false;
   return (R.summaryOf(null) === null && R.summaryOf({}) === null && R.summaryOf({ relayAtRestRss: 0 }) === null && R.summaryOf({ relayAtRestRss: 'x' }) === null) ? true : false;
 }, test.limit.quick);
-test.run('when and commit, left out, are empty strings', 0.2, function () {
+test.run('when, left out, is 0, and commit an empty string', 0.2, function () {
   if (!R) return false;
   noWhen = R.summaryOf({ relayAtRestRss: 10 * MB });
-  return (noWhen && noWhen.measuredAt === '' && noWhen.commit === '') ? true : false;
+  return (noWhen && noWhen.measuredAt === 0 && noWhen.commit === '') ? true : false;
 }, test.limit.quick);
 
 // THE SUMMARY'S MEMBERS LINE (goal/G49.40, box v6): "A SpiritOS relay given 512 MB of RAM serves at least <busy> members
@@ -267,5 +267,5 @@ test.run('the machine carries a count of SpiritOS node processes', 0.2, function
 }, test.limit.quick);
 test.run('the machine carries when it was asked', 0.2, function () {
   if (!R) return false;
-  return (!isNaN(Date.parse(m.at)) && Math.abs(Date.now() - Date.parse(m.at)) < 60000) ? true : false;
+  return (Number.isInteger(m.at) && Math.abs(Date.now() - m.at) < 60000) ? true : false;
 }, test.limit.quick);

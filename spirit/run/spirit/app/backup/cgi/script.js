@@ -72,7 +72,7 @@ const TAG = crypto.createHash('sha256').update(String(NODE.publicKey)).digest('h
 // kept in its own state so a restart does not copy everything again.
 const SEEN_FILE = path.join(STATE, 'seen.json');
 let seen = parsed(readText(SEEN_FILE), {}) || {};
-const status = { lastCheck: '', lastCopy: seen['.lastCopy'] || '', lastError: '' };
+const status = { lastCheck: 0, lastCopy: Number(seen['.lastCopy']) || 0, lastError: '' };
 
 // A database's companions are part of it: its -wal holds rows not yet in
 // the file, so it counts in the hash; none of them is copied on its own.
@@ -142,7 +142,7 @@ async function copyDb(src, dest) {
 async function run() {
   const home = spiritHome();
   const dest = path.join(home, 'backups', TAG);
-  const now = new Date().toISOString();
+  const now = Date.now();
   const said = [];
   const errors = [];
   fs.mkdirSync(dest, { recursive: true });
@@ -173,7 +173,7 @@ async function run() {
   if (said.some(function (s) { return s.indexOf('wrote ') === 0; })) { status.lastCopy = now; seen['.lastCopy'] = now; }
   status.lastError = errors.join('; ');
   try { fs.writeFileSync(SEEN_FILE, JSON.stringify(seen)); } catch (e) { /* the next run copies again */ }
-  console.log(now + ' ' + (said.length ? said.join(', ') : 'checked, unchanged since ' + (status.lastCopy || 'never')));
+  console.log(spirit.requireScript('spirit/time/script.js').utc(now) + ' ' + (said.length ? said.join(', ') : 'checked, unchanged since ' + (status.lastCopy || 'never')));
 }
 
 // ONE CALL OF run, ONE COPY (goal/G49.31, box v9): run answers started at once and the copy goes on in this process, which let go of
@@ -203,10 +203,10 @@ function treeReady() {
 function copyOnce() {
   tell('running', 'copying');
   return treeReady().then(run).then(function () {
-    tell(status.lastError ? 'failed' : 'done', status.lastError ? status.lastError : 'checked ' + status.lastCheck + ', last copy ' + (status.lastCopy || 'never'));
+    tell(status.lastError ? 'failed' : 'done', status.lastError ? status.lastError : 'checked ' + spirit.requireScript('spirit/time/script.js').utc(status.lastCheck) + ', last copy ' + (status.lastCopy ? spirit.requireScript('spirit/time/script.js').utc(status.lastCopy) : 'never'));
   }, function (e) {
     status.lastError = 'the run broke: ' + ((e && e.message) || e);
-    console.log(new Date().toISOString() + ' ' + status.lastError);
+    console.log(spirit.requireScript('spirit/time/script.js').utc(Date.now()) + ' ' + status.lastError);
     tell('failed', status.lastError);
   // Its last word is a post to the node, sent as it was told: a moment for it to leave before the process ends.
   }).then(function () { setTimeout(function () { process.exit(0); }, 1000); });

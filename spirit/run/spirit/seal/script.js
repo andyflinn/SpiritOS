@@ -166,7 +166,7 @@ function seal(toSealKey, fromKey, toKey, text, now) {
   const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
   cipher.setAAD(associated(fromKey, toKey));
   // The sealed document's time is a UTC number, milliseconds since 1970 (goal/G49.59: date stuff everywhere as integers).
-  const at = (now instanceof Date ? now : new Date()).getTime();
+  const at = now instanceof Date ? now.getTime() : Date.now();
   const body = Buffer.concat([
     cipher.update(Buffer.from(sealedDocument(text, at), 'utf8')),
     cipher.final(),

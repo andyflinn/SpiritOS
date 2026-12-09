@@ -46,12 +46,10 @@ const POINTER = path.join(RUN, 'spirit', 'state', 'console', 'since.json');
 const POINTER_TRIES = 100;
 const POINTER_WAIT_MS = 50;
 function pointer() {
-  // THE POINTER IS A UTC TIME, milliseconds since 1970 (goal/G49.59: date stuff everywhere as integers); one written before, as text, is read as the time it said, once.
+  // THE POINTER IS A UTC TIME, milliseconds since 1970 (goal/G49.59: date stuff everywhere as integers); one written before, as text, is none: the wait starts at now.
   try {
     const v = JSON.parse(fs.readFileSync(POINTER, 'utf8'));
-    if (v && typeof v.since === 'number' && isFinite(v.since)) return v.since;
-    const t = v && typeof v.since === 'string' ? Date.parse(v.since) : 0;
-    return isFinite(t) ? t : 0;
+    return v && typeof v.since === 'number' && isFinite(v.since) ? v.since : 0;
   } catch (e) { return 0; }
 }
 function pointerWritten(since) {

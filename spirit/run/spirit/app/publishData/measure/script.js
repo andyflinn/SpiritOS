@@ -212,21 +212,21 @@ function plan(divisor) {
 // every post's queue wait and its time from the queue to its end (goal/G4.32, traffic rows, extra.waitMs, ms); a round reads its
 // senders' rows written since it began, the replies that closed a post, and answers the average wait and the average flight (its ms
 // less its wait). Read only, from the node's own node.db.
-function trafficOf(node, sinceIso) {
+function trafficOf(node, since) {
   const file = path.join(node.lab.run, 'spirit', 'state', 'node.db');
   if (!fs.existsSync(file)) return [];
   const { DatabaseSync } = require('node:sqlite');
   let db = null;
   try {
     db = new DatabaseSync(file, { readOnly: true });
-    return db.prepare("SELECT ms, extra FROM traffic WHERE at >= ? AND dir = 'in' AND kind = 'reply'").all(sinceIso).map(function (r) {
+    return db.prepare("SELECT ms, extra FROM traffic WHERE at >= ? AND dir = 'in' AND kind = 'reply'").all(since).map(function (r) {
       let x = {}; try { x = r.extra ? JSON.parse(r.extra) : {}; } catch (e) { x = {}; }
       return { ms: Number(r.ms) || 0, wait: Number(x.waitMs) || 0 };
     }).filter(function (r) { return r.ms > 0; });
   } catch (e) { return []; } finally { try { if (db) db.close(); } catch (e) { /* closed */ } }
 }
 async function round(senders, perPeer, packet, relayPid) {
-  const sinceIso = new Date().toISOString();
+  const since = Date.now();
   let refused = 0;
   // ITS RUNTIME, the round whole, first request out to last answer in, the one figure the outside clock gives (Andy: "the two missing
   // columns in the table, total requests and total runtime").
@@ -249,7 +249,7 @@ async function round(senders, perPeer, packet, relayPid) {
   // EVERY REQUEST'S TIME FROM THE NODE'S OWN RECORD (Andy: "getting the timing numbers from the log seems to be the accurate thing", then
   // "go"): a post timed by the node from entering its queue to its end, nothing of the measuring around it; slowest, fastest and
   // average of those, and the same split into queue wait and flight.
-  const rows = [].concat.apply([], senders.map(function (p) { return trafficOf(p.from, sinceIso); }));
+  const rows = [].concat.apply([], senders.map(function (p) { return trafficOf(p.from, since); }));
   const mean = function (x) { return x.length ? x.reduce(function (u, v) { return u + v; }, 0) / x.length : 0; };
   const times = rows.map(function (r) { return r.ms; });
   return { slowest: times.length ? Math.max.apply(null, times) : 0, fastest: times.length ? Math.min.apply(null, times) : 0, average: mean(times),

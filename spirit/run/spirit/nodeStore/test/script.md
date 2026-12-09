@@ -146,4 +146,5 @@ the label column `label` and the face column `face`:
 - `invites.add` / `get` / `all` (by expiry) / `byLabel` / `sweepExpired(ms)` / `remove` / `removeLabel`; a token added twice
   is refused and the first stays.
 - `members.byKeys` and `members.each` are not carried over: no product script calls them.
-- The old text times (goal/G49.59): a node.db made before is migrated once as it is opened: the traffic rows' at and expiresAt become numbers, an unparsed time taking its neighbour's (Andy 12:19), a copy kept beside it (node.db.before-dates).
+
+- The old log (goal/G49.59, Andy 14:17): a node.db whose traffic table keeps its time as text drops it at open and makes a new one with the time as a number; no row is converted.

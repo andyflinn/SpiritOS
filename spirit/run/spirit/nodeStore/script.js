@@ -360,33 +360,11 @@ function open(rootDir, opts) {
   //     the file's (MAX_DB_BYTES, goal/G30.19): past it the oldest rows go
   //     (shedToCap, below).
   //
-  // THE OLD TEXT TIMES OF THIS TABLE, MIGRATED ONCE (goal/G49.59; Andy, 2026-12-09 13:44: "date stuff EVERYWHERE as integers"; 12:18: "transferred once to the new integers so that no
-  // code ever references the strings anymore"). A node.db made before kept at and expiresAt of a row as text: a copy of the file is made beside it first (node.db.before-dates, kept once), the
-  // rows are read into a table of the same shape with both as numbers, and the old table is dropped. A ROW WHOSE TEXT DOES NOT PARSE TAKES ITS NEIGHBOUR'S TIME (Andy, 12:19): the nearest
-  // row before it that parsed, else after it, else 0 (spirit/time/script.js fromTexts). A db with the numbers already is left as it is.
-  (function migrateTrafficTimes() {
-    const cols = db.prepare('PRAGMA table_info(traffic)').all();
-    const at = cols.filter(function (c) { return c.name === 'at'; })[0];
-    if (!at || String(at.type).toUpperCase() !== 'TEXT') return;
-    db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
-    if (!fs.existsSync(dbPath(rootDir) + '.before-dates')) fs.copyFileSync(dbPath(rootDir), dbPath(rootDir) + '.before-dates');
-    const rows = db.prepare('SELECT * FROM traffic ORDER BY seq').all();
-    const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
-    db.exec('BEGIN');
-    try {
-      db.exec('CREATE TABLE traffic_new (seq INTEGER PRIMARY KEY AUTOINCREMENT, ' + TRAFFIC_COLUMNS.map(function (c) { return '"' + c + '" ' + SQL_TYPE[TRAFFIC_TYPES[c]]; }).join(', ') + ', extra TEXT)');
-      const names = ['seq'].concat(TRAFFIC_COLUMNS, ['extra']);
-      const put = db.prepare('INSERT INTO traffic_new (' + names.map(function (c) { return '"' + c + '"'; }).join(', ') + ') VALUES (' + names.map(function () { return '?'; }).join(', ') + ')');
-      rows.forEach(function (r, i) {
-        put.run.apply(put, names.map(function (c) {
-          if (c === 'at') return created[i];
-          if (c === 'expiresAt') { if (r.expiresAt === null || r.expiresAt === undefined || r.expiresAt === '') return null; const t = Date.parse(String(r.expiresAt)); return isFinite(t) ? t : created[i]; }
-          return r[c] === undefined ? null : r[c];
-        }));
-      });
-      db.exec('DROP TABLE traffic; ALTER TABLE traffic_new RENAME TO traffic;');
-      db.exec('COMMIT');
-    } catch (e) { db.exec('ROLLBACK'); throw e; }
+  // THE OLD LOG IS NOT KEPT (goal/G49.59; Andy, 2026-12-09 14:17: "i don't give a shit about the log. it will be flushed in time"): a node.db whose traffic table still keeps
+  // its time as text drops that table, and the table made below has the time as a number; no old row is read, none converted, nothing to remove later.
+  (function dropTextTrafficLog() {
+    const at = db.prepare('PRAGMA table_info(traffic)').all().filter(function (c) { return c.name === 'at'; })[0];
+    if (at && String(at.type).toUpperCase() === 'TEXT') db.exec('DROP TABLE traffic');
   }());
   // EACH VALUE IN ITS OWN TYPE, NULL when absent (TRAFFIC_TYPES above), so a
   // row reads back exactly as it was written (true stays true, 3 stays 3)
@@ -997,9 +975,7 @@ function open(rootDir, opts) {
       // two callers doing it is two places to get it wrong, and this one
       // already got it wrong once.
       ms: function (at) {
-        if (typeof at === 'number') return at;
-        const parsed = Date.parse(String(at || ''));
-        return parsed > 0 ? parsed : 0;
+        return typeof at === 'number' && at > 0 ? at : 0;
       },
       seen: function (hash, at, now) {
         const key = String(hash || '');
@@ -1141,7 +1117,7 @@ function open(rootDir, opts) {
         writing(key, function () {
           q.make.run(key);
           // In ms; a caller still holding the wire's ISO time is read as one too.
-          const at = Number(m.claimedAt) || Date.parse(String(m.claimedAt || '')) || 0;
+          const at = Number(m.claimedAt) || 0;
           mq.seat.run(String(m.publicLabel || ''), at, at, card, card, key);
         });
         return member(mq.get.get(key));

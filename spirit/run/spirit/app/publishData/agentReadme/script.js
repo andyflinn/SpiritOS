@@ -95,7 +95,7 @@ function summaryOf(cap) {
     memberIdleBytes: idleBytes, memberBusyBytes: busyBytes,
     ramMB: RAM_MB, perMember: relay.SEAT_STREAMS, streams: members * relay.SEAT_STREAMS,
     peers: perPeer > 0 ? Math.floor(DISK_MB * 1048576 / perPeer) : 0, diskMB: DISK_MB,
-    measuredAt: String(cap.measuredAt || ''), commit: String(cap.commit || ''),
+    measuredAt: Number(cap.measuredAt) || 0, commit: String(cap.commit || ''),
   };
 }
 
@@ -114,18 +114,14 @@ function machineOf() {
     cpu: { model: String((cpus[0] && cpus[0].model) || '').trim().replace(/\s+/g, ' '), cores: cpus.length },
     node: { release: String((process.release && process.release.name) || 'node'), version: process.version,
       lts: String((process.release && process.release.lts) || ''), path: process.execPath },
-    spiritNodes: spiritNodes(), at: new Date().toISOString(),
+    spiritNodes: spiritNodes(), at: Date.now(),
   };
 }
 
 // "<Weekday>, <Month> <day-number-in-month>, <four-digit-year>, <hh:mm> UTC", the day and the minute of the run, in UTC
 // (goal/G49.5; Andy: "README.md does not show the fucking time at all (UTC!!!)").
-var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-function dayOf(at) {
-  var day = WEEKDAYS[at.getUTCDay()] + ', ' + MONTHS[at.getUTCMonth()] + ' ' + at.getUTCDate() + ', ' + at.getUTCFullYear();
-  return day + ', ' + at.toISOString().slice(11, 16) + ' UTC';
-}
+// dayOf(ms): the moment, a UTC number, as the one painter of a time says a document's day (goal/G49.59).
+function dayOf(ms) { return spirit.requireScript('spirit/time/script.js').day(Number(ms)); }
 
 // THE OUTSTANDING ISSUES, THREE BULLETS OF THE SUMMARY (goal/G48.5, Andy: "The product tree, right now, has <number>
 // outstanding issues in the test database.", "The leading module responsible for that count is <full-module-name>.", "The
@@ -146,7 +142,7 @@ function write(out, platform, facts) {
   const s = f.summary || {};
   const lines = [
     '# Info and Measurements on ' + platform, '',
-    'Measurements were taken on **' + dayOf(f.at || new Date()) + '** for repository commit **' + String(f.commit || 'unknown') + '**', '',
+    'Measurements were taken on **' + dayOf(f.at || Date.now()) + '** for repository commit **' + String(f.commit || 'unknown') + '**', '',
     '## The Machine the Measurements come from', '',
     '- **OS/Platform**: ' + m.type + ' (' + m.platform + ')',
     '- **OS Version**: ' + m.release,

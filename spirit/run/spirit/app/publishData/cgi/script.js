@@ -132,8 +132,8 @@ function ask(verb, args) {
 function median(a) { if (!a.length) return 0; const s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
 function max(a) { return a.length ? Math.max.apply(null, a) : 0; }
 
-// The node's traffic rows since `sinceIso`, closing rows only, from a read-only copy of its node.db.
-function closingRows(clone, sinceIso) {
+// The node's traffic rows since `since`, a UTC number, closing rows only, from a read-only copy of its node.db.
+function closingRows(clone, since) {
   const src = path.join(clone, 'spirit', 'run', 'spirit', 'state', 'node.db');
   if (!fs.existsSync(src)) end(1, 'publishData: no traffic log at ' + src + ' (is the node run from this clone?)');
   // ITS TEMP FOLDER FROM THE ONE DOOR (goal/G47.1, the box, no pollution: "a job by its route (spirit.app.publishData)").
@@ -144,7 +144,7 @@ function closingRows(clone, sinceIso) {
   const db = new DatabaseSync(copy, { readOnly: true });
   try {
     return db.prepare("SELECT outcome, code, ms, extra FROM traffic WHERE at >= ? AND " +
-      "((dir = 'in' AND kind = 'reply') OR (dir = 'out' AND kind = 'request' AND outcome IN ('refused', 'no-answer')))").all(sinceIso)
+      "((dir = 'in' AND kind = 'reply') OR (dir = 'out' AND kind = 'request' AND outcome IN ('refused', 'no-answer')))").all(since)
       .map(function (r) { let x = {}; try { x = r.extra ? JSON.parse(r.extra) : {}; } catch (e) { x = {}; } return { outcome: r.outcome, code: r.code || '', ms: Number(r.ms) || 0, waitMs: x.waitMs, attempts: x.attempts }; });
   } finally {
     db.close();
@@ -171,11 +171,11 @@ function writeTestState(out, platform, commit) {
       db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0').all().forEach(function (r) { msOf[r.script + '|' + r.suite] = Number(r.ms) || 0; });
     } finally { db.close(); }
   }
-  const at = function (ms) { const n = Number(ms); return n > 0 ? new Date(n).toISOString() : ''; };
+  const at = function (ms) { const n = Number(ms); return n > 0 ? n : 0; };
   const bySuite = Object.create(null);
   rows.forEach(function (r) {
     const k = r.script + '|' + r.suite;
-    const s = bySuite[k] || (bySuite[k] = { script: r.script, suite: r.suite, tests: 0, green: 0, red: 0, newestAt: '', ms: msOf[k] || 0 });
+    const s = bySuite[k] || (bySuite[k] = { script: r.script, suite: r.suite, tests: 0, green: 0, red: 0, newestAt: 0, ms: msOf[k] || 0 });
     s.tests += 1;
     if (Number(r.verified) === 1) s.green += 1; else s.red += 1;
     if (at(r.tested) > s.newestAt) s.newestAt = at(r.tested);
@@ -183,7 +183,7 @@ function writeTestState(out, platform, commit) {
   const reds = rows.filter(function (r) { return Number(r.verified) !== 1; })
     .map(function (r) { return { script: r.script, suite: r.suite, title: r.test, severity: Number(r.severity) || 0, at: at(r.tested) }; });
   const report = {
-    platform: platform, measuredAt: new Date().toISOString(), commit: commit,
+    platform: platform, measuredAt: Date.now(), commit: commit,
     from: 'testicle.db: the current result of each test this node\'s testicle keeps; no suite was run for this report',
     note: rows.length ? '' : 'no records yet',
     tests: rows.length, green: rows.length - reds.length, red: reds.length,
@@ -206,7 +206,7 @@ function writeTestState(out, platform, commit) {
     .concat(top.map(function (b) { return '- `' + b.script + '`: ' + b.count + ' reds, the worst `' + b.worst.suite + '` ' + b.worst.title + ' (severity ' + b.worst.severity + ')'; }))
     .concat(top.length ? [''] : [])
     .concat([
-    '**Written ' + README.dayOf(new Date(report.measuredAt)) + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
+    '**Written ' + README.dayOf(report.measuredAt) + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
     // ITS PER-SUITE TABLE WENT (goal/G49.40; Andy: "the only table in the whole publishData is completely and utterly useless with no
     // information that is not implicit in the test details below", then "go!").
@@ -243,7 +243,7 @@ const GENERAL_NOTES = [
 function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
 // EVERY DOCUMENT SAYS THE DAY AND THE UTC MINUTE IT WAS MADE (goal/G49.40; Andy: "still just a date on the published documents and no
 // time...."), in the README's own words (agentReadme dayOf).
-function stampOf(verb, iso, commit) { return '**' + verb + ' ' + README.dayOf(new Date(iso)) + ' by publishData at `' + commit + '`.**'; }
+function stampOf(verb, ms, commit) { return '**' + verb + ' ' + README.dayOf(iso) + ' by publishData at `' + commit + '`.**'; }
 function writeSuiteDocs(out, report) {
   const general = Object.create(null);
   const own = [];
@@ -291,7 +291,7 @@ function writeIndex(out, platform, commit, measured, state) {
   // THE MEMBERS FIGURES' DETAILS (goal/G49.40, box v6: "the details: at rest, the measured idle cost of a member, the computed
   // buffer ceiling, and N").
   fs.writeFileSync(path.join(out, 'relayMemory.md'), [
-    '# What a member costs a relay: ' + platform, '', stampOf('Measured', new Date().toISOString(), commit), '',
+    '# What a member costs a relay: ' + platform, '', stampOf('Measured', Date.now(), commit), '',
     '- the relay at rest: ' + Math.round(Number(measured.relayAtRestRss || 0) / 1048576) + ' MB',
     '- an idle member: ' + Math.round(Number(sum.memberIdleBytes || 0) / 1024) + ' KB, measured: one node stream\'s cost, the slope fitted through ' +
       (Number(member.n) || 0) + ' to ' + (Number(member.n) || 0) * (Number(member.steps) || 0) + ' members on a lab relay, a garbage collection forced before each read, times its ' + limits.SEAT_STREAMS + ' streams',
@@ -300,7 +300,7 @@ function writeIndex(out, platform, commit, measured, state) {
     '- at 512 MB: at least ' + (sum.members || 0) + ' members at full blast, up to ' + (sum.idleMembers || 0) + ' idle', '',
   ].join('\n'));
   README.write(out, platform, {
-    at: new Date(), commit: commit,
+    at: Date.now(), commit: commit,
     summary: { members: sum.members || 0, idleMembers: sum.idleMembers || 0, nodeAtRestMB: measured.nodeAtRestMB, loop: measured.loop, relayed: measured.relayed, rounds: measured.rounds,
       issues: state ? { count: reds.length, module: leaderOf(reds, 'script'), suite: leaderOf(reds, 'suite') } : null },
     details: [{ label: 'The test state', file: 'testState.md' }, { label: 'What a member costs a relay', file: 'relayMemory.md' }].concat(SUITE_DOCS),
@@ -353,7 +353,7 @@ async function main() {
 
   // 2. THE PACKET FIGURES: N read-only testicle asks, timed by this node's own traffic rows.
   await step(1, 'timing ' + asks + ' asks of this node');
-  const since = new Date(Date.now() - 1000).toISOString();
+  const since = Date.now() - 1000;
   for (let i = 0; i < asks; i++) await ask('testicle.busy', {});
   await new Promise(function (r) { setTimeout(r, 1500); });
   const rows = closingRows(clone, since);
@@ -361,7 +361,7 @@ async function main() {
   const refusals = {};
   rows.forEach(function (r) { if (r.outcome !== 'receipted') refusals[r.code || r.outcome] = (refusals[r.code || r.outcome] || 0) + 1; });
   const packets = {
-    platform: platform, commit: commit, measuredAt: new Date().toISOString(), asks: asks,
+    platform: platform, commit: commit, measuredAt: Date.now(), asks: asks,
     posts: rows.length,
     waitMs: { median: median(waits.map(function (r) { return r.waitMs; })), max: max(waits.map(function (r) { return r.waitMs; })) },
     flight: { median: median(waits.map(function (r) { return r.ms - r.waitMs; })), max: max(waits.map(function (r) { return r.ms - r.waitMs; })) },
@@ -371,7 +371,7 @@ async function main() {
   fs.writeFileSync(path.join(out, 'packets.json'), JSON.stringify(packets, null, 2) + '\n');
   fs.writeFileSync(path.join(out, 'packets.md'), [
     '# Packets: ' + platform, '',
-    asks + ' read-only testicle asks of this node at `' + commit + '`, ' + README.dayOf(new Date(packets.measuredAt)) + ', timed by its own traffic log.', '',
+    asks + ' read-only testicle asks of this node at `' + commit + '`, ' + README.dayOf(packets.measuredAt) + ', timed by its own traffic log.', '',
     '| | median | worst |', '|---|---|---|',
     '| queue wait (ms) | ' + packets.waitMs.median + ' | ' + packets.waitMs.max + ' |',
     '| flight (ms) | ' + packets.flight.median + ' | ' + packets.flight.max + ' |', '',
@@ -379,7 +379,7 @@ async function main() {
   ].join('\n'));
   {
     fs.writeFileSync(path.join(out, 'platform.md'), [
-      '# ' + platform, '', '**Measured ' + README.dayOf(new Date(packets.measuredAt)) + ', against `' + commit + '`.**', '',
+      '# ' + platform, '', '**Measured ' + README.dayOf(packets.measuredAt) + ', against `' + commit + '`.**', '',
       '| | |', '|---|---|',
       '| platform | ' + process.platform + ' ' + os.release() + ' |', '| node | ' + process.version + ' |',
       '| cpus | ' + os.cpus().length + ' |', '| ram | ' + Math.round(os.totalmem() / 1048576) + ' MB |', '',
