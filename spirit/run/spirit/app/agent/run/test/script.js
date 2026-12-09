@@ -469,6 +469,18 @@ test.run('a file named in files is put in for its @word, and a value for its &wo
   const m = (asked[0] && asked[0].body && asked[0].body.messages) || [];
   return (!!k && asked.length === 1 && m.length === 1 && m[0].content === 'filesjob Is DOCSFILEBODY true of CODEVALUE') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
+// Andy, 2026-12-09: "We have the agent run-job service ALWAYS strip the comments out of a *.js file, NOT DELETING THEM YET, and see what happens."
+// "the only place that holds truth in a script is the code." A .js file named in files goes into the message without its comments, its code whole.
+test.run('a .js file named in files is put in without its comments: whole-line, trailing and block gone, the code and a // inside a string kept', 0.5, async function () {
+  fs.mkdirSync(path.join(N.node.run, 'spirit', 'zz'), { recursive: true });
+  fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'code.js'), "// WHOLELINEGONE\nvar a = 'http://kept.example'; // TRAILINGGONE\n/* BLOCKGONE\n still BLOCKGONE */\nvar b = 1;\n");
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Js job', 'jsjob @code', { files: [{ word: 'code', file: 'spirit/zz/code.js' }] });
+  const asked = completions('jsjob');
+  const m = (asked[0] && asked[0].body && asked[0].body.messages) || [];
+  const said = m.length === 1 ? String(m[0].content) : '';
+  return (!!k && !!said && said.indexOf("var a = 'http://kept.example';") !== -1 && said.indexOf('var b = 1;') !== -1 && !/WHOLELINEGONE|TRAILINGGONE|BLOCKGONE/.test(said)) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
 test.run('an answer that fits makes one request of the model, the cap is not asked', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Fits job', 'fitsjob');
