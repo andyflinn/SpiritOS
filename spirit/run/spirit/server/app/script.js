@@ -1049,7 +1049,6 @@ function publishRemote() {
 // let this node through. Refused not-granted, at that door, or silent, it does not ("items: one row per peer that lets
 // this node into this app"; wsl: "a verb answered, not an interface loaded"). One check at a time; what changed is kept
 // and published.
-const REMOTE_ASK_MAX = 32;
 function refreshRemote() {
   if (remote.refreshing) return;
   remote.refreshing = true;
@@ -1057,7 +1056,7 @@ function refreshRemote() {
   Promise.resolve(contactBranch).then(function (c) {
     return c && typeof c.search === 'function' ? c.search({ q: '', keep: true }) : { items: [] };
   }).then(function (got) {
-    const people = ((got && got.items) || []).filter(function (i) { return i && i.key && i.key !== me; }).slice(0, REMOTE_ASK_MAX);
+    const people = ((got && got.items) || []).filter(function (i) { return i && i.key && i.key !== me; });
     return Promise.all(people.map(function (p) {
       // A contact search's row rides as its label, the row as JSON (a list's shape): its name is in there.
       let named = null;

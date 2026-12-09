@@ -27,8 +27,6 @@ const sqlite = require('node:sqlite');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 
-const LABEL_LIMIT = 10;
-
 function ownerKeyOf(rootDir) {
   return auth.loadOwner(rootDir);
 }
@@ -63,7 +61,7 @@ function run(rootDir, args, out) {
       return 0;
     }
     if (verb === 'label' && args[1]) {
-      const rows = db.prepare('SELECT * FROM contact WHERE trim(label) = ? AND member = 1 LIMIT ?').all(String(args[1]).trim(), LABEL_LIMIT);
+      const rows = db.prepare('SELECT * FROM contact WHERE trim(label) = ? AND member = 1').all(String(args[1]).trim());
       if (!rows.length) { out('nobody holds that label'); return 1; }
       // THE OWNER IS owner.json's ONE KEY (relayAuth.loadOwner), not a mark on a
       // row (2026-09-19 — "a row in the roll doesn't know who the owner is").
@@ -71,7 +69,6 @@ function run(rootDir, args, out) {
       rows.forEach(function (m) {
         out((m.publicKey === ownerKey ? 'owner  ' : 'member ') + m.label + '  ' + m.publicKey);
       });
-      if (rows.length === LABEL_LIMIT) out('(first ' + LABEL_LIMIT + ' shown)');
       return 0;
     }
     out('usage: node spirit/relay/dump/script.js [key <publicKey> | label <label>]');
