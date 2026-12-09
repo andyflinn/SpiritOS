@@ -137,3 +137,21 @@ spirit.element"*. Testicle turns intrinsic, and an intrinsic app holds no elemen
 - The status words stand under spirit/element/ (a folder whose name ends in words), with their test; words.js and its test
   are gone from the app root.
 - No production file names the old element paths or words.js.
+
+## The script panel: three dates and three buttons (goal/G49.59, box v21)
+
+*"the script detail panel, above its list of suites, will show the full script name, as a title; script last modified, own suite
+last modified, own md file last modified dates: each the modified time of its file"*; *"three buttons: [Script] the script.js,
+[Test] its own test/script.js, [📖Document] its test/script.md. Each opens a new tab in testicle named by the file's full path (a
+second click activates the tab it opened)"*; *"[Script] and [Test] show the file in the CodeMirror element, read only; [📖Document]
+shows a prettily decorated test/script.md in spirit.element.mdViewer"*; the document tab has the same header info.
+
+- A script's tab holds the three buttons above its list of suites, and three lines named script last modified, own suite last
+  modified and own md file last modified, each holding the file's modified time painted by spirit/time/script.js local(ms).
+- A press on Test opens one more tab, active and closable, named by the own test's full path, showing its text read only in
+  CodeMirror; a second press opens none: it makes that tab active. Document: the same, named by the md file's full path, its
+  heading drawn as a heading by mdViewer, the three dates shown on it too. Script: one more tab showing the script's text.
+- NOT ASKED, for the box: the Script tab's name (the script's own tab already bears that path), and a script the page is never
+  served, whose [Script] button says so: for the owner every file loads since goal/G49.63.
+- Its test must try to break: a button missing or below the suites; a date blank, or painted by anything but the shared painter;
+  a second press opening a second tab; CodeMirror editable; the md shown as raw text.

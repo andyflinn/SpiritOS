@@ -63,6 +63,10 @@ const PLANT = {
   [Z + 'gone.js']: '\'use strict\';\n// gone, removed as it is clicked\n',
   // goal/G47.1, the cycle "run a suite from the script tab": iota's own test really runs, waiting a moment, then two tests.
   [Z + 'iota.js']: '\'use strict\';\n// iota\n',
+  // goal/G49.59, the script panel's three buttons: doc has its own test and its own md file.
+  [Z + 'doc.js']: '\'use strict\';\n// doc, with its test and its md\n',
+  [Z + 'test/doc.js']: '\'use strict\';\n// the own test of doc\n',
+  [Z + 'test/doc.md']: '# Zz doc heading\n\nSome zz doc words.\n',
   // A planted suite reports as every suite does: spirit.js first, then the reporter at spirit/testicle/testReport/script.js.
   [Z + 'test/iota.js']: '\'use strict\';\nconst S = require(\'../../../../../../script.js\');\nconst test = S.requireScript(\'spirit/testicle/testReport/script.js\');\n' + [
     "test.run('iota waits a moment before it answers', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);",
@@ -894,6 +898,109 @@ test.run('while it runs a suite, the status bar names the suite in row 1 and its
   await PUB().send(IDLE.app);
   return !!ok || false;
 }, test.limit.slow, { why: 'it publishes a run and waits for the bar' });
+
+// ── goal/G49.59 (box v21), THE SCRIPT PANEL: its title, its three dates and its three buttons ──────────────────────────────────────────
+// Andy, 2026-12-09: "the script detail panel, above its list of suites, will show the full script name, as a title; script last modified, own
+// suite last modified, own md file last modified dates: each the modified time of its file, taken from the file system", "three buttons, one for
+// each thing it can open: [Script] the script.js, [Test] its own test/script.js, [📖Document] its test/script.md. Each opens a new tab in testicle
+// named by the file's full path (a second click activates the tab it opened)". [Script] and [Test] show the file in the CodeMirror element, read
+// only; [📖Document] shows the md in spirit.element.mdViewer. A time is painted by the one shared painter, spirit/time/script.js local(ms).
+// NOT ASKED HERE, for the box to settle: the [Script] tab's name. The script's own detail tab is already named by that same path, so
+// the box's "named by the file's full path" cannot hold for [Script] without a second name; only that it opens a tab and shows the file.
+const DOC = Z + 'doc.js', DOC_TEST = Z + 'test/doc.js', DOC_MD = Z + 'test/doc.md';
+// The shown tab's visible button whose text holds the word; its press; and the shown tab's CodeMirror and its text.
+const PANEL_BUTTON = function (word) {
+  return '(function () { var c = document.getElementById("zzBox"); var t = c ? c.querySelector(".tab-content") : null; var bs = t ? Array.prototype.slice.call(t.querySelectorAll("button")).filter(function (b) { return b.getClientRects().length > 0 && String(b.textContent || "").indexOf(' + JSON.stringify(word) + ') !== -1; }) : []; return bs; }())';
+};
+const PANEL_PRESS = function (word) {
+  return '(function () { var c = document.getElementById("zzBox"); var t = c ? c.querySelector(".tab-content") : null; var b = t ? Array.prototype.slice.call(t.querySelectorAll("button")).filter(function (x) { return x.getClientRects().length > 0 && String(x.textContent || "").indexOf(' + JSON.stringify(word) + ') !== -1; })[0] : null; if (!b) return false; b.click(); return true; }())';
+};
+// What the shown tab shows of CodeMirror: its text and whether it is read only; of mdViewer: its headings.
+const PANEL_CM = '(function () { var c = document.getElementById("zzBox"); var t = c ? c.querySelector(".tab-content") : null; var e = t ? t.querySelector(".CodeMirror") : null; return e && e.CodeMirror ? { text: e.CodeMirror.getValue(), readOnly: !!e.CodeMirror.getOption("readOnly") } : null; }())';
+const PANEL_H1 = '(function () { var c = document.getElementById("zzBox"); var t = c ? c.querySelector(".tab-content") : null; var h = t ? t.querySelector("h1") : null; return h ? String(h.textContent || "").trim() : null; }())';
+const PANEL_TEXT = '(function () { var c = document.getElementById("zzBox"); var t = c ? c.querySelector(".tab-content") : null; return t ? String(t.innerText || "") : null; }())';
+// A date painted as spirit/time/script.js local(ms) paints it, asked of the page.
+const PANEL_LOCAL = function (ms) { return 'window.spirit.requireScript("spirit/time/script.js").then(function (T) { return T.local(' + Number(ms) + '); })'; };
+let docTabs = 0;
+test.run('the script panel: doc.js is clicked, and its tab opens with its title, the full script name', 0.2, async function () {
+  if (!face()) return false;
+  // The files pane, in case an earlier test left the configuration's open.
+  await c.evaluate('(function () { var b = document.querySelector("#zzBox button[data-side=\\"left\\"][data-tool=\\"files\\"]"); var l = b ? document.querySelector("#zzBox [id$=\\"pane-left\\"]") : null; if (b && !(l && l.querySelector(\"input[id$=text]\") && l.querySelector(\"input[id$=text]\").getClientRects().length)) b.click(); return !!b; }())');
+  await sleep(500);
+  await T('type("zzTesticle")');
+  await waitFor('rows().indexOf(' + JSON.stringify(DOC) + ') !== -1', 10000);
+  const clk = await T('click(' + JSON.stringify(DOC) + ')');
+  if (!clk) return false;
+  const okc = await waitFor('shown() && shown().first === ' + JSON.stringify(DOC), 10000);
+  return !!okc || false;
+}, test.limit.slow, { why: 'it clicks the file and waits for its tab' });
+test.run('the script panel shows three buttons, Script, Test and Document, above its list of suites', 0.2, async function () {
+  if (!face()) return false;
+  const have = await Promise.all(['Script', 'Test', '📖Document'].map(function (w) { return c.evaluate(PANEL_BUTTON(w)).then(function (b) { return Array.isArray(b) ? b.length : 0; }); }));
+  const order = await c.evaluate('(function () { var c = document.getElementById("zzBox"); var t = c ? c.querySelector(".tab-content") : null; if (!t) return false; var b = Array.prototype.slice.call(t.querySelectorAll("button")).filter(function (x) { return /Script|Test|Document/.test(x.textContent) && x.getClientRects().length > 0; })[0]; var row = t.querySelector("tr[data-key]"); return !!b && (!row || !!(b.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING)); }())');
+  return (have.every(function (n) { return n >= 1; }) && order === true) || false;
+}, test.limit.quick);
+test.run('the script panel shows script last modified, own suite last modified and own md file last modified, each the modified time of its file as the shared painter paints it', 0.2, async function () {
+  if (!face()) return false;
+  const mtime = function (rel) { return fs.statSync(path.join(s.run, rel)).mtimeMs; };
+  const wants = await Promise.all([DOC, DOC_TEST, DOC_MD].map(function (f) { return c.evaluate(PANEL_LOCAL(mtime(f))); }));
+  if (!wants.every(function (w) { return typeof w === 'string' && w.length > 0; })) return false;
+  const ok = await waitFor('true', 100);
+  const text = await c.evaluate(PANEL_TEXT);
+  return (!!ok && /script last modified/i.test(text) && /own suite last modified/i.test(text) && /own md file last modified/i.test(text) && wants.every(function (w) { return text.indexOf(w) !== -1; })) || false;
+}, test.limit.quick);
+test.run('a press on Test opens one more tab, the active one, named by the own test\'s full path', 0.2, async function () {
+  if (!face()) return false;
+  docTabs = ((await T('tabs()')) || []).length;
+  if (!(await c.evaluate(PANEL_PRESS('Test')))) return false;
+  const ok = await waitFor('tabs().length === ' + (docTabs + 1) + ' && tabs().some(function (t) { return t.name === ' + JSON.stringify(DOC_TEST) + ' && t.selected && t.closable; })', 10000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it presses the button and waits for the tab' });
+test.run('the Test tab shows the own test\'s text in the CodeMirror element, read only', 0.2, async function () {
+  if (!face()) return false;
+  const want = fs.readFileSync(path.join(s.run, DOC_TEST), 'utf8');
+  const ok = await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r && r.text === want; }); }, 10000);
+  const r = await c.evaluate(PANEL_CM);
+  return (!!ok && !!r && r.readOnly === true) || false;
+}, test.limit.slow, { why: 'it waits for CodeMirror to show the text' });
+test.run('a second press on Test, from the script\'s tab, opens no second tab: the one it opened is made active', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab(' + JSON.stringify(DOC) + ')'))) return false;
+  await waitFor('shown() && shown().first === ' + JSON.stringify(DOC), 5000);
+  if (!(await c.evaluate(PANEL_PRESS('Test')))) return false;
+  const ok = await waitFor('tabs().length === ' + (docTabs + 1) + ' && tabs().filter(function (t) { return t.selected; }).length === 1 && tabs().filter(function (t) { return t.selected; })[0].name === ' + JSON.stringify(DOC_TEST), 5000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it presses again and waits for the tab' });
+test.run('a press on Document opens one more tab, the active one, named by the own md file\'s full path', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab(' + JSON.stringify(DOC) + ')'))) return false;
+  await waitFor('shown() && shown().first === ' + JSON.stringify(DOC), 5000);
+  if (!(await c.evaluate(PANEL_PRESS('Document')))) return false;
+  const ok = await waitFor('tabs().length === ' + (docTabs + 2) + ' && tabs().some(function (t) { return t.name === ' + JSON.stringify(DOC_MD) + ' && t.selected && t.closable; })', 10000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it presses the button and waits for the tab' });
+test.run('the Document tab shows the md file in the mdViewer element: its heading drawn as a heading', 0.2, async function () {
+  if (!face()) return false;
+  const ok = await until(function () { return c.evaluate(PANEL_H1).then(function (h) { return h === 'Zz doc heading'; }); }, 10000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it waits for the md to be drawn' });
+test.run('the Document tab shows the same header info: the three dates', 0.2, async function () {
+  if (!face()) return false;
+  const text = await c.evaluate(PANEL_TEXT);
+  return (/script last modified/i.test(text) && /own suite last modified/i.test(text) && /own md file last modified/i.test(text)) || false;
+}, test.limit.quick);
+test.run('a press on Script opens one more tab, the active one, showing the script\'s text in the CodeMirror element, read only', 0.2, async function () {
+  if (!face()) return false;
+  if (!(await T('selectTab(' + JSON.stringify(DOC) + ')'))) return false;
+  await waitFor('shown() && shown().first === ' + JSON.stringify(DOC), 5000);
+  const before = ((await T('tabs()')) || []).length;
+  if (!(await c.evaluate(PANEL_PRESS('Script')))) return false;
+  if (!(await waitFor('tabs().length === ' + (before + 1) + ' && tabs().filter(function (t) { return t.selected; }).length === 1', 10000))) return false;
+  const want = fs.readFileSync(path.join(s.run, DOC), 'utf8');
+  const ok = await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r && r.text === want; }); }, 10000);
+  const r = await c.evaluate(PANEL_CM);
+  return (!!ok && !!r && r.readOnly === true) || false;
+}, test.limit.slow, { why: 'it presses the button and waits for CodeMirror' });
 
 // destroy
 test.run('destroy leaves its container empty', 0.2, async function () {
