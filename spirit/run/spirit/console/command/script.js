@@ -255,7 +255,7 @@ const ESC_SLASH = '\u0000s';
 // The rules are type paths since goal/G48.4 (each argument of its script.js names its type by its full path, spirit.type.<...>):
 // spirit.type.number.* a number, spirit.type.boolean true or false, spirit.type.object.* JSON. A list is spirit.type.string.json,
 // a string of JSON, so it goes as typed.
-// AN APP'S OWN TYPES TOO (goal/G49.42, wsl's find: "spirit/app/desk/type/number/UTC/script.js, goes as text: chat.search
+// AN APP'S OWN TYPES TOO (goal/G49.42, wsl's find: "the desk's own UTC type goes as text: chat.search
 // since=<ms> is refused"): the kind is the folder after a type/ folder, wherever that type/ folder stands, spirit/type/ or an
 // app's own spirit/app/<name>/type/.
 const TYPE_KIND = /(^|\/)type\/(number|boolean|object)(\/|$)/;
