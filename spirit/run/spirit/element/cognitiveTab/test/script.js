@@ -50,7 +50,7 @@ const FIELD = 'documentationJudged';
 const STATE = 'test/general/identifyDocStaleness/state.json';
 const HEAD = function (model) { return { job: 'j', model: model || 'm-new', provider: 'p', mode: 'answered', startTime: Date.UTC(2026, 11, 8, 9, 30, 0), executionTime: 7, tokensIn: 10, tokensOut: 20 }; };
 const gap = function (sentence, severity, confidence) { return { sentence: sentence, severity: severity, confidence: confidence === undefined ? 0.5 : confidence, quote: 'a line' }; };
-const withRuns = function (runs) { return Object.assign({}, TEXTS, { [D1 + STATE]: JSON.stringify({ other: 1, [FIELD]: { runs: runs } }) }); };
+const withRuns = function (runs) { return Object.assign({}, TEXTS, { [D1 + 'general/identifyDocStaleness/state.json']: JSON.stringify({ other: 1, [FIELD]: { runs: runs } }) }); };
 const withJson = function (run) { return withRuns([Object.assign({ head: HEAD() }, run)]); };
 
 test.run('spirit/element/cognitiveTab/script.js is there and answers create(container)', 0.4, function () {
@@ -93,7 +93,7 @@ test.run('a script with a changed spec is to be re-judged too: the hash is of th
   return (l.length === 1 && /to be re-judged$/.test(l[0][1])) || false;
 }, test.limit.quick);
 test.run('a script whose state.json holds no documentationJudged is not judged yet', 0.4, async function () {
-  const files = Object.assign({}, TEXTS, { [D1 + STATE]: JSON.stringify({ staleDocumentation: 'an old text' }) });
+  const files = Object.assign({}, TEXTS, { [D1 + 'general/identifyDocStaleness/state.json']: JSON.stringify({ staleDocumentation: 'an old text' }) });
   const m = await mounted(files, [S1]);
   const l = lines(m.root);
   m.made.destroy();
@@ -113,7 +113,7 @@ test.run('it reads the judgement from test/general/identifyDocStaleness/state.js
   return (l.length === 1 && l[0][1] === 'not judged') || false;
 }, test.limit.quick);
 test.run('a state.json in the old shape, hash and gaps straight under the field, shows "not judged"', 0.4, async function () {
-  const files = Object.assign({}, TEXTS, { [D1 + STATE]: JSON.stringify({ [FIELD]: { hash: HASH, gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } }) });
+  const files = Object.assign({}, TEXTS, { [D1 + 'general/identifyDocStaleness/state.json']: JSON.stringify({ [FIELD]: { hash: HASH, gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } }) });
   const m = await mounted(files, [S1]);
   const l = lines(m.root);
   m.made.destroy();
