@@ -24,6 +24,7 @@
     var form = null;
     var said = null;
     var lineEl = null;
+    var stopEl = null;
     var label = name;
     var calls = S.appParts(dir).script;
 
@@ -41,6 +42,9 @@
       var line = label + (m ? ': ' + m : '');
       if (lineEl && lineEl.textContent !== line) lineEl.textContent = line;
       word(form.button, 'Run');
+      var state = j && j.app && typeof j.app === 'object' && j.app.job ? String(j.app.job.state || '') : '';
+      var ended = !j || ['cancelled', 'stopped', 'failed', 'completed'].indexOf(String(j.status)) !== -1;
+      if (stopEl) stopEl.style.display = !ended && (state === 'running' || state === 'progress') ? '' : 'none';
     }
     function press() {
       said.textContent = '';
@@ -68,6 +72,13 @@
         lineEl = document.createElement('span');
         lineEl.setAttribute('data-part', 'status');
         form.span.appendChild(lineEl);
+        stopEl = document.createElement('button');
+        stopEl.type = 'button';
+        stopEl.textContent = 'Cancel';
+        stopEl.setAttribute('data-part', 'cancel');
+        stopEl.style.cssText = 'display:none;margin-left:0.5em';
+        stopEl.addEventListener('click', function () { var j = job(); if (JOB && j) Promise.resolve(JOB.cancel({ id: String(j.id || id) })).then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); }); });
+        form.span.appendChild(stopEl);
         said = document.createElement('div');
         box.appendChild(said);
         var J = cache();
