@@ -262,3 +262,22 @@ test.run('run with an empty script judges again a script whose hash is stale, an
   const f = fieldOf('changed');
   return (!!got && !!f && f.hash === hashOf(Z + 'changed/script.js', N.node.run) && f.gaps[0].sentence !== 'an old gap') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
+function listen() {
+  const ctl = new AbortController();
+  const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) { } } };
+  fetch(N.node.base + '/spirit', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }) })
+    .then(async function (r) { const rd = r.body.getReader(); const dec = new TextDecoder(); for (;;) { const c = await rd.read(); if (c.done) return; got.text += dec.decode(c.value, { stream: true }); } })
+    .catch(function () { });
+  return got;
+}
+test.run('the job\'s progress for a script says how many bytes its three files were, the sum of the script, its test and its spec as they are on disc', 0.4, async function () {
+  const heard = listen();
+  await new Promise(function (r) { setTimeout(r, 500); });
+  const size = function (f) { try { return fs.statSync(path.join(ZRUN(N.node.run), 'repeat', f)).size; } catch (e) { return -1; } };
+  const total = size('script.js') + size('test/script.js') + size('test/script.md');
+  fs.writeFileSync(path.join(ZRUN(N.node.run), 'repeat', 'test', 'script.json'), JSON.stringify({ other: 'again' }));
+  await runApp(Z + 'repeat/script.js');
+  const said = await until(function () { return new RegExp('\\b' + total + ' bytes').test(heard.text); }, 30000);
+  heard.stop();
+  return (total > 0 && !!said) || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
