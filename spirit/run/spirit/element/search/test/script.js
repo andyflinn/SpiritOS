@@ -269,8 +269,9 @@ test.run('nothing is cut: a row the words miss still stands', 0.2, function () {
 test.run('the best match is on top, an equal one in arrival order', 0.2, function () {
   return (r[0].key === 'b1' && r[1].key === 'b2' && r[0].rank > 0) ? true : false;
 }, test.limit.quick);
-test.run('the misses stand last at 0, in arrival order', 0.2, function () {
-  return (r[2].rank === 0 && r[3].rank === 0 && r[2].key === 'z' && r[3].key === 'q') ? true : false;
+test.run('every row is ranked: a row sharing a letter with the words stands above one sharing none, which takes the lowest place, 0', 0.2, function () {
+  // goal/G49.61 (Andy, 2026-12-09: "everything is a match, even 0.0 is a match, just the lousiest one"): zed shares the e of "be", quinn shares nothing.
+  return (r[2].key === 'z' && r[2].rank > 0 && r[3].key === 'q' && r[3].rank === 0) ? true : false;
 }, test.limit.quick);
 test.run('the rank is the match times the filters\' product', 0.2, function () {
   r = PS.order(W, { words: 'be', filters: [{ name: 'f', test: function (row) { return row === W[3].row ? 0.5 : 1; } }] });
@@ -292,7 +293,7 @@ test.run('a matched function a list hands is not used, and the whole row is matc
 test.run('with columns the whole row is matched, its fields not shown too', 0.2, function () {
   C = [{ key: 'x', row: { label: 'shown', hidden: 'secret' }, at: 0 }, { key: 'y', row: { label: 'plain', hidden: 'none' }, at: 1 }];
   r = PS.order(C, { words: 'secret', columns: [{ field: 'label' }] });
-  return (r[0].key === 'x' && r[0].rank > 0 && r[1].rank === 0) ? true : false;
+  return (r[0].key === 'x' && r[0].rank > 0 && r[1].key === 'y' && r[1].rank < r[0].rank) ? true : false;
 }, test.limit.quick);
 test.run('a column\'s value is read from the field its from option names', 0.2, function () {
   r = PS.order(C, { words: 'secret', columns: [{ field: 'label', from: 'hidden' }] });
@@ -1867,7 +1868,7 @@ async function tilesPart() {
     missed = searching.tiles.slice(1);
     return (searching.tiles.length === 3) ? true : false;
   }, test.limit.quick);
-  test.run('with words nothing fits, the tiles stay and every bar is empty', 0.2, async function () {
+  test.run('with words sharing no letter with a tile, the tiles stay and every bar is empty (the lowest place)', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await type('qqqqzzzzxxxx');
     none = await read();
