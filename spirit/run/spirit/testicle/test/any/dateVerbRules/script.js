@@ -35,10 +35,10 @@ const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 
 function code(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, ' '); }).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 }
-// A NAME THAT HOLDS A TIME: at, time, date, when, since, until, modified, created, updated, changed, or ending At, Time, Date, Ms, Modified. A name that says a
-// length of time, not a moment (timeout, interval, duration, delay, elapsed, ttl, age, wait, limit), is none.
-const TIMEY = /^(at|time|date|ts|when|since|until|modified|created|updated|changed)$|(At|Time|Date|Ms|Modified)$/;
-const SPAN = /timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget/i;
+// A NAME THAT HOLDS A TIME: at, time, date, when, until, modified, created, updated, or ending At, Time, Date, Ms, Modified. A name that says a
+// length of time, not a moment (timeout, interval, duration, delay, elapsed, ttl, age, wait, limit, granted, patience), is none.
+const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated)$|(At|Time|Date|Ms|Modified)$/;
+const SPAN = /timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;
 const holdsTime = function (name) { return TIMEY.test(name) && !SPAN.test(name); };
 // Every verb file (a json with a request or a reply of fields) of the run, each field of it that holds a time: its name, the field, its type path.
 function fields() {

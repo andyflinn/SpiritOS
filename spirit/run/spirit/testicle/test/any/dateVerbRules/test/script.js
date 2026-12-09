@@ -19,7 +19,7 @@ function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.
 // Words built from parts, so this file holds no call that a rule over the tree would judge.
 const ISO = 'to' + 'ISOString', UTC_S = 'to' + 'UTCString', LOC = 'to' + 'LocaleString', LOC_D = 'to' + 'LocaleDateString';
 const run = function (name, req) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); fs.mkdirSync(path.join(root, 'spirit', 'zz'), { recursive: true }); fs.writeFileSync(path.join(root, 'spirit', 'zz', 'x.json'), JSON.stringify({ description: 'planted', request: req, reply: { ok: 'spirit/type/boolean/script.js' } })); return root; };
-const KEEPS = run('keeps', { at: 'spirit/type/number/UTC/script.js', modifiedAt: 'spirit/type/number/UTC/script.js?', timeoutMs: 'spirit/type/number/integer/script.js' });
+const KEEPS = run('keeps', { at: 'spirit/type/number/UTC/script.js', modifiedAt: 'spirit/type/number/UTC/script.js?', timeoutMs: 'spirit/type/number/integer/script.js', grantedMs: 'spirit/type/number/integer/script.js', patienceMs: 'spirit/type/number/integer/script.js', changed: 'spirit/type/number/integer/script.js', since: 'spirit/type/number/integer/script.js' });
 const BREAKS = run('breaks', { at: 'spirit/type/number/integer/script.js' });
 const BREAKS_NAME = run('breaksName', { mtimeMs: 'spirit/type/number/float/script.js?' });
 const EMPTY = run('empty', { path: 'spirit/type/string/file/script.js' });
@@ -45,7 +45,7 @@ const TITLE = 'every verb field that holds a time has the type spirit.type.numbe
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
-test.run('verb files whose time fields are the UTC type, and whose duration is a number, keep the rule', 0.4, async function () {
+test.run('verb files whose time fields are the UTC type, and whose spans (timeoutMs, grantedMs, patienceMs) and change numbers (changed, since) are plain numbers, keep the rule', 0.4, async function () {
   return (await verdict(TITLE, KEEPS)) === true;
 }, test.limit.quick);
 test.run('a verb file whose field at is any other number type is red on the rule', 0.4, async function () {
