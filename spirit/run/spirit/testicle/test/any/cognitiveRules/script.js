@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FIELD = 'documentationJudged';
+const STATE = 'test/general/identifyDocStaleness/state.json';
 const JUDGED = 'spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js';
 const SEVERITY = 0.5;
 const SUITE = { suite: 'spirit/testicle/test/any/cognitiveRules/script.js' };
@@ -16,24 +17,32 @@ function testFile(run, scriptRel, name) {
   return path.join(run, path.dirname(String(scriptRel)), 'test', name);
 }
 
-function judgement(run, scriptRel) {
+function runsOf(run, scriptRel) {
   let value = null;
-  try { value = JSON.parse(fs.readFileSync(testFile(run, scriptRel, 'script.json'), 'utf8')); } catch (e) { return null; }
+  try { value = JSON.parse(fs.readFileSync(path.join(run, path.dirname(String(scriptRel)), STATE), 'utf8')); } catch (e) { return []; }
   const said = value && typeof value === 'object' ? value[FIELD] : null;
-  return said && typeof said === 'object' && !Array.isArray(said) ? said : null;
+  if (!said || typeof said !== 'object' || Array.isArray(said) || !Array.isArray(said.runs)) return [];
+  return said.runs.filter(function (r) { return r && typeof r === 'object'; });
 }
 
-function gapsOf(said) {
+function level(g) {
+  const severity = Number(g.severity);
+  const confidence = Number(g.confidence);
+  const s = isFinite(severity) ? Math.max(0, Math.min(1, severity)) : SEVERITY;
+  const c = isFinite(confidence) ? Math.max(0, Math.min(1, confidence)) : 1;
+  return Math.round(s * c * 100) / 100;
+}
+
+function gapsOf(r) {
   const once = {};
   const order = [];
-  (Array.isArray(said.gaps) ? said.gaps : []).forEach(function (g) {
+  (Array.isArray(r.gaps) ? r.gaps : []).forEach(function (g) {
     const sentence = g && typeof g.sentence === 'string' ? g.sentence : '';
     if (!sentence) return;
     const severity = Number(g.severity);
-    const level = isFinite(severity) ? Math.max(0, Math.min(1, severity)) : SEVERITY;
-    if (!(sentence in once)) { once[sentence] = level; order.push(sentence); } else if (level > once[sentence]) once[sentence] = level;
+    if (!(sentence in once)) { once[sentence] = g; order.push(sentence); } else if (isFinite(severity) && severity > Number(once[sentence].severity)) once[sentence] = g;
   });
-  return order.map(function (sentence) { return { sentence: sentence, severity: once[sentence] }; });
+  return order.map(function (sentence) { return { sentence: sentence, severity: level(once[sentence]) }; });
 }
 
 function checks(scriptPath, tools) {
@@ -45,14 +54,15 @@ function checks(scriptPath, tools) {
   if (!fs.existsSync(testFile(run, rel, 'script.md'))) {
     test.run(P + 'no spec', SEVERITY, function () { return false; }, test.limit.quick, SUITE);
   }
-  const said = judgement(run, rel);
-  if (!said) return;
+  const runs = runsOf(run, rel);
+  if (!runs.length) return;
   const hash = SPIRIT.requireScript(JUDGED).judgedHash(rel, run);
-  if (said.hash !== hash) {
+  const mine = runs.filter(function (r) { return r.hash === hash; })[0];
+  if (!mine) {
     test.run(P + 'to be re-judged', SEVERITY, function () { return false; }, test.limit.quick, SUITE);
     return;
   }
-  const gaps = gapsOf(said);
+  const gaps = gapsOf(mine);
   if (!gaps.length) {
     test.run(P + 'judged, nothing wrong', SEVERITY, function () { return true; }, test.limit.quick, SUITE);
     return;
