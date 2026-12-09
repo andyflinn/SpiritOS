@@ -40,6 +40,10 @@ function code(src) {
 const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated)$|(At|Time|Date|Ms|Modified)$/;
 const SPAN = /timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;
 const holdsTime = function (name) { return TIMEY.test(name) && !SPAN.test(name); };
+// THE DEPRECATED TIME FIELDS, LEFT AS THEY ARE (Andy, 2026-12-09 12:11 and 12:13: "leave the text based fields there, but start using new numeric integer fields from now on,
+// everywhere, including the wire"): an old field of a verb that is a string stays; a new time field is judged and must be the UTC type.
+const DEPRECATED = { 'spirit/contact/claim.json': ['reply.claimedAt'] };
+const deprecated = function (f, side, k) { return (DEPRECATED[f] || []).indexOf(side + '.' + k) !== -1; };
 // Every verb file (a json with a request or a reply of fields) of the run, each field of it that holds a time: its name, the field, its type path.
 function fields() {
   const out = [];
@@ -50,7 +54,7 @@ function fields() {
     ['request', 'reply'].forEach(function (side) {
       const o = j[side];
       if (!o || typeof o !== 'object' || Array.isArray(o)) return;
-      Object.keys(o).forEach(function (k) { if (holdsTime(k) && typeof o[k] === 'string') out.push({ key: f + ' ' + side + '.' + k, type: o[k] }); });
+      Object.keys(o).forEach(function (k) { if (holdsTime(k) && typeof o[k] === 'string' && !deprecated(f, side, k)) out.push({ key: f + ' ' + side + '.' + k, type: o[k] }); });
     });
   });
   return out;
