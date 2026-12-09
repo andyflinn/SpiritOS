@@ -24,6 +24,8 @@ const fs = require('fs');
 const path = require('path');
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
+const { createProbabilityBucket } = spirit.requireScript('spirit/listLimiter/script.js');
+const { probabilityStringObjectMatch } = spirit.requireScript('spirit/search/object/script.js');
 // The shared format of a row (goal/G49.35): the type both this engine and the icon selector's list check a row with.
 const ICON_ROW = spirit.requireScript('spirit/type/object/iconRow/script.js');
 
@@ -68,12 +70,6 @@ function listOf(json) {
 function words(json) { return (listOf(json) || []).map(function (w) { return String(w).trim(); }).filter(Boolean); }
 // A row seen by its glyph and keywords, as the shared search reads it.
 function itemOf(glyph, keywords) { return { key: glyph, label: JSON.stringify(rowOf(glyph, keywords)) }; }
-function matchesText(glyph, keywords, text) {
-  if (!text) return true;
-  const t = text.toLowerCase();
-  return bare(glyph) === bare(text) || keywords.some(function (w) { return String(w).toLowerCase().indexOf(t) !== -1; });
-}
-
 // ONE VERB PER ACTION (goal/G49.50), each its arguments in its own icon.<action>.json: a glyph for all but search, never blank,
 // keywords a list in json.
 function bad(why) { const e = new Error('bad-request'); e.refusal = 'bad-request'; e.extra = { why: why }; return e; }
@@ -90,23 +86,19 @@ function accepts(action, a) {
 function handle(action, a) {
   const set = readSet();
   if (action === 'search') {
-    // NO LIST, A SEARCH (Andy's rule): every icon that matches, cut to one answer, with more past it.
+    // NO LIST, A SEARCH (Andy's rule): every icon is ranked by the words over the whole row, its glyph and its keywords (goal/G49.61: "every fucking search must return the
+    // fullest bucket possible"; "ouse" ranks house and mouse high and couch lower, none out), the answer filled to its room, more past it.
     const text = String(a.text || '').trim();
-    const items = [];
-    let size = 64;
-    let more = false;
-    const room = limits.ANSWER_MAX - 512;
+    const bucket = createProbabilityBucket(Infinity);
+    let n = 0;
     Object.keys(set).forEach(function (g) {
-      if (more) return;
       const kw = Array.isArray(set[g]) ? set[g] : [];
-      if (!matchesText(g, kw, text)) return;
-      const item = itemOf(g, kw);
-      const n = Buffer.byteLength(JSON.stringify(item)) + 1;
-      if (size + n > room) { more = true; return; }
-      size += n;
-      items.push(item);
+      const score = text ? Number(probabilityStringObjectMatch(text, rowOf(g, kw))) || 0 : 1;
+      n += 1;
+      bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), itemOf(g, kw));
     });
-    return Promise.resolve({ items: items, more: more });
+    const out = bucket.serialize(null, limits.ANSWER_MAX - 512);
+    return Promise.resolve({ items: out.items, more: !!out.more });
   }
   const glyph = String(a.glyph).trim();
   const have = known(set, glyph);
