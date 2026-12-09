@@ -1,0 +1,13 @@
+# The date writer rules module
+
+goal/G49.59, box v21, *"(4) toISOString and toUTCString stand only in the doc writers, named in the rule's own list, beginning with spirit/app/publishData/agentReadme, publishData/cgi, publishData/measure and backup/cgi, and written through utc(ms) of the same helper"*. Its test is `./script.js`; the module is `../script.js`.
+
+## Requirements
+
+- It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
+- It says red until spirit/time/script.js is there and hands out `utc`.
+- On a planted run, a script with no toISOString or toUTCString call keeps *"toISOString and toUTCString stand only in the doc writers"*; a script outside the list that calls either in its code (not in a comment) is red on it; the four doc writers and the helper may.
+
+## What its test must try to break
+
+A call in a comment taken for a call; a writer outside the list judged as one of them.

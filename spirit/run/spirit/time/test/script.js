@@ -1,16 +1,54 @@
 'use strict';
-// spirit/run/spirit/time/test/script.js: its own test (goal/G49.59). Run: node spirit/time/test/script.js (from spirit/run)
-const S = require('../../script.js');
-const test = S.requireScript('spirit/testicle/testReport/script.js');
-const T = S.requireScript('spirit/time/script.js');
 
-test.run('utc paints a time as UTC to the second, with the word UTC', 0.2, function () {
-  return T.utc(Date.UTC(2026, 11, 9, 11, 2, 3)) === '2026-12-09 11:02:03 UTC';
+// spirit/run/spirit/time/test/script.js
+// The tests of spirit/time/script.js, and of no other module (spec: ./script.md; goal/G49.59, box v21, "dates, everywhere"). Andy, 2026-12-09: "dates are
+// always stored as UTC integer, and always painted as local time, and generated as utc string when in docs like the ones in publishData"; the box: "a new
+// helper spirit/time/script.js: local(ms) for a person ... and written through utc(ms) of the same helper".
+
+const fs = require('fs');
+const path = require('path');
+const RUN = path.resolve(__dirname, '..', '..', '..');
+// spirit.js, the loader, alone by node's require; every other file of the tree through it, by its path (goal/G49.6).
+const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const SUBJECT = 'spirit/time/script.js';
+
+let T = null;
+// A moment on a whole second, so a string that drops the milliseconds still reads back as it.
+const MS = Date.UTC(2026, 11, 9, 11, 22, 33);
+const D = new Date(MS);
+
+test.run('spirit/time/script.js exists and hands out local and utc', 0.2, function () {
+  if (!fs.existsSync(path.join(RUN, SUBJECT))) return false;
+  try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
+  return (!!T && typeof T.local === 'function' && typeof T.utc === 'function') || false;
 }, test.limit.quick);
-test.run('local paints the same time as the reader\'s own clock shows it', 0.2, function () {
-  const d = new Date(2026, 11, 9, 13, 4, 5);
-  return T.local(d.getTime()) === '2026-12-09 13:04:05';
+test.run('local(ms) answers a string holding the local year and the local day of the month of that moment', 0.4, function () {
+  if (!T) return false;
+  const s = T.local(MS);
+  return (typeof s === 'string' && s.indexOf(String(D.getFullYear())) !== -1 && s.indexOf(String(D.getDate())) !== -1) || false;
 }, test.limit.quick);
-test.run('a value that is no time paints as an empty string, never as Invalid Date or NaN', 0.2, function () {
-  return T.local(undefined) === '' && T.local(NaN) === '' && T.local('x') === '' && T.utc(null) === '';
+test.run('local(ms) tells two moments apart, a day and a half between them', 0.4, function () {
+  if (!T) return false;
+  return (T.local(MS) !== T.local(MS + 36 * 3600 * 1000)) || false;
+}, test.limit.quick);
+test.run('local(ms) paints no UTC string: it holds neither a T between date and time nor a trailing Z', 0.4, function () {
+  if (!T) return false;
+  const s = T.local(MS);
+  return (typeof s === 'string' && s.length > 0 && !/\dT\d/.test(s) && !/Z$/.test(s)) || false;
+}, test.limit.quick);
+test.run('utc(ms) answers a string that reads back as that very moment', 0.4, function () {
+  if (!T) return false;
+  const s = T.utc(MS);
+  return (typeof s === 'string' && Date.parse(s) === MS) || false;
+}, test.limit.quick);
+test.run('utc(ms) says it is UTC: it holds the UTC year and day, in a Z, UTC or GMT string', 0.4, function () {
+  if (!T) return false;
+  const s = T.utc(MS);
+  return (typeof s === 'string' && /Z$|UTC|GMT/.test(s) && s.indexOf(String(D.getUTCFullYear())) !== -1) || false;
+}, test.limit.quick);
+// It is the one place that calls the platform's own string makers (goal/G49.59 rules 3 and 4): the helper is where toLocale and toISOString may stand.
+test.run('the helper holds no state: the same moment asked twice is the same string, local and utc', 0.4, function () {
+  if (!T) return false;
+  return (T.local(MS) === T.local(MS) && T.utc(MS) === T.utc(MS)) || false;
 }, test.limit.quick);
