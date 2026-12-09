@@ -34,3 +34,12 @@ test.run('it hands out create and nothing else', 0.2, function () {
   const S = load({ 'spirit/element/search/script/list/script.js': { create: function () { return null; } } });
   return (Object.keys(S).join(',') === 'create') || false;
 }, test.limit.quick);
+// goal/G49.58, box v54, step 2: the script search reads testicle's script table; the list of files with a production filter, which read
+// the page's file cache and lacked 25 scripts, is deleted.
+test.run('the script list built on the file list is gone: spirit/element/search/script/list/script.js does not exist', 0.2, function () {
+  return !fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'script', 'list', 'script.js'));
+}, test.limit.quick);
+test.run('the script search asks testicle.script.search', 0.4, function () {
+  const src = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
+  return /script\.search/.test(src) || false;
+}, test.limit.quick);
