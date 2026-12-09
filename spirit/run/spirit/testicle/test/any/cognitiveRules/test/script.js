@@ -65,13 +65,13 @@ async function said(scriptPath) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, severity: severity, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, severity: severity, body: async function () { return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { limit: test.limit, run: function (t, severity, body, limit, opts) { kept.push({ title: t, severity: severity, body: body, opts: opts }); }, over: function (t, severity, files, judge) { kept.push({ title: t, severity: severity, body: async function () { return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
   const out = [];
   for (const k of kept) {
     let ok = null;
     try { ok = (await k.body()) === true; } catch (e) { ok = null; }
-    out.push({ title: k.title, severity: k.severity, ok: ok });
+    out.push({ title: k.title, severity: k.severity, ok: ok, suite: k.opts && k.opts.suite });
   }
   return out;
 }
@@ -138,4 +138,9 @@ test.run('the gaps of one script do not make another script red', 0.5, async fun
   const a = await said(CLEAN);
   const b = await said(GAPS);
   return (a !== null && b !== null && titles(a).indexOf(P + 'the doc says 3 rows, the code answers 5') === -1 && a.every(function (x) { return x.ok === true; }) && b.length === 2) || false;
+}, test.limit.quick);
+const SUITE = 'spirit/testicle/test/any/cognitiveRules/script.js';
+test.run('every row it files is handed its own suite, the cognitiveRules script, so testicle can set them apart from the code\'s: a gap, "to be re-judged", "no spec" and "judged, nothing wrong" alike', 0.5, async function () {
+  const all = [].concat(await said(GAPS) || [], await said(STALE_SCRIPT) || [], await said(NOSPEC) || [], await said(CLEAN) || []);
+  return (all.length === 5 && all.every(function (r) { return r.suite === SUITE; })) || false;
 }, test.limit.quick);

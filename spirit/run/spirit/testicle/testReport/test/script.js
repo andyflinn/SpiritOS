@@ -138,6 +138,17 @@ const GENERAL_TWO = [
   "test.forScript('probe/twice.js', function () { test.run('a rule per script', 0.4, function () { return false; }, 1000); });",
 ].join('\n');
 
+// A ROW WITH A SUITE OF ITS OWN (goal/G49.65, box v23: cognitiveRules' rows are filed under the cognitiveRules script, not under the runner): test.run takes opts.suite,
+// and the result is reported with that suite; a row with no opts.suite keeps the suite file that ran it.
+const OWN_SUITE = [
+  "'use strict';",
+  "const test = " + REPORTER_FROM(2) + ";",
+  "test.forScript('probe/probe.js', function () {",
+  "  test.run('a row with a suite of its own', 0.4, function () { return false; }, 1000, { suite: 'spirit/zz/ownSuite/script.js' });",
+  "  test.run('a row with none', 0.4, function () { return false; }, 1000);",
+  "});",
+].join('\n');
+
 // A WHOLE-TREE CHECK OVER A LIST OF FILES (goal/G49.27; Andy: "why cannot a "whole-tree-red" set a testicle row for the failing
 // script and itself as the suite?"; the shape, cw reviewed: test.over(title, severity, files, judge, limit, opts), each file the
 // judge answers false for a red row of its own under that file, none for a file it answers true for; none false, one green
@@ -191,6 +202,7 @@ function scratchTree(port) {
   // A general test is named <name>-sibling-<what>.js beside ./<name>.js: spirit/script.js is in the copy.
   put('spirit/test/script-sibling-zzProbeRules.js', GENERAL);
   put('spirit/test/script-sibling-zzProbeTwo.js', GENERAL_TWO);
+  put('spirit/test/script-sibling-zzProbeOwn.js', OWN_SUITE);
   return { root: root, run: run };
 }
 
@@ -440,6 +452,20 @@ test.run('a general test reports the first script\'s success at the time it know
   const first = o.findIndex(function (x) { return x.verb === 'success' && x.args.script === 'probe/probe.js'; });
   const second = o.findIndex(function (x) { return x.verb === 'set' && x.args.script === 'probe/twice.js'; });
   return (first !== -1 && second !== -1 && first < second) || false;
+}, test.limit.quick);
+
+const ownSets = function (title) { return ((W.node && W.node.sets) || []).filter(function (x) { return x && x.test === title; }); };
+test.run('a general test with a row that has a suite of its own runs', 0.2, async function () {
+  W.own = await runSuite(W.tree.run, 'spirit/test/script-sibling-zzProbeOwn.js', ['probe/probe.js']);
+  return /Test completed\./.test(W.own.out) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a row run with opts.suite is reported under that suite', 0.4, function () {
+  const got = ownSets('a row with a suite of its own');
+  return (got.length === 1 && got[0].suite === 'spirit/zz/ownSuite/script.js' && got[0].script === 'probe/probe.js') || false;
+}, test.limit.quick);
+test.run('a row run with no opts.suite is reported under the suite file that ran it, as before', 0.4, function () {
+  const got = ownSets('a row with none');
+  return (got.length === 1 && got[0].suite === 'spirit/test/script-sibling-zzProbeOwn.js') || false;
 }, test.limit.quick);
 
 // ── A WHOLE-TREE CHECK OVER A LIST OF FILES (goal/G49.27, test.over; OVER above) ──
