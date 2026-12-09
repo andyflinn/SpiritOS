@@ -114,11 +114,11 @@ test.run('fs.search with no words is the whole tree in path order, a folder with
   const got = keys(N.fsSearch({ q: '' }));
   return short(got) === short(['app/', 'app/big.txt', 'app/code.js', 'app/notes.txt', 'app/picture.png', 'app/quokka.txt']) || false;
 }, test.limit.quick);
-test.run('fs.search by words ranks the entries, best first, an entry that fits only faintly after it (goal/G49.58: a shared character shows a faint match)', 0.2, function () {
+test.run('fs.search by words ranks the entries, best first, and leaves out an entry that does not match', 0.2, function () {
   const r = N.fsSearch({ q: 'quokka' });
   const tree = [{ name: 'zz', relativePath: 'zz', kind: 'file' }, { name: 'quokka.txt', relativePath: 'app/quokka.txt', kind: 'file' }];
   const two = keys(searches(JOBS, tree).fsSearch({ q: 'quokka.txt' }));
-  return (keys(r)[0] === 'app/quokka.txt' && two[0] === 'app/quokka.txt') || false;
+  return (keys(r)[0] === 'app/quokka.txt' && short(two) === short(['app/quokka.txt'])) || false;
 }, test.limit.quick);
 test.run('fs.search\'s words are a person\'s, not a pattern: * and ? match nothing special', 0.2, function () {
   const got = keys(N.fsSearch({ q: '*.png' }));
