@@ -43,8 +43,7 @@ async function ask(script, agent) {
   const doc = dir + '/test/script.md';
   const own = dir + '/test/script.js';
   if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no test/script.md' };
-  const size = function (file) { try { return fs.statSync(path.join(RUN, file)).size; } catch (e) { return 0; } };
-  const sizes = [size(script), size(own), size(doc)];
+  const sizes = [sizeOf(script), sizeOf(own), sizeOf(doc)];
   tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
   const args = { job: JOB_FILE, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
   const until = Date.now() + WAIT_MS;
@@ -58,6 +57,15 @@ async function ask(script, agent) {
       return why(e);
     }
   }
+}
+
+function sizeOf(file) {
+  try { return fs.statSync(path.join(RUN, file)).size; } catch (e) { return 0; }
+}
+
+function weightOf(script) {
+  const dir = path.posix.dirname(script);
+  return sizeOf(script) + sizeOf(dir + '/test/script.js') + sizeOf(dir + '/test/script.md');
 }
 
 function lasting(ms) {
@@ -82,9 +90,13 @@ async function goThrough(given) {
   let skipped = 0;
   const reasons = [];
   let began = 0;
+  const weights = list.map(weightOf);
+  const total = weights.reduce(function (a, b) { return a + b; }, 0);
+  let done = 0;
   for (let k = 0; k < list.length; k += 1) {
     let estimate = '';
-    if (list.length > 1) estimate = k === 0 ? ', estimating' : ', about ' + lasting((Date.now() - began) / k * (list.length - k)) + ' left';
+    if (k > 0) done += weights[k - 1];
+    if (list.length > 1) estimate = k === 0 || done === 0 ? ', estimating' : ', about ' + lasting((Date.now() - began) / done * (total - done)) + ' left';
     tell('progress', list[k] + ' (' + (k + 1) + ' of ' + list.length + ')' + estimate);
     const refused = await ask(list[k], agent);
     if (k === 0) began = Date.now();
