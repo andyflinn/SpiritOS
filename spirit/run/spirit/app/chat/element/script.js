@@ -611,7 +611,7 @@ function chMount(container) {
         search: function (body) {
           var a = body || {};
           var peer = chPeer;
-          if (!peer || !String(a.text || '').trim()) return Promise.resolve({ status: 200, body: { items: [], more: false } });
+          if (!peer) return Promise.resolve({ status: 200, body: { items: [], more: false } });
           return chAsk('chat.search', { peer: peer, text: String(a.text || ''), who: String(a.who || '') }).then(function (b) {
             var items = chItemsToLines((b && b.items) || []).map(function (l) {
               l.peer = peer;

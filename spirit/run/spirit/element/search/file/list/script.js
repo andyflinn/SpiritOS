@@ -64,7 +64,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   // Through the spirit object (goal/G32.2): spirit.requireScript('spirit/fs/script.js')'s answer.search answers the reply's body.
   function search(args, found) {
     var a = args || {};
-    if (!a.contents || !a.q) { found(Object.create(null), Object.create(null)); return Promise.resolve({ status: 200, body: { ok: true, items: [], more: false } }); }
+    if (!a.contents) { found(Object.create(null), Object.create(null)); return Promise.resolve({ status: 200, body: { ok: true, items: [], more: false } }); }
     return spirit.readyPromise.then(function () { return keepAnswer('spirit/fs/script.js'); }).then(function (s) { return s.search({ q: a.q || '', contents: a.contents || '' }); }).then(function (body) {
       body = body || {};
       var F = fsReads();
