@@ -1,6 +1,6 @@
 'use strict';
 require('../../../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one painter of a time (goal/G49.59, dates everywhere)
 
 // spirit/run/spirit/app/pullOrigin/engine/script.js
 // goal/G47.1: ONE RUN THAT BRINGS THE CLONE IT LIVES IN TO THE FRONT OF master, AND PUTS ITS OWNER'S CHANGES ON ORIGIN.
@@ -50,7 +50,8 @@ const IN_PROGRESS = [
 ];
 
 function gitPath(repo, p) { const r = (git(['rev-parse', '--git-path', p], repo).stdout || '').trim(); return r ? path.resolve(repo, r) : ''; }
-function stamp() { return spiritTime.iso(Date.now()).replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-'); }
+// 20261209-110203: the UTC time of now, by the one painter of a time (goal/G49.59)
+function stamp() { return spiritTime.utc(Date.now()).replace(/ UTC$/, '').replace(/[-:]/g, '').replace(' ', '-'); }
 function keepOnBranch(repo, rev) {
   const name = 'pullOrigin-' + stamp();
   return ok(git(['branch', name, rev], repo)) ? name : '';

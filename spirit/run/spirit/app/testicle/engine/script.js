@@ -1,6 +1,6 @@
 'use strict';
 require('../../../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one painter of a time (goal/G49.59, dates everywhere)
 
 // spirit/run/spirit/app/testicle/engine/script.js
 // TESTICLE'S ENGINE (goal/G47.1, the server cycle; moved out of its server by goal/G49.36: "the engine work in that server, the queue,
@@ -784,7 +784,7 @@ function killJob(j) {
 // OF THEM. KILL THEM. NOBODY READ THAT SHIT, THEY SHOULD NOT EXIST."): every error the runner meets is said on its
 // stderr, and an error nothing caught is said there before the process ends.
 function logError(where, e) {
-  const line = spiritTime.iso(Date.now()) + ' ' + where + (e ? ': ' + ((e && e.stack) || e) : '') + '\n';
+  const line = spiritTime.utc(Date.now()) + ' ' + where + (e ? ': ' + ((e && e.stack) || e) : '') + '\n';
   console.error('testicle: ' + line.trim());
 }
 process.on('uncaughtException', function (e) { logError('uncaught', e); process.exit(1); });

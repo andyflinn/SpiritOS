@@ -70,7 +70,7 @@
 
 // The spirit object first (goal/G43.32): every other part of the tree through spirit.requireScript.
 require('../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
+const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one painter and parser of a time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 const fs = require('fs');
 const path = require('path');
 
@@ -101,10 +101,10 @@ function dbPath(rootDir) {
 // and any field not named here, goes to `extra` as JSON: nothing is lost
 // and nothing is reshaped.
 const TRAFFIC_TYPES = {
-  at: 'text', dir: 'text', kind: 'text', peer: 'text', relay: 'text', hash: 'text', outcome: 'text',
+  at: 'int', dir: 'text', kind: 'text', peer: 'text', relay: 'text', hash: 'text', outcome: 'text',
   status: 'int', code: 'text', ms: 'int', payload: 'text', bytes: 'int',
   event: 'text', label: 'text', invite: 'text', key: 'text', why: 'text', owner: 'bool',
-  revoked: 'int', invitesRevoked: 'int', expiresAt: 'text', cause: 'text', mark: 'text',
+  revoked: 'int', invitesRevoked: 'int', expiresAt: 'int', cause: 'text', mark: 'text',
 };
 const TRAFFIC_COLUMNS = Object.keys(TRAFFIC_TYPES);
 const SQL_TYPE = { text: 'TEXT', int: 'INTEGER', bool: 'INTEGER' };
@@ -360,6 +360,34 @@ function open(rootDir, opts) {
   //     the file's (MAX_DB_BYTES, goal/G30.19): past it the oldest rows go
   //     (shedToCap, below).
   //
+  // THE OLD TEXT TIMES OF THIS TABLE, MIGRATED ONCE (goal/G49.59; Andy, 2026-12-09 13:44: "date stuff EVERYWHERE as integers"; 12:18: "transferred once to the new integers so that no
+  // code ever references the strings anymore"). A node.db made before kept at and expiresAt of a row as text: a copy of the file is made beside it first (node.db.before-dates, kept once), the
+  // rows are read into a table of the same shape with both as numbers, and the old table is dropped. A ROW WHOSE TEXT DOES NOT PARSE TAKES ITS NEIGHBOUR'S TIME (Andy, 12:19): the nearest
+  // row before it that parsed, else after it, else 0 (spirit/time/script.js fromTexts). A db with the numbers already is left as it is.
+  (function migrateTrafficTimes() {
+    const cols = db.prepare('PRAGMA table_info(traffic)').all();
+    const at = cols.filter(function (c) { return c.name === 'at'; })[0];
+    if (!at || String(at.type).toUpperCase() !== 'TEXT') return;
+    db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+    if (!fs.existsSync(dbPath(rootDir) + '.before-dates')) fs.copyFileSync(dbPath(rootDir), dbPath(rootDir) + '.before-dates');
+    const rows = db.prepare('SELECT * FROM traffic ORDER BY seq').all();
+    const created = spiritTime.fromTexts(rows.map(function (r) { return r.at; }));
+    db.exec('BEGIN');
+    try {
+      db.exec('CREATE TABLE traffic_new (seq INTEGER PRIMARY KEY AUTOINCREMENT, ' + TRAFFIC_COLUMNS.map(function (c) { return '"' + c + '" ' + SQL_TYPE[TRAFFIC_TYPES[c]]; }).join(', ') + ', extra TEXT)');
+      const names = ['seq'].concat(TRAFFIC_COLUMNS, ['extra']);
+      const put = db.prepare('INSERT INTO traffic_new (' + names.map(function (c) { return '"' + c + '"'; }).join(', ') + ') VALUES (' + names.map(function () { return '?'; }).join(', ') + ')');
+      rows.forEach(function (r, i) {
+        put.run.apply(put, names.map(function (c) {
+          if (c === 'at') return created[i];
+          if (c === 'expiresAt') { if (r.expiresAt === null || r.expiresAt === undefined || r.expiresAt === '') return null; const t = Date.parse(String(r.expiresAt)); return isFinite(t) ? t : created[i]; }
+          return r[c] === undefined ? null : r[c];
+        }));
+      });
+      db.exec('DROP TABLE traffic; ALTER TABLE traffic_new RENAME TO traffic;');
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+  }());
   // EACH VALUE IN ITS OWN TYPE, NULL when absent (TRAFFIC_TYPES above), so a
   // row reads back exactly as it was written (true stays true, 3 stays 3)
   // and a reader cannot tell a table row from a file row.
@@ -787,11 +815,11 @@ function open(rootDir, opts) {
         return seq;
       },
       all: function () { return tq.all.all().map(trafficRow); },
-      // The indexed reads (transport/R19.4). `since` is an ISO time, '' for all.
+      // The indexed reads (transport/R19.4). `since` is a UTC time, milliseconds since 1970, 0 for all.
       byHash: function (hash) { return tq.byHash.all(String(hash || '')).map(trafficRow); },
-      arrivals: function (since, limit) { return tq.arrivals.all(String(since || ''), Number(limit) || 200).map(trafficRow); },
-      untaken: function () { return tq.untaken.all(spiritTime.iso(Date.now() - BACKLOG_MS)).map(trafficRow); },
-      lastAt: function () { const r = tq.lastAt.get(); return (r && r.at) || ''; },
+      arrivals: function (since, limit) { return tq.arrivals.all(Number(since) || 0, Number(limit) || 200).map(trafficRow); },
+      untaken: function () { return tq.untaken.all(Date.now() - BACKLOG_MS).map(trafficRow); },
+      lastAt: function () { const r = tq.lastAt.get(); return Number(r && r.at) || 0; },
       count: function () { return tq.count.get().n; },
       bytes: function () { return tq.bytes.get().n; },
     },

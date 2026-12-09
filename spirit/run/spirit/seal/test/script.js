@@ -37,7 +37,7 @@ test.run('what is carried does not hold the text', 0.2, function () {
 }, test.limit.quick);
 test.run('the recipient opens it: the text, and the time it was sealed', 0.2, function () {
   const o = S.open(BOB.priv, FROM, TO, W);
-  return (!!o && o.text === TEXT && o.at === AT.toISOString()) || false;
+  return (!!o && o.text === TEXT && o.at === AT.getTime()) || false;
 }, test.limit.quick);
 test.run('it opens from its JSON text as well', 0.2, function () {
   const o = S.open(BOB.priv, FROM, TO, JSON.stringify(W));
@@ -46,7 +46,7 @@ test.run('it opens from its JSON text as well', 0.2, function () {
 test.run('with no time given, the time sealed is now', 0.2, function () {
   const before = Date.now();
   const o = S.open(BOB.priv, FROM, TO, S.seal(BOB.pub, FROM, TO, 'x'));
-  const at = o ? Date.parse(o.at) : NaN;
+  const at = o ? o.at : NaN;
   return (at >= before - 1000 && at <= Date.now() + 1000) || false;
 }, test.limit.quick);
 test.run('each seal is its own: the same text twice gives another throwaway key, nonce and ciphertext', 0.2, function () {

@@ -33,8 +33,6 @@ test.run('in a page, run as the loader runs it, the browser seal puts out suppor
   if (!fs.existsSync(FILE)) return false;
   const win = vm.createContext({ crypto: globalThis.crypto, TextEncoder: TextEncoder, TextDecoder: TextDecoder, btoa: btoa, atob: atob, Uint8Array: Uint8Array, Promise: Promise, JSON: JSON, Buffer: Buffer, spirit: {} });
   win.window = win;
-  // A page has the spirit object; the seal asks it for the one door of an ISO time (goal/G49.59).
-  win.spirit = { requireScript: function (p) { return Promise.resolve(LOADER.requireScript(p)); } };
   let S;
   try { S = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').runAsPage(SUBJECT, win); }
   catch (e) { return false; }

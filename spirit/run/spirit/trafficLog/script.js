@@ -4,7 +4,6 @@
 // inside one function, and what it hands out goes onto the spirit object or module.exports, never the window.
 (function () {
 require('../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 // spirit/run/spirit/trafficLog/script.js
 // What this node sent and what it received. Personal nodes only.
@@ -116,7 +115,7 @@ function readAll(rootDir) {
   // the order rows were written in. The sort is stable: a batch of marks
   // sharing one stamp keeps its order.
   return rows.sort(function (a, b) {
-    var x = String(a && a.at || ''), y = String(b && b.at || '');
+    var x = Number(a && a.at || 0), y = Number(b && b.at || 0);
     return x < y ? -1 : x > y ? 1 : 0;
   });
 }
@@ -197,7 +196,7 @@ function createTrafficLog(opts) {
       // The table's newest row carries its highest stamp (transport/R19.4):
       // one indexed look, not a read of every row.
       var tb = table(rootDir, false);
-      var last = tb ? Date.parse(tb.lastAt()) : 0;
+      var last = tb ? Number(tb.lastAt()) : 0;
       if (last > high) high = last;
     } catch (e) { /* unreadable: the clock is as good a start as any */ }
     return high;
@@ -208,8 +207,7 @@ function createTrafficLog(opts) {
   // Each reader that wants a few rows asks node.db for exactly those, by
   // the partial index made for it, instead of reading every row and
   // filtering. The answers are the same as filtering read().
-  function sinceIso(ms) { return ms ? spiritTime.iso(ms) : ''; }
-  function byTime(a, b) { return Date.parse(a.at) - Date.parse(b.at); }
+  function byTime(a, b) { return Number(a.at) - Number(b.at); }
   // Folds `takenAt` onto rows from their marks, as historyOf does.
   function foldTaken(rows, marks) {
     return rows.map(function (row) {
@@ -235,7 +233,7 @@ function createTrafficLog(opts) {
     var ms = clock();
     if (!(ms > lastMs)) ms = lastMs + 1;
     lastMs = ms;
-    return spiritTime.iso(ms);
+    return ms;
   }
 
   // THE GATE. Read the comment at the top of this file before removing
@@ -323,7 +321,7 @@ function createTrafficLog(opts) {
 
   // WHAT A CLIENT HAS NOT SEEN YET, oldest first.
   //
-  // `since` is an ISO timestamp — a position, not a filter on content.
+  // `since` is a UTC time, milliseconds since 1970 — a position, not a filter on content.
   // Deliberately NOT filtered by `packet.app`:
   //
   //   Andy: "only an entity that knows the internal package structure
@@ -338,13 +336,13 @@ function createTrafficLog(opts) {
   // packet must never reach an app at all.
   function arrivals(opts) {
     var o = opts || {};
-    var since = typeof o.since === 'string' ? Date.parse(o.since) : 0;
+    var since = typeof o.since === 'number' && isFinite(o.since) ? o.since : 0;
     var limit = Number(o.limit) > 0 ? Math.min(Number(o.limit), 500) : 200;
     var marks = Object.create(null);
     var tb = table(rootDir, false);
     if (!tb) return [];
     var rows = [];
-    try { rows = tb.arrivals(sinceIso(since), limit); } catch (e) { rows = []; }
+    try { rows = tb.arrivals(since, limit); } catch (e) { rows = []; }
     rows.sort(byTime);
     rows = rows.slice(0, limit);
     // Their marks: one look by the hash index per row handed back.

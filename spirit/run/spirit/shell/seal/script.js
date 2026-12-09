@@ -63,15 +63,12 @@ if (typeof require === 'function') require('../../script.js'); // node only: a p
 
   // Sealed to the recipient's seal key, as spirit/seal/script.js seal(toSealKey, fromKey, toKey, text).
   function seal(toSealKey, fromKey, toKey, text) {
-    return Promise.resolve(root.spirit.requireScript('spirit/time/script.js')).then(function (T) { return sealAt(T.iso(Date.now()), toSealKey, fromKey, toKey, text); });
-  }
-  function sealAt(at, toSealKey, fromKey, toKey, text) {
     return subtle.generateKey(X, true, ['deriveBits']).then(function (eph) {
       return subtle.exportKey('spki', eph.publicKey).then(function (spki) {
         var e = toB64(spki);
         return aesKey(eph.privateKey, toSealKey, e, toSealKey, fromKey, toKey).then(function (key) {
           var nonce = root.crypto.getRandomValues(new Uint8Array(12));
-          var doc = JSON.stringify({ at: at, text: String(text) });
+          var doc = JSON.stringify({ at: Date.now(), text: String(text) });
           return subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: associated(fromKey, toKey) }, key, utf8(doc)).then(function (c) {
             return { sealed: 1, e: e, n: toB64(nonce), c: toB64(c) };
           });
@@ -89,7 +86,7 @@ if (typeof require === 'function') require('../../script.js'); // node only: a p
       return subtle.decrypt({ name: 'AES-GCM', iv: fromB64(v.n), additionalData: associated(fromKey, toKey) }, key, fromB64(v.c));
     }).then(function (plain) {
       var doc = JSON.parse(new TextDecoder().decode(plain));
-      return doc && typeof doc.text === 'string' ? { at: String(doc.at || ''), text: doc.text } : null;
+      return doc && typeof doc.text === 'string' ? { at: Number(doc.at) || 0, text: doc.text } : null;
     }).catch(function () { return null; });
   }
 

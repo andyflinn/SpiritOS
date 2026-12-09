@@ -277,9 +277,9 @@ test.run('clear empties the table and answers how many went', 0.4, function () {
 // ── traffic, the node log ──
 test.run('a log row reads back exactly as written, types and unnamed fields kept', 0.8, function () {
   W.t = nodeStore.open(home());
-  const a = W.t.traffic.add({ at: '2020-01-01T00:00:00.000Z', dir: 'out', kind: 'peer', hash: 'h1', status: 200, owner: true,
+  const a = W.t.traffic.add({ at: 1577836800000, dir: 'out', kind: 'peer', hash: 'h1', status: 200, owner: true,
     ms: 0, why: 'w', custom: { deep: [1, 2] }, other: 'x' });
-  const b = W.t.traffic.add({ at: '2020-01-01T00:00:01.000Z', status: 'not a number', owner: false, bytes: 12 });
+  const b = W.t.traffic.add({ at: 1577836801000, status: 'not a number', owner: false, bytes: 12 });
   const all = W.t.traffic.all();
   const r0 = all[0] || {};
   const r1 = all[1] || {};
@@ -294,22 +294,22 @@ test.run('a null log row is an empty row', 0.4, function () {
   return (W.t.traffic.count() === n + 1 && last && Object.keys(last).length === 0) || false;
 }, test.limit.quick);
 test.run('byHash answers the rows of that hash, and none for an empty hash', 0.4, function () {
-  W.t.traffic.add({ at: '2020-01-01T00:00:02.000Z', hash: 'h1', dir: 'in' });
-  W.t.traffic.add({ at: '2020-01-01T00:00:03.000Z', hash: '' });
+  W.t.traffic.add({ at: 1577836802000, hash: 'h1', dir: 'in' });
+  W.t.traffic.add({ at: 1577836803000, hash: '' });
   return (W.t.traffic.byHash('h1').length === 2 && W.t.traffic.byHash('').length === 0 && W.t.traffic.byHash(null).length === 0) || false;
 }, test.limit.quick);
 test.run('arrivals answers only delivered rows that came in, after a time, at most the limit', 0.4, function () {
-  W.t.traffic.add({ at: '2020-03-01T00:00:01.000Z', dir: 'in', outcome: 'delivered', hash: 'd1' });
-  W.t.traffic.add({ at: '2020-03-01T00:00:02.000Z', dir: 'out', outcome: 'delivered', hash: 'd2' });
-  W.t.traffic.add({ at: '2020-03-01T00:00:03.000Z', dir: 'in', outcome: 'refused', hash: 'd3' });
-  W.t.traffic.add({ at: '2020-03-01T00:00:04.000Z', dir: 'in', outcome: 'delivered', hash: 'd4' });
-  const all = W.t.traffic.arrivals('', 10).map(function (r) { return r.hash; }).join(',');
-  const one = W.t.traffic.arrivals('2020-03-01T00:00:01.000Z', 1).map(function (r) { return r.hash; }).join(',');
+  W.t.traffic.add({ at: 1583020801000, dir: 'in', outcome: 'delivered', hash: 'd1' });
+  W.t.traffic.add({ at: 1583020802000, dir: 'out', outcome: 'delivered', hash: 'd2' });
+  W.t.traffic.add({ at: 1583020803000, dir: 'in', outcome: 'refused', hash: 'd3' });
+  W.t.traffic.add({ at: 1583020804000, dir: 'in', outcome: 'delivered', hash: 'd4' });
+  const all = W.t.traffic.arrivals(0, 10).map(function (r) { return r.hash; }).join(',');
+  const one = W.t.traffic.arrivals(1583020801000, 1).map(function (r) { return r.hash; }).join(',');
   return (all === 'd1,d4' && one === 'd4') || false;
 }, test.limit.quick);
 test.run('untaken answers the last day\'s delivered arrivals with no taken mark, oldest first', 0.4, function () {
   const now = Date.now();
-  const iso = function (ms) { return new Date(ms).toISOString(); };
+  const iso = function (ms) { return ms; };
   W.t.traffic.add({ at: iso(now - 2 * DAY), dir: 'in', outcome: 'delivered', hash: 'old' });
   W.t.traffic.add({ at: iso(now - 2000), dir: 'in', outcome: 'delivered', hash: 'u2' });
   W.t.traffic.add({ at: iso(now - 3000), dir: 'in', outcome: 'delivered', hash: 'u1' });
@@ -320,9 +320,9 @@ test.run('untaken answers the last day\'s delivered arrivals with no taken mark,
 test.run('lastAt answers the newest stamp, and an empty log none', 0.4, function () {
   const e = nodeStore.open(home());
   const empty = e.traffic.lastAt();
-  e.traffic.add({ at: '2021-01-01T00:00:00.000Z' });
-  e.traffic.add({ at: '2020-01-01T00:00:00.000Z' });
-  const ok = empty === '' && e.traffic.lastAt() === '2021-01-01T00:00:00.000Z' && e.traffic.count() === 2 && e.traffic.bytes() > 0;
+  e.traffic.add({ at: 1609459200000 });
+  e.traffic.add({ at: 1577836800000 });
+  const ok = empty === 0 && e.traffic.lastAt() === 1609459200000 && e.traffic.count() === 2 && e.traffic.bytes() > 0;
   e.close();
   return ok || false;
 }, test.limit.quick);
@@ -334,7 +334,7 @@ test.run('the file never grows past its cap: the oldest log rows go, never the o
   let first = 0;
   let last = 0;
   for (let i = 0; i < 110; i += 1) {
-    last = s.traffic.add({ at: '2020-01-01T00:00:00.000Z', hash: 'big' + i, payload: big });
+    last = s.traffic.add({ at: 1577836800000, hash: 'big' + i, payload: big });
     if (!first) first = last;
     if (s.fileBytes() > nodeStore.MAX_DB_BYTES) over = true;
   }
@@ -978,3 +978,24 @@ test.after(function () {
   try { fs.rmSync(tempFolder.path('spirit/test/nodeStore'), { recursive: true, force: true }); } catch (e) { /* the OS clears temp */ }
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* scratch */ }
 });
+
+// ── goal/G49.59 (Andy 13:44: "date stuff EVERYWHERE as integers", 12:19: "a row whose text does not parse, set it to its neighbour") ──
+test.run('a node.db made before, whose traffic rows keep at and expiresAt as text, is opened with numbers, an unparsed time taking its neighbour\'s, a copy kept beside it', 0.4, function () {
+  const h = home();
+  fs.mkdirSync(path.join(h, 'spirit', 'state'), { recursive: true });
+  const file = nodeStore.dbPath(h);
+  const old = new DatabaseSync(file);
+  old.exec('CREATE TABLE traffic (seq INTEGER PRIMARY KEY AUTOINCREMENT, "at" TEXT, "dir" TEXT, "kind" TEXT, "peer" TEXT, "relay" TEXT, "hash" TEXT, "outcome" TEXT, "status" INTEGER, "code" TEXT, "ms" INTEGER, "payload" TEXT, "bytes" INTEGER, "event" TEXT, "label" TEXT, "invite" TEXT, "key" TEXT, "why" TEXT, "owner" INTEGER, "revoked" INTEGER, "invitesRevoked" INTEGER, "expiresAt" TEXT, "cause" TEXT, "mark" TEXT, extra TEXT)');
+  const put = old.prepare('INSERT INTO traffic ("at", "hash", "expiresAt") VALUES (?, ?, ?)');
+  put.run('2026-11-01T10:00:00.000Z', 'm1', null);
+  put.run('garbage', 'm2', '2026-11-02T10:00:00.000Z');
+  put.run('2026-11-01T10:05:00.000Z', 'm3', null);
+  old.close();
+  const s = nodeStore.open(h);
+  const rows = s.traffic.all();
+  s.close();
+  const t = function (x) { return Date.parse(x); };
+  return rows.length === 3 && rows[0].at === t('2026-11-01T10:00:00.000Z') && rows[1].at === t('2026-11-01T10:00:00.000Z') && rows[2].at === t('2026-11-01T10:05:00.000Z')
+    && rows[1].expiresAt === t('2026-11-02T10:00:00.000Z') && rows[0].expiresAt === undefined
+    && fs.existsSync(file + '.before-dates') || false;
+}, test.limit.quick);

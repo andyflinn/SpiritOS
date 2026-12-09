@@ -23,7 +23,6 @@
 // Each line that moved the path is logged as if typed at the root, "path app.agent" (the box: "logs the command as path
 // app.agent"); the root itself as "path <<". The newest 256 are kept.
 require('../../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 const fs = require('fs');
 const path = require('path');
 // WHAT IT LOADS, HELD HERE (goal/G49.46; Andy: "re-requiring is STRICTLY forbidden."): the two branches asked once as this
@@ -47,7 +46,13 @@ const POINTER = path.join(RUN, 'spirit', 'state', 'console', 'since.json');
 const POINTER_TRIES = 100;
 const POINTER_WAIT_MS = 50;
 function pointer() {
-  try { const v = JSON.parse(fs.readFileSync(POINTER, 'utf8')); return v && typeof v.since === 'string' ? v.since : ''; } catch (e) { return ''; }
+  // THE POINTER IS A UTC TIME, milliseconds since 1970 (goal/G49.59: date stuff everywhere as integers); one written before, as text, is read as the time it said, once.
+  try {
+    const v = JSON.parse(fs.readFileSync(POINTER, 'utf8'));
+    if (v && typeof v.since === 'number' && isFinite(v.since)) return v.since;
+    const t = v && typeof v.since === 'string' ? Date.parse(v.since) : 0;
+    return isFinite(t) ? t : 0;
+  } catch (e) { return 0; }
 }
 function pointerWritten(since) {
   fs.mkdirSync(path.dirname(POINTER), { recursive: true });
@@ -402,12 +407,12 @@ function waitCommand(s, words, line) {
   process.once('exit', unlock);
   const log = trafficLog.createTrafficLog({ rootDir: RUN });
   // THE FIRST WAIT STARTS AT THE NEWEST ROW (the box): with no pointer, now.
-  if (!s.since) { s.since = spiritTime.iso(Date.now()); pointerWritten(s.since); }
+  if (!s.since) { s.since = Date.now(); pointerWritten(s.since); }
   const deadline = Date.now() + s.timeout * 1000;
   const notes = [];
   // Rows shed under the pointer (the box: "when the pointer is older than the oldest row left, the wait says rows were shed").
   const oldest = (log.arrivals({ limit: 1 }) || [])[0];
-  if (oldest && Date.parse(oldest.at) > Date.parse(s.since)) notes.push({ shed: true, since: s.since, oldest: oldest.at });
+  if (oldest && Number(oldest.at) > s.since) notes.push({ shed: true, since: s.since, oldest: oldest.at });
   // A WAIT WRITES ITS POINTER ALONE (the wait-rows changed while it ran stay as they were changed): the state is read
   // again when the pointer is written, and only since, and the history line once something matched, change in it.
   // A STATE FILE HELD OPEN ELSEWHERE IS NO END OF THE WAIT (Windows answers EBUSY or EPERM while another process, the node's own

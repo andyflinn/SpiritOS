@@ -104,7 +104,7 @@ test.run('a row names its time, direction, kind, peer, relay, hash and outcome, 
   const log = T.createTrafficLog({ rootDir: scratch() });
   const r = log.note({ dir: 'in', kind: 'reply', peer: 7, relay: 'https://r', hash: 99, outcome: 'delivered' });
   const back = log.read()[0] || {};
-  return (typeof r.at === 'string' && !isNaN(Date.parse(r.at)) && r.dir === 'in' && r.kind === 'reply' && r.peer === '7' &&
+  return (Number.isInteger(r.at) && r.at > 0 && r.dir === 'in' && r.kind === 'reply' && r.peer === '7' &&
     r.relay === 'https://r' && r.hash === '99' && r.outcome === 'delivered' && same(back, r)) || false;
 }, test.limit.quick);
 test.run('a direction that is not in is out, and a kind that is not reply is request', 0.4, function () {
@@ -177,7 +177,7 @@ test.run('a packet row does not take an owner event\'s facts', 0.4, function () 
 test.run('two rows written in one millisecond get distinct, increasing times', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch(), now: function () { return 1000; } });
   const a = log.note({ hash: 'a' }); const b = log.note({ hash: 'b' }); const c = log.note({ hash: 'c' });
-  return (a.at === new Date(1000).toISOString() && b.at === new Date(1001).toISOString() && c.at === new Date(1002).toISOString()) || false;
+  return (a.at === 1000 && b.at === 1001 && c.at === 1002) || false;
 }, test.limit.quick);
 test.run('a clock that goes backwards never makes a time go backwards', 0.4, function () {
   let clock = 5000;
@@ -185,7 +185,7 @@ test.run('a clock that goes backwards never makes a time go backwards', 0.4, fun
   const a = log.note({ hash: 'a' }); clock = 3000;
   const b = log.note({ hash: 'b' }); clock = 9000;
   const c = log.note({ hash: 'c' });
-  return (a.at === new Date(5000).toISOString() && b.at === new Date(5001).toISOString() && c.at === new Date(9000).toISOString()) || false;
+  return (a.at === 5000 && b.at === 5001 && c.at === 9000) || false;
 }, test.limit.quick);
 test.run('a new log on the same home starts after the highest time already written, so a restart reuses no position', 0.4, function () {
   const root = scratch();
@@ -194,7 +194,7 @@ test.run('a new log on the same home starts after the highest time already writt
   nodeStore.open(root).close();
   const again = T.createTrafficLog({ rootDir: root, now: function () { return 1000; } });
   const c = again.note({ hash: 'c' });
-  return (c.at === new Date(50002).toISOString() && hashes(again.read()) === 'a,b,c') || false;
+  return (c.at === 50002 && hashes(again.read()) === 'a,b,c') || false;
 }, test.limit.quick);
 test.run('read hands every row back in the order it was written', 0.4, function () {
   let clock = 9000;
@@ -268,14 +268,14 @@ test.run('a row is marked once: taking it again marks nothing and keeps its firs
   if (!K.log) return false;
   const before = (K.log.byHash('t1') || {}).takenAt;
   const again = K.log.taken(['t1', 't2']);
-  return (again === 0 && typeof before === 'string' && (K.log.byHash('t1') || {}).takenAt === before) || false;
+  return (again === 0 && Number.isInteger(before) && (K.log.byHash('t1') || {}).takenAt === before) || false;
 }, test.limit.quick);
 test.run('the marks of one delivery share one time, later than every row before them', 0.4, function () {
   if (!K.log) return false;
   const rows = K.log.read();
   const t1 = rows.filter(function (r) { return r.hash === 't1'; })[0] || {};
   const t2 = rows.filter(function (r) { return r.hash === 't2'; })[0] || {};
-  const last = rows.map(function (r) { return r.at; }).sort().pop();
+  const last = rows.map(function (r) { return r.at; }).sort(function (x, y) { return x - y; }).pop();
   return (!!t1.takenAt && t1.takenAt === t2.takenAt && t1.takenAt > last) || false;
 }, test.limit.quick);
 test.run('taken accepts one hash on its own, and nothing to mark answers none', 0.4, function () {
@@ -292,7 +292,7 @@ test.run('a mark is not a row of history: read hands back the packets alone, the
 test.run('arrivals carry when each was taken', 0.4, function () {
   if (!K.log) return false;
   const a = K.log.arrivals();
-  return (hashes(a) === 't1,t2,t3' && a.every(function (r) { return typeof r.takenAt === 'string'; })) || false;
+  return (hashes(a) === 't1,t2,t3' && a.every(function (r) { return Number.isInteger(r.takenAt); })) || false;
 }, test.limit.quick);
 
 // ── untaken ──
@@ -330,7 +330,7 @@ test.run('byHash answers the newest row for that hash, with when it was taken', 
   const before = log.byHash('H');
   log.taken('H');
   const after = log.byHash('H') || {};
-  return (same(before, reply) && after.payload === 'answer' && after.kind === 'reply' && typeof after.takenAt === 'string' && !('mark' in after)) || false;
+  return (same(before, reply) && after.payload === 'answer' && after.kind === 'reply' && Number.isInteger(after.takenAt) && !('mark' in after)) || false;
 }, test.limit.quick);
 test.run('byHash with no hash, an empty one or an unknown one is null', 0.4, function () {
   const log = T.createTrafficLog({ rootDir: scratch() });

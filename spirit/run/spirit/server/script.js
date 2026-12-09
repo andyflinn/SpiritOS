@@ -496,9 +496,8 @@ function refuseListenError(server, port, entry) {
 // not a caption), becomes 'relay' and its machine's name, so no two relays read alike by default and no key's tail is
 // shown (goal/G40.1; rule/13: "the machine name as its default name").
 function firstDescription(kind, now) {
-  const at = spiritTime.iso((now instanceof Date ? now : new Date()).getTime());
-  // 2026-09-17T14:23:07.123Z -> 2026-09-17 14:23:07 UTC
-  return 'this ' + kind + ' described for the first time ' + at.slice(0, 10) + ' ' + at.slice(11, 19) + ' UTC';
+  // 2026-09-17 14:23:07 UTC, by the one painter of a time (goal/G49.59)
+  return 'this ' + kind + ' described for the first time ' + spiritTime.utc((now instanceof Date ? now : new Date()).getTime());
 }
 function ensureFirstRun(rootDir, opts) {
   const kind = opts && opts.kind === 'relay' ? 'relay' : 'node';

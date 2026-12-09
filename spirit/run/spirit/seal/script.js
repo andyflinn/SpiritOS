@@ -1,6 +1,5 @@
 'use strict';
 require('../script.js');
-const spiritTime = spirit.requireScript('spirit/time/script.js'); // the one writer of an ISO time (goal/G49.59, dates everywhere: toISOString stands only in the doc writers)
 
 // spirit/run/spirit/seal/script.js
 // WHAT THE RELAY CARRIES AND CANNOT READ — cycle 10, R4.
@@ -166,7 +165,8 @@ function seal(toSealKey, fromKey, toKey, text, now) {
   const nonce = crypto.randomBytes(NONCE_BYTES);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
   cipher.setAAD(associated(fromKey, toKey));
-  const at = spiritTime.iso((now instanceof Date ? now : new Date()).getTime());
+  // The sealed document's time is a UTC number, milliseconds since 1970 (goal/G49.59: date stuff everywhere as integers).
+  const at = (now instanceof Date ? now : new Date()).getTime();
   const body = Buffer.concat([
     cipher.update(Buffer.from(sealedDocument(text, at), 'utf8')),
     cipher.final(),
@@ -238,7 +238,7 @@ function open(mySealPrivate, fromKey, toKey, value) {
 
     const doc = JSON.parse(plain);
     if (!doc || typeof doc.text !== 'string') return null;
-    return { at: String(doc.at || ''), text: doc.text };
+    return { at: Number(doc.at) || 0, text: doc.text };
   } catch (e) {
     // `final()` throws when the tag does not hold, which is the check
     // doing its job. Swallowed to one answer, because a caller that

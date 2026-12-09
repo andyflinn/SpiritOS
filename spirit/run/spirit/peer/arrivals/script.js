@@ -350,7 +350,7 @@ function createArrivals(opts) {
       from: String((row && row.peer) || ''),
       fromKey: String((row && row.peer) || ''),
       text: typeof (row && row.payload) === 'string' ? row.payload : '',
-      sentAt: String((row && row.at) || ''),
+      sentAt: Number(row && row.at) || 0,
       relay: String((row && row.relay) || ''),
     });
   }
