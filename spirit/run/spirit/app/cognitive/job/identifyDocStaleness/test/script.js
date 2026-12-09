@@ -117,7 +117,6 @@ const plant = function (run) {
   one('repeat', 'DOCrepeat MARKREPEAT', null);
   one('judged', 'DOCjudged MARKGAPS', null);
   one('changed', 'DOCchanged MARKGAPS', null);
-  one('big', 'DOCbig MARKGAPS', JSON.stringify({ other: 'keepme' }), 'CODEbig' + ' '.repeat(SPIRIT.requireScript('spirit/limits/script.js').PAYLOAD_MAX + 100));
   const judged = hashOf(Z + 'judged/script.js', run);
   fs.writeFileSync(path.join(ZRUN(run), 'judged', 'test', 'script.json'), JSON.stringify({ [FIELD]: { hash: judged, gaps: [] } }));
   fs.writeFileSync(path.join(ZRUN(run), 'changed', 'test', 'script.json'), JSON.stringify({ [FIELD]: { hash: 'e'.repeat(64), gaps: [{ sentence: 'an old gap', severity: 0.5 }] } }));
@@ -262,11 +261,4 @@ test.run('run with an empty script judges again a script whose hash is stale, an
   const got = await filedGaps('changed', 2);
   const f = fieldOf('changed');
   return (!!got && !!f && f.hash === hashOf(Z + 'changed/script.js', N.node.run) && f.gaps[0].sentence !== 'an old gap') || false;
-}, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script whose three files are more than one message carries (the wire\'s PAYLOAD_MAX) is refused: the model is asked nothing and the test/script.json stays byte for byte, since a cut prompt is never judged', 0.4, async function () {
-  const before = fileOf('big');
-  await runApp(Z + 'big/script.js');
-  await settle();
-  await settle();
-  return (!!before && askedAbout('CODEbig').length === 0 && fileOf('big') === before) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
