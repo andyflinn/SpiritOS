@@ -38,7 +38,7 @@ const R = S.report({
   binding: 'disc',
   seats: { held: 1, outstanding: 2, allowance: 9, free: 6 },
   capacity: { freeMB: 100 },
-  at: '2026-11-13T08:59:00.000Z',
+  created: Date.parse('2026-11-13T08:59:00.000Z'),
   invites: INVITES,
 });
 
@@ -65,7 +65,7 @@ test.run('report counts the routes in flight', 0.2, function () {
 }, test.limit.quick);
 test.run('report gives each invite as its label, expiry and inviter, never the token itself (a token is a credential)', 0.2, function () {
   const text = JSON.stringify(R);
-  return (R.invites.length === 1 && R.invites[0].label === 'ann' && R.invites[0].expiresAt === '2026-11-20T00:00:00.000Z' && R.invites[0].invitedBy === 'owner' &&
+  return (R.invites.length === 1 && R.invites[0].label === 'ann' && R.invites[0].expires === Date.parse('2026-11-20T00:00:00.000Z') && !('expiresAt' in R.invites[0]) && R.invites[0].invitedBy === 'owner' &&
     text.indexOf('tok-') === -1 && !('token' in R.invites[0])) || false;
 }, test.limit.quick);
 test.run('report gives memory as rss, heapUsed and heapTotal, and uptime in whole seconds, from the process figures handed in', 0.2, function () {
@@ -77,7 +77,7 @@ test.run('report passes the bounds, the binding one, the seats and the capacity 
     R.meter.bytes === 10 && R.caps.members === 3) || false;
 }, test.limit.quick);
 test.run('report gives the capture time passed through to it, not a clock read here', 0.2, function () {
-  return R.at === '2026-11-13T08:59:00.000Z' || false;
+  return (R.created === Date.parse('2026-11-13T08:59:00.000Z') && !('at' in R)) || false;
 }, test.limit.quick);
 test.run('report leaves out what the relay did not report, rather than zeroing it ("not told yet" is not "nothing to tell")', 0.2, function () {
   const bare = S.report({ now: NOW });
