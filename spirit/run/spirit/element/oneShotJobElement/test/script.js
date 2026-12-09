@@ -21,7 +21,7 @@ function plant(run) {
   fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
-    "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js?' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) } }); setTimeout(function () { process.exit(0); }, 60000); return { started: true }; } },",
+    "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js?' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) + ' pick=' + String((args || {}).pick) } }); setTimeout(function () { process.exit(0); }, 3000); return { started: true }; } },",
     '}, {});', ''].join('\n'));
   const state = path.join(run, 'spirit', 'state', 'app', 'zzone');
   fs.mkdirSync(state, { recursive: true });
@@ -32,7 +32,7 @@ function plant(run) {
   ['zzFacePick', 'zzWidgetX'].forEach(function (name) {
     const el = path.join(run, 'spirit', 'element', name);
     fs.mkdirSync(el, { recursive: true });
-    fs.writeFileSync(path.join(el, 'script.js'), "'use strict';\nmodule.exports = { create: function (box, opts) { var s = document.createElement('span'); s.setAttribute('data-widget', '" + name + "'); s.setAttribute('data-face', String((opts || {}).face || '')); box.appendChild(s); return { destroy: function () { s.remove(); } }; } };\n");
+    fs.writeFileSync(path.join(el, 'script.js'), "'use strict';\nmodule.exports = { create: function (box, opts) { var s = document.createElement('span'); s.setAttribute('data-widget', '" + name + "'); s.setAttribute('data-face', String((opts || {}).face || '')); window['__opts_" + name + "'] = opts; box.appendChild(s); return { destroy: function () { s.remove(); } }; } };\n");
   });
 }
 
@@ -123,6 +123,25 @@ test.run('a widgets exception of the call draws that element for its argument, i
   const l = await look('x');
   return (l.word.widgets.length === 1 && l.word.widgets[0] === 'zzWidgetX' && l.word.inputs === 0 && l.pick.widgets.length === 1 && l.pick.widgets[0] === 'zzWidgetX') || false;
 }, test.limit.long, { why: 'the element reads the app and draws its form' });
+test.run('a value picked in a dropdown face that holds no value of its own reaches the app\'s run: the face is handed pick, and Run sends what it was told', 0.4, async function () {
+  if (!drawn) return false;
+  await chrome.evaluate('(function () { var o = window.__opts_zzFacePick; if (o && typeof o.pick === "function") o.pick({}, "spirit/relay/processor/script.js"); return true; }())');
+  await new Promise(function (r) { setTimeout(r, 3600); });
+  await typeInto('plain', 'word', 'pickedword');
+  await pressRun('plain');
+  const shown = await until(function () { return look('plain').then(function (l) { return /got pickedword pick=spirit\/relay\/processor\/script\.js/.test(l.status) ? l : null; }); }, 15000);
+  return !!shown || false;
+}, test.limit.long, { why: 'it picks, presses Run and waits for the text the app published' });
+test.run('with nothing picked Run sends the field empty, which a job reads as all: nothing is made up for it', 0.4, async function () {
+  if (!drawn) return false;
+  await mount('empty');
+  await until(function () { return look('empty').then(function (l) { return l.word && l.word.there; }); }, 10000);
+  await new Promise(function (r) { setTimeout(r, 3600); });
+  await typeInto('empty', 'word', 'emptyword');
+  await pressRun('empty');
+  const shown = await until(function () { return look('empty').then(function (l) { return /got emptyword pick=(|undefined)$/.test(String(l.status).trim()) ? l : null; }); }, 15000);
+  return !!shown || false;
+}, test.limit.long, { why: 'it presses Run and waits for the text the app published' });
 test.run('destroyed, it leaves its container empty', 0.2, async function () {
   if (!drawn) return false;
   const html = await chrome.evaluate('(function () { window.o_plain.destroy(); return document.getElementById("one-plain").innerHTML; }())');
