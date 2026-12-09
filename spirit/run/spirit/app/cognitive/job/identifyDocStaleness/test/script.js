@@ -195,6 +195,16 @@ test.run('a script is judged: its state.json holds documentationJudged with one 
     JSON.stringify(f.gaps[1]) === JSON.stringify({ sentence: G2, severity: 0.1, confidence: 0.4, quote: 'DOC' }) &&
     handOf('stale') === JSON.stringify({ hand: 'written by a person' })) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('a run keeps the prompt text it was asked with, as written in the job file with @script, @test and @doc unfilled, beside the hash and the head', 0.4, function () {
+  const f = fieldOf('stale');
+  const j = json(JOBFILE);
+  return (!!f && !!j && typeof f.prompt === 'string' && f.prompt === j.prompt && f.prompt.indexOf('@script') !== -1 && f.prompt.indexOf('CODEstale') === -1) || false;
+}, test.limit.quick);
+test.run('a run filed by complain keeps the prompt as well: the job file\'s text as written', 0.4, function () {
+  const f = fieldOf('direct');
+  const j = json(JOBFILE);
+  return (!!f && !!j && f.prompt === j.prompt) || false;
+}, test.limit.quick);
 test.run('a run keeps the callback\'s own head as it came: the job, the model that answered, the mode and the tokens', 0.4, function () {
   const f = fieldOf('stale');
   const h = f && f.head;
