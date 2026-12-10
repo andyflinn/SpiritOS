@@ -37,20 +37,20 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function seed(stateDir, sessions) {
   fs.mkdirSync(stateDir, { recursive: true });
   const db = new DatabaseSync(path.join(stateDir, 'desk.db'));
-  db.exec("CREATE TABLE IF NOT EXISTS items (goal INTEGER NOT NULL, item INTEGER NOT NULL, creator TEXT NOT NULL, special INTEGER NOT NULL DEFAULT 0, at TEXT NOT NULL DEFAULT '', data TEXT NOT NULL," +
+  db.exec("CREATE TABLE IF NOT EXISTS items (goal INTEGER NOT NULL, item INTEGER NOT NULL, creator TEXT NOT NULL, special INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL," +
     ' change INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (goal, item));' +
     'CREATE TABLE IF NOT EXISTS desk_state (k TEXT PRIMARY KEY, v TEXT NOT NULL);');
-  const add = db.prepare("INSERT INTO items (goal, item, creator, special, at, data, change) VALUES (?, ?, 'andy', 0, ?, ?, ?)");
+  const add = db.prepare("INSERT INTO items (goal, item, creator, special, created, data, change) VALUES (?, ?, 'andy', 0, ?, ?, ?)");
   const nums = function (id) { const m = /^goal\/G(\d+)(?:\.(\d+))?$/.exec(id); return [Number(m[1]), Number(m[2] || 0)]; };
   let t = Date.now() - 60000;
   let n = 0;
   sessions.forEach(function (s) {
     t += 10;
-    const at = new Date(t).toISOString();
+    const at = t;
     const ids = s.items.map(function (x) { return String(x.id); });
     const g = nums(s.goal.id);
     n += 1;
-    add.run(g[0], g[1], at, JSON.stringify({ id: s.goal.id, title: s.goal.title, goal: true, goalId: '', made: 'andy', at: at,
+    add.run(g[0], g[1], at, JSON.stringify({ id: s.goal.id, title: s.goal.title, goal: true, goalId: '', made: 'andy',
       goalState: { design: true, abandoned: false, members: ids } }), n);
     s.items.forEach(function (x) {
       const k = nums(String(x.id));
