@@ -100,7 +100,7 @@ function standIn(q, s) {
     const words = mark ? JSON.stringify(ANSWERS[mark]) : (said.indexOf('MARKBAD') !== -1 ? 'this is no json at all' : JSON.stringify({ gaps: [] }));
     STAND.inFlight += 1;
     STAND.maxInFlight = Math.max(STAND.maxInFlight, STAND.inFlight);
-    setTimeout(function () { STAND.inFlight -= 1; send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }], usage: { prompt_tokens: 7, completion_tokens: 3 } }); }, 30);
+    setTimeout(function () { STAND.inFlight -= 1; send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }], usage: { prompt_tokens: 7, completion_tokens: 3 } }); }, said.indexOf('MARKSLOW') !== -1 ? 2500 : 30);
   });
 }
 const askedAbout = function (mark) { return STAND.asked.filter(function (x) { return x.said.indexOf(mark) !== -1; }); };
@@ -137,6 +137,7 @@ const plant = function (run) {
   one('sameconf', 'DOCsameconf MARKSAMECONF', null);
   one('oldshape', 'DOColdshape MARKGAPS', JSON.stringify({ [FIELD]: { hash: 'old', gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } }));
   one('repeat', 'DOCrepeat MARKREPEAT', null);
+  one('slow', 'DOCslow MARKSLOW', JSON.stringify({ other: 'keepme' }));
   one('judged', 'DOCjudged MARKGAPS', null);
   one('changed', 'DOCchanged MARKGAPS', null);
   const judged = hashOf(Z + 'judged/script.js', run);
@@ -162,6 +163,8 @@ const fileOf = function (name, f) { try { return fs.readFileSync(path.join(ZRUN(
 const runsOf = function (name) { try { return JSON.parse(fileOf(name))[FIELD].runs; } catch (e) { return undefined; } };
 const fieldOf = function (name) { const r = runsOf(name); return Array.isArray(r) ? r[0] : undefined; };
 const jsonOf = function (name) { try { return JSON.parse(fileOf(name)); } catch (e) { return null; } };
+const runsText = function (name) { const j = jsonOf(name); return j ? JSON.stringify(j[FIELD]) : null; };
+const failedWith = function (name, script) { const j = jsonOf(name); const a = j && j.documentationAttempt; return !!a && a.script === script && a.state === 'failed' && typeof a.why === 'string' && a.why !== '' && typeof a.at === 'number'; };
 const handOf = function (name) { return fileOf(name, 'test/script.json'); };
 const settle = function () { return new Promise(function (r) { setTimeout(r, 1500); }); };
 test.after(async function () {
@@ -259,40 +262,48 @@ test.run('two gaps with the same confidence are both filed: only the range 0 to 
   const got = await filedGaps('sameconf', 2);
   return !!got || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('an answer with a confidence outside 0 to 1 files nothing: the state.json stays byte for byte', 0.4, async function () {
-  const before = fileOf('badconf');
+test.run('an answer with a confidence outside 0 to 1 files no run: the runs stay as they were and the state.json holds the failure, documentationAttempt with the script, the time, state failed and the reason', 0.4, async function () {
+  const before = runsText('badconf');
   await runApp(Z + 'badconf/script.js');
   const asked = await until(function () { return askedAbout('DOCbadconf').length >= 1; }, 30000);
   await settle();
-  return (!!asked && !!before && fileOf('badconf') === before) || false;
+  return (!!asked && before !== null && runsText('badconf') === before && failedWith('badconf', Z + 'badconf/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('an answer with a gap that has no confidence files nothing: the state.json stays byte for byte', 0.4, async function () {
-  const before = fileOf('noconf');
+test.run('an answer with a gap that has no confidence files no run: the runs stay as they were and the state.json holds the failure with its reason', 0.4, async function () {
+  const before = runsText('noconf');
   await runApp(Z + 'noconf/script.js');
   const asked = await until(function () { return askedAbout('DOCnoconf').length >= 1; }, 30000);
   await settle();
-  return (!!asked && !!before && fileOf('noconf') === before) || false;
+  return (!!asked && before !== null && runsText('noconf') === before && failedWith('noconf', Z + 'noconf/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('an answer that is no JSON files nothing: the state.json stays byte for byte', 0.4, async function () {
-  const before = fileOf('badjson');
+test.run('an answer that is no JSON files no run: the runs stay as they were and the state.json holds the failure with its reason', 0.4, async function () {
+  const before = runsText('badjson');
   await runApp(Z + 'badjson/script.js');
   const asked = await until(function () { return askedAbout('DOCbadjson').length >= 1; }, 30000);
   await settle();
-  return (!!asked && !!before && fileOf('badjson') === before) || false;
+  return (!!asked && before !== null && runsText('badjson') === before && failedWith('badjson', Z + 'badjson/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('an answer whose severity is outside 0 to 1 is no valid JSON of the type: nothing filed, state.json byte for byte', 0.4, async function () {
-  const before = fileOf('badrange');
+test.run('an answer whose severity is outside 0 to 1 files no run: the runs stay as they were and the state.json holds the failure with its reason', 0.4, async function () {
+  const before = runsText('badrange');
   await runApp(Z + 'badrange/script.js');
   const asked = await until(function () { return askedAbout('DOCbadrange').length >= 1; }, 30000);
   await settle();
-  return (!!asked && !!before && fileOf('badrange') === before) || false;
+  return (!!asked && before !== null && runsText('badrange') === before && failedWith('badrange', Z + 'badrange/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script whose agent run fails keeps its state.json byte for byte', 0.4, async function () {
-  const before = fileOf('failing');
+test.run('a script whose agent run fails keeps its runs as they were and the state.json holds the failure with its reason', 0.4, async function () {
+  const before = runsText('failing');
   await runApp(Z + 'failing/script.js');
   const asked = await until(function () { return askedAbout('DOCfailing').length >= 1; }, 30000);
   await settle();
-  return (!!asked && !!before && fileOf('failing') === before) || false;
+  return (!!asked && before !== null && runsText('failing') === before && failedWith('failing', Z + 'failing/script.js')) || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('while the model has not answered, nothing is in the state.json: no note that it was asked, the file is as it was; the answer then files the run', 0.4, async function () {
+  const before = fileOf('slow');
+  await runApp(Z + 'slow/script.js');
+  const asked = await until(function () { return askedAbout('DOCslow').length >= 1; }, 30000);
+  const waiting = fileOf('slow');
+  const filed = await filedGaps('slow', 0);
+  return (!!asked && before !== null && waiting === before && !!filed && jsonOf('slow').documentationAttempt === undefined) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a script whose state.json cannot be written does not stop the app: a script run after it is still filed', 0.4, async function () {
   await runApp(Z + 'locked/script.js');
@@ -320,15 +331,15 @@ test.run('a run filed by complain names the script it judged, as its path, first
   const b = fieldOf('direct');
   return (!!b && b.script === Z + 'direct/script.js' && Object.keys(b)[0] === 'script') || false;
 }, test.limit.quick);
-test.run('complain with an old-style answer, plain words and no JSON, files nothing', 0.4, async function () {
-  const before = fileOf('direct');
+test.run('complain with an old-style answer, plain words and no JSON, files no run and notes the failure', 0.4, async function () {
+  const before = runsText('direct');
   await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('answered', 'the doc says three rows') });
-  return (!!before && fileOf('direct') === before) || false;
+  return (before !== null && runsText('direct') === before && failedWith('direct', Z + 'direct/script.js')) || false;
 }, test.limit.long, { why: 'a node is asked' });
-test.run('complain with a not answered reply leaves state.json as it was, byte for byte', 0.4, async function () {
-  const before = fileOf('direct');
+test.run('complain with a not answered reply files no run and notes the failure: the runs stay as they were', 0.4, async function () {
+  const before = runsText('direct');
   const r = await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('not answered', '') });
-  return (r.ok && !!before && fileOf('direct') === before) || false;
+  return (r.ok && before !== null && runsText('direct') === before && failedWith('direct', Z + 'direct/script.js')) || false;
 }, test.limit.long, { why: 'a node is asked' });
 test.run('complain refuses a script that is no script, naming nothing written', 0.4, async function () {
   const r = await door(APP + '.complain', { script: Z + 'direct/script.md', answer: REPLY('answered', JSON.stringify({ gaps: [] })) });
