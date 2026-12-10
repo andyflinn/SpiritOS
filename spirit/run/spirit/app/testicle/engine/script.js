@@ -1265,7 +1265,7 @@ function dueSearch(a, words) {
   const bucket = createProbabilityBucket(Infinity);
   let n = 0;
   Q.allScripts.all().forEach(function (r) {
-    if (r.deleted || isSuite(r.name) || (a.script && r.name !== a.script) || judged.get(r.name) === r.hash || !there(r.name)) return;
+    if (r.deleted || /(^|\/)test\//.test(r.name) || (a.script && r.name !== a.script) || judged.get(r.name) === r.hash || !there(r.name)) return;
     const row = served(r);
     const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;
     const key = r.name + '|' + suite + '|' + title + '|0';
