@@ -166,3 +166,5 @@ shows a prettily decorated test/script.md in spirit.element.mdViewer"*; the docu
 ## What its test must try to break
 
 A button with no icon; a view that stops short of its box, a gap left under it.
+
+goal/G49.65 (box v44), the Cognitive tab: a file search panel showing `test/script.json` files and no other file; a click on one opens a closable tab "🤖 script-folder-name" with a table, one row per gap of the newest run (severity, confidence, the gap, the quote); an older run's gaps are not shown.

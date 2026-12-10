@@ -118,6 +118,7 @@ const HANDS = '(function () {' +
   '  bar: function () { var m = window.__t.monitor(); var b = box(); var rs = b ? Array.prototype.slice.call(b.querySelectorAll(".testicle-row")).filter(seen) : []; return { height: m ? m.height : null, rows: rs.map(function (r) { var cs = getComputedStyle(r); return { text: String(r.innerText || "").trim(), nowrap: cs.whiteSpace === "nowrap" || cs.whiteSpace === "pre", ellipsis: cs.textOverflow === "ellipsis", hidden: cs.overflow === "hidden" || cs.overflowX === "hidden", overflows: r.scrollWidth > r.clientWidth }; }) }; },' +
   '  recordBar: function () { window.__bars = []; window.__barLast = null; var note = function () { var x = window.__t.bar(); var k = JSON.stringify(x.rows.map(function (r) { return r.text; })); if (k !== window.__barLast) { window.__bars.push(x); window.__barLast = k; } }; note(); if (!window.__barObserved) { window.__barObserved = true; new MutationObserver(note).observe(box(), { subtree: true, childList: true, characterData: true }); } return true; },' +
   '  bars_seen: function () { return window.__bars || []; },' +
+  '  table: function () { var c = window.__t.center(); var t = c ? all(".tab-content", c)[0] : null; return t ? all("table tr", t).map(function (r) { return Array.prototype.slice.call(r.querySelectorAll("td")).map(function (d) { return String(d.innerText || "").trim(); }); }).filter(function (x) { return x.length; }) : []; },' +
   '  centerText: function () { var b = box(); var c = b ? b.querySelector("[id$=\\"center\\"]") : null; return c ? String(c.innerText || "").trim() : null; },' +
   '}; return "hands"; }())';
 
@@ -359,23 +360,52 @@ test.run('the testicle search\'s tab stays first, and not closable', 0.2, async 
   const first = ((await T('tabs()')) || [])[0] || {};
   return first.closable === false || false;
 }, test.limit.quick);
-const COG_SUITE = 'spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json';
-test.run('the Cognitive tab shows a judged script by its name, its gaps worst severity first, its hash and that it is current', 0.2, async function () {
+const COG_DIR = Z + 'cogfolder/';
+const COG_STATE = COG_DIR + 'test/script.json';
+const cogGap = function (sentence, severity, confidence, quote) { return { sentence: sentence, severity: severity, confidence: confidence, quote: quote }; };
+const cogRows = async function () { const x = await T('shown()'); return (x && x.rows) || []; };
+let cogWas = '', cogTab = null;
+test.run('the Cognitive tab is a file search panel showing test/script.json files and no other file, and none of their gaps', 0.8, async function () {
   if (!face()) return false;
-  const dir = path.join(s.run, path.dirname(F1), 'test');
+  const dir = path.join(s.run, COG_DIR, 'test');
   fs.mkdirSync(dir, { recursive: true });
-  const COG_HASH = require(path.join(__dirname, '../../../cognitive/job/identifyDocStaleness/judgedHash/script.js')).judgedHash(F1, s.run);
-  fs.writeFileSync(path.join(dir, 'script.json'), JSON.stringify({ documentationJudged: { runs: [{ hash: COG_HASH, head: {}, gaps: [{ sentence: 'cogtab gap low', severity: 0.1, confidence: 0.5 }, { sentence: 'cogtab gap high', severity: 0.9, confidence: 0.5 }] }] } }));
-  await call(N.base, 'spirit.app.testicle.testicle.result', { script: F1, suite: COG_SUITE, test: 'cognitive: cogtab gap low', verified: false, severity: 0.1 });
-  await call(N.base, 'spirit.app.testicle.testicle.result', { script: F1, suite: COG_SUITE, test: 'cognitive: cogtab gap high', verified: false, severity: 0.9 });
-  const was = (((await T('tabs()')) || []).filter(function (t) { return t.selected; })[0] || {}).name;
+  fs.writeFileSync(path.join(s.run, COG_DIR, 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\n");
+  fs.writeFileSync(path.join(dir, 'script.md'), '# it\n');
+  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ documentationJudged: { runs: [
+    { hash: 'a'.repeat(64), head: {}, gaps: [cogGap('cogtab gap high', 0.9, 0.7, 'cogquote high'), cogGap('cogtab gap low', 0.2, 0.3, 'cogquote low')] },
+    { hash: 'b'.repeat(64), head: {}, gaps: [cogGap('cogtab gap older', 0.5, 0.5, 'cogquote older')] }] } }));
+  cogWas = (((await T('tabs()')) || []).filter(function (t) { return t.selected; })[0] || {}).name;
   if (!(await T('selectTab("cognitive")'))) return false;
-  const shownText = async function () { const x = await T('shown()'); return String((x && x.text) || ''); };
-  const got = await until(async function () { const t = await shownText(); return t.indexOf('cogtab gap high') !== -1 && t.indexOf('cogtab gap low') !== -1; }, 15000);
-  const t = await shownText();
-  if (was) await T('selectTab(' + JSON.stringify(was) + ')');
-  return (!!got && t.indexOf('cogtab gap high') < t.indexOf('cogtab gap low') && t.indexOf('shown.js') !== -1 && t.indexOf(COG_HASH.slice(0, 8)) !== -1 && /\bcurrent\b/.test(t)) || false;
-}, test.limit.slow, { why: 'it plants a judged script, files its rows and waits for the tab to draw them' });
+  if (!(await waitFor('typeCenter("cogfolder")', 10000))) return false;
+  const found = await until(async function () { return (await cogRows()).some(function (r) { return r.key === COG_STATE; }); }, 15000);
+  const keys = (await cogRows()).map(function (r) { return r.key; });
+  const text = String(((await T('shown()')) || {}).text || '');
+  return (!!found && keys.every(function (k) { return !/\.(js|md)$/.test(k); }) && keys.every(function (k) { return !/\.json$/.test(k) || /(^|\/)test\/script\.json$/.test(k); }) && text.indexOf('cogtab gap') === -1) || false;
+}, test.limit.slow, { why: 'it plants a judged script and waits for the file panel to list it' });
+test.run('a click on one opens another tab named \u{1F916} and the script\'s folder, active and closable', 0.8, async function () {
+  if (!face()) return false;
+  if (!(await T('pressCenter(' + JSON.stringify(COG_STATE) + ')'))) return false;
+  const opened = await until(async function () { return ((await T('tabs()')) || []).some(function (t) { return /^\u{1F916}\s*cogfolder$/u.test(t.label); }); }, 10000);
+  cogTab = ((await T('tabs()')) || []).filter(function (t) { return /^\u{1F916}\s*cogfolder$/u.test(t.label); })[0] || null;
+  return (!!opened && !!cogTab && cogTab.selected === true && cogTab.closable === true) || false;
+}, test.limit.slow, { why: 'it waits for the tab to open' });
+test.run('that tab holds a table, one row per gap of the newest run: its severity, its confidence, the gap and its quote', 0.8, async function () {
+  if (!face() || !cogTab) return false;
+  await until(async function () { return ((await T('table()')) || []).length >= 2; }, 15000);
+  const rows = (await T('table()')) || [];
+  const row = function (sentence) { return rows.filter(function (r) { return r.indexOf(sentence) !== -1; })[0] || []; };
+  const has = function (r, n) { return r.some(function (c) { return /^\d?\.?\d+$/.test(c) && Number(c) === n; }); };
+  const high = row('cogtab gap high'), low = row('cogtab gap low');
+  return (rows.length === 2 && has(high, 0.9) && has(high, 0.7) && high.indexOf('cogquote high') !== -1 && has(low, 0.2) && has(low, 0.3) && low.indexOf('cogquote low') !== -1) || false;
+}, test.limit.slow, { why: 'it waits for the table to be drawn' });
+test.run('the gaps of an older run are not in that tab', 0.6, async function () {
+  if (!face()) return false;
+  const text = String(((await T('shown()')) || {}).text || '');
+  if (cogTab) await T('closeTab(' + JSON.stringify(cogTab.name) + ')');
+  if (cogWas) await T('selectTab(' + JSON.stringify(cogWas) + ')');
+  return (!!cogTab && text.indexOf('cogtab gap high') !== -1 && text.indexOf('cogtab gap older') === -1) || false;
+}, test.limit.quick);
 test.run('the Cognitive tab is the second tab and stays first-class: a script tab opened later does not take its place, and it cannot be closed', 0.2, async function () {
   if (!face()) return false;
   const tabs = (await T('tabs()')) || [];
@@ -951,7 +981,7 @@ test.run('testicle holds no element but its face: nothing under element/ but ele
       if (d.isDirectory()) walk(path.join(dir, d.name), r); else left.push(r);
     });
   })(path.join(APP, 'element'), '');
-  return (left.indexOf('script.js') !== -1 && left.every(function (r) { return r === 'script.js' || r === 'test/script.js' || r === 'test/script.md'; })) || false;
+  return (left.indexOf('script.js') !== -1 && left.every(function (r) { return r === 'script.js' || r === 'test/script.js' || r === 'test/script.md' || r === 'test/script.json'; })) || false;
 }, test.limit.quick);
 test.run('the script search stands under spirit/element/search/script with its row and its detail, each with its test, and no scriptDetail folder is left', 0.4, function () {
   const base = 'search/script';
