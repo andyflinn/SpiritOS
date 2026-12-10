@@ -13,7 +13,7 @@ const DIR = 'spirit/app/cognitive/job/identifyDocStaleness';
 const APP = 'spirit.app.cognitive.job.identifyDocStaleness';
 const JOBFILE = DIR + '/cognitive/job/identifyDocStaleness.json';
 const FIELD = 'documentationJudged';
-const STATE = 'test/general/identifyDocStaleness/state.json';
+const STATE = 'test/script.json';
 const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
 const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
 const json = function (rel) { try { return JSON.parse(read(rel)); } catch (e) { return null; } };
@@ -64,10 +64,10 @@ test.run('its prompt tells the model it writes no file and has no tool: it answe
   return (/no file|writes? nothing|text only|only text/i.test(String((j && j.prompt) || ''))) || false;
 }, test.limit.quick);
 
-test.run('its complain.json describes the field documentationJudged with its runs, head, confidence and quote, names the file test/general/identifyDocStaleness/state.json, and no longer names staleDocumentation', 0.4, function () {
+test.run('its complain.json describes the field documentationJudged with its runs, head, confidence and quote, names the file test/script.json, and no longer names staleDocumentation', 0.4, function () {
   const j = json(DIR + '/complain.json');
   const d = String((j && j.description) || '');
-  return (d.indexOf(FIELD) !== -1 && ['runs', 'head', 'confidence', 'quote'].every(function (w) { return d.indexOf(w) !== -1; }) && d.indexOf('general/identifyDocStaleness/state.json') !== -1 && d.indexOf('staleDocumentation') === -1) || false;
+  return (d.indexOf(FIELD) !== -1 && ['runs', 'head', 'confidence', 'quote'].every(function (w) { return d.indexOf(w) !== -1; }) && d.indexOf('test/script.json') !== -1 && d.indexOf('staleDocumentation') === -1) || false;
 }, test.limit.quick);
 
 const STAND = { server: null, asked: [], inFlight: 0, maxInFlight: 0 };
@@ -116,10 +116,9 @@ const plant = function (run) {
     fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nvar marker = '" + (code || 'CODE' + name) + "';\nmodule.exports = {};\n");
     fs.writeFileSync(path.join(dir, 'test', 'script.js'), "'use strict';\nvar marker = 'TEST" + name + "';\n");
     fs.writeFileSync(path.join(dir, 'test', 'script.md'), md);
-    fs.writeFileSync(path.join(dir, 'test', 'script.json'), JSON.stringify({ hand: 'written by a person' }));
-    const state = path.join(dir, 'test', 'general', 'identifyDocStaleness', 'state.json');
+    const state = path.join(dir, 'test', 'script.json');
     if (json0 === 'dir') fs.mkdirSync(state, { recursive: true });
-    else if (json0 !== null) { fs.mkdirSync(path.dirname(state), { recursive: true }); fs.writeFileSync(state, json0); }
+    else if (json0 !== null) fs.writeFileSync(state, json0);
   };
   one('stale', 'DOCstale MARKGAPS', JSON.stringify({ other: 'keepme' }));
   one('fine', 'DOCfine MARKFINE', JSON.stringify({ other: 'keepme', staleDocumentation: 'an old complaint' }));
@@ -141,7 +140,7 @@ const plant = function (run) {
   one('judged', 'DOCjudged MARKGAPS', null);
   one('changed', 'DOCchanged MARKGAPS', null);
   const judged = hashOf(Z + 'judged/script.js', run);
-  const put = function (name, value) { const f = path.join(ZRUN(run), name, 'test', 'general', 'identifyDocStaleness', 'state.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(value)); };
+  const put = function (name, value) { const f = path.join(ZRUN(run), name, 'test', 'script.json'); fs.writeFileSync(f, JSON.stringify(value)); };
   put('judged', { [FIELD]: { runs: [{ hash: judged, head: {}, gaps: [] }] } });
   put('changed', { [FIELD]: { runs: [{ hash: 'e'.repeat(64), head: {}, gaps: [{ sentence: 'an old gap', severity: 0.5, confidence: 0.5, quote: 'DOC' }] }] } });
 };
@@ -165,7 +164,6 @@ const fieldOf = function (name) { const r = runsOf(name); return Array.isArray(r
 const jsonOf = function (name) { try { return JSON.parse(fileOf(name)); } catch (e) { return null; } };
 const runsText = function (name) { const j = jsonOf(name); return j ? JSON.stringify(j[FIELD]) : null; };
 const failedWith = function (name, script) { const j = jsonOf(name); const a = j && j.documentationAttempt; return !!a && a.script === script && a.state === 'failed' && typeof a.why === 'string' && a.why !== '' && typeof a.at === 'number'; };
-const handOf = function (name) { return fileOf(name, 'test/script.json'); };
 const settle = function () { return new Promise(function (r) { setTimeout(r, 1500); }); };
 test.after(async function () {
   try { if (STAND.server) STAND.server.close(); } catch (e) {  }
@@ -190,13 +188,13 @@ test.run('run on a script answers {} at once', 0.4, async function () {
   const r = await runApp(Z + 'stale/script.js');
   return (r.ok && JSON.stringify(r.body) === '{}') || false;
 }, test.limit.long, { why: 'a node is asked' });
-test.run('a script is judged: its state.json holds documentationJudged with one run, the hash of its three files and the model\'s two gaps, each with sentence, severity, confidence and quote, and test/script.json is not touched', 0.4, async function () {
+test.run('a script is judged: its test/script.json holds documentationJudged with one run, the hash of its three files and the model\'s two gaps, each with sentence, severity, confidence and quote, and what else the file holds stays', 0.4, async function () {
   const got = await filedGaps('stale', 2);
   const f = fieldOf('stale');
   return (!!got && !!f && f.hash === hashOf(Z + 'stale/script.js', N.node.run) && /^[0-9a-f]{64}$/.test(f.hash) &&
     JSON.stringify(f.gaps[0]) === JSON.stringify({ sentence: G1, severity: 0.9, confidence: 0.8, quote: 'var marker' }) &&
     JSON.stringify(f.gaps[1]) === JSON.stringify({ sentence: G2, severity: 0.1, confidence: 0.4, quote: 'DOC' }) &&
-    handOf('stale') === JSON.stringify({ hand: 'written by a person' })) || false;
+    jsonOf('stale').other === 'keepme') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a run keeps the prompt text it was asked with, as written in the job file with @script, @test and @doc unfilled, beside the hash and the head', 0.4, function () {
   const f = fieldOf('stale');
@@ -227,12 +225,11 @@ test.run('a script the model finds nothing wrong with is filed as one run with g
   const j = jsonOf('fine');
   return (!!got && !!f && f.hash === hashOf(Z + 'fine/script.js', N.node.run) && !!j && j.other === 'keepme' && j.staleDocumentation === 'an old complaint') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script with no state file gets test/general/identifyDocStaleness/state.json holding only the field documentationJudged, and no test/script.json is made', 0.4, async function () {
-  fs.rmSync(path.join(ZRUN(N.node.run), 'bare', 'test', 'script.json'), { force: true });
+test.run('a script with no test/script.json gets one holding only the field documentationJudged', 0.4, async function () {
   await runApp(Z + 'bare/script.js');
   const got = await filedGaps('bare', 2);
   const j = jsonOf('bare');
-  return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["documentationJudged"]' && handOf('bare') === null) || false;
+  return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["documentationJudged"]') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a sentence the model repeats is filed once, with the severity, confidence and quote of its higher-severity entry', 0.4, async function () {
   await runApp(Z + 'repeat/script.js');
@@ -262,42 +259,42 @@ test.run('two gaps with the same confidence are both filed: only the range 0 to 
   const got = await filedGaps('sameconf', 2);
   return !!got || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('an answer with a confidence outside 0 to 1 files no run: the runs stay as they were and the state.json holds the failure, documentationAttempt with the script, the time, state failed and the reason', 0.4, async function () {
+test.run('an answer with a confidence outside 0 to 1 files no run: the runs stay as they were and the test/script.json holds the failure, documentationAttempt with the script, the time, state failed and the reason', 0.4, async function () {
   const before = runsText('badconf');
   await runApp(Z + 'badconf/script.js');
   const asked = await until(function () { return askedAbout('DOCbadconf').length >= 1; }, 30000);
   await settle();
   return (!!asked && before !== null && runsText('badconf') === before && failedWith('badconf', Z + 'badconf/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('an answer with a gap that has no confidence files no run: the runs stay as they were and the state.json holds the failure with its reason', 0.4, async function () {
+test.run('an answer with a gap that has no confidence files no run: the runs stay as they were and the test/script.json holds the failure with its reason', 0.4, async function () {
   const before = runsText('noconf');
   await runApp(Z + 'noconf/script.js');
   const asked = await until(function () { return askedAbout('DOCnoconf').length >= 1; }, 30000);
   await settle();
   return (!!asked && before !== null && runsText('noconf') === before && failedWith('noconf', Z + 'noconf/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('an answer that is no JSON files no run: the runs stay as they were and the state.json holds the failure with its reason', 0.4, async function () {
+test.run('an answer that is no JSON files no run: the runs stay as they were and the test/script.json holds the failure with its reason', 0.4, async function () {
   const before = runsText('badjson');
   await runApp(Z + 'badjson/script.js');
   const asked = await until(function () { return askedAbout('DOCbadjson').length >= 1; }, 30000);
   await settle();
   return (!!asked && before !== null && runsText('badjson') === before && failedWith('badjson', Z + 'badjson/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('an answer whose severity is outside 0 to 1 files no run: the runs stay as they were and the state.json holds the failure with its reason', 0.4, async function () {
+test.run('an answer whose severity is outside 0 to 1 files no run: the runs stay as they were and the test/script.json holds the failure with its reason', 0.4, async function () {
   const before = runsText('badrange');
   await runApp(Z + 'badrange/script.js');
   const asked = await until(function () { return askedAbout('DOCbadrange').length >= 1; }, 30000);
   await settle();
   return (!!asked && before !== null && runsText('badrange') === before && failedWith('badrange', Z + 'badrange/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script whose agent run fails keeps its runs as they were and the state.json holds the failure with its reason', 0.4, async function () {
+test.run('a script whose agent run fails keeps its runs as they were and the test/script.json holds the failure with its reason', 0.4, async function () {
   const before = runsText('failing');
   await runApp(Z + 'failing/script.js');
   const asked = await until(function () { return askedAbout('DOCfailing').length >= 1; }, 30000);
   await settle();
   return (!!asked && before !== null && runsText('failing') === before && failedWith('failing', Z + 'failing/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('while the model has not answered, nothing is in the state.json: no note that it was asked, the file is as it was; the answer then files the run', 0.4, async function () {
+test.run('while the model has not answered, nothing is in the test/script.json: no note that it was asked, the file is as it was; the answer then files the run', 0.4, async function () {
   const before = fileOf('slow');
   await runApp(Z + 'slow/script.js');
   const asked = await until(function () { return askedAbout('DOCslow').length >= 1; }, 30000);
@@ -305,7 +302,7 @@ test.run('while the model has not answered, nothing is in the state.json: no not
   const filed = await filedGaps('slow', 0);
   return (!!asked && before !== null && waiting === before && !!filed && jsonOf('slow').documentationAttempt === undefined) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script whose state.json cannot be written does not stop the app: a script run after it is still filed', 0.4, async function () {
+test.run('a script whose test/script.json cannot be written does not stop the app: a script run after it is still filed', 0.4, async function () {
   await runApp(Z + 'locked/script.js');
   await until(function () { return askedAbout('DOClocked').length >= 1; }, 30000);
   await settle();
