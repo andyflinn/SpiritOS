@@ -415,6 +415,13 @@ test.run('a script keeps its newest four runs, newest first: after more judgemen
   const r = runsOf('direct');
   return (Array.isArray(r) && r.length === 4 && [5, 4, 3, 2].every(function (n, at) { return r[at].gaps[0].sentence === 'capword' + n; })) || false;
 }, test.limit.long, { why: 'a node is asked five times' });
+test.run('a failed judging leaves no row in testicle, so the script stays due', 0.8, async function () {
+  const before = askedAbout('DOCfailing').length;
+  await runApp(Z + 'failing/script.js');
+  const asked = await until(function () { return askedAbout('DOCfailing').length > before; }, 30000);
+  await settle();
+  return (!!asked && TITLE !== '' && (await rowsFor('failing')).length === 0) || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
 const productionScripts = function (dir) {
   let out = [];
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (d) {

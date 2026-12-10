@@ -360,12 +360,12 @@ test.run('the testicle search\'s tab stays first, and not closable', 0.2, async 
   return first.closable === false || false;
 }, test.limit.quick);
 const COG_SUITE = 'spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json';
-const COG_HASH = 'ab12cd34' + '0'.repeat(56);
-test.run('the Cognitive tab shows a judged script by its name, its gaps worst severity first, its hash and that it is to be re-judged', 0.2, async function () {
+test.run('the Cognitive tab shows a judged script by its name, its gaps worst severity first, its hash and that it is current', 0.2, async function () {
   if (!face()) return false;
   const dir = path.join(s.run, path.dirname(F1), 'test');
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'script.json'), JSON.stringify({ documentationJudged: { hash: COG_HASH, gaps: [{ sentence: 'cogtab gap low', severity: 0.1 }, { sentence: 'cogtab gap high', severity: 0.9 }] } }));
+  const COG_HASH = require(path.join(__dirname, '../../../cognitive/job/identifyDocStaleness/judgedHash/script.js')).judgedHash(F1, s.run);
+  fs.writeFileSync(path.join(dir, 'script.json'), JSON.stringify({ documentationJudged: { runs: [{ hash: COG_HASH, head: {}, gaps: [{ sentence: 'cogtab gap low', severity: 0.1, confidence: 0.5 }, { sentence: 'cogtab gap high', severity: 0.9, confidence: 0.5 }] }] } }));
   await call(N.base, 'spirit.app.testicle.testicle.result', { script: F1, suite: COG_SUITE, test: 'cognitive: cogtab gap low', verified: false, severity: 0.1 });
   await call(N.base, 'spirit.app.testicle.testicle.result', { script: F1, suite: COG_SUITE, test: 'cognitive: cogtab gap high', verified: false, severity: 0.9 });
   const was = (((await T('tabs()')) || []).filter(function (t) { return t.selected; })[0] || {}).name;
@@ -374,7 +374,7 @@ test.run('the Cognitive tab shows a judged script by its name, its gaps worst se
   const got = await until(async function () { const t = await shownText(); return t.indexOf('cogtab gap high') !== -1 && t.indexOf('cogtab gap low') !== -1; }, 15000);
   const t = await shownText();
   if (was) await T('selectTab(' + JSON.stringify(was) + ')');
-  return (!!got && t.indexOf('cogtab gap high') < t.indexOf('cogtab gap low') && t.indexOf('shown.js') !== -1 && t.indexOf(COG_HASH.slice(0, 8)) !== -1 && /to be re-judged/.test(t)) || false;
+  return (!!got && t.indexOf('cogtab gap high') < t.indexOf('cogtab gap low') && t.indexOf('shown.js') !== -1 && t.indexOf(COG_HASH.slice(0, 8)) !== -1 && /\bcurrent\b/.test(t)) || false;
 }, test.limit.slow, { why: 'it plants a judged script, files its rows and waits for the tab to draw them' });
 test.run('the Cognitive tab is the second tab and stays first-class: a script tab opened later does not take its place, and it cannot be closed', 0.2, async function () {
   if (!face()) return false;

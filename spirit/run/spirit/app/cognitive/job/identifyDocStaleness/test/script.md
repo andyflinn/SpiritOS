@@ -11,5 +11,6 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 - A script whose agent run fails keeps its `test/script.json` byte for byte; one whose `test/script.json` cannot be written does not stop the app.
 - A run with an empty script asks `testicle.search` (blank script, the job file as the suite, the job's test title, `due`) and goes through the scripts it answers, one agent run at a time, never two together (goal/G49.65).
 - What the job finds it reports with `testicle.result`: its test title, the job file as the suite, red or green (green: no gaps), the time the examination took, and as severity the average of the top 3 severities of every batch the `test/script.json` holds.
+- A judging that fails is not reported: the script stays due.
 - The general test `cognitiveRules` is gone.
 - `complain` refuses what is no script.
