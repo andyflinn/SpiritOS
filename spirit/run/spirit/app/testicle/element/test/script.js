@@ -383,11 +383,11 @@ test.run('the Cognitive tab is a file search panel showing test/script.json file
   const text = String(((await T('shown()')) || {}).text || '');
   return (!!found && keys.every(function (k) { return !/\.(js|md)$/.test(k); }) && keys.every(function (k) { return !/\.json$/.test(k) || /(^|\/)test\/script\.json$/.test(k); }) && text.indexOf('cogtab gap') === -1) || false;
 }, test.limit.slow, { why: 'it plants a judged script and waits for the file panel to list it' });
-test.run('a click on one opens another tab named \u{1F916} and the script\'s folder, active and closable', 0.8, async function () {
+test.run('a click on one opens another tab named \u{1F9E0} and the script\'s folder, active and closable', 0.8, async function () {
   if (!face()) return false;
   if (!(await T('pressCenter(' + JSON.stringify(COG_STATE) + ')'))) return false;
-  const opened = await until(async function () { return ((await T('tabs()')) || []).some(function (t) { return /^\u{1F916}\s*cogfolder$/u.test(t.label); }); }, 10000);
-  cogTab = ((await T('tabs()')) || []).filter(function (t) { return /^\u{1F916}\s*cogfolder$/u.test(t.label); })[0] || null;
+  const opened = await until(async function () { return ((await T('tabs()')) || []).some(function (t) { return /^\u{1F9E0}\s*cogfolder$/u.test(t.label); }); }, 10000);
+  cogTab = ((await T('tabs()')) || []).filter(function (t) { return /^\u{1F9E0}\s*cogfolder$/u.test(t.label); })[0] || null;
   return (!!opened && !!cogTab && cogTab.selected === true && cogTab.closable === true) || false;
 }, test.limit.slow, { why: 'it waits for the tab to open' });
 test.run('that tab holds a table, one row per gap of the newest run: its severity, its confidence, the gap and its quote', 0.8, async function () {
