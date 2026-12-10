@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/branch/detail/script.js",
+        "hash": "1b3ccad8c5dbfffce5908075960dd4762ecfa1fc55f8684b664c19ba5b8a6b22",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906889774,
+          "executionTime": 17767,
+          "tokensIn": 4545,
+          "tokensOut": 3945
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the detail loads the api tree reader itself, but the script never requires or references any tree reader, and the test says none is loaded.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "It places itself at `spirit.required.spirit.element.search.branch.detail`, with a create, and loads the api tree reader itself."
+          },
+          {
+            "sentence": "Doc says create takes a tree option and shows what the tree it is handed contains; the script ignores options.tree entirely.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "var branch = String(o.branch || '');"
+          },
+          {
+            "sentence": "Doc requires DEBUG to be shown as fs.DEBUG, but no test stand includes a DEBUG verb and no test asserts it.",
+            "severity": 0.9,
+            "confidence": 0.9,
+            "quote": "const FS_SCRIPT = { verbs: { search: { q: 'spirit/type/string/descriptionSelect/script.js?' }, loadFile: { path: 'spirit/type/string/file/script.js' } } };"
+          },
+          {
+            "sentence": "Doc says a tree it was not handed shows no verbs, but the script never reads a tree, so this requirement is untrue and untested.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "A branch that did not answer, or a tree it was not handed, shows no verbs."
+          },
+          {
+            "sentence": "Doc says a branch that did not answer shows no verbs; the script instead paints an error sentence, not 'no verbs'.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "function () { if (!gone) box.textContent = 'The branch ' + branch + ' could not be read.'; }"
+          },
+          {
+            "sentence": "Fill and scroll behaviour is required and said to be judged by search-child-browser.js, which is not in this test; the test never checks overflow or fill.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (box.style) box.style.overflow = 'auto';"
+          },
+          {
+            "sentence": "ODD_SCRIPT with verb 'x<y' is defined for escaping of verb names but no test asserts its escaped output.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "const ODD_SCRIPT = { verbs: { 'x<y': {} } };"
+          },
+          {
+            "sentence": "The first test returns true unconditionally after setup, even when the detail was not placed, so it does not verify what its title claims.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "D = SE.search && SE.search.branch && SE.search.branch.detail === answer ? answer : null;\n  return true;"
+          },
+          {
+            "sentence": "No test calls create with garbage arguments: missing or non-object options, non-string branch, empty branch, or missing host.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function create(host, options) {\n    var o = options || {};"
+          },
+          {
+            "sentence": "Doc says it places itself at spirit.required.spirit.element.search.branch.detail, but the test checks spirit.element.search.branch.detail.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "D = SE.search && SE.search.branch && SE.search.branch.detail === answer ? answer : null;"
+          },
+          {
+            "sentence": "Doc says the test must catch a call to the node for a tree already handed, but the test only checks the node's tree calls, which the script never makes and which no test hands in.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "test.run('it asks the node nothing: no tree, its verbs from the branch script alone', 0.2, function () {"
+          },
+          {
+            "sentence": "The escaping test uses a stub escapeHtml that only replaces '<', so it cannot show real escaping; this sloppiness is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); }"
+          },
+          {
+            "sentence": "The rejection path for a branch that did not answer is never exercised: the stand-in for spirit/grant/script.js is absent and the test does not assert the error text.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));"
+          },
+          {
+            "sentence": "verbsOf's guard for a branch script returning a non-object verbs value is not tested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return b && b.verbs && typeof b.verbs === 'object' ? b.verbs : {};"
+          },
+          {
+            "sentence": "verbsOf returns {} for an empty branch without a request; this path is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (!branch) return Promise.resolve({});"
+          },
+          {
+            "sentence": "A verb spec that is not an object is rendered with '{}'; this branch is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "var req = spec && typeof spec === 'object' ? Object.keys(spec) : [];"
+          },
+          {
+            "sentence": "The test file leaks global document, window and spirit without restoring them, which is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "global.document = { createElement: node };"
+          },
+          {
+            "sentence": "The doc claim that the branch list opens the detail in a pane when a row is pressed is not verified by any test in this file.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "The branch list opens it under itself in a pane when a row is pressed."
+          },
+          {
+            "sentence": "The error callback executed after destroy is not tested, so the gone-guard in the error path is unverified.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (!gone) box.textContent = 'The branch ' + branch + ' could not be read.';"
+          },
+          {
+            "sentence": "Verb sorting is checked only with indexOf on two verbs, so the sort of more verbs or mixed case is not verified.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "var verbs = Object.keys(all).sort();"
+          },
+          {
+            "sentence": "The doc omits that the script reads window.spirit and its escapeHtml helper, a dependency the test must stub.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }"
+          },
+          {
+            "sentence": "The test for listing verbs and the request fields uses regexes on raw html, so the exact rendered path and request format are not checked.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return !!box && /spirit\\.fs\\.loadFile/.test(html)"
+          },
+          {
+            "sentence": "The module exports only create; the test's use of spirit.element placement and the module shape are not described in the doc.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The script's no-verbs empty branch is reachable and tested, but the doc's wording of the empty state differs from the rendered text in other paths, and no test covers the rejected-branch text.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "'<div class=\"job-log-empty\">no verbs</div>'"
+          }
+        ]
+      }
+    ]
+  }
+}

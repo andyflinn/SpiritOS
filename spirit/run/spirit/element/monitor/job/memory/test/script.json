@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/monitor/job/memory/script.js",
+        "hash": "6be4bad0b479be23fd89835aaef1eaa07fd0e08b9b42d2212fe05bcc478a7d48",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906186069,
+          "executionTime": 22216,
+          "tokensIn": 4616,
+          "tokensOut": 4871
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc claims mode is handed on to the value tile, but no test passes a mode option; the test only checks the default data-mode 'tile'.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "r.mode === 'tile'"
+          },
+          {
+            "sentence": "Script honours options.mode but the test never exercises it, so the mode hand-off is untested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "create(container, { icon: '🧠', label: 'Memory', mode: o.mode })"
+          },
+          {
+            "sentence": "Doc claims the value tile is filled by stats, but the value path with missing memory (valueOf returns '–') is not tested or documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return d.memory ? S.formatBytes(d.memory.rss) : '–';"
+          },
+          {
+            "sentence": "The paint fallback when the spirit job or its stats are absent (shows '–') is neither tested nor documented.",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "tile.set(d ? valueOf(d) : '–');"
+          },
+          {
+            "sentence": "Doc requirement 'its stats unchanged' is not verified: the test only changes the label and never checks stats are unchanged.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "D.setPath(at, Object.assign({}, before, { label: \"zzprobe\" }))"
+          },
+          {
+            "sentence": "The redraw test counts any mutation in the box within 300ms, so it cannot confirm the value itself was written again; the check is sloppy.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return n > 0 ? \"redrew\" : \"still\";"
+          },
+          {
+            "sentence": "No test calls create with garbage arguments (no container, null, non-object options), though the doc and script accept any input.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "function create(container, options) {\n    var o = options || {};"
+          },
+          {
+            "sentence": "Errors from requireScript are silently swallowed by empty handlers; the failure path is neither tested nor documented.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "Doc says the module places itself at spirit.required.spirit.element.monitor.job.memory, but the test checks window.spirit.element.monitor.job.memory, a different path.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "var m = window.spirit.element.monitor.job; return !!(m && m.memory"
+          },
+          {
+            "sentence": "The value test expects the same expression the script uses (S.formatBytes(d.memory.rss)), a near-tautology that does not independently verify the readable bytes result.",
+            "severity": 0.55,
+            "confidence": 0.6,
+            "quote": "var want = ' + EXPECTED + ';"
+          },
+          {
+            "sentence": "SHAPE /\\d/ only checks that the output contains a digit, a weak assertion on formatted bytes.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const SHAPE = /\\d/;"
+          },
+          {
+            "sentence": "The destroy test checks only that innerHTML is empty; it does not verify that the watch subscription is removed (off) or that paint is skipped after destroy.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (off) off();"
+          },
+          {
+            "sentence": "Top-level preloading swallows every requireScript rejection with an empty catch, hiding load failures.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+          },
+          {
+            "sentence": "Promise.all over the required parts has no rejection handler, so a failed dependency leaves create silently inert and produces an unhandled rejection; undocumented.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "var parts = Promise.all([keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/monitor/value/script.js'), Promise.resolve(window.spirit.readyPromise)]);"
+          },
+          {
+            "sentence": "jobs() returns null when the jobs branch is not loaded, and paint/watch then dereference it and throw; the error path is untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "var job = jobs().job('spirit');"
+          },
+          {
+            "sentence": "Dependency on the global S.formatBytes is not required by the script nor documented; if spirit.formatBytes is absent the value path throws.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function valueOf(d) { return d.memory ? S.formatBytes(d.memory.rss) : '–'; }"
+          },
+          {
+            "sentence": "The test's read helper swallows all exceptions and returns {}, masking failures as falsy results.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { return JSON.parse(await js(READ)); } catch (e) { return {}; }"
+          },
+          {
+            "sentence": "Destroy-before-ready is handled by the gone flag, but no test covers destroy before parts resolves or double destroy.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "parts.then(function () {\n      if (gone) return;"
+          },
+          {
+            "sentence": "keepAnswer calls window.spirit.requireScript synchronously at load, which throws if requireScript is absent; this failure is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "var a = window.spirit.requireScript(p);"
+          },
+          {
+            "sentence": "The doc claims the module is one of six variants of the value tile, a claim no test or script evidence in this file verifies.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "spirit/element/monitor/job/ holds six variants of the value tile"
+          },
+          {
+            "sentence": "Doc does not mention that the module preloads spirit/job/script.js and the value tile at top level, a side effect on window.spirit at load.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach"
+          },
+          {
+            "sentence": "The destroy test sets the row after destroy but its empty-container check would also pass if the tile never mounted, so it is sloppy.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "return window.__box.innerHTML; })()');"
+          },
+          {
+            "sentence": "Doc does not mention that the module overwrites or creates window.spirit (S = window.spirit = window.spirit || {}).",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "The mount test's until polls read().icon without checking whether the tile actually rendered within the timeout, so a timeout is treated as a pass path for the rest of the assertions.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "W.made = !!(await until(function () { return read().then(function (r) { return r.icon; }); }, 8000));"
+          },
+          {
+            "sentence": "The loader test wraps spirit.requireScript and records calls, but the wrapper is left installed and the test does not verify the memory module itself required the jobs branch rather than a prior cache hit.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "window.spirit.requireScript = function (p) { window.__asked.push(String(p)); return own.apply(this, arguments); };"
+          },
+          {
+            "sentence": "Doc says destroyed leaves container empty, but the script never removes DOM itself; emptiness depends on tile.destroy, which is untested in isolation.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "if (tile) tile.destroy();"
+          },
+          {
+            "sentence": "The test for the stream waits on window.spirit.job.client while the script uses window.spirit.readyPromise and the jobs branch; the test does not verify the stream is the node's own spirit job as the doc states.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "until(function () { return js('!!((window.spirit.job.client.job(\"spirit\") || {}).data || {}).stats'); }, 20000)"
+          },
+          {
+            "sentence": "Dead-looking code: the ANSWER map is written but only jobs() reads one key, and the stored module answers are otherwise unused; undocumented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "ANSWER[p] = m;"
+          }
+        ]
+      }
+    ]
+  }
+}

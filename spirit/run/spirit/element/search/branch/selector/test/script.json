@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/branch/selector/script.js",
+        "hash": "cf14f8a66e9efc2386fe461ea5aa9cba4ba7972517d60d3c2c82f44370b4c010",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906992476,
+          "executionTime": 25839,
+          "tokensIn": 9839,
+          "tokensOut": 5683
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The test 'the api search and its branch list never ask the node for its api tree' can never fail: w.treeAsked is never set anywhere, so it always returns true.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "return !w.treeAsked || false;"
+          },
+          {
+            "sentence": "There is no test calling the script's functions with garbage arguments, such as create with no container, a non-object option, or a non-function tree.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "module.exports = { create: function (container, options) { var root = createBranchSelector(options); container.appendChild(root); return root; } };"
+          },
+          {
+            "sentence": "The doc says DEBUG is among a picked branch's verbs, but the fs branch's verbs in the test fixture are only search and load, and the test expects ['load','search'] with no DEBUG.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "short(names(vl)) === short(['load', 'search'])"
+          },
+          {
+            "sentence": "The 'every change fires one change' requirement is not tested: the branch-pick test only checks the last seen value, never the count of change events.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return fam.branch === 'spirit.fs' && fam.verb === '' && fam.value === 'spirit.fs' && seen[seen.length - 1] === 'spirit.fs'"
+          },
+          {
+            "sentence": "The branch selector's root.destroy is exported and reachable but has no test and is not documented as a requirement.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "root.destroy = function () { if (root.parentNode) root.parentNode.removeChild(root); made.then(function () { if (branches) branches.destroy(); if (verbs) verbs.destroy(); }); };"
+          },
+          {
+            "sentence": "The doc claims DEBUG is listed among branch verbs (goal/G49.25), but no test checks for DEBUG in any verb list.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "DEBUG among them (goal/G49.25"
+          },
+          {
+            "sentence": "No test checks the 'one that did not answer is left out' rule; the asker rejection branch that calls verbs.show([], b) is never exercised.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function () { if (root.branch === b) verbs.show([], b); }"
+          },
+          {
+            "sentence": "The doc says load is deferred and still red because of introSpector, but the test for load is a normal test with no marking, so the red state is not explained in the test itself.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "test.run(\"load lists the fs cache's branches another party's answer names"
+          },
+          {
+            "sentence": "create with no container throws a TypeError on container.appendChild; this error is not provoked by any test and not documented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "container.appendChild(root); return root;"
+          },
+          {
+            "sentence": "The doc does not mention that root.branches, root.verbs and root.tree are exposed on the control, yet the script assigns them as public properties.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "root.branches = branches;\n      root.verbs = verbs;"
+          },
+          {
+            "sentence": "The doc requires the halves to require spirit/script.js, but no test asserts that spirit/script.js is requested; the test only checks spirit/fs/script.js and the absence of data.js.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return w.asked.indexOf('spirit/fs/script.js') !== -1 && !w.asked.some(function (p) { return /data\\.js$/.test(p); }) ? true : false;"
+          },
+          {
+            "sentence": "The pane test 'the pane, destroyed, leaves its box' does not verify that the branch list is destroyed, although the script destroys it.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "pane.destroy();\n  return removed ? true : false;"
+          },
+          {
+            "sentence": "The doc does not mention that the asker-rejection path is handled differently from a null tree; this untested behaviour is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function () { if (root.branch === b) verbs.show([], b); });"
+          },
+          {
+            "sentence": "The doc says a branch pick fires one change, but the script silently ignores re-picking the same branch (early return) and this is neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (branches.value === root.branch) return;"
+          },
+          {
+            "sentence": "root.load is exposed by both faces, but the test suite never exercises load in pane mode, and the doc does not say pane load is available.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "root.load = function (fn, party) { return parts.then(function () { root.branch = root.value = '';"
+          },
+          {
+            "sentence": "The fallback of the parts load: when window.spirit.requireScript is missing, parts resolves null and ANSWER lookups crash later with an undocumented error; no test provokes this.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return window.spirit.requireScript ? window.spirit.requireScript(p) : null;"
+          },
+          {
+            "sentence": "Race handling: a stale asker answer is discarded by the root.branch === b check, but no test provokes a late answer after another pick.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (root.branch === b) verbs.show(Array.isArray(names) ? names : null, b);"
+          },
+          {
+            "sentence": "keepAnswer's results are used only as side effects, and its error handler swallows rejections silently; this is sloppy and untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "The load wrapper wraps fn in an extra closure that does nothing (fn ? function(){return fn();} : fn), which is needless code not marked for removal.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return branches.load(fn ? function () { return fn(); } : fn, party);"
+          },
+          {
+            "sentence": "The 'it names no shellCreateListSearch' test strips only line comments, so a name inside a block comment or string would be counted; the check is sloppy.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "replace(/\\/\\/.*$/gm, '')"
+          },
+          {
+            "sentence": "The test for the verb pick does not check the change count, so the verb change firing exactly once is unverified.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "vl.opts.pick({ key: 'search', name: 'search' }, 'search');"
+          },
+          {
+            "sentence": "The test for All Verbs does not verify a change event fired, despite the doc requirement that every change fires one change.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "vl.opts.pick(null, '');\n  return fam.verb === '' && fam.value === 'spirit.fs';"
+          },
+          {
+            "sentence": "The test for the verb half being hidden before a branch is chosen covers only the initial state, not a branch cleared after a verb was chosen.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return verbBox.hidden === true && fam.branch === '' && fam.verb === '' && fam.value === '' ? true : false;"
+          },
+          {
+            "sentence": "The doc's list of what the test must try to break includes 'a part counted on that it did not load itself', but no test checks that the halves are not pre-loaded from outside.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "w.required.indexOf('spirit/element/search/branch/verb/script.js') !== -1"
+          },
+          {
+            "sentence": "The doc says the verb half must hide and clear when a branch is unchosen, yet the tests for hidden verbs use the same fixture and never check a verb kept across branches via the asker path.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "verbs.show(null, b);"
+          },
+          {
+            "sentence": "The doc says the box v23 container requirement and goal references; the test for appending checks box.kids but not that the appended element is the returned root for the pane face.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return host.kids[0] === pane && mine.length === 1"
+          },
+          {
+            "sentence": "The doc says the pane leaves its box when destroyed, but the doc does not mention the pane's stale-load guard (gone flag), which is undocumented behaviour.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (gone) return;"
+          },
+          {
+            "sentence": "The doc claims the pane fills its box with overflow hidden; the test checks the class and overflow but not the actual fill, so the claim is only partly verified.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "/ fill( |$)/.test(pane.className) && pane.style.overflow === 'hidden'"
+          }
+        ]
+      }
+    ]
+  }
+}

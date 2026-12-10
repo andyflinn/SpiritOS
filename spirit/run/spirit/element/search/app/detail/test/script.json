@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/app/detail/script.js",
+        "hash": "1e2887787324b6a408f5ebb44ccbf54acda7df576077da5061b3d4bd682f6304",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906697509,
+          "executionTime": 23665,
+          "tokensIn": 10514,
+          "tokensOut": 5302
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says the task row shows only for apps whose `<name>.json` says `node.run: true`, but the script reads `manifest.json` and checks `runArguments`, a different field and file.",
+            "severity": 0.9,
+            "confidence": 0.9,
+            "quote": "if (!m || m.runArguments !== true) { plain(); return null; }"
+          },
+          {
+            "sentence": "Spec says an app without node.run shows no Run button, but the script calls plain() for every app whose manifest lacks runArguments, so every app gets a task row with a Run button.",
+            "severity": 0.9,
+            "confidence": 0.85,
+            "quote": "if (!m || m.runArguments !== true) { plain(); return null; }"
+          },
+          {
+            "sentence": "Spec says the panel includes the Home shell and Face shell rows (rowFormSetShell), but the script never creates them.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "var debug = ANSWER['spirit/element/search/app/serverDEBUG/script.js'].create(debugBox, { key: key });"
+          },
+          {
+            "sentence": "The spec does not document the args-app feature: runArguments manifests, run.json reading, drawing per-argument fields with type faces, and the element/script.js app element.",
+            "severity": 0.75,
+            "confidence": 0.8,
+            "quote": "fs.loadFile(parts.manifest)).then(function (text) {"
+          },
+          {
+            "sentence": "Spec says the job starts `spirit/app/<name>/<name>.js`; the test checks for `spirit/app/zzrun/cgi/script.js`, and the script passes no such path.",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "(j.data.args || []).indexOf(\"spirit/app/zzrun/cgi/script.js\") !== -1"
+          },
+          {
+            "sentence": "Errors from reading the manifest or the face are silently swallowed by `.then(null, plain)`; this fallback is not documented and no test provokes a missing or bad manifest.",
+            "severity": 0.65,
+            "confidence": 0.7,
+            "quote": "}).then(null, plain);"
+          },
+          {
+            "sentence": "No test calls create with a missing host, a missing row, or a non-object opts; the `!opts || !opts.row` branch is untested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (!opts || !opts.row) return { destroy: function () { host.innerHTML = ''; } };"
+          },
+          {
+            "sentence": "destroy is tested only for the non-panel detail; the panel destroy, which tears down task, icon, label, active and debug and empties the host, is untested although the spec says destroy empties its host.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return { destroy: function () { gone = true; if (task) task.destroy(); icon.destroy(); label.destroy(); active.destroy(); debug.destroy(); host.innerHTML = ''; } };"
+          },
+          {
+            "sentence": "keepAnswer swallows rejections silently, leaving ANSWER entries undefined; a failed dependency then crashes create with a TypeError, undocumented and untested.",
+            "severity": 0.6,
+            "confidence": 0.65,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "The spec does not document the args-app path where `spirit/element/...face` is created with `{ id, app }` and the field drawing it implies.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return Promise.resolve(S.requireScript(parts.face)).then(function (el) { if (!gone) task = el.create(runBox, { id: key, app: parts.script }); });"
+          },
+          {
+            "sentence": "There is no test calling create with garbage arguments such as a non-string key, a null row, or wrong types.",
+            "severity": 0.55,
+            "confidence": 0.6,
+            "quote": "var key = String(row.key || '');"
+          },
+          {
+            "sentence": "The icon test is sloppy: the OR with /<svg|<img/ passes on any svg or img, so it does not verify the icon text is shown.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return (await html()).indexOf(ROW.icon) !== -1 || /<svg|<img/.test(await html()) ? true : false;"
+          },
+          {
+            "sentence": "The spec's test description omits the zzargs and zzplain apps the test plants and presses, so the documented test plan does not match the test file.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "plantArgsApp(run);"
+          },
+          {
+            "sentence": "The spec says the app's run is a `node.run` check, but the test for the plain Run row uses a manifest without runArguments and expects a Run; the test and spec disagree on the field name.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: RUN_ROW.icon, label: RUN_ROW.label, intrinsic: false }));"
+          },
+          {
+            "sentence": "The spec claims the panel scrolls its own body and the panel never scrolls, but this test file does not verify that; the claim relies on another test.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "if (box.style) box.style.overflow = 'auto';"
+          },
+          {
+            "sentence": "The test for the panel without Run waits a fixed 1.5 s and then checks absence, a timing-based test that can pass falsely; the doc does not note the sloppiness.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "await new Promise(function (r) { setTimeout(r, 1500); });"
+          },
+          {
+            "sentence": "The spec says a test presses Run for zzrun only, but the test file also presses Run on zzargs, which is not mentioned in the spec.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "await chrome.evaluate('(function () { var b = document.querySelector(\"#under-args [data-part=\\\\\"field:word\\\\\"] input\"); b.value = \"abcword\";"
+          },
+          {
+            "sentence": "The test 'in the panel, an app whose element is built...' asserts the mark count and field presence but the spec does not describe a field-per-argument behavior at all.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "return (!!argsMade.word && argsMade.word.there && !!argsMade.pick && argsMade.pick.there && argsMade.mark === 1) || false;"
+          },
+          {
+            "sentence": "Spec says the task row is mounted with `spirit.app.<name>` as its job route, but the script passes `{ id: key }` where key is the row key, and the args branch passes an app path.",
+            "severity": 0.5,
+            "confidence": 0.45,
+            "quote": "task = ANSWER['spirit/element/monitor/task/script.js'].create(runBox, { id: key });"
+          },
+          {
+            "sentence": "The spec does not document the non-panel row element and mount path (row.cells, row.mount) that the script uses for the list row.",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "row.mount(hosts);"
+          },
+          {
+            "sentence": "Non-panel mode is claimed to show the appInstaller button for `spirit/app/<name>/<name>.js`, but the script passes `window.spirit.slashedPath(key)` to the installer, which is not documented as that path.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "var installer = ANSWER['spirit/element/appInstaller/script.js'].create(button, { path: window.spirit.slashedPath(key) });"
+          },
+          {
+            "sentence": "The test's loaded check: 'it loads through spirit.requireScript' returns '' on failure, so later tests silently skip via `if (loaded !== 'loaded') return false`; this cascade is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (loaded !== 'loaded') return false;"
+          },
+          {
+            "sentence": "The spec says the non-panel mode shows 'the row element a list row is' but no test checks that the row's cells (name icon, label) are mounted in hosts.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "row.cells().forEach(function (c) {"
+          },
+          {
+            "sentence": "The guard `if (box.style)` is defensive code for an element that always has a style; it is not documented and not tested.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (box.style) box.style.overflow = 'auto';"
+          },
+          {
+            "sentence": "The test checking the field count in the run row only inspects #under-run and does not verify an app with no arguments shows no field in the args case; the spec does not document this pattern.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const n = await chrome.evaluate('document.querySelectorAll(\"#under-run [data-part^=\\\\\"field:\\\\\"]\").length');"
+          },
+          {
+            "sentence": "The fallback in plain() ignores the gone flag set before the manifest read completes only partially; the untested race in the args path is not documented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "function plain() { if (!gone) task = ANSWER['spirit/element/monitor/task/script.js'].create(runBox, { id: key }); }"
+          }
+        ]
+      }
+    ]
+  }
+}

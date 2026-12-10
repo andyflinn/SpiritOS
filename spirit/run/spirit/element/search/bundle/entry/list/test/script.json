@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/bundle/entry/list/script.js",
+        "hash": "b8be1457b176261cfb282131f2eaafa892c10fcc26419c141522c61d853e242a",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907081229,
+          "executionTime": 32408,
+          "tokensIn": 7957,
+          "tokensOut": 7247
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Garbage opts or host are never tested: create() with no opts, null opts, or a missing host is not exercised",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "var o = opts || {};"
+          },
+          {
+            "sentence": "opts.pick, opts.face, opts.placeholder, opts.all and opts.empty are exposed options that the spec never documents and no test exercises",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (typeof o.pick === 'function') o.pick(row, key);"
+          },
+          {
+            "sentence": "module.exports.ready is exported but neither documented in the spec nor tested",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "module.exports = { create: create, ready: parts };"
+          },
+          {
+            "sentence": "keepAnswer silently swallows rejections of requireScript, leaving ANSWER empty; the error path is undocumented and never provoked by tests",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "create() reads ANSWER for the branch picker and entry client synchronously, but never waits for the parts promise, so create before the requires resolve throws; the spec's 'filled as soon as it is drawn' does not cover this and no test checks it",
+            "severity": 0.8,
+            "confidence": 0.7,
+            "quote": "var branch = ANSWER['spirit/element/search/branch/script.js'].create("
+          },
+          {
+            "sentence": "Search with garbage text (number, object, null) is not tested; coercion via String is undocumented",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "var ask = { text: String((args && args.text) || '').trim() };"
+          },
+          {
+            "sentence": "Unknown column names are silently dropped by filter(Boolean); the spec says columns are path and delete only, and this is undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": ".filter(Boolean)"
+          },
+          {
+            "sentence": "The 'more: true' path of the reply is never exercised; the test only checks more === false",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "got.body.more === false"
+          },
+          {
+            "sentence": "Invalid or partial bundle option silently falls back to an unfiltered list of all bundles' entries; undocumented and untested",
+            "severity": 0.8,
+            "confidence": 0.6,
+            "quote": "return !b || (row && row.owner === b.owner && row.label === b.label) ? 1 : 0;"
+          },
+          {
+            "sentence": "ENTRIES() dereferences the entry branch client without a guard; a missing client throws a TypeError, an error path no test provokes",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function ENTRIES() { return ANSWER['spirit/bundle/entry/script.js'].client; }"
+          },
+          {
+            "sentence": "The preload block swallows all errors with an empty catch; the silent failure is undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+          },
+          {
+            "sentence": "The search reply fallback for missing items is untested; a reply without items is never tested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "items: (got && got.items) || [], more: !!(got && got.more)"
+          },
+          {
+            "sentence": "The filter-row test is near-vacuous: picker.container is a span never appended to host, so the check passes regardless of any filter row",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return !host.kids.some(function (k) { return k !== l.host && !within(k, l.host) && (k === picker.container || within(k, picker)); }) ? true : false;"
+          },
+          {
+            "sentence": "The test replaces global window, document, Event and spirit without restoring them, polluting later tests",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "global.window = { spirit: { escapeHtml: function (s) { return String(s); }"
+          },
+          {
+            "sentence": "search() reads the global spirit rather than window.spirit used elsewhere in the script; this implicit global dependency is undocumented and only works because the test copies it to global",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/bundle/entry/script.js'); })"
+          },
+          {
+            "sentence": "The null branch of the requireScript guard in the parts map is unreachable in practice, since keepAnswer is called unconditionally afterwards; this is dead code not marked for removal",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return window.spirit.requireScript ? keepAnswer(p) : null;"
+          },
+          {
+            "sentence": "The 'delete' column is only checked by its name; its label and behaviour (empty label, row rendering) are untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "delete: { field: 'delete', label: '' },"
+          },
+          {
+            "sentence": "The 'one probabilitySearch' test inspects only lists[0] and never checks that exactly one search element was created",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "l = lists[0];"
+          },
+          {
+            "sentence": "destroy() is never tested twice, nor with a picker lacking destroy(); the guards are untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (typeof branch.destroy === 'function') branch.destroy();"
+          },
+          {
+            "sentence": "Spec and doc do not document the create(host, opts) option shape, its defaults (placeholder, empty, columns, path fallback) or the ready export",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "placeholder: o.placeholder || 'choose an entry…',"
+          },
+          {
+            "sentence": "The bundle filter sets when() to return false, disabling it by default; this behaviour is undocumented and the test never checks the when() path",
+            "severity": 0.5,
+            "confidence": 0.45,
+            "quote": "{ name: 'bundle', when: function () { return false; },"
+          },
+          {
+            "sentence": "The 'no number' check only inspects typeof of keys of the ask object, not the text or path values, so a numeric text or path would pass",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!Object.keys(a).some(function (k) { return typeof a[k] === 'number'; })"
+          },
+          {
+            "sentence": "The test silently returns false if the script file is missing rather than failing with a clear error",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!fs.existsSync(FILE)) return false;"
+          },
+          {
+            "sentence": "Each create() calls ENTRIES().handle('rows') anew; multiple lists on one client are untested and undocumented",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "data: ENTRIES().handle('rows'),"
+          },
+          {
+            "sentence": "The element callback ignores its key argument; the spec's 'each row is an entry row of that entry' does not say whether the key is used",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "element: function (row, key) {"
+          },
+          {
+            "sentence": "The 'with nothing chosen' test resets asked by length and reuses the shared asked array, so ordering across tests is fragile and undocumented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "asked.length = 0;"
+          },
+          {
+            "sentence": "The search always requires the entry branch via spirit.requireScript on each call, re-requiring per search; not documented, and tests do not check the call count",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/bundle/entry/script.js'); })"
+          }
+        ]
+      }
+    ]
+  }
+}

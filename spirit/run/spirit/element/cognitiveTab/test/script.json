@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/cognitiveTab/script.js",
+        "hash": "5a350ef20d95ff0b3bf4b86476d28bd8df35553cb84b0549c0320ea3ee52aa1c",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905830156,
+          "executionTime": 27932,
+          "tokensIn": 8593,
+          "tokensOut": 6772
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec and test say gaps are ordered worst severity first, but the script sorts by severity times confidence",
+            "severity": 0.8,
+            "confidence": 0.95,
+            "quote": "return product(b) - product(a);"
+          },
+          {
+            "sentence": "No test calls create with garbage arguments such as an undefined or non-element container",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "function create(container) {"
+          },
+          {
+            "sentence": "The doc does not mention the older runs list, its model names, or its gap counts, all shown by the script",
+            "severity": 0.4,
+            "confidence": 0.85,
+            "quote": "var older = runs.map(olderLine);"
+          },
+          {
+            "sentence": "The 'not checked' state is shown when crypto.subtle is missing; the spec never mentions it",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (!checkable) return { script: script, lines: [head('not checked')].concat(older) };"
+          },
+          {
+            "sentence": "The no-crypto branch is never exercised by any test",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "var checkable = !!(window.crypto && window.crypto.subtle);"
+          },
+          {
+            "sentence": "Malformed JSON in test/script.json is silently mapped to no runs; no test provokes it and the doc does not say so",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "try { value = JSON.parse(text); } catch (e) { return []; }"
+          },
+          {
+            "sentence": "Scripts are sorted alphabetically, an ordering the spec does not mention",
+            "severity": 0.2,
+            "confidence": 0.8,
+            "quote": "return order.sort();"
+          },
+          {
+            "sentence": "The gap line shows a rounded severity-times-confidence score, which the spec does not mention (it says severity)",
+            "severity": 0.45,
+            "confidence": 0.75,
+            "quote": "(Math.round(product(g) * 100) / 100).toFixed(2)"
+          },
+          {
+            "sentence": "The testicle.search rejection path that writes the error message is never tested or documented",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "function (e) { if (!gone) root.textContent = String((e && e.message) || e"
+          },
+          {
+            "sentence": "destroy releasing the monitor watcher is not tested; the test only checks the container is empty",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "if (typeof release === 'function') release();"
+          },
+          {
+            "sentence": "Spec says test/script.json is read with spirit.fs.load; the script calls fs.loadFile",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return Promise.resolve(fs.loadFile(dir + '/' + STATE))"
+          },
+          {
+            "sentence": "The older-run line with a formatted start time is untested and undocumented; the test sandbox never provides spirit/time/script.js",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "ANSWER['spirit/time/script.js'].local(head.startTime)"
+          },
+          {
+            "sentence": "A missing file hashes the same as an empty file, a collision no test or doc covers",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return Promise.resolve(fs.loadFile(f)).then(function (t) { return sha256(t); }, function () { return sha256(''); });"
+          },
+          {
+            "sentence": "'Newest run' is taken as the first matching array entry, not by startTime; the test does not check ordering",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "runs.forEach(function (r, k) { if (at < 0 && r.hash === now) at = k; });"
+          },
+          {
+            "sentence": "The 'testicle could not be loaded.' error branch is untested and undocumented",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "testicle could not be loaded."
+          },
+          {
+            "sentence": "Script names are parsed by splitting the row key on '|', an undocumented key format that is untested for malformed keys",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "String(item.key || '').split('|')[0]"
+          },
+          {
+            "sentence": "The branch where the monitor has no watch function is untested and undocumented",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (D && D.monitor && typeof D.monitor.watch === 'function') release = D.monitor.watch(later);"
+          },
+          {
+            "sentence": "Non-numeric or missing severity or confidence yields NaN, making the sort order undefined; untested and undocumented",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "return Number(g.severity) * Number(g.confidence);"
+          },
+          {
+            "sentence": "The test named 'no row of the cognitive suite shows a tab...' does not match what it checks: an exact text match on the empty state",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "no row of the cognitive suite shows a tab that says no script is judged yet"
+          },
+          {
+            "sentence": "The redraw test checks a search call count, not the rendered content, so a redraw that renders wrong output would pass",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "m.searched.length > before"
+          },
+          {
+            "sentence": "Rows with an empty script name are silently skipped; untested and undocumented",
+            "severity": 0.15,
+            "confidence": 0.5,
+            "quote": "if (script && !seen[script]) { seen[script] = true; order.push(script); }"
+          },
+          {
+            "sentence": "Cancelling the pending redraw timer on destroy is untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (timer) clearTimeout(timer);"
+          },
+          {
+            "sentence": "A gap with no sentence renders as an empty line; untested",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "String(g.sentence || '')"
+          },
+          {
+            "sentence": "A failure to load spirit/time/script.js is swallowed silently; this is undocumented and untested",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "try { Promise.resolve(keepAnswer('spirit/time/script.js')).catch(function () {}); } catch (e) {}"
+          },
+          {
+            "sentence": "The changed-spec test asserts only a regex suffix, so a wrong or partial label would pass",
+            "severity": 0.25,
+            "confidence": 0.5,
+            "quote": "/to be re-judged$/.test(l[0][1])"
+          },
+          {
+            "sentence": "A rejected crypto digest or file read in judgedHash propagates to draw with no test or doc",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "return (checkable ? judgedHash(fs, script) : Promise.resolve(''))"
+          },
+          {
+            "sentence": "Non-object run entries are silently filtered out; untested and undocumented",
+            "severity": 0.15,
+            "confidence": 0.45,
+            "quote": "filter(function (r) { return r && typeof r === 'object'; })"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/icon/script.js",
+        "hash": "e252a1d1909ac013d74d93f42aa332515bb8b7bd79defe36c15d415671029b84",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905930723,
+          "executionTime": 23146,
+          "tokensIn": 5288,
+          "tokensOut": 5072
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls create with garbage arguments (missing container, null options, non-numeric or negative size, non-string glyph), and the spec does not document how these are handled.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "var size = Number(o.size) > 0 ? Number(o.size) : 1;"
+          },
+          {
+            "sentence": "The script sets no width, height, display, or centring styles; the square, centring, no-shrink and overflow:hidden behaviour all depend on an external stylesheet that the spec never names.",
+            "severity": 0.8,
+            "confidence": 0.7,
+            "quote": "var el = document.createElement('span');\n    el.className = 'shell-icon';"
+          },
+          {
+            "sentence": "The test title says the icon is added to window.spirit.element, while the spec and API say window.spirit.required.icon.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "test.run('it adds icon, with a create taking a container and options, to window.spirit.element'"
+          },
+          {
+            "sentence": "Non-numeric or non-positive size is silently coerced to 1, a behaviour that is neither tested nor documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "var size = Number(o.size) > 0 ? Number(o.size) : 1;"
+          },
+          {
+            "sentence": "The spec says the square keeps what it holds inside with overflow hidden, but the script never sets overflow; the test expects 'hidden hidden' from whatever CSS is loaded.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return m.fit.overflow === 'hidden hidden' ? true : false;"
+          },
+          {
+            "sentence": "A missing or invalid container throws at container.appendChild with no guard, and no test or doc covers this error path.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "container.appendChild(el);"
+          },
+          {
+            "sentence": "Single-emoji glyphs are measured as U+1F600 rather than the glyph given; this substitution is undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (oneEmoji(glyph)) glyph = '\\u{1F600}';"
+          },
+          {
+            "sentence": "When no canvas is available fitOf silently returns 1, so no scaling occurs; this fallback is neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!pen) return 1;"
+          },
+          {
+            "sentence": "The class test only checks that className is non-empty, so it would pass with any class; the spec says the class identifies the element, and the test does not verify it.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (m.base.className.trim() !== '') ? true : false;"
+          },
+          {
+            "sentence": "Every test returns false silently when the page or node fails, so a setup failure cascades and hides the real cause; the error paths are neither documented nor distinguished.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!W.chrome || !W.node || !W.node.up) return false;"
+          },
+          {
+            "sentence": "The spec claims the icon never shrinks in a narrow row, but no flex-shrink or min-width is set in the script.",
+            "severity": 0.6,
+            "confidence": 0.55,
+            "quote": "el.className = 'shell-icon';"
+          },
+          {
+            "sentence": "The centring test relies on a page measurement and compares against a tenth of the side, but the script itself contains no centring code, and the doc does not say which stylesheet provides it.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "tol = m.centred.side / 10;"
+          },
+          {
+            "sentence": "The 300 ms timing test is wall-clock and machine-dependent, and the doc does not note the flakiness risk.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return m.manyMs < 300 ? true : false;"
+          },
+          {
+            "sentence": "The page-load test returns false on W.page.error and on JSON parse failure without asserting the cause, so these error paths are not properly provoked or documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (W.page.error) return false;"
+          },
+          {
+            "sentence": "The doc says the square's side is font size times size, but the script applies size only as a font-size em value and never sets the square's dimensions itself.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (size !== 1) el.style.fontSize = size + 'em';"
+          },
+          {
+            "sentence": "Only width is compared against the square; a glyph taller than the square is not scaled, although the doc says scaling is for glyphs wider than the square and the test only checks width.",
+            "severity": 0.6,
+            "confidence": 0.45,
+            "quote": "var f = w > REF ? REF / w : 1;"
+          },
+          {
+            "sentence": "Very small fit ratios are floored to three decimals, so a fit below 0.001 becomes 0em and the glyph vanishes; this is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.45,
+            "quote": "inner.style.fontSize = (Math.floor(fit * 1000) / 1000) + 'em';"
+          },
+          {
+            "sentence": "The fit test checks only a boolean narrowWhole flag and does not verify that a fitting glyph is drawn at its natural size.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "return m.fit.narrowWhole ? true : false;"
+          },
+          {
+            "sentence": "The test's m.made check cannot verify the window.spirit.required.icon registration path the spec names, since the page reports only a boolean.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "return (m.made) ? true : false;"
+          },
+          {
+            "sentence": "Calls passing a glyph of null or undefined are handled by the glyph default, and this path is neither tested nor documented.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "var glyph = o.glyph == null ? '' : String(o.glyph);"
+          },
+          {
+            "sentence": "The fits cache is keyed by glyph only and the font face is read once from the first body; later font changes leave stale fit ratios, which is neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "font = REF + 'px ' + (face || 'sans-serif');"
+          },
+          {
+            "sentence": "The exported interface module.exports = { create } is never tested directly, only through the browser page.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The spec says every glyph is measured once, but the test only checks the aggregate timing for 800 new glyphs and never verifies per-glyph caching.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return m.manyMs < 300 ? true : false;"
+          },
+          {
+            "sentence": "The doc asserts that colour follows the container, but nothing in the script sets colour, and the test checks only one fixed colour value, so the claim is not verified across containers.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "return (m.base.color === 'rgb(200, 0, 0)') ? true : false;"
+          },
+          {
+            "sentence": "The fits cache grows without bound and is never cleared; the doc does not mention this memory growth.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "var fits = Object.create(null);"
+          },
+          {
+            "sentence": "The fallback to 'sans-serif' when the computed font family is empty is undocumented and untested.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "font = REF + 'px ' + (face || 'sans-serif');"
+          },
+          {
+            "sentence": "The inner span font-size is computed relative to the container, but the doc does not say the inner span is the only element measured for scaling, so the scaling mechanism is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "inner.style.fontSize = (Math.floor(fit * 1000) / 1000) + 'em';"
+          },
+          {
+            "sentence": "The test for a glyph that fits uses no measured width, so its check is weak and does not catch scaling applied wrongly to narrow glyphs.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return m.fit.narrowWhole ? true : false;"
+          },
+          {
+            "sentence": "The spec says the scale-to-fit is evenly applied, but the script scales only by width ratio of the wider glyph measured at a fixed REF size, which is not explained in the doc.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "var f = w > REF ? REF / w : 1;"
+          },
+          {
+            "sentence": "The module-level cache and canvas state are shared across all calls and are not reset, which the doc does not mention.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "var pen = null;"
+          }
+        ]
+      }
+    ]
+  }
+}

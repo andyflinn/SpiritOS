@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/fstat/script.js",
+        "hash": "4d1dcfca152c63109870c2f6c985558628b4393bc77d8168645760cb47961ce9",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905901581,
+          "executionTime": 28497,
+          "tokensIn": 7262,
+          "tokensOut": 6387
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "iconOf is exposed and specified (kind icon, ❔ otherwise) but no test calls it",
+            "severity": 0.6,
+            "confidence": 0.95,
+            "quote": "iconOf: iconOf"
+          },
+          {
+            "sentence": "No test calls create, read, mimeOf or kindOf with garbage arguments (undefined, non-string, missing path or opts)",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "function create(host, opts) {"
+          },
+          {
+            "sentence": "The test asserts window.spirit.element.fstat, but the spec requires window.spirit.required.fstat",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "w.E = (win.spirit.element || {}).fstat;"
+          },
+          {
+            "sentence": "The test named 'it puts fstat on window.spirit.element' contradicts the spec's required placement",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "test.run('it puts fstat on window.spirit.element, with create, read, mimeOf and kindOf, as fileViewer had them'"
+          },
+          {
+            "sentence": "The shell-free check never calls create, so it passes vacuously and does not show that create asks the old shell nothing",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "return (w.shell.length === 0) ? true : false;"
+          },
+          {
+            "sentence": "The non-streaming fallback (no body.getReader, arrayBuffer branch) is never tested although the stub has a noStream option",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "return r.arrayBuffer().then(function (b) { var bytes = new Uint8Array(b); each(bytes);"
+          },
+          {
+            "sentence": "The fs.stat failure path (statFails) is never exercised, though the stub supports it",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return body && body.ok === false ? null : body; }, function () { return null; });"
+          },
+          {
+            "sentence": "The slot function returned by create is exposed but undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "return { path: path, slot: slot };"
+          },
+          {
+            "sentence": "Facts rendering (Size via formatBytes, Changed, Created via T.local) is not verified by any node test; the spec defers it to an external Chrome test that is not shown",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "facts.push(['Size', bytes], ['Changed', T.local(s.mtimeMs)], ['Created', T.local(s.birthtimeMs)]);"
+          },
+          {
+            "sentence": "The guard for a non-numeric stat size (facts stay unfilled) is never exercised by a test",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (!s || typeof s.size !== 'number') return;"
+          },
+          {
+            "sentence": "Error handling in stat swallows every failure to null; this behaviour is neither documented nor tested for create",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "function () { return null; });"
+          },
+          {
+            "sentence": "The doc says 'none is application/octet-stream' but the test asserts that a file with no extension is application/octet-stream",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "none is `application/octet-stream`."
+          },
+          {
+            "sentence": "Promise.all in factsView has no rejection handler; a failing time script is unhandled and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return Promise.all([stat({ path: path }), window.spirit.requireScript('spirit/time/script.js')])"
+          },
+          {
+            "sentence": "read has no error-path test (fetch rejection or transport failure)",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return fetch('/' + encodeURI(clean), { credentials: 'same-origin' })"
+          },
+          {
+            "sentence": "The doc says the drawing is judged by spirit/app/file/element/test/script.js, which this test does not verify",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "judged in a real Chrome by `spirit/app/file/element/test/script.js`"
+          },
+          {
+            "sentence": "The esc fallback path (no escapeHtml on spirit) is never tested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return f ? f(s) : String(s == null ? '' : s)"
+          },
+          {
+            "sentence": "The formatBytes fallback ('B' suffix) is never reached by any test because the stub always supplies formatBytes",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "s.size + ' B'"
+          },
+          {
+            "sentence": "The check that the users load fstat only tests a regex match on file text, a weak test that does not confirm the loading",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (codeNaming(/spirit\\/element\\/fstat\\/script\\.js/).length > 0) ? true : false;"
+          },
+          {
+            "sentence": "The mimeOf fallback when MIME_TYPES is absent is never tested",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "var types = sp().MIME_TYPES || {};"
+          },
+          {
+            "sentence": "create without a body part (querySelector miss) is not tested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (body) body.hidden = true;"
+          },
+          {
+            "sentence": "The no-old-shell check is a regex over source text and would miss dynamic access to the shell",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!/\\.shell\\b|renderAppOfFile|renderOpenWith|launcherId|open-with|owner-app/.test(own)"
+          },
+          {
+            "sentence": "The link-path test checks only the piece count, not piece content, so the 'each piece handed on' claim is weakly verified",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "viaLink.fetched[0][1] === 'notes.md' && r1.status === 200 && pieces.length === 1"
+          },
+          {
+            "sentence": "The doc says read goes through the sealed link on a face, but the script only checks for transport.file and has no face concept",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "if (t && typeof t.file === 'function') return Promise.resolve(t.file(clean, each));"
+          },
+          {
+            "sentence": "The ICONS mapping is documented only by the spec and is never verified per kind",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "var ICONS = { code: '📜', video: '📹', image: '🌇', audio: '🔊' };"
+          }
+        ]
+      }
+    ]
+  }
+}

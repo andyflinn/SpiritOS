@@ -1,0 +1,95 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/monitor/value/script.js",
+        "hash": "4739bda793fe99d5dc3d0cf295d7e85bed4dae47b5c694bdc3ea7a1522a1c08f",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906319176,
+          "executionTime": 29343,
+          "tokensIn": 4297,
+          "tokensOut": 1289
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says the mode option is accepted and drives display, but the script never reads o.mode; data-mode is hardcoded to 'tile', so the mode option is dead and 'row later' is unimplemented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "tile.setAttribute('data-mode', 'tile');"
+          },
+          {
+            "sentence": "No test passes garbage arguments (null container, undefined options, non-string values, objects) to create or set",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "window.v_a.set(\"43 zz\")"
+          },
+          {
+            "sentence": "The 'set again' test only checks that mutations occurred (n > 0), a weak assertion that does not verify the redraw content; sloppy and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return n > 0 || false;"
+          },
+          {
+            "sentence": "Destroy test only checks the container's innerHTML is empty; it does not check that set after destroy has no effect beyond that, and the destroy-before-icon-loaded race (the `gone` guard in parts.then) is untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (gone) return;"
+          },
+          {
+            "sentence": "Spec places the module at spirit.required.spirit.element.monitor.value, but the test and script use spirit.element.monitor.value; the script itself never assigns that path and only sets module.exports (the loader does the placement)",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "window.spirit.element.monitor.value.create(d,"
+          },
+          {
+            "sentence": "The icon is drawn asynchronously after the icon script loads and is inserted before the value; this ordering and the async behaviour are not documented. Icon size 1.5 is hardcoded and undocumented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "{ glyph: o.icon == null ? '' : String(o.icon), size: 1.5 }"
+          },
+          {
+            "sentence": "The data-tile attribute (set from label) and overflow hidden style are undocumented behaviour; the test relies on data-tile to find the tile",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "tile.setAttribute('data-tile', String(o.label == null ? '' : o.label));"
+          },
+          {
+            "sentence": "Missing label defaults to an empty string and a null value displays a dash, including via set(null); only the missing-value-at-create case is tested and the label default and set(null) are untested and undocumented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "value.textContent = v == null ? '–' : String(v);"
+          },
+          {
+            "sentence": "Spec claims the icon is drawn by the icon element, but the test only checks that a .shell-icon exists and that the emoji is in the html, which is a loose check. The test for 'handed no mode' depends on the earlier test's state (W.made), so it is coupled",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "r.html.indexOf('🧪') !== -1"
+          },
+          {
+            "sentence": "Spec claim that a tile filled from a stream redraws on every change (pageRules) is not verified; the test only checks that a DOM mutation occurs",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "so a tile filled from a stream redraws on every change written into what it watches"
+          },
+          {
+            "sentence": "A failed icon load is swallowed silently: the keepAnswer rejection handler is empty and the parts.then has no catch, so the tile would show no icon; this error path is untested and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function () {  }"
+          },
+          {
+            "sentence": "The test's mode 'row' check is only partly exercised: the mode is not read by the script, so passing is trivial. Also, destroy called twice and the destroy-before-mount case are untested",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "mode: 'row'"
+          }
+        ]
+      }
+    ]
+  }
+}

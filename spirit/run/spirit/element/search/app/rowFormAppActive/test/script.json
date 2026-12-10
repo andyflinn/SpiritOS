@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/app/rowFormAppActive/script.js",
+        "hash": "d0283cf777535d4593b76e3223760557b6e42dedc7132172d222e7c2734560c9",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906772571,
+          "executionTime": 31202,
+          "tokensIn": 6556,
+          "tokensOut": 7205
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The runOnly requirement (goal/G43.21) has no test; no test case plants or checks a runOnly app",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "for an app whose row says `runOnly` (pushOrigin, publishData) it shows nothing either."
+          },
+          {
+            "sentence": "Spec requires runOnly apps (pushOrigin, publishData) to show nothing, but the script never reads runOnly; it only hides intrinsic apps without nodeMount, so a non-intrinsic runOnly app still shows its toggle",
+            "severity": 0.9,
+            "confidence": 0.85,
+            "quote": "if (!r || (r.intrinsic === true && r.nodeMount !== true)) { shown(false); return; }"
+          },
+          {
+            "sentence": "create() is never called with garbage arguments (null host, missing or non-string key, null options); the tests only pass valid keys",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "var key = String((options && options.key) || '');"
+          },
+          {
+            "sentence": "destroy is only checked for type; no test calls destroy and verifies that watchers and the toggle are released",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return madeContact === true || false;  /* make() checks only typeof destroy === \"function\" */"
+          },
+          {
+            "sentence": "Spec says the appSelector's rows use the element, but the script's label composition ('face', 'server' parts) is not in the spec; the test checks 'face and server' only for the new app",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "parts.length ? [parts.join(' and ')] : []"
+          },
+          {
+            "sentence": "Spec says the Agent's row switches through rowFormAppActive, but the test only checks forms>0 and no installers; it never confirms the rowForm is rowFormAppActive",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return !!r.Agent && r.Agent.forms > 0 && r.Agent.installers === 0 ? true : false;"
+          },
+          {
+            "sentence": "Press errors are silently swallowed, so a failed activeApp call leaves the row unchanged with no error surfaced or tested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": ".then(null, function () {  });"
+          },
+          {
+            "sentence": "A new app's label and parts (face, server) depend on the planted manifest and the node's mount detection, but the spec does not describe the planted-app scenario",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "for a new app with a face and a server, off, it says Activate, its manifest\\'s label, face and server"
+          },
+          {
+            "sentence": "Spec's requirement line 'spirit.required.spirit.element...' misstates the load path; it should be spirit.element.search.app.rowFormAppActive via requireScript",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "`spirit.required.spirit.element.search.app.rowFormAppActive.create(host, { key })`"
+          },
+          {
+            "sentence": "The busy test samples the button one macrotask after the click, a racy check that may pass or fail on timing alone and is not documented as such",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(\".shell-busy\") }); });"
+          },
+          {
+            "sentence": "The error path where the row is missing and press() returns null is never exercised by any test",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!r) return null;"
+          },
+          {
+            "sentence": "The new-app test and plantNew create files under spirit/app/zznewboth that the test.after cleanup never removes",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "fs.mkdirSync(path.join(dir, d), { recursive: true });"
+          },
+          {
+            "sentence": "keepAnswer's rejection handler is empty, hiding load failures of the toggle and app scripts",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "Busy state is claimed as this element's behavior, but the script sets no busy or disabled state; it depends entirely on rowFormToggle, which is undocumented here",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host, { on: false, words: '', press: press });"
+          },
+          {
+            "sentence": "create() reads ANSWER for rowFormToggle synchronously; if requireScript has not resolved yet, ANSWER is undefined and create throws, a race not documented or tested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host"
+          },
+          {
+            "sentence": "destroy sets gone only for paint; press() and its activeApp chain still run after destroy and are not cancelled",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return S.readyPromise.then(function () { return keepAnswer('spirit/app/script.js'); }).then(function (s) { return s.activeApp({ key: key, active: r.active !== true }); })"
+          },
+          {
+            "sentence": "The watch-all handler calls ask() on any falsy key, an undocumented reload trigger",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "var offAll = readsOf('spirit/app/script.js').watch(function (k) { if (!k) ask(); });"
+          },
+          {
+            "sentence": "ask() success handler calls readsOf(...).handle('apps').seat(...) with no null check; an exception here is unhandled and the API is undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!gone) readsOf('spirit/app/script.js').handle('apps').seat(got.items);"
+          },
+          {
+            "sentence": "Top-level preload swallows all requireScript errors silently, and it loads spirit/fs/script.js, which this script never uses; neither is documented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "['spirit/fs/script.js','spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+          },
+          {
+            "sentence": "The pane-rows test assigns r after the wait without checking the wait's result for the Agent row, so later tests may see stale r",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "r = await rows();"
+          },
+          {
+            "sentence": "Spec says an intrinsic app shows nothing, but the script shows an intrinsic app that has nodeMount true; the spec omits this exception",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "(r.intrinsic === true && r.nodeMount !== true)"
+          },
+          {
+            "sentence": "The no-row startup path (if (!row()) ask()) is never tested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!row()) ask();"
+          },
+          {
+            "sentence": "The Contacts test uses a fixed 2 s sleep to prove nothing is drawn, a sloppy timing approach not documented as such",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "await sleep(2000);"
+          },
+          {
+            "sentence": "activeOf parses the node's label JSON to read active state, coupling the test to the search response format, undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return r ? (parsed(r.label) || {}).active : undefined;"
+          },
+          {
+            "sentence": "The spec mentions the appSelector pane but not spirit.element.create or the pane setup; the test leaks a global window.__sel",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "window.__sel = spirit.element.create(b, { face: \"pane\" });"
+          }
+        ]
+      }
+    ]
+  }
+}

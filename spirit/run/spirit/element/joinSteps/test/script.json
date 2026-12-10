@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/joinSteps/script.js",
+        "hash": "a52948780fbc57fa88ff86226ff2bea4c16eb3db2c02601b240bb42dde30b8e7",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906058672,
+          "executionTime": 20420,
+          "tokensIn": 4336,
+          "tokensOut": 4555
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the API is placed at spirit.required.spirit.element.joinSteps, but the test checks spirit.element.joinSteps, so the documented placement is not what the test verifies.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "It places `fromJob`, `done`, `current`, `linkRelay` at `spirit.required.spirit.element.joinSteps`. / return ... win.spirit.element || {}).joinSteps"
+          },
+          {
+            "sentence": "Doc says the steps come from spirit/app/join/manifest.json, but the test hardcodes a copy of the manifest and never loads the file, so drift from the real manifest goes undetected.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "const MANIFEST = [ { until: 'email', name: 'Join', ... }, { until: 'contact', name: 'Find someone', ... optional: true ... } ];"
+          },
+          {
+            "sentence": "No test calls the functions with garbage arguments such as strings, numbers, arrays or nested junk for fromJob, done, or current; the doc does not mention this gap.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.run('fromJob of no job answers every fact false or empty', ... J.fromJob(null)"
+          },
+          {
+            "sentence": "Doc says the face steps the code still knows; the script defines no face steps at all, and the test's FACE list is a hardcoded fixture.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const FACE = [{ until: 'face', name: 'Your face' }, { until: 'opened', name: 'Open it' }];"
+          },
+          {
+            "sentence": "current throws a TypeError when the steps list contains a null or undefined entry, since list[i].optional is read without a guard; no test or doc covers this error.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (!list[i].optional && !done(list[i], f)) return list[i];"
+          },
+          {
+            "sentence": "done reads f.seated/f.contact/etc. without guarding f, so done(step, null) throws; untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function done(step, f) { var until = step && step.until; if (until === 'email') return !!f.seated;"
+          },
+          {
+            "sentence": "Test for step 1 asserts properties of its own fixture (one.until === 'email', MANIFEST[0]) rather than behaviour that the script defines, so it is tautological regarding the manifest.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const one = MANIFEST[0]; return (one.until === 'email' && J.done(one, facts({ seated: true })) === true"
+          },
+          {
+            "sentence": "Test that Find someone is optional checks MANIFEST[1].optional, a fixture value, not any script property; the optional rule is only exercised via the fixture.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return (MANIFEST[1].optional === true && nameOf(now) === 'Your face') || false;"
+          },
+          {
+            "sentence": "linkRelay with a label that parses to JSON null, or a relay value that is a string 'true', is not tested; row.relay === true strictness is unverified.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return row && row.relay === true ? String(row.url || '') : '';"
+          },
+          {
+            "sentence": "fromJob is only tested with null, not undefined, a string, or a number as the job, so the d = data || {} fallback and String/!! coercions are not fully exercised.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "var d = data || {};"
+          },
+          {
+            "sentence": "linkRelay with items containing null entries or a non-string key is not tested, though the script guards i && i.key.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "filter(function (i) { return i && i.key === k; })[0];"
+          },
+          {
+            "sentence": "Test compares results with JSON.stringify, which depends on property order; the fromJob equality check is order-sensitive and sloppy.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return JSON.stringify(f) === JSON.stringify({ seated: true, relayUrl: 'https://r.example', contact: true, face: 'f1', faceUrl: 'https://r.example/f1', opened: true }) || false;"
+          },
+          {
+            "sentence": "Doc claims current never makes Find someone the open step, but current has no explicit check on optional beyond skipping it; the case where only optional steps remain undone is untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!list[i].optional && !done(list[i], f)) return list[i];"
+          },
+          {
+            "sentence": "The fromJob test with 'extra' key relies on the script dropping unknown fields, but the doc never states that unknown job fields are ignored.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "extra: 'no' }, true);"
+          },
+          {
+            "sentence": "Doc says done for step 1 ends on a seat, but the test only checks the seated fact; a step with until 'email' and relayUrl set is never tested to be not done.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "J.done(one, facts({ seated: true })) === true && J.done(one, facts()) === false"
+          },
+          {
+            "sentence": "The error case for linkRelay with a key that matches no item is tested, but the try/catch around JSON.parse is only exercised by one broken label; error provocation is not documented as partial.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "try { row = hit ? JSON.parse(hit.label) : null; } catch (e) { row = null; }"
+          },
+          {
+            "sentence": "Doc says the test must try to break linkRelay answering a contact's url, but no test uses a contact-type row with relay true; the contact case is only a relay:false row.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "{ key: 'person', label: JSON.stringify({ relay: false, url: 'https://person.example' }) },"
+          },
+          {
+            "sentence": "The test for placement only checks typeof of four functions; it does not verify that the functions behave as the doc describes after loading into the page spirit.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (!!J && ['fromJob', 'done', 'current', 'linkRelay'].every(function (k) { return typeof J[k] === 'function'; })) || false;"
+          },
+          {
+            "sentence": "Doc says fromJob answers with whether the face link was opened, but the opened parameter is only coerced by !!; a truthy non-boolean is not documented or tested.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "opened: !!opened,"
+          },
+          {
+            "sentence": "The 'each step done by its own fact' test uses a filter that returns a list and checks it empty, so a failing done call with a thrown error would not be reported as a clear failure.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return J.done(s, facts(p[1])) !== true || J.done(s, facts()) !== false;"
+          },
+          {
+            "sentence": "Doc says linkRelay never answers the first relay listed, but no test checks duplicate keys, so which row wins when a key repeats is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "var hit = (Array.isArray(items) ? items : []).filter(...)[0];"
+          },
+          {
+            "sentence": "The leading require of the script in the test is unused by the tests and undocumented.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "require('../../../script.js');"
+          },
+          {
+            "sentence": "The doc cites box and goal references (v39, v40, G40.11, G47.1, v72) that no test or script comment substantiates; these claims are not verified.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "(goal/G30.1, box v39 and v40)"
+          },
+          {
+            "sentence": "The test fixture facts helper defaults all fields, so tests never see a partially filled job object passed to done or current, reducing coverage of realistic input.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const facts = function (o) { return Object.assign({ seated: false, relayUrl: '', contact: false, face: '', faceUrl: '', opened: false }, o || {}); };"
+          },
+          {
+            "sentence": "The step-ordering rule that a done step earlier in the list does not block later ones is not tested with a non-optional step undone after a done one.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return now === null || false;"
+          }
+        ]
+      }
+    ]
+  }
+}

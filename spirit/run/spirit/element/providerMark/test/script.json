@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/providerMark/script.js",
+        "hash": "29a7a6a17abe787828b93843c5b80ecc6e2612c7126b9a8594d7a33e14b00628",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906484253,
+          "executionTime": 17769,
+          "tokensIn": 2908,
+          "tokensOut": 3833
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Synchronous throw from parts[1]['model.search'] escapes the per-offer rejection handler and makes load() reject; untested and undocumented.",
+            "severity": 0.8,
+            "confidence": 0.6,
+            "quote": "return Promise.resolve(parts[1]['model.search']({ offer: o.id })).then(function (r) {"
+          },
+          {
+            "sentence": "Offers whose label is not valid JSON are silently dropped; the malformed-label path is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { row = JSON.parse(it.label); } catch (e) { row = null; }"
+          },
+          {
+            "sentence": "Offers with an empty or missing provider are filtered out; no test or doc covers this filter.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "}).filter(function (o) { return o.provider; });"
+          },
+          {
+            "sentence": "Model rows with unparseable labels are swallowed by an empty catch; undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { if (Number(JSON.parse(it.label).useProbability) > 0) rated[o.provider] = true; } catch (e) {  }"
+          },
+          {
+            "sentence": "No test passes garbage arguments to load() or to the returned mark(); only null and {} are used.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return r.mark(null) === '' && r.mark({}) === '' ? true : false;"
+          },
+          {
+            "sentence": "A rejected provider offer search (parts[0].search) is not handled; load() rejects and no mark is answered; untested and undocumented.",
+            "severity": 0.7,
+            "confidence": 0.5,
+            "quote": "return Promise.resolve(parts[0].search({})).then(function (found) {"
+          },
+          {
+            "sentence": "Failure of S.requireScript for either script makes load() reject; no test or doc covers it.",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "return Promise.all([S.requireScript('spirit/provider/offer/script.js'), S.requireScript('spirit/app/agent/script.js')]).then(function (parts) {"
+          },
+          {
+            "sentence": "Non-numeric or NaN useProbability is coerced by Number() and never tested; the doc claims 'above 0' without covering edge values.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (Number(JSON.parse(it.label).useProbability) > 0)"
+          },
+          {
+            "sentence": "No test covers a search response missing items or a null found result; the (found && found.items) fallback is unverified.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "((found && found.items) || []).map(function (it) {"
+          },
+          {
+            "sentence": "Precedence when a row carries both id and key is untested and undocumented; the doc says 'by id or key'.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "rated[String(row.id || row.key || '')]"
+          },
+          {
+            "sentence": "The rated map is a snapshot built at load() time; mark() answers stale data, and the doc does not say so or test it.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return function mark(row) { return row && rated[String(row.id || row.key || '')] ? RATED_MARK : ''; };"
+          },
+          {
+            "sentence": "The test helper sets global.window and never restores it; test isolation is sloppy and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "global.window = { spirit: { requireScript: function (p) {"
+          },
+          {
+            "sentence": "Doc claim 'a model search row holds no offer' is not verified by any test; the test only inspects calls.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "It asks the model search of each offer by the offer argument (a model search row holds no offer)."
+          },
+          {
+            "sentence": "The rejection test covers only async rejection of model search; synchronous throw is not tested although the doc claims others still mark.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return Promise.reject(new Error('down'));"
+          },
+          {
+            "sentence": "Doc claim 'above 0' is only tested with 0 and 0.4; negative values and strings are not exercised.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "o1: [0, 0.4], o2: [0, 0]"
+          },
+          {
+            "sentence": "No test covers a null or missing model search response; the (r && r.items) fallback is unverified.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "((r && r.items) || []).forEach(function (it) {"
+          },
+          {
+            "sentence": "The sort-based assertion on saw masks duplicate or extra calls; the test would pass if the same offer were queried twice.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return r.saw.slice().sort().join() === 'o1,o2' ? true : false;"
+          },
+          {
+            "sentence": "Doc does not state the provider label JSON format that load() depends on, a hidden contract.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return { key: o.id, label: JSON.stringify({ provider: o.provider }) };"
+          },
+          {
+            "sentence": "Doc does not document the model label format (useProbability) that load() depends on.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return { key: 'm' + i, label: JSON.stringify({ useProbability: u }) };"
+          },
+          {
+            "sentence": "The test for no-offers input (empty search result) is absent; doc does not state the empty case behaviour.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const r = await loaded([{ id: 'o1', provider: 'pA' }, { id: 'o2', provider: 'pB' }], {});"
+          },
+          {
+            "sentence": "A row with id 0 or empty id silently falls through to key; untested edge.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "row.id || row.key"
+          },
+          {
+            "sentence": "Every load() re-queries the model search for every offer with no caching; not documented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return Promise.all(offers.map(function (o) {"
+          },
+          {
+            "sentence": "The test reloads the script by deleting require.cache but this is not documented in the spec.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "delete require.cache[file];"
+          },
+          {
+            "sentence": "Tests return redundant ternaries over booleans, a sloppy assertion style that hides failure reasons.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "r.mark({ id: 'pC' }) === '' ? true : false;"
+          },
+          {
+            "sentence": "Exported load is the only exposed item; the returned mark closure is reachable and documented, but its internal RATED_MARK constant value is not documented as a contract beyond the test literal.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "var RATED_MARK = '🟢';"
+          }
+        ]
+      }
+    ]
+  }
+}

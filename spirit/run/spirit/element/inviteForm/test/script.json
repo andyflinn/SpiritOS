@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/inviteForm/script.js",
+        "hash": "44f47bfa287ec1884c6f827e5e13fd5d0ae12f0100c05404a4bc4c8ce38308e9",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905977081,
+          "executionTime": 23993,
+          "tokensIn": 7343,
+          "tokensOut": 5163
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The fieldInput attach branch never runs under test: the test's requireScript stand-in rejects any path it doesn't list, so ANSWER['spirit/element/fieldInput/script.js'] stays undefined, and the attach calls are untested and undocumented.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "if (FI) {\n      FI.attach(one('.sp-invite-label'), 'spirit/type/string/word/script.js');"
+          },
+          {
+            "sentence": "No test calls create or send with garbage arguments (undefined or null opts, null container, non-string fields, a relays entry that is null), and the doc does not record that gap.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "var o = opts || {};\n    var relays = Array.isArray(o.relays) ? o.relays.filter(function (r) { return r && r.key; }) : [];"
+          },
+          {
+            "sentence": "The resolved refusal path (said.ok === false with said.error) is never exercised: the test's contact answer is only ever {ok:true} or {} and refusals are only rejections.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "if (said.ok === false) return { ok: false, text: String(said.error || 'the relay did not take the claim') };"
+          },
+          {
+            "sentence": "send is exported and reachable, but neither the doc's Requirements nor the test calls send directly; the test only checks typeof F.send === 'function'.",
+            "severity": 0.65,
+            "confidence": 0.8,
+            "quote": "module.exports = { create: create, send: send };"
+          },
+          {
+            "sentence": "The 'no relay to claim on' refusal is never tested, and the doc does not list it: the missing-key path is untested although the doc's 'sent with no key' concern requires it.",
+            "severity": 0.65,
+            "confidence": 0.8,
+            "quote": "if (!key) return Promise.resolve({ ok: false, text: 'no relay to claim on' });"
+          },
+          {
+            "sentence": "If contact.claim rejects, the go() chain has no catch, so busy stays true and the button stops responding for the life of the form; no test provokes this and the doc does not mention it.",
+            "severity": 0.8,
+            "confidence": 0.75,
+            "quote": "return Promise.resolve(keepAnswer('spirit/contact/script.js')).then(function (c) { return c.claim(body); })"
+          },
+          {
+            "sentence": "The 'already yours' branch reached through a resolved said.mine (not a 409 rejection) is untested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return { ok: true, said: said, text: said.mine ? 'already yours here, as ' + wanted : 'claimed — this relay calls you ' + wanted };"
+          },
+          {
+            "sentence": "The 'a seat taken is said and heard' test depends on state left by the earlier claim test (shared claims, heard, and b), so it fails if run alone or reordered; this sloppiness is not documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return (/claimed/.test(said()) && heard.length === 1) || false;"
+          },
+          {
+            "sentence": "The double-click guard (busy flag) is never tested, and the doc does not mention that a second press is ignored while a claim is in flight.",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "function go() {\n      if (busy) return;"
+          },
+          {
+            "sentence": "The labelProblem fallback returns '' when the label type is not loaded, so the public-label check is silently skipped; this path is untested and undocumented.",
+            "severity": 0.55,
+            "confidence": 0.65,
+            "quote": "if (!T) return '';"
+          },
+          {
+            "sentence": "The single-relay fallback (keyNow using relays[0] when no dropdown is drawn) is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.65,
+            "quote": "return sel ? sel.value : (relays[0] ? relays[0].key : '');"
+          },
+          {
+            "sentence": "The rejection handler's fallbacks (e.message, or the raw error when neither body nor message is present) are never exercised.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return { ok: false, text: String(b.error || (e && e.message) || e) };"
+          },
+          {
+            "sentence": "The Enter test depends on the box b and the claims count left by earlier tests, and it fires keydown on the container without checking that the target is an INPUT inside the form, so the guard conditions are untested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "b.fire('keydown', { key: 'Enter', target: field });"
+          },
+          {
+            "sentence": "The Enter guard's rejection branches (non-Enter key, target not an INPUT, target outside .sp-invite-form) are never provoked by the tests.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (e.key !== 'Enter' || !e.target || !e.target.closest || !e.target.closest('.sp-invite-form') || e.target.tagName !== 'INPUT') return;"
+          },
+          {
+            "sentence": "The doc claims the test is ./script.js, but that is the script under test, not a test file; the actual test file is not named in the doc.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "Its test: `./script.js`."
+          },
+          {
+            "sentence": "destroy only empties the container and never removes the keydown listener added to it, so each create leaks a listener; the test checks only innerHTML.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "return { destroy: function () { container.innerHTML = ''; } };"
+          },
+          {
+            "sentence": "The relay dropdown escapes relay keys and labels through esc, but no test checks escaping of hostile labels or keys.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "relays.map(function (r) { return '<option value=\"' + esc(r.key) + '\">' + esc(r.label || r.url) + '</option>'; })"
+          },
+          {
+            "sentence": "The key given as a function (typeof a.key === 'function') in send is never exercised by a test calling send directly.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "var key = String((typeof a.key === 'function' ? a.key() : a.key) || '');"
+          },
+          {
+            "sentence": "Keepalive requireScript calls for word and label are duplicated in two blocks, which is redundant and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.45,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/word/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); }"
+          },
+          {
+            "sentence": "The refusal test only checks that heard.length is unchanged and does not confirm the refusal was not heard as a seat, so the 'refusal heard as a seat' break is weakly tested.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return (/already used/.test(said()) && heard.length === before) || false;"
+          },
+          {
+            "sentence": "The filter that drops relays without a key is never tested with an invalid entry.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "var relays = Array.isArray(o.relays) ? o.relays.filter(function (r) { return r && r.key; }) : [];"
+          },
+          {
+            "sentence": "The doc does not mention the fallback to the invite name for the public label when the mine field is absent; the test covers only an empty field.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "var wanted = String(a.name || '').trim() || onInvite;"
+          },
+          {
+            "sentence": "The 'nothing typed' test matches /invite name/ loosely, so it would also pass on a different refusal that mentions 'invite name'.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (claims.length === n && /invite name/.test(said())) || false;"
+          },
+          {
+            "sentence": "The doc's requirement that the claim carry the relay's key is not verified when opts.key is a function that changes between calls.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "if (typeof o.key === 'function') return o.key();"
+          }
+        ]
+      }
+    ]
+  }
+}

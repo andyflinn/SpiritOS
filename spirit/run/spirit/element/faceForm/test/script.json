@@ -1,0 +1,197 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/faceForm/script.js",
+        "hash": "d715f8515ecf0d8912159a7c582282f27aca419b6329dcf2a9e2d9c3a96152b0",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905858829,
+          "executionTime": 19792,
+          "tokensIn": 8366,
+          "tokensOut": 4525
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc requires that Enter in the name presses Ask, but no test presses Enter or checks the keydown handler",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('sp-face-name'))"
+          },
+          {
+            "sentence": "The success path of a face press (relay confirmed, reload called) is never tested",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "if (said.ok && typeof reload === 'function') return reload();"
+          },
+          {
+            "sentence": "No test calls create, mount or offers with garbage arguments (null, undefined, non-array relays, missing options)",
+            "severity": 0.65,
+            "confidence": 0.85,
+            "quote": "var list = (Array.isArray(relays) ? relays : []).filter("
+          },
+          {
+            "sentence": "The exported create().destroy function is reachable through the exposed interface but untested and not mentioned in the doc",
+            "severity": 0.55,
+            "confidence": 0.85,
+            "quote": "return { destroy: function () { if (container && typeof container._spFaceStop === 'function')"
+          },
+          {
+            "sentence": "The relay-refusal and error path (did not answer, said.error) is never provoked by a test",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "{ return { ok: false, error: (e && e.message) || 'the relay did not answer' }; }"
+          },
+          {
+            "sentence": "The live relay watch via contacts().watch(take) and its take() update logic are untested and undocumented",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!left && contacts()) stop = contacts().watch(take);"
+          },
+          {
+            "sentence": "The 'it loads the rowForm itself' test only regex-matches source text and never verifies the rowForm actually loads or works, a sloppy test not documented",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "return (/spirit\\.requireScript\\(\\s*['\"]spirit\\/element\\/rowForm\\/script\\.js['\"]\\s*\\)/.test(code) ||"
+          },
+          {
+            "sentence": "The change handler that redraws on relay selection is untested and not mentioned in the doc",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "box.addEventListener('change', function (e) {"
+          },
+          {
+            "sentence": "The exported names create, mount and offers are not documented in the spec",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "module.exports = { create: create, mount: mount, offers: function (relays) { return offers.length > 0; } };"
+          },
+          {
+            "sentence": "The busy guard preventing double presses is never tested",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "if (!relay || !name || busy) return Promise.resolve();"
+          },
+          {
+            "sentence": "Doc claims Join, Info and relay details draw the form by mount, which no test verifies",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "Join, Info and the relay details draw it by mount"
+          },
+          {
+            "sentence": "The 'This node holds' sentence content is untested; the test only checks holdsBelow positioning",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return face.name ? 'This node holds ' + face.name + ' on this relay.' : 'No face name on this relay yet.';"
+          },
+          {
+            "sentence": "The 'No face name on this relay yet.' branch is never exercised by a test",
+            "severity": 0.35,
+            "confidence": 0.7,
+            "quote": "'No face name on this relay yet.'"
+          },
+          {
+            "sentence": "Options name and none, and their roles in the form, are undocumented and untested",
+            "severity": 0.35,
+            "confidence": 0.65,
+            "quote": "escape(o.name != null ? o.name : ((picked && picked.face && picked.face.name) || ''))"
+          },
+          {
+            "sentence": "The 'hidden when nothing is offered' behaviour is only checked by child count and text, not the display:none style the doc promises to draw nothing",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "box.style.display = !list.length && !o.none ? 'none' : '';"
+          },
+          {
+            "sentence": "The field input attach for the one-word face name validation is neither documented beyond a placeholder nor tested",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "if (FI) FI.attach(f.span.querySelector('.sp-face-name'), 'spirit/type/string/word/script.js');"
+          },
+          {
+            "sentence": "Error swallowing in keepAnswer and in the contact requireScript promise is silent and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "The mount dedupe via _spFaceBound and the shown/heard comparison is untested and not documented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (asJson === heard) return;"
+          },
+          {
+            "sentence": "The stop function registered with the contacts watch is never tested on element removal",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!box.isConnected) { if (stop) stop(); return; }"
+          },
+          {
+            "sentence": "offers is only tested indirectly through the headless page, never called directly",
+            "severity": 0.35,
+            "confidence": 0.55,
+            "quote": "offers: function (relays) { return offered(relays).length > 0; }"
+          },
+          {
+            "sentence": "The press-to-rowForm routing via box._spFace.press is untested and undocumented as a reachable path",
+            "severity": 0.35,
+            "confidence": 0.55,
+            "quote": "var go = box._spFace && box._spFace.press;"
+          },
+          {
+            "sentence": "The 'a face name is needed' error is not checked for its bad styling class, only for text presence",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "box._faceSaid = { text: 'a face name is needed', bad: true }; say(box._faceSaid.text, true);"
+          },
+          {
+            "sentence": "Test checks the dropdown options but not that the picked relay is selected by default",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "(r === picked ? ' selected' : '')"
+          },
+          {
+            "sentence": "The Ask button's disabled state when no picked relay exists is untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "f.button.disabled = !picked;"
+          },
+          {
+            "sentence": "Doc does not mention that a fixed mount disables the dropdown and ignores other relays, yet offered() filters by fixed",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return o && o.fixed ? list.filter(function (r) { return r.url === o.fixed; }) : list;"
+          },
+          {
+            "sentence": "The after-hook silently swallows cleanup errors, so leaked Chrome or node processes would go unreported",
+            "severity": 0.25,
+            "confidence": 0.45,
+            "quote": "try { if (W.page && W.page.profile) fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) {  }"
+          },
+          {
+            "sentence": "Test for saidBelow does not confirm the message is absent from the bubble for the press case",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return (/a face name is needed/.test(m.said || '') && m.saidBelow) ? true : false;"
+          },
+          {
+            "sentence": "The reload call on success is reachable but its interaction with the stale relays list is undocumented",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "var reload = box._spFace && box._spFace.reload;"
+          },
+          {
+            "sentence": "Placeholder text of the name input, promised in the doc as one word letters and digits, is untested",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "placeholder=\"face name: one word, letters and digits\""
+          }
+        ]
+      }
+    ]
+  }
+}

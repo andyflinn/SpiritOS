@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/monitor/task/script.js",
+        "hash": "3ebebe28c79493a20daa2e158e9c3d15396697d27b72c4a828040e2ce78a1447",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796906293984,
+          "executionTime": 24369,
+          "tokensIn": 9099,
+          "tokensOut": 5248
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says the button is Run alone and Cancel was the old run kind's, but the script renders and wires a Cancel button, and the test checks it.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "stopEl.textContent = 'Cancel';"
+          },
+          {
+            "sentence": "Spec says a cgi app 'with a verb run' gets a row, but facts() only checks the manifest and the cgi file, never that a verb run exists.",
+            "severity": 0.75,
+            "confidence": 0.85,
+            "quote": "return there ? { label: m.label, icon: m.icon } : null;"
+          },
+          {
+            "sentence": "Undocumented option `args` (a function supplying run arguments) is reachable through create and tested, but the spec only documents `{ id }`.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "typeof options.args === 'function' ? options.args() : {}"
+          },
+          {
+            "sentence": "Undocumented option `fields` (a DOM node appended into the row span) is reachable through create and never tested.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "if (options && options.fields && options.fields.nodeType === 1) form.span.appendChild(options.fields);"
+          },
+          {
+            "sentence": "No test calls create with garbage arguments (missing or non-object options, non-string id, options.fields that is not a node, args that throws).",
+            "severity": 0.65,
+            "confidence": 0.85,
+            "quote": "function create(container, options) {"
+          },
+          {
+            "sentence": "Spec's Requirements and 'What would make it red' omit the Cancel behaviour, job.cancel call, and the already-running retry check that the tests exercise.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.run('pressed, Cancel ends the job through job.cancel'"
+          },
+          {
+            "sentence": "Errors from loading the rowForm, the job client or fs are swallowed silently by a catch-all, and no test provokes or documents this.",
+            "severity": 0.55,
+            "confidence": 0.8,
+            "quote": "}).then(null, function () {  });"
+          },
+          {
+            "sentence": "Old node.run apps are hidden only because they lack a cgi file, not because the script detects the old run kind; an old-kind app with a cgi would be shown.",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "Promise.resolve(s.statFile(p.cgi))"
+          },
+          {
+            "sentence": "The test for the old-run, face-only and no-app case uses a fixed 1.5 s wait and checks only the absence of output, so it can pass before anything is drawn.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "await new Promise(function (r) { setTimeout(r, 1500); });"
+          },
+          {
+            "sentence": "The refusal test only matches a regex on the container text and does not verify the refusal sits below the bubble, as the spec requires.",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "return /already[ -]running/.test(l.text) ? l : null;"
+          },
+          {
+            "sentence": "The 'no Cancel shown' test accepts either 'none' or 'hidden', so it does not verify the intended state.",
+            "severity": 0.4,
+            "confidence": 0.65,
+            "quote": "return (c === 'none' || c === 'hidden') || false;"
+          },
+          {
+            "sentence": "Errors from the job client's cancel are shown, but no test provokes a cancel failure; the error path is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "Promise.resolve(JOB.cancel({ id: String(j.id || id) })).then(function () { paint(); }, function (e) {"
+          },
+          {
+            "sentence": "Cancel click does nothing when JOB or the job is missing, silently; no test or doc covers this.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "stopEl.addEventListener('click', function () { var j = job(); if (JOB && j)"
+          },
+          {
+            "sentence": "The doc does not mention the dependency on the job client (JOB.client, JOB.watch, JOB.job), the change watcher, or the fallback when it is absent.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var J = cache();\n        if (J && typeof J.watch === 'function') off = J.watch("
+          },
+          {
+            "sentence": "Spec claims the Run press makes the button disabled and busy, but the script never sets disabled or a busy mark; this depends on the rowForm and is not documented.",
+            "severity": 0.45,
+            "confidence": 0.55,
+            "quote": "return S.readyPromise.then(function () { return S.requireScript(calls); })"
+          },
+          {
+            "sentence": "No test calls create with a missing or invalid container, and the doc is silent on it.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "container.appendChild(box);"
+          },
+          {
+            "sentence": "The Cancel test infers a new run from the absence of 'already running' text and never checks that job.cancel was called.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "!/already[ -]running/.test(l.text)"
+          },
+          {
+            "sentence": "Stop is shown only for states running or progress, and the rule is not in the spec, so the doc misses when Cancel appears.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "stopEl.style.display = !ended && (state === 'running' || state === 'progress') ? '' : 'none';"
+          },
+          {
+            "sentence": "The spec says the line is label plus the text the run last published, but the script reads job text from the job client, and that path is never described in the doc.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "var m = String((j && j.app && typeof j.app === 'object' && j.app.job && j.app.job.text) || '');"
+          },
+          {
+            "sentence": "The 'parts' promise is built but its only use is in create, and a rejected parts promise is swallowed, so an unloaded rowForm fails silently with no doc.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "var parts = Promise.all("
+          },
+          {
+            "sentence": "The spec's 'What would make it red' list lacks the args feature test (word from args reaching the line), so a failing args path is not covered by the stated red conditions.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "test.run('given a function that gives its args, a press calls run with them"
+          },
+          {
+            "sentence": "The fallback `String(j.id || id)` in cancel is unexercised and undocumented.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "id: String(j.id || id)"
+          },
+          {
+            "sentence": "The 'Run calls verb run' test asserts only the line text; it does not check that the press calls run with the verb, nor the button's disabled state after completion.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "l.line === NEW_TASK.label + ': new halfway' && l.button === 'Run'"
+          },
+          {
+            "sentence": "The spec says the element places itself at spirit.element.monitor.task, but the script never assigns that path; the placement is not shown in the script or documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "The top-level keepAnswer call and the ANSWER store are a side effect at load time that the doc does not mention.",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');"
+          },
+          {
+            "sentence": "Test for the args feature uses 'zzargtask' and checks only the final line, not that args reached run before the press.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return !!got || false;"
+          },
+          {
+            "sentence": "The doc does not say that the press throws away the previous error text (said.textContent = '') on each press.",
+            "severity": 0.15,
+            "confidence": 0.3,
+            "quote": "said.textContent = '';"
+          }
+        ]
+      }
+    ]
+  }
+}
