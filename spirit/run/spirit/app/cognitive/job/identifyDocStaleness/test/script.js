@@ -107,7 +107,15 @@ function standIn(q, s) {
 const askedAbout = function (mark) { return STAND.asked.filter(function (x) { return x.said.indexOf(mark) !== -1; }); };
 const Z = 'spirit/app/testicle/zz/doc/';
 const ZRUN = function (run) { return path.join(run, 'spirit', 'app', 'testicle', 'zz', 'doc'); };
+const unspecified = function (dir) {
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(function (d) {
+    const full = path.join(dir, d.name);
+    if (d.isDirectory()) unspecified(full);
+    else if (d.name === 'script.md' && path.basename(dir) === 'test') fs.rmSync(full);
+  });
+};
 const plant = function (run) {
+  unspecified(path.join(run, 'spirit'));
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
   fs.mkdirSync(on, { recursive: true });
   fs.writeFileSync(path.join(on, 'preferences.json'), JSON.stringify({ debug: true }));
@@ -141,6 +149,12 @@ const plant = function (run) {
   one('sorted', 'DOCsorted MARKSORT', null);
   one('judged', 'DOCjudged MARKGAPS', null);
   one('changed', 'DOCchanged MARKGAPS', null);
+  for (let k = 0; k < 60; k += 1) {
+    const name = 'y' + String(k).padStart(2, '0');
+    one(name, 'DOC' + name + ' MARKFINE', null);
+    fs.writeFileSync(path.join(ZRUN(run), name, 'test', 'script.json'), JSON.stringify({ [FIELD]: { runs: [{ hash: hashOf(Z + name + '/script.js', run), head: {}, gaps: [] }] } }));
+  }
+  one('zzlast', 'DOCzzlast MARKFINE', null);
   const judged = hashOf(Z + 'judged/script.js', run);
   const put = function (name, value) { const f = path.join(ZRUN(run), name, 'test', 'script.json'); fs.writeFileSync(f, JSON.stringify(value)); };
   put('judged', { [FIELD]: { runs: [{ hash: judged, head: {}, gaps: [] }] } });
@@ -388,6 +402,9 @@ test.run('run with an empty script asks for a script whose file is in the old sh
   const r = runsOf('oldshape');
   return (askedAbout('DOColdshape').length >= 1 && !!got && Array.isArray(r) && r.length === 1 && r[0].gaps[0].sentence !== 'an old-shape gap') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('run with an empty script goes through every script that has a doc, however many: one that sorts after sixty others is asked as well', 0.6, async function () {
+  return !!(await until(function () { return askedAbout('DOCzzlast').length >= 1; }, 60000)) || false;
+}, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
 function listen() {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) { } } };

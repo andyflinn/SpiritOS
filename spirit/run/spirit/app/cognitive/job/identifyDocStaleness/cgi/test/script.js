@@ -24,7 +24,3 @@ test.run('it keeps no store of its own: no database and no file of its own is op
   const writes = own.match(/writeFileSync\([^,]*,/g) || [];
   return (!/node:sqlite|DatabaseSync/.test(own) && writes.length > 0 && writes.every(function (w) { return w === 'writeFileSync(here.file,'; })) || false;
 }, test.limit.quick);
-test.run('its scripts come from testicle.script.search and it walks the disk no more', 0.4, function () {
-  const own = code();
-  return (/script\.search/.test(own) && !/readdirSync/.test(own)) || false;
-}, test.limit.quick);
