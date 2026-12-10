@@ -1,0 +1,161 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/testicleSetting/script.js",
+        "hash": "0b2778d0b84261e62e1f319b9663104c07a8eda24ab75777830e87a0cb2c4b42",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908555930,
+          "executionTime": 18087,
+          "tokensIn": 5192,
+          "tokensOut": 4290
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says a node without testicle refuses the interface and the panel says so below its form, but no test covers this refusal path.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "}).then(null, function (e) { if (!gone) said.textContent = String((e && e.message) || e || 'preferences failed'); });"
+          },
+          {
+            "sentence": "Doc claims refusal is never left unhandled; no test verifies that the preferences rejection is caught and shown.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({ interactive: !shown })).then(null, function (e) {"
+          },
+          {
+            "sentence": "Doc says a refusal is said below the form, but the press-path refusal message is never exercised by any test.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!gone) said.textContent = String((e && e.message) || e || 'preferences failed');"
+          },
+          {
+            "sentence": "Doc says the panel loads testicle's api.js, but the script loads testicle's script.js, not api.js.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "'spirit/element/search/app/rowFormToggle/script.js', 'spirit/app/testicle/script.js'].map"
+          },
+          {
+            "sentence": "Doc says it loads testicle's cache manager data.js, but no data.js is requested anywhere in the script.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return S.requireScript(p); }));"
+          },
+          {
+            "sentence": "No test calls create() with garbage arguments such as null, undefined, or a non-element container.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function create(container) {"
+          },
+          {
+            "sentence": "Test for initial state only matches the word 'interactive' in visible text; it does not verify the switch equals the node's actual preference value.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return /interactive/.test(String(t)); }); }, H.WAIT);"
+          },
+          {
+            "sentence": "The ev helper swallows evaluation errors and returns {}, which is truthy, so a failed press is not detected and the test continues.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "const ev = function (expr) { return W.page.evaluate(expr).catch(function () { return {}; }); };"
+          },
+          {
+            "sentence": "The draw guard rejecting non-boolean or missing preferences is never exercised by a test.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (gone || !toggle || !p || typeof p.interactive !== 'boolean') return;"
+          },
+          {
+            "sentence": "The watch release done in destroy is not verified; no test checks that the watch stops after destroy.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (typeof release === 'function') release();"
+          },
+          {
+            "sentence": "Doc claims the switch follows the stream on the second press, but the second-press test only checks the node preference, not the switch.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const node = await H.until(function () { return ask('spirit.app.testicle.preferences', {}).then(function (r) { return interactive(r) === true; }); }, H.WAIT);"
+          },
+          {
+            "sentence": "Doc says destroy stops its watch; the test only checks that the container is empty.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return r === '' || false;"
+          },
+          {
+            "sentence": "The press handler's early return when shown is not boolean is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (gone || typeof shown !== 'boolean') return;"
+          },
+          {
+            "sentence": "Dead or redundant code: the first keepAnswer call duplicates the Promise.all preload of the same rowFormToggle script.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/app/rowFormToggle/script.js');"
+          },
+          {
+            "sentence": "Errors from the scratch node setup are not provoked by any test, such as a node without testicle, leaving the refusal path untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "W.node = await H.scratchNode({ servers: ['spirit.app.testicle'] });"
+          },
+          {
+            "sentence": "The press test checks the switch text with /auto/, a loose regex, rather than the switch state.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return ev('window.zz.text()').then(function (t) { return /auto/.test(String(t)); }); }, H.WAIT);"
+          },
+          {
+            "sentence": "Redundant top-level preloading: the outer IIFE requires testicle's script twice, once in KEPT_BRANCHES and again through keepAnswer; the duplication is not marked in the doc.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p))"
+          },
+          {
+            "sentence": "The reliance on keptRows(...).preferences via the client branch is undocumented; the doc says only that the preference is kept in testicle's branch.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }"
+          },
+          {
+            "sentence": "The exposed interface spirit.element.testicleSetting.create is used by the test but the doc does not state this exposure path.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "window.m_zzP = window.spirit.element.testicleSetting.create(b); return true;"
+          },
+          {
+            "sentence": "Test for the press action does not verify the payload sent is exactly { interactive: !shown }; it only checks the resulting node state.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({ interactive: !shown }))"
+          },
+          {
+            "sentence": "The doc does not mention the words helper that sets the switch label to interactive or auto; the label text is exposed to users but undocumented.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "function words(on) { return on ? 'interactive' : 'auto'; }"
+          },
+          {
+            "sentence": "A second destroy call is not guarded and is untested; calling destroy twice would hit a null release and innerHTML reset with no test.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "gone = true;\n        if (typeof release === 'function') release();"
+          },
+          {
+            "sentence": "The overflow test accepts any value other than visible, including auto and scroll, so it does not verify the doc's 'not visible' claim precisely.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return (o && o !== 'visible') || false;"
+          }
+        ]
+      }
+    ]
+  }
+}

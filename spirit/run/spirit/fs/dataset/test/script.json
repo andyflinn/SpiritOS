@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/fs/dataset/script.js",
+        "hash": "36ee6b32eca82a3042507be0ba73d06d195441cb0c437a4127ec1dd7750b108a",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908758671,
+          "executionTime": 20895,
+          "tokensIn": 6750,
+          "tokensOut": 4851
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says api:true is set on api folders holding api.js and data.js, but the test asserts no api field anywhere and the spec's own test list says the api mark went; the doc contradicts itself and the test never checks api:true",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "api folders are marked with a boolean api:true, if they contain api.js and data.js"
+          },
+          {
+            "sentence": "Exported function file() is not documented in the spec and has no test",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "file: function (p) { fill(); return reads().file(p); },"
+          },
+          {
+            "sentence": "Exported function watch(p, fn) is undocumented and untested",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "watch: function (p, fn) { fill(); return reads().watch(p, fn); },"
+          },
+          {
+            "sentence": "Exported commands() is undocumented and no test exercises it",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "commands: function () {"
+          },
+          {
+            "sentence": "Exported entries() is undocumented and no test exercises it",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "entries: function () {"
+          },
+          {
+            "sentence": "Spec says app:true requires <name>/<name>.json AND <name>/<name>.js, yet spirit/app/job is expected app:true with manifest.json and no job.js; the doc is internally inconsistent",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "app folders app:true if they contain a manifest ... <name>/<name>.json AND <name>/<name>.js"
+          },
+          {
+            "sentence": "Exported CommandOf is undocumented and untested, including its live/core/branch/app flag mapping",
+            "severity": 0.55,
+            "confidence": 0.75,
+            "quote": "CommandOf: CommandOf,"
+          },
+          {
+            "sentence": "Exported FedHere escape hatch sets fed=true, suppressing followStream; it is undocumented and untested",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "FedHere: function () { fed = true; },"
+          },
+          {
+            "sentence": "Silent error swallowing on requireScript of spirit/fs/script.js hides failures; not documented and no test provokes it",
+            "severity": 0.55,
+            "confidence": 0.7,
+            "quote": "Promise.resolve(spirit.requireScript('spirit/fs/script.js')).then(null, function () {  });"
+          },
+          {
+            "sentence": "No test calls any exported function with garbage arguments (file, watch, CommandOf etc.), and the doc doesn't acknowledge it",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "file: function (p) { fill(); return reads().file(p); },"
+          },
+          {
+            "sentence": "Page tests (desk, server, state, whole tree in Chrome) and the spirit/server and spirit/state row tests are not in the spec at all",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "test.run('a page on the node holds the whole servable tree in the spirit.fs branch of its spirit.client'"
+          },
+          {
+            "sentence": "The spec claims both flags are set by one writer on api.js/data.js/manifest changes, but no test plants api.js or data.js in a watched folder to check that writer",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "both flags are set by the one writer of the dataset ... whenever api.js, data.js or a manifest"
+          },
+          {
+            "sentence": "Spec claims the caller never calls followStream itself, but no test verifies that; the test only checks rows",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "without calling followStream itself;"
+          },
+          {
+            "sentence": "The 'whole tree' test uses an arbitrary count>100 threshold instead of checking the actual tree is complete",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "W.last.rows.count > 100; }, 30000);"
+          },
+          {
+            "sentence": "A dummy wait of until(function(){return false;},1000) is a sloppy 1s sleep with no condition",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "await until(function () { return false; }, 1000);"
+          },
+          {
+            "sentence": "Page negative tests depend on P.rows set by an earlier test; they silently fail if that test failed, and the dependency is undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (!!P.rows && P.rows.ready && P.rows.desk && P.rows.server === false) || false;"
+          },
+          {
+            "sentence": "The test for job.js reads spirit/job/engine/script.js, not job.js as the spec names, so the check may test the wrong file",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "const c = code('spirit/job/engine/script.js');"
+          },
+          {
+            "sentence": "Tests depend on shared mutable W.kid and W.last; dependent tests return false silently when the caller process failed, which is not documented",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "if (!up() || !W.kid) return false;"
+          },
+          {
+            "sentence": "The doc's claim that the caller holds spirit.required.spirit.data.fs is not what the test checks; the test checks spirit.client.viewAt('spirit.fs').branch",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "const V = spirit.client.viewAt('spirit.fs'); const b = V.branch('files') || {};"
+          },
+          {
+            "sentence": "Branch getter is exported and reachable but untested directly and undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "get branch() { fill(); return reads().branch; },"
+          },
+          {
+            "sentence": "The commands() kind mapping (folder to createDirectory, else createFile) is undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "files[p].kind === 'folder' ? 'createDirectory' : 'createFile'"
+          },
+          {
+            "sentence": "The live and core flags in CommandOf are undocumented and never tested",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "if (row && row.live === true) c.live = true;"
+          },
+          {
+            "sentence": "Spec claims files are always app:false, but the test checks only one file row, not that all files are app:false",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "const r = row('spirit/app/desk/server/script.js');"
+          },
+          {
+            "sentence": "The fill() path calls D.followStream() without checking it exists or its result, and no test covers the failure path",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "D.followStream();"
+          },
+          {
+            "sentence": "Dead or unused exports (commands, entries, CommandOf, reads indirection) are not marked for removal in the doc",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function reads() { return FS_CLIENT; }"
+          },
+          {
+            "sentence": "Spec's 'spirit.js knows nothing about fs streaming' is checked only by a regex on comment-stripped text, which misses dynamic or string-built references",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "!/followStream|spirit\\/fs\\/client\\/script\\.js|spirit\\/fs\\/dataset\\/script\\.js/.test(c)"
+          },
+          {
+            "sentence": "The test for the old shape cites goal/G49.38 but the spec for the removed api mark is not reflected in the script, which never mentions api",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "(goal/G49.38: the api mark went)"
+          },
+          {
+            "sentence": "The spec claims spirit/app/testicle has no api field, but the test only checks absence of the field and never checks api:true was removed on other folders",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "r.branch === true && !('api' in r)"
+          }
+        ]
+      }
+    ]
+  }
+}

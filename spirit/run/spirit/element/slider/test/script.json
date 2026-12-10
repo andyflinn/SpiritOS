@@ -1,0 +1,209 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/slider/script.js",
+        "hash": "8120df40ce6c06a8a480ae6fe973f9536234a90983d7481392aada8a64347a9b",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908337581,
+          "executionTime": 21683,
+          "tokensIn": 6696,
+          "tokensOut": 4690
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The returned object's set() method is exposed but neither documented nor tested.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "set: function (v) { value = typeof v === 'number' ? v : null; paint(); },"
+          },
+          {
+            "sentence": "No test calls create() with garbage arguments (non-numeric lowest/highest, a string step, a non-object options value, missing container).",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "var o = options || {};"
+          },
+          {
+            "sentence": "The returned reset() method is exposed but never called by any test; only the DOM reset button is exercised.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "reset: function () { value = fallback; paint(); },"
+          },
+          {
+            "sentence": "The returned value() method is exposed but no test or doc line covers it.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "value: function () { return value; },"
+          },
+          {
+            "sentence": "The returned destroy() method is exposed, empties the container, and is neither documented nor tested.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "destroy: function () { container.innerHTML = ''; },"
+          },
+          {
+            "sentence": "The returned dragging() method and the pointerdown flag are exposed but untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "dragging: function () { return down; },"
+          },
+          {
+            "sentence": "The change callback option is invoked on change and reset but no test or doc line verifies it.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "if (typeof o.change === 'function') o.change(value);"
+          },
+          {
+            "sentence": "The 'names' option, which replaces numbers with labels in the shown text, is not in the ASSUMED options list, not documented, and untested.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "function shown(v) { return Array.isArray(o.names) && o.names[v] !== undefined ? String(o.names[v]) : String(v); }"
+          },
+          {
+            "sentence": "Invalid lowest/highest silently fall back to 0..1; this behaviour is undocumented and no test passes garbage bounds.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "if (!(max > min)) { min = 0; max = 1; }"
+          },
+          {
+            "sentence": "The 'value' option, which overrides the default at creation, is undocumented in the spec and untested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "var value = typeof o.value === 'number' ? o.value : fallback;"
+          },
+          {
+            "sentence": "Invalid step silently falls back to 0.01; undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "var step = Number(o.step) > 0 ? Number(o.step) : 0.01;"
+          },
+          {
+            "sentence": "The fieldInput attach integration with spirit.requireScript is an undocumented side effect and is not tested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "Promise.resolve(window.spirit.requireScript('spirit/element/fieldInput/script.js')).then(function (F) { if (F && typeof F.attach === 'function') F.attach(range, 'spirit/type/number/float/script.js'); }, function () {  });"
+          },
+          {
+            "sentence": "A non-number default is silently treated as none; undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "var fallback = typeof o['default'] === 'number' ? o['default'] : null;"
+          },
+          {
+            "sentence": "When the value is none and the default is none, the range is painted at min, a behaviour neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "range.value = String(value === null ? (fallback === null ? min : fallback) : value);"
+          },
+          {
+            "sentence": "A gradient array whose length is not two is silently ignored; undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "var track = Array.isArray(o.gradient) && o.gradient.length === 2 ?"
+          },
+          {
+            "sentence": "Errors from the fieldInput requireScript are swallowed by an empty rejection handler; undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "}, function () {  });"
+          },
+          {
+            "sentence": "A missing noneText silently shows an empty string; undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "words.textContent = value === null ? String(o.noneText || '') : shown(value);"
+          },
+          {
+            "sentence": "The 'set' path has no test that an out-of-range or null value is clamped or rounded, despite the spec's 'must try to break' list.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "set: function (v) { value = typeof v === 'number' ? v : null; paint(); },"
+          },
+          {
+            "sentence": "Gradient colours and bounds are concatenated unescaped into innerHTML and style, so malicious strings can inject markup; no test or doc covers it.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "container.innerHTML = '<span class=\"agent-slider\">' +"
+          },
+          {
+            "sentence": "No test checks that the value is rounded to the step or clamped at the ends when set through the page; the 'rounds off its ends' case is only tested via default values.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "range.value = String(value === null ? (fallback === null ? min : fallback) : value);"
+          },
+          {
+            "sentence": "The 'number beside slider on same line' test uses /0\\.5/ on any text node, which can match unrelated text; this is sloppy and not documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (/0\\.5/.test(n.textContent)) {"
+          },
+          {
+            "sentence": "Doc claims the tests are asked 'of a real browser', but when Chrome is absent every test silently returns false instead of reporting a skip; this is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!fs.existsSync(FILE) || !B.found) return false;"
+          },
+          {
+            "sentence": "The change event with change callback is never tested for its argument; the callback is documented nowhere and its value argument is unverified.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (typeof o.change === 'function') o.change(value);"
+          },
+          {
+            "sentence": "The 'reset to none' test checks only the text, not that the input value is at the minimum or that the none state is restored in the range position, leaving the none-state painting untested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (!!s && s.rest === NONE) || false;"
+          },
+          {
+            "sentence": "The 'moved from none' test uses slider 6 after an earlier test; it depends on shared state and test order, which is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (!B.loaded || (await moved(6, 1.2)) !== true) return false;"
+          },
+          {
+            "sentence": "The 'reset to a number' test checks only that the number is restored, not that the reset button is the one labelled reset; the reset selector is loose and sloppy, undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return /reset/i.test((x.textContent || '') + ' ' + (x.title || '') + ' ' + (x.getAttribute('aria-label') || '')); })[0];"
+          },
+          {
+            "sentence": "The gradient tests check only colour order from the first gradient string; they do not verify direction ('to right') or that the track is the input's own style, so a wrong-way gradient could pass in other forms.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "var c = colours(s.gradients[0]);"
+          },
+          {
+            "sentence": "The 'made' counter and the id prefix 'slider'+made are module-level state that can collide across destroy and re-create; this is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var pre = 'slider' + made;"
+          },
+          {
+            "sentence": "Doc states the test is 'Test 13', but the test file has fourteen run() calls and no numbering; the doc's cross-reference is unverifiable.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "Test 13:"
+          },
+          {
+            "sentence": "The spec says the slider takes the step given but does not say what happens when the step does not divide the range; the script silently accepts it and no test covers it.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "var step = Number(o.step) > 0 ? Number(o.step) : 0.01;"
+          },
+          {
+            "sentence": "The gradient test uses colours(), which returns [] for named or hex colours if the browser reserialises them differently; the test relies on undocumented browser serialisation.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const colours = function (g) { return (String(g).match(/rgba?\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+/g) || [])"
+          }
+        ]
+      }
+    ]
+  }
+}

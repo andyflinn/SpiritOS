@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/grant/script.js",
+        "hash": "a39a5936c8b21fb2e703d0a86f0a890b940cab09a1cc8cb573cedb2bc8d21576",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909021663,
+          "executionTime": 19458,
+          "tokensIn": 4016,
+          "tokensOut": 4496
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls spirit.grant with garbage arguments (missing, empty, wrong-type key or path), so input validation is unverified and undocumented.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "return (await ask(W.node.base, 'spirit.grant.add', { key: KEY, path: PATH })).status === 200 || false;"
+          },
+          {
+            "sentence": "The verb 'get' is listed among the four verbs and checked as served, but no test ever calls spirit.grant.get.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;"
+          },
+          {
+            "sentence": "The add test only checks HTTP status 200; it never verifies the grant was stored with the given key and path, so 'gives a key a served path' is sloppily tested.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return (await ask(W.node.base, 'spirit.grant.add', { key: KEY, path: PATH })).status === 200 || false;"
+          },
+          {
+            "sentence": "The client script test only checks that the file exists; it never verifies that the client script loads or registers the spirit.grant branch.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "return fs.existsSync(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')) || false;"
+          },
+          {
+            "sentence": "The 'owner-only' error code is checked in the contact test but is never documented in the doc file nor provoked deliberately by any test.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "r.body.code !== 'owner-only'"
+          },
+          {
+            "sentence": "The doc does not mention that spirit.grant.get is never exercised by any test.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "the node serves spirit.grant with its four verbs"
+          },
+          {
+            "sentence": "The auth.grant test accepts any 4xx status, not a specific not-found response, so it does not prove the verb is absent; the claim 'no verb' is weakly verified.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return (r.status >= 400 && r.status < 500) || false;"
+          },
+          {
+            "sentence": "The doc claims the old auth folder was 'finally deleted', but no test checks that the spirit/auth or auth folder is absent from the filesystem.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "the old auth folder \"finally deleted\""
+          },
+          {
+            "sentence": "The 'no auth branch' test checks only the literal names 'auth' and 'spirit.auth', missing other auth branches the doc implies are removed.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return (!!W.list && W.list.indexOf('auth') === -1 && W.list.indexOf('spirit.auth') === -1) || false;"
+          },
+          {
+            "sentence": "The doc claims spirit/grant/script.js exposes a table interface, but the script only exports a verbs array; the table interface claim is untrue of the script file.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "module.exports = {\n  verbs: ['search', 'get', 'add', 'delete'],\n};"
+          },
+          {
+            "sentence": "The 'exactly' verbs test accepts either an array or an object's keys, a lenient check the doc does not mention.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "(Array.isArray(verbs) ? verbs.slice() : Object.keys(verbs)).sort().join() === 'add,delete,get,search'"
+          },
+          {
+            "sentence": "The ask helper swallows all exceptions and returns status 0, which can mask network or server failures as ordinary test failures and is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "} catch (e) { return { status: 0, body: null }; }"
+          },
+          {
+            "sentence": "No test covers a delete of a grant that does not exist; error behaviour for missing grants is unprovoked and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "test.run('spirit.grant.delete takes it back, and search no longer finds it', 0.2"
+          },
+          {
+            "sentence": "The delete test checks only status 200 and absence via search; it never confirms the grant existed before deletion.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (del.status === 200 && !holds(await ask(W.node.base, 'spirit.grant.search', { text: PATH }))) || false;"
+          },
+          {
+            "sentence": "The script's exported surface is only the verbs array; no exported functions exist, and this is not documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "verbs: ['search', 'get', 'add', 'delete'],"
+          },
+          {
+            "sentence": "The browser branch of the requireScript call (window.spirit) is never exercised by any test.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "else window.spirit.requireScript('spirit/grant/client/script.js');"
+          },
+          {
+            "sentence": "The test cleanup silently ignores errors from killing the child process and freeing the tree, leaving scratch node leaks undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "try { if (node.child) node.child.kill(); } catch (e) {  }"
+          },
+          {
+            "sentence": "The contact-faceable test is a combined add, search and delete check that fails opaquely; it doesn't separately verify each step, sloppy relative to its name.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (r.status === 200 && !!r.body && r.body.code !== 'owner-only' && found && del.status === 200 &&"
+          },
+          {
+            "sentence": "No test checks that add rejects or handles a duplicate grant, leaving repeated-add behaviour undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "test.run('spirit.grant.add gives a key a served path', 0.2"
+          },
+          {
+            "sentence": "The search test uses only the path as text and never tests an empty or non-matching query.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return holds(await ask(W.node.base, 'spirit.grant.search', { text: PATH })) || false;"
+          },
+          {
+            "sentence": "The holds helper matches by substring of JSON text, a loose check that can yield false positives, and the doc does not note it.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return items.some(function (i) { return JSON.stringify(i).indexOf(KEY) !== -1 && JSON.stringify(i).indexOf(PATH) !== -1; });"
+          },
+          {
+            "sentence": "The client script is loaded via requireScript but no client function is tested or documented.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "require('../script.js').requireScript('spirit/grant/client/script.js')"
+          },
+          {
+            "sentence": "The verbsOf helper sends which: '' to spirit.verb, an undocumented argument convention that the doc does not describe.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "ask(W.node.base, 'spirit.verb', { branch: branch, which: '' })"
+          },
+          {
+            "sentence": "If scratchNode throws, W.node stays null and later tests fail on W.node.base; the failure path is not provoked or documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "W.node = await scratchNode();"
+          },
+          {
+            "sentence": "The doc says the tests judge only spirit/grant/script.js and no other script, yet the scratch node test exercises the whole node, which the doc does not disclose.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const { scratchNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');"
+          },
+          {
+            "sentence": "The doc says the contact test checks 'no branch named contact', but the test checks only the exact literal 'contact', not other variants.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "W.list.indexOf('contact') !== -1"
+          },
+          {
+            "sentence": "The test file's first three tests run against the filesystem and require() without checking the spec's claim the file 'loads' properly beyond object type.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (!!iface && typeof iface === 'object') || false;"
+          },
+          {
+            "sentence": "The test requires a headless Chrome-based scratch node, a dependency the doc never mentions.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const { scratchNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');"
+          }
+        ]
+      }
+    ]
+  }
+}

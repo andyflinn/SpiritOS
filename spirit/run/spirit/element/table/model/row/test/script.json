@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/table/model/row/script.js",
+        "hash": "c9a611f74e9bfd1bd379a6c01598171b2c4985d54effcf16bb49c785e96511c3",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908458309,
+          "executionTime": 22547,
+          "tokensIn": 8252,
+          "tokensOut": 5119
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Garbage arguments to create are never tested: no null container, non-string id, or non-object detail is passed, and the doc's 'must try to break' list does not cover them.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return { destroy: function () { gone = true; if (made) made.destroy(); } };"
+          },
+          {
+            "sentence": "The script's top-level requireScript line is duplicated verbatim; this sloppy duplication is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.75,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});"
+          },
+          {
+            "sentence": "A failure to load the row element is silently swallowed by keepAnswer's empty rejection handler; no test covers a missing row stand-in, and the later ANSWER[...].create call would throw a TypeError.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "The useProbability test checks only that the words 'never' and 'always' appear somewhere in the JSON, not that 0 maps to never and 1 maps to always; the doc claims the mapping.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return (!!f && /\"never\"/.test(text) && /\"always\"/.test(text)) || false;"
+          },
+          {
+            "sentence": "The only create call with odd arguments passes added='yes'; no garbage container or detail is tried, so the guard `detail && detail.look` is untested for detail without look.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "look: detail && detail.look ? detail.look('model') : null"
+          },
+          {
+            "sentence": "The row element is never checked to be made for another table; the test only checks the container and the table 'model', and the doc's stated break case 'for another table' is not exercised.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "table: 'model', id: id, added: added === true"
+          },
+          {
+            "sentence": "pairingName's rejection handler only catches offer.get failures; if offer.get resolves to null or an object without label, the success handler throws and the error is not handled as 'gone'. Untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": ".then(function (r) { return (r.icon ? r.icon + ' ' : '') + r.label; }, function () { return 'gone from Providers'; });"
+          },
+          {
+            "sentence": "A pairing with no icon, shown as the label only, is not tested; only the icon-plus-label branch is exercised.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return (r.icon ? r.icon + ' ' : '') + r.label;"
+          },
+          {
+            "sentence": "The doc states that the label is the model's name as the provider gives it, but nothing in the script or test ties label to the provider's model name; the test only checks kind and the title 'Model'.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "{ field: 'label', label: 'Model', kind: 'output' }"
+          },
+          {
+            "sentence": "The row create chain has no rejection handler, so a failed row load becomes an unhandled rejection; this is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "Promise.resolve(keepAnswer('spirit/element/table/row/script.js')).then(function () {"
+          },
+          {
+            "sentence": "The IIFE calls window.spirit.requireScript unguarded, while the top-level lines guard it; no test runs the script without window.spirit.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "var a = window.spirit.requireScript(p);"
+          },
+          {
+            "sentence": "The capabilities field's label 'Capabilities' and its output-only kind are not directly tested; the output-only test only checks that no non-useProbability field is editable.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "{ field: 'capabilities', label: 'Capabilities', kind: 'output' }"
+          },
+          {
+            "sentence": "The 'every field but useProbability is output only' test passes if the field list has length above one and no editable field, so a missing or misnamed field would still pass when kind is undefined.",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "return ((E.m.o.fields || []).length > 1 && edit.length === 0) || false;"
+          },
+          {
+            "sentence": "The browser 'call' helper returns null on any error, so the later rated checks silently fail instead of reporting the cause; this sloppiness is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return r.status === 200 ? await r.json() : null; } catch (e) { return null; }"
+          },
+          {
+            "sentence": "The 'added' test only checks 'yes' and true; other truthy values such as 1 and falsy values such as undefined are not tested, so the strict '=== true' check is undertested.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "added: added === true"
+          },
+          {
+            "sentence": "The doc says 'a row element made after its destroy' must be tested as a break case; the test only covers destroy before load and does not check the row after destroy on an already-loaded element.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "early.destroy();"
+          },
+          {
+            "sentence": "The browser test returns false when no browser or node is available, which counts as a failure rather than a documented skip; the environment dependency is not documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!B.model || !B.chrome || B.chrome.error) return false;"
+          },
+          {
+            "sentence": "The reload test moves the slider to 0.5 itself before drawing, so it does not prove the slider shows what the row saved in a prior step; the doc's claim is only weakly tested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "await moved(0.5);\n    if (!(await rated(0.5))) return false;"
+          },
+          {
+            "sentence": "The doc claims the script requires the agent branch interface 'which brings the branch's data.js with it', but the test only checks that the required paths include no data.js; it never verifies the agent interface is actually used.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "Promise.resolve(keepAnswer('spirit/app/agent/script.js'))"
+          },
+          {
+            "sentence": "The test 'the title row's look is the detail pane's look of the model table' only checks the name 'the model look' from a stub, not that the look is the one from the real detail pane.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "return (looks.indexOf('model') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the model look') || false;"
+          },
+          {
+            "sentence": "The doc says the row must be made 'in another container', but the test does not try another container value other than the one given; the check is one equality only.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (!!E.m && E.m.container === E.box) || false;"
+          },
+          {
+            "sentence": "The doc says the slider reads 'never' at 0, but the browser test's text check uses a regex /never/ on innerText, which would also match unrelated text; the doc does not note this looseness.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "/never/.test(String(await text()))"
+          },
+          {
+            "sentence": "The browser test titled 'moved to the middle and left' is named ambiguously and the doc says 'moved and left at 0.5'; the test also never checks the left move leaves the value at 0.5 after the save beyond a regex on '0.5'.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return ((await moved(0.5)) === true && !!(await rated(0.5)) && /0\\.5/.test(String(await text()))) || false;"
+          },
+          {
+            "sentence": "The agent interface answer stored in ANSWER is never used by the script, so the requirement exists only for side effects; the doc does not mark this as intentional.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "keepAnswer('spirit/app/agent/script.js');"
+          },
+          {
+            "sentence": "The row element's 'added' and 'detail' arguments are passed without any test that the row element ignores extra or missing arguments, and the doc does not say how they are handled.",
+            "severity": 0.15,
+            "confidence": 0.2,
+            "quote": "create: function (container, id, added, detail) {"
+          }
+        ]
+      }
+    ]
+  }
+}

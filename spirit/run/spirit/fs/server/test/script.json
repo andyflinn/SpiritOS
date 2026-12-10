@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/fs/server/script.js",
+        "hash": "cd4b6688bfe7a9010dfb5343d9e1705f65560c0894808d6ddee645205b9fe1f3",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908918884,
+          "executionTime": 22622,
+          "tokensIn": 25345,
+          "tokensOut": 5146
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The exported verbs object (search, stat, load, save, delete) is exposed through module.exports but the spec never documents it",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "module.exports = { start: start, verbs: verbs };"
+          },
+          {
+            "sentence": "No test exercises any verb handler (stat, load, save, delete, search), so the HTTP interface is entirely untested",
+            "severity": 0.85,
+            "confidence": 0.9,
+            "quote": "'stat': { handler: function (req, res) {"
+          },
+          {
+            "sentence": "No test calls start with garbage arguments (missing rootDir, non-string rootDir, bogus jobs)",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function start(rootDir, jobs) {"
+          },
+          {
+            "sentence": "No test calls the verbs with garbage bodies such as null, non-JSON, or missing path",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "const stats = fileSystem.statFile(String((body && body.path) || ''), isOwner(req));"
+          },
+          {
+            "sentence": "isOwner treats a request with no caller as owner, an undocumented permissive default that no test covers",
+            "severity": 0.8,
+            "confidence": 0.7,
+            "quote": "function isOwner(req) { const c = req && req.caller; return !c || c.owner === true; }"
+          },
+          {
+            "sentence": "The 500 'Internal error' branch of writeFsResult and the 400 bad-path branch are never provoked by any test",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "res.end('Bad request, the file system refused this path');"
+          },
+          {
+            "sentence": "The 403 forbidden and 404 file-not-found mappings of writeFsResult are not documented and not tested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (result.reason === 'forbidden') {"
+          },
+          {
+            "sentence": "The returned job's _stop method is used by tests but is neither documented nor listed as part of the interface",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "job._stop = function () {"
+          },
+          {
+            "sentence": "The spec describes start(rootDir, jobs) but not its returned object, the initial deletion of all prior tree rows, or the treeComplete job update, all reachable and undocumented",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "store.takeJob({ id: 'spirit.fs', data: { treeComplete: true } });"
+          },
+          {
+            "sentence": "The save and delete verbs read body.path and body.content with no guard and no String() coercion, unlike stat and load; garbage bodies are not tested",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "writeFsResult(res, fileSystem.saveFile(body.path, body.content, isOwner(req)));"
+          },
+          {
+            "sentence": "stat answers 200 with ok:false for a missing file while load answers 404, an undocumented inconsistency",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "res.end(JSON.stringify(stats || { ok: false, code: 'not-found', error: 'no such file' }));"
+          },
+          {
+            "sentence": "The start path with no jobs argument (standalone branch returning a bare job object) is untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const job = jobs ? jobs.ownJob('spirit.fs') : { id: 'spirit.fs' };"
+          },
+          {
+            "sentence": "The watcher error path without jobs falls back to console.error; this branch is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "else console.error('the fs cache\\'s watcher failed: ' + String(err));"
+          },
+          {
+            "sentence": "The node.json reflag branch (spirit/state/app) is reachable through the watcher but not mentioned in the spec and not directly tested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (/^spirit\\/state\\/app\\/[^/]+\\/node\\.json$/.test(rel) && op !== 'createDirectory' && op !== 'deleteDirectory') {"
+          },
+          {
+            "sentence": "The start function deletes all previously held rows before seeding, an undocumented destructive behaviour with no test",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "Object.keys(tree.files()).sort().reverse().forEach(function (p) { const was = tree.file(p); if (was) fsWrite({ op: was.kind === 'folder' ? 'deleteDirectory' : 'deleteFile', path: p }); });"
+          },
+          {
+            "sentence": "save and delete use FS_UNBOUNDED in some verbs but not others, an undocumented and untested inconsistency in body size limits",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "readJsonBody(req).then(function (body) {\n        writeFsResult(res, fileSystem.deleteFile(body.path, isOwner(req)));"
+          },
+          {
+            "sentence": "The GONE_CODES path guarded by err.path and existsSync has no test for an error lacking err.path or for a gone-code error on a still-present file with a different path",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (err && GONE_CODES.indexOf(err.code) !== -1 && err.path && !fs.existsSync(err.path)) return;"
+          },
+          {
+            "sentence": "The relay reflag branch that under()-walks newly-home folders and deletes departing homes is reachable but not described by the spec and only indirectly tested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "under(dir).forEach(function (u) {"
+          },
+          {
+            "sentence": "The 'under' local in the watcher handler shadows the 'under' function of start, a sloppy and undocumented reuse",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const under = app[1] + '/';"
+          },
+          {
+            "sentence": "The NOT_INTRINSIC test silently returns false when no intrinsic-false app exists in the checkout, so the test fails for environmental reasons rather than a defect; this sloppiness is not documented beyond 'none named'",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!NOT_INTRINSIC.file) return false;"
+          },
+          {
+            "sentence": "The relay-view oracle test recomputes the rule (relayHolds) with the same logic as the script, so it cannot detect a mismatch with the spec",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "return Object.keys(AS.node).filter(function (p) { return relayHolds(p) && p !== 'spirit'; }).every(function (p) { return !!AS.relay[p]; }) || false;"
+          },
+          {
+            "sentence": "Several tests return false when prerequisite data is missing instead of failing explicitly, hiding setup errors (treeSent, flagged, rows, newApps)",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!treeSent) return false;"
+          },
+          {
+            "sentence": "The app-manifest core-flag refresh loop has no test for a manifest that changes while a file's core flag is unchanged, and the spec does not describe it",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (core === (h.core === true)) return;"
+          },
+          {
+            "sentence": "The spec's relay requirement 'every path at or under each trunk branch' is only partly verified; the test ignores paths of spirit/relay trunk homes under servers",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "if (!AS.node || !AS.relay || !AS.homes.length) return false;"
+          },
+          {
+            "sentence": "The spec says the flags are branch, app and live, yet the node's dataset is also read for api in tests; the api mark is never produced by the script and the spec does not document its absence beyond a test",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return { branch: !relayHidden && !heavy && FLAG_BRANCH(dir, has), app: app && !heavy, live: FLAG_LIVE(dir, read) };"
+          }
+        ]
+      }
+    ]
+  }
+}

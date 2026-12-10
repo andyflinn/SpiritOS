@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/tabContainer/script.js",
+        "hash": "7361a622536036e6f33af2f91cb5e7f8d8a59b18fff93548ebfae733c3930294",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908379891,
+          "executionTime": 21999,
+          "tokensIn": 12960,
+          "tokensOut": 4633
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "rename is exposed on the returned object but no test calls it, so its name change, box/mount re-keying and label/italic behaviour are unverified",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "function rename(name, to) {"
+          },
+          {
+            "sentence": "No test calls create, select, add, close, rename with garbage arguments (null opts, non-array tabs, undefined names, null tab)",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "var o = opts || {};"
+          },
+          {
+            "sentence": "The doc claims rename keeps what a tab holds and that italic labels draw in italics, but no test verifies either claim",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "`rename` (goal/G41.31) changes a tab's name or header and keeps what it holds; an italic tab's label is drawn in italics."
+          },
+          {
+            "sentence": "The 'closed tab's box leaves the page' test is vacuous: removed children are never in content.children, so the some() check cannot fail",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return (content && !content.children.some(function (b) { return b.tag === 'two' && !b.parent; })"
+          },
+          {
+            "sentence": "Errors thrown by a tab's mount are silently swallowed; this behaviour is undocumented and no test provokes a throwing mount",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "try { mounted[name] = t.mount(box); } catch (e) {  }"
+          },
+          {
+            "sentence": "Test for 'close' destroying the closed tab's mount is absent; only destroy() is tested for mount.destroy, while the doc says close destroys it too",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (made && typeof made.destroy === 'function') made.destroy();"
+          },
+          {
+            "sentence": "Errors thrown by a tab's destroy are silently swallowed, undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "try { if (made && typeof made.destroy === 'function') made.destroy(); } catch (e) {  }"
+          },
+          {
+            "sentence": "Italic styling in rowHtml is an exposed behaviour with no test",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "(t.italic ? 'font-style:italic;' : '')"
+          },
+          {
+            "sentence": "The doc says the script loads on window.spirit.required.tabContainer but the test checks window.spirit.element.tabContainer; the script itself writes neither",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "root.spirit = root.spirit || {};"
+          },
+          {
+            "sentence": "The esc helper is never tested with markup characters in names or labels, so escaping of quotes and angle brackets is unverified",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;')"
+          },
+          {
+            "sentence": "Doc says the box keeps what it holds inside with overflow hidden, but no test checks the box's overflow style",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "<div id=\"' + pre + 'box\" class=\"fill\" style=\"overflow:hidden\">"
+          },
+          {
+            "sentence": "add(null) or add of a tab without a name is not guarded or tested; a tab with undefined name is pushed and selected",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (gone || !tab) return;"
+          },
+          {
+            "sentence": "The 'two tab containers never share a prefix' test compares only the first id of one container and is weak, not a real uniqueness check",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return (c1b.order()[0] !== ids[0]) ? true : false;"
+          },
+          {
+            "sentence": "rename to a name already used by another tab creates duplicate names with no check, and it is untested",
+            "severity": 0.6,
+            "confidence": 0.65,
+            "quote": "if (typeof to.name === 'string' && to.name !== name) {"
+          },
+          {
+            "sentence": "A tab whose mount throws is left in boxes without being mounted, so it is never remounted; this failure path is undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!boxes[name]) {"
+          },
+          {
+            "sentence": "Closing the selected tab when the removed tab was the last one leaves current empty but no test covers closing the only tab",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "current = next ? next.name : '';"
+          },
+          {
+            "sentence": "select(undefined) or select with non-string names is not tested, though the doc only mentions an unknown name",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "var t = tabs.filter(function (x) { return x.name === name; })[0];"
+          },
+          {
+            "sentence": "The 'a closed tab's box leaves the page' test is paired with a loose check that does not verify the box removal call, so the claim is only weakly tested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "boxes[name].remove(); delete boxes[name];"
+          },
+          {
+            "sentence": "The 'one listener per event type' requirement is checked only on a fixed box after one create; double destroy and repeated create on same container are not tested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "box.removeEventListener('click', onClick);"
+          },
+          {
+            "sentence": "The inner variable 'made' in close shadows the module counter 'made', a sloppy naming hazard not documented",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "var made = mounted[name];"
+          },
+          {
+            "sentence": "destroy is not guarded against repeated calls and the doc does not state that destroy twice is safe",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "destroy: function () {\n        gone = true;"
+          },
+          {
+            "sentence": "Test for closing a tab sets selection to a neighbour, but the neighbour choice (tabs[at] before tabs[at-1]) is undocumented in the spec",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var next = tabs[at] || tabs[at - 1];"
+          },
+          {
+            "sentence": "The tab-button looks test checks only the presence of a rule for the selected tab, not that the inactive tab background stays unchanged in the real DOM",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (!tabRules.some(function (r) { return /aria-selected=\"false\"/.test(r.sel) && /background/.test(r.body); })) ? true : false;"
+          },
+          {
+            "sentence": "The spec says select is a 'select(name)' with unknown name changes nothing, but the test's container lacks a real hidden check for boxes after closing",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "boxes[k].hidden = off; boxes[k].style.display = off ? 'none' : '';"
+          }
+        ]
+      }
+    ]
+  }
+}

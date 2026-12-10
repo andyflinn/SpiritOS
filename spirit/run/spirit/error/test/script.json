@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/error/script.js",
+        "hash": "eb3806473d43afd229ebcc131a2dd0fd48579ba2b05cf994eb2e0b306cdcdf91",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908619404,
+          "executionTime": 29322,
+          "tokensIn": 14382,
+          "tokensOut": 6553
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls define with a missing or non-object definition; e.status throws a TypeError, undocumented and untested.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "status: e.status,"
+          },
+          {
+            "sentence": "define does not refuse a sentence already claimed by another entry; BY_TEXT silently shadows the earlier entry. The spec asks that a second define not shadow the first, but the test only checks duplicate codes.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "entry.texts.forEach(function (t) { BY_TEXT[t] = entry; });"
+          },
+          {
+            "sentence": "Only about six of the roughly 150 catalogued codes are exercised by the test (peer-unreachable, target-busy, provider-busy, address-too-early, unknown); the spec does not document that most entries are untested.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "define('relay-full', {"
+          },
+          {
+            "sentence": "classifyAnswer is never tested with null or undefined answers; the || fallback is unexercised garbage-argument handling.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "var a = answer || {};"
+          },
+          {
+            "sentence": "Non-numeric status passed to classify for an uncatalogued sentence is silently turned into 0; untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return Object.assign({}, UNKNOWN, { status: Number(status) || 0, text: t });"
+          },
+          {
+            "sentence": "classify with a non-string, object or null text is untested; the coercion path is unverified.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "var t = String(text == null ? '' : text).trim();"
+          },
+          {
+            "sentence": "The test for define checks only a duplicate code, not a duplicate sentence, so shadowing by sentence is untested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (/already declared/.test(defined.again) && defined.found === 409)"
+          },
+          {
+            "sentence": "alsoStatus is stored on every entry but never read by classify or classifyAnswer; the field is dead data for no-such-peer's 403, and the spec does not mention it.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "alsoStatus: e.alsoStatus || [],"
+          },
+          {
+            "sentence": "all returns a shallow copy: the entry objects are shared, so a caller mutating an entry changes the catalogue. The spec says 'a copy' and the test checks only the array length.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "all: function () { return CATALOGUE.slice(); },"
+          },
+          {
+            "sentence": "The no-such-peer entry is documented in the script as INCONSISTENT (404 and 403), yet the spec and test never mention or test the 403 alternative.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "note: 'INCONSISTENT: emitted as 404 in seven places and 403 in two."
+          },
+          {
+            "sentence": "No test passes a non-string name to define; String(name) coercion is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var code = String(name);"
+          },
+          {
+            "sentence": "classify and byCode return live catalogue entries; mutating a returned entry silently alters the catalogue. Untested and undocumented.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (typeof b.code === 'string' && BY_CODE[b.code]) return BY_CODE[b.code];"
+          },
+          {
+            "sentence": "The test for all checks only a.length > 50, a weak check that does not verify the count or the presence of the catalogue's entries.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (a.length > 50 && new Set(ids).size === ids.length"
+          },
+          {
+            "sentence": "The test file swallows a failed require of the subject into an empty object, so every E-based test fails or passes without a clear cause; undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { E = LOADER.requireScript(SUBJECT); } catch (e) { E = {}; }"
+          },
+          {
+            "sentence": "When the child process fails, the define tests return false without reporting the cause; the failure is masked and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!defined) return false;"
+          },
+          {
+            "sentence": "The default text of a define entry without texts (falling back to the first prefix or to the code) is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "text: e.texts ? e.texts[0] : (e.prefixes ? e.prefixes[0] : code),"
+          },
+          {
+            "sentence": "The UNKNOWN export is a live mutable object; a caller can alter it, though the spec says it claims nothing and the test only reads it.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "UNKNOWN: UNKNOWN,"
+          },
+          {
+            "sentence": "The child-process result is parsed with a silent catch, so a broken stdout is hidden as null.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "try { defined = JSON.parse(String(r.stdout || '').trim().split('\\n').pop()); } catch (e) { defined = null; }"
+          },
+          {
+            "sentence": "Marker precedence over sentence is untested: the marker tests use an empty text, so a marker overriding a known sentence is never checked.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (b.busy) return BY_CODE['target-busy'];"
+          },
+          {
+            "sentence": "An unknown code combined with a marker is untested; the spec's 'unknown code falls through to the sentence' does not cover markers.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (b.tooLittleTime) return BY_CODE['no-time-left'];"
+          },
+          {
+            "sentence": "The spec's 'the rest defaulted' claim is tested only for presence, retry and fault; texts, prefixes, alsoStatus, note are not verified.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "e.presence === null && e.retry === 'no' && e.fault === 'caller'"
+          },
+          {
+            "sentence": "Prefix matching is first-match in insertion order with no test for overlapping prefixes, such as 'too big to tunnel' used both as text and prefix.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (t.indexOf(BY_PREFIX[i].prefix) === 0) return BY_PREFIX[i].entry;"
+          },
+          {
+            "sentence": "define returns the entry object, an interface detail neither the spec nor the test documents.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return entry;"
+          },
+          {
+            "sentence": "define is exported to all callers and can add entries to the production catalogue at runtime; the spec presents it as a test-only concern without warning of this reachable mutation.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "define: define,"
+          },
+          {
+            "sentence": "The script requires '../script.js' for side effects with no use; the spec does not mention this load dependency.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "require('../script.js');"
+          }
+        ]
+      }
+    ]
+  }
+}

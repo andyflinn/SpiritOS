@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/testicle/detail/script.js",
+        "hash": "814eec011a0898683676656199e40359c00fe6902dc93cbc5f4aaaf3b507f78f",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908229588,
+          "executionTime": 37183,
+          "tokensIn": 14336,
+          "tokensOut": 8617
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the rename asks testicle.title, but the script calls testicle.rename and the test checks spirit.app.testicle.testicle.rename.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "ANSWER['spirit/app/testicle/script.js']['testicle.rename']({ script: script, suite: suite, oldTitle: test, title: to })"
+          },
+          {
+            "sentence": "Doc names the first column 'Flipped', but the script header and the test both use 'Last run'.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "<th style=\"text-align:left\">Last run</th>"
+          },
+          {
+            "sentence": "The timeLimit call is reachable through the detail but no test exercises it.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "ANSWER['spirit/app/testicle/script.js']['testicle.timeLimit']({ script: script, suite: suite, test: test, ms: Number(limitInput.value) })"
+          },
+          {
+            "sentence": "Doc says the test is flipped through testicle.testicle.set, but the test calls testicle.testicle.result.",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: FLIPS, verified: v, severity: 0.3 })"
+          },
+          {
+            "sentence": "The script adds a limit form (row 3) between the rename form and the path rows; the doc omits it and says rows 3 and 4 are the paths.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "var limited = RF.create(container.querySelector('[data-history=\"limitForm\"]'), { icon: '⏱️', button: 'Set', press: limit });"
+          },
+          {
+            "sentence": "The limit form (Set button, input value from limitMs, 'best' text) has no test and is not documented in the doc.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "limited.span.appendChild(document.createTextNode('Limit ms (best ' + (Number(current.ms) || 0) + ') '));"
+          },
+          {
+            "sentence": "No test calls create with garbage arguments (missing options, empty or undefined script/suite/test).",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "var o = options || {};"
+          },
+          {
+            "sentence": "The load-failure message 'The history could not be loaded.' is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "container.textContent = 'The history could not be loaded.';"
+          },
+          {
+            "sentence": "No test sends a non-numeric limit; Number() can yield NaN and it is sent to testicle.timeLimit unchecked.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "ms: Number(limitInput.value)"
+          },
+          {
+            "sentence": "The refused-rename test never provokes a refusal; a successful rename also leaves 'said' empty, so the test's name claims more than it checks.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "test.run('a refused rename says why below the forms, and the title line stays'"
+          },
+          {
+            "sentence": "The refusal test only checks that some text exists in 'said', not which refusal or message it shows.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "String((document.querySelector(\"#zzBox [data-history=said]\") || {}).textContent || \"\").length > 0"
+          },
+          {
+            "sentence": "The test named 'takes no more than 128 bytes' only checks the maxlength attribute; no test types overflow to confirm the limit is enforced.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return (!!o && o.value === FLIPS && o.max === '128') || false;"
+          },
+          {
+            "sentence": "The ask() failure branch that writes the error into the table is neither tested nor documented.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "body.innerHTML = '<tr><td colspan=\"3\">' + esc((e && e.message) || e) + '</td></tr>'"
+          },
+          {
+            "sentence": "Run press with an empty script or suite silently returns undefined; no test or doc covers that path.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "press: function () { return script && suite ? ANSWER['spirit/app/testicle/script.js'].run({ script: script, suite: suite }) : undefined; }"
+          },
+          {
+            "sentence": "Doc says the detail sits in a closable tab opened when a test row is clicked; the script has no click handler, no close control and no tab logic.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "container.innerHTML = '<div class=\"testicle-history fill\" style=\"overflow:auto\">"
+          },
+          {
+            "sentence": "keptRows() can return null when the branch is not loaded, yet fromBranch dereferences its result without a guard.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "var D = keptRows('spirit/app/testicle/script.js');\n      var b = D.rows('testicle');"
+          },
+          {
+            "sentence": "The watch subscription dereferences keptRows(...).testicle with no null guard, and no test covers a missing branch.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "release = keptRows('spirit/app/testicle/script.js').testicle.watch(function () { draw(fromBranch()); });"
+          },
+          {
+            "sentence": "The 128-byte bound is not set by the script; it depends on the description type attached via fieldInput, which is not verified or documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(input, 'spirit/type/string/description/script.js');"
+          },
+          {
+            "sentence": "Many tests depend on shared state and return false through mounted() when an earlier test failed; the cascade is neither documented nor isolated.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted;"
+          },
+          {
+            "sentence": "The full-path test checks indexOf over the whole innerText, so the path could match the refusal text or any other element rather than the rows 3 and 4 position.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (text.indexOf(A) !== -1 && text.indexOf(AS) !== -1) || false;"
+          },
+          {
+            "sentence": "Requests for the type descriptors are fired without handling their promises, and the test never checks they loaded.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/type/number/count/script.js');"
+          },
+          {
+            "sentence": "Column alignment is hard-coded left only on the header cells; the body cells have no alignment, yet the test accepts whatever computed style results.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "<th style=\"text-align:left\">Severity</th>"
+          },
+          {
+            "sentence": "When the time script is missing the date cell silently becomes empty; neither the fallback nor a test for it is documented.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "var ran = r.tested && ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(r.tested)) : '';"
+          },
+          {
+            "sentence": "The testicle app script is requested twice through the parts list and keepAnswer; the duplication is undocumented.",
+            "severity": 0.15,
+            "confidence": 0.3,
+            "quote": ".concat([keepAnswer('spirit/app/testicle/script.js')]));"
+          },
+          {
+            "sentence": "Row prefix matching joins script, suite and test with '|', so a path or title containing '|' can collide with another test's rows.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "var prefix = script + '|' + suite + '|' + test + '|';"
+          }
+        ]
+      }
+    ]
+  }
+}
