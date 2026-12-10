@@ -85,6 +85,8 @@ function standIn(q, s) {
     if (said.indexOf('bigjob') !== -1) words = 'bigword '.repeat(4000);
     if (said.indexOf('bigword bigword') !== -1) words = 'condensedword';
     if (said.indexOf('hugejob') !== -1 || said.indexOf('\u3042\u3042\u3042') !== -1) words = '\u3042'.repeat(30000);
+    if (said.indexOf('listjob') !== -1) words = JSON.stringify({ gaps: Array.from({ length: 400 }, function (_, n) { return { sentence: 'gap number ' + n, severity: 0.5, confidence: 0.5, quote: 'quote of gap number ' + n + ' padded out' }; }) });
+    if (said.indexOf('smalllistjob') !== -1) words = JSON.stringify({ gaps: [{ sentence: 'small gap', severity: 0.1, confidence: 0.2, quote: 'q' }] });
     if (said.indexOf('longjob') !== -1) words = 'longword '.repeat(400);
     if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
     const answer = function () {
@@ -456,6 +458,28 @@ test.run('the cut answer with its head, as the callback is handed them, fits the
   const k = await keptRunWith('Whole job', 'hugejob whole');
   return (!!k && typeof k.reply === 'string' && k.reply !== '' && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
 }, test.limit.slow, { why: 'the call goes out and back, twice' });
+test.run('an answer that is valid JSON and longer than the payload limit stays valid JSON: its list is cut a whole element at a time, each element one the model gave', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('List job', 'listjob');
+  let said = null;
+  try { said = JSON.parse(k.reply); } catch (e) { said = null; }
+  const list = said && Array.isArray(said.gaps) ? said.gaps : [];
+  const whole = list.every(function (g) {
+    const n = /^gap number (\d+)$/.exec(String(g && g.sentence));
+    return !!n && JSON.stringify(g) === JSON.stringify({ sentence: 'gap number ' + n[1], severity: 0.5, confidence: 0.5, quote: 'quote of gap number ' + n[1] + ' padded out' });
+  });
+  return (!!k && list.length > 0 && list.length < 400 && whole && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('an answer that is valid JSON and too long is not sent back to the model to be shortened: one request only', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('List again job', 'listjob again');
+  return (!!k && completions('listjob again').length === 1 && completions('gap number 7').length === 0) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('an answer that is valid JSON and fits the payload limit is handed over byte for byte', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Small list job', 'smalllistjob');
+  return (!!k && k.reply === JSON.stringify({ gaps: [{ sentence: 'small gap', severity: 0.1, confidence: 0.2, quote: 'q' }] })) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
 const keptRunFile = async function (file, more) {
   N.tag += 1;
   const tag = 'file' + N.tag;
