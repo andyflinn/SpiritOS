@@ -153,6 +153,9 @@ function modelOf(head) {
   const out = {};
   if (h.model) out.model = String(h.model);
   if (h.provider) out.provider = String(h.provider);
+  if (typeof h.tokensIn === 'number') out.tokensIn = h.tokensIn;
+  if (typeof h.tokensOut === 'number') out.tokensOut = h.tokensOut;
+  if (typeof h.executionTime === 'number') out.executionTime = h.executionTime;
   return out;
 }
 
