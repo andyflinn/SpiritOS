@@ -1,9 +1,197 @@
 {
-  "documentationAttempt": {
-    "script": "spirit/sseClient/script.js",
-    "at": 1796910817839,
-    "state": "failed",
-    "by": "the agent app, refusing the run",
-    "why": "the app server is not running"
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/sseClient/script.js",
+        "hash": "2540649a1331af33e46be63722a9f208822c09adc961f2f32537b9d7c8f7d8e6",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796919667010,
+          "executionTime": 20723,
+          "tokensIn": 6653,
+          "tokensOut": 4879
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls connect with garbage options or a non-function fetch, and the doc does not mention it",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "opts = opts || {};"
+          },
+          {
+            "sentence": "Refusal body larger than MAX_REFUSAL_CHARS is silently dropped; untested and undocumented",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (raw.length <= MAX_REFUSAL_CHARS) said = JSON.parse(raw);"
+          },
+          {
+            "sentence": "SSE retry field from the server setting the wait is never tested nor documented",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (typeof msg.retry === 'number') retryMs = msg.retry;"
+          },
+          {
+            "sentence": "Idle timer reset on bytes read (the half-open detection the doc requires) is never tested; only one forced idle is exercised",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "retryMs = firstRetry;\n        touch();"
+          },
+          {
+            "sentence": "POST body path (method POST, JSON body, Content-Type header) is reachable, untested and undocumented",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "if (body !== undefined) headers = Object.assign({ 'Content-Type': 'application/json' }, headers);"
+          },
+          {
+            "sentence": "The no-fetch path is reachable but has no test and is not documented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (!doFetch) { scheduleRetry('no fetch'); return; }"
+          },
+          {
+            "sentence": "Refusal body that is not valid JSON yields empty code and error; untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "catch (e) { said = null; }"
+          },
+          {
+            "sentence": "Retry-After values that are non-numeric or at least one hour are ignored; no test covers this",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (after > 0 && after < 3600000) retryMs = after;"
+          },
+          {
+            "sentence": "Non-JSON event data falls back to raw string; untested and undocumented although the doc says JSON data is parsed",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "catch (e) { parsed = data.join('\\n'); }"
+          },
+          {
+            "sentence": "The idle-abort test accepts either 'read failed' or 'ended', so the abort path is not distinguished",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "/read failed|ended/.test(said.closes[0].reason)"
+          },
+          {
+            "sentence": "Callbacks exceptions are swallowed silently; untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { fn(arg, detail); } catch (e) {  }"
+          },
+          {
+            "sentence": "parseChunk retry-field validation (range check) is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (ms >= 0 && ms < 3600000) retry = ms;"
+          },
+          {
+            "sentence": "Default event name 'message' is never tested or documented",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "var event = 'message';"
+          },
+          {
+            "sentence": "Parser splits only on '\\n', so CRLF streams leave '\\r' in field values; the CRLF-aware boundary split is untested",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "text.split('\\n').forEach(function (line) {"
+          },
+          {
+            "sentence": "Close test passes through the stopped flag only; clearTimeoutImpl is a no-op so clearing the timer is never verified",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "clearTimeoutImpl: function () {},"
+          },
+          {
+            "sentence": "Idle wait constant 65 s is not stated in the doc, and idleMs option is untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var idleMs = opts.idleMs || IDLE_MS;"
+          },
+          {
+            "sentence": "retryMs option is reachable and untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var firstRetry = opts.retryMs || FIRST_RETRY_MS;"
+          },
+          {
+            "sentence": "Fallback when AbortController is absent (controller null) is untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "controller = typeof AbortController === 'function' ? new AbortController() : null;"
+          },
+          {
+            "sentence": "Response without headers object or headers.get throws is handled silently; untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "} catch (e) { after = 0; }"
+          },
+          {
+            "sentence": "The 429 test uses >= 20000, so it would pass on any larger wait, not the stated 'at least twenty seconds' bound precisely",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (said.timers[0] || {}).ms >= 20000 || false;"
+          },
+          {
+            "sentence": "Empty catch blocks around controller.abort hide errors; not tested or documented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (controller) { try { controller.abort(); } catch (e) {  } }"
+          },
+          {
+            "sentence": "Read-stream error path catch sets 'read failed' reason; the doc lists it nowhere and the test only matches it loosely",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "scheduleRetry('read failed: ' + (e && e.message ? e.message : e));"
+          },
+          {
+            "sentence": "Test for bytes read resetting backoff does not check that the wait doubles again after a later failure",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (waits[0] === 1000 && waits[1] === 1000) || false;"
+          },
+          {
+            "sentence": "Doc does not mention the MAX_REFUSAL_CHARS cap of 2048 characters",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "var MAX_REFUSAL_CHARS = 2048;"
+          },
+          {
+            "sentence": "Refusal with null or missing res.text is untested and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (res && typeof res.text === 'function') {"
+          },
+          {
+            "sentence": "Parser behaviour (retry-only chunks, ignored id and unknown fields) is not documented and only indirectly exercised",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!data.length) return retry === null ? null : { retry: retry };"
+          },
+          {
+            "sentence": "Doc says the backoff is spread between half and all of it, but the upper bound with random near 1 is only tested indirectly via default randomness",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var spread = 0.5 + (0.5 * rand());"
+          },
+          {
+            "sentence": "Doc does not mention parseChunk, the internal parser, though it is a core part of the module",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "function parseChunk(text) {"
+          },
+          {
+            "sentence": "Idle timeout callback clears timer and aborts without any test that the abort reason is correct when idle fires after close",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "idleTimer = idleSetT(function () {"
+          }
+        ]
+      }
+    ]
   }
 }

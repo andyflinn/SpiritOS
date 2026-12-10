@@ -1,0 +1,9 @@
+{
+  "documentationAttempt": {
+    "script": "spirit/testicle/test/any/moduleRules/script.js",
+    "at": 1796930766743,
+    "state": "failed",
+    "by": "the job",
+    "why": "no answer came back in 615 seconds"
+  }
+}

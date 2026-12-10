@@ -1,0 +1,9 @@
+{
+  "documentationAttempt": {
+    "script": "spirit/testicle/test/any/deadPathRules/script.js",
+    "at": 1796927073996,
+    "state": "failed",
+    "by": "the job",
+    "why": "no answer came back in 615 seconds"
+  }
+}

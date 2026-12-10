@@ -1,0 +1,9 @@
+{
+  "documentationAttempt": {
+    "script": "spirit/testicle/test/any/fullPathRules/script.js",
+    "at": 1796928920127,
+    "state": "failed",
+    "by": "the job",
+    "why": "no answer came back in 615 seconds"
+  }
+}
