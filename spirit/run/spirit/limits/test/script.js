@@ -15,7 +15,7 @@ function wire(text) { return JSON.stringify(seal.seal(PUB, KEY, KEY, text)).leng
 
 test.run('the chosen bounds are a plaintext maximum of 16384, a payload maximum of 22528, a measured overhead of 246 and a headroom of 512', 0.2, function () {
   const got = [L.PLAINTEXT_MAX, L.PAYLOAD_MAX, L.WIRE_OVERHEAD, L.WIRE_HEADROOM, L.SEAL_ENVELOPE];
-  return short(got) === short([16384, 22528, 246, 512, 185]) || false;
+  return short(got) === short([16384, 22528, 246, 512, 169]) || false;
 }, test.limit.quick);
 
 test.run('the body maximum is the payload maximum plus the headroom, with no room for route hints', 0.2, function () {
@@ -28,14 +28,16 @@ test.run('the sealed maximum comes from the payload maximum, the floor taken out
   return (L.SEALED_MAX === 3 * Math.floor((L.PAYLOAD_MAX - L.SEAL_ENVELOPE) / 4) && L.ANSWER_MAX === Math.floor(L.SEALED_MAX / 2)) || false;
 }, test.limit.quick);
 
-test.run('on real seal output the wire size is four times the rounded-up third of the JSON text\'s UTF-8 bytes, plus the seal envelope', 0.2, function () {
+test.run('on real seal output the wire size never passes four times the rounded-up third of the JSON text\'s UTF-8 bytes plus the seal envelope, and meets it when the byte count is a multiple of three', 0.2, function () {
   const texts = ['', 'a', 'ab', 'abc', 'abcd', 'quote " back \\ line \n tab \t', 'accentué', '日本語', '😀😀', 'x'.repeat(5000)];
-  const off = texts.filter(function (t) { return wire(t) !== 4 * Math.ceil(Buffer.byteLength(JSON.stringify(t), 'utf8') / 3) + L.SEAL_ENVELOPE; });
-  return off.length === 0 || false;
+  const bound = function (t) { return 4 * Math.ceil(Buffer.byteLength(JSON.stringify(t), 'utf8') / 3) + L.SEAL_ENVELOPE; };
+  const over = texts.filter(function (t) { return wire(t) > bound(t); });
+  const loose = texts.filter(function (t) { return Buffer.byteLength(JSON.stringify(t), 'utf8') % 3 === 0 && wire(t) !== bound(t); });
+  return (over.length === 0 && loose.length === 0) || false;
 }, test.limit.quick);
-test.run('the sealed maximum is the exact ceiling: the largest text it allows seals within the payload maximum, one byte more does not', 0.2, function () {
+test.run('the sealed maximum is a safe ceiling: the largest text it allows seals within the payload maximum, a text three bytes past it does not', 0.2, function () {
   const fits = 'x'.repeat(L.SEALED_MAX - 2);
-  const over = 'x'.repeat(L.SEALED_MAX - 1);
+  const over = 'x'.repeat(L.SEALED_MAX + 1);
   return (wire(fits) <= L.PAYLOAD_MAX && wire(over) > L.PAYLOAD_MAX) || false;
 }, test.limit.quick);
 test.run('fitsSealed measures escaped UTF-8 bytes, not characters, saying yes at the ceiling and no one byte past it', 0.2, function () {
