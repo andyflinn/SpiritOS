@@ -52,6 +52,7 @@ async function ask(script, agent) {
   const sizes = [sizeOf(script), sizeOf(own), sizeOf(doc)];
   tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
   const args = { job: JOB_FILE, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
+  note(script, { state: 'asked' });
   const until = Date.now() + WAIT_MS;
   for (;;) {
     try { await agent['job.run'](args); return null; } catch (e) {
@@ -107,7 +108,7 @@ async function goThrough(given) {
     const refused = await ask(list[k], agent);
     if (k === 0) began = Date.now();
     if (refused && refused.skipped) { skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
-    else if (refused) { failed += 1; tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
+    else if (refused) { failed += 1; note(list[k], { state: 'failed', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
   }
   tell(failed ? 'failed' : 'done', 'asked ' + (list.length - failed - skipped) + ' of ' + list.length + (skipped ? ', ' + skipped + ' skipped' : '') + (failed ? ', ' + failed + ' failed' : '') + (reasons.length ? ': ' + reasons.join('; ') : '') + (more ? ' (the first payload of the script search; more scripts than it holds)' : ''));
 }
@@ -119,6 +120,15 @@ function fileObject(script) {
   const value = JSON.parse(text);
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('state.json is no object');
   return { file: file, value: value };
+}
+
+function note(script, entry) {
+  try {
+    const here = fileObject(script);
+    if (entry) here.value.documentationAttempt = Object.assign({ script: script, at: Date.now() }, entry); else delete here.value.documentationAttempt;
+    fs.mkdirSync(path.dirname(here.file), { recursive: true });
+    fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
+  } catch (e) { tell('progress', script + ': the attempt could not be noted: ' + why(e)); }
 }
 
 function inRange(n) { return typeof n === 'number' && isFinite(n) && n >= 0 && n <= 1; }
@@ -148,7 +158,9 @@ function promptOf() {
 function complain(args) {
   const answer = args.answer;
   if (!answer || !answer.head || answer.head.mode === 'not answered') {
-    tell('progress', args.script + ' failed: ' + String((answer && answer.head && answer.head.why) || 'not answered'));
+    const reason = String((answer && answer.head && answer.head.why) || 'not answered');
+    note(args.script, { state: 'failed', why: reason });
+    tell('progress', args.script + ' failed: ' + reason);
     return {};
   }
   try {
@@ -156,12 +168,14 @@ function complain(args) {
     const here = fileObject(args.script);
     const run = { script: args.script, hash: hashOf(args.script), head: answer.head, prompt: promptOf(), gaps: gaps };
     here.value[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
+    delete here.value.documentationAttempt;
     fs.mkdirSync(path.dirname(here.file), { recursive: true });
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
     const head = answer.head || {};
     tell('progress', args.script + ' answered by ' + String(head.model || 'a model') + (head.tokensIn !== undefined ? ', ' + head.tokensIn + ' tokens in, ' + head.tokensOut + ' out' : ''));
     tell('progress', args.script + (gaps.length ? ': ' + gaps.length + ' gap' + (gaps.length === 1 ? '' : 's') + ' filed' : ': nothing wrong'));
   } catch (e) {
+    note(args.script, { state: 'failed', why: why(e) });
     tell('progress', args.script + ' failed: ' + why(e));
   }
   return {};
