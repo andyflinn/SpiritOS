@@ -75,7 +75,7 @@
     var timer = null;
     var root = document.createElement('div');
     root.className = 'cognitive-tab fill';
-    root.style.cssText = 'overflow:auto;padding:0.5em;white-space:pre-wrap';
+    root.style.cssText = 'overflow:auto;white-space:pre-wrap';
     container.appendChild(root);
 
     function draw() {
@@ -101,8 +101,8 @@
       }, function (e) { if (!gone) root.textContent = String((e && e.message) || e || 'the cognitive rows could not be read'); });
     }
     function later() {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(function () { timer = null; draw(); }, 600);
+      if (timer) return;
+      timer = setTimeout(function () { timer = null; draw(); }, 200);
     }
 
     parts.then(function () {

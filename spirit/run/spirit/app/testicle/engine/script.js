@@ -1266,7 +1266,8 @@ function dueSearch(a, words) {
   let n = 0;
   Q.allScripts.all().forEach(function (r) {
     if (r.deleted || isSuite(r.name) || (a.script && r.name !== a.script) || judged.get(r.name) === r.hash || !there(r.name)) return;
-    const score = words ? Number(probabilityStringObjectMatch(words, { script: r.name })) || 0 : 1;
+    const row = served(r);
+    const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;
     const key = r.name + '|' + suite + '|' + title + '|0';
     n += 1;
     bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: key, label: JSON.stringify({ script: r.name }) });
