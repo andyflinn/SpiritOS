@@ -254,7 +254,7 @@ function purgeMissing() {
   db.prepare('SELECT script, suite FROM testicle GROUP BY script, suite').all().forEach(function (r) { names.add(r.script); names.add(r.suite); });
   db.prepare('SELECT script, suite FROM suite').all().forEach(function (r) { names.add(r.script); if (r.suite) names.add(r.suite); });
   db.prepare('SELECT name FROM script').all().forEach(function (r) { names.add(r.name); });
-  const gone = Array.from(names).filter(function (n) { try { return !fs.statSync(path.join(RUN, n)).isFile(); } catch (e) { return true; } });
+  const gone = Array.from(names).filter(function (n) { if (VENDORED_FOLDERS.holds(path.join(RUN, n))) return true; try { return !fs.statSync(path.join(RUN, n)).isFile(); } catch (e) { return true; } });
   if (!gone.length) return;
   db.exec('BEGIN');
   try {
