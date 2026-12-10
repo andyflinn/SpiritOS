@@ -53,7 +53,7 @@
     function openGaps(file) {
       if (gone || !tabs || !file) return;
       var dir = file.replace(/\/test\/script\.json$/, '');
-      tabs.add({ name: file, label: '🤖 ' + dir.slice(dir.lastIndexOf('/') + 1), closable: true, mount: function (box) {
+      tabs.add({ name: file, label: '🧠 ' + dir.slice(dir.lastIndexOf('/') + 1), closable: true, mount: function (box) {
         box.className = 'fill';
         return ANSWER['spirit/element/cognitiveTab/script.js'].gaps(box, { file: file });
       } });
