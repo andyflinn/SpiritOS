@@ -1099,6 +1099,9 @@ const COGNITIVE = 'spirit/app/testicle/zzjob/cognitive/job/zzjob.json';
 test.run('a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, and a failed row of a code suite raises the count by one', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(60000);
+  await sleep(3000);
+  await idle(60000);
   const heard = listen();
   await sleep(500);
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is red for the count baseline', verified: false, severity: 0.5 });
@@ -1229,26 +1232,26 @@ test.run('testicle.search.json takes due, a boolean that may be left out', 0.4, 
 test.run('testicle.search with due, a blank script, a suite and a test title answers the scripts never judged under that title', 0.8, async function () {
   if (!up()) return false;
   const keys = await dueFor('zz a title nothing was judged under');
-  return (!!keys && THREE.every(function (f) { return keys.indexOf(f) !== -1; })) || false;
+  return (!!keys && [NONE, BR].every(function (f) { return keys.indexOf(f) !== -1; })) || false;
 }, test.limit.long, { why: 'a node is asked' });
 test.run('a script with a current row of that suite and title, red or green, is not due; one without is', 0.8, async function () {
   if (!up()) return false;
   const title = 'zz judged red and green';
   await ask('testicle.result', { script: NONE, suite: JOB, test: title, verified: false, severity: 0.5 });
-  await ask('testicle.result', { script: ND, suite: JOB, test: title, verified: true, severity: 0 });
+  await ask('testicle.result', { script: BR, suite: JOB, test: title, verified: true, severity: 0 });
   const keys = await dueFor(title);
-  return (!!keys && keys.indexOf(NONE) === -1 && keys.indexOf(ND) === -1 && keys.indexOf(BR) !== -1) || false;
+  return (!!keys && keys.indexOf(NONE) === -1 && keys.indexOf(BR) === -1 && keys.indexOf('spirit/app/testicle/client/script.js') !== -1) || false;
 }, test.limit.long, { why: 'a node is asked' });
 test.run('a judged script is due again once its script changes, and one that did not change is not', 0.8, async function () {
   if (!up()) return false;
   const title = 'zz judged then changed';
   await ask('testicle.result', { script: NONE, suite: JOB, test: title, verified: true, severity: 0 });
-  await ask('testicle.result', { script: ND, suite: JOB, test: title, verified: true, severity: 0 });
+  await ask('testicle.result', { script: BR, suite: JOB, test: title, verified: true, severity: 0 });
   const before = await dueFor(title);
   touch(NONE);
   const back = await until(async function () { const k = await dueFor(title); return !!k && k.indexOf(NONE) !== -1; }, 10000);
   const after = await dueFor(title);
-  return (!!before && before.indexOf(NONE) === -1 && !!back && !!after && after.indexOf(ND) === -1) || false;
+  return (!!before && before.indexOf(NONE) === -1 && !!back && !!after && after.indexOf(BR) === -1) || false;
 }, test.limit.slow, { why: 'it waits for testicle to see the change' });
 let started = false;
 test.run('a change of a judged script has testicle start the job\'s run with no script, in auto and not while interactive', 0.8, async function () {

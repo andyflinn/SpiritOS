@@ -8,6 +8,8 @@ const APP_DIR = 'spirit/app/cognitive/job/identifyDocStaleness';
 const APP = 'spirit.app.cognitive.job.identifyDocStaleness';
 const JOB_FILE = APP_DIR + '/cognitive/job/identifyDocStaleness.json';
 const FIELD = 'documentationJudged';
+const TITLE = 'its documentation says what it does and what its test checks';
+const TOP = 3;
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const WAIT_MS = 10 * 60 * 1000 + 15 * 1000;
 const RETRY_MS = 400;
@@ -24,31 +26,39 @@ function runsOf(value) {
   return said && typeof said === 'object' && !Array.isArray(said) && Array.isArray(said.runs) ? said.runs : [];
 }
 
-function filedHash(script) {
-  try {
-    const runs = runsOf(JSON.parse(fs.readFileSync(stateFile(script), 'utf8')));
-    return runs.length && runs[0] && typeof runs[0].hash === 'string' ? runs[0].hash : '';
-  } catch (e) { return ''; }
+async function dueScripts() {
+  const testicle = await spirit.requireScript('spirit/app/testicle/script.js');
+  const answer = await testicle['testicle.search']({ script: '', suite: JOB_FILE, test: TITLE, due: true, text: '' });
+  return { list: ((answer && answer.items) || []).map(function (i) { return String(i.key || '').split('|')[0]; }).filter(Boolean).sort(), more: !!(answer && answer.more) };
 }
 
-function due(script) {
-  const filed = filedHash(script);
-  return !filed || filed !== hashOf(script);
+function severityOf(script) {
+  let runs = [];
+  try { runs = runsOf(fileObject(script).value); } catch (e) { return 0; }
+  const top = [];
+  runs.forEach(function (r) {
+    const of = ((r && r.gaps) || []).map(function (g) { return Number(g && g.severity) || 0; }).sort(function (a, b) { return b - a; });
+    of.slice(0, TOP).forEach(function (n) { top.push(n); });
+  });
+  return top.length ? top.reduce(function (a, b) { return a + b; }, 0) / top.length : 0;
 }
 
-async function scripts() {
-  const interface_ = await spirit.requireScript('spirit/app/testicle/script.js');
-  const answer = await interface_['script.search']({ text: '' });
-  const named = ((answer && answer.items) || []).map(function (i) { return String(i.key || ''); }).filter(Boolean);
-  const out = named.filter(function (s) { return fs.existsSync(path.join(RUN, path.dirname(s), 'test', 'script.md')); });
-  return { list: out.sort(), more: !!(answer && answer.more) };
+const reporting = {};
+
+function report(script, verified, ms) {
+  const row = { script: script, suite: JOB_FILE, test: TITLE, verified: verified, severity: severityOf(script) };
+  if (ms > 0) row.ms = Math.ceil(ms);
+  reporting[script] = Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js'))
+    .then(function (testicle) { return testicle['testicle.result'](row); })
+    .then(function () { return {}; }, function (e) { tell('progress', script + ': testicle could not be told: ' + why(e)); return {}; });
+  return reporting[script];
 }
 
 async function ask(script, agent) {
   const dir = path.posix.dirname(script);
   const doc = dir + '/test/script.md';
   const own = dir + '/test/script.js';
-  if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no test/script.md' };
+  if (!fs.existsSync(path.join(RUN, doc))) { await report(script, false, 0); return { skipped: 'no test/script.md' }; }
   const sizes = [sizeOf(script), sizeOf(own), sizeOf(doc)];
   tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
   const args = { job: JOB_FILE, json: true, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
@@ -86,6 +96,7 @@ async function waitedFor(script, since) {
     tell('progress', script + ': waiting for the model, ' + n + ' second' + (n === 1 ? '' : 's'));
   }
   note(script, { state: 'failed', by: 'the job', why: 'no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds' });
+  await report(script, false, 0);
   tell('progress', script + ' failed: no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds');
   return false;
 }
@@ -108,18 +119,27 @@ function lasting(ms) {
 }
 
 async function goThrough(given) {
-  let list = null;
-  let more = false;
-  if (given) list = [given];
-  else {
-    try { const t = await scripts(); list = t.list.filter(due); more = t.more; } catch (e) { tell('failed', 'the script search failed: ' + why(e)); return; }
+  const tried = {};
+  const sum = { asked: 0, failed: 0, skipped: 0, reasons: [] };
+  for (;;) {
+    let list = [given];
+    let more = false;
+    if (!given) {
+      try { const d = await dueScripts(); list = d.list.filter(function (s) { return !tried[s]; }); more = d.more; } catch (e) { tell('failed', 'the testicle search failed: ' + why(e)); return; }
+    }
+    list.forEach(function (s) { tried[s] = true; });
+    if (!(await judge(list, sum))) return;
+    if (given || !more || !list.length) break;
   }
+  tell(sum.failed ? 'failed' : 'done', 'asked ' + (sum.asked - sum.failed - sum.skipped) + ' of ' + sum.asked + (sum.skipped ? ', ' + sum.skipped + ' skipped' : '') + (sum.failed ? ', ' + sum.failed + ' failed' : '') + (sum.reasons.length ? ': ' + sum.reasons.join('; ') : ''));
+}
+
+async function judge(list, sum) {
   tell('running', 'judging ' + list.length + ' script' + (list.length === 1 ? '' : 's'));
   let agent = null;
-  try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { list.forEach(function (one) { note(one, { state: 'failed', by: 'the job', why: 'the agent app is not there: ' + why(e) }); }); tell('failed', 'the agent app is not there: ' + why(e)); return; }
-  let failed = 0;
-  let skipped = 0;
-  const reasons = [];
+  try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { list.forEach(function (one) { note(one, { state: 'failed', by: 'the job', why: 'the agent app is not there: ' + why(e) }); }); tell('failed', 'the agent app is not there: ' + why(e)); return false; }
+  const reasons = sum.reasons;
+  sum.asked += list.length;
   let began = 0;
   const weights = list.map(weightOf);
   const total = weights.reduce(function (a, b) { return a + b; }, 0);
@@ -132,11 +152,12 @@ async function goThrough(given) {
     const askedAt = Date.now();
     const refused = await ask(list[k], agent);
     if (k === 0) began = Date.now();
-    if (refused && refused.skipped) { skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
-    else if (refused) { failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
-    else if (!(await waitedFor(list[k], askedAt))) { failed += 1; if (reasons.indexOf('no answer in time') === -1) reasons.push('no answer in time'); }
+    if (refused && refused.skipped) { sum.skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
+    else if (refused) { sum.failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); await report(list[k], false, 0); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
+    else if (!(await waitedFor(list[k], askedAt))) { sum.failed += 1; if (reasons.indexOf('no answer in time') === -1) reasons.push('no answer in time'); }
+    await reporting[list[k]];
   }
-  tell(failed ? 'failed' : 'done', 'asked ' + (list.length - failed - skipped) + ' of ' + list.length + (skipped ? ', ' + skipped + ' skipped' : '') + (failed ? ', ' + failed + ' failed' : '') + (reasons.length ? ': ' + reasons.join('; ') : '') + (more ? ' (the first payload of the script search; more scripts than it holds)' : ''));
+  return true;
 }
 
 function fileObject(script) {
@@ -202,14 +223,18 @@ function complained(args) {
     const reason = String((answer && answer.head && answer.head.why) || 'not answered');
     note(args.script, Object.assign({ state: 'failed', by: 'the agent app', why: reason }, modelOf(answer && answer.head)));
     tell('progress', args.script + ' failed: ' + reason);
-    return {};
+    return report(args.script, false, 0);
   }
+  let ms = 0;
+  let clean = false;
   try {
     const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
     const run = { script: args.script, hash: hashOf(args.script), head: answer.head, prompt: promptOf(), gaps: gaps };
     here.value[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
     delete here.value.documentationAttempt;
+    ms = Number(answer.head.executionTime) || Math.max(1, Date.now() - (Number(answer.head.startTime) || Date.now()));
+    clean = !gaps.length;
     fs.mkdirSync(path.dirname(here.file), { recursive: true });
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
     const head = answer.head || {};
@@ -219,7 +244,7 @@ function complained(args) {
     note(args.script, Object.assign({ state: 'failed', by: 'the job, reading the answer of the model', why: why(e), reply: String(answer.reply === undefined ? '' : answer.reply).slice(0, 4000) }, modelOf(answer.head)));
     tell('progress', args.script + ' failed: ' + why(e));
   }
-  return {};
+  return report(args.script, clean, ms);
 }
 
 appServer.serve({

@@ -251,8 +251,14 @@ test.run('a script with no test/script.json gets one holding only the field docu
   return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["documentationJudged"]') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 const rowsFor = async function (name) {
-  const r = await door('spirit.app.testicle.testicle.search', { script: Z + name + '/script.js', suite: JOBFILE, text: '' });
-  return ((r.body && r.body.items) || []).map(function (i) { try { return JSON.parse(i.label) || {}; } catch (e) { return {}; } });
+  const of = { script: Z + name + '/script.js', suite: JOBFILE, text: '' };
+  const r = await door('spirit.app.testicle.testicle.search', of);
+  const out = [];
+  for (const i of ((r.body && r.body.items) || [])) {
+    const h = await door('spirit.app.testicle.testicle.search', Object.assign({ test: String(i.key).split('|')[2] }, of));
+    ((h.body && h.body.items) || []).forEach(function (x) { let row = null; try { row = JSON.parse(x.label); } catch (e) { row = null; } if (row && row.current) out.push(row); });
+  }
+  return out;
 };
 const reported = async function (name) {
   await until(async function () { return (await rowsFor(name)).length > 0; }, 15000);

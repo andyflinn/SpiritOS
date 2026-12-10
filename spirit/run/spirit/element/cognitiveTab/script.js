@@ -6,7 +6,7 @@
     if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {}); else ANSWER[p] = a;
     return a;
   }
-  var COGNITIVE_SUITE = 'spirit/testicle/test/any/cognitiveRules/script.js';
+  var COGNITIVE_SUITE = 'spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json';
   var FIELD = 'documentationJudged';
   var parts = Promise.all([keepAnswer('spirit/app/testicle/script.js'), keepAnswer('spirit/fs/script.js')]);
   try { Promise.resolve(keepAnswer('spirit/time/script.js')).catch(function () {}); } catch (e) {}

@@ -1,5 +1,5 @@
 {
-  "description": "Judges the documentation of a script against its test and its code: for the script it is given always, for none (empty) every script that has a test/script.md whose documentationJudged is absent or whose hash is no longer the hash of the script, its test and its spec, one agent run each, one after the other, the three files handed to the model. What the model answers is filed by complain; what the run does goes out on the app's job. Answers {} at once.",
+  "description": "Judges the documentation of a script against its test and its code: for the script it is given always, for none (left out or empty) every script testicle answers as due for this job (testicle.search with due, the job file as the suite), one agent run each, one after the other, the three files handed to the model. What the model answers is filed by complain; what the run does goes out on the app's job. Answers {} at once.",
   "request": {
     "script": "spirit/type/string/scriptSelect/script.js"
   },

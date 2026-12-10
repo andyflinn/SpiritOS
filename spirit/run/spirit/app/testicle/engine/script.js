@@ -64,8 +64,9 @@ if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return 
 const HOLD_MS = 60 * 60000;
 db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, severity DESC, tested DESC) WHERE current = 1');
 db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
-const COGNITIVE_SUITE = 'spirit/testicle/test/any/cognitiveRules/script.js';
-const NOT_COGNITIVE = "suite <> '" + COGNITIVE_SUITE + "'";
+const COGNITIVE_PLACE = /(^|\/)cognitive\/job\/[^/]+\.json$/;
+function isCognitive(suite) { return COGNITIVE_PLACE.test(String(suite)); }
+const NOT_COGNITIVE = "NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')";
 const T = {
   current: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
   add: db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)'),
@@ -282,12 +283,26 @@ function chooseJob() {
     if (there(f.script) && there(f.suite) && !ownSuite(f.suite) && !blocked(f.script) && !unfit(f.script, f.suite)) return f;
   }
   if (prefs.interactive) return null;
-  const rows = flaggedRows.all().filter(function (r) { return r.suite !== CLASSIFY && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
+  const rows = flaggedRows.all().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
   const red = function (r) { return r.outcome === 'red' ? 1 : 0; };
   rows.sort(function (a, b) { return (isGeneral(b.suite) - isGeneral(a.suite)) || (runnerRank(a.suite) - runnerRank(b.suite)) || (red(b) - red(a)) || ((Number(a.ms) || 0) - (Number(b.ms) || 0)) || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
-  if (!rows.length) return wholeOwed();
+  if (!rows.length) { const whole = wholeOwed(); if (!whole) startCognitive(); return whole; }
   if (isGeneral(rows[0].suite)) return batchOf(rows[0].suite);
   return { script: rows[0].script, suite: rows[0].suite, title: '' };
+}
+const cognitiveStarted = Object.create(null);
+function startCognitive() {
+  const newest = Object.create(null);
+  flaggedRows.all().filter(function (r) { return isCognitive(r.suite) && there(r.script) && there(r.suite); }).forEach(function (r) {
+    const row = Q.suiteRow.get(r.script, r.suite);
+    newest[r.suite] = Math.max(newest[r.suite] || 0, Number(row && row.changed) || 0);
+  });
+  Object.keys(newest).forEach(function (suite) {
+    if (cognitiveStarted[suite] >= newest[suite]) return;
+    cognitiveStarted[suite] = Date.now();
+    const app = path.posix.dirname(path.posix.dirname(path.posix.dirname(suite)));
+    Promise.resolve(spirit.requireScript(app + '/script.js')).then(function (branch) { return branch.run({ script: '' }); }).then(null, function (e) { logError('starting the cognitive job ' + app, e); });
+  });
 }
 function batchOf(suite) {
   const mine = flaggedRows.all().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
@@ -861,6 +876,7 @@ function apply(changed, P) {
     const suites = (P.byFile[rel] || []).slice();
     const own = ownTestOf(rel);
     if (there(own) && suites.indexOf(own) === -1) suites.push(own);
+    Q.suitesOfScript.all(rel).forEach(function (r) { if (!r.deleted && isCognitive(r.suite) && there(r.suite) && suites.indexOf(r.suite) === -1) suites.push(r.suite); });
     suites.forEach(function (suite) { suiteUp(rel, suite); });
     if (there(CLASSIFY)) { touched(rel, CLASSIFY); Q.putSuite.run(rel, CLASSIFY, hash(CLASSIFY), now); }
   };
@@ -1233,12 +1249,34 @@ function testSet(a) {
     const isLate = !!late && late.scriptHash === scriptHash && late.suiteHash === suiteHash;
     if (late && !isLate) killed.delete(script + '|' + suite);
     const out = setResult(script, suite, name, isLate ? false : !!a.verified, severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
+    if (isCognitive(suite) && Q.suiteRow.get(script, suite)) {
+      judgeSuite.run(a.verified === true ? 'green' : 'red', Date.now(), script, suite);
+      tell('suite', suiteServed(Q.suiteRow.get(script, suite)), 'updated');
+    }
     if (asClassified && !asClassified.seen[script]) { asClassified.seen[script] = true; asClassified.done += 1; asClassified.lastClassified = script; told(); }
     return out;
   }).finally(function () { getting -= 1; told(); });
 }
+function dueSearch(a, words) {
+  const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
+  const title = String(a.test || '');
+  if (!suite || !title) throw refused('bad-request');
+  const judged = new Map(T.ofTitle.all(suite, title).filter(function (r) { return !!r.current; }).map(function (r) { return [r.script, r.judged]; }));
+  const bucket = createProbabilityBucket(Infinity);
+  let n = 0;
+  Q.allScripts.all().forEach(function (r) {
+    if (r.deleted || isSuite(r.name) || (a.script && r.name !== a.script) || judged.get(r.name) === r.hash || !there(r.name)) return;
+    const score = words ? Number(probabilityStringObjectMatch(words, { script: r.name })) || 0 : 1;
+    const key = r.name + '|' + suite + '|' + title + '|0';
+    n += 1;
+    bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: key, label: JSON.stringify({ script: r.name }) });
+  });
+  const out = bucket.serialize(null, SEARCH_ROOM);
+  return { items: out.items, more: !!out.more };
+}
 function testSearch(a) {
   const words = String(a.text || '').trim();
+  if (a.due === true) return dueSearch(a, words);
   const kept = function (row) {
     return a.result === undefined || row.verified === (a.result === 'green');
   };

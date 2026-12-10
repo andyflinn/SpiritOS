@@ -7,17 +7,17 @@ The first cognitive job (goal/G49.58, made a judgement in goal/G49.65): it judge
 
 ## The shape, in order
 
-1. A person or an agent presses Run on one script, or on none (all). A named script is always judged; with none, every script that has a `test/script.md` and whose judgement is absent or stale (its hash is no longer the hash of the three files) is.
-2. For each script, one after the other, the cgi hands the agent the job file `cognitive/job/identifyDocStaleness.json` with three file names: @script, @test (its `test/script.js`) and @doc (its `test/script.md`). The agent reads them and fills the prompt. The prompt asks, per exported function, for the test and the spec line that cover it, and for the gaps the other way; it gives severity in five steps (0.1, 0.3, 0.5, 0.7, 0.9); it says the model writes no file and answers JSON text.
+1. A person or an agent presses Run on one script, or on none (all); testicle also starts it with none, when a script this job judged has changed. A named script is always judged; with none, the scripts testicle answers as due (`testicle.search` with `due`), payload after payload.
+2. For each script, one after the other, the cgi hands the agent the job file `cognitive/job/identifyDocStaleness.json` with three file names: @script, @test (its `test/script.js`) and @doc (its `test/script.md`). The agent reads them and fills the prompt, which is the job file's own text.
 3. The agent picks a rated model by use probability and asks it. The answer comes back to the cgi's `complain` verb with a head: job, model, provider, mode, start time, execution time, tokens in and out.
-4. `complain` reads the answer as JSON `{gaps: [{sentence, severity}]}`, severity 0 to 1; a sentence repeated is filed once, at the higher severity. An answer that is no valid JSON of that kind files nothing. A good one is filed as `documentationJudged`, `{hash, gaps}`, in the script's `test/script.json` (one per script, beside its test), the hash made by `judgedHash/script.js`: the sha256 of the whole script, its test and its spec, joined. The model writes no file; this app does.
-5. `cognitiveRules` (spirit/testicle/test/any/cognitiveRules) reads that field and files rows under its own suite: one red per gap, `no spec`, `to be re-judged` (the hash differs), `judged, nothing wrong`. The engine leaves that suite out of the red count. The Cognitive tab of testicle lists each judged script, its gaps worst first, its hash and current or to be re-judged.
+4. `complain` reads the answer as JSON `{gaps: [{sentence, severity, confidence, quote}]}`; a good one is filed as a run in `documentationJudged` in the script's `test/script.json`, the newest four kept; a failure is noted there as `documentationAttempt`. The model writes no file; this app does.
+5. Every judging, failed ones too, is reported with `testicle.result`: the job file as the suite, one test title, passed only with no gap, severity the average of the top 3 severities of every run held. A suite that is a .json in a `cognitive/job` folder is cognitive: left out of testicle's red count, and shown in its Cognitive tab.
 6. The job's progress line says: `asked with N bytes (script, test, spec)`, `answered by <model>, N tokens in, N out`, and in a batch `estimating`, then `about N min left` (bytes left times time per byte so far).
 
 ## What it does not do
 
-- It writes no md file, changes no spec, and keeps only the last judgement of a script (the file is overwritten by the next run).
-- The severities are the model's guess and do not rank gaps reliably; a gap found false cannot be marked yet.
+- It writes no md file and changes no spec.
+- The severities and confidences are the model's guess; a gap found false cannot be marked yet.
 
 ## Its verbs
 
