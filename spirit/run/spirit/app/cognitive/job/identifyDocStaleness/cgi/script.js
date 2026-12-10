@@ -58,7 +58,7 @@ async function ask(script, agent) {
   const dir = path.posix.dirname(script);
   const doc = dir + '/test/script.md';
   const own = dir + '/test/script.js';
-  if (!fs.existsSync(path.join(RUN, doc))) { await report(script, false, 0); return { skipped: 'no test/script.md' }; }
+  if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no test/script.md' };
   const sizes = [sizeOf(script), sizeOf(own), sizeOf(doc)];
   tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
   const args = { job: JOB_FILE, json: true, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
@@ -96,7 +96,6 @@ async function waitedFor(script, since) {
     tell('progress', script + ': waiting for the model, ' + n + ' second' + (n === 1 ? '' : 's'));
   }
   note(script, { state: 'failed', by: 'the job', why: 'no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds' });
-  await report(script, false, 0);
   tell('progress', script + ' failed: no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds');
   return false;
 }
@@ -153,7 +152,7 @@ async function judge(list, sum) {
     const refused = await ask(list[k], agent);
     if (k === 0) began = Date.now();
     if (refused && refused.skipped) { sum.skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
-    else if (refused) { sum.failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); await report(list[k], false, 0); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
+    else if (refused) { sum.failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
     else if (!(await waitedFor(list[k], askedAt))) { sum.failed += 1; if (reasons.indexOf('no answer in time') === -1) reasons.push('no answer in time'); }
     await reporting[list[k]];
   }
@@ -223,28 +222,25 @@ function complained(args) {
     const reason = String((answer && answer.head && answer.head.why) || 'not answered');
     note(args.script, Object.assign({ state: 'failed', by: 'the agent app', why: reason }, modelOf(answer && answer.head)));
     tell('progress', args.script + ' failed: ' + reason);
-    return report(args.script, false, 0);
+    return {};
   }
-  let ms = 0;
-  let clean = false;
   try {
     const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
     const run = { script: args.script, hash: hashOf(args.script), head: answer.head, prompt: promptOf(), gaps: gaps };
     here.value[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
     delete here.value.documentationAttempt;
-    ms = Number(answer.head.executionTime) || Math.max(1, Date.now() - (Number(answer.head.startTime) || Date.now()));
-    clean = !gaps.length;
     fs.mkdirSync(path.dirname(here.file), { recursive: true });
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
     const head = answer.head || {};
     tell('progress', args.script + ' answered by ' + String(head.model || 'a model') + (head.tokensIn !== undefined ? ', ' + head.tokensIn + ' tokens in, ' + head.tokensOut + ' out' : ''));
     tell('progress', args.script + (gaps.length ? ': ' + gaps.length + ' gap' + (gaps.length === 1 ? '' : 's') + ' filed' : ': nothing wrong'));
+    return report(args.script, !gaps.length, Number(answer.head.executionTime) || Math.max(1, Date.now() - (Number(answer.head.startTime) || Date.now())));
   } catch (e) {
     note(args.script, Object.assign({ state: 'failed', by: 'the job, reading the answer of the model', why: why(e), reply: String(answer.reply === undefined ? '' : answer.reply).slice(0, 4000) }, modelOf(answer.head)));
     tell('progress', args.script + ' failed: ' + why(e));
   }
-  return report(args.script, clean, ms);
+  return {};
 }
 
 appServer.serve({
