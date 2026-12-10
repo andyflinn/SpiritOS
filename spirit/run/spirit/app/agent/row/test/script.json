@@ -9,6 +9,161 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796903100736,
+          "executionTime": 29091,
+          "tokensIn": 15384,
+          "tokensOut": 6324
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "A search narrowed by a secret field (apiKey) is accepted and matched against stored raw values, so a caller can probe the secret; the spec says a secret is never searched and the test does not cover narrowing by a secret.",
+            "severity": 1,
+            "confidence": 0.9,
+            "quote": "search: Object.assign({ text: 'text?' }, Object.keys(fields).reduce(...)) ... narrow.some(function (f) { return String(r[f] == null ? '' : r[f]) !== String(stored(f, a[f])); })"
+          },
+          {
+            "sentence": "No test calls the verbs with garbage arguments (null, arrays, strings, non-objects, wrong types); accepts() is never exercised and the handler is not tested for those inputs.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); }"
+          },
+          {
+            "sentence": "The spec requires a table with a description column to lose it at start, its rows kept; the script has no code for this and no test checks it.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "const fields = Object.assign({}, COMMON, def.fields);"
+          },
+          {
+            "sentence": "The test for a refused add writes no row never performs a refused add; it only reads a count of 2 left by earlier tests.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.run('an add the table\\'s own check refuses writes no row', ... return before === 2 ? true : false;"
+          },
+          {
+            "sentence": "A set naming a missing row is refused no-such-row, but no test covers set on a non-existent id.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "const r = q.get.get(String(a.id));\n    if (!r) throw refuse('no-such-row'"
+          },
+          {
+            "sentence": "def.boost is a reachable, scoring-altering hook not listed in the spec's def shape and not tested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "const worth = typeof def.boost === 'function' ? Math.min(1, Math.max(0, Number(def.boost(row)) || 0)) : 1;"
+          },
+          {
+            "sentence": "The 'required' copy returned by rowTable is never tested.",
+            "severity": 0.3,
+            "confidence": 0.75,
+            "quote": "required: required.slice(),"
+          },
+          {
+            "sentence": "The more flag of search is only ever false in tests; the SEARCH_ROOM truncation path producing more:true is untested.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "const r = bucket.serialize(null, SEARCH_ROOM);"
+          },
+          {
+            "sentence": "parsed() silently turns invalid JSON into an empty list; this error handling is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "function parsed(text) { try { return JSON.parse(text || '[]'); } catch (e) { return []; } }"
+          },
+          {
+            "sentence": "The test 'the table's own check is asked before the row is made' only checks that check received the last args; it does not verify ordering relative to the insert.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return X.checked && X.checked.label === 'Second' ? true : false;"
+          },
+          {
+            "sentence": "def.shows is in the spec's def shape but no test verifies it alters get/search/publish output.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (def.shows) Object.assign(out, def.shows(out));"
+          },
+          {
+            "sentence": "The spec's 'no description' requirement is not verified: no test asserts a description column is absent from the table.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "test.run('the table has a label column', 0.2, function () { return has('label'); }, test.limit.quick);"
+          },
+          {
+            "sentence": "sqlType maps every number type other than probability, temperature and integer to TEXT with a '' default, a sloppy choice that is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return r === 'bool' || r === 'spirit/type/number/integer/script.js' ? 'INTEGER' : 'TEXT';"
+          },
+          {
+            "sentence": "numberDefault silently returns 0 for rules outside the allowed number path; this fallback is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (!/^spirit\\/(app\\/agent\\/)?type\\/number\\/[A-Za-z]+\\/script\\.js$/.test(r)) return 0;"
+          },
+          {
+            "sentence": "The test file replaces node:sqlite DatabaseSync globally at load time, a side effect not mentioned in the doc.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "sqlite.DatabaseSync = class extends RealDb { constructor() { super(...arguments); OPEN_DBS.push(this); } };"
+          },
+          {
+            "sentence": "Setting a secret to an empty string (clearing it, apiKeySet false) is not tested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "secret.forEach(function (k) { out[k + 'Set'] = !!r[k]; });"
+          },
+          {
+            "sentence": "The test 'no published row carries a private half or a secret' depends on at least two published rows and is loosely asserted; the 'get' secrets test only checks absence of keys, not the set path.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return X.published.length >= 2 && !X.published.some(leaks) ? true : false;"
+          },
+          {
+            "sentence": "Test names the 'table has an url column' etc. are not described in the doc; the test file asserts the absence of a 'verb' property on the returned object, which the spec does not mention.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "&& !t.verb && typeof t.has === 'function'"
+          },
+          {
+            "sentence": "A set that empties a secret or other non-mandatory field and a set that leaves the other fields untouched are only partly verified; no test checks a set that empties an unnamed field.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const set = given(a);\n      if (set.length) {"
+          },
+          {
+            "sentence": "The publish call happens after def.deleted, so a failing deleted hook leaves the row removed but unpublished; this ordering and its failure mode are undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (def.deleted) def.deleted(a.id);\n      publish({ agent: { table: name, id: a.id, removed: true } });"
+          },
+          {
+            "sentence": "Search ranking tie-breaking via 1e-9 / (1 + n) is undocumented and not tested for stable ordering.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.id, label: JSON.stringify(slim) });"
+          },
+          {
+            "sentence": "The spec requires a mandatory-field refusal to name every missing field; the test only checks substring matches for a few names, not the full list.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return (/icon/).test(String(missing.why)) && /label/.test(String(blank.why))"
+          },
+          {
+            "sentence": "Test 'it answers its verbs...' is tested with a whole-array every check but the doc does not list the has/label/icon as verbs-based; minor doc imprecision about what is exposed.",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "return t && t.verbs && ['add', 'set', 'delete', 'get', 'search'].every("
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/agent/row/script.js",
+        "hash": "132c01a381aa287117b0e0dd2ff488df75847128bc60dc3c842309862915c62d",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796887064317,
           "executionTime": 36950,
           "tokensIn": 15384,

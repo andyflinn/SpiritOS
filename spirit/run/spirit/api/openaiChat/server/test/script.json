@@ -9,6 +9,149 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796902898397,
+          "executionTime": 15393,
+          "tokensIn": 2544,
+          "tokensOut": 3523
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls the verbs with garbage arguments (non-JSON, array, null or non-object bodies) that readJsonBody must handle.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "return node.readJsonBody(req).then(function (args) { provider.relay(API, verb, args, res); });"
+          },
+          {
+            "sentence": "The spec's 'what its test must try to break' asks for a verb not mounted, but no test calls an unmounted verb name.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "return { 'complete': relayed('complete'), 'models': relayed('models') };"
+          },
+          {
+            "sentence": "A rejected readJsonBody promise is not caught, so the response is never written and the request can hang; no test provokes this error.",
+            "severity": 0.8,
+            "confidence": 0.7,
+            "quote": "return node.readJsonBody(req).then(function (args) { provider.relay(API, verb, args, res); });"
+          },
+          {
+            "sentence": "The 'loading it hands out verbs' test only checks that verbs is a function, not that it exposes complete and models.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return typeof S.requireScript('spirit/api/openaiChat/server/script.js').verbs === 'function' || false;"
+          },
+          {
+            "sentence": "The complete test does not check the finished flag, though the spec says both calls answer {status, body, finished}.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return (r.status === 200 && r.body.body === '{\"at\":\"/v1/chat/completions\"}') || false;"
+          },
+          {
+            "sentence": "Spec says a disallowed call is refused, but no test sends a disallowed verb (e.g. an unlisted name) under the API.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "test.run('complete with no body is refused and reaches no provider', 0.2, async function () {"
+          },
+          {
+            "sentence": "The after() hook swallows all errors silently, leaving a failed server or node release invisible; undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "test.after(async function () { try { if (W.server) W.server.close(); } catch (e) {  } try { if (W.node) await W.node.release(); } catch (e) {  } });"
+          },
+          {
+            "sentence": "The call helper turns any exception into status 0 and null body, hiding the real failure cause; undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return { status: r.status, body: await r.json() }; } catch (e) { return { status: 0, body: null }; }"
+          },
+          {
+            "sentence": "The 'a scratch node comes up' setup test is not documented in the doc file.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "test.run('a scratch node comes up with a pairing of a stand-in provider', 0.2, async function () {"
+          },
+          {
+            "sentence": "The 'loading it hands out verbs' test is not documented in the doc file.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "test.run('loading it hands out verbs', 0.2, function () {"
+          },
+          {
+            "sentence": "The refusal test only sends an empty args object; it does not show where the refusal happens, since this script contains no refusal logic.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "const r = await call('spirit.api.openaiChat.complete', {});"
+          },
+          {
+            "sentence": "Spec says answers are reshaped to {status, body, finished}, but no test checks that the answer contains no extra fields or that the shape is kept on error.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return (r.status === 200 && r.body.status === 200 && r.body.body === '{\"at\":\"/v1/models\"}' && r.body.finished === true) || false;"
+          },
+          {
+            "sentence": "Spec says answers are written 'as they come' (streaming), but no test checks incremental writes; the stand-in provider replies in one piece.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "s.end('{\"at\":\"' + q.url + '\"}');"
+          },
+          {
+            "sentence": "The doc's 'What its test must try to break' lists a bad call sent on, but no test sends a malformed call that is forwarded.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return (r.status >= 400 && r.status < 500 && W.asked.length === n) || false;"
+          },
+          {
+            "sentence": "Spec claims a refusal is decided by 'the branch's own script', but the script does not check permissions; the refusal is delegated to provider.relay, undocumented.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "provider.relay(API, verb, args, res);"
+          },
+          {
+            "sentence": "The refusal test asserts the provider count is unchanged, but the provider's request log is read without waiting for the node, so the check can pass by timing.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const n = W.asked.length;"
+          },
+          {
+            "sentence": "verbs(node) calls provider.startOnce on each invocation; repeated calls and their idempotence are not tested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "provider.startOnce(node, { job: offer.JOB, shown: offer.shown });"
+          },
+          {
+            "sentence": "The offer.JOB and offer.shown dependencies used by verbs are not documented in the doc file.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "provider.startOnce(node, { job: offer.JOB, shown: offer.shown });"
+          },
+          {
+            "sentence": "The doc says the verbs run 'on a scratch node', but the test also depends on a stand-in HTTP server whose setup is not documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "W.server = http.createServer(function (q, s) { q.resume(); q.on('end', function () { W.asked.push(q.url);"
+          },
+          {
+            "sentence": "The complete-with-body test does not use the complete verb with a real body that is then checked by the provider beyond its URL.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const r = await call('spirit.api.openaiChat.complete', { body: { messages: [] } });"
+          },
+          {
+            "sentence": "The exported module exposes only verbs; the spec does not mention that the module has no other exports, nor that the API constant is private.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "module.exports = { verbs: verbs };"
+          }
+        ]
+      },
+      {
+        "script": "spirit/api/openaiChat/server/script.js",
+        "hash": "2673735f4361fa19f8ade1f76fb9e582f32c64669d04d1d027dbc8725c3aa859",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796886839854,
           "executionTime": 20937,
           "tokensIn": 2544,

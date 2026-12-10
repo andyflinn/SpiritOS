@@ -9,6 +9,185 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796902914589,
+          "executionTime": 21688,
+          "tokensIn": 12548,
+          "tokensOut": 5058
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec names appClient.js as the file with no app code loading, but the script is spirit/app/adapter/script.js and the test checks that file instead.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "fs.readFileSync(path.join(RUN, 'spirit', 'app', 'adapter', 'script.js'), 'utf8')"
+          },
+          {
+            "sentence": "There is no test calling the exposed functions with garbage arguments (non-object bodies, multi-key bodies, bad names).",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "if (!isPlain(body) || Object.keys(body).length !== 1) return Promise.resolve(error('bad-request'"
+          },
+          {
+            "sentence": "The exposed register function is untested and undocumented, including its reserved-name refusal branch.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (taken.indexOf(n) !== -1) { log('server process: ' + n + ' refused, the name is a node branch'); return false; }"
+          },
+          {
+            "sentence": "The exposed apps, served and servers functions have no tests and no documentation.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "servers: function () { return Object.keys(table).filter(function (n) { return !table[n].oneShot && !table[n].off; }); },"
+          },
+          {
+            "sentence": "The Windows branch of pipePathFor (sha256 tag pipe name) has no test, though the spec says Windows gets its own pipe name.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "return '\\\\\\\\.\\\\pipe\\\\spirit-' + tag + '-app-' + spirit.dottedPath(d);"
+          },
+          {
+            "sentence": "The exposed registerOneShot function is untested and undocumented beyond the one-shot spec lines.",
+            "severity": 0.55,
+            "confidence": 0.75,
+            "quote": "registerOneShot: function (name, pipe, start) {"
+          },
+          {
+            "sentence": "The exposed serve function is untested; its switch-off behaviour and its false return for non-one-shot rows are unverified.",
+            "severity": 0.55,
+            "confidence": 0.75,
+            "quote": "row.off = on === false;"
+          },
+          {
+            "sentence": "The spec requires the owner's big answer to come back whole, every byte, but the test only compares the length, not the content.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return (got.status === 200 && typeof back === 'string' && back.length === SIZE) || false;"
+          },
+          {
+            "sentence": "The spec's 'what its test must try to break' asks for a cut answer or refusal for the owner on loopback, but the test only checks the success path.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "test.run('the owner\\'s big answer, larger than one answer may be, comes back whole on loopback'"
+          },
+          {
+            "sentence": "The doc claims every other answer stays bounded by ANSWER_MAX, but no test checks a non-owner or non-loopback over-size answer.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "answerMax: caller && caller.owner === true && caller.loopback === true ? Infinity : ANSWER_MAX,"
+          },
+          {
+            "sentence": "The exported STATUS map and DOOR_WAIT_MS are exposed with no test and no doc line.",
+            "severity": 0.35,
+            "confidence": 0.7,
+            "quote": "DOOR_WAIT_MS: DOOR_WAIT_MS,"
+          },
+          {
+            "sentence": "Error codes handler-failed, already-running and bad-request are produced but neither documented nor provoked by tests.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { body = JSON.parse(a.text); } catch (e) { return error('handler-failed', { app: row.app, why: 'not JSON' }); }"
+          },
+          {
+            "sentence": "The app-request-too-large and app-answer-too-large errors are defined but no test provokes them, and the doc only defers the relay case.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "'app-answer-too-large': 502,"
+          },
+          {
+            "sentence": "The job field on registered rows is set to null and never read, which is dead code not marked for removal in the doc.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "table[n] = { app: n, pipe: String(pipe), job: null };"
+          },
+          {
+            "sentence": "The spec says appClient launches appServer.js with the app's script path for one-shot apps, but the script never launches anything; it calls an injected start function and no test checks the spawned command.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "try { child = row.start(row.pipe); } catch (e) { return Promise.resolve(error('app-not-running', { app: row.app })); }"
+          },
+          {
+            "sentence": "The exposed ask function is reachable through the interface but not directly tested for its app-name validation (APP_RE) and not-served branches.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!APP_RE.test(app) || !isPlain(body[app])) return Promise.resolve(error('bad-request'"
+          },
+          {
+            "sentence": "The doc says a permanent server runs as spirit/server/app/script.js, but the test checking it is Linux-only and the doc does not say so.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (process.platform === 'linux') {"
+          },
+          {
+            "sentence": "The empty catch blocks swallow kill and start errors silently; this sloppiness is not documented and not tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { child.kill(); } catch (e) {  }"
+          },
+          {
+            "sentence": "The already-running refusal for a second detached run is produced but its status path is not documented in the doc.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "if (detach && row.running) return Promise.resolve(error('already-running', { app: row.app }));"
+          },
+          {
+            "sentence": "The doc's requirement on the name checks for node branches (reserved) is undocumented and untested.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "const taken = typeof o.reserved === 'function' ? (o.reserved() || []) : [];"
+          },
+          {
+            "sentence": "The adapter test checks script.md for the door documentation, not the spec file, so the documentation claim is verified against a different file than the spec describes.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "md = fs.readFileSync(path.join(RUN, 'spirit', 'app', 'adapter', 'script.md'), 'utf8');"
+          },
+          {
+            "sentence": "The doc says the appClient loads no app code, but the test regex for api.js loads is weak and misses non-require loads of app code.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "return (!/\\brequire(?:Script)?\\s*\\([^)]*\\bapi\\b/.test(own)"
+          },
+          {
+            "sentence": "The caller key and label are copied into request headers without validation, and no test covers this untrusted input.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "if (typeof caller.label === 'string' && caller.label) h['X-Spirit-Label'] = caller.label;"
+          },
+          {
+            "sentence": "The test for a bad call checks only status 400, not that the refusal came from the app's own run rather than the node.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "return bad.status === 400 || false;"
+          },
+          {
+            "sentence": "The one-shot queue serialises runs, but no test verifies that a failed run releases the queue for the next call.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "row.queue = turn.then(function () {}, function () {});"
+          },
+          {
+            "sentence": "The doc claims a pipe path of at most 107 characters, but the linux path depends on tempFolder.doorPath which is not verified or documented here.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "return spirit.requireScript('spirit/tempFolder/script.js').doorPath(rootDir, d);"
+          },
+          {
+            "sentence": "The test for the pipe path uses only the linux argument, so the default platform parameter path is never exercised.",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "if ((platform || process.platform) === 'win32') {"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/adapter/script.js",
+        "hash": "33bcc666f1a9595ddb21edabedb472a19bdd4ee2e8d388e4b55745793e1ccf22",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796886862066,
           "executionTime": 21338,
           "tokensIn": 12548,

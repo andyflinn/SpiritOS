@@ -9,6 +9,161 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796903184798,
+          "executionTime": 23304,
+          "tokensIn": 10225,
+          "tokensOut": 4903
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc claims the job table shows its row, but no test checks the job table.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "MODEL_ROW = await rowShows('model');"
+          },
+          {
+            "sentence": "No test calls the agent verbs with garbage arguments (missing label, bad id, wrong types).",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "M = await call(N.base, MODULE + '.model.add', { icon: '🧬', label: ROWS.model });"
+          },
+          {
+            "sentence": "The script under test is spirit/app/agent/engine/script.js, but the doc is titled and scoped to spirit/app/agent/server/script.js and never mentions engine.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "spirit.requireScript('spirit/app/agent/engine/script.js');"
+          },
+          {
+            "sentence": "The doc says the page reads go through spirit.required.spirit.data.agent, but the test checks spirit.app.agent.client.row, a different path.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "spirit.app && spirit.app.agent && spirit.app.agent.client && typeof spirit.app.agent.client.row === \"function\""
+          },
+          {
+            "sentence": "The doc says the tick box showDebug is off the page, but the test checks for a different string, 'DEBUG state in the title bar'.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return (!/DEBUG state in the title bar/.test(page)) ? true : false;"
+          },
+          {
+            "sentence": "The doc says the panel shows the agent's icon then its label, but the test matches any row containing 'Icon' and never checks the agent's icon.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return /^✏️? ?Icon/.test(t) || /Icon/.test(t);"
+          },
+          {
+            "sentence": "The test for 'the server adds one more persona' only checks that an id is returned, not that the row is stored or reaches the page.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return (!!liveId) ? true : false;"
+          },
+          {
+            "sentence": "The doc says the panel hides but never destroys and that what it drew stays, but the test only checks that persona tool elements have no client rects.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return (closed && await until(function () { return c.evaluate('Array.prototype.every.call(document.querySelectorAll(\"#zzBox [data-tool=persona]\"), function (e) { return !e.getClientRects().length; })'); }, 8000)) ? true : false;"
+          },
+          {
+            "sentence": "The doc says 'its verbs are not answered' before Activate, but the test probes only the DEBUG verb.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return (!answers(await call(N.base, MODULE + '.DEBUG', {}))) ? true : false;"
+          },
+          {
+            "sentence": "The restart test ignores the result of the spirit.app.active call, so a failed switch would go unnoticed.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "await call(N.base, 'spirit.app.active', { key: MODULE, active: true });"
+          },
+          {
+            "sentence": "The server takes a model and a persona test builds the persona with M.body && M.body.id, so a failed model add is passed on silently.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "model: M.body && M.body.id });"
+          },
+          {
+            "sentence": "Every test returns false silently once STOP is set, so earlier failures hide later checks; this is not documented.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "if (STOP) return false;"
+          },
+          {
+            "sentence": "The doc says agent.js is a few lines, but the test file is a long end-to-end suite.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "`agent.js` is a few lines"
+          },
+          {
+            "sentence": "The check for uncaught page errors reads c.heard without guarding against c being null when Chrome never opened.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "thrown = c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });"
+          },
+          {
+            "sentence": "The doc states Activate starts the server under the job id spirit.app.agent, but the job test selects by kind, module and status and never asserts the id.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "j.kind === 'server' && j.module === MODULE"
+          },
+          {
+            "sentence": "The old-folder check excludes any path containing a 'test' segment, a sloppy exception that is not documented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "f.split(path.sep).indexOf('test') === -1"
+          },
+          {
+            "sentence": "The sidecar and old-folder checks strip only // comments, so block comments or strings naming a sidecar would be missed.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "fs.readFileSync(f, 'utf8').replace(/\\/\\/.*$/gm, '')"
+          },
+          {
+            "sentence": "The 'no config.json' test checks only data/config.json, while the doc says no config.json of the agent's own anywhere.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "fs.existsSync(path.join(s.run, 'spirit', 'state', 'app', 'agent', 'data', 'config.json'))"
+          },
+          {
+            "sentence": "The doc says rows live in spirit/state/app/agent/data/, but the test checks only for agent.db.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return (fs.existsSync(db)) ? true : false;"
+          },
+          {
+            "sentence": "Waiting a fixed 1.5 s before checking tiles is timing-sloppy and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "await sleep(1500);"
+          },
+          {
+            "sentence": "The test for the active switch checks only that a live job exists, not that the job id is spirit.app.agent as the doc requires.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return (!!(await liveJob(N.base))) ? true : false;"
+          },
+          {
+            "sentence": "The doc's 'Moved' section and 'Not judged here' section are not reflected in the script, which exposes only the engine loader with no documented exports.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "spirit.requireScript('spirit/app/agent/engine/script.js');"
+          },
+          {
+            "sentence": "The DEBUG-on test does not verify the page-side panel update, only the server answer.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "return r.body && r.body.debug === true; }, 8000)) ? true : false;"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/agent/server/script.js",
+        "hash": "73f4d362996bf54925d800d207efcc6b8d4c01fc04df7343a436433276d6d365",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796887169394,
           "executionTime": 15371,
           "tokensIn": 10225,

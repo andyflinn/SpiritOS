@@ -9,6 +9,131 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796903369729,
+          "executionTime": 19630,
+          "tokensIn": 6221,
+          "tokensOut": 4288
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls the verbs with garbage arguments (non-object args, null, wrong types, arrays, strings), which the checklist requires.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "X.call('spirit.app.chat.chats.search', {})"
+          },
+          {
+            "sentence": "The 'served' helper counts any status other than 404 as served, so a 500 or crash-like answer passes as a verb of the node; this sloppiness is undocumented.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return r.status !== 404 && !/no.such.verb/i.test(r.text) ? true : false;"
+          },
+          {
+            "sentence": "The doc claims the list is every verb the server serves, but no test checks completeness against the server; tests only confirm the five listed verbs are served.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "test.run('it lists line.write, which the server serves', 0.2, ...)"
+          },
+          {
+            "sentence": "The doc promises each argument comes with its rule, but the spec lists no argument names or rules for any verb; only chat.read's and line.write's required fields appear in tests.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "The interface of the branch chat: every verb its server serves, each argument with its rule."
+          },
+          {
+            "sentence": "Missing-argument refusal is tested only for chat.read and line.write; chat.search, line.receive and chats.search required-argument rules are never exercised.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "test.run('line.write without the to it requires is refused 400', ...)"
+          },
+          {
+            "sentence": "Unlisted-argument refusal is tested only on chats.search; the same rule for chat.read, line.write, chat.search and line.receive is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const stray = await X.call('spirit.app.chat.chats.search', { zz: 1 });"
+          },
+          {
+            "sentence": "The browser branch of the script (window.spirit.requireScript) is never exercised by any test and is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "else window.spirit.requireScript('spirit/app/chat/client/script.js');"
+          },
+          {
+            "sentence": "The git-based check silently returns false when git is unavailable, so the test fails for environment reasons; this is not documented.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "catch (e) { return false; } const olds = ['spirit/app/chat/chat.json'"
+          },
+          {
+            "sentence": "The 'requires nothing' test relies on a regex over literal require strings, so dynamic or differently written requires escape detection; this limitation is undocumented.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "const names = (src.match(/require(?:Script)?\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)/g) || [])"
+          },
+          {
+            "sentence": "The doc says requires nothing but spirit.js, but the script requires '../../script.js' (spirit/script.js); the name spirit.js is untrue.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "requires nothing but spirit.js and its companion client/script.js"
+          },
+          {
+            "sentence": "Many tests depend on shared state X.call/X.verbs set by earlier tests; if the node setup fails, later tests silently fail, a coupling the doc does not mention.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "if (!X.call) return false;"
+          },
+          {
+            "sentence": "The 'it lists its verbs' test swallows all errors and returns false, hiding why the export is unreadable; the failure mode is undocumented.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "try { const at = require.resolve(FILE); delete require.cache[at]; const v = require(at).verbs; X.verbs = Array.isArray(v) ? v.slice() : null; } catch (e) { X.verbs = null; }"
+          },
+          {
+            "sentence": "The doc claims verbs are tested 'on loopback', but the test uses node.base without checking the address is loopback.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "fetch(node.base + '/spirit', { method: 'POST'"
+          },
+          {
+            "sentence": "The chatClerver check passes when the verb list is empty, so a missing or failed response that yields no verbs is not distinguished from a correct empty answer; untested edge is undocumented.",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "old.body.verbs.length === 0"
+          },
+          {
+            "sentence": "The chat-moves check of spirit.isAppPath and spirit.isBranchPath is not guarded; a missing export throws rather than failing cleanly, and the doc does not record it.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (S.isAppPath('spirit/app/chat', has, read) === true"
+          },
+          {
+            "sentence": "The doc says each test moves with its script, but the test-file moves are checked only for existence, not for content or that the test still runs.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],"
+          },
+          {
+            "sentence": "The readiness wait uses a 40000 ms timeout hidden inside the test, not reflected in the declared limit.slow, and this is not documented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const up = await H.until(function () { return X.call('spirit.app.chat.chats.search', {})"
+          },
+          {
+            "sentence": "The script exports only the verbs array; no test checks it is a fresh array or that the verbs list is unique, and the doc says nothing about duplicates.",
+            "severity": 0.15,
+            "confidence": 0.25,
+            "quote": "verbs: ['chat.read', 'chat.search', 'chats.search', 'line.receive', 'line.write'],"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/chat/script.js",
+        "hash": "3a9607b7e792527e9b1557fb6d6ddf9f75dcb03eef61925e1d69220c86e6483f",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796887362980,
           "executionTime": 17646,
           "tokensIn": 6221,

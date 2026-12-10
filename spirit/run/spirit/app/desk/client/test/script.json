@@ -9,6 +9,203 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796903657236,
+          "executionTime": 28379,
+          "tokensIn": 12517,
+          "tokensOut": 6235
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says item.chat is kept 'one answer, never in parts', but the script keeps chat into parts and the test asserts it lands in part(id).",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "else if (verb === 'item.chat' && Array.isArray(answer.chat)) keep(id, { chat: answer.chat, chatMore: answer.chatMore === true });"
+          },
+          {
+            "sentence": "Doc says item.checks went (goal/G48.8), but took still keeps item.checks into parts; no test covers the removal and the code was not removed.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "else if (verb === 'item.checks' && Array.isArray(answer.checks)) keep(id, { checks: answer.checks });"
+          },
+          {
+            "sentence": "Plugin branch stackFrameChecks is still handled in published and deskDoors/deskDoorRuns are kept, though Andy's rule removes plugin support; the doc does not mark it for removal and no test exercises it.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "if (o.plugin === 'stackFrameChecks') {"
+          },
+          {
+            "sentence": "Exposed function seat is undocumented in the API and untested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "seat: function (items) { HOME.seat(ITEMS, items || []); },"
+          },
+          {
+            "sentence": "Exposed function hear and its unsubscribe are undocumented and never tested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "hear: function (fn) {"
+          },
+          {
+            "sentence": "Exposed functions forget, forgetAll and keepPart are undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "forgetAll: function () { Object.keys(V.branch(PARTS)).forEach(function (id) { V.del(PARTS + '/' + id); }); },"
+          },
+          {
+            "sentence": "No test calls the exposed functions with garbage arguments (seat, hear, forget, keepPart, answer, doors.keep).",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "forget: function (id) { if (id) V.del(PARTS + '/' + id); },"
+          },
+          {
+            "sentence": "The deskDoors/deskDoorRuns branch exposed through doors and doorRuns is dead-by-rule code, undocumented and untested.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "var doors = rowTable(DOORS);"
+          },
+          {
+            "sentence": "Doc says the cache rules live in branch/cacheRules.js, but the script requires spirit/app/desk/client/cacheRules/script.js.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "require('../../../script.js').requireScript('spirit/app/desk/client/cacheRules/script.js')"
+          },
+          {
+            "sentence": "Doc claims the test tries to break a late file losing its mark and a mark appearing on a row without one; no test does this.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "- A late file losing its mark, or a mark appearing on a row that had none."
+          },
+          {
+            "sentence": "Exposed function answer delegating to the cache is undocumented in the API and untested beyond typeof checks.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "answer: function (verb, args, room) { return cache ? cache.answer(verb, args, HOME, room) : null; },"
+          },
+          {
+            "sentence": "Exposed doors and doorRuns objects with keep and watch are undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "doorRuns.keep = function (id, run) { if (id && run && typeof run === 'object') V.set(DOOR_RUNS + '/' + String(id), run); };"
+          },
+          {
+            "sentence": "Test for the desk branch api.js having no cache uses a catch that returns {} on a missing file, so it passes vacuously if the file is absent.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "DESK_API = (function () { try { return require(path.join(RUN, 'spirit', 'app', 'desk', 'script.js')); } catch (e) { return {}; } }());"
+          },
+          {
+            "sentence": "Doc says the test reads through spirit.required.spirit.data.desk.data, but the test reads win.spirit.app.desk.client.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const X = (((win.spirit || {}).app || {}).desk || {}).client;"
+          },
+          {
+            "sentence": "Doc says the test reads data.js for goal/G0, but the test reads the desk client script file for the goal/G0 check.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const cache = code(path.join(DESK, 'client', 'script.js'));"
+          },
+          {
+            "sentence": "Empty catch blocks silently swallow errors in hearers and are undocumented; no test checks a throwing hearer.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "hearers.slice().forEach(function (h) { try { h(job.app); } catch (e) {  } });"
+          },
+          {
+            "sentence": "Doc claims the test tries to break the old file left or still loaded and cache rules left in api.js; the test only checks the file exists and the api has no cache.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "test.run('spirit/app/desk/client/script.js is there', 0.2, function () {"
+          },
+          {
+            "sentence": "Exposed getter branch is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "get branch() { return HOME.path(ITEMS); },"
+          },
+          {
+            "sentence": "Without spirit.required.spirit.data the doc says it does nothing, but in node the window fallback throws a ReferenceError; no test covers the missing translator case.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+          },
+          {
+            "sentence": "Box version coerced by Number with fallback 0 silently; the test only covers the string '4', not garbage such as 'abc'.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "keep(id, { box: answer.box, version: Number(answer.version) || 0 });"
+          },
+          {
+            "sentence": "Unused parameter o in rowOf is dead code not marked for removal.",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "function rowOf(o, f) {"
+          },
+          {
+            "sentence": "Test 'facts with no id...' asserts ids().length === 2 relying on earlier test state, a fragile sloppy assertion not documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (w.ids().length === 2) ? true : false;"
+          },
+          {
+            "sentence": "Test title claims a cache with keep, shed and answer answers requests, yet it only checks typeof of the three functions.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (!!CACHE && ['keep', 'shed', 'answer'].every(function (f) { return typeof CACHE[f] === 'function'; })) ? true : false;"
+          },
+          {
+            "sentence": "Change number accepts Infinity and NaN-like numbers unchecked; the test only covers a string '9' not taken.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "if (typeof o.change === 'number' && o.change > (Number(V.get(STATE + '/change')) || 0)) V.set(STATE + '/change', o.change);"
+          },
+          {
+            "sentence": "Test checking the desk-page cache G0 rule reads only one file, so G0 in other desk or ui files is not checked despite doc saying G0 goes from ui and server.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "return (!!cache && !/goal\\/G0['\"]/.test(cache)) ? true : false;"
+          },
+          {
+            "sentence": "Removed check uses o.at with an empty-string fallback, so a removed check lacking at removes the number '' silently; the test does not cover it.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "var number = o.removed ? String(o.at || '') : String((o.row && o.row.number) || '');"
+          },
+          {
+            "sentence": "Doc says the cache file stays appServer's and is one per server followed; no test checks the sender key or fromNode scoping.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "keep(id, { checks: checks });"
+          },
+          {
+            "sentence": "Doc says the item-of-another-goal and no-row case is covered, but the goal-of-current check for chat and checks paths is not tested for a narrower read.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (g !== current) return;"
+          },
+          {
+            "sentence": "Doc claims the test runs the desk client beside the real spirit.required.spirit.data, but the spirit.requireScript fallback path is never exercised.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;"
+          },
+          {
+            "sentence": "Removed chat line with a row is silently dropped by the early return, but the removed-chat-with-row path is not separately documented.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "if (o.removed || !o.row) return;"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/desk/client/script.js",
+        "hash": "bf8d14d43b58cbc0120f0ec5d658c450741423d0feda9d919380fafb45d0dcc2",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796888231437,
           "executionTime": 26523,
           "tokensIn": 12517,

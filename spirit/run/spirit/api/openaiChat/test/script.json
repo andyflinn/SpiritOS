@@ -9,6 +9,149 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796902867114,
+          "executionTime": 30027,
+          "tokensIn": 8589,
+          "tokensOut": 6571
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls complete or models with garbage arguments (non-object args, missing body, non-string offer, unknown offer id).",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "const r = await call(BRANCH + '.complete', { body: { messages: [{ role: 'user', content: 'hello' }] } });"
+          },
+          {
+            "sentence": "The spoiled-key test checks only that WRONG is absent from the answer; it never checks that the correct KEY is absent from the refusal, although the doc says no key is ever in an answer.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "return (X.asked.length === 1 && status === 401 && r.text.indexOf(WRONG) === -1) || false;"
+          },
+          {
+            "sentence": "The unknown-effort refusal test does not check the refusal status; it only searches the output for the word 'effort'.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "JSON.stringify(r.out || '').toLowerCase().indexOf('effort') !== -1"
+          },
+          {
+            "sentence": "The spoiled-key test does not check that the provider's refusal comes back as it is; it only checks the status code, not the body.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "const status = r.out && r.out.body && typeof r.out.body.status === 'number' ? r.out.body.status : r.out && r.out.status;"
+          },
+          {
+            "sentence": "The unknown-effort case is tested only with 'high'; non-string or otherwise invalid effort values are untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const r = await complete(hello({ thinking: { effort: 'high' } }));"
+          },
+          {
+            "sentence": "'A chat with no thinking is sent exactly as before' is asserted only by checking the absence of two fields, not by comparing the whole body to the plain request.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return (!!a && !('thinking' in a.body) && !('reasoning_effort' in a.body) && !!b && b.thinking === '') || false;"
+          },
+          {
+            "sentence": "'Nothing is added to the request' is checked only for stream_options, not for any other added field.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return (!!a && !('stream_options' in a.body) && !!b"
+          },
+          {
+            "sentence": "No test covers the models error paths (a spoiled key or an unpaired api on models), although the doc requires refusals to come back as they are.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "test.run('models naming no row asks the default row\\'s url for its model list, with its key'"
+          },
+          {
+            "sentence": "Several tests read X.asked[0] left over from earlier tests, so they depend on run order and fail or pass with the previous state.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (!!a && a.body.model === 'caller-model' && Array.isArray(a.body.messages)"
+          },
+          {
+            "sentence": "The complete helper kills the child after 8000 ms and returns out:null without any error, so a slow call looks like a provider failure; this is not documented.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const timer = setTimeout(function () { c.kill(); }, 8000);"
+          },
+          {
+            "sentence": "The doc says the api is judged 'at its one door', but complete() runs the script directly in a child process through spirit.callOutcome, bypassing the HTTP door.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const c = require('child_process').spawn(process.execPath, ['-e', code], { cwd: W.node.run, stdio: ['pipe', 'pipe', 'ignore'] });"
+          },
+          {
+            "sentence": "The budget field is tested only together with effort on; a budget sent alone, with no effort, is never tested.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const r = await complete(hello({ thinking: { effort: 'on', budget: 5000 } }));"
+          },
+          {
+            "sentence": "The unpaired-api refusal test checks only a 4xx status and never checks that no call reached any provider.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return (W.offer !== '' && !!r.body && r.status >= 400 && r.status < 500) || false;"
+          },
+          {
+            "sentence": "The guard W.offer !== '' makes the refusal test pass vacuously or silently skip when pairing setup failed, and this is not documented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return (W.offer !== '' && !!r.body && r.status >= 400 && r.status < 500) || false;"
+          },
+          {
+            "sentence": "The non-200 provider answer for complete is not tested; only status 200 and a 401 refusal are covered.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "b.status === 200 && b.body.indexOf('localword') !== -1 && b.finished === true"
+          },
+          {
+            "sentence": "'No total is kept' is checked only on the offer and provider records; other stored places are not checked.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return (!!X.first && !!answerOf(X.first) && await noTotal('spirit.provider.offer.get', X.one) && await noTotal('spirit.provider.get', X.local)) || false;"
+          },
+          {
+            "sentence": "The browser branch of the loader (window.spirit.requireScript) is never exercised by any test, and the doc does not say so.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "else window.spirit.requireScript('spirit/api/openaiChat/client/script.js');"
+          },
+          {
+            "sentence": "The complete.json test checks only that the thinking members exist, not their types or allowed values.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "'effort' in T.members && 'budget' in T.members"
+          },
+          {
+            "sentence": "The reply's thinking is documented as empty in general, but it is tested only for rows of no plugin; no test covers a row with a plugin.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "b.status === 200 && b.thinking === ''"
+          },
+          {
+            "sentence": "The flagged-unusable test does not check that other rows are left unflagged or that the flag clears after a fix.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "return (ok(r) && !!r.body.unusable && r.text.indexOf(WRONG) === -1) || false;"
+          },
+          {
+            "sentence": "The test file registers test.after hooks twice, once for the node and once for the server, without documenting the cleanup order.",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "test.after(function () { try { if (X.server) X.server.close(); } catch (e) {  } });"
+          }
+        ]
+      },
+      {
+        "script": "spirit/api/openaiChat/script.js",
+        "hash": "c4adaf9bacad10306a4ca252829d24597108c1cfb625ca101afbe14849d1dddc",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796886819691,
           "executionTime": 19406,
           "tokensIn": 8589,

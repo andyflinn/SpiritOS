@@ -9,6 +9,137 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796902737462,
+          "executionTime": 37336,
+          "tokensIn": 8103,
+          "tokensOut": 8342
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says each verb gets one call naming two verbs, but the script names the same verb twice (thing.put+thing.put), so no two-verb call is sent.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "list.push({ call: branch + '.' + verb, args: {}, also: branch + '.' + verb });"
+          },
+          {
+            "sentence": "The relay branch rule (a single group of the tree is used as branch) is undocumented, and no test covers a relay whose tree has several groups.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "const branch = o.server.kind === 'relay' && groups.length === 1 ? groups[0] : (id || named);"
+          },
+          {
+            "sentence": "The 'fewer than every combination' test only compares against 7^3, a weak check that does not verify the pair scheme.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return put.length < Math.pow(KINDS.length, Object.keys(REQ).length) || false;"
+          },
+          {
+            "sentence": "No test calls make with garbage arguments (missing module, odd server values); the doc does not say how make should behave.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function make(o) {"
+          },
+          {
+            "sentence": "The dotted-prefix lookup for the branch is undocumented; the doc says the branch is simply the module's name.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "for (let n = dotted.length; n > 0 && !id; n--) { const d = dotted.slice(0, n).join('.'); if (tree && tree[d]) id = d; }"
+          },
+          {
+            "sentence": "A missing module throws synchronously on slice instead of resolving to null; this error path is neither tested nor documented.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "const named = o.module.slice(o.module.lastIndexOf('/') + 1);"
+          },
+          {
+            "sentence": "The two-verb call carries args {}, which for a verb that takes nothing (ping) is the declared call itself, contrary to 'the declared call itself is never sent'; the test does not check this.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "list.push({ call: branch + '.' + verb, args: {}, also: branch + '.' + verb });"
+          },
+          {
+            "sentence": "Doc says the branch is the module's name, but the script prefers a matching dotted prefix of the module path, which the doc does not describe and no test exercises.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const branch = o.server.kind === 'relay' && groups.length === 1 ? groups[0] : (id || named);"
+          },
+          {
+            "sentence": "garbageFor on a request with no keys (undefined or empty) is not tested, though the early return is reachable.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!keys.length) return out;"
+          },
+          {
+            "sentence": "The test 'no entry is the call exactly as the verb declares it' checks only put entries, not the two-verb entry sent for a no-argument verb.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return !put.some(function (a) { return JSON.stringify(a) === JSON.stringify(REQ); }) || false;"
+          },
+          {
+            "sentence": "The 'long one goes alone' claim depends on LONG=1000; if the 3/4-payload size is at or below 1000 it gets the extraneous argument, contradicting the doc.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "if (s.length <= LONG && BAD.indexOf(s) === -1) a[EXTRA] = 1;"
+          },
+          {
+            "sentence": "The skip of a string equal to the declared value is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (s === request[k]) return;"
+          },
+          {
+            "sentence": "A rejected server.verbs() promise is passed through unhandled; no test or doc covers it.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return Promise.resolve(o.server.verbs()).then(function (tree) {"
+          },
+          {
+            "sentence": "Tests share global state set by the first test (N, L, put, ping); later tests depend on it being run first and in order.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "let N = null, L = null, Rl = null, put = [], ping = [];"
+          },
+          {
+            "sentence": "A verb with no request (undefined) falls through silently; this is not tested or documented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const request = verbs[verb] && verbs[verb].request;"
+          },
+          {
+            "sentence": "If limits.PAYLOAD_MAX is undefined, SIZES contains NaN; the script does not guard it and the test does not check it.",
+            "severity": 0.4,
+            "confidence": 0.3,
+            "quote": "const SIZES = [0, 1, 100, Math.floor(limits.PAYLOAD_MAX * 3 / 4)];"
+          },
+          {
+            "sentence": "The nested entry is only checked for depth on some entry, not for being sent alone or without extra arguments as the doc's scheme implies.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const nested = {}; keys.forEach(function (k) { nested[k] = deep(DEPTH); }); out.push(nested);"
+          },
+          {
+            "sentence": "The relay test checks only the shape of each entry, not the argument content of the relay asks.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (Rl.length > 0 && !bad.length && Rl.length === L.length - 2) || false;"
+          },
+          {
+            "sentence": "The 3/4-payload size check looks only at the name key, not at every string argument as the doc states.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const miss = sizes.filter(function (n) { return !put.some(function (a) { return a && a.name === 'x'.repeat(n); }); });"
+          }
+        ]
+      },
+      {
+        "script": "spirit/DEBUG/garbageArguments/script.js",
+        "hash": "a90be9b185ff62a888e963cdcfbfb014268827dddc2274b77d2a2ba205fd0226",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796886682516,
           "executionTime": 39848,
           "tokensIn": 8103,

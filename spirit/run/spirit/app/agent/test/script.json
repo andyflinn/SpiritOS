@@ -9,6 +9,185 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796903157538,
+          "executionTime": 26505,
+          "tokensIn": 19538,
+          "tokensOut": 5939
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec requires a job.add, set, delete, get and search verb for each table action, but the script's verbs list and the test both exclude them and assert they are gone; the doc contradicts the script and test.",
+            "severity": 0.9,
+            "confidence": 0.85,
+            "quote": "For each table `persona`, `model`, `job`: `<table>.add`, `.set`, `.delete`, `.get`, `.search`; and `model.fill`, `job.run`."
+          },
+          {
+            "sentence": "Spec header names ./api.js as the test, but the test file is now spirit/app/agent/test/script.js.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "Its test is `./api.js`: the tree read as it"
+          },
+          {
+            "sentence": "Spec says the job temperature and job add/set refusal rules exist for job.add, job.set, job.get and job.search, but the script exposes no job verb other than job.run.",
+            "severity": 0.8,
+            "confidence": 0.75,
+            "quote": "`job.add`, `job.set`, `job.search`, `persona.add`, `persona.set` and `persona.search` declare it as a key the call may leave out; `job.get` and"
+          },
+          {
+            "sentence": "The script exposes subscribe and unsubscribe verbs, but no test calls them or checks their declared JSON files.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "'job.run', 'subscribe', 'unsubscribe'],"
+          },
+          {
+            "sentence": "The spec says a job table made before temperature gets the column at start, but the test says the agent has no job table and its job module is gone.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "test.run('the agent has no job table: its job module is gone', 0.5, function () {"
+          },
+          {
+            "sentence": "The persona-only migration test for temperature never checks the job table, so the job temperature migration is untested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "const TEMP_OF = { job: { icon: '🧰', job: 'zz' }, persona: { icon: '🧙', persona: 'zz' } };"
+          },
+          {
+            "sentence": "Spec requires a job's add or set naming a model to be refused, but no test calls job.add or job.set with a model field.",
+            "severity": 0.65,
+            "confidence": 0.7,
+            "quote": "A persona takes `model`; a job takes none (goal/G49.51, box v15, point 2): a job's add or set naming a model is refused."
+          },
+          {
+            "sentence": "No test calls job.run through the node, though it is an exposed verb.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "'model.fill', 'job.run', 'subscribe', 'unsubscribe'],"
+          },
+          {
+            "sentence": "The useProbability bounds test omits the 'no number' case that the spec says must be refused.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "for (const v of [-0.1, 1.5, 'high']) bad.push(await agent('model.set', { id: m['m-one'].id, useProbability: v }));"
+          },
+          {
+            "sentence": "The temperature refusal test omits the 'no number' case that the spec says must be refused, naming the field.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "for (const v of [3, 2.1, -0.5, -2, 'hot']) {"
+          },
+          {
+            "sentence": "Spec says job.get answers temperature and job.search shows it, but no job temperature test exists.",
+            "severity": 0.55,
+            "confidence": 0.7,
+            "quote": "`job.get` and"
+          },
+          {
+            "sentence": "Spec requires naming provider to be refused for jobs as well as personas, but only persona.set is tested for that refusal.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "Naming `provider` is refused for both."
+          },
+          {
+            "sentence": "Spec says a job row's model value is never answered by job.get or job.search and is not migrated, but no test checks this.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "A job row an older agent made may hold a model value in its table: `job.get` and `job.search` never answer"
+          },
+          {
+            "sentence": "Spec says job.run takes {id, ...}, but the test checks the request key as job, so the doc and test disagree on the job.run request field.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "`job.run {id, values, callback: {call, args, into}} -> {run}`"
+          },
+          {
+            "sentence": "The temperature migration test loops only over ['persona'], so the job case in the spec is never exercised.",
+            "severity": 0.55,
+            "confidence": 0.6,
+            "quote": "for (const t of ['persona']) {"
+          },
+          {
+            "sentence": "The provider-verb test checks only provider.search, so other removed provider verbs such as provider.add are not verified as gone.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "return (up && refused(await agent('provider.search', { text: '' }))) || false;"
+          },
+          {
+            "sentence": "The spec does not document the removal of the Jobs tab and job element, which the test asserts.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "tabs.indexOf(\"name: 'job'\") === -1 && !fs.existsSync(path.join(RUN, 'spirit/element/table/job'))"
+          },
+          {
+            "sentence": "The spec's 'fields?' narrowing for search is not verified by any test.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "`search {text?, fields? to narrow} -> {items, more}`."
+          },
+          {
+            "sentence": "The spec requires 'declares it for subscribe and unsubscribe in api.js', but the test has no declaration check for subscribe or unsubscribe.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "Andy: *\"for now, it needs to declare them in api.js\"*"
+          },
+          {
+            "sentence": "The spec does not mention that the test asserts the agent has no job table, yet it also asks for a job table migration.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "`job.get` and `job.search` never answer"
+          },
+          {
+            "sentence": "No test sends garbage arguments to the job, subscribe or unsubscribe verbs.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "async function call(name, args) {"
+          },
+          {
+            "sentence": "The test for job.run declares request fields job, values, files, timeBudget and callback, which are not all in the spec's job.run shape (no files or timeBudget).",
+            "severity": 0.45,
+            "confidence": 0.45,
+            "quote": "declares('job.run', { job: NEED, values: NEED, files: NEED, timeBudget: MAY, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true)"
+          },
+          {
+            "sentence": "The job.run description test is a regex check, not verification that into takes the wrapped reply.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return describes(d) && /picks the model/i.test(d.description) && /wrapped reply/i.test(d.description) && !/to its model/i.test(d.description) ? true : false;"
+          },
+          {
+            "sentence": "The test named 'the agent has no job verb but run' does not check the job verb list in the script for subscribe and unsubscribe, which the spec lists as required.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "'spirit/app/agent/script.js is there, in git, with a verb for each action of persona and model, job.run, subscribe and unsubscribe, and no other'"
+          },
+          {
+            "sentence": "The spec omits the job temperature migration that the test never checks, leaving the job column behavior undocumented as to which test covers it.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "A job table and a persona table made before the column get it at start, their rows kept at -1."
+          },
+          {
+            "sentence": "Spec says model.add, model.set and model.search declare useProbability as a key the call may leave out, but the test checks only that the request key has the optional suffix, not that model.get replies it fully.",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "return ['model.add', 'model.set', 'model.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.useProbability === PROB + '?'; }) ? true : false;"
+          },
+          {
+            "sentence": "The spec uses the term 'Ask' for the write of task, which the spec never defines and the test does not name.",
+            "severity": 0.15,
+            "confidence": 0.3,
+            "quote": "written by Ask, and shown with a"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/agent/script.js",
+        "hash": "47e87342972ee6f71e9f959c00998e477c2089e09eed5f7ad28aba009bf5e6e1",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796887138087,
           "executionTime": 30601,
           "tokensIn": 19538,

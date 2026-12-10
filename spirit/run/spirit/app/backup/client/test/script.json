@@ -9,6 +9,179 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796903231211,
+          "executionTime": 23877,
+          "tokensIn": 3138,
+          "tokensOut": 5339
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec says the test must try to break a store of the gone status left in place, but no test seeds a pre-existing store before loading.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "test.run('it writes nothing: after it loads and a job of the backup on the stream, its client\\'s store holds nothing'"
+          },
+          {
+            "sentence": "The spec says the test must try to break the reads at the old .data place; no test passes data with old-shape content or checks .data reads.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.backup', data: {}, app: { backup: { status: STATUS } } }, HOME_KEY);"
+          },
+          {
+            "sentence": "The browser fallback branch that calls window.spirit.requireScript and runs client() asynchronously is never exercised by any test, and the spec does not document it.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+          },
+          {
+            "sentence": "The spec never documents that makeStore attaches a store (_store) to the exported client object, yet the test's rowsHeld reads it.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "D.makeStore(OUT, 'spirit.app.backup', function () { return {}; });"
+          },
+          {
+            "sentence": "The 'writes nothing' test has no positive assertion that takeJob delivered the job, so a no-op takeJob makes the zero-row check vacuous.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "return rowsHeld(w.B) === 0 || false;"
+          },
+          {
+            "sentence": "The source-scan test strips comments with a regex that can mis-handle string literals and does not catch bracket or spacing variants of status.get; this sloppiness is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const own = fs.readFileSync(FILE, 'utf8').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1');"
+          },
+          {
+            "sentence": "The 'given' parameter and the 'out' parameter's effect on module.exports are reachable but undocumented, and no test calls client with garbage or unusual arguments.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "(function client(given, out) {"
+          },
+          {
+            "sentence": "The spec says the test must try to break a translator that keeps a job's rows, but the script contains no translator and the test has no such case.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "A store of the gone status left in place; a translator that keeps a job's rows; the reads at the old `.data` place."
+          },
+          {
+            "sentence": "Tests share mutable module state: the first test assigns W and later tests depend on W.B, creating undocumented order dependence.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "Export behaviour depends on whether out is passed: module.exports is set only when out is falsy, which the spec and tests never mention.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+          },
+          {
+            "sentence": "The spec's history claims (owed since a rule, box v72, goal G47.1 and G49.31 quotes) are not verified by any test and cannot be checked from the files given.",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "Owed since the rule *\"every production script has its own test\"* (goal/G47.1, box v72)."
+          },
+          {
+            "sentence": "Test 1 swallows all exceptions and returns false without reporting the error, hiding the cause of failure for the loader test.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "rowsHeld returns -1 when no store exists, so the test cannot distinguish a missing store from one holding nothing; the assertion is ambiguous.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1; };"
+          },
+          {
+            "sentence": "The 'no status.get' test checks only four property names with 'in' on the client, not nested or prototype-level status shapes, so it is sloppy relative to the claim.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return ['keep', 'status', 'watch', 'branch'].every(function (f) { return !(f in W.B); }) || false;"
+          },
+          {
+            "sentence": "In node, if require succeeds but returns no D, the code falls to 'window', which is undefined in node and throws; this error path is neither tested nor documented.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js')"
+          },
+          {
+            "sentence": "The default factory returning an empty object is never tested against an existing or foreign store value; its behaviour when the store already holds data is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function () { return {}; });"
+          },
+          {
+            "sentence": "The node-path test does not check that the object reached via the interface is the same one the window run produced; it only checks typeof object, so 'brings it' is weakly verified.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (!!B && typeof B === 'object') || false;"
+          },
+          {
+            "sentence": "The spec cites a loader placement (goal/G49.23, box v22 Part 1) for spirit.app.backup.client, which no test checks; the test only checks existence of B.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "It stands at `spirit.app.backup.client`, where the loader puts a new app's `client/script.js` (goal/G49.23, box v22 Part 1;"
+          },
+          {
+            "sentence": "The node test swallows requireScript errors in the same way, so a failing interface load reports only false and the error path is not documented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "try { await Promise.resolve(s.requireScript('spirit/app/backup/script.js')); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "Test 'writes nothing' uses an empty data object for the job, so no payload is provided to tempt the client to store rows, weakening the claim.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "data: {}, app: { backup: { status: STATUS } }"
+          },
+          {
+            "sentence": "The node test requires spirit/script.js and then the interface via requireScript without asserting that the interface file itself was loaded, so the claimed path is not verified directly.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "require(path.join(RUN, 'spirit', 'script.js'));"
+          },
+          {
+            "sentence": "The test titles say 'holds nothing' but the check counts rows, not keys or tables, so the title overstates what is verified.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "its client\\'s store holds nothing'"
+          },
+          {
+            "sentence": "The spec states the test runs 'in a window of its own' but the window is built with a vm context and a hand-picked global list, not a real window, which the spec does not disclose.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, unescape: unescape, encodeURIComponent: encodeURIComponent };"
+          },
+          {
+            "sentence": "The script's client function is never called with a missing or invalid store path, so the failure of makeStore with a bad OUT is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "D.makeStore(OUT, 'spirit.app.backup', function () { return {}; });"
+          },
+          {
+            "sentence": "The spec claims the client keeps no status, but the script contains a store at the backup path, and the spec does not explain that this store is kept empty by design.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "D.makeStore(OUT, 'spirit.app.backup', function () { return {}; });"
+          },
+          {
+            "sentence": "The spec does not mention that the script's own code is only checked by a text scan, so behaviour-level coverage of the no-status claim is weaker than described.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "test.run('its code names no backupStatus and no status.get'"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/backup/client/script.js",
+        "hash": "8e25ea304ed8b6879588fedcddf9fa55374328bd043f0b7fe2fc9bd99620eea3",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796887207703,
           "executionTime": 22253,
           "tokensIn": 3138,

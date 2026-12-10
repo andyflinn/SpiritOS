@@ -9,6 +9,179 @@
           "model": "claude-haiku-5-5",
           "provider": "Anthropic",
           "mode": "answered",
+          "startTime": 1796902850938,
+          "executionTime": 15675,
+          "tokensIn": 2175,
+          "tokensOut": 3456
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The refusal path for an invalid thinking.effort (`{refused:{code:'bad-effort'...}}`) is never exercised by any test, and the doc does not mention it.",
+            "severity": 0.9,
+            "confidence": 0.9,
+            "quote": "if (effort !== '' && EFFORTS.indexOf(effort) === -1) return { refused: { code: 'bad-effort'"
+          },
+          {
+            "sentence": "No test calls request with garbage arguments (undefined args, non-string effort, unknown verb), so robustness is untested.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "const body = Object.assign({}, args.body);"
+          },
+          {
+            "sentence": "The doc claims the body goes as given with nothing taken, but the script deletes body.thinking, which the test never checks.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "delete body.thinking;"
+          },
+          {
+            "sentence": "The doc claims the body is posted nothing added, but the script adds reasoning_effort='medium' when thinking.effort is 'on'; this mapping is untested and undocumented.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "if (effort === 'on') body.reasoning_effort = 'medium';"
+          },
+          {
+            "sentence": "The doc says the path is under the provider row's url, but the script never reads any provider url; the path is a bare '/chat/completions' and the test does not verify a provider url.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "return { path: '/chat/completions', method: 'POST'"
+          },
+          {
+            "sentence": "The doc says `complete` is the verb, but the script treats every verb other than 'models' as a chat completion POST; this fallthrough is undocumented and untested.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "if (verb === 'models') return { path: '/models', method: 'GET', headers: {} };"
+          },
+          {
+            "sentence": "The doc has no mention of the 'thinking' input field at all, so the undocumented parameter that drives the refusal and the body rewrite is a gap.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "const asked = body.thinking;"
+          },
+          {
+            "sentence": "The thinking:true flag in the returned object is not documented and not tested.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "thinking: true };"
+          },
+          {
+            "sentence": "The test 'the body goes as given' passes a third argument {model:'other'} that the function ignores, so the test's claim to try a model change is meaningless and undocumented.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "API.request('complete', { body: BODY }, { model: 'other' })"
+          },
+          {
+            "sentence": "The doc's wording 'request(verb, args, settings)' is untrue: the script's request takes only (verb, args) and ignores settings entirely.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "function request(verb, args) {"
+          },
+          {
+            "sentence": "The test file never checks the reasoning_effort mapping or the thinking removal, so the 'must try to break' listed cases are incompletely covered.",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "test.run('the body goes as given, nothing added and nothing taken'"
+          },
+          {
+            "sentence": "The EFFORTS list loaded from effort.json is an undocumented external dependency; neither the doc nor the test covers its contents or a missing file.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "const EFFORTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'effort.json'), 'utf8'));"
+          },
+          {
+            "sentence": "The 'no key put in by the api' claim is only checked for an 'authorization' header; other key-bearing headers or body fields are not checked.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "!('authorization' in r.headers)"
+          },
+          {
+            "sentence": "The doc does not mention that the refused object shape is returned instead of the path/method/headers/body shape the doc promises.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return { refused: { code: 'bad-effort', why: 'the effort ' + effort + ' is not one of ' + EFFORTS.join(', ') } };"
+          },
+          {
+            "sentence": "The doc does not mention the effort.json dependency, the thinking body stripping, or the bad-effort refusal, all of which are reachable through the exported request.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "module.exports = { api: 'spirit/api/openaiChat', request: request };"
+          },
+          {
+            "sentence": "The host check only verifies the path starts with '/' and contains no '//', which is a weak test of 'never a host'.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "r.path.charAt(0) === '/' && r.path.indexOf('//') === -1"
+          },
+          {
+            "sentence": "The effort value is coerced with String(asked.effort), so numeric or object efforts are silently converted; this coercion is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const effort = asked && asked.effort !== undefined ? String(asked.effort) : '';"
+          },
+          {
+            "sentence": "The test 'complete posts to /chat/completions' passes an empty object as the settings argument and the models test passes {} for args, so no test exercises args.body being absent for complete.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const r = API.request('complete', { body: BODY }, {});"
+          },
+          {
+            "sentence": "The body-equality test uses JSON round-trip comparison, which hides differences such as undefined fields or key order and is sloppy for checking 'as given'.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "JSON.stringify(JSON.parse(API.request('complete', { body: BODY }, { model: 'other' }).body)) === JSON.stringify(BODY)"
+          },
+          {
+            "sentence": "The 'models' test checks no headers or method-of-body details beyond r.body undefined; headers for the GET are not verified, and the test calls with an empty object for args which is not sloppy-tested with other inputs.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (r.path === '/models' && r.method === 'GET' && r.body === undefined) || false;"
+          },
+          {
+            "sentence": "The module's exported api name 'spirit/api/openaiChat' is not mentioned in the doc, which describes only request.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "module.exports = { api: 'spirit/api/openaiChat', request: request };"
+          },
+          {
+            "sentence": "The doc's 'What its test must try to break' list includes a model added, a host in the path, and a key in headers, yet the test file has no test that a host in the path is rejected for a settings-supplied host.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "test.run('neither names a host nor puts in a key'"
+          },
+          {
+            "sentence": "The complete test checks content-type header but no test verifies the header set is exactly that, and the body JSON validity is only implied by JSON.parse in another test.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "r.headers['content-type'] === 'application/json'"
+          },
+          {
+            "sentence": "The require('../../../script.js') at the top of the script is a side-effect load with no documented purpose.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "require('../../../script.js');"
+          },
+          {
+            "sentence": "The 'complete' test's body is referenced with a quoted string; the test does not check that quotes in message content survive JSON encoding beyond the round trip.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "content: 'a \"quoted\" line'"
+          },
+          {
+            "sentence": "The test file requires the test report and proxy modules but never verifies the test harness returns or records failures, so the test outcomes are not verified.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const test = S.requireScript('spirit/testicle/testReport/script.js');"
+          }
+        ]
+      },
+      {
+        "script": "spirit/api/openaiChat/proxy/script.js",
+        "hash": "b08b934e8d2aee64e0a116a8346d4cbfe3d12b5b9e79e100bfb4e7241ddda2c4",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
           "startTime": 1796886800514,
           "executionTime": 18911,
           "tokensIn": 2175,

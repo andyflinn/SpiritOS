@@ -3,6 +3,143 @@
     "runs": [
       {
         "script": "spirit/app/cognitive/job/identifyDocStaleness/cgi/script.js",
+        "hash": "41afa726fbe40b08e16aabc3b673be7f715289cbe39d195d7a6d66d0e53b67f0",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796903470092,
+          "executionTime": 31195,
+          "tokensIn": 7683,
+          "tokensOut": 7442
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls the served run or complain verbs with garbage arguments (missing, non-string or malformed script, answer or head), so the garbage-argument gap is untested.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "run: { handler: function (args) {"
+          },
+          {
+            "sentence": "run calls process.exit(0) after 250 ms. This reachable exit is undocumented and no test checks it.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "setTimeout(function () { process.exit(0); }, 250);"
+          },
+          {
+            "sentence": "Error paths of the reply parser are never provoked by the test, and the doc does not say so: 'the answer is no JSON', 'the answer has no gaps list', 'a gap has no severity' and similar.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "throw new Error('the answer is no JSON');"
+          },
+          {
+            "sentence": "When run is called without a script, it judges every due script in the testicle queue. This reachable behaviour is undocumented and untested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "goThrough(String(args.script || ''))"
+          },
+          {
+            "sentence": "Test 2 only checks that the job file literal appears in the source. It does not verify that the file is passed to job.run, so the claim 'hands the agent the job file' is sloppily tested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "own.indexOf(\"'/cognitive/job/identifyDocStaleness.json'\") !== -1"
+          },
+          {
+            "sentence": "The doc says the cgi must try to break 'a callback to another verb', but no test checks the callback target beyond one string match. The doc claim is not verified.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "A third verb served; a callback to another verb; a database opened."
+          },
+          {
+            "sentence": "Test 3 only inspects writeFileSync calls. mkdirSync, appendFileSync, createWriteStream and similar write APIs are not checked, so 'no file of its own is opened' is not verified.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "const writes = own.match(/writeFileSync\\([^,]*,/g) || [];"
+          },
+          {
+            "sentence": "Test 2 checks the complain callback with a regex on source text. It does not check that complain is a served verb, so the callback claim is sloppily tested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "/APP \\+ '\\.complain'/.test(own)"
+          },
+          {
+            "sentence": "The test title says the file is 'the state.json of a script', but the code writes test/script.json and the doc says test/script.json. The title and doc disagree.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "no file of its own is opened but the state.json of a script"
+          },
+          {
+            "sentence": "The script creates directories with mkdirSync, which the doc does not mention, while the doc says the only file written is test/script.json.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "fs.mkdirSync(path.dirname(here.file), { recursive: true });"
+          },
+          {
+            "sentence": "complain accepts any args.script and passes it to fileObject and note, which write into a state file path built from it. A crafted script path such as one with ../ can write outside the app, and the doc does not mention this.",
+            "severity": 0.7,
+            "confidence": 0.5,
+            "quote": "const here = fileObject(args.script);"
+          },
+          {
+            "sentence": "The cgi indirectly stores results through testicle.result, which writes to the testicle database. The doc's 'keeps no store of its own' claim omits this indirect store.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "testicle['testicle.result'](row)"
+          },
+          {
+            "sentence": "The script reads the job file, script.md and script.json. The doc's 'no file of its own is opened' claim is limited to writes and the test never checks reads.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "JSON.parse(fs.readFileSync(path.join(RUN, JOB_FILE), 'utf8')).prompt"
+          },
+          {
+            "sentence": "Test 2 checks that the job file exists but not that it is valid JSON with the prompt key that promptOf requires.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "fs.existsSync(path.join(APP, 'cognitive', 'job', 'identifyDocStaleness.json'))"
+          },
+          {
+            "sentence": "Test 1 depends on the app script exporting a verbs array. The doc does not state this dependency, and the test fails for the wrong reason if the export is missing.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const declared = require(path.join(APP, 'script.js')).verbs;"
+          },
+          {
+            "sentence": "gapsOf dedupes gaps by sentence, keeps the highest severity and sorts by confidence. This behaviour is reachable through complain, is undocumented, and is untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": ".sort(function (x, y) { return y.gap.confidence - x.gap.confidence || x.at - y.at; })"
+          },
+          {
+            "sentence": "Test 3 detects databases only with node:sqlite or DatabaseSync, so other database libraries would pass unnoticed. The doc's 'no database' claim is weakly verified.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!/node:sqlite|DatabaseSync/.test(own)"
+          },
+          {
+            "sentence": "The code-reading helper strips comments with a regex that can also strip // inside string literals, making tests 1 to 3 fragile. This is not documented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
+          },
+          {
+            "sentence": "Test 1 parses the serve block with a regex that requires exactly two-space indentation. Reformatting the script would make it fail silently, and the doc does not mention this.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const names = (served[1].match(/^\\s{2}([a-z]+): \\{/gm) || [])"
+          },
+          {
+            "sentence": "The doc's header claims provenance (goal/G49.58, step 5) that no file in the gathered material verifies.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "(goal/G49.58, step 5)"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/cognitive/job/identifyDocStaleness/cgi/script.js",
         "hash": "5cf3bc90b5f79df4f89db0ee0f587a1284521a5bb518583c34ec51d859a22bf2",
         "head": {
           "job": "identifyDocStaleness",
