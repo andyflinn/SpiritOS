@@ -96,26 +96,27 @@ function jobFile(name) {
   return { label: m[1], job: value.prompt, temperature: value.temperature === undefined ? -1 : value.temperature, maxTokens: value.maxTokens || 0 };
 }
 
-function bytesOf(v) { return Buffer.byteLength(JSON.stringify(v)); }
+function escapedBytes(v) { return Buffer.byteLength(JSON.stringify(JSON.stringify(v))) - 2; }
 
 function trimmedJson(text, room) {
   let value = null;
   try { value = JSON.parse(text); } catch (e) { return null; }
   if (!value || typeof value !== 'object') return null;
-  for (let guard = 0; guard < 16 && bytesOf(value) > room; guard += 1) {
-    const total = bytesOf(value);
+  for (let guard = 0; guard < 16 && escapedBytes(value) > room; guard += 1) {
+    const total = escapedBytes(value);
     const lists = Array.isArray(value) ? [null] : Object.keys(value).filter(function (k) { return Array.isArray(value[k]); });
     let biggest = null;
     let big = -1;
-    lists.forEach(function (k) { const n = bytesOf(k === null ? value : value[k]); if (n > big) { big = n; biggest = k; } });
+    lists.forEach(function (k) { const n = escapedBytes(k === null ? value : value[k]); if (n > big) { big = n; biggest = k; } });
     if (!lists.length || big <= 2) return null;
     const list = biggest === null ? value : value[biggest];
     const bucket = createProbabilityBucket(Infinity);
-    list.forEach(function (item, i) { bucket.seatFor(1 - i / (list.length + 1), item); });
-    const kept = bucket.serialize(null, Math.max(2, room - (total - big))).items;
+    list.forEach(function (item, at) { bucket.seatFor(1 - at / (list.length + 1), item); });
+    const budget = Math.max(2, Math.floor(Math.max(2, room - (total - big)) * Buffer.byteLength(JSON.stringify(list)) / big));
+    const kept = bucket.serialize(null, budget).items;
     if (biggest === null) value = kept; else value[biggest] = kept;
   }
-  return bytesOf(value) <= room ? JSON.stringify(value) : null;
+  return escapedBytes(value) <= room ? JSON.stringify(value) : null;
 }
 
 function cutToFit(text, max) {
@@ -273,7 +274,14 @@ function runs(ctx) {
       if (over) return null;
       clearTimeout(timer);
       return callBack(a.callback, got.head, got.reply).then(free, free);
-    }).catch(function (e) { if (!over) { clearTimeout(timer); free(); } gaveUp(a.callback, String((e && e.message) || e)); });
+    }).catch(function (e) {
+      const why = String((e && e.message) || e);
+      gaveUp(a.callback, why);
+      if (over) return null;
+      clearTimeout(timer);
+      const head = { job: job.label, model: '', provider: '', mode: 'not answered', why: why, startTime: start, executionTime: Date.now() - start };
+      return callBack(a.callback, head, '').then(free, free);
+    });
     return { run: id };
   }
 
