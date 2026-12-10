@@ -43,12 +43,20 @@
       });
       tabs = ANSWER['spirit/element/tabContainer/script.js'].create(bench.center, { tabs: [{ name: 'testicle search', label: 'Testicle search', closable: false,
         mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/search/testicle/script.js'].create(box, { pick: function (row) { openTest(row); } }); } },
-        { name: 'cognitive', label: 'Cognitive', closable: false, mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/cognitiveTab/script.js'].create(box); } }] });
+        { name: 'cognitive', label: 'Cognitive', closable: false, mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/cognitiveTab/script.js'].create(box, { open: openGaps }); } }] });
     }, function () { if (!gone) container.textContent = 'testicle could not be loaded.'; });
     function open(file) {
       if (gone || !tabs) return;
       var W = ANSWER['spirit/element/testicleWords/script.js'];
       tabs.add({ name: file, label: '📜 ' + (W && typeof W.name === 'function' ? W.name(file) : file.slice(file.lastIndexOf('/') + 1)), closable: true, mount: function (box) { return ANSWER['spirit/element/search/script/detail/script.js'].create(box, { script: file, open: openFile }); } });
+    }
+    function openGaps(file) {
+      if (gone || !tabs || !file) return;
+      var dir = file.replace(/\/test\/script\.json$/, '');
+      tabs.add({ name: file, label: '🤖 ' + dir.slice(dir.lastIndexOf('/') + 1), closable: true, mount: function (box) {
+        box.className = 'fill';
+        return ANSWER['spirit/element/cognitiveTab/script.js'].gaps(box, { file: file });
+      } });
     }
     function openFile(file, kind) {
       if (gone || !tabs || !file) return;

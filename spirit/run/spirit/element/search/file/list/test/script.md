@@ -32,3 +32,5 @@ dropdown. Its test is `./file.js`.
 - A folded folder's files shown; a folder picked; a file of another type shown.
 - With flat on: a folder row, the tree's indent (the path hidden), a deep file missing while the field is empty, a
   button for flat. With flat off: the tree lost.
+
+goal/G49.65 (box v44): `within`, an option set in code, is sent along with the typed words in the search, so a list bound to some files asks the server for those.

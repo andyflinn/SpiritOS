@@ -75,7 +75,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       placeholder: o.placeholder || 'choose a file…',
       all: o.all,
       name: typeof o.name === 'function' ? o.name : function (row) { return String(row.path || row.key || ''); },
-      args: function (text, values) { return { q: text, contents: values.in === 'contents' }; },
+      args: function (text, values) { return { q: o.within ? (text + ' ' + o.within).trim() : text, contents: values.in === 'contents' }; },
       columns: [
         { field: 'name', from: 'path', label: 'Name', sort: 'path' },
         { field: 'size', label: 'Size', sort: 'number', align: 'right' },
