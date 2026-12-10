@@ -65,6 +65,31 @@ async function ask(script, agent) {
   }
 }
 
+const heard = {};
+
+function arrived(script, since) {
+  if (heard[script] >= since) return true;
+  try {
+    const value = fileObject(script).value;
+    const runs = runsOf(value);
+    const attempt = value.documentationAttempt;
+    return !!(runs.length && runs[0] && runs[0].head && runs[0].head.startTime >= since) || !!(attempt && typeof attempt.at === 'number' && attempt.at >= since);
+  } catch (e) { return false; }
+}
+
+async function waitedFor(script, since) {
+  try { fileObject(script); } catch (e) { return true; }
+  const until = Date.now() + WAIT_MS;
+  for (let n = 1; Date.now() < until; n += 1) {
+    await new Promise(function (r) { setTimeout(r, 1000); });
+    if (arrived(script, since)) return true;
+    tell('progress', script + ': waiting for the model, ' + n + ' second' + (n === 1 ? '' : 's'));
+  }
+  note(script, { state: 'failed', by: 'the job', why: 'no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds' });
+  tell('progress', script + ' failed: no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds');
+  return false;
+}
+
 function sizeOf(file) {
   try { return fs.statSync(path.join(RUN, file)).size; } catch (e) { return 0; }
 }
@@ -104,10 +129,12 @@ async function goThrough(given) {
     if (k > 0) done += weights[k - 1];
     if (list.length > 1) estimate = k === 0 || done === 0 ? ', estimating' : ', about ' + lasting((Date.now() - began) / done * (total - done)) + ' left';
     tell('progress', list[k] + ' (' + (k + 1) + ' of ' + list.length + ')' + estimate);
+    const askedAt = Date.now();
     const refused = await ask(list[k], agent);
     if (k === 0) began = Date.now();
     if (refused && refused.skipped) { skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
     else if (refused) { failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
+    else if (!(await waitedFor(list[k], askedAt))) { failed += 1; if (reasons.indexOf('no answer in time') === -1) reasons.push('no answer in time'); }
   }
   tell(failed ? 'failed' : 'done', 'asked ' + (list.length - failed - skipped) + ' of ' + list.length + (skipped ? ', ' + skipped + ' skipped' : '') + (failed ? ', ' + failed + ' failed' : '') + (reasons.length ? ': ' + reasons.join('; ') : '') + (more ? ' (the first payload of the script search; more scripts than it holds)' : ''));
 }
@@ -163,6 +190,10 @@ function promptOf() {
 }
 
 function complain(args) {
+  try { return complained(args); } finally { heard[String(args && args.script)] = Date.now(); }
+}
+
+function complained(args) {
   const answer = args.answer;
   if (!answer || !answer.head || answer.head.mode === 'not answered') {
     const reason = String((answer && answer.head && answer.head.why) || 'not answered');
