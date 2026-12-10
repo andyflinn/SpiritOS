@@ -16,7 +16,7 @@ function hashOf(script) { try { return SPIRIT.requireScript(JUDGED).judgedHash(s
 function module_() { try { return SPIRIT.requireScript('spirit/testicle/test/any/cognitiveRules/script.js'); } catch (e) { return null; } }
 
 const FIELD = 'documentationJudged';
-const STATE = 'test/general/identifyDocStaleness/state.json';
+const STATE = 'test/script.json';
 const G = function (sentence, severity, confidence) { return { sentence: sentence, severity: severity, confidence: confidence === undefined ? 0.5 : confidence, quote: 'the line it rests on' }; };
 const RUN_ = function (hash, gaps) { return { hash: hash, head: { job: 'j', model: 'm', provider: 'p', mode: 'answered', startTime: 1, executionTime: 1, tokensIn: 1, tokensOut: 1 }, gaps: gaps }; };
 function script(name, filed, opts) {
@@ -77,27 +77,27 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
-test.run('a script never judged, with no state.json, files nothing', 0.5, async function () {
+test.run('a script never judged, with no test/script.json, files nothing', 0.5, async function () {
   const r = await said(NEVER);
   return (r !== null && r.length === 0) || false;
 }, test.limit.quick);
-test.run('a script whose state.json holds only the old staleDocumentation text files nothing: that text is no judgement', 0.5, async function () {
+test.run('a script whose test/script.json holds only the old staleDocumentation text files nothing: that text is no judgement', 0.5, async function () {
   const r = await said(OLD);
   return (r !== null && r.length === 0) || false;
 }, test.limit.quick);
-test.run('a script whose state.json holds fields of another kind only files nothing', 0.5, async function () {
+test.run('a script whose test/script.json holds fields of another kind only files nothing', 0.5, async function () {
   const r = await said(OTHER);
   return (r !== null && r.length === 0) || false;
 }, test.limit.quick);
-test.run('a state.json straight in the test folder, not in test/general/identifyDocStaleness, is not read: nothing filed', 0.5, async function () {
+test.run('a state.json in the test folder, the place of an earlier build, is not read: nothing filed', 0.5, async function () {
   const r = await said(BESIDE);
   return (r !== null && r.length === 0) || false;
 }, test.limit.quick);
-test.run('the field in the person\'s test/script.json is not read: the judgement lives in the state.json only, nothing filed', 0.5, async function () {
+test.run('the judgement lives in the test/script.json beside whatever else a person wrote there: the gap in it is filed', 0.5, async function () {
   const r = await said(INHAND);
-  return (r !== null && r.length === 0) || false;
+  return (r !== null && r.length === 1 && r[0].title === P + 'a gap in the person\'s file') || false;
 }, test.limit.quick);
-test.run('a state.json in the old shape, hash and gaps straight under the field, is never judged: nothing filed', 0.5, async function () {
+test.run('a test/script.json in the old shape, hash and gaps straight under the field, is never judged: nothing filed', 0.5, async function () {
   const r = await said(OLDSHAPE);
   return (r !== null && r.length === 0) || false;
 }, test.limit.quick);
@@ -137,7 +137,7 @@ test.run('a filed hash that is no hash of the script, its test and its spec file
   const r = await said(FOREIGN);
   return (r !== null && r.length === 1 && r[0].title === P + 'to be re-judged' && r[0].ok === false) || false;
 }, test.limit.quick);
-test.run('a script with no test/script.md files ONE red, "no spec", even with no state.json', 0.5, async function () {
+test.run('a script with no test/script.md files ONE red, "no spec", even with no test/script.json', 0.5, async function () {
   const r = await said(NOSPEC);
   return (r !== null && r.length === 1 && r[0].title === P + 'no spec' && r[0].ok === false) || false;
 }, test.limit.quick);

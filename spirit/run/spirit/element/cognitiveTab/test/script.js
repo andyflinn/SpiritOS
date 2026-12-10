@@ -47,10 +47,10 @@ const TEXTS = {};
 TEXTS[S1] = 'script text'; TEXTS[D1 + 'script.js'] = 'test text'; TEXTS[D1 + 'script.md'] = '# spec';
 const HASH = judged(S1, TEXTS);
 const FIELD = 'documentationJudged';
-const STATE = 'test/general/identifyDocStaleness/state.json';
+const STATE = 'test/script.json';
 const HEAD = function (model) { return { job: 'j', model: model || 'm-new', provider: 'p', mode: 'answered', startTime: Date.UTC(2026, 11, 8, 9, 30, 0), executionTime: 7, tokensIn: 10, tokensOut: 20 }; };
 const gap = function (sentence, severity, confidence) { return { sentence: sentence, severity: severity, confidence: confidence === undefined ? 0.5 : confidence, quote: 'a line' }; };
-const withRuns = function (runs) { return Object.assign({}, TEXTS, { [D1 + 'general/identifyDocStaleness/state.json']: JSON.stringify({ other: 1, [FIELD]: { runs: runs } }) }); };
+const withRuns = function (runs) { return Object.assign({}, TEXTS, { [D1 + 'script.json']: JSON.stringify({ other: 1, [FIELD]: { runs: runs } }) }); };
 const withJson = function (run) { return withRuns([Object.assign({ head: HEAD() }, run)]); };
 
 test.run('spirit/element/cognitiveTab/script.js is there and answers create(container)', 0.4, function () {
@@ -92,8 +92,8 @@ test.run('a script with a changed spec is to be re-judged too: the hash is of th
   m.made.destroy();
   return (l.length === 1 && /to be re-judged$/.test(l[0][1])) || false;
 }, test.limit.quick);
-test.run('a script whose state.json holds no documentationJudged is not judged yet', 0.4, async function () {
-  const files = Object.assign({}, TEXTS, { [D1 + 'general/identifyDocStaleness/state.json']: JSON.stringify({ staleDocumentation: 'an old text' }) });
+test.run('a script whose test/script.json holds no documentationJudged is not judged yet', 0.4, async function () {
+  const files = Object.assign({}, TEXTS, { [D1 + 'script.json']: JSON.stringify({ staleDocumentation: 'an old text' }) });
   const m = await mounted(files, [S1]);
   const l = lines(m.root);
   m.made.destroy();
@@ -105,15 +105,15 @@ test.run('the gaps are ordered by severity times confidence, not by severity alo
   m.made.destroy();
   return (l.length === 1 && /likely and medium/.test(l[0][2]) && /sure but small/.test(l[0][3])) || false;
 }, test.limit.quick);
-test.run('it reads the judgement from test/general/identifyDocStaleness/state.json and not from the test/script.json a person writes', 0.4, async function () {
-  const files = Object.assign({}, TEXTS, { [D1 + 'script.json']: JSON.stringify({ [FIELD]: { runs: [{ hash: HASH, head: HEAD(), gaps: [gap('a gap in the person\'s file', 0.5)] }] } }) });
+test.run('it reads the judgement from test/script.json and not from the state.json of an earlier build, test/general/identifyDocStaleness', 0.4, async function () {
+  const files = Object.assign({}, TEXTS, { [D1 + 'general/identifyDocStaleness/state.json']: JSON.stringify({ [FIELD]: { runs: [{ hash: HASH, head: HEAD(), gaps: [gap('a gap in the earlier build\'s file', 0.5)] }] } }) });
   const m = await mounted(files, [S1]);
   const l = lines(m.root);
   m.made.destroy();
   return (l.length === 1 && l[0][1] === 'not judged') || false;
 }, test.limit.quick);
-test.run('a state.json in the old shape, hash and gaps straight under the field, shows "not judged"', 0.4, async function () {
-  const files = Object.assign({}, TEXTS, { [D1 + 'general/identifyDocStaleness/state.json']: JSON.stringify({ [FIELD]: { hash: HASH, gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } }) });
+test.run('a test/script.json in the old shape, hash and gaps straight under the field, shows "not judged"', 0.4, async function () {
+  const files = Object.assign({}, TEXTS, { [D1 + 'script.json']: JSON.stringify({ [FIELD]: { hash: HASH, gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } }) });
   const m = await mounted(files, [S1]);
   const l = lines(m.root);
   m.made.destroy();
