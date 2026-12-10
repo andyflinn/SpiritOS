@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/scriptClassify/nodeLoad/script.js",
+        "hash": "0362cb44d8dc7bc65b5b0c32f68209b92eb0dd80a88adff64a58cf3c297e734d",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796911074597,
+          "executionTime": 18760,
+          "tokensIn": 3355,
+          "tokensOut": 4103
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls load with garbage arguments (undefined, non-string, or nonexistent rel), so the error path for bad input is unexercised.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "try { SPIRIT.requireScript(rel); told = { err: '', requires: pulled() }; } catch (e) { told = { err: String(e && e.message || e) }; }"
+          },
+          {
+            "sentence": "A non-function tell falls back to parentPort silently; with no parentPort the postMessage TypeError is swallowed. This behaviour is neither tested nor documented.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "var say = typeof tell === 'function' ? tell : function (o) { try { parentPort.postMessage(o); } catch (e) {  } };"
+          },
+          {
+            "sentence": "The test folder exclusion in requires is documented but never verified by any test.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": ".filter(function (r) { return /\\.js$/.test(r) && r.indexOf('..') !== 0 && !path.isAbsolute(r) && !/(^|\\/)test\\//.test(r) && r !== rel; });"
+          },
+          {
+            "sentence": "The spec sentence 'Once code in a string the classifier evaluated' is garbled and does not describe the script's behaviour.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "Once code in a string the classifier\nevaluated."
+          },
+          {
+            "sentence": "requires only lists modules newly added to require.cache, so modules already cached before the call are omitted; the doc says 'the run paths that load pulled in' without noting this dependence on cache state.",
+            "severity": 0.55,
+            "confidence": 0.65,
+            "quote": "var before = new Set(Object.keys(require.cache));"
+          },
+          {
+            "sentence": "The empty catch in the default tell silently discards delivery failures; the doc does not mention it and no test checks it.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "try { parentPort.postMessage(o); } catch (e) {  }"
+          },
+          {
+            "sentence": "The filter excluding run paths beginning with '..' and absolute paths is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "r.indexOf('..') !== 0 && !path.isAbsolute(r)"
+          },
+          {
+            "sentence": "The claim that the classifier loads no module of another tree (goal/G49.27) is not verified by any test.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "so the script is loaded through that\n tree's spirit object and the classifier loads no module of another tree"
+          },
+          {
+            "sentence": "The worker's uncaughtException handler calls process.exit(0) after posting an error; this termination behaviour is undocumented and untested for asynchronous uncaught errors.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "process.on('uncaughtException', function (e) { try { parentPort.postMessage({ err: String(e && e.message || e) }); } catch (r) {  } process.exit(0); });"
+          },
+          {
+            "sentence": "When workerData.rel is missing or not a string, the worker branch silently does nothing; this case is neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "workerData && typeof workerData.rel === 'string'"
+          },
+          {
+            "sentence": "The 'load answers what it told' test only checks the shape of requires and does not verify its contents, unlike the worker test; it also loads a real script into the main thread with side effects.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (heard.length === 1 && heard[0] === r && r.err === '' && Array.isArray(r.requires)) || false;"
+          },
+          {
+            "sentence": "The fallback String(e && e.message || e) for falsy or non-Error throws is never exercised; the thrown-value branch is untested.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "String(e && e.message || e)"
+          },
+          {
+            "sentence": "The test never checks that load answers an error object when requireScript throws in the main thread, so the error-reporting path of load is untested.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "told = { err: String(e && e.message || e) }; }"
+          },
+          {
+            "sentence": "The doc says the worker tells error 'with its error', but the test only checks that the message matches a regex, not the exact err value or the empty-string error case shape.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "return (!!r && /zz thrown on load/.test(String(r.err))) || false;"
+          },
+          {
+            "sentence": "The first test name claims loading 'any other way' loads nothing, but only the main-thread require path is tested; the non-main worker case is never exercised.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "test.run('loaded any other way than as a worker\\'s main script, it loads nothing and hands out load'"
+          },
+          {
+            "sentence": "The spec claims a worker is started per script (goal/G49.8), but no test verifies that the worker runs the scratch tree's own copy of the script rather than the repository copy.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "new Worker(main || path.join(RUN, SUBJECT), { workerData: { rel: rel }, stdout: true, stderr: true })"
+          },
+          {
+            "sentence": "The worker-main guard requires require.main === module; a worker-run path where this script is not the main module is untested and undocumented.",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "if (!isMainThread && require.main === module"
+          },
+          {
+            "sentence": "The test.after cleanup swallows removal errors silently, leaving leftover scratch trees undetected.",
+            "severity": 0.25,
+            "confidence": 0.45,
+            "quote": "test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });"
+          },
+          {
+            "sentence": "The 'adds no handler' claim is checked only by comparing uncaughtException listener counts, which does not prove no handler is added in every other mode.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "process.listenerCount('uncaughtException') === listening"
+          },
+          {
+            "sentence": "A worker timeout yields null, which the test treats as a plain failure; the timeout path itself is not distinguished or documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const t = setTimeout(function () { w.terminate(); }, ms || 10000);"
+          },
+          {
+            "sentence": "The planted fixture hard-codes a stub spirit/script.js and relies on the directory layout; the fragile setup is not documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "fs.writeFileSync(path.join(run, 'spirit', 'script.js'), \"'use strict';\\nmodule.exports = { requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\\n\");"
+          },
+          {
+            "sentence": "The planted-tree test returns false on any setup failure, masking fixture errors as test failures without documentation.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "try { main = plantedTree(); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "The worker tests use 'why' text copied verbatim from each other, so the justification for the throw test does not describe what it checks.",
+            "severity": 0.15,
+            "confidence": 0.35,
+            "quote": "{ why: 'a worker of its own loads the spirit object and the script' }"
+          },
+          {
+            "sentence": "The worker is created with stdout and stderr piped but the output is discarded; this is undocumented and untested.",
+            "severity": 0.15,
+            "confidence": 0.3,
+            "quote": "w.stdout.resume(); w.stderr.resume();"
+          },
+          {
+            "sentence": "The spec does not document that the load function's non-throwing behaviour depends on SPIRIT.requireScript, which the script calls without any check.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "SPIRIT.requireScript(rel);"
+          }
+        ]
+      }
+    ]
+  }
+}

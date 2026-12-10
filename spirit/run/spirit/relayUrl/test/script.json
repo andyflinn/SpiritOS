@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/relayUrl/script.js",
+        "hash": "c1c2ddc0b58af826e41c138366b8fd53cd00d6040f9e495ed8a0a4a78ce14429",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796910381850,
+          "executionTime": 21240,
+          "tokensIn": 2702,
+          "tokensOut": 4880
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec claims isLoopbackHost treats `[::1]` as loopback, but no test calls isLoopbackHost with '[::1]'; it is only exercised indirectly through URL parsing with a status-only check.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "['localhost', 'LOCALHOST', '127.0.0.1', '::1'].map(U.isLoopbackHost)"
+          },
+          {
+            "sentence": "Garbage arguments are only tried as null, undefined, and malformed strings; numbers, objects, arrays, symbols, and booleans are never passed to either function, so type-coercion paths in String(hostname) and new URL(relayUrl) are untested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "const got = ['noderoutes.net', '', null, undefined, 'https//x'].map(asked);"
+          },
+          {
+            "sentence": "Spec says a host starting with `127.0.0` must not be taken as loopback, but the test only uses '127.0.0.2' and never a prefix-style host such as '127.0.0.1.example'.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "['spirit.andyflinn.com', '127.0.0.2', '10.0.0.1', 'localhost.example', '', null, undefined]"
+          },
+          {
+            "sentence": "Spec says http to loopback is taken, but the test only checks that the call does not throw, never that the returned href is correct or that the host is preserved.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return got.every(function (x) { return x.indexOf('throws') !== 0; }) || false;"
+          },
+          {
+            "sentence": "The bracket-stripping regex in isLoopbackHost is an undocumented and untested branch when bracketed input is passed directly to isLoopbackHost.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": ".replace(/^\\[(.*)\\]$/, '$1')"
+          },
+          {
+            "sentence": "isLoopbackHost coerces its argument with String(hostname || ''), so falsy non-strings such as 0 or false silently become empty strings; this behavior is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "var h = String(hostname || '').toLowerCase()"
+          },
+          {
+            "sentence": "Test title 'what is no url at all is refused' is ungrammatical and the spec repeats the same sloppy wording, so the spec misdescribes the test.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "test.run('what is no url at all is refused as a bad relay url'"
+          },
+          {
+            "sentence": "Spec says `::1` also as a URL's hostname gives it loopback status, but the test never asserts that the URL hostname '[::1]' is recognized as loopback by assertRelayUrl; it only asserts non-throwing.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "'http://[::1]:45420/'"
+          },
+          {
+            "sentence": "Test for http loopback uses asked(), which returns the href string, so a wrong but non-throwing result passes silently.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "function asked(url) { try { return U.assertRelayUrl(url).href; } catch (e) { return 'throws: ' + e.message; } }"
+          },
+          {
+            "sentence": "Spec requires the test to try breaking the rule with a wss: url to loopback, but only ws: is tested; wss: and uppercase protocols such as HTTPS: or HTTP: are never exercised.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "['ws://localhost:45420/', 'ftp://noderoutes.net/', 'file:///etc/passwd']"
+          },
+          {
+            "sentence": "The test for isLoopbackHost in any case checks only uppercase LOCALHOST, not mixed case such as LocalHost, although the spec says 'any case'.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "['localhost', 'LOCALHOST', '127.0.0.1', '::1']"
+          },
+          {
+            "sentence": "Spec claims the script 'sends nothing', but no test verifies absence of network or side effects.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "It sends nothing."
+          },
+          {
+            "sentence": "The redundant `|| false` after every() masks nothing and suggests sloppy assertion writing in the test, which is not documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return got.every(function (x) { return x === true; }) || false;"
+          },
+          {
+            "sentence": "Spec's refusal message is documented as 'relay url must be https' but the actual message also includes '(loopback http is allowed for lab relays)'; the doc omits this suffix.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "throw new Error('relay url must be https (loopback http is allowed for lab relays)');"
+          },
+          {
+            "sentence": "Spec's header says the test must catch a ws: or file: url let through because its host is loopback, but no test checks a file: URL with a loopback host like file://localhost/; the file test uses an empty host.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "'file:///etc/passwd'"
+          },
+          {
+            "sentence": "Spec says a host that only starts with `localhost` must not be taken as loopback; the test covers only 'localhost.example' and no other prefix/suffix variant such as 'localhost.evil.com' or 'notlocalhost'.",
+            "severity": 0.4,
+            "confidence": 0.35,
+            "quote": "'localhost.example'"
+          },
+          {
+            "sentence": "The IPv4-mapped IPv6 loopback '::ffff:127.0.0.1' and the wildcard '0.0.0.0' are not classified by isLoopbackHost and are neither tested nor documented.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "return h === 'localhost' || h === '127.0.0.1' || h === '::1';"
+          },
+          {
+            "sentence": "Spec says the https case returns a URL; the test checks only hostname and instanceof, not the full href or protocol.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (u instanceof URL && u.hostname === 'noderoutes.net') || false;"
+          },
+          {
+            "sentence": "Spec references goal and box identifiers (goal/G22.4, goal/G47.1, box v71) that the script and test cannot verify; these traceability claims are unverified.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "(goal/G47.1, box v71, 10)"
+          },
+          {
+            "sentence": "The catch in assertRelayUrl discards the original URL parse error and replaces it with a generic message; no test checks that the underlying error is not leaked, and the catch variable is unused.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "catch (e) { throw new Error('bad relay url'); }"
+          },
+          {
+            "sentence": "Spec says 'any other host' is not loopback, yet no test passes a host containing an uppercase or bracketed form of a non-loopback address such as '[10.0.0.1]'.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "'spirit.andyflinn.com', '127.0.0.2', '10.0.0.1'"
+          },
+          {
+            "sentence": "Test helpers use `test.limit.quick` and a 0.2 weight for every case, and the spec does not document how weights were chosen or why all six tests carry equal weight.",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "}, test.limit.quick);"
+          },
+          {
+            "sentence": "Test names and spec use 'takes' to mean both accepted and answered, which is ambiguous; the spec does not state what 'taken' returns for http loopback.",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "test.run('http to loopback is taken, for lab relays'"
+          },
+          {
+            "sentence": "Spec states the script is a production script with its own test, but the test file requires the script via a path into the spirit directory while the doc lists only the script path; the path dependency is undocumented.",
+            "severity": 0.1,
+            "confidence": 0.15,
+            "quote": "const S = require(path.join(RUN, 'spirit', 'script.js'));"
+          }
+        ]
+      }
+    ]
+  }
+}

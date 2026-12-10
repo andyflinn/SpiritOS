@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/relayAuth/script.js",
+        "hash": "4c0cf25d8961edf9cd2794f72eac93029cc5598663c20a5214e5fa889973e555",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796910334458,
+          "executionTime": 17038,
+          "tokensIn": 6664,
+          "tokensOut": 3909
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Exported signing/verification API (claimMessage, streamMessage, streamSignatureOk, faceMessage, faceSignatureOk, postMessage, postSignatureFor, requestHash, receiptMessage, receiptSignatureOk) has no test in the test file and no doc line in the spec.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "module.exports = { ... claimMessage, streamMessage, streamSignatureOk, faceMessage, faceSignatureOk, postMessage, postSignatureFor, requestHash, receiptMessage, receiptSignatureOk, ... }"
+          },
+          {
+            "sentence": "sign and verify are exported but neither tested nor documented in the spec.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "sign,\n  verify,"
+          },
+          {
+            "sentence": "setDescription is exported but has no test and is not mentioned in the spec.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "setDescription: setDescription,"
+          },
+          {
+            "sentence": "nameIdentity is exported but has no test and is not mentioned in the spec.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "nameIdentity,"
+          },
+          {
+            "sentence": "loadOwner and writeOwner are exported but have no test and no spec line.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "loadOwner,\n  writeOwner,"
+          },
+          {
+            "sentence": "No test calls any exported function with garbage arguments (null, non-string, malformed base64, bad keys).",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "function verify(publicKeyB64, message, sigB64) { try {"
+          },
+          {
+            "sentence": "setDescription returns the unchanged identity silently when the text exceeds DESCRIPTION_MAX; this overflow path is untested and undocumented.",
+            "severity": 0.55,
+            "confidence": 0.75,
+            "quote": "if (Buffer.byteLength(next, 'utf8') > DESCRIPTION_MAX) return id;"
+          },
+          {
+            "sentence": "verify swallows all errors and returns false; this error behavior is neither tested nor documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "} catch (e) {\n    return false;\n  }"
+          },
+          {
+            "sentence": "loadIdentity silently returns null on missing, unparsable or invalid-key files; the null path is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "} catch (e) {  }\n  return null;"
+          },
+          {
+            "sentence": "loadOwner's onBroken callback and its rejection of malformed owner keys are untested and undocumented.",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "if (onBroken && String(raw).trim()) onBroken(raw);"
+          },
+          {
+            "sentence": "The ±1 minute replay window in streamSignatureOk, faceSignatureOk and postSignatureFor is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "for (var step = -1; step <= 1; step += 1) {"
+          },
+          {
+            "sentence": "postSignatureFor returns a message string rather than a boolean, contrary to its name and sibling functions; untested and undocumented.",
+            "severity": 0.45,
+            "confidence": 0.65,
+            "quote": "if (verify(publicKey, message, sig)) return message;"
+          },
+          {
+            "sentence": "generateIdentity is exported and only indirectly used by the child-process test; no direct test or doc of its key format.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "generateIdentity,"
+          },
+          {
+            "sentence": "nameFor's branches (stored name, machine-name replacement, fallback) are untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (given && have === machine) return given;"
+          },
+          {
+            "sentence": "Module load silently runs ensureIdentity on the real install folder, a side effect that is undocumented and that the test file triggers on every require.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "try { ensureIdentity(path.resolve(__dirname, '..', '..')); }"
+          },
+          {
+            "sentence": "The identity cache is never invalidated when identity.json changes outside saveIdentity; a stale identity is returned. Not tested and not documented.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (identityKept.has(file)) return Object.assign({}, identityKept.get(file));"
+          },
+          {
+            "sentence": "Test for the fifty-ask cache returns only '!!seen', so the first test passes on any parse success and does not verify the cache claim itself; sloppy assertion not documented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return !!seen || false;"
+          },
+          {
+            "sentence": "The saveIdentity file-mode and rename logic (protectFile/protectDir swallow chmod errors) are untested and undocumented.",
+            "severity": 0.35,
+            "confidence": 0.55,
+            "quote": "try { fs.chmodSync(file, 0o600); } catch (e) {  }"
+          },
+          {
+            "sentence": "Test 'relayAuth hands out no hint signature' passes trivially: it only checks typeof of names that never existed in the script, so it cannot detect a regression that adds hintMessage without the check being meaningful.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (typeof auth.loadIdentity === 'function' && !left.length) || false;"
+          },
+          {
+            "sentence": "The test 'after saveIdentity, the next ask has the new name' accepts name or label via a fallback, so it does not verify the name specifically; sloppiness undocumented.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "renamedName: renamed && (renamed.name || renamed.label)"
+          },
+          {
+            "sentence": "The spec's 'what its test must try to break' lists no failure modes for errors, bad input or cache invalidation of the other exports, leaving error provocation untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "## What its test must try to break"
+          },
+          {
+            "sentence": "The spec claims the hint signature is gone, but the spec never mentions that the script's exports (e.g. setDescription, nameIdentity) remain unverified; doc is incomplete relative to the exported interface.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "relayAuth hands out neither `hintMessage` nor `hintsSigned`."
+          },
+          {
+            "sentence": "loadIdentity validates the private key but not the public key, while ensureIdentity checks publicKey presence only; this inconsistency is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (existing && existing.privateKey && existing.publicKey) {"
+          },
+          {
+            "sentence": "The test file's ownTemp and cleanup of temporary folders rely on a shared tempAsked counter; the spec does not document this, and the 'spirit/test/relayAuth' path is not verified.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/relayAuth/' + name + tempAsked); }"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/headLessChrome/script.js",
+        "hash": "69e03e97116f187cac609dfcccd6985c6b574d3829fcd0cac1ec2072792d992c",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796910929091,
+          "executionTime": 35271,
+          "tokensIn": 30072,
+          "tokensOut": 7817
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "freeTree is documented as deleting nothing, but when the root is not a lab tree it deletes the whole root directory",
+            "severity": 0.9,
+            "confidence": 0.9,
+            "quote": "try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) {  }"
+          },
+          {
+            "sentence": "The spec says freeTree deletes nothing, yet the code removes non-lab roots, and no test covers that branch",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "const inLab = root.split(path.sep).join('/').indexOf('/lab/node/') !== -1;"
+          },
+          {
+            "sentence": "runAsPage is exported and reachable, has no test, and is not mentioned in the spec",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function runAsPage(file, context, src) {"
+          },
+          {
+            "sentence": "scratchFaceRelay is exported with setFace, becomeOwned and stop, with no test and no spec entry",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "async function scratchFaceRelay(o) {"
+          },
+          {
+            "sentence": "endOrphans kills other chrome processes by pid and deletes their profile directories, undocumented and untested",
+            "severity": 0.8,
+            "confidence": 0.7,
+            "quote": "try { process.kill(r.pid, 'SIGKILL'); } catch (e) {  }"
+          },
+          {
+            "sentence": "renewChrome is exported and no test exercises it, nor the pageOf renewal path that calls it",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "async function renewChrome() {"
+          },
+          {
+            "sentence": "appRuns and watchRuns are exported with Windows and Linux branches, untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function watchRuns(root, name, opts) {"
+          },
+          {
+            "sentence": "The --world command-line mode is a reachable entry point with no test and no spec mention",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (require.main === module && process.argv.indexOf('--world') !== -1) {"
+          },
+          {
+            "sentence": "Handed mode (SPIRIT_MOUNT_BASE with shared:true) changes what scratchNode returns, yet the spec does not document it; it is only exercised by one test",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (process.env.SPIRIT_MOUNT_BASE && opts.shared === true) return handed(opts);"
+          },
+          {
+            "sentence": "The spec says scratchNode answers stop, restart and release, but no test calls stop or restart",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "n.restart = async function () { await n.stop(); return n.start(); };"
+          },
+          {
+            "sentence": "The spec claims a lab node takes the checkout's uncommitted edits, but no test checks a file's uncommitted content in the node",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "a lab node takes the files under test: the checkout's commit and its uncommitted edits"
+          },
+          {
+            "sentence": "No test calls the helpers with garbage or missing arguments (null, undefined, bad paths)",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function freeTree(x) {"
+          },
+          {
+            "sentence": "sweepProfiles deletes old chrome-* profiles and spirit-chrome-* folders in the temp folder, not mentioned in the spec and not tested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (fs.statSync(p).mtimeMs < old) fs.rmSync(p, { recursive: true, force: true });"
+          },
+          {
+            "sentence": "The handed node's stop and restart refuse with a message the spec does not document",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const theRuns = function () { return Promise.reject(new Error("
+          },
+          {
+            "sentence": "The spec says the reset restarts the node, but the reset test only checks that the file is gone",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "spirit/state/ wiped, node restarted"
+          },
+          {
+            "sentence": "The spec says scratchTree blocks while every node is taken; no test covers the blocking wait",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function scratchTree() {"
+          },
+          {
+            "sentence": "scratchRelay options ramLimitMB, faceDomain and debug write config and state files; they are undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (opts.ramLimitMB) fs.writeFileSync("
+          },
+          {
+            "sentence": "homeInTree rewrites the node's config.json with a spiritHome path, an undocumented side effect on lab nodes",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "cfg.spiritHome = path.join(path.dirname(path.dirname(run)), '.spiritHome');"
+          },
+          {
+            "sentence": "chromePage honours SPIRIT_CHROME_PORT by attaching to an external Chrome, which the spec does not mention",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (process.env.SPIRIT_CHROME_PORT) return pageOf(process.env.SPIRIT_CHROME_PORT);"
+          },
+          {
+            "sentence": "The temp-copy check matches only three prefixes, so a copy under another name would pass unseen",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "/^spirit-(shell-child|relay-child|relay-face)-/"
+          },
+          {
+            "sentence": "The spec says a reset removes files whose names pass Windows' old path limit, but no test checks that",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "a reset removes even a file whose name passes Windows' old path limit"
+          },
+          {
+            "sentence": "The freeTree test passes an object without release, so the release path is never tested and the spec's description of freeing is unverified",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "H.freeTree({ root: t.root, run: t.run });"
+          },
+          {
+            "sentence": "The spec documents the lab's <name>.pid notes, but no test checks that started() records a pid",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "lab.started(child.pid);"
+          },
+          {
+            "sentence": "syncTree copies and deletes files between the repo and the lab node when nested, undocumented and untested",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "if (LAB.nested) syncTree(RUN, lab.run);"
+          },
+          {
+            "sentence": "startNodeOn's stdio and windowsHide options are documented as spawn's, but no test checks them",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "(o && o.stdio) ? { stdio: o.stdio } : {}"
+          },
+          {
+            "sentence": "findChrome is exported and reachable only indirectly, with its Windows and Linux branches untested and unmentioned in the spec",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function findChrome() {"
+          },
+          {
+            "sentence": "The pageOf renewal branch that replaces a shared Chrome is reachable and undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!again && ownShared && String(ownShared.port) === String(port)) { const p = await renewChrome(); if (p) return pageOf(p, true); }"
+          },
+          {
+            "sentence": "The reset test's loop of six tries passes vacuously only when the same root returns; otherwise it fails without saying why, a sloppy check",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "for (let i = 0; i < 6; i++) {"
+          },
+          {
+            "sentence": "standIn hardcodes a relative require depth to the root script, an undocumented assumption about the app's layout",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "require('../../../script.js');"
+          },
+          {
+            "sentence": "The spec says the lab's branch and HEAD checks hold, but the test reads HEAD from the node's repo for the remote check and the checkout otherwise, which is unclear",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "remotes = execFileSync('git', ['remote', '-v'], { cwd: W.first.root, encoding: 'utf8' });"
+          }
+        ]
+      }
+    ]
+  }
+}

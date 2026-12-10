@@ -1,0 +1,9 @@
+{
+  "documentationAttempt": {
+    "script": "spirit/sseClient/script.js",
+    "at": 1796910817839,
+    "state": "failed",
+    "by": "the agent app, refusing the run",
+    "why": "the app server is not running"
+  }
+}

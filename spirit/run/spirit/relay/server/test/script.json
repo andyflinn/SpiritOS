@@ -1,0 +1,155 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/relay/server/script.js",
+        "hash": "9e440eb4f6c7461122d50548406378ec6c72a7c56e283a9b6e8b285d764e191e",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796910259423,
+          "executionTime": 48637,
+          "tokensIn": 51684,
+          "tokensOut": 10530
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "spirit.relay.faceLogout is exposed and handled but is not in the doc and has no test.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "'faceLogout': { handler: function (req, res) {"
+          },
+          {
+            "sentence": "Doc RH3 says faceAnswer and faceFeed are wrapped in try/catch, but the upload handler has no try/catch.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "const said = answer"
+          },
+          {
+            "sentence": "spirit.relay.faceEvents and faceLogin are exposed, but the doc never describes them and no test checks their cross-face Origin refusal.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "'faceEvents': { handler: function (req, res) {"
+          },
+          {
+            "sentence": "The exported MEMBER list is not documented and is not used by any test.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "module.exports = { verbs: verbs, OWN: OWN, MEMBER: MEMBER };"
+          },
+          {
+            "sentence": "A non-string faceCall request is silently coerced to an empty string, which is neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "typeof a.request === 'string' ? a.request : ''"
+          },
+          {
+            "sentence": "Empty catch blocks swallow errors in the stream handler without any doc or test note.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "try { res.setHeader('Retry-After', String(Math.ceil(60 / relay.presence.perMin) + 5)); } catch (e) {  }"
+          },
+          {
+            "sentence": "The test accepts an undefined status for the face application refusal, so it does not verify the 403 that the doc describes.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "(there.status === undefined || there.status === 403)"
+          },
+          {
+            "sentence": "Doc RH3 says the status is clamped to an integer 100 to 599 (else 502), but the raw header is passed through unclamped.",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "{ status: req.headers['x-spirit-status'], type: req.headers['x-spirit-type'] }"
+          },
+          {
+            "sentence": "The stream heartbeat and teardown on stall are not tested or documented.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "heartbeat = setInterval(function () { try { sink.write(':\\n\\n'); } catch (e) {  } }, 20000);"
+          },
+          {
+            "sentence": "The member's stream Retry-After headers for 429 and 503 are set but are neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "res.setHeader('Retry-After', String(node.FULL_RETRY_S));"
+          },
+          {
+            "sentence": "The doc says the number of asks is said up front, but the test never prints or checks that count.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "const relay = G.relay; const base = G.base; const ASKS = G.ASKS;"
+          },
+          {
+            "sentence": "The refusal check for spirit.relay.post and reply sends only empty args, so bad arguments are not exercised as the doc requires.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function callOf(verb) { return postTo('/spirit', JSON.stringify({ call: 'spirit.relay.' + verb, args: {} })); }"
+          },
+          {
+            "sentence": "The test filters out spirit.peer when checking trunk branches, a rule that the doc does not mention.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "filter(function (k) { return k !== 'spirit.peer'; })"
+          },
+          {
+            "sentence": "The statuses tally is computed but never checked, which is sloppy test code.",
+            "severity": 0.15,
+            "confidence": 0.5,
+            "quote": "const broken = {}; const statuses = {};"
+          },
+          {
+            "sentence": "The doc claims 'wrong field types' for posts, but the reply garbage never sends a wrong-typed hash or text.",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "['from as a number', { from: 12345, to: '', text: '{}', sig: 'x' }]"
+          },
+          {
+            "sentence": "A held result promise has no rejection handler, so a rejected hold is unhandled and the request is never answered.",
+            "severity": 0.45,
+            "confidence": 0.4,
+            "quote": "result.held.then(function (r) { writePosted(res, r); }); return;"
+          },
+          {
+            "sentence": "The exported OWN list is not described in the doc.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const OWN = ['card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'];"
+          },
+          {
+            "sentence": "faceLogin's catch replies 'the body is not json' to any thrown error, which mislabels non-JSON failures; the doc does not state this.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "}).catch(function () { json(res, 400, { ok: false, error: 'the body is not json' }); });"
+          },
+          {
+            "sentence": "The doc's claim that a stranger's asks are mostly refused 429 is not verified by any test.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "A stranger's asks are mostly refused 429 by the relay's address table before they reach a verb"
+          },
+          {
+            "sentence": "The doc does not mention that verbs are empty unless spirit.IS_RELAY is true, though the test checks it.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "if (!spirit.IS_RELAY) return {};"
+          },
+          {
+            "sentence": "On successful upload the handler waits for 'end' without resuming the request, so a body already consumed could hang; neither the doc nor a test covers it.",
+            "severity": 0.5,
+            "confidence": 0.35,
+            "quote": "req.on('end', function () { json(res, 200, { ok: true }); });"
+          },
+          {
+            "sentence": "The publicLabel check depends on git being present and on the repo, which the doc does not mention.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "spawnSync('git', ['grep', '-l', '-E'"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/scriptClassify/script.js",
+        "hash": "38039b73f1db329d0db958184eaf638980a939269f71b8b6ae53b6e9af55da6d",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796911093781,
+          "executionTime": 21351,
+          "tokensIn": 10487,
+          "tokensOut": 4946
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says the stand-in node keeps `script.classify`, but the test's stand-in node handles the verb `script.set`, and the classifier sends `script.set`.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "if (verb === 'script.set') { const kind = row(); kept.classify.push(kind);"
+          },
+          {
+            "sentence": "No test calls the classifier with garbage arguments such as a nonexistent script path, a directory, or a non-JS file; the test only hands three valid scripts.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "W.ran = await classify(W.tree.run, HANDED);"
+          },
+          {
+            "sentence": "The syntax-error path (`compiles` false, so the script is put in `broken` and reported as failing without loading) is never exercised: the planted BROKEN script throws at runtime, not at compile time.",
+            "severity": 0.65,
+            "confidence": 0.8,
+            "quote": "PLANTED[BROKEN] = \"'use strict';\\nthrow new Error('it fails to load');\\n\";"
+          },
+          {
+            "sentence": "The `neverLoaded` branch (server, relay, node, and test/ scripts classified nodeOnly without loading) is not tested or documented in the doc file.",
+            "severity": 0.55,
+            "confidence": 0.75,
+            "quote": "if (neverLoaded(rel)) k = { browserOnly: false, nodeOnly: true };"
+          },
+          {
+            "sentence": "The fallback that classifies every product script when no arguments are given (`productScripts`, via git ls-files) is undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "const SCRIPTS = given.length ? given : productScripts();"
+          },
+          {
+            "sentence": "The tool-down path (exit code 3 when the world fails or the process is disconnected) is undocumented and untested.",
+            "severity": 0.55,
+            "confidence": 0.75,
+            "quote": "const TOOL_DOWN = 3;"
+          },
+          {
+            "sentence": "The classifier's `tell` refers to an undeclared global `spirit`, so the testicle app is never loaded and every classification call throws, which the caller swallows as false.",
+            "severity": 0.9,
+            "confidence": 0.7,
+            "quote": "testicle = testicle || spirit.requireScript('spirit/app/testicle/script.js');"
+          },
+          {
+            "sentence": "The `handedScratch` path (SPIRIT_MOUNT_BASE and SPIRIT_MOUNT_RUN) is undocumented and never reached, since the test strips every SPIRIT_ variable from the child environment.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (/^SPIRIT_/.test(k)) delete env[k];"
+          },
+          {
+            "sentence": "The `hung` and `err` outcomes of the node and page loads, and the `classOf` logic that treats 'no interface for the branch' as success, are not provoked or documented by any test.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (page.err && REFUSED_BY_NODE.test(String(page.err).trim())) page = { err: '' };"
+          },
+          {
+            "sentence": "The doc says the stand-in node keeps `script.classify`; no such verb exists in the test or the script.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "keeps every `testicle.result`, `suite.set` and `script.classify`"
+          },
+          {
+            "sentence": "The `compiles` helper returns true when the file cannot be read, hiding a missing or unreadable script instead of reporting it.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "try { src = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return true; }"
+          },
+          {
+            "sentence": "The argument filter that drops `--test` and `--` tokens is undocumented and untested.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; })"
+          },
+          {
+            "sentence": "The LACKS_NODE classification of 'answered 404' as node-only is untested and undocumented, so a page that returns 404 would be called node-only.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "const LACKS_NODE = /answered 404|"
+          },
+          {
+            "sentence": "Scripts that are not handed are not exercised as classifier inputs: the UNHANDED planted file is never passed in, so the 'not handed' check is trivially satisfied by absence of reports.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const UNHANDED = 'spirit/zzClassify/unhanded.js';"
+          },
+          {
+            "sentence": "The test's kill timer uses a magic number (test.limit.long - 20000) that the doc does not mention, so a slow classifier is killed silently.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const timer = setTimeout(function () { try { kid.kill('SIGKILL'); } catch (e) {  } }, test.limit.long - 20000);"
+          },
+          {
+            "sentence": "The doc does not mention that the classifier's `hold`/`late` timer logic can release the test with the tool marked down, nor that the process exit code is changed.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "const toolDown = function () { process.on('exit', function () { process.exitCode = TOOL_DOWN; }); };"
+          },
+          {
+            "sentence": "The LACKS_BROWSER path (node-side missing window, classified browserOnly) is only covered by the page planted script, and the doc does not describe the regex matching rules.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "const LACKS_BROWSER = /\\b(window|document|navigator|location|localStorage|sessionStorage|HTMLElement|customElements|getComputedStyle) is not defined\\b/;"
+          },
+          {
+            "sentence": "The `LABH` and destructured `freePort`, `chromePage` requires are duplicated from the same module, a sloppy redundancy that the doc does not note.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');"
+          },
+          {
+            "sentence": "The test never verifies the stand-in node's successes (`suite.set`) or the absence of `testicle.result` for the broken script beyond one report, so the 'reported once' claim is only partly checked.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const reportedOnce = function (rel, want) {"
+          },
+          {
+            "sentence": "The test's teardown for the child and the scratch tree is deferred via setTimeout and swallowed, undocumented and not verified.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "try { if (W.node && W.node.root && !W.node.handed) setTimeout(function () { try { LABH.freeTree(W.node); } catch (e) {  } }, 1000); } catch (e) {  }"
+          },
+          {
+            "sentence": "The doc claims the classifier is judged by this test alone, yet the page-side error capture (`window.pageErrors`) and the `Page.navigate` path are not described.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "await w.page.send('Page.navigate', { url: w.node.base + '/DEBUG/spirit/test/' + BARE });"
+          }
+        ]
+      }
+    ]
+  }
+}
