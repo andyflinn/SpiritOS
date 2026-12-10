@@ -10,6 +10,7 @@ const CHAT = spirit.requireScript('spirit/api/openaiChat/script.js');
 const FS = require('fs');
 const PATH = require('path');
 const LIMITS = spirit.requireScript('spirit/limits/script.js');
+const { createProbabilityBucket } = spirit.requireScript('spirit/listLimiter/script.js');
 const RUN_ROOT = PATH.join(__dirname, '..', '..', '..', '..');
 const VARIABLE = /([&@])([A-Za-z_][A-Za-z0-9_]*)/g;
 const LIST_WAIT_MS = 5000;
@@ -93,6 +94,28 @@ function jobFile(name) {
   const fault = spirit.checkArgs('job', { job: 'spirit/type/object/cognitiveJob/script.js' }, { job: value });
   if (fault) throw refuse('bad-request', 'job: run: ' + rel + ' is no job: ' + (fault.message || 'refused'));
   return { label: m[1], job: value.prompt, temperature: value.temperature === undefined ? -1 : value.temperature, maxTokens: value.maxTokens || 0 };
+}
+
+function bytesOf(v) { return Buffer.byteLength(JSON.stringify(v)); }
+
+function trimmedJson(text, room) {
+  let value = null;
+  try { value = JSON.parse(text); } catch (e) { return null; }
+  if (!value || typeof value !== 'object') return null;
+  for (let guard = 0; guard < 16 && bytesOf(value) > room; guard += 1) {
+    const total = bytesOf(value);
+    const lists = Array.isArray(value) ? [null] : Object.keys(value).filter(function (k) { return Array.isArray(value[k]); });
+    let biggest = null;
+    let big = -1;
+    lists.forEach(function (k) { const n = bytesOf(k === null ? value : value[k]); if (n > big) { big = n; biggest = k; } });
+    if (!lists.length || big <= 2) return null;
+    const list = biggest === null ? value : value[biggest];
+    const bucket = createProbabilityBucket(Infinity);
+    list.forEach(function (item, i) { bucket.seatFor(1 - i / (list.length + 1), item); });
+    const kept = bucket.serialize(null, Math.max(2, room - (total - big))).items;
+    if (biggest === null) value = kept; else value[biggest] = kept;
+  }
+  return bytesOf(value) <= room ? JSON.stringify(value) : null;
 }
 
 function cutToFit(text, max) {
@@ -190,6 +213,8 @@ function runs(ctx) {
     const got = await askedOnce(job, prompt);
     const room = LIMITS.PAYLOAD_MAX - Buffer.byteLength(JSON.stringify(got.head)) - spare;
     if (got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= room) return got;
+    const trimmed = trimmedJson(got.reply, room);
+    if (trimmed !== null) return { head: got.head, reply: trimmed };
     if (got.first) {
       const capped = await askedOf(got.first, {}, 'Shorten the text below to under ' + Math.floor(room / 2) + ' characters, keeping what matters most. Answer with the shortened text alone.' + NEWLINE + NEWLINE + got.reply);
       if (capped.answered && capped.answered.text && Buffer.byteLength(capped.answered.text) <= room) return { head: got.head, reply: capped.answered.text };

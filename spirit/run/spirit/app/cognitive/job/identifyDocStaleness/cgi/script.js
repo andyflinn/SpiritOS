@@ -14,7 +14,7 @@ const RETRY_MS = 400;
 
 function tell(state, text) { spirit.eventStream.publish({ job: { state: state, text: text } }); }
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
-function hashOf(script) { return spirit.requireScript(APP_DIR + '/judgedHash/script.js').judgedHash(script, RUN); }
+function hashOf(script) { return spirit.requireScript('spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js').judgedHash(script, RUN); }
 const STATE = 'test/general/identifyDocStaleness/state.json';
 const KEPT_RUNS = 4;
 function stateFile(script) { return path.join(RUN, path.dirname(script), STATE); }
@@ -52,7 +52,6 @@ async function ask(script, agent) {
   const sizes = [sizeOf(script), sizeOf(own), sizeOf(doc)];
   tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
   const args = { job: JOB_FILE, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
-  note(script, { state: 'asked' });
   const until = Date.now() + WAIT_MS;
   for (;;) {
     try { await agent['job.run'](args); return null; } catch (e) {
