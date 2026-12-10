@@ -13,7 +13,7 @@ node's own, read from its search.
 - On a node, `verbs(node)` hands an answer for each verb `spirit/app/script.js` declares and for no other, each its handler, a
   function, with no request or reply beside it: those stand in `spirit/app/<verb>.json` alone (goal/G49.42); on a relay (`spirit.IS_RELAY`) the same answers.
 - **search** (`search.json`): with no q, `{ ok, items, more }`, each item's label its row as JSON, the row's key the item's; with
-  q, fewer apps, the app it names first.
+  q, every app as well (goal/G49.61: the words only rank), the app it names first.
 - **label** (`label.json`): sets the label search shows for that app and answers no rows; an empty label goes back to the
   app's own; a key that is no app is refused 404.
 - **icon** (`icon.json`): as label, for the icon; a key that is no app is refused.

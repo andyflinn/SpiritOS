@@ -70,12 +70,12 @@ test.run('search with no q answers the node\'s apps as {ok, items, more}, each l
   return (r.status === 200 && r.body.ok === true && typeof r.body.more === 'boolean' && W.rows.length > 0 &&
     W.rows.every(function (x) { return !!x.row && x.row.key === x.key && typeof x.row.label === 'string'; })) || false;
 }, test.limit.quick);
-test.run('search with q answers fewer apps than no q, the app it names first', 0.2, async function () {
+test.run('search with q seats every app as with no q, the app it names first', 0.2, async function () {
   const one = W.plain;
   if (!one) return false;
   const r = await ask(NAME + '.search', { q: one.label });
   const rows = rowsOf(r);
-  return (r.status === 200 && rows.length > 0 && rows.length < W.rows.length && rows[0].key === one.key) || false;
+  return (r.status === 200 && rows.length > 0 && rows.length === W.rows.length && rows[0].key === one.key) || false;
 }, test.limit.quick);
 test.run('label sets the label search shows for that app, answering no rows', 0.2, async function () {
   const one = W.plain;

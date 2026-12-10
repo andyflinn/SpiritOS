@@ -44,7 +44,7 @@ test.run('spirit.js loads spirit/shell/boot/script.js on a face page', 0.2, func
 test.run('face.html links /shell/favicon.svg and no sheet of the shell', 0.2, function () {
   const page = read('spirit/shell/face.html') || '';
   const sheets = page.match(/<link[^>]*rel="stylesheet"[^>]*>/g) || [];
-  const shells = sheets.filter(function (l) { return !/href="\/spirit\/element\/codeMirror\//.test(l); });
+  const shells = sheets.filter(function (l) { return !/href="\/spirit\/element\/(codeMirror|mdViewer)\//.test(l); });
   return (/\/shell\/favicon\.svg/).test(page) && !shells.length && !(/\/face\/(face\.css|favicon\.svg)/).test(page) ? true : false;
 }, test.limit.quick);
 test.run('boot names no old face/ path, and no login app', 0.2, function () {
