@@ -1,0 +1,155 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/api/openaiChat/server/script.js",
+        "hash": "2673735f4361fa19f8ade1f76fb9e582f32c64669d04d1d027dbc8725c3aa859",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796886839854,
+          "executionTime": 20937,
+          "tokensIn": 2544,
+          "tokensOut": 4702
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec says a verb not mounted must be tried, but no test requests an unknown verb path.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return { 'complete': relayed('complete'), 'models': relayed('models') };"
+          },
+          {
+            "sentence": "No test sends garbage or malformed arguments (non-JSON or wrong-shaped body) to complete or models.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function (args) { provider.relay(API, verb, args, res); }"
+          },
+          {
+            "sentence": "A rejected readJsonBody promise is never caught, so a bad request leaves the response hanging and is not documented.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "return node.readJsonBody(req).then(function (args) { provider.relay(API, verb, args, res); });"
+          },
+          {
+            "sentence": "The call helper swallows every error and returns status 0, so transport failures are masked and assertions may pass or fail for the wrong reason.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "catch (e) { return { status: 0, body: null }; }"
+          },
+          {
+            "sentence": "The loading test only checks typeof verbs === 'function' and does not verify that complete and models are mounted.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return typeof S.requireScript('spirit/api/openaiChat/server/script.js').verbs === 'function' || false;"
+          },
+          {
+            "sentence": "Forwarding of the request body is not verified: the stand-in provider never echoes the body, so the test cannot show args reach the provider.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "s.end('{\"at\":\"' + q.url + '\"}');"
+          },
+          {
+            "sentence": "The spec says answers stream 'as it comes', but no test checks streaming or partial writes.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "writing its answer as it comes."
+          },
+          {
+            "sentence": "The complete test asserts only the URL and status, not the finished field, although the spec says both calls answer {status, body, finished}.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return (r.status === 200 && r.body.body === '{\"at\":\"/v1/chat/completions\"}') || false;"
+          },
+          {
+            "sentence": "The spec says a disallowed call is refused by the branch's script, but this script performs no validation and relays args unchecked.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "provider.relay(API, verb, args, res);"
+          },
+          {
+            "sentence": "The handler accepts any HTTP method and relays it, and no test or doc covers method restrictions.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return { handler: function (req, res) {"
+          },
+          {
+            "sentence": "The 'answer reshaped' break attempt is named in the spec but no test checks the answer shape beyond field presence.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "What its test must try to break\n\nA verb not mounted; a bad call sent on; an answer reshaped."
+          },
+          {
+            "sentence": "Error handling for a readJsonBody failure or a failed relay is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "provider.relay(API, verb, args, res);"
+          },
+          {
+            "sentence": "Provider-down behaviour in relay is not documented and not tested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "provider.startOnce(node, { job: offer.JOB, shown: offer.shown });"
+          },
+          {
+            "sentence": "verbs(node) calls startOnce as a side effect on every invocation, and this start-up behaviour is not documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "provider.startOnce(node, { job: offer.JOB, shown: offer.shown });"
+          },
+          {
+            "sentence": "The pairing setup test returns false without asserting, and p.body.id throws when the call fails, so failure messages are poor.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return !!(o.body && o.body.id) || false;"
+          },
+          {
+            "sentence": "The after hook silently swallows release and close failures, hiding leaked scratch nodes or servers.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "try { if (W.node) await W.node.release(); } catch (e) {  }"
+          },
+          {
+            "sentence": "The dependency on offer.JOB and offer.shown is not mentioned in the doc.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const offer = spirit.requireScript('spirit/provider/offer/server/script.js');"
+          },
+          {
+            "sentence": "The spec does not mention the stand-in provider used by the test, though the test depends on it.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "Asked on a scratch node, since the proxy is a process of the node's."
+          },
+          {
+            "sentence": "The models test title says 'text' while the spec and assertions say 'body', a naming mismatch.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "test.run('models reaches the provider and answers its status, text and finished'"
+          },
+          {
+            "sentence": "W.asked is never reset, so the no-body test depends on the ordering and state of earlier tests.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const n = W.asked.length;"
+          },
+          {
+            "sentence": "No test covers concurrent calls sharing the node or the proxy process.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const r = await call('spirit.api.openaiChat.models', {});"
+          },
+          {
+            "sentence": "The hardcoded API constant is not named in the spec, so the mounted endpoint is not documented.",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "const API = 'spirit/api/openaiChat';"
+          }
+        ]
+      }
+    ]
+  }
+}

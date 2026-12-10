@@ -1,0 +1,386 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/search/string/script.js",
+        "hash": "af5ea7e366683ea55a7fdec8827374e6dd17a43399463cfba208f292c0b21fee",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796881059798,
+          "executionTime": 146486,
+          "tokensIn": 8681,
+          "tokensOut": 10939
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc describes the match as a few rules, but the script combines five weighted signals (match, coverage, tokens, sequence, proximity). The weights and their roles are not documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "{ name: 'proximity', weight: 0.35, quality: function (s) {"
+          },
+          {
+            "sentence": "Doc claims the module lands at spirit.required.spirit.search.string in a page, but the page test never checks that path; it only checks that probabilityStringMatch exists on the returned object.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!out || typeof out.probabilityStringMatch !== 'function') return false;"
+          },
+          {
+            "sentence": "The branch returning 0 when lowercasing changes string length is never exercised by any test, and the doc does not mention it.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (ll.length !== longer.length || sl.length !== shorter.length) return 0;"
+          },
+          {
+            "sentence": "The garbage-argument test never passes whitespace-only or punctuation-only strings, which take the token-empty path in rank, tokens and anyTokenFound.",
+            "severity": 0.45,
+            "confidence": 0.55,
+            "quote": "const got = [p(1, '1'), p('1', 1), p(null, 'a'), p('a', undefined), p({}, '[object Object]'), p(['a'], 'a')];"
+          },
+          {
+            "sentence": "The sequence signal (weight 0.15) is never isolated by a test; its effect is only seen mixed with proximity and the tokens signal.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "{ name: 'sequence', weight: 0.15, quality: function (s) {"
+          },
+          {
+            "sentence": "The fallback for environments without String.prototype.normalize is never tested and is not mentioned in the doc, so accent folding is untested there.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return typeof s.normalize === 'function' ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s;"
+          },
+          {
+            "sentence": "Doc claims A and B swapped give the same answer, but no tested pair has equal length. For equal lengths the script always uses A as the search string, so the symmetry is never really exercised.",
+            "severity": 0.6,
+            "confidence": 0.4,
+            "quote": "var shorter = A.length <= B.length ? A : B;"
+          },
+          {
+            "sentence": "The symmetry test pairs never have equal length, so the tie-breaking branch that picks the search string is untested.",
+            "severity": 0.45,
+            "confidence": 0.4,
+            "quote": "const pairs = [['relay', 'relay server'], ['desk', 'desk server'], ['alpha beta', 'beta alpha gamma'], ['reLay', 'Relay box'], ['café', 'my cafe']];"
+          },
+          {
+            "sentence": "No test covers long input. longestRun and editDistance are quadratic, and the doc sets no length limit or performance expectation.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "for (var i = 1; i <= a.length; i++) {"
+          },
+          {
+            "sentence": "Doc says strings sharing a letter rank above the lowest place, but the test only checks x > 0. It never checks ordering between the rank tiers and the letter-sharing fallback tier.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "return got.every(function (x) { return x > 0; }) || false;"
+          },
+          {
+            "sentence": "The export-surface test compares truncated JSON strings (first 300 characters), a weak check that could pass or fail for the wrong reason.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return short(Object.keys(M)) === short(['probabilityStringMatch']) || false;"
+          },
+          {
+            "sentence": "The non-matching fallback is capped at FACTOR 0.5. The doc does not say letter-sharing strings can never score above 0.5, and no test checks that cap.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "var FACTOR = 0.5;"
+          },
+          {
+            "sentence": "When a shorter string occurs several times in the longer one, the script keeps the minimum case miss. The doc says each differing character costs 0.000001 and does not mention this choice.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "if (best === -1 || n < best) best = n;"
+          },
+          {
+            "sentence": "The early-return branch in tokenScore for a token pair sharing no run is not tested, and the doc does not describe it.",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "if (!run) return 0;"
+          },
+          {
+            "sentence": "Case-difference detection for accented capitals (such as É against é) is not tested, though the doc says accents fold and case counts.",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "function caseDiffers(a, b) { return a !== b && a.toLowerCase() === b.toLowerCase(); }"
+          },
+          {
+            "sentence": "The module exports via module.exports only when a CommonJS module exists. The doc's page-level exposure at spirit.required... is not produced by this script, and the doc does not explain that the loader does it.",
+            "severity": 0.35,
+            "confidence": 0.3,
+            "quote": "if (typeof module !== 'undefined' && module && module.exports) module.exports = { probabilityStringMatch: probabilityStringMatch };"
+          },
+          {
+            "sentence": "The load side effect of requiring the parent script is undocumented, and nothing in the doc or tests covers it.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (typeof require === 'function') require('../../script.js');"
+          }
+        ]
+      },
+      {
+        "script": "spirit/search/string/script.js",
+        "hash": "af5ea7e366683ea55a7fdec8827374e6dd17a43399463cfba208f292c0b21fee",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796879351946,
+          "executionTime": 36852,
+          "tokensIn": 8681,
+          "tokensOut": 7993
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc claims the module lands at spirit.required.spirit.search.string in a page, but the script never writes to any namespace; it only sets module.exports, and the test never checks that path",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "if (typeof module !== 'undefined' && module && module.exports) module.exports = { probabilityStringMatch: probabilityStringMatch };"
+          },
+          {
+            "sentence": "The page test compares leaked globals by truncating both sides to 300 characters via short(), which can hide added keys",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "short(Object.keys(ctx).sort()) === short(before)"
+          },
+          {
+            "sentence": "Empty string against empty string returns 1.0; the doc only covers empty against non-empty, so this edge is undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (A === B) return 1.0;"
+          },
+          {
+            "sentence": "Doc says 0 is only the lowest place, yet non-matching strings are capped at FACTOR 0.5; this ceiling is undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return FACTOR * (similar + shared) / 2;"
+          },
+          {
+            "sentence": "Case penalty silently returns 0 when toLowerCase changes string length, skipping the case cost; this behaviour is undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (ll.length !== longer.length || sl.length !== shorter.length) return 0;"
+          },
+          {
+            "sentence": "The 'fucking' test title promises fuking and fawking both rank above the lowest place, but the assertion never checks p('fucking','fuking') > 0",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (p('fucking', 'fuking') > p('fucking', 'fawking') && p('fucking', 'fawking') > 0) || false;"
+          },
+          {
+            "sentence": "The five scoring signals and their weights (1.0, 0.2, 0.3, 0.15, 0.35) and the rank tiers are not described in the doc, so the internal scoring is undocumented although the tests depend on it",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "{ name: 'proximity', weight: 0.35, quality: function (s) {"
+          },
+          {
+            "sentence": "Swap symmetry is tested only on pairs of unequal length, but the script picks query and label by length, so equal-length pairs can behave differently when swapped",
+            "severity": 0.6,
+            "confidence": 0.45,
+            "quote": "var shorter = A.length <= B.length ? A : B;"
+          },
+          {
+            "sentence": "Token-level case-miss fallback (word-by-word matching) is never exercised by the tests, which only check whole-substring case cases",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "var words = tokens(longer);"
+          },
+          {
+            "sentence": "Doc claims 'FuCkIng' is almost an exact match, but the test threshold of 0.99 is loose and does not check the stated 0.000001-per-character cost",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return p('FuCkIng', 'fucking') > 0.99 || false;"
+          },
+          {
+            "sentence": "The 'every answer is 0 to 1' test uses only six hand-picked pairs and no garbage or extreme inputs, so the range claim is thinly verified",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const pairs = [['relay', 'relay server'], ['a b', 'b a'], ['x', 'xxxxxxxxxxxxxxxxxxxxxxxxxxx'], ['one two three', 'one'], ['abc', 'abd'], ['Ü', 'u']];"
+          },
+          {
+            "sentence": "The module's side-effect require of the loader is undocumented",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "if (typeof require === 'function') require('../../script.js');"
+          },
+          {
+            "sentence": "Doc claim that every letter in common ranks above 0 in any order is checked only for a few pairs, not for the general rule",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "const got = [p('ab', 'ba'), p('abc', 'abd'), p('relay', 'xyz'), p('ouse', 'couch'), p('ouse', 'dog')];"
+          },
+          {
+            "sentence": "The fold function falls back to unnormalized lowercase when String.normalize is missing, so accent folding silently disappears; this is undocumented and untested",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return typeof s.normalize === 'function' ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s;"
+          },
+          {
+            "sentence": "Garbage-argument coverage omits undefined pairs and other non-string edge inputs beyond the listed few, so the 'not a string' claim is not fully verified",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "return got.every(function (x) { return x === 0; }) || false;"
+          }
+        ]
+      },
+      {
+        "script": "spirit/search/string/script.js",
+        "hash": "af5ea7e366683ea55a7fdec8827374e6dd17a43399463cfba208f292c0b21fee",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796878295531,
+          "executionTime": 81465,
+          "tokensIn": 8681,
+          "tokensOut": 7331
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the module lands at spirit.required.spirit.search.string, but the page test only reads the returned object and never checks that path.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const out = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').runAsPage('spirit/search/string/script.js', ctx);"
+          },
+          {
+            "sentence": "Test titled 'fucking' says both fuking and fawking rank above the lowest place, but it never asserts p('fucking','fuking') > 0.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (p('fucking', 'fuking') > p('fucking', 'fawking') && p('fucking', 'fawking') > 0) || false;"
+          },
+          {
+            "sentence": "Test for 'a whole word beats a part' compares two different search strings, so it does not isolate whole-word versus part-word matching.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const b = p('relays ab', 'relay ab cdef');"
+          },
+          {
+            "sentence": "Doc says a longer typed word 'still counts by the part they share', but the test only checks ordering, not that the shared part is counted.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const a = p('relays ab', 'relay ab cdef');"
+          },
+          {
+            "sentence": "Doc claims any order of shared letters ranks above 0 (ab and ba), but the test covers only a few pairs and never checks arbitrary letter orders.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "const got = [p('ab', 'ba'), p('abc', 'abd'), p('relay', 'xyz'), p('ouse', 'couch'), p('ouse', 'dog')];"
+          },
+          {
+            "sentence": "The case-length guard in caseMisses returns 0 for strings whose lowercase length changes; no test exercises this branch.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (ll.length !== longer.length || sl.length !== shorter.length) return 0;"
+          },
+          {
+            "sentence": "Garbage-argument tests cover only type mismatches; there is no test with NaN, Symbol, BigInt, or other unusual values.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const got = [p(1, '1'), p('1', 1), p(null, 'a'), p('a', undefined), p({}, '[object Object]'), p(['a'], 'a')];"
+          },
+          {
+            "sentence": "The test for a case penalty that must not outweigh order of near-equal matches is absent; only a tiny-value check exists.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "test.run('each character whose case differs costs 0.000001, and nothing more'"
+          },
+          {
+            "sentence": "The longestRun dynamic programme is quadratic per token pair, and no test or doc bounds input length or cost for long strings.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function longestRun(a, b) {"
+          },
+          {
+            "sentence": "Whitespace-only or separator-only queries produce an empty token list; this path is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (!SEPARATORS.test(query)) return -1;"
+          },
+          {
+            "sentence": "The fold fallback for engines without String.prototype.normalize is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return typeof s.normalize === 'function' ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s;"
+          },
+          {
+            "sentence": "The 0 to 1 range test uses only six pairs, which is a thin check for an invariant the doc states as 'always'.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const pairs = [['relay', 'relay server'], ['a b', 'b a'], ['x', 'xxxxxxxxxxxxxxxxxxxxxxxxxxx'], ['one two three', 'one'], ['abc', 'abd'], ['Ü', 'u']];"
+          },
+          {
+            "sentence": "The FACTOR cap of 0.5 for non-matching strings is a behaviour the doc never mentions, and no test pins its ceiling.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return FACTOR * (similar + shared) / 2;"
+          },
+          {
+            "sentence": "The export-keys test compares JSON-like string forms, a weak check that would miss a key with a changed value or type.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return short(Object.keys(M)) === short(['probabilityStringMatch']) || false;"
+          },
+          {
+            "sentence": "Module side effect 'require('../../script.js')' is not mentioned in the doc.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (typeof require === 'function') require('../../script.js');"
+          },
+          {
+            "sentence": "The doc's 'what its test must try to break' list includes a case-penalty break case that no test checks against near-equal order matches.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "a case penalty that moves more than the order of near-equal matches"
+          },
+          {
+            "sentence": "tokens() coerces falsy inputs such as 0 to empty, a silent behaviour that is untested and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return String(text || '').split(/[\\s\\-_.,/]+/)"
+          },
+          {
+            "sentence": "Test for the closer-length rule passes through the coverage signal, but the doc does not say length is the only factor, so the claim is only partly verified.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "const b = p('relay', 'relay box with a very long label after it');"
+          }
+        ]
+      },
+      {
+        "script": "spirit/search/string/script.js",
+        "hash": "af5ea7e366683ea55a7fdec8827374e6dd17a43399463cfba208f292c0b21fee",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+          "provider": "Unsloth Studio",
+          "mode": "answered",
+          "startTime": 1796873388951,
+          "executionTime": 162958,
+          "tokensIn": 7273,
+          "tokensOut": 13891
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "a test in the test file, undocumented",
+            "severity": 0.9,
+            "confidence": 1,
+            "quote": "test.run('a case miss alone keeps an exact match all but 1.0, never above another match', 0.2, function () {"
+          },
+          {
+            "sentence": "a function with no doc line",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "function fold(text)"
+          }
+        ]
+      }
+    ]
+  }
+}

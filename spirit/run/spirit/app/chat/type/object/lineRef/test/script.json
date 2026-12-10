@@ -1,0 +1,161 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/chat/type/object/lineRef/script.js",
+        "hash": "5cd7fc4f8de1651ba8d722b0ce86b373e6b324f7033efaef782a5670a2d83ac3",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796887401322,
+          "executionTime": 13277,
+          "tokensIn": 2599,
+          "tokensOut": 3119
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "isValid is an exported function of the script but is not mentioned in the doc",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "isValid: function (v) {"
+          },
+          {
+            "sentence": "Garbage arguments are not tested: undefined, booleans, functions, NaN and NaN-like values are never passed to the check",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "return [null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; }) || false;"
+          },
+          {
+            "sentence": "ruleDescription is only checked for being a function; its returned text is never verified",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "typeof T.ruleDescription === 'function'"
+          },
+          {
+            "sentence": "A wrong-type seq member is never tested; only writer is tested for wrong type",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "const r = fault({ writer: 1, seq: 1 });"
+          },
+          {
+            "sentence": "isValid is exported but no test calls it directly; it is only exercised indirectly through LOADER.checkArgs",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };"
+          },
+          {
+            "sentence": "The doc does not describe the members writer and seq, nor their types",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "members: { writer: 'spirit/type/string/IDNewSelect/script.js', seq: 'spirit/type/number/integer/script.js' },"
+          },
+          {
+            "sentence": "The doc claims ruleDescription behaviour is covered but the tests never call it",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "- The script exists and loads, with members, defaultValue and ruleDescription."
+          },
+          {
+            "sentence": "The ruleDescription promise that writer is the key of its writer, empty for none, is not enforced by isValid and not tested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "ruleDescription: function () { return 'the line a line answers: writer, the key of its writer, empty for none, and seq, its number'; },"
+          },
+          {
+            "sentence": "The wrong-member test does not check that seq of wrong type is refused, yet the doc says a member of the wrong type is refused in general",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "A member of the wrong type is refused, naming it."
+          },
+          {
+            "sentence": "The doc's 'the type holds its members' claim is not verified: no test checks the member set equals writer and seq",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "members: { writer: 'spirit/type/string/IDNewSelect/script.js', seq: 'spirit/type/number/integer/script.js' },"
+          },
+          {
+            "sentence": "The non-object refusal of isValid for undefined input is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');"
+          },
+          {
+            "sentence": "Empty-string writer ('empty for none') is never tested as a valid value",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const missing = fault({ writer: 'MCowBQYDK2VwAyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' });"
+          },
+          {
+            "sentence": "Test titles are sloppy and not documented: 'what is no object is refused' is ungrammatical",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "test.run('what is no object is refused: null, a list, a string, a number', 0.4, function () {"
+          },
+          {
+            "sentence": "The loader fallback silently sets T to null on load error, so later tests return false without reporting the load failure; this is not documented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+          },
+          {
+            "sentence": "The check for the error message naming the member only uses a regex on v.writer; the message for missing members is not checked by name",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (!!r && r.code === 'bad-request' && /v\\.writer/.test(r.message)) || false;"
+          },
+          {
+            "sentence": "The doc says the check is spirit.checkArgs, but the test calls LOADER.checkArgs",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return LOADER.checkArgs('t', { v: SUBJECT }, { v: v });"
+          },
+          {
+            "sentence": "isValid's no-such-member throw path with a non-string key is not tested; the no-such-argument expectation relies on the checkArgs wrapper, not on isValid",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!Object.prototype.hasOwnProperty.call(T.members, k)) throw new Error('no member ' + k + ' in this type');"
+          },
+          {
+            "sentence": "The defaultValue writer key is a fixed string that is not checked to be a valid key; the doc's claim that the value passes the check is therefore only shallow",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "defaultValue: function () { return { writer: 'MCowBQYDK2VwAyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', seq: 1 }; },"
+          },
+          {
+            "sentence": "The missing-member and extra-member cases are tested in one combined test, so their failures are not separately reported; not documented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (!!missing && missing.code === 'bad-request' && !!extra && extra.code === 'no-such-argument') || false;"
+          },
+          {
+            "sentence": "The doc's list item on what is no object is not documented as covering undefined and other non-plain objects",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "- What is no object (null, a list, a string, a number) is refused."
+          },
+          {
+            "sentence": "The existence test returns false when the file is missing, which hides the cause; undocumented",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "if (!fs.existsSync(FILE)) return false;"
+          },
+          {
+            "sentence": "The exported module export through window or globalThis is reachable and undocumented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "The doc does not mention the goal reference or the exported object shape beyond the tests; the isValid return value true is undocumented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return true;"
+          }
+        ]
+      }
+    ]
+  }
+}

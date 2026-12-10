@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/api/openaiChat/script.js",
+        "hash": "c4adaf9bacad10306a4ca252829d24597108c1cfb625ca101afbe14849d1dddc",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796886819691,
+          "executionTime": 19406,
+          "tokensIn": 8589,
+          "tokensOut": 4349
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls complete or models with garbage arguments (non-object args, bad offer id, missing body).",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "complete(hello()) / complete({ offer: X.two }, 'models') only ever pass well-formed args"
+          },
+          {
+            "sentence": "The spoiled-key test checks only that WRONG is absent, not that the valid KEY is absent from the answer, which the doc says must never appear.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "r.text.indexOf(WRONG) === -1"
+          },
+          {
+            "sentence": "The doc says the api works out from the table with no switch of its own, but no test checks that claim.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "It is worked out from the table, with no switch of its own."
+          },
+          {
+            "sentence": "Streaming behaviour (stream:true collected whole) is tested but not described in the doc requirements.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "test.run('a streamed answer is collected whole, and nothing is added to the request'"
+          },
+          {
+            "sentence": "The complete() helper returns an empty result when the node is down, so tests fail silently rather than reporting the cause; this is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "if (!W.node || !W.node.up) { done({ out: null, text: '' }); return; }"
+          },
+          {
+            "sentence": "Many tests depend on shared mutable state (X, W) set by earlier tests, making them order-dependent; undocumented.",
+            "severity": 0.45,
+            "confidence": 0.55,
+            "quote": "const X = { server: null, port: 0, asked: [], local: '', paid: '', one: '', two: '', first: null };"
+          },
+          {
+            "sentence": "A refused provider call is judged only by status 401; the doc says the refusal comes back as it is, with no check of the body.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "status === 401 && r.text.indexOf(WRONG) === -1"
+          },
+          {
+            "sentence": "The 'no pairing is refused' test accepts any 4xx status and does not verify the refusal reason is the missing pairing.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "r.status >= 400 && r.status < 500"
+          },
+          {
+            "sentence": "The unknown-effort test checks loosely that the word 'effort' appears anywhere in the output, not that it names the effort value.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "JSON.stringify(r.out || '').toLowerCase().indexOf('effort') !== -1"
+          },
+          {
+            "sentence": "The browser branch (window.spirit.requireScript) on line 2 of the script is never exercised by any test.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "else window.spirit.requireScript('spirit/api/openaiChat/client/script.js');"
+          },
+          {
+            "sentence": "The 'key nowhere in answer' test checks only the success path; no test checks the key is absent from error answers such as models failures.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "X.first.text.indexOf(KEY) === -1"
+          },
+          {
+            "sentence": "The 'flagged unusable' test checks only that WRONG is absent; it does not verify the key is never in the provider record.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "ok(r) && !!r.body.unusable && r.text.indexOf(WRONG) === -1"
+          },
+          {
+            "sentence": "The 8000 ms child-process timeout kills the process and returns out:null, masking the failure cause; undocumented.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "const timer = setTimeout(function () { c.kill(); }, 8000);"
+          },
+          {
+            "sentence": "The doc does not mention the effort.json file in the proxy folder, which the test requires to list off and on.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "effort.json in the api's proxy folder lists the default names, off and on"
+          },
+          {
+            "sentence": "The 'moving the default' test ignores the result of the set call, so a failed set would still pass if the URL happened to match.",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "await call('spirit.provider.offer.set', { id: X.two, default: true });"
+          },
+          {
+            "sentence": "The 'no total kept' test checks only spent and spentSince fields, not all cost or total keys the doc forbids.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!('spent' in r.body) && !('spentSince' in r.body)"
+          },
+          {
+            "sentence": "The 'api listed only with default pairing' test uses a loose predicate combining several steps, so a failure in the add step is reported as a listing failure.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (W.offer !== '' && W.before === false && after === true) || false;"
+          },
+          {
+            "sentence": "The scratch-node test expects W.before to be null-safe but the listed() helper returns null on empty branch lists, hiding a broken branch list; undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "r.body.branches.length > 0 ? r.body.branches.indexOf(BRANCH) !== -1 : null"
+          },
+          {
+            "sentence": "The complete.json test checks the thinking type path by exact string match, a brittle check that would pass or fail on formatting rather than meaning.",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "t === 'spirit/type/object/thinking/script.js?'"
+          },
+          {
+            "sentence": "The doc's 'no cost' claim is checked only by the absence of a cost key on one response, not on the models answer.",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "!('cost' in b)"
+          },
+          {
+            "sentence": "The doc does not state the default-row selection rule when no pairing is marked default.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "asks the named row's url, or the default row's"
+          },
+          {
+            "sentence": "The models test requires an exact body equality, so any provider reformatting would fail; the doc says the body goes as the provider sends it, which this does not test beyond identity.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "b.body === LOCALLIST"
+          },
+          {
+            "sentence": "The 200 KB test uses a constructed string and does not check the request is accepted beyond the caller's content length, nothing on the size limit boundary.",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "new Array(200 * 1024 + 1).join('a')"
+          },
+          {
+            "sentence": "The reasoning_effort medium mapping is tested for only the 'on' effort; the doc does not say what other effort values do beyond off.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "a.body.reasoning_effort === 'medium'"
+          },
+          {
+            "sentence": "Thinking-with-plugin behaviour is untested: the doc describes a row of no plugin only, leaving rows with a plugin unspecified.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "A row of no plugin is never sent a thinking field"
+          },
+          {
+            "sentence": "The exported verbs list exposes only complete and models; any reachable helper such as the module-level requireScript fallback is not mentioned in the doc.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "verbs: ['complete', 'models'],"
+          }
+        ]
+      }
+    ]
+  }
+}

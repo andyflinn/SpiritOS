@@ -1,0 +1,162 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js",
+        "hash": "684049b9c3a2a4d79a8de7d76b39c0b694db466f8d4722923f374fa672fce7d7",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796887514204,
+          "executionTime": 17450,
+          "tokensIn": 3602,
+          "tokensOut": 3770
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls judgedHash with garbage arguments (null, numbers, objects, empty string, non-existent script path)",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "function judged(rel, run) { const M = module_(); try { return M.judgedHash(rel, run); } catch (e) { return null; } }"
+          },
+          {
+            "sentence": "fileHash silently returns the hash of an empty string when a file is unreadable, so a missing script, test or spec is hashed as empty and nothing documents or tests this",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "try { return sha256(fs.readFileSync(file)); } catch (e) { return sha256(''); }"
+          },
+          {
+            "sentence": "No test covers a missing test/script.js or test/script.md; the empty-file fallback is neither exercised nor documented",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "test('a change of the test alone changes the hash'"
+          },
+          {
+            "sentence": "The 'digest of the script is the sha256 of the bytes' test is tautological: it recomputes sha256 of the bytes itself and never checks the module's output against it",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const same = crypto.createHash('sha256').update(bytes).digest('hex');"
+          },
+          {
+            "sentence": "The test helper swallows exceptions and returns null, so error paths of judgedHash are never properly provoked and the failure is hidden",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "try { return M.judgedHash(rel, run); } catch (e) { return null; }"
+          },
+          {
+            "sentence": "The falsy-run fallback is undocumented and untested: an empty string run silently falls back to the real run instead of erroring",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const root = run ? String(run) : REAL_RUN;"
+          },
+          {
+            "sentence": "The 'real run' test only checks that two calls agree and are 64 hex; if the real files are missing both sides hash empty strings, so the test passes without reading the real script, test or spec",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "return (typeof a === 'string' && /^[0-9a-f]{64}$/.test(a) && a === b) || false;"
+          },
+          {
+            "sentence": "Order test only swaps script and test; swapping test and spec, or spec and script, is never tested, so the claimed order of all three is not fully verified",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "set(REL, t); set(TEST, s);"
+          },
+          {
+            "sentence": "The spec does not document the silent empty-file fallback in fileHash, nor that a missing file yields a valid-looking hash",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function fileHash(file) {"
+          },
+          {
+            "sentence": "The spec says the hash is the sha256 of the three digests joined in one more sha256, but no test checks this recipe; tests only compare inequality and equality",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return sha256(files.map(function (f) { return fileHash(path.join(root, f)); }).join(''));"
+          },
+          {
+            "sentence": "The spec does not document the backslash normalisation of the script path, which is untested",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "const rel = String(script).replace(/\\\\/g, '/');"
+          },
+          {
+            "sentence": "The byte test rewrites the file via utf8 decoding, which is lossy for non-UTF-8 bytes, so it does not prove the bytes are hashed as-is",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "set(REL, bytes.toString('utf8'));"
+          },
+          {
+            "sentence": "The spec claims cognitiveRules calls the same function, but nothing in this script or its test verifies or mentions that consumer",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "nobody else holds the recipe."
+          },
+          {
+            "sentence": "The module_ helper returns null on any load error, so the 'hands out a function' test can pass or fail for the wrong reason and load failures are not separately tested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function module_() { try { return SPIRIT.requireScript('spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js'); } catch (e) { return null; } }"
+          },
+          {
+            "sentence": "The spec states the sha256 covers each file 'whole', but no test checks truncation or appended content of a file is detected beyond a comment-only change",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const changed = after(REL, \"'use strict';\\nmodule.exports = 1;\\n// a comment, nothing else\\n\");"
+          },
+          {
+            "sentence": "Path handling for a script path with traversal or absolute components is undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const files = [rel, dir + '/test/script.js', dir + '/test/script.md'];"
+          },
+          {
+            "sentence": "The REAL_RUN depth of six '..' segments is hard-coded and undocumented; a move of the module breaks the real-run default silently",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const REAL_RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');"
+          },
+          {
+            "sentence": "The spec's 'must try to break' list includes a hash made of the stripped script, which is covered only indirectly by the comment test; no test checks that whitespace-only changes are detected",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "test('a change of the script alone changes the hash, though it is a comment only: it is the WHOLE file'"
+          },
+          {
+            "sentence": "The test file's cleanup swallows errors silently, so leftover planted files can affect later runs without notice",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });"
+          },
+          {
+            "sentence": "No test shows that a change of the spec alone is detected for the planted run's spec path specifically versus the real spec path; the real-run path is never changed",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const changed = after(SPEC, '# it\\n\\nthe spec, changed\\n');"
+          },
+          {
+            "sentence": "The spec's test description references only ./script.js and does not mention the test's real-run check depends on the real repository layout",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "Its test is `./script.js`; the module is `../script.js`."
+          },
+          {
+            "sentence": "The module exports only judgedHash; no test checks that fileHash and sha256 stay unexposed, so the exported surface is unverified against the spec",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "module.exports = { judgedHash: judgedHash };"
+          }
+        ]
+      }
+    ]
+  },
+  "documentationAttempt": {
+    "script": "spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js",
+    "at": 1796888130215,
+    "state": "failed",
+    "by": "the job",
+    "why": "no answer came back in 615 seconds"
+  }
+}

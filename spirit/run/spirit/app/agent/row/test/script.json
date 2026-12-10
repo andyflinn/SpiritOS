@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/agent/row/script.js",
+        "hash": "132c01a381aa287117b0e0dd2ff488df75847128bc60dc3c842309862915c62d",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796887064317,
+          "executionTime": 36950,
+          "tokensIn": 15384,
+          "tokensOut": 8140
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Test for 'an add the table's own check refuses writes no row' never calls add; it only counts existing rows and passes on a fixed number",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "return before === 2 ? true : false;"
+          },
+          {
+            "sentence": "Spec requires a table's description column to be dropped at start; script only ADDs missing columns and never drops any, so the 'No description' requirement is not implemented",
+            "severity": 0.9,
+            "confidence": 0.85,
+            "quote": "if (has.indexOf(f) === -1) db.exec('ALTER TABLE ' + t + ' ADD COLUMN ' + column(f));"
+          },
+          {
+            "sentence": "No test calls any verb with garbage arguments (null, arrays, strings, numbers); the accepts guard is never exercised",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); },"
+          },
+          {
+            "sentence": "def.boost is a reachable hook that changes ranking, but it is neither in the spec's def shape nor tested",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "const worth = typeof def.boost === 'function' ? Math.min(1, Math.max(0, Number(def.boost(row)) || 0)) : 1;"
+          },
+          {
+            "sentence": "No test covers the description drop requirement (goal/G41.21), so the doc claim is unverified and the missing behaviour goes unnoticed",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "### No description (goal/G41.21)"
+          },
+          {
+            "sentence": "Test for secret not searched can never fail on score: items carry no probability or score field, so the verdict reduces to 'not first', and the threshold check is dead",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "Number(i.probability || i.score || 0) > 0"
+          },
+          {
+            "sentence": "The accepts function is exposed through verbs but neither documented in the spec nor tested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); },"
+          },
+          {
+            "sentence": "Search narrowing compares raw stored values of every field, including secret fields, letting a caller probe a secret by narrowing; the doc says a secret is never searched",
+            "severity": 0.8,
+            "confidence": 0.6,
+            "quote": "if (narrow.some(function (f) { return String(r[f] == null ? '' : r[f]) !== String(stored(f, a[f])); })) return;"
+          },
+          {
+            "sentence": "def.shows is in the spec's def shape but no test exercises it",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (def.shows) Object.assign(out, def.shows(out));"
+          },
+          {
+            "sentence": "def.check runs for get, delete and search as well as add and set, with partial or search arguments; the spec only describes it as an add/set refusal and no test covers the other verbs",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const why = def.check ? def.check(a, db) : '';"
+          },
+          {
+            "sentence": "The required field copy returned by rowTable is untested, though the spec names it as a requirement",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "required: required.slice(),"
+          },
+          {
+            "sentence": "Malformed stored JSON in a list field is silently replaced by an empty list; undocumented and no test sends bad JSON",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { return JSON.parse(text || '[]'); } catch (e) { return []; }"
+          },
+          {
+            "sentence": "Test 'the table's own check is asked before the row is made' only shows that check was called with the last add's args; it does not prove ordering before the write",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return X.checked && X.checked.label === 'Second' ? true : false;"
+          },
+          {
+            "sentence": "sqlType and numberDefault special-case probability, temperature and integer rules; these branches and the spirit/app/agent number path are undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (r === 'spirit/type/number/probability/script.js' || r === 'spirit/type/number/temperature/script.js') return 'REAL';"
+          },
+          {
+            "sentence": "takes.search accepts secret fields as narrowing arguments, which the doc and tests never exclude",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "search: Object.assign({ text: 'text?' }, Object.keys(fields).reduce(function (o, f) {"
+          },
+          {
+            "sentence": "The more flag and the ANSWER_MAX bound on search answers are never tested with enough rows to trigger them",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "const SEARCH_ROOM = limits.ANSWER_MAX - Buffer.byteLength(JSON.stringify({ items: [], more: false }), 'utf8');"
+          },
+          {
+            "sentence": "Test for the check words uses an unanchored regex that loosely matches the message, and the 'op' test matches any text containing 'op'",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return handed.refusal === 'no-such-argument' && /op/.test(handed.why) ? true : false;"
+          },
+          {
+            "sentence": "Test 'the row holds its private key...' checks only that seal keys are truthy, not that they are valid keys, so it is sloppy",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "String(raw.sealPublicKey) && String(raw.sealPrivateKey) && raw.sealPublicKey !== raw.id"
+          },
+          {
+            "sentence": "Search answers rows that match no word at all (near-zero score still seated), so 'every row that fits' is broader than a word search; not documented and not tested",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), { key: row.id, label: JSON.stringify(slim) });"
+          },
+          {
+            "sentence": "Any verb error code other than no-such-argument is silently mapped to bad-request; this mapping is undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (bad) throw refuse(bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request', bad.message);"
+          },
+          {
+            "sentence": "Test for a refused stray argument does not check that no row was written, although the spec says a refused add writes no row",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return stray.refusal === 'no-such-argument' && /verb/.test(stray.why) ? true : false;"
+          },
+          {
+            "sentence": "Test 'a value no row holds' passes an existing row id as the parentId value, so it does not test an absent value directly as named",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const none = call(KD.kids.verbs.search, { text: '', parentId: KD.b1 });"
+          },
+          {
+            "sentence": "Existing columns whose type or NOT NULL rule differs from def are never reconciled; only missing columns are added, and this is undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "Object.keys(fields).forEach(function (f) { if (has.indexOf(f) === -1) db.exec("
+          },
+          {
+            "sentence": "Spec says the table orders its rows and the test does not check the ORDER BY label, id behaviour; the ordering is undocumented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "all: db.prepare('SELECT * FROM ' + t + ' ORDER BY label, id'),"
+          },
+          {
+            "sentence": "Spec's publish requirement for set and add is tested, but publish failures and a missing publish callback are not covered or documented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "publish({ agent: { table: name, row: shown(q.get.get(key.publicKey)) } });"
+          }
+        ]
+      }
+    ]
+  }
+}

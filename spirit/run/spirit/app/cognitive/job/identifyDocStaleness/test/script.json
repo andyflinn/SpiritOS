@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/cognitive/job/identifyDocStaleness/script.js",
+        "hash": "1f45f2be8160b7cb3849ce30227b03c0455a17a71572b91962db033820882d67",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796888130606,
+          "executionTime": 22890,
+          "tokensIn": 16370,
+          "tokensOut": 5193
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "the spec says the job file gives severity in five fixed steps (0.1, 0.3, 0.5, 0.7, 0.9), but the test expects a 0 to 1 range and says the five steps were replaced by a relative ranking",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "gives the severity in five steps (0.1, 0.3, 0.5, 0.7, 0.9)"
+          },
+          {
+            "sentence": "the spec promises a failed agent run keeps test/script.json byte for byte, but the test expects a documentationAttempt failure note written into that file",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "A script whose agent run fails keeps its `test/script.json` byte for byte"
+          },
+          {
+            "sentence": "the spec gives the model's answer as JSON {gaps:[{sentence, severity}]}, but the tests require confidence and quote on every gap",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "JSON `{gaps: [{sentence, severity}]}`, is checked and filed as `documentationJudged`"
+          },
+          {
+            "sentence": "the spec does not document the confidence and quote fields that the filed gaps carry",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "the model's two gaps, each with sentence, severity, confidence and quote"
+          },
+          {
+            "sentence": "the spec does not document the documentationAttempt failure record written on every failed or rejected answer",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "An answer that is no valid JSON of that kind (no JSON, a severity outside 0 to 1) files nothing."
+          },
+          {
+            "sentence": "the spec does not document the sorting of filed gaps by confidence, nor the order kept among equal confidences",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "the gaps are filed sorted by confidence, the surest first"
+          },
+          {
+            "sentence": "the spec does not document the four-run retention limit, newest first",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "a script keeps its newest four runs, newest first"
+          },
+          {
+            "sentence": "the spec does not say the job prompt must ask for confidence and a quote, which the prompt test checks",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "its prompt asks every gap for a confidence from 0 to 1"
+          },
+          {
+            "sentence": "no test calls run or complain with garbage arguments such as non-string, missing or malformed script or answer values",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "door(APP + '.run', { script: script })"
+          },
+          {
+            "sentence": "the spec does not document the progress messages (estimating, byte counts, time left) the job emits",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "says \"estimating\" before its first script is finished"
+          },
+          {
+            "sentence": "the spec does not document that a run keeps the prompt text and the callback head beside the hash",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "a run keeps the callback\\'s own head as it came"
+          },
+          {
+            "sentence": "the spec does not document the old-shape migration: a file with hash and gaps straight under the field is re-judged and its gaps replaced",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "it was never judged, and it is filed as a run, the old gaps not kept"
+          },
+          {
+            "sentence": "the spec does not document that a gap with an empty or missing quote is still filed",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "a gap whose quote is empty or missing is still filed"
+          },
+          {
+            "sentence": "the spec does not document the tie rule: equal severity keeps the first entry's confidence and quote",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "keeps the first entry\\'s confidence and quote"
+          },
+          {
+            "sentence": "the prompt test checks only loose words (export, spec, test) and does not verify the per-export pairing it claims",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (/export/i.test(p) && /spec/i.test(p) && /test/i.test(p)) || false;"
+          },
+          {
+            "sentence": "the spec does not document that a not-answered complain reply files no run and notes a failure",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "complain with a not answered reply files no run and notes the failure"
+          },
+          {
+            "sentence": "the confidence prompt check accepts any prompt containing a bare 0 or 1, so the spread requirement is barely tested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "/\\b1\\b/.test(p) && /\\b0\\b/.test(p)"
+          },
+          {
+            "sentence": "the run.json test compares JSON.stringify output, which is key-order dependent and brittle",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "JSON.stringify(j.request) === '{\"script\":\"spirit/type/string/scriptSelect/script.js\"}'"
+          },
+          {
+            "sentence": "the else branch of the script's require check, window.spirit.requireScript, is never exercised by any test",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "else window.spirit.requireScript('spirit/app/cognitive/job/identifyDocStaleness/client/script.js');"
+          },
+          {
+            "sentence": "the spec does not document that complain with a plain-words answer, no JSON, files no run",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "complain with an old-style answer, plain words and no JSON, files no run and notes the failure"
+          },
+          {
+            "sentence": "the spec does not document that a script whose run is still waiting leaves its test/script.json untouched",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "while the model has not answered, nothing is in the test/script.json"
+          },
+          {
+            "sentence": "the spec does not document that a gap whose quote is found in no file is still filed",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "a gap whose quote is found in none of the script, its test and its spec is still filed"
+          },
+          {
+            "sentence": "the spec does not document the 5 second retry on already-running in the run path",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "r.body.code === 'already-running' && Date.now() < stop"
+          },
+          {
+            "sentence": "the concurrency test relies on a 30ms stand-in model, so it may never overlap two runs and cannot prove one at a time",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "said.indexOf('MARKSLOW') !== -1 ? 2500 : 30"
+          },
+          {
+            "sentence": "the spec does not document the requirement that the three files are sent whole, with script, test and spec text, as one prompt",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "the three whole files in it"
+          },
+          {
+            "sentence": "the spec claims complain refuses what is no script, but refusal leaves no error reason the test checks",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "`complain` refuses what is no script."
+          },
+          {
+            "sentence": "the spec does not mention the verb complain answering {} as a full contract for the answer reply",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "`complain` takes `script` and `answer` (an agentReply) and answers `{}`"
+          }
+        ]
+      }
+    ]
+  }
+}

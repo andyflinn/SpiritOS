@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/DEBUG/headLessBrowser/script.js",
+        "hash": "193535a2dcbf84c91e353b6b82a58861161b3126c81a3f58351c315ecd096854",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796886722874,
+          "executionTime": 20706,
+          "tokensIn": 4719,
+          "tokensOut": 4498
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the page loads /spirit.js but the script emits /spirit/script.js; the test checks the wrong path too, so the doc is untrue about the script",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "'<script src=\"/spirit.js\">' (spec) vs '<script src=\"/spirit/script.js\"></script>' (script)"
+          },
+          {
+            "sentence": "Doc says the page links /shell.css but the script links /spirit/shell/shell.css",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "'<link rel=\"stylesheet\" href=\"/spirit/shell/shell.css\" />\\n'"
+          },
+          {
+            "sentence": "Doc describes an app mount (spirit.shell.activateApp, api, render, no-such-verb) that the script never implements and no test exercises",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "An app (`spirit.shell.activateApp`): mounted into the box with an api"
+          },
+          {
+            "sentence": "Undocumented rule: script rejects an element that has a verbs object, and no test exercises this branch",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "(el.verbs && typeof el.verbs === \"object\")"
+          },
+          {
+            "sentence": "No test calls make with garbage arguments (undefined, null, missing module, non-string module)",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "function make(o) {\n  if (o.ext !== 'html') return Promise.resolve(null);"
+          },
+          {
+            "sentence": "Doc claims app behaviour (rendered, verb asks branch, refuses no-such-verb) with no test verifying it",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "the api's `verb` asks the spirit object's branch and refuses a verb that is not there with `no-such-verb`"
+          },
+          {
+            "sentence": "The 'no element' test passes undefined from requireScript, so it hits only the !el branch; the missing-create and verbs branches are untested",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "mountIn(page.body, function () {})"
+          },
+          {
+            "sentence": "Doc's 'what its test must try to break' lists an app mounted and never rendered; no test covers it",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "an app mounted and never rendered"
+          },
+          {
+            "sentence": "Error paths of failed() are not provoked: create throwing, create resolving to a non-object, startPage rejecting; none documented",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "function failed(e) { report.state = \"failed\"; report.error = String((e && e.message) || e || \"failed\"); }"
+          },
+          {
+            "sentence": "Doc says options are refused/tested for elements, but no test hands options to create and the script never handles them",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "Options handed to an element"
+          },
+          {
+            "sentence": "Test for activateApp absence is a grep of the script text, not a behaviour check; sloppy and undocumented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "!/spirit\\.shell[^;\\n]*activateApp/.test(c)"
+          },
+          {
+            "sentence": "Doc does not mention that a non-function destroy leaves report.destroy null; untested branch",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (m && typeof m.destroy === \"function\") report.destroy = function () { return m.destroy(); };"
+          },
+          {
+            "sentence": "Test for an element's destroy checks via mock counter only; no test that destroy is absent-safe when element returns no destroy",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "return el.calls.destroyed === 1 || false;"
+          },
+          {
+            "sentence": "make with a module lacking a slash or with odd ext case is not tested or documented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const name = o.module.slice(o.module.lastIndexOf('/') + 1);"
+          },
+          {
+            "sentence": "mountIn uses a fixed 20 setImmediate ticks as settle; slow promise chains can make tests read state too early, undocumented flakiness risk",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); });"
+          },
+          {
+            "sentence": "Doc's quote of Andy names the script tag as /spirit.js, mismatching the actual loader path used in the script and test",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "<script src=\"/spirit.js\"> and the most minimal"
+          },
+          {
+            "sentence": "Module name is inserted unescaped into the title, although the spirit mock exposes escapeHtml and the script ignores it",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "'<title>' + name + '</title>\\n'"
+          },
+          {
+            "sentence": "Test harness mock exposes callOutcome, escapeHtml and thing that no test or script uses; dead scaffolding undocumented",
+            "severity": 0.2,
+            "confidence": 0.45,
+            "quote": "escapeHtml: function (s) { return String(s); },"
+          },
+          {
+            "sentence": "Doc lists a file placing nothing said mounted as a break case; the test only checks the failed state, not the absence of a mounted claim",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "a file that places nothing said mounted"
+          },
+          {
+            "sentence": "File name is embedded via JSON.stringify inside an inline script without escaping '</script>', undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "'var file = ' + JSON.stringify(file) + ';\\n'"
+          },
+          {
+            "sentence": "Doc says 'no comments' but does not state the test's comment check is a loose regex that excludes any // preceded by colon, quote or backslash",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "/(^|[^:\"\\\\])\\/\\/|\\/\\*/.test(inline)"
+          },
+          {
+            "sentence": "Test 'the page puts no name on the window' is weighted 0.6 but only checks an added-keys list that the mock itself defines, so it is weakly verified",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "added: Object.keys(win).filter(function (k) { return WIN_KEYS.indexOf(k) === -1; })"
+          },
+          {
+            "sentence": "make's HTML type and page are not tested for a non-string module or ext value of 'HTML'",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (o.ext !== 'html') return Promise.resolve(null);"
+          },
+          {
+            "sentence": "Script requires ../../script.js at top for side effects; it is undocumented and unused by the mount page logic",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "require('../../script.js');"
+          },
+          {
+            "sentence": "Doc says element is created with the box alone, but the script never checks create's arity; the test only inspects the mock's call",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "el.create(box)"
+          },
+          {
+            "sentence": "Doc's page spec omits that the inline script is wrapped in an IIFE, so no window names leak; not documented as a requirement",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "'(function () {\\n' +"
+          },
+          {
+            "sentence": "Doc claims the module is loaded alone per rule/26, but the test only checks one required path, not that no other script is required on failure paths",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "JSON.stringify(el.calls.required) === JSON.stringify(['spirit/element/zzThing.js'])"
+          }
+        ]
+      }
+    ]
+  }
+}

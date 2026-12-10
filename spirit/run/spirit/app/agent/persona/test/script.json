@@ -1,0 +1,155 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/agent/persona/script.js",
+        "hash": "07d37a3644152785d1e0b7dba0e52f9b5c518effa56eae513f171510eb8a0052",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796887041102,
+          "executionTime": 22521,
+          "tokensIn": 10352,
+          "tokensOut": 5307
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says the table is served by server.js, but the script is script.js and the test checks script.js, so the doc is untrue about the script file.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "It has `server.js`, `list.js` and `row.js`."
+          },
+          {
+            "sentence": "The script lists temperature in the search output, but the doc says a search answers only id, icon and label.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "listed: ['icon', 'label', 'temperature'],"
+          },
+          {
+            "sentence": "The test named 'it has server.js, and list.js and row.js' checks for DIR/script.js, not server.js, so the test contradicts the doc's file name.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "const files = [path.join(DIR, 'script.js'), path.join(EL, 'list', 'script.js'), path.join(EL, 'row', 'script.js')];"
+          },
+          {
+            "sentence": "The search test expects temperature in the listed keys, so it confirms the script behaviour that the doc contradicts; the doc was not updated.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "JSON.stringify(Object.keys(listedRow).sort()) === '[\"icon\",\"id\",\"label\",\"temperature\"]'"
+          },
+          {
+            "sentence": "The temperature field is defined in the script with a shared type, but no test checks its range or validity, and the doc never describes it.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "temperature: 'spirit/type/number/temperature/script.js?'"
+          },
+          {
+            "sentence": "The grant test is tautological: dropped stays empty whether or not the script touches grants, because the script never calls dropJob.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "return dropped.length === 0 && (call(X.t.verbs.delete, { id: X.added.id }).id === X.added.id) && dropped.length === 0 ? true : false;"
+          },
+          {
+            "sentence": "The helper call() catches every exception and turns it into a refusal, so a real bug passes the refusal tests as a valid refusal.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "function call(verb, a) { try { return verb.handler(a); } catch (e) { return { refusal: e.refusal || true, why: (e.extra && e.extra.why) || e.message }; } }"
+          },
+          {
+            "sentence": "No test calls the verbs with garbage arguments (null, numbers, missing or non-string ids), though the doc requires garbage-input checks.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "call(X.t.verbs.get, { id: B.pid });"
+          },
+          {
+            "sentence": "The doc's column list in Requirements omits temperature, though the script and the later section include it, so the doc is internally inconsistent.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "Its columns are the key set, the icon and label, then `persona` and `model` (below), and nothing else."
+          },
+          {
+            "sentence": "The bundle test swallows any exception from the set call, so a crash on a bundle field passes silently.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { call(X.t.verbs.set, { id: B.pid, bundle: '7' }); } catch (e) {  }"
+          },
+          {
+            "sentence": "The model field is a key, but no test tries an invalid or non-existent model key, and the doc does not say what happens.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "model: 'key?'"
+          },
+          {
+            "sentence": "The doc says the branch is `<node>/agent/persona`, but the test expects 'spirit.app.agent/persona', so the test and doc disagree on the branch path.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "X.BRANCH = 'spirit.app.agent/persona';"
+          },
+          {
+            "sentence": "The model-keeping test ignores the result of the set call and only checks the later get, so a failing set goes unnoticed.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "call(X.t.verbs.set, { id: B.pid, model: M });"
+          },
+          {
+            "sentence": "The doc says each verb is its own, but the test only checks that each verb has a handler function, not that the verbs are distinct.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return t && t.verbs && ['add', 'set', 'delete', 'get', 'search'].every(function (v) { return !!t.verbs[v] && typeof t.verbs[v].handler === 'function'; })"
+          },
+          {
+            "sentence": "The refusal tests are not checked for the error kind; a refusal is any truthy value, so an unrelated refusal would pass.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return [V.noIcon, V.noLabel, blank].every(function (r) { return r.refusal && !r.id; }) && rowsNow() === V.before ? true : false;"
+          },
+          {
+            "sentence": "The doc claims there is no description column, but no test checks for a description column or field directly; it is only covered by the total column count.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return X.cols.length === 9 ? true : false;"
+          },
+          {
+            "sentence": "The doc does not mention that the search label is returned as a JSON string, which the test depends on via JSON.parse.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "map(function (i) { return JSON.parse(i.label); })"
+          },
+          {
+            "sentence": "The temperature column is tested only for existence, and the doc's 'temperature' claim is backed only by the box v18 citation, not by any value test.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "test.run('the persona table has a temperature column (box v18, point 11)', 0.2, function () { return has('temperature'); }, test.limit.quick);"
+          },
+          {
+            "sentence": "The doc requires that a persona text not be edited in a one-line field, but no test checks the persona field kind beyond the editor field list, and the doc omits that check.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "['persona', 'code', '']"
+          },
+          {
+            "sentence": "The description-absence requirement and the one-line field break are not directly tested, and the test-file header only lists tests the doc never mentions.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "test.run('the persona table has no other column', 0.2, function () { return X.cols.length === 9 ? true : false; }, test.limit.quick);"
+          },
+          {
+            "sentence": "The script passes ctx.publish and ctx.db to rowTable and ignores dbFile and tables, so the interface it reads from ctx is undocumented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return rowTable(ctx.db, {"
+          },
+          {
+            "sentence": "The test for the spawned subprocess returns false when the object is not returned, and the script's exposure of a bare function is not guarded by a garbage-argument check.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;"
+          }
+        ]
+      }
+    ]
+  }
+}

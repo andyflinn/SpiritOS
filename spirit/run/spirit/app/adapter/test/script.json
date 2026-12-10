@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/adapter/script.js",
+        "hash": "33bcc666f1a9595ddb21edabedb472a19bdd4ee2e8d388e4b55745793e1ccf22",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796886862066,
+          "executionTime": 21338,
+          "tokensIn": 12548,
+          "tokensOut": 4882
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says a server's door lives in spirit/state/<name>/, but on Linux pipePathFor delegates to the tempFolder doorPath, and the test asserts the door is in the temp folder.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "return spirit.requireScript('spirit/tempFolder/script.js').doorPath(rootDir, d);"
+          },
+          {
+            "sentence": "No test calls the exposed functions with garbage arguments (null, non-object body, bad app name, non-string name) to check refusal.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "if (!isPlain(body) || Object.keys(body).length !== 1) return Promise.resolve(error('bad-request'"
+          },
+          {
+            "sentence": "Spec and test name 'appClient.js', a file that does not exist; the script under test is spirit/app/adapter/script.js.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "test.run('appClient.js loads no app\\'s api.js, nor any of its code'"
+          },
+          {
+            "sentence": "Windows pipe naming is required by the spec (own pipe name), but no test exercises the win32 branch of pipePathFor.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return '\\\\\\\\.\\\\pipe\\\\spirit-' + tag + '-app-' + spirit.dottedPath(d);"
+          },
+          {
+            "sentence": "Exported register() is never called by any test, and its reserved-name refusal and APP_RE rejection are undocumented and untested.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "register: function (name, pipe) {"
+          },
+          {
+            "sentence": "Exported serve(name, on) toggling a one-shot row off is neither tested nor documented in the spec.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "row.off = on === false;"
+          },
+          {
+            "sentence": "Exported apps() and servers() are undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "servers: function () { return Object.keys(table).filter(function (n) { return !table[n].oneShot && !table[n].off; }); },"
+          },
+          {
+            "sentence": "The 'handler-failed' error for non-JSON answers is never provoked by any test and is undocumented.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "try { body = JSON.parse(a.text); } catch (e) { return error('handler-failed', { app: row.app, why: 'not JSON' }); }"
+          },
+          {
+            "sentence": "The owner caller headers (X-Spirit-Owner, X-Spirit-Loopback, X-Spirit-Caller, X-Spirit-Label) are reachable but neither documented nor tested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (caller.owner === true && caller.loopback === true) h['X-Spirit-Loopback'] = '1';"
+          },
+          {
+            "sentence": "The no-app-code test is a weak regex on the file text: it only searches for the word 'api' near require, and misses requireScript of any other app code path.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "!/\\brequire(?:Script)?\\s*\\([^)]*\\bapi\\b/.test(own)"
+          },
+          {
+            "sentence": "Exported registerOneShot() is not tested directly, nor are its non-function start guard or its reserved-name refusal.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (!APP_RE.test(n) || !pipe || typeof start !== 'function') return false;"
+          },
+          {
+            "sentence": "The 'already-running' refusal for a second detached run is untested and undocumented in the spec.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (detach && row.running) return Promise.resolve(error('already-running', { app: row.app }));"
+          },
+          {
+            "sentence": "The path where row.start throws or returns no child (app-not-running) is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { child = row.start(row.pipe); } catch (e) { return Promise.resolve(error('app-not-running', { app: row.app })); }"
+          },
+          {
+            "sentence": "The job field set in register and registerOneShot is never read anywhere: dead code not marked for removal.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "table[n] = { app: n, pipe: String(pipe), job: null };"
+          },
+          {
+            "sentence": "Errors from child.kill() are silently swallowed with an empty catch, a sloppy path neither tested nor documented.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "try { child.kill(); } catch (e) {  }"
+          },
+          {
+            "sentence": "Test asserts the door path is at most 107 characters, but the script enforces no 107-character limit; the bound is assumed from tempFolder.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "a.length <= 107 && typeof b === 'string' && b.length <= 107"
+          },
+          {
+            "sentence": "The relay-side refusal app-answer-too-large (bytes/max extra) is not tested; the spec defers it while the code reports it.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (a && typeof a.bytes === 'number') { extra.bytes = a.bytes; extra.max = a.max; }"
+          },
+          {
+            "sentence": "The STATUS map includes 'app-request-too-large' 413, which is never produced by any path in this script; no test checks STATUS values.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "'app-request-too-large': 413,"
+          },
+          {
+            "sentence": "Spec says the adapter's doc is judged in appServerMount.md, while the test checks script.md for the door, pipePathFor and 107 claims; the doc claim is untrue of the script's location claim.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "/pipePathFor/.test(md) && /107/.test(md) && /socket/i.test(md)"
+          },
+          {
+            "sentence": "Test for the deadline loop in runOnce (retry on app-not-running until DOOR_WAIT_MS) is absent; the retry timing is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (a && a.refused === 'app-not-running' && !gone && Date.now() < deadline) {"
+          },
+          {
+            "sentence": "The refused-error handling block is duplicated in knock and runOnce, and the duplicate is untested in separate paths.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "const code = a && errors.byCode(a.refused) ? a.refused : 'app-not-running';"
+          },
+          {
+            "sentence": "The owner's loopback answer uses Infinity as answerMax, which is undocumented beyond the spec's ANSWER_MAX bypass wording and untested for non-owner or non-loopback callers.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "answerMax: caller && caller.owner === true && caller.loopback === true ? Infinity : ANSWER_MAX,"
+          },
+          {
+            "sentence": "The asked name validation APP_RE accepts dotted multi-segment names up to eight segments; no test covers the dotted-name acceptance or rejection of over-long names.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const APP_RE = /^[A-Za-z0-9_-]{1,64}(\\.[A-Za-z0-9_-]{1,64}){0,7}$/;"
+          },
+          {
+            "sentence": "The one-shot queue serializes calls via row.queue, but the spec's serial-run guarantee is tested only with status and the seen/most counters, not for a failing predecessor blocking the queue.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "row.queue = turn.then(function () {}, function () {});"
+          },
+          {
+            "sentence": "Spec says the node starts every app server as appServer.js, but the script's own fallback path for one-shot is only visible through the test's cmdline regex; the doc does not state the fallback when the script path is absent.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "return spirit.requireScript('spirit/tempFolder/script.js').doorPath(rootDir, d);"
+          }
+        ]
+      }
+    ]
+  }
+}
