@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/provider/offer/list/script.js",
+        "hash": "c23cea5d1f91e44f405e34fa5b65d763ef26709a891476d223aefacd50402298",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907906733,
+          "executionTime": 24253,
+          "tokensIn": 8564,
+          "tokensOut": 5301
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The provider-only narrowing test is non-discriminating: beta has no pairings, so '(no pairings)' appears even if the provider filter is broken.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "test.run('the mounter\\u2019s provider narrows what is offered'... mount('e', { face: 'dropdown', provider: W.beta })"
+          },
+          {
+            "sentence": "The refusal test accepts any text matching /required|icon|label/, so it does not verify the node's actual reason and would pass on unrelated page text.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return /required|icon|label/i.test(String(await page(\"T.shown('g', '.job-manifest-note')"
+          },
+          {
+            "sentence": "Garbage arguments are never tested: no call to create with missing host, null options, or unknown face, though the test must try to break the interface.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function create(host, options) { var gone = false; ... mount(host, options || {})"
+          },
+          {
+            "sentence": "The successful add path (clear icon and label, refresh list) is never tested, yet the spec says the form adds a pairing.",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "function add() { say(null); return ANSWER[BRANCH].add(...).then(function () { icon.clear(); label.value = ''; list.refresh(); }, say);"
+          },
+          {
+            "sentence": "Spec says an add with no provider must be refused and the test list says it must be tried, but no test presses Add without a provider; the pane test only checks the button is absent.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "test.run('in a pane of no one provider there is no Add'... === false"
+          },
+          {
+            "sentence": "The load-failure path that writes 'Pairings could not be loaded.' is neither tested nor documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function () { host.textContent = 'Pairings could not be loaded.'; }"
+          },
+          {
+            "sentence": "The doc omits the options face, placeholder, all, open, and pick, which are reachable through the exposed create interface, and the open override path is untested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "var openOver = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };"
+          },
+          {
+            "sentence": "The details feature that opens an offer detail in a layer (openOne) is reachable but neither documented nor tested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "details: openOne,"
+          },
+          {
+            "sentence": "The default api of API ('spirit/api/openaiChat') applied when ofApi is unset in pane mode is undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "var api = String(o.ofApi || API);"
+          },
+          {
+            "sentence": "No test checks that a provider set by the mounter is hidden from the user while the filter still narrows, when only provider is set (the api-only and both-set cases are the only ones covered).",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "selectors.push({ name: 'provider', element: root, ... }) only when !o.provider"
+          },
+          {
+            "sentence": "The iconPick show method is never called, making it dead code not marked for removal in the doc.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "show: function (v) { if (String(v || '') !== held) make(v); }"
+          },
+          {
+            "sentence": "The Default and delete columns rendered via the row element are neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "{ field: 'default', label: 'Default' }, { field: 'delete', label: '' },"
+          },
+          {
+            "sentence": "The reason helper's fallbacks ('not done', e.refusal, e.message) are never exercised by any test.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done');"
+          },
+          {
+            "sentence": "The doc's 'destroy empties its container' claim is tested only for pane mode; the dropdown destroy path (drop) is untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return { refresh: function () { list.refresh(); }, destroy: function () { list.destroy(); theirs.destroy(); host.innerHTML = ''; } };"
+          },
+          {
+            "sentence": "The destroy test depends on mount 'g' created by an earlier test, so it is order-coupled and fails if run alone.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "var m = T.mounts.g; if (!m || !m.made) return false; m.made.destroy();"
+          },
+          {
+            "sentence": "The glyph type script is required at load but never used by this script; this dead dependency is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "window.spirit.requireScript('spirit/type/string/glyph/script.js');"
+          },
+          {
+            "sentence": "The api dropdown's firstOfItsApi filter (listing each api once) is an undocumented behavior with no test.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "function firstOfItsApi(r) { ... return handle.rows().every(...) ? 1 : 0; }"
+          },
+          {
+            "sentence": "Errors are swallowed silently by keepAnswer's empty rejection handler, with no doc of this and no test showing a failed module load.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "The doc says the pane's Add form shows only for one provider, but no test verifies the form is visible when a provider is set in pane mode.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!provider) form.root.style.display = 'none';"
+          },
+          {
+            "sentence": "Test 'with neither filter set' only checks that labels exist, not that the selectors filter any results.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (!!(await says('b', 'all apis')) && !!(await says('b', 'all providers'))) || false;"
+          },
+          {
+            "sentence": "The test 'a provider picked ... leaves only that provider's pairings' relies on text absence and a '(no pairings)' string that is trivially true for beta.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "const none = await says('h', '(no pairings)');"
+          },
+          {
+            "sentence": "The pane 'Add' test presses the button by text without checking the request payload sent to the node, so the provider and api passed are unverified.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "ANSWER[BRANCH].add({ api: api, provider: provider, icon: icon.value(), label: label.value })"
+          },
+          {
+            "sentence": "Test timeouts use fixed sleep calls (300, 500 ms), making the assertions timing-dependent and flaky.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "await sleep(500);"
+          },
+          {
+            "sentence": "The test titled 'a pick is told to pick' does not verify the key argument's meaning, and the pick callback's optional nature is untested.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },"
+          },
+          {
+            "sentence": "The dropdown with the api filter set is tested only via the 'all apis' absence, not that the mounter's api filter is applied to picked results.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "filters: api || provider ? [{ name: 'mounter', when: function () { return false; }"
+          },
+          {
+            "sentence": "The dependency on ANSWER[BRANCH].client.handle('rows') is shared across instances and undocumented, so mounts share a data handle without test coverage.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "data: ANSWER[BRANCH].client.handle('rows'),"
+          },
+          {
+            "sentence": "The mounted form's label input is attached to the string type script but its validation (maxLength 128) is untested.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "input.maxLength = 128;"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/icon/list/script.js",
+        "hash": "0e149f1635bedd9aa841064c3b65d3b4b667e627f8c957ffe15e1497beeaa1e3",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907680596,
+          "executionTime": 22019,
+          "tokensIn": 10548,
+          "tokensOut": 5090
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The test 'it reads that file and no other' only filters loadFile calls ending in iconSet.json, so other reads are never caught.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "asks: (window.__asks || []).filter(function (p) { return /iconSet\\.json$/.test(p); })"
+          },
+          {
+            "sentence": "The exported function set (readSet) is never called by any test; only the SET string is checked.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "module.exports = { create: create, set: readSet, SET: SET };"
+          },
+          {
+            "sentence": "No test calls create or set with garbage arguments (null host, non-function options, malformed opts).",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function create(host, opts) {\n    var o = opts || {};"
+          },
+          {
+            "sentence": "Malformed JSON or non-object file content is silently turned into an empty set; no test covers a malformed set file, and the spec's 'refusal not kept as empty set' is untested here.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "var set = JSON.parse(text);\n      if (!set || typeof set !== 'object') return {};"
+          },
+          {
+            "sentence": "The catch in load() swallows every error and returns {} without any test or doc mention of the failure path.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "}).catch(function () { reading = null; return {}; });"
+          },
+          {
+            "sentence": "The iconRows filter that drops glyphs via T.isValid is undocumented and untested; its try/catch silently drops entries.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g]; } catch (e) {  }"
+          },
+          {
+            "sentence": "Duplicate requireScript calls for the same paths (search/icon/row, search, icon) are redundant and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (window.spirit.requireScript) ['spirit/element/search/icon/row/script.js', 'spirit/element/search/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+          },
+          {
+            "sentence": "The returned object exposes value, row, refresh, redraw, reload and destroy, none documented in the spec and only partly tested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "reload: function () { return load(); },"
+          },
+          {
+            "sentence": "made.value and made.row are set in pick, but no test checks picking an icon.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "pick: function (row, key) { made.value = key; made.row = row;"
+          },
+          {
+            "sentence": "Options face, visible, all, placeholder, details and empty are passed through but are undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "details: typeof o.details === 'function' ? function (row, key) { o.details(row, key); } : undefined,"
+          },
+          {
+            "sentence": "The list reads the set through spirit.requireScript('spirit/fs/script.js') and f.loadFile, not through spirit.required.spirit.fs.api.loadFile as the spec requires.",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "return window.spirit.requireScript(p)"
+          },
+          {
+            "sentence": "The spec says the set is kept in spirit.required.spirit.data.fs.data.icons, but the script keeps it via F().icons.keep and F().handle('icons'); no test checks that cache location.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "F().icons.keep(set);"
+          },
+          {
+            "sentence": "The test that the list does not name the Icons app's file only searches for the full OWN path, so a shorter reference such as 'state/app/icons' would pass.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return source('spirit/element/search/icon/list/script.js').indexOf(OWN) === -1 ? true : false;"
+          },
+          {
+            "sentence": "The iconRow type require is undocumented and relies on the iconRow script existing; the doc never mentions this dependency.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "keepAnswer('spirit/type/object/iconRow/script.js');"
+          },
+          {
+            "sentence": "keepAnswer swallows rejections of the required module silently; a failed require leaves ANSWER undefined with no test or doc.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "When the cache or fs is unavailable, the list never appears and only the host text is set, a path not exercised by any test.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "host.textContent = 'The icons could not be loaded.';"
+          },
+          {
+            "sentence": "Test 'the file was read once for both lists' depends on earlier test state (window.__asks accumulated across tests), a sloppy order dependence not documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const asks = (await seen()).asks;\n  return asks.length === 1 ? true : false;"
+          },
+          {
+            "sentence": "made() swallows errors and returns null, so list creation failures are hidden as a plain failed check.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return chrome.evaluate(MAKE + '()').catch(function () { return null; });"
+          },
+          {
+            "sentence": "The watch recording filters to iconSet.json and 'the tree', so watches on other paths are hidden from the 'watches the file's row and the tree' check.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "watches: (window.__watches || []).filter(function (p) { return /iconSet\\.json$/.test(p) || p === \"the tree\"; })"
+          },
+          {
+            "sentence": "The row-element test has the same narrow full-path check, comments included, which misses partial references.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return source('spirit/element/search/icon/row/script.js').indexOf(OWN) === -1 ? true : false;"
+          },
+          {
+            "sentence": "The list is created via ANSWER['spirit/element/search/script.js'] which may not be loaded yet; no guard or test for that race.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "list = ANSWER['spirit/element/search/script.js'].create(host, {"
+          },
+          {
+            "sentence": "The 'could not be loaded' error message is not documented in the doc file.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "host.textContent = 'The icons could not be loaded.';"
+          },
+          {
+            "sentence": "The row element's Object.assign lets row.glyph override the key, an inconsistency with the list's glyph naming that no test checks.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "element: function (row, key) { return ANSWER['spirit/element/search/icon/row/script.js'].create(Object.assign({ glyph: key }, row)); },"
+          },
+          {
+            "sentence": "The name function's use of the first keyword is untested and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "name: function (row) { return String(row.glyph || '') + ' ' + String((row.keywords || [])[0] || ''); },"
+          },
+          {
+            "sentence": "The stamp comparison in the row watch callback is a timing-dependent guard that no test isolates; a changed file with the same stamp could be skipped.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (row && (stampOf(row) !== readStamp || !held())) load();"
+          },
+          {
+            "sentence": "The tree watch reloads only when the path is empty and the set is missing; the reconnect behavior depends on this condition and the doc does not state it.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "var offTree = F().watch(function (p) { if (p === '' && !held()) load(); });"
+          },
+          {
+            "sentence": "The spec's 'face with no star reads no set file' test allows any non-string result to count as none, and a 10 s race timeout masks errors.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "new Promise(function (r) { setTimeout(function () { r(\"none\"); }, 10000); })"
+          },
+          {
+            "sentence": "Errors in the face login helper (faceOf) return an empty object silently, so the starred-face tests can fail without the cause being provoked or documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!code) return {};"
+          },
+          {
+            "sentence": "The 'ANSWER' cache is only set when requireScript succeeds; a face or fs failure leaves F() null, which create handles silently without a documented error path.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function F() { var b = ANSWER['spirit/fs/script.js']; return (b && b.client) || null; }"
+          }
+        ]
+      }
+    ]
+  }
+}

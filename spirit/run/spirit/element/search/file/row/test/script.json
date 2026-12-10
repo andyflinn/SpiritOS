@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/file/row/script.js",
+        "hash": "6026ceab73d330de1e72fc077368a8b276e108421ed160c0f1d3f6b62e314057",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907477401,
+          "executionTime": 33616,
+          "tokensIn": 14599,
+          "tokensOut": 7775
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls create() or the row's functions with garbage arguments (null, undefined, non-string path, numbers).",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "function create(row) {\n    var r = row || {};\n    var p = String(r.path || '');"
+          },
+          {
+            "sentence": "Spec and test say the element registers spirit.required.search.file.row.create / spirit.element.search.file.row.create, but the script only does module.exports = { create }; nothing is registered on the spirit object, and the spec and test disagree on the path.",
+            "severity": 0.9,
+            "confidence": 0.8,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The test 'spirit/iconSet.json is not reserved' is not described in the doc, which only lists spirit/client and spirit/contact/hub/script.js as uncoloured examples.",
+            "severity": 0.3,
+            "confidence": 0.8,
+            "quote": "row('spirit/iconSet.json', 'file')"
+          },
+          {
+            "sentence": "Doc claims spirit/client and spirit/contact/hub/script.js have no colour, but no test checks either path.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "(`spirit/client`, `spirit/contact/hub/script.js`)"
+          },
+          {
+            "sentence": "The spec's 'core flag kept' rule and the 'core flag dropped' break attempt are not tested: no test changes a core file without a core field and checks it stays core.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "D.takeJob(cmd({ op: 'changeFile', path: 'docs/a.md', size: 6 }));"
+          },
+          {
+            "sentence": "Unguarded access to window.spirit: if window.spirit is absent, these lines throw, while the rest of the script guards the same access.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "var storeReady = Promise.resolve(window.spirit.readyPromise);"
+          },
+          {
+            "sentence": "Unguarded requireScript loop at module load, duplicating the guarded keepAnswer calls above it; sloppy and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/word/script.js', 'spirit/element/fstat/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+          },
+          {
+            "sentence": "The core-name test matches /spirit-core/ and not the yellow colour; the script emits a style var(--spirit-core, #e6c200) and never emits a spirit-core class, so the test is loosely written.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return /spirit-core/.test(cc.name) && /core: write-protected/.test(cc.name)"
+          },
+          {
+            "sentence": "Doc says a gone file shows ❌, but no test checks the gone glyph; the removal test only checks the element leaves the list.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var glyph = v.gone ? '❌' : v.kind === 'folder' ? (v.open ? '📂' : '📁') : iconOf(v.path);"
+          },
+          {
+            "sentence": "The open action returns null when neither ctx.open nor ctx.launchApp exists; this path is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return null;\n        } },"
+          },
+          {
+            "sentence": "Doc claims a branch is bound lazily so an unrequested branch is absent from the spirit object; no test checks that absence.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "a branch is bound lazily, so one no file asked for is\nnot on the spirit object"
+          },
+          {
+            "sentence": "The 'another job's command or a command with no path writes nothing' test exercises the fs branch's translator, not this element; the spec attributes it to the element without noting that.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "D.takeJob({ id: 'j2', type: 'relay-presence', data: { command: { op: 'createFile', path: 'nope.txt' } } });"
+          },
+          {
+            "sentence": "Doc says the time is shown 'to the minute', but the script passes the full timestamp to local(); no test checks minute precision, only equality with local().",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return !T || !Number(ms) ? String(ms) : T.local(Number(ms));"
+          },
+          {
+            "sentence": "Doc says a folder is 📂 when open, but no test checks the open folder icon.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "(v.open ? '📂' : '📁')"
+          },
+          {
+            "sentence": "The remove action uses the bare global spirit while the rest of the script uses window.spirit or ANSWER; this inconsistency is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/fs/script.js'); })"
+          },
+          {
+            "sentence": "Error path of expandInfo (stat.ok === false returns null) is not tested and not documented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return { stat: stat && stat.ok === false ? null : stat };"
+          },
+          {
+            "sentence": "The formatBytes fallback 'n + B' is never exercised because the test copies the real formatBytes onto the spirit object; the fallback is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return typeof n !== 'number' ? '' : (f ? f(n) : n + ' B');"
+          },
+          {
+            "sentence": "The spec asks the test to try to break 'a name drawn unescaped', yet the test only checks escaping for one name and no hostile name (script tags, quotes) is tried.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return /📜/.test(cells.name) && /page&lt;1&gt;\\.html/.test(cells.name)"
+          },
+          {
+            "sentence": "Dispatch on a change with core false/true is not tested for the name cell's yellow core styling after a repaint; only the initial core create is painted.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "core: v.core === true, gone: false"
+          },
+          {
+            "sentence": "Error propagation of remove (fs.delete failure) is not tested or documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return s.delete({ path: el.row.path }); });"
+          },
+          {
+            "sentence": "The escapeHtml fallback is never exercised by the test, which always provides escapeHtml; the escaping fallback is untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;')"
+          },
+          {
+            "sentence": "The word colouring fallback returning an empty map when word.js is not loaded is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (parts[0] !== 'spirit' || !(ANSWER['spirit/word/script.js'] || {}).check) return Promise.resolve({});"
+          },
+          {
+            "sentence": "keepAnswer swallows rejections silently, so a failed requireScript leaves no trace; the error handling is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "The fallback listen path when word.js is not yet loaded (requireScript then listen, with a no-op rejection) is untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "else if (window.spirit.requireScript) Promise.resolve(window.spirit.requireScript('spirit/word/script.js')).then(listen, function () {  });"
+          },
+          {
+            "sentence": "The dispatch function's guard for a missing or late fs branch (fsReady.then(listen)) is untested; the spec does not mention a late-ready branch.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!off) fsReady.then(listen);"
+          },
+          {
+            "sentence": "The test suite mutates global.window and global.spirit with no teardown, which is undocumented and can leak state into later tests.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "global.window = { spirit: { readyPromise: Promise.resolve({}), element: {},"
+          },
+          {
+            "sentence": "The doc says the element requires the fs interface and that 'no data script' is loaded, but the test only checks absence of data.js in required paths, not that the page's real data set is absent.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "!loaded.some(function (p) { return /data\\.js$/.test(p); })"
+          }
+        ]
+      }
+    ]
+  }
+}

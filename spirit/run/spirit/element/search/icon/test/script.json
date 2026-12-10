@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/icon/script.js",
+        "hash": "cdb0d5c302f29c3a57867ecdba6aba255a599dbfc440464aec052922120481f5",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907726954,
+          "executionTime": 21233,
+          "tokensIn": 5043,
+          "tokensOut": 4731
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The 'reads the file and no other' test filters the recorded asks to /iconSet\\.json$/, so any other read of a different path is silently ignored and the 'and no other' claim is not verified.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": ".filter(function (p) { return /iconSet\\.json$/.test(p); });"
+          },
+          {
+            "sentence": "The 'nothing but the icons of that file' test compares only lengths, so a list with duplicated or wrong glyphs of equal count would pass.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return offered.length === want.length ? true : false;"
+          },
+          {
+            "sentence": "The refresh, redraw and destroy methods exposed on the returned root are reachable through the interface but are undocumented and untested.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "root.destroy = function () { list.destroy(); if (root.parentNode) root.parentNode.removeChild(root); };"
+          },
+          {
+            "sentence": "create does not validate its container or options, and no test calls create with garbage arguments such as a null container, non-array exclude, or unknown face.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function create(container, options) {\n    var o = options || {};"
+          },
+          {
+            "sentence": "The doc's requirement that it reads the file through spirit.required.spirit.fs.api.loadFile is not what the script does: the script never calls loadFile or requires fs, and the test patches window.spirit.requireScript('spirit/fs/script.js') instead.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "var a = window.spirit.requireScript(p);"
+          },
+          {
+            "sentence": "The options face, placeholder, all and empty are passed through to the list but are not documented and are not tested (only the default dropdown face is exercised except one pane case).",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "face: o.face === 'pane' ? 'pane' : 'dropdown',"
+          },
+          {
+            "sentence": "The root.row property set on pick, which exposes the picked row object, is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "root.row = row || null;"
+          },
+          {
+            "sentence": "If the list script has not loaded yet, create dereferences ANSWER[...] which is undefined and throws a TypeError; this failure mode is neither tested nor documented.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "var list = ANSWER['spirit/element/search/icon/list/script.js'].create(root, {"
+          },
+          {
+            "sentence": "keepAnswer silently swallows a rejected requireScript promise with an empty handler, so a load failure leaves ANSWER empty without any error; no test provokes this and the doc does not mention it.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "The script's exclude filter is implemented with a visible callback that returns true for a null row, a branch no test exercises and the doc never mentions.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "visible: exclude.length ? function (row) { return !row || exclude.indexOf(String(row.glyph || row.key || '')) === -1; } : undefined,"
+          },
+          {
+            "sentence": "The exclude option is exposed by create but the doc never mentions it as an option, and only one glyph is ever excluded in tests.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var exclude = Array.isArray(o.exclude) ? o.exclude.map(String) : [];"
+          },
+          {
+            "sentence": "The placeholder expression makes the initial value the placeholder whenever a value is given, an odd and undocumented behaviour that no test checks.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "placeholder: root.value || o.placeholder,"
+          },
+          {
+            "sentence": "The root.value property and its String coercion of the initial value are undocumented, and no test covers an initial value option.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "root.value = String(o.value || '');"
+          },
+          {
+            "sentence": "The 'selector left on the old path' break from the spec is not tested: no test asserts that the old file's icons are absent from the offered rows.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "want = glyphs.filter(function (g) { return g !== left; });"
+          },
+          {
+            "sentence": "The 'offers every icon' test checks membership only, not that the offered set equals the file's set, so extra rows (the spec's 'adds a row of the file' break) are not caught by it.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return missing.length === 0 ? true : false;"
+          },
+          {
+            "sentence": "The 'draws no list of its own' test looks for class names '.icon-selector-row, .icon-selector-list' that the script never creates, so it can pass vacuously; the script's own row markup is not verified.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "window.__root.querySelectorAll(\".icon-selector-row, .icon-selector-list\").length"
+          },
+          {
+            "sentence": "The pick test uses a fixed 300 ms timeout before counting changes, so a late second change or a delayed change would be missed; the 'more than one' break is not reliably tested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "setTimeout(function () { res(JSON.stringify({ value: window.__root.value, want: g, changes: n })); }, 300);"
+          },
+          {
+            "sentence": "The spec mentions 'Andy' quotes and the goal but the doc never lists the exclude, refresh, redraw and destroy surface that the script exposes, so the exposed interface is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The single-read test for a selector plus two lists counts reads only after rows appear, and the patch to loadFile is applied after the modules are required, so a read captured before the patch would make the once-count vacuous.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "var read = f.loadFile; f.loadFile = function (p) { window.__asks.push(String(p)); return read.apply(this, arguments); };"
+          },
+          {
+            "sentence": "The 'selector made together with the lists' test counts rows in the selector's own popup and never checks the two pane lists' rows, so the spec's 'the selector has all of it' is tested but the lists' contents are not.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const n = (await rows()).length;"
+          },
+          {
+            "sentence": "The 'draws no list of its own' check does not verify that the popup belongs to the icons list's dropdown, which the spec requires.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const own = await chrome.evaluate('window.__root.querySelectorAll(...)');"
+          },
+          {
+            "sentence": "The pick test's change listener is attached to window.__root.parentNode and never removed, and the test does not check bubbling beyond that single parent, so the 'bubbling' claim is only weakly verified.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "window.__root.parentNode.addEventListener(\"change\", function () { n += 1; });"
+          },
+          {
+            "sentence": "The test for the whole-page scenario depends on a real Chrome and returns false when none is found, a silent environment failure the doc does not mention as a limitation.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!where) return false;"
+          },
+          {
+            "sentence": "The spec's break 'a selector with two reads started before the first answers' is only checked after a full reload with one selector and two lists, not with concurrent selectors on the same page.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "await chrome.send('Page.navigate', { url: N.base + '/' });"
+          },
+          {
+            "sentence": "The 'if (root.style)' guard is dead defensive code: root is a freshly created div which always has a style object, and the doc does not mark it for removal.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "if (root.style) root.style.overflow = 'hidden';"
+          },
+          {
+            "sentence": "The test for the excluded glyph uses glyphs[0] as the excluded item and never checks an excluded glyph stays off the list in the pane face or after refresh.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return offered.indexOf(left) === -1 ? true : false;"
+          },
+          {
+            "sentence": "The after-hook kills the chrome process and frees the tree without checking whether test runs failed, and the destroy method of the selector is never exercised to verify cleanup.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "try { if (N && N.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(N); } catch (e) {  }"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/script/script.js",
+        "hash": "59d82c7aca34c2541dad08f337b24ad4f83b4fe7f296795c4c2c637e67b8375e",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908129411,
+          "executionTime": 19663,
+          "tokensIn": 4849,
+          "tokensOut": 4360
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says the verb is testicle.script.search, but the script passes verb 'script.search' and the test asserts that same short form.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "verb: 'script.search',"
+          },
+          {
+            "sentence": "The doc claims destroy destroys the search, but the test only checks that the container is emptied and never verifies list.destroy was called.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "h.destroy();\n  return (w.box.innerHTML === '') || false;"
+          },
+          {
+            "sentence": "The error path that writes 'The scripts could not be loaded.' is neither tested nor documented.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "function () { container.textContent = 'The scripts could not be loaded.'; }"
+          },
+          {
+            "sentence": "The regex test for 'script.search' only matches the substring and does not verify the verb is testicle's script.search; it passes trivially.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "return /script\\.search/.test(src) || false;"
+          },
+          {
+            "sentence": "The doc's 'nothing more until the user types' is not truly verified: the mock list never triggers search, and no typing is simulated.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "await later();\n  await later();\n  return (w.asked.length === 1 && w.asked[0].text === '') || false;"
+          },
+          {
+            "sentence": "The placeholder default 'choose a script…' and the empty message 'No script matches.' are undocumented behavior that is untested.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "placeholder: o.placeholder || 'choose a script…',"
+          },
+          {
+            "sentence": "rowsOf silently swallows JSON parse errors and filters nulls; malformed labels are neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "try { return JSON.parse(i.label); } catch (e) { return null; }"
+          },
+          {
+            "sentence": "Garbage arguments are not tested: create with null options, search with missing args, and rows with non-JSON labels are never exercised.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "var o = options || {};"
+          },
+          {
+            "sentence": "Errors from the search are silently swallowed by the empty rejection handler on ask, which is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "ask('').then(null, function () {  });"
+          },
+          {
+            "sentence": "If KEPT_BRANCHES lacks the script entry, keptRows returns null and data.handle() throws inside parts.then; the rejection is unhandled and no test or doc covers it.",
+            "severity": 0.6,
+            "confidence": 0.65,
+            "quote": "var data = keptRows('spirit/app/testicle/script.js');"
+          },
+          {
+            "sentence": "Hard-coded columns, sort 'path', and the initial list.sort('name','asc') are not documented and not tested.",
+            "severity": 0.3,
+            "confidence": 0.65,
+            "quote": "list.sort('name', 'asc');"
+          },
+          {
+            "sentence": "The gone flag guarding a destroy that happens before the parts promise resolves is never tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "parts.then(function () {\n      if (gone) return;"
+          },
+          {
+            "sentence": "The same script 'spirit/app/testicle/script.js' is required redundantly several times (top-level, keepAnswer, parts), a sloppy duplication that is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": ".concat([keepAnswer('spirit/app/testicle/script.js')]));"
+          },
+          {
+            "sentence": "The pick guard that ignores a non-function o.pick is untested and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.55,
+            "quote": "if (typeof o.pick === 'function') o.pick(row, key);"
+          },
+          {
+            "sentence": "The search promise rejection handler in keepAnswer is empty and swallows errors, undocumented.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+          },
+          {
+            "sentence": "The test's world mock of the row maker returns the row unchanged, so the doc's claim that rows are drawn by ./row/script.js is not truly verified.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "const rowMaker = { create: function (r) { return r; } };"
+          },
+          {
+            "sentence": "The guard for a missing window is only applied at top level, while the inner code assumes window.spirit exists, which is unguarded and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "The doc does not mention the removed script list file, while the test asserts its absence; the removal is undocumented.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "return !fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'script', 'list', 'script.js'));"
+          },
+          {
+            "sentence": "The top-level and inner keepAnswer calls for the search and row scripts are duplicated work that is undocumented; ANSWER is also never read for them except via the list.",
+            "severity": 0.2,
+            "confidence": 0.45,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');"
+          },
+          {
+            "sentence": "The doc's claim that all and face go through as they came is only partly verified, because the mock does not check search, columns, or the element callback beyond existence.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "typeof o.element === 'function') || false;"
+          },
+          {
+            "sentence": "The doc cites goal/G49.58 and a quote from Andy, which no test or script item verifies.",
+            "severity": 0.1,
+            "confidence": 0.4,
+            "quote": "(goal/G49.58, the box \"Script search cleanup\""
+          },
+          {
+            "sentence": "The name function returns an empty string for missing rows and names, undocumented; the test only covers null, not a row lacking a name.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "name: function (row) { return String((row && row.name) || ''); },"
+          },
+          {
+            "sentence": "The doc says the first payload is asked when the list opens, but the ask happens inside the parts promise after loading, a timing detail not documented.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "ask('').then(null, function () {  });"
+          },
+          {
+            "sentence": "The search's more flag is coerced with !! and no test covers more being absent, undocumented.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "more: !!(b && b.more) } };"
+          },
+          {
+            "sentence": "The test for 'it hands out create' checks only exported keys, but the doc does not state that the internal keepAnswer and rowsOf helpers stay private.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "return (Object.keys(world(ROWS).L).join(',') === 'create') || false;"
+          },
+          {
+            "sentence": "The doc's spec test reference './script.js' does not account for the sloppy tests sharing one mock world, so test isolation is not documented.",
+            "severity": 0.1,
+            "confidence": 0.25,
+            "quote": "const w = world(ROWS);"
+          }
+        ]
+      }
+    ]
+  }
+}

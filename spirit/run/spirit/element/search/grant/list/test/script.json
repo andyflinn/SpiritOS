@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/grant/list/script.js",
+        "hash": "71487479a4798951cd8ee480a2da655ab6d34ee579d749f800666f0a3a728976",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907597493,
+          "executionTime": 32402,
+          "tokensIn": 7134,
+          "tokensOut": 7307
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says each row is handed the same table and serves, but the script's row call passes only grants, and the test asserts no serves is present.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "Each row is a grant row element (`spirit/element/search/grant/row/script.js`), handed the same table and `serves`."
+          },
+          {
+            "sentence": "The test expects a list made with no grants table to throw, but the script draws a note and returns without throwing, as the doc itself says.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "try { E.search.grant.list.create({}, {}); } catch (e) { refused = (e && e.message) !== null; }"
+          },
+          {
+            "sentence": "There is no test calling create with garbage arguments such as null host, null or undefined opts, or a non-function search.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "E.search.grant.list.create({}, {});"
+          },
+          {
+            "sentence": "The documented API path spirit.required.search.grant.create does not match the module export or the registered spirit.element path the test uses.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The doc claims create takes serves in its signature, while list.js must take no serves per its own No-deprecated section and the test.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "`spirit.required.search.grant.create(host, { grants, filters, selectors, serves })`"
+          },
+          {
+            "sentence": "The top-level requireScript guard is unguarded, unlike the lines above it, so the file throws when window.spirit is absent; this is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (window.spirit.requireScript) ['spirit/element/search/script.js', 'spirit/element/search/grant/row/script.js'].forEach("
+          },
+          {
+            "sentence": "keepAnswer silently swallows promise rejections, leaving ANSWER empty with no error or documentation.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "The not-configured note lists stream and revoke as required, but the script validates only branch, key, label and search.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!g || !g.branch || !g.key || !g.label || typeof g.search !== 'function') {"
+          },
+          {
+            "sentence": "The unconfigured return shape (list null, no-op refresh, destroy clearing host) is reachable but not documented, and destroy's innerHTML clearing is not described.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return { list: null, refresh: function () {}, destroy: function () { host.innerHTML = ''; } };"
+          },
+          {
+            "sentence": "The refused check is always true whenever a value is thrown, so the test cannot tell a real refusal from other errors, and the 'refused' wording is misleading.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "refused = (e && e.message) !== null;"
+          },
+          {
+            "sentence": "The defaults for placeholder, empty and the no-op pick are behaviour the doc does not mention and no test checks.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "placeholder: o.placeholder || 'choose a grant…',"
+          },
+          {
+            "sentence": "Required scripts are requested three times (two guarded calls plus the unguarded forEach), which is redundant and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');"
+          },
+          {
+            "sentence": "create dereferences ANSWER entries without checking them, so it throws a TypeError if the search or row module has not resolved yet; this is untested.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "var list = ANSWER['spirit/element/search/script.js'].create(host, {"
+          },
+          {
+            "sentence": "The unconfigured refresh and destroy paths are never exercised; the test only checks refresh and destroy on a configured list.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "test.run('refresh and destroy reach the search element, and its list property is that element'"
+          },
+          {
+            "sentence": "The face option silently coerces any non-'dropdown' value to pane; garbage face values are untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "face: o.face === 'dropdown' ? 'dropdown' : 'pane',"
+          },
+          {
+            "sentence": "The search wrapper calls g.search synchronously outside any try, so a synchronous throw escapes instead of becoming a reply; this is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "return Promise.resolve(g.search(text)).then(function (got) {"
+          },
+          {
+            "sentence": "The doc's test path ./grant.js and selector paths are stale or inconsistent with the file names the test actually reads.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "Its test is `./grant.js`."
+          },
+          {
+            "sentence": "The no-table test name says refused and draws nothing, but the test body never checks that a note is drawn; the doc says a note is drawn.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "test.run('made with no grants table, it is refused, and draws nothing'"
+          },
+          {
+            "sentence": "The row factory dereferences ANSWER for the row script without a guard, and no test covers a row element that has not loaded.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "element: function (row) { return ANSWER['spirit/element/search/grant/row/script.js'].create(row, { grants: g }); },"
+          },
+          {
+            "sentence": "The no-deprecated test strips comments with a fragile regex and can miss deprecated words in strings or edge formats.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "replace(/(^|[^:])\\/\\/.*$/gm, '$1')"
+          },
+          {
+            "sentence": "The doc claims the list is a view of its branch and that refresh and destroy reach the search, but the no-table path does not expose any list, and this contract is not written down.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return { list: null, refresh: function () {}, destroy: function () { host.innerHTML = ''; } };"
+          },
+          {
+            "sentence": "The doc says the list is grants-table-driven, yet grants.watch is never used by list.js and this is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "revoke: function () { return Promise.resolve({}); }, watch: function (fn) { return C.watch(fn); } };"
+          },
+          {
+            "sentence": "The 'names no table' test regex misses names the script uses, such as the g.branch and data: g.branch wiring, so it is sloppy.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "const names = /auth\\.|agent\\.grant|job_id|'grants'|\"grants\"/.test(SRC);"
+          },
+          {
+            "sentence": "The unconfigured note's text and style assignments are reachable but neither tested nor documented.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "note.style.overflow = 'hidden';"
+          },
+          {
+            "sentence": "The 'requires no data script' test only checks a data.js suffix, so other data scripts would pass undetected.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "!required.some(function (p) { return /data\\.js$/.test(p); })"
+          },
+          {
+            "sentence": "The search function ignores its second argument and the verb, and this is neither tested nor documented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "function search(args) {"
+          },
+          {
+            "sentence": "The revoke column's button and label are defined in the column list but no test checks the revoke column reaches the row element or the revoke function.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "{ field: 'revoke', label: '', width: '6em', align: 'right' },"
+          }
+        ]
+      }
+    ]
+  }
+}

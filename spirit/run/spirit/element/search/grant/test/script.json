@@ -1,0 +1,119 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/grant/script.js",
+        "hash": "33698abda8d0da5f5ae302ab04c6e75608f6f953eb5d1536807bd046891b34ef",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907665971,
+          "executionTime": 13343,
+          "tokensIn": 3111,
+          "tokensOut": 2721
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls create with garbage arguments (undefined container, null options, non-object), although the doc's break list demands tests that try to break the selector.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "W.got = W.S.create(host, opts);"
+          },
+          {
+            "sentence": "Doc says the selector requires its own list at ./grant/list.js, but the script requires 'spirit/element/search/grant/list/script.js', a folder-based path the doc never mentions.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "keepAnswer('spirit/element/search/grant/list/script.js');"
+          },
+          {
+            "sentence": "create has no guard: if the list promise is still pending or rejected, ANSWER[...] is undefined and create throws a TypeError; this failure mode is neither tested nor documented.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "return ANSWER['spirit/element/search/grant/list/script.js'].create(container, options);"
+          },
+          {
+            "sentence": "The rejection handler of the list require silently swallows the error, so a failed list load is hidden and undocumented.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "Doc requirement says the selector places spirit.required.spirit.element.search.grant.create, but the test checks spirit.element.search.grant.create on the window and the script itself places nothing; the doc's path is untrue.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const S = (((global.window.spirit.element || {}).search || {}).grant);"
+          },
+          {
+            "sentence": "Doc says the file is grant.js, but the file under test is grant/script.js; the doc and test name refer to a nonexistent grant.js.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "grant.js names no deprecated and takes no serves, its comments left out"
+          },
+          {
+            "sentence": "The 'placed at its path' test only checks that create is a function; it does not verify placement at the exact path or that nothing else is placed, so 'a selector placed anywhere but at its path' is not really tried.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return !!S && typeof S.create === 'function' ? true : false;"
+          },
+          {
+            "sentence": "The test returns false silently when the script file is missing instead of failing with a reason, a sloppy and undocumented shortcut.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!fs.existsSync(FILE)) return false;"
+          },
+          {
+            "sentence": "Tests share mutable global state (global.window, global.spirit, W) and depend on execution order via W.ran and W.called, which is not documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "global.window = { spirit: { element: {}, requireScript: function (p) {"
+          },
+          {
+            "sentence": "Doc claims its folder holds list.js, row.js and detail.js, but nothing in the script or test verifies those files exist.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "and its folder holds list.js,"
+          },
+          {
+            "sentence": "Doc claims Andy's request to remove the deprecated filter and database field is satisfied, but no test checks the database field or any other file; the claim is only partly verified.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "get rid of that deprecated filter and the field in the database if it's there as well"
+          },
+          {
+            "sentence": "The 'requires its own list first' test checks only W.required[0], not that the list was required exactly once or that no other module was required first with duplicates.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return W.required[0] === LIST ? true : false;"
+          },
+          {
+            "sentence": "The deprecated check strips '//' comments with a regex that also removes code after '//' inside string literals, so the scan is sloppy and its result may be unreliable; this is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": ".replace(/(^|[^:])\\/\\/.*$/gm, '$1')"
+          },
+          {
+            "sentence": "The script's keepAnswer is reachable through its exposed interface only via create; the doc does not mention the ANSWER cache or the keepAnswer helper.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var ANSWER = {};"
+          },
+          {
+            "sentence": "The W.ANSWER refresh and destroy stand-ins are defined but never exercised, so the test does not verify the selector's answer beyond identity.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "ANSWER: { list: {}, refresh: function () {}, destroy: function () {} }"
+          },
+          {
+            "sentence": "Doc says create draws its list 'with the options as they are', yet the test only checks reference identity of opts and never checks the list receives unchanged values for the zz key or other content; the coverage claim is weaker than documented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return W.made.length === 1 && W.made[0].host === host && W.made[0].opts === opts ? true : false;"
+          }
+        ]
+      }
+    ]
+  }
+}

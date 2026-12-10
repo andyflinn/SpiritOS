@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/job/list/script.js",
+        "hash": "82c265e85d15061c545f1338980c484a380ac02726b2089a4f513966e8a4c759",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907772338,
+          "executionTime": 21391,
+          "tokensIn": 9517,
+          "tokensOut": 4685
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The face option 'dropdown' is never exercised by any test, though the spec requires a closed field opening to the same list.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "face: o.face === 'dropdown' ? 'dropdown' : 'pane',"
+          },
+          {
+            "sentence": "The kind filter's 'servers' and 'transient' choices are never tested; only 'node' and 'failed' are exercised, so the kindOf branch is sloppily tested.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test: function (job, v) { return !v || v === 'all' || (v === 'failed' ? job.status === 'failed' : kindOf(job) === v) ? 1 : 0; }"
+          },
+          {
+            "sentence": "The load-failure path sets 'Jobs could not be loaded.' but no test provokes a rejected requireScript and the path is undocumented.",
+            "severity": 0.55,
+            "confidence": 0.8,
+            "quote": "}, function () { container.textContent = 'Jobs could not be loaded.'; });"
+          },
+          {
+            "sentence": "The placeholder option is reachable through the interface but neither tested nor documented.",
+            "severity": 0.35,
+            "confidence": 0.8,
+            "quote": "placeholder: o.placeholder || 'choose a job…',"
+          },
+          {
+            "sentence": "The empty-list text '(no jobs)' is reachable through the interface but neither tested nor documented.",
+            "severity": 0.35,
+            "confidence": 0.8,
+            "quote": "empty: '(no jobs)',"
+          },
+          {
+            "sentence": "The pick option that forwards row presses to the mounter is never tested and is not in the spec.",
+            "severity": 0.45,
+            "confidence": 0.8,
+            "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },"
+          },
+          {
+            "sentence": "No test calls create or the returned destroy with garbage arguments such as a missing container, null options or malformed options.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function create(container, options) {\n    var o = options || {};"
+          },
+          {
+            "sentence": "The 'a job cancelled on the node repaints its row' test accepts an empty row as success, so a vanished row passes instead of showing cancelled or stopped.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "return /cancelled|stopped/.test(r) || r === ''; }"
+          },
+          {
+            "sentence": "The detail's title callback, which updates the layer title, is never exercised by any test and is undocumented.",
+            "severity": 0.45,
+            "confidence": 0.75,
+            "quote": "title: function (t) { if (layer) layer.set(t); },"
+          },
+          {
+            "sentence": "The detail's close callback, which hides the layer, is never exercised by any test and is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "close: function () { if (layer) layer.hide(); },"
+          },
+          {
+            "sentence": "openJob's early return for a job without an id is untested, and no test passes garbage job objects.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "if (!id) return;"
+          },
+          {
+            "sentence": "The failed-job ❌ test uses mixed && and || precedence and falls back to searching the whole box's innerHTML, so it does not check the row itself.",
+            "severity": 0.55,
+            "confidence": 0.7,
+            "quote": "return /failed/.test(failRow) && failRow.indexOf('❌') !== -1 || /failed/.test(failRow) && await chrome.evaluate('document.getElementById(\"box\").innerHTML.indexOf(\"❌\") !== -1') ? true : false;"
+          },
+          {
+            "sentence": "The destroy-before-load guard (gone flag) is never tested; destroying before parts resolves is not exercised.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (gone) return;"
+          },
+          {
+            "sentence": "The 'page threw nothing' test only reads errors registered after the list is created, so errors during load are not checked and the claim is unverified.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "window.pageErrors = []; window.addEventListener(\"error\", function () { window.pageErrors.push(1); });"
+          },
+          {
+            "sentence": "The promise returned by openOver has no rejection handler in openJob, so a failing open leaves an unhandled rejection that no test provokes.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "Promise.resolve(openOver('job/' + id, {"
+          },
+          {
+            "sentence": "The watch unsubscription on destroy is not verified by any test; after destroy the dot could still move.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (typeof off === 'function') off();"
+          },
+          {
+            "sentence": "The spec claims every job of the node is a row, but tests only check spirit.fs and zzFail; no test verifies all jobs are present.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return /\\bnode\\b/.test(fsRow) && /running/.test(fsRow) ? true : false;"
+          },
+          {
+            "sentence": "The doc says the list is mounted with spirit.required.spirit.element...create, but the script exposes only module.exports = { create } and the test uses spirit.element.search.job.list, so the doc's mount path is untrue.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The conditional keepAnswer preloads of search, panel and job scripts run before the parts promise and are undocumented dependencies.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/panel/script.js');"
+          },
+          {
+            "sentence": "The doc says the list was written from reading shell/job/job.js, a claim no test or code can verify.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "Written from reading the old `shell/job/job.js`."
+          },
+          {
+            "sentence": "The script assumes window.spirit exists; if absent, S.requireScript is undefined and parts throws, an error path neither tested nor documented.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "The doc does not mention the dependency on the job's data handle, the watch-driven dot mechanism, or the stack panel used by default.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "stack = ANSWER['spirit/element/panel/script.js'].create(container, box);"
+          },
+          {
+            "sentence": "The 'a press on spirit.fs' test requires only that open was called with a fill and key, not that a panel with the job appears; the fill's content is never verified.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return opened && o1[0].fill && /spirit\\.fs/.test(o1[0].key) ? true : false;"
+          },
+          {
+            "sentence": "The mark logic for the dot is tested only for the one-dot count; the row it leaves losing the dot is not checked explicitly, and the doc's claim is only partly verified.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "J().row.mark(was);"
+          },
+          {
+            "sentence": "The spec's 'Every job of the node is a row' is not verified because the test list only compares against spirit.fs and zzFail rows.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "return there ? true : false;"
+          }
+        ]
+      }
+    ]
+  }
+}

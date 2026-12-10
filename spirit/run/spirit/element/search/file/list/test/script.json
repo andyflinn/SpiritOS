@@ -1,0 +1,197 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/file/list/script.js",
+        "hash": "126ed4c56643c6a08fab18b2143158fad52903259914828a1fc75634b93f42fd",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907441062,
+          "executionTime": 35120,
+          "tokensIn": 10743,
+          "tokensOut": 8400
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc (goal/G49.65) says `within` is sent with typed words in a search of names so the server answers, but the script returns an empty result for every names search without asking the node, so `within` never reaches the server.",
+            "severity": 0.9,
+            "confidence": 0.85,
+            "quote": "if (!a.contents) { found(Object.create(null), Object.create(null)); return Promise.resolve({ status: 200, body: { ok: true, items: [], more: false } }); }"
+          },
+          {
+            "sentence": "No test calls the list or search with garbage arguments (null host, non-object opts, bad args), though the spec's test should try to break it.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "var a = args || {};"
+          },
+          {
+            "sentence": "Doc says the registered name is `spirit.required.search.file.create`, but the script exports `{ create }` and the test checks `spirit.element.search.file.list.create`; the doc's registration claim is untrue.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The `within` option is in the args builder but no test exercises it, and the doc's G49.65 line is not verified by any test.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "q: o.within && values.in !== 'contents' ? (text + ' ' + o.within).trim() : text"
+          },
+          {
+            "sentence": "The accept function branch and array branch of `accepted` are untested; only the '.md' extension and '.png' cases are exercised.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (typeof accept === 'function') return !!accept(row);"
+          },
+          {
+            "sentence": "The `folder` option, which silently forces flat mode and selects folders only, is undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "var flat = o.flat === true || typeof o.folder === 'function';"
+          },
+          {
+            "sentence": "The makeRow option that replaces the row element constructor is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "var make = typeof o.makeRow === 'function' ? o.makeRow : ANSWER['spirit/element/search/file/row/script.js'].create;"
+          },
+          {
+            "sentence": "Fold calls `.apply` on a row element object, which has no apply method unless it is a function, so pressing a folder with a real element throws; no test exercises this.",
+            "severity": 0.8,
+            "confidence": 0.6,
+            "quote": "if (made[key]) made[key].apply({ open: !!opened[key] });"
+          },
+          {
+            "sentence": "The flat-button requirement is not really tested: comparing drawn filters of flat and default lists both exclude the tree filter, so a flat choice button would pass undetected.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return JSON.stringify(drawn(fo)) === JSON.stringify(drawn(o)) ? true : false;"
+          },
+          {
+            "sentence": "The flat-indent test passes via the OR clause when innerHTML lacks 'files-tree', so the classList state is never really checked; sloppy and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return !/files-tree/.test(flatHost.innerHTML) || flatHost.inner.classList.on === false ? true : false;"
+          },
+          {
+            "sentence": "Errors from silently swallowed promise rejections in keepAnswer and the header are not documented and not provoked by any test.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "The visible option is exposed and untested, and it relies on a hidden made-map lookup.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "visible: function (row) { var el = row ? made[row.key || row.path] : null; return !(el && el.row && el.row.gone); },"
+          },
+          {
+            "sentence": "The header block repeats the requireScript loads already done above, without a guard, so modules are requested twice; redundant and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (window.spirit.requireScript) ['spirit/element/search/file/row/script.js', 'spirit/element/search/file/tile/script.js', 'spirit/element/search/script.js', 'spirit/element/fstat/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+          },
+          {
+            "sentence": "When the fs client is not loaded, fsReads returns null and the file tree lookups fall back silently; this degraded path is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "return (b && b.client) || null;"
+          },
+          {
+            "sentence": "The MIME-type accept branch (accept without a leading dot, matched by indexOf) is never tested, so a broad match like 'image' is unverified.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "return mime.indexOf(a) === 0;"
+          },
+          {
+            "sentence": "The click listener that toggles the tree is untested; only input is driven.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "inner.addEventListener('click', treeLook);"
+          },
+          {
+            "sentence": "The list.destroy override that empties the host is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "list.destroy = function () { destroyList(); host.innerHTML = ''; };"
+          },
+          {
+            "sentence": "The fs search failure path (search rejecting or lacking a search method) is untested; the chain has no error handling.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": ".then(function (s) { return s.search({ q: a.q || '', contents: a.contents || '' }); })"
+          },
+          {
+            "sentence": "Fold while words are typed returns true without toggling the folder, a behaviour undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!list.words()) { if (opened[key]) delete opened[key]; else opened[key] = true; }"
+          },
+          {
+            "sentence": "Doc says the branch comes from `spirit.required.spirit.data.fs.data.branch`, but the script hardcodes the literal 'spirit/fs/script.js' as the branch.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "branch: 'spirit/fs/script.js',"
+          },
+          {
+            "sentence": "The tile option is exposed and never exercised by any test.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "tile: function (row, key) {"
+          },
+          {
+            "sentence": "The pick handler's null-row branch and folder pick are untested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "o.pick(row ? Object.assign({}, row, { line: lines[key] || 0 }) : row, key);"
+          },
+          {
+            "sentence": "The folder-press test depends on state left by earlier tests (opened map, shared tree filter), an order dependence that is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return o.fold({ kind: 'folder' }, 'docs') === true && tree.test({ path: 'docs/a.md', kind: 'file' }) === 1 ? true : false;"
+          },
+          {
+            "sentence": "Icons fall back to '❔' before the fstat answer arrives asynchronously; the fallback path is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "'❔'"
+          },
+          {
+            "sentence": "Doc says the file facts come from `spirit.required.spirit.data.fs.data.file`, but the script reads them through the fs client's F.file call.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var k = (F && F.file(path)) || {};"
+          },
+          {
+            "sentence": "The accept-null case in accepted (all files pass) is untested.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "if (row.kind === 'folder' || accept == null) return true;"
+          },
+          {
+            "sentence": "The line is recorded only when row.line is positive; the absent-line case is untested.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "if (row && row.path && row.line > 0) lines[String(row.path).replace(/\\/+$/, '')] = Number(row.line);"
+          },
+          {
+            "sentence": "The variable list is initialised to null and then overwritten; the redundant initialisation is dead code not marked for removal.",
+            "severity": 0.15,
+            "confidence": 0.35,
+            "quote": "var list = null;"
+          },
+          {
+            "sentence": "Doc says the test is `./file.js`, which is not verified against the actual test file name.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "Its test is `./file.js`."
+          }
+        ]
+      }
+    ]
+  }
+}

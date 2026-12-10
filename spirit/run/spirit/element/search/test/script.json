@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/script.js",
+        "hash": "b55dc373e33c567bf996480749bb3f176c34856cefbb8ddaa52504c6b6ea637d",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796908017832,
+          "executionTime": 65119,
+          "tokensIn": 78343,
+          "tokensOut": 15061
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the date sort compares by Date.parse, but the script compares Number(x), so date strings read as 0.",
+            "severity": 0.85,
+            "confidence": 0.9,
+            "quote": "else if (how === 'date') d = (Number(x) || 0) - (Number(y) || 0);"
+          },
+          {
+            "sentence": "The 'new row is marked' test always passes: it ends with return true regardless of the marking result.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "await ev('K.mark(); return true;');\n    return true;"
+          },
+          {
+            "sentence": "The doc lists a 'rows' option the script never reads.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "`rows`, `fold`, `details`"
+          },
+          {
+            "sentence": "Doc says the element reads nothing else of the spirit, but it reads window.spirit.eventStream for reconnects.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "window.spirit.eventStream && typeof window.spirit.eventStream.subscribe === 'function'"
+          },
+          {
+            "sentence": "The load test checks only three required files and ignores the icon and fieldInput files the doc says are requested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "NEED = ['spirit/search/string/script.js', 'spirit/search/object/script.js', 'spirit/listLimiter/script.js'];"
+          },
+          {
+            "sentence": "The press(key) method exposed on the returned object has no test.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "self.press = function (key) { if (key != null && byKey[key]) pressRow(byKey[key]); };"
+          },
+          {
+            "sentence": "The filter-row-keeps-🗜 test is vacuous because an OR lets either clause pass, and the second clause checks the wrong element.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "return (/^🗜/.test(seen(c4.get('filters').innerHTML)) || /🗜/.test(seen(before4))) ? true : false;"
+          },
+          {
+            "sentence": "Doc says the list lists the best 'without cutting any', but the undocumented 'most' option slices rows.",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "if (Number(o.most) > 0) rows = rows.slice(0, Number(o.most));"
+          },
+          {
+            "sentence": "The 'order' option is read by the script but is neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "score: o.score, order: o.order });"
+          },
+          {
+            "sentence": "The branch picker test does not check search/api.js as the doc requires, and returns true on a weak condition.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "return (users.indexOf('spirit/element/search/branch/selector/script.js') !== -1 && users.some(function (p) { return /branch/.test(p); })) || false;"
+          },
+          {
+            "sentence": "The date sort test uses only numeric timestamps, so it never exercises the Date.parse claim or string dates.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "d: 1767312000000, p: 'docs-old'"
+          },
+          {
+            "sentence": "Doc says it loads on window.spirit.required.search and reads spirit.required.spirit.search.object; the script never uses a 'required' object.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "var a = window.spirit.requireScript(p);"
+          },
+          {
+            "sentence": "The script requires spirit/type/string/description/script.js and passes it to fieldInput, but the doc's list of required files omits it.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "window.spirit.requireScript('spirit/type/string/description/script.js');"
+          },
+          {
+            "sentence": "The 'visible' option is read and documented but never tested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (typeof o.visible === 'function') entries = entries.filter(function (e) { return o.visible(e.row); });"
+          },
+          {
+            "sentence": "Column options show, icon, width and align are read by the script but not documented, and show is untested.",
+            "severity": 0.35,
+            "confidence": 0.7,
+            "quote": "mark(typeof c.show === 'function' ? c.show(rowNow) : valueOf(entry, c.from || c.field))"
+          },
+          {
+            "sentence": "A document-level keydown listener is registered, which the doc does not describe and no test exercises.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (keysDoc) keysDoc.addEventListener('keydown', docKeys);"
+          },
+          {
+            "sentence": "The multi-filter 'off' option that sets the starting state is undocumented and untested.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "(Array.isArray(f.off) ? f.off : []).forEach(function (v) { o2[String(v)] = true; });"
+          },
+          {
+            "sentence": "Load and answer errors are swallowed silently, undocumented, and no test provokes them.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "An ask with no source or api and verb never settles, because pump returns early without rejecting the lent job; this is undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "if (busy || !live || !asks) return;"
+          },
+          {
+            "sentence": "When the search/object dependency is missing, matching silently scores 0 instead of failing; this is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "(typeof P().probabilityStringObjectMatch === 'function' ? Number(P().probabilityStringObjectMatch(text, against(x.e, s))) || 0 : 0);"
+          },
+          {
+            "sentence": "The icon fallback path that emits a bare span instead of the icon element is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return '<span>' + esc(glyph) + '</span>';"
+          },
+          {
+            "sentence": "Several order tests depend on the r variable left by earlier tests rather than their own inputs, which is sloppy and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (r[1].rank === 0.5 && r[2].rank === 1) ? true : false;"
+          },
+          {
+            "sentence": "No test calls create or order with garbage option types such as a non-array columns, non-object data, or non-function tile.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "var filters = Array.isArray(o.filters) ? o.filters : [];"
+          },
+          {
+            "sentence": "Icon and fieldInput are requested twice in the script, a redundant undocumented load.",
+            "severity": 0.15,
+            "confidence": 0.4,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');"
+          }
+        ]
+      }
+    ]
+  }
+}

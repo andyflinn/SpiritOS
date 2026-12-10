@@ -1,0 +1,197 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/contact/script.js",
+        "hash": "8768a1ec997cf6450059f266a392faeafd869399cc2e0121d7c000d767840096",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907400668,
+          "executionTime": 22080,
+          "tokensIn": 6526,
+          "tokensOut": 4912
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Option 'empty' is handed to the list but is neither documented in the spec nor tested.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "empty: o.empty,"
+          },
+          {
+            "sentence": "No test calls create, refresh, mark, or destroy with garbage arguments (undefined container, null options, non-function details, missing row).",
+            "severity": 0.75,
+            "confidence": 0.85,
+            "quote": "root.refresh = function () { if (made) made.refresh(); };"
+          },
+          {
+            "sentence": "Option 'className' is appended to the root class but is neither documented nor tested.",
+            "severity": 0.45,
+            "confidence": 0.8,
+            "quote": "(o.className ? ' ' + o.className : '')"
+          },
+          {
+            "sentence": "Calling refresh before the list is ready is silently dropped (no queue, unlike mark); the asymmetry is neither tested nor documented.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "root.refresh = function () { if (made) made.refresh(); };"
+          },
+          {
+            "sentence": "Spec names the placement as spirit.required.spirit.element.search.contact, but the test checks spirit.element.search.contact and the script has no code that places itself anywhere.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "var E = global.window.spirit.element || {}; made = E.search && E.search.contact === own ? own : null;"
+          },
+          {
+            "sentence": "Option 'details' is silently coerced to null when not a function; this sloppy coercion is neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "details: typeof o.details === 'function' ? o.details : null,"
+          },
+          {
+            "sentence": "Promise.all rejection (a required module failing) is unhandled: the list is never drawn, marks stay queued forever, and no error is provoked or documented.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "Promise.all(['spirit/element/search/contact/list/script.js', 'spirit/element/search/script.js', 'spirit/element/row/script.js',"
+          },
+          {
+            "sentence": "If the list module resolves without a create function, the then callback throws an unhandled error; untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "made = ANSWER['spirit/element/search/contact/list/script.js'].create(root, {"
+          },
+          {
+            "sentence": "Spec says a mark before the list is here is replayed, but refresh before the list is here is lost; no test covers refresh-before-list.",
+            "severity": 0.55,
+            "confidence": 0.6,
+            "quote": "root.mark = function (key, status) { if (made) made.mark(key, status); else marked.push([key, status]); };"
+          },
+          {
+            "sentence": "Test 'it makes no list of its own' only greps for shellCreateListSearch, listSearch.js, and .element.search.create(, not the probabilitySearch named in the spec; the forbidden item is not really tested.",
+            "severity": 0.55,
+            "confidence": 0.6,
+            "quote": "const own = /shellCreateListSearch|listSearch\\.js/.test(code) || /\\.element\\.search\\.create\\(/.test(code);"
+          },
+          {
+            "sentence": "Test 'the picker runs on a bare window' overwrites global.window, global.document and global.Event and never restores them, so later tests share polluted globals; this sloppiness is undocumented.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "global.window = { spirit: { escapeHtml: function (s) { return String(s); }, readyPromise: Promise.resolve({}), element: {} } };"
+          },
+          {
+            "sentence": "Spec claims create answers the root, but create's container is not validated; appendChild on null container throws and is untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "create: function (container, options) { var root = createContactSelector(options); container.appendChild(root); return root; }"
+          },
+          {
+            "sentence": "Spec's pick semantics: value falls back to row.key when key is 0 or falsy, so a key of 0 is lost; untested and undocumented sloppiness.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "root.value = row ? String(key || row.key || '') : '';"
+          },
+          {
+            "sentence": "Top-level preload swallows all errors with an empty catch; undocumented and untested.",
+            "severity": 0.35,
+            "confidence": 0.55,
+            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+          },
+          {
+            "sentence": "Placement is never done by the script itself; the requirement 'places itself' relies on the loader and is not documented as such.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "module.exports = { create: function (container, options) {"
+          },
+          {
+            "sentence": "Spec says the pane fills its box, but the test only checks for the 'fill' class; the overflow:hidden style applied to root is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (root.style) root.style.overflow = 'hidden';"
+          },
+          {
+            "sentence": "The top-level keepAnswer helper and ANSWER cache are stored but the cached answer is only read for the list; the swallowed rejection handler hides errors and is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "Spec says face defaults to dropdown and any non-'pane' face is a dropdown, but the face handling and the 'pane' test for an unknown face value are not documented or tested.",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "face: isPane ? 'pane' : 'dropdown',"
+          },
+          {
+            "sentence": "Test 'a press in a pane picks' only checks the default case where details is omitted; the explicit non-function details coercion path is not exercised.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return p.o.details === null ? true : false;"
+          },
+          {
+            "sentence": "Test 'destroy lets its list go' checks only the dropdown; destroy of a pane picker with a pending mark queue is untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "drop.destroy();"
+          },
+          {
+            "sentence": "Test 'on a bare page it requires ... no data.js' checks the required list only by regex on data\\.js; the spec's statement that spirit/contact/script.js brings data.js is not verified.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!loaded.some(function (p) { return /data\\.js$/.test(p); })"
+          },
+          {
+            "sentence": "The dropdown placeholder default 'choose a contact…' is a hard-coded string not documented in the spec.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "placeholder: isPane ? '' : (o.placeholder || 'choose a contact…'),"
+          },
+          {
+            "sentence": "Pick uses a second key argument from the list; the list-provided key is not tested against a row lacking key, so row.key fallback is untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "root.value = row ? String(key || row.key || '') : '';"
+          },
+          {
+            "sentence": "The guard 'if (root.style)' is effectively dead in the browser and untested; it is not marked for removal in the doc.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "if (root.style) root.style.overflow = 'hidden';"
+          },
+          {
+            "sentence": "Test 'a picker destroyed before its list is here draws none' only counts lists; it does not verify that the destroyed picker's root is detached or that no mark is delivered.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "return lists.length === 4 ? true : false;"
+          },
+          {
+            "sentence": "Spec requires root.destroy to take the root out of its container, but a root destroyed before create's container append is not tested; create-after-destroy is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "if (root.parentNode) root.parentNode.removeChild(root);"
+          },
+          {
+            "sentence": "Spec's 'what its test must try to break' lists garbage-free concerns but the doc claims the test covers ID table handling; the single 'data' and 'label' pass-through is tested with fixed strings only.",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "return !!d && d.o.table === 'spirit.app.agent.job' && d.o.key === 'id' && d.o.label === 'title' && d.o.data === 'b/branch' ? true : false;"
+          },
+          {
+            "sentence": "Spec describes the picker as a 'thin selector'; the script also keeps a shared ANSWER cache and a marked queue, which is more than thin and not documented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "var marked = [];"
+          },
+          {
+            "sentence": "Root value and row are plain properties mutated without guard; a caller can overwrite them and the doc does not say they are read-only.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "root.value = ''; root.row = null;"
+          }
+        ]
+      }
+    ]
+  }
+}

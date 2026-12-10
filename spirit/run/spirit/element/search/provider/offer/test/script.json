@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/search/provider/offer/script.js",
+        "hash": "9e2931d3d885f1062cefdca28585145561b28f9132d5d07a7987e40a1cf0b251",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796907953487,
+          "executionTime": 21394,
+          "tokensIn": 4469,
+          "tokensOut": 4689
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The caller's own pick option is silently overwritten, so the user callback is never invoked and the test's m.picked sink stays empty; this is undocumented.",
+            "severity": 0.9,
+            "confidence": 0.8,
+            "quote": "var opts = Object.assign({}, o, { pick: function (row, key) { m.picked.push([row && row.label, key]); } });"
+          },
+          {
+            "sentence": "root.refresh is a reachable exposed function that is neither documented nor tested.",
+            "severity": 0.55,
+            "confidence": 0.8,
+            "quote": "root.refresh = function () { if (made && made.refresh) made.refresh(); };"
+          },
+          {
+            "sentence": "Script overrides the caller's pick with its own, dropping the options.pick callback; not documented or tested.",
+            "severity": 0.85,
+            "confidence": 0.75,
+            "quote": "Object.assign({}, o, { face: isPane ? 'pane' : 'dropdown', pick: pick })"
+          },
+          {
+            "sentence": "No test calls create or pick with garbage arguments (null container, null options, row without id); doc lists breaking attempts but none are garbage-argument tests.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "module.exports = { create: function (container, options) { var root = createSelector(options); container.appendChild(root); return root; } };"
+          },
+          {
+            "sentence": "A rejected load of the list script is swallowed silently, leaving the selector permanently empty with no error surfaced; undocumented and untested.",
+            "severity": 0.75,
+            "confidence": 0.7,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "Pane face (provider-selector-face-pane fill) is implemented but neither documented nor tested; the spec only covers the dropdown.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "root.className = 'provider-selector ' + (isPane ? 'provider-selector-face-pane fill' : 'provider-selector-face-dropdown');"
+          },
+          {
+            "sentence": "The pick fallback to key when row has no id is undocumented and untested, though the doc says a pick that hands no id must be tried.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "root.value = row ? String((row.id || key) || '') : '';"
+          },
+          {
+            "sentence": "A null or non-element container throws at appendChild with no guard; error path is neither documented nor provoked by tests.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "container.appendChild(root); return root;"
+          },
+          {
+            "sentence": "Destroy before the list script resolves relies on the gone flag; this race is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!gone) made = ANSWER['spirit/element/search/provider/offer/list/script.js'].create("
+          },
+          {
+            "sentence": "ofApi filtering is claimed in the doc but the script only passes it through; the test never checks ofApi on its own, only provider narrowing.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "var opts = Object.assign({}, o, { pick: function"
+          },
+          {
+            "sentence": "Promise.resolve(...).then has no rejection handler, so a failed list load produces an unhandled rejection; not documented or tested.",
+            "severity": 0.65,
+            "confidence": 0.55,
+            "quote": "Promise.resolve(keepAnswer('spirit/element/search/provider/offer/list/script.js')).then(function () {"
+          },
+          {
+            "sentence": "root.destroy is exposed and documented only as taking the root out of its container; it also destroys the inner list, which is not described, and destroying twice is untested.",
+            "severity": 0.45,
+            "confidence": 0.55,
+            "quote": "root.destroy = function () {\n      gone = true;\n      if (made) made.destroy();"
+          },
+          {
+            "sentence": "The destroy test asserts box.children.length === 0, which is brittle and does not verify that the root was removed from the container specifically or that the list was destroyed.",
+            "severity": 0.45,
+            "confidence": 0.55,
+            "quote": "return m.box.children.length === 0; }())"
+          },
+          {
+            "sentence": "The ofApi narrowing claim is unverified: the mount with ofApi and no provider is never checked to exclude a pairing of another api.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "await mount('a', { ofApi: API, placeholder: 'zpick' });"
+          },
+          {
+            "sentence": "The placeholder option is used by the test but is neither documented in the spec nor handled explicitly in the script.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "await mount('a', { ofApi: API, placeholder: 'zpick' });"
+          },
+          {
+            "sentence": "The narrowing test couples to the list script's literal '(no pairings)' text, a sloppy assertion that is not documented.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "const none = await says('b', '(no pairings)');"
+          },
+          {
+            "sentence": "Module-level ANSWER cache is shared across all selectors and never cleared, which is undocumented state.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "var ANSWER = {};"
+          },
+          {
+            "sentence": "The destroy test does not check changes or refresh and runs after prior tests, so it is order-dependent on mount 'a' existing.",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "var m = T.mounts.a; if (!m || !m.made) return false;"
+          },
+          {
+            "sentence": "Test helper functions return false or undefined silently when chrome is missing, so tests can pass without exercising the script; the doc does not mention this sloppiness.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined); };"
+          },
+          {
+            "sentence": "refresh called before the list loads is a silent no-op; this asynchronous behavior is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "root.refresh = function () { if (made && made.refresh) made.refresh(); };"
+          },
+          {
+            "sentence": "The 'one change' assertion counts only change events whose target is the root, so bubbling changes from children are not guarded; the sleep(500) timing is fixed and undocumented.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "await sleep(500);"
+          },
+          {
+            "sentence": "The first run returns false silently when no node comes up, and the other tests then depend on W state; failures are not surfaced.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "if (!W.node || !W.node.up) return false;"
+          },
+          {
+            "sentence": "The doc's 'with no face it is a dropdown' is only tested for the default case; the face option override to 'dropdown' or invalid face values are untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var isPane = o.face === 'pane';"
+          },
+          {
+            "sentence": "The root value is set from row.id before the list's own id logic is checked; the spec's claim that value equals the pairing id is verified only with one row.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "root.value = row ? String((row.id || key) || '') : '';"
+          },
+          {
+            "sentence": "The keepAnswer function returns the raw promise for non-thenable values inconsistently, and the create path does not handle non-promise returns in tests.",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }"
+          },
+          {
+            "sentence": "The doc does not mention the root.row and root.value properties being set via dispatch before the change event fires, and no test checks event ordering.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "root.dispatchEvent(new Event('change', { bubbles: true }));"
+          }
+        ]
+      }
+    ]
+  }
+}
