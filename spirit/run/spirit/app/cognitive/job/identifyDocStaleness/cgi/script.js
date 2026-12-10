@@ -91,7 +91,7 @@ async function goThrough(given) {
   }
   tell('running', 'judging ' + list.length + ' script' + (list.length === 1 ? '' : 's'));
   let agent = null;
-  try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { tell('failed', 'the agent app is not there: ' + why(e)); return; }
+  try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { list.forEach(function (one) { note(one, { state: 'failed', why: 'the agent app is not there: ' + why(e) }); }); tell('failed', 'the agent app is not there: ' + why(e)); return; }
   let failed = 0;
   let skipped = 0;
   const reasons = [];
@@ -181,6 +181,6 @@ function complain(args) {
 }
 
 appServer.serve({
-  run: { handler: function (args) { setImmediate(function () { goThrough(String(args.script || '')).then(null, function (e) { tell('failed', why(e)); }).then(function () { setTimeout(function () { process.exit(0); }, 250); }); }); return {}; } },
+  run: { handler: function (args) { setImmediate(function () { goThrough(String(args.script || '')).then(null, function (e) { if (args.script) note(String(args.script), { state: 'failed', why: why(e) }); tell('failed', why(e)); }).then(function () { setTimeout(function () { process.exit(0); }, 250); }); }); return {}; } },
   complain: { handler: complain },
 });
