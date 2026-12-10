@@ -185,7 +185,7 @@ function gapsOf(text) {
     const entry = { sentence: sentence, severity: g.severity, confidence: g.confidence, quote: typeof g.quote === 'string' ? g.quote.trim() : '' };
     if (!(sentence in kept)) { kept[sentence] = entry; order.push(sentence); } else if (entry.severity > kept[sentence].severity) kept[sentence] = entry;
   });
-  return order.map(function (sentence) { return kept[sentence]; });
+  return order.map(function (sentence, at) { return { gap: kept[sentence], at: at }; }).sort(function (x, y) { return y.gap.confidence - x.gap.confidence || x.at - y.at; }).map(function (x) { return x.gap; });
 }
 
 function promptOf() {
