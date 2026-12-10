@@ -86,6 +86,7 @@ function standIn(q, s) {
     if (said.indexOf('bigword bigword') !== -1) words = 'condensedword';
     if (said.indexOf('hugejob') !== -1 || said.indexOf('\u3042\u3042\u3042') !== -1) words = '\u3042'.repeat(30000);
     if (said.indexOf('listjob') !== -1) words = JSON.stringify({ gaps: Array.from({ length: 400 }, function (_, n) { return { sentence: 'gap number ' + n, severity: 0.5, confidence: 0.5, quote: 'quote of gap number ' + n + ' padded out' }; }) });
+    if (said.indexOf('fencedlistjob') !== -1) words = '```json\n' + JSON.stringify({ gaps: Array.from({ length: 400 }, function (_, n) { return { sentence: 'gap number ' + n, severity: 0.5, confidence: 0.5, quote: 'quote of gap number ' + n + ' padded out' }; }) }) + '\n```';
     if (said.indexOf('smalllistjob') !== -1) words = JSON.stringify({ gaps: [{ sentence: 'small gap', severity: 0.1, confidence: 0.2, quote: 'q' }] });
     if (said.indexOf('longjob') !== -1) words = 'longword '.repeat(400);
     if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
@@ -479,6 +480,15 @@ test.run('an answer that is valid JSON and fits the payload limit is handed over
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Small list job', 'smalllistjob');
   return (!!k && k.reply === JSON.stringify({ gaps: [{ sentence: 'small gap', severity: 0.1, confidence: 0.2, quote: 'q' }] })) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('an answer that is valid JSON wrapped in a code fence and longer than the payload limit is cut a whole list element at a time as well, and still reads as JSON once the fence is taken off', 0.5, async function () {
+  await rate({ 'm-run': 0.5 });
+  const k = await keptRunWith('Fenced job', 'fencedlistjob');
+  const body = String((k && k.reply) || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  let said = null;
+  try { said = JSON.parse(body); } catch (e) { said = null; }
+  const list = said && Array.isArray(said.gaps) ? said.gaps : [];
+  return (!!k && list.length > 0 && list.length < 400 && list.every(function (g) { return /^gap number \d+$/.test(String(g && g.sentence)); }) && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 const keptRunFile = async function (file, more) {
   N.tag += 1;
