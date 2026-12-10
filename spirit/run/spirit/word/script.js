@@ -22,6 +22,7 @@
     'face', 
     'file',
     'float',
+    'fs',
     'glyph',
     'grant',
     'icon',

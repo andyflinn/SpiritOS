@@ -1,0 +1,209 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/job/engine/script.js",
+        "hash": "3394e935c5803c645a01079e52571a74b44704120e1acd588e51e3a26e98bebc",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909112162,
+          "executionTime": 65455,
+          "tokensIn": 51665,
+          "tokensOut": 15213
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc lists seven of the node's own jobs, but the test expects ten, adding spirit.provider, spirit.provider.offer and spirit.provider.proxy",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "const OWN = ['spirit', 'spirit.app', 'spirit.bundle', 'spirit.bundle.entry', 'spirit.contact', 'spirit.fs', 'spirit.grant', 'spirit.provider', 'spirit.provider.offer', 'spirit.provider.proxy'];"
+          },
+          {
+            "sentence": "Doc and test title say the flood is 3 MB, but the loop writes about 21 MB (7000 bytes times 3000 lines)",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "for (let n = 0; n < 3000; n++) process.stdout.write(line);"
+          },
+          {
+            "sentence": "startStatsJob is exposed but has no test and no doc line",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "startStatsJob: startStatsJob,"
+          },
+          {
+            "sentence": "The already-running refusal in createJob is never exercised; the ten-starts test is refused earlier by process-not-included",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (old && !TERMINAL_STATUSES.has(old.status)) {"
+          },
+          {
+            "sentence": "Doc's attacker list (run as the string \"true\", app script with no json, link to run app's script, no script at all) has no matching case in the crooked-ways test",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const crooked = ["
+          },
+          {
+            "sentence": "The 'process' job kind is never created, so the deleteJob branch in updateJob is dead code the doc does not mark for removal",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (job.kind === 'process' && (job.status === 'completed' || job.status === 'cancelled')) deleteJob(id);"
+          },
+          {
+            "sentence": "Restart backoff (doubling to RESTART_MAX_MS, reset after STEADY_MS) is exposed behaviour with no test and no doc line",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "wait = Math.min(wait * 2, RESTART_MAX_MS);"
+          },
+          {
+            "sentence": "No test calls the installJobs functions with garbage arguments directly; the engine tests reach only the HTTP surface",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "module.exports = { installJobs: installJobs };"
+          },
+          {
+            "sentence": "Doc says the engine's app-script rule is spirit/app/<name>/<name>.js, but the code accepts only server/script.js and cgi/script.js",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "const m = /^(.+)\\/(server|cgi)\\/script\\.js$/.exec(rel);"
+          },
+          {
+            "sentence": "startJob's own-script check changes nothing: both branches throw, so an app's own script gets process-not-included either way, and the doc does not say so",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "throw refused('process-not-included', 'process not included on this node: '"
+          },
+          {
+            "sentence": "The node's stray-file and socket-elsewhere attacks listed in the doc are never planted; layoutHolds only checks what the node itself writes",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const layoutHolds = function () {"
+          },
+          {
+            "sentence": "The oversized-payload guard in updateJob (limits.PAYLOAD_MAX) is never exercised, and the doc is silent on it",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (patch.app && typeof patch.app === 'object' && Buffer.byteLength(JSON.stringify(patch.app), 'utf8') > limits.PAYLOAD_MAX) return null;"
+          },
+          {
+            "sentence": "Three tests in this file check eventEngine, faceHome and nodeSearches, none of which is in the engine's script or doc",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "test.run('spirit/eventEngine/script.js reads the tree through spirit/fs/dataset/script.js, not through job.js'"
+          },
+          {
+            "sentence": "Test 'a cgi app's run that crashes as it starts is called' is misnamed and only asserts that a job exists",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "test.run('a cgi app\\'s run that crashes as it starts is called'"
+          },
+          {
+            "sentence": "The symlink creation error is silently swallowed, and the link case still counts as passed if the link was never made",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "try { fs.symlinkSync(runApp, link); } catch (e) {  }"
+          },
+          {
+            "sentence": "deleteJob is exposed, has no test, and is undocumented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "deleteJob: deleteJob,"
+          },
+          {
+            "sentence": "The operated 'user' path in startServerJob is reachable through the exposed API but untested and undocumented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const operated = options.operated === 'user' ? 'user' : 'node';"
+          },
+          {
+            "sentence": "newsOf and ownNews are exposed with no test and no doc line",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "newsOf: newsOf,"
+          },
+          {
+            "sentence": "A crashed cgi run's job never leaves 'running'; the exit handler sets only exitCode, which the doc does not mention",
+            "severity": 0.5,
+            "confidence": 0.45,
+            "quote": "updateJob(job.id, { data: { exitCode: code } });"
+          },
+          {
+            "sentence": "Doc says the intrinsic flag is in <name>.json as identity.intrinsic, but the code and test read manifest.json and a top-level intrinsic flag",
+            "severity": 0.5,
+            "confidence": 0.45,
+            "quote": "if (facts && facts.intrinsic === true && facts.server !== true) return true;"
+          },
+          {
+            "sentence": "Doc says the test tries a socket elsewhere, but no test plants or checks a socket outside the state folder",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "test.run('after a power cut, its door left behind, the node starts it'"
+          },
+          {
+            "sentence": "Doc says the intrinsic app's json is <name>.json with identity.intrinsic, and the test writes a top-level intrinsic flag in manifest.json",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(Object.assign({ icon: '🧪', label: name }, intrinsic === undefined ? { intrinsic: false } : { intrinsic: intrinsic })));"
+          },
+          {
+            "sentence": "Doc says the in-process tree app has an api.js beside <name>.js, but the test looks for script.js and client/script.js",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "fs.existsSync(path.join(apps, a, 'script.js')) && fs.existsSync(path.join(apps, a, 'client', 'script.js'))"
+          },
+          {
+            "sentence": "Doc allows door.sock in an app's state folder, but layoutHolds' MAY list omits it",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const MAY = ['node.json', 'cache', 'data'];"
+          },
+          {
+            "sentence": "Several test lines check the source text by regex (readdirSync, existsSync) rather than behaviour, and the doc does not say so",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!/\\breaddirSync\\b|\\breaddir\\(/.test(JOB_CODE)"
+          },
+          {
+            "sentence": "followApp is exposed and the doc does not mention it",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "followApp: followApp,"
+          },
+          {
+            "sentence": "Filesystem errors are swallowed silently, leaving state folder creation unchecked and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "try { fs.mkdirSync(state, { recursive: true }); } catch (e) {  }"
+          },
+          {
+            "sentence": "Unused rootDir parameters in appServerArgs suggest dead or sloppy code",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "function appServerArgs(rootDir, script) { return [LAUNCHER, '--app', script]; }"
+          },
+          {
+            "sentence": "Doc says the cgi app is on in its node.json at boot, but the planted zzshot has no node.json",
+            "severity": 0.35,
+            "confidence": 0.3,
+            "quote": "'zzshot/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Shot', intrinsic: false }),"
+          },
+          {
+            "sentence": "appActive treats any intrinsic non-server app as active with no node.json, a behaviour the doc does not describe",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "if (facts && facts.intrinsic === true && facts.server !== true) return true;"
+          },
+          {
+            "sentence": "appOf rejects any relative path starting with two dots, including valid names like ..x, which is untested",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "if (!rel || rel.indexOf('..') === 0 || path.isAbsolute(rel)) return null;"
+          }
+        ]
+      }
+    ]
+  }
+}

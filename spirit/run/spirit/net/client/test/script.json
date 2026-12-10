@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/net/client/script.js",
+        "hash": "a7f2da5cfb430565c66d040041cbf3441802abb6eb3bb924795ebd3e137fbad6",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909321852,
+          "executionTime": 19569,
+          "tokensIn": 3097,
+          "tokensOut": 4347
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls the script or its functions with garbage arguments (undefined, null, wrong types), and the doc does not record this gap.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "var D = typeof require === 'function' ? require(...) : given;"
+          },
+          {
+            "sentence": "The spec says it runs beside spirit.required.spirit.data, but the test and script use spirit/client/script.js (spirit.client).",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "Run beside spirit.required.spirit.data it makes its branch there"
+          },
+          {
+            "sentence": "The spec documents net.fetch answering one fetch, but no net.fetch exists in the script or test.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "net.fetch answers one fetch the node made for the caller"
+          },
+          {
+            "sentence": "The browser fallback path (when D is missing, via window.spirit.requireScript and its promise) is never exercised by any test.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
+          },
+          {
+            "sentence": "The spec says the script names no branch, yet the script calls makeStore with the branch name 'spirit.net'.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "D.makeStore(OUT, 'spirit.net');"
+          },
+          {
+            "sentence": "Test 'it has no reads yet' only checks Object.keys(X).length === 0, a trivially weak assertion that does not verify the store's behavior; the sloppiness is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return Object.keys(w.X).length === 0 || false;"
+          },
+          {
+            "sentence": "The claim 'a job of every kind the node streams' is not true: the test sends only a few sample jobs (spirit.fs, spirit.auth, spirit.contact, spirit, j1) and does not verify coverage of all kinds.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "w.job({ id: 'spirit.contact', data: { presence: { k: { present: true } } } });"
+          },
+          {
+            "sentence": "The world() helper swallows exceptions and sets w to null, making later tests return false silently instead of reporting the real error; this error-handling is undocumented.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "try { w = world(); } catch (e) { w = null; return false; }"
+          },
+          {
+            "sentence": "The test for the 'no branch name' claim never checks what name makeStore received, only that rows are zero; the naming claim is unverified.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "return w.held() === 0 || false;"
+          },
+          {
+            "sentence": "The fallback's silent no-op when the promise resolves to a falsy value is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (got) client(got, OUT);"
+          },
+          {
+            "sentence": "The 'given' parameter path (script called with a D argument) is never tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;"
+          },
+          {
+            "sentence": "The export branch (module.exports = OUT when out is absent) is not tested directly and not documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+          },
+          {
+            "sentence": "The break condition 'a branch added here that keeps rows another branch keeps' is not tested: no second branch is set up to share a store.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "held: function () { return rowsHeld(X); } };"
+          },
+          {
+            "sentence": "Error paths are not provoked: failures in makeStore, takeJob, or the requireScript chain are never triggered, and the doc does not note this.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { await Promise.resolve(S.requireScript('spirit/net/script.js')); } catch (e) { threw = e; }"
+          },
+          {
+            "sentence": "The browser-only branch of the script is not documented in the spec, although it is reachable in production.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "window.spirit.requireScript('spirit/client/script.js')"
+          },
+          {
+            "sentence": "The translator check only inspects the count of translators added through the patched addTranslator; translators added by other routes are not caught, so the 'no translator' claim is weakly verified.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "return w.translators.length === 0 || false;"
+          },
+          {
+            "sentence": "The rename is sent with a fixed SENDER and a single case; no rename with invalid or missing key is tested, and this gap is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "w.D.takeRename({ key: 'k', caption: 'Bob' }, SENDER);"
+          },
+          {
+            "sentence": "The script's exports and dependency on D.makeStore are not documented in the spec, so a reader cannot see that all behavior is delegated to an external makeStore.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "D.makeStore(OUT, 'spirit.net');"
+          },
+          {
+            "sentence": "The 'in node' test requires the interface and reads globalThis.spirit, leaking global state without cleanup, which the doc does not mention.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const S = globalThis.spirit;"
+          },
+          {
+            "sentence": "The test monkeypatches D.addTranslator and never restores it, a side effect that is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "D.addTranslator = function (t) { translators.push(t); return add(t); };"
+          },
+          {
+            "sentence": "The spec's 'what its test must try to break' lists cases that the test does not fully attempt, such as a branch under another name only tested through existence.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "The branch made under another name, so requiring `spirit/net/script.js` leaves nothing at `spirit.net.client`."
+          },
+          {
+            "sentence": "rowsHeld returns -1 when _store is absent, and the test treats only 0 as pass, so the 'branch made under another name' break case is only partly covered by the X-existence check.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return T ? Object.keys(T).reduce(...) : -1;"
+          },
+          {
+            "sentence": "The spec says the interface spirit/net/script.js is 'the one script that requires it', a claim the test verifies only indirectly and the provided files do not confirm.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "in node it comes with its branch's interface, `spirit/net/script.js`, the one script that requires it."
+          },
+          {
+            "sentence": "The test's world() uses a sandboxed window with a limited set of globals, which may hide reachable behavior and is not documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const win = { JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Map: Map, Math: Math, Date: Date, unescape: unescape, encodeURIComponent: encodeURIComponent };"
+          },
+          {
+            "sentence": "The spec states the test runs in its own window 'beside the real spirit/client/script.js', but the test also loads SUBJECT through pageSpirit's real list, a detail the doc omits.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "real: ['spirit/client/script.js', SUBJECT] });"
+          },
+          {
+            "sentence": "The first test depends on the presence of the real spirit/script.js loader, which is not mentioned in the doc.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "require(path.join(RUN, 'spirit', 'script.js'));"
+          }
+        ]
+      }
+    ]
+  }
+}

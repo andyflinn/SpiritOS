@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/net/server/script.js",
+        "hash": "56d55f34610ab9140c6b3d7f77d4f305f553f91c9942bc973184523d8b8bd974",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909382418,
+          "executionTime": 23735,
+          "tokensIn": 5273,
+          "tokensOut": 5306
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test sends garbage arguments to fetch (non-string url, non-object body, string timeoutMs, non-JSON body); the spec's 'what its test must try to break' list omits them",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "readJsonBody(req).then(function (body) {"
+          },
+          {
+            "sentence": "The timeoutMs path (502 'proxy request timed out' and out.destroy) is never exercised by any test and is not documented",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "answer(502, JSON.stringify({ error: 'proxy request timed out' }));"
+          },
+          {
+            "sentence": "The 502 'proxy target unreachable' path is never tested and not documented",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "answer(502, JSON.stringify({ error: 'proxy target unreachable' }));"
+          },
+          {
+            "sentence": "Request fields method, headers, body, timeoutMs and the proxy's request shape are not documented in the spec at all; only url is implied",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const method = String(body.method || 'GET').toUpperCase();"
+          },
+          {
+            "sentence": "The relay requirement says the same answers as on a node, but the relay test compares only key names, not handlers or behaviour",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;"
+          },
+          {
+            "sentence": "An invalid method token makes http.request throw synchronously inside the then-callback, so it is reported via node.bodyRefused rather than as a 400; untested and undocumented",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "const out = lib.request(target, { method: method, headers: headers, lookup: netFence.lookup }, function (reply) {"
+          },
+          {
+            "sentence": "The this-machine refusal raised by the lookup hook (DNS name resolving to this machine) is untested; tests only use literal addresses and localhost, so DNS-based bypass is unverified",
+            "severity": 0.8,
+            "confidence": 0.7,
+            "quote": "if (err && err.code === 'this-machine') { answer(403, JSON.stringify({ ok: false, code: 'this-machine', error: err.message })); return; }"
+          },
+          {
+            "sentence": "The client-abort path req.on('close') that destroys the outbound request is never tested and not documented",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "req.on('close', function () { if (!answered) out.destroy(); });"
+          },
+          {
+            "sentence": "Caller-supplied headers are merged last, so they can override Content-Type and any header including Host; this behaviour is neither documented nor tested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const headers = Object.assign({}, body.body !== undefined ? { 'Content-Type': 'application/json' } : {}, body.headers || {});"
+          },
+          {
+            "sentence": "The own-interface-address test returns false when the machine has no non-internal IPv4 interface, silently failing instead of skipping; this is undocumented sloppiness",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (!own.length) return false;"
+          },
+          {
+            "sentence": "The reply error handler swallows errors with an empty catch and no test or doc covers a broken reply stream",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "reply.on('error', function () { try { res.end(); } catch (e) {  } });"
+          },
+          {
+            "sentence": "The empty catch in the outer request path (node.bodyRefused) is untested for non-JSON or refused bodies; the 400 bodyRefused path is undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "}).catch(function (e) { node.bodyRefused(req, res, e); });"
+          },
+          {
+            "sentence": "The spec says the answer is judged against spirit/net/fetch.json, but the test never reads fetch.json and the script never references it",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "const got = handed(false) || {};"
+          },
+          {
+            "sentence": "The non-http(s) test only uses ftp; other schemes such as file:, javascript: and data: are untested, and the spec does not say so",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "const r = await ask(NAME + '.fetch', { url: 'ftp://zz.example/' });"
+          },
+          {
+            "sentence": "The spec does not mention the dependency on spirit/net/fence (isThisMachine and lookup), which is the actual enforcement point",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const netFence = spirit.requireScript('spirit/net/fence/script.js');"
+          },
+          {
+            "sentence": "The spec requires fetch to refuse this machine, but the test never checks that a reply arriving after an accepted request is handled; the answered-guard reply path (reply.resume) is untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (answered) { reply.resume(); return; }"
+          },
+          {
+            "sentence": "The default content-type 'application/octet-stream' for replies lacking a content-type is undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const type = String(reply.headers['content-type'] || 'application/octet-stream');"
+          },
+          {
+            "sentence": "The verb-set test only ever sees one declared verb (fetch), so the 'for no other' requirement is barely exercised",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "W.declared = Object.keys((branch && branch.verbs) || {}).sort();"
+          },
+          {
+            "sentence": "The test for 0.0.0.0 and :: combines two requests in one test, so a failure of one is ambiguous; this is not documented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (thisMachine(a) && thisMachine(b) && W.reached === before) || false;"
+          },
+          {
+            "sentence": "The spec's Known item says the outside passthrough (status and content type kept) is untested, but the test file has no pending or skip marker for it",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const type = String(reply.headers['content-type'] || 'application/octet-stream');"
+          },
+          {
+            "sentence": "The timeoutMs option sets a socket idle timeout, not a total deadline, which the 'timed out' message implies; neither the spec nor the test clarifies this",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "out.setTimeout(body.timeoutMs, function () {"
+          },
+          {
+            "sentence": "Content-Length is set after caller headers are merged, yet a caller-supplied content-length header is not reconciled; undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (payload !== null) headers['Content-Length'] = Buffer.byteLength(payload);"
+          },
+          {
+            "sentence": "The script's exported interface exposes verbs only, yet the handler reaches the node's readJsonBody and bodyRefused; the spec does not document this node contract",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const readJsonBody = node.readJsonBody;"
+          },
+          {
+            "sentence": "Hostname bracket handling for [::] depends on netFence.isThisMachine, which is not tested directly and not documented",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const targetHost = target.hostname.toLowerCase();"
+          },
+          {
+            "sentence": "The check that a url is refused 'nothing is sent' relies on W.reached, but the test server is listening on 0.0.0.0 and the spec's negative counts are not verified against the scratch node's own traffic",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "W.target = http.createServer(function (q, s) { W.reached += 1; s.end('reached'); });"
+          },
+          {
+            "sentence": "The test for 'nothing is sent' never checks the 403 body for the code field on the lookup path; only status and code are asserted, and the error message is not checked against the host",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "error: 'net.fetch does not reach this machine: ' + targetHost"
+          }
+        ]
+      }
+    ]
+  }
+}

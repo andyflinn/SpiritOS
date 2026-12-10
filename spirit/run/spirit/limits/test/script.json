@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/limits/script.js",
+        "hash": "bf1a68fd3754a299d947e87a7b4f3883269bfa585267af0d0df8dd502c3e4f3b",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909259883,
+          "executionTime": 22917,
+          "tokensIn": 8178,
+          "tokensOut": 5721
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec states SEAL_ENVELOPE is 185, but the script defines it as 169 and the test asserts 169",
+            "severity": 0.8,
+            "confidence": 0.95,
+            "quote": "var SEAL_ENVELOPE = 169;"
+          },
+          {
+            "sentence": "Spec lists SEAL_ENVELOPE 185, contradicting the test's expected value 169",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "`SEAL_ENVELOPE` 185."
+          },
+          {
+            "sentence": "No test calls the script functions with garbage arguments (non-numeric caps, negative values, strings, null) for boundedGet, membersFor, idleMembersFor, fitsWrapped",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;"
+          },
+          {
+            "sentence": "Test reimplements platform detection instead of testing the script's platformName, so the script function is never tested",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "function ownPlatform() {"
+          },
+          {
+            "sentence": "platformName is exported but neither documented in the spec nor directly tested",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "platformName: platformName,"
+          },
+          {
+            "sentence": "ownIdleBytes is exported but neither documented in the spec nor directly tested",
+            "severity": 0.45,
+            "confidence": 0.8,
+            "quote": "ownIdleBytes: ownIdleBytes,"
+          },
+          {
+            "sentence": "SEAT_STREAMS is exported but undocumented in the spec; the test hardcodes 3 instead of using it",
+            "severity": 0.45,
+            "confidence": 0.8,
+            "quote": "SEAT_STREAMS: SEAT_STREAMS,"
+          },
+          {
+            "sentence": "boundedGet crashes on undefined input: JSON.stringify(undefined) returns undefined and .length throws, and no test calls it with garbage",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "var bytes = unescape(encodeURIComponent(JSON.stringify(answer))).length;"
+          },
+          {
+            "sentence": "Test for the derived chain is tautological: it recomputes the same formula the script uses, so a moved floor or a hardcoded value passes only if copied identically",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return (L.SEALED_MAX === 3 * Math.floor((L.PAYLOAD_MAX - L.SEAL_ENVELOPE) / 4) && L.ANSWER_MAX === Math.floor(L.SEALED_MAX / 2)) || false;"
+          },
+          {
+            "sentence": "Spec says the cache cap is named once and both 4 MB caps go, but the test only checks that some key of L equals 1048576, which is satisfied by any constant and does not verify the 4 MB removal",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return Object.keys(L).some(function (k) { return L[k] === 1024 * 1024; }) || false;"
+          },
+          {
+            "sentence": "Idle-bytes override parameter of membersFor and idleMembersFor is never exercised by tests",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "var idle = Number(idleBytes) > 0 ? Number(idleBytes) : ownIdleBytes();"
+          },
+          {
+            "sentence": "ownIdleBytes fallback to the maximum for an unknown platform is untested and undocumented",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES).map(function (k) { return MEMBER_IDLE_BYTES[k]; }));"
+          },
+          {
+            "sentence": "WIRE_OVERHEAD is described as measured, but no test measures it; the test only compares a literal to 246",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "WIRE_OVERHEAD: WIRE_OVERHEAD,"
+          },
+          {
+            "sentence": "Spec says STREAM_EVENT_MAX counts payloads in bytes, but no test checks byte counting for stream events",
+            "severity": 0.45,
+            "confidence": 0.65,
+            "quote": "var STREAM_EVENT_MAX = PAYLOAD_MAX + WIRE_HEADROOM;"
+          },
+          {
+            "sentence": "Test hardcodes 3 for stream backlogs rather than the exported SEAT_STREAMS constant",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "const BUSY = function () { return IDLE() + 3 * L.STREAM_BACKLOG_MAX; };"
+          },
+          {
+            "sentence": "MEMBER_IDLE_BYTES are described as measured per platform, but no test verifies the measurement or the rule that uses them beyond positive integers",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var MEMBER_IDLE_BYTES = { ubuntu: 46521, windows: 71097, wsl: 64230 };"
+          },
+          {
+            "sentence": "WIRE_OVERHEAD is defined and exported but never used by any script function, so it is dead code not marked for removal",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "var WIRE_OVERHEAD = 246;"
+          },
+          {
+            "sentence": "Test title says the body maximum has no room for route hints, but the test never checks anything about route hints",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "test.run('the body maximum is the payload maximum plus the headroom, with no room for route hints'"
+          },
+          {
+            "sentence": "fitsWrapped and fitsWrappedReply are tested only with ASCII and quote escapes; no garbage-argument (undefined from/to/sig) case is tested",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "var wrap = JSON.stringify({ v: 1, body: { forward: { from: 'f', to: 't', text: '', sig: 's' } } }).length;"
+          },
+          {
+            "sentence": "Spec does not mention the idleMembersFor-vs-membersFor ordering as a claim verified only when IDLE is positive; test returns false silently when a platform is unknown instead of failing",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (typeof L.membersFor !== 'function' || !(IDLE() > 0)) return false;"
+          },
+          {
+            "sentence": "Spec says the exact ceiling is at SEALED_MAX, but the test checks SEALED_MAX-2 fits and +1 does not, with no test at the exact boundary value",
+            "severity": 0.35,
+            "confidence": 0.55,
+            "quote": "const fits = 'x'.repeat(L.SEALED_MAX - 2);"
+          },
+          {
+            "sentence": "countFor is an internal helper whose branches (non-positive RAM, negative rest) are only indirectly exercised",
+            "severity": 0.25,
+            "confidence": 0.5,
+            "quote": "if (!(mb > 0)) return null;"
+          },
+          {
+            "sentence": "Test for membersFor returns false silently when the platform is unknown, hiding sloppy coverage of the fallback path",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "if (typeof L.membersFor !== 'function' || !(IDLE() > 0)) return false;"
+          },
+          {
+            "sentence": "Spec says the chain 'payload - envelope' floor is tested, but the test's own value of SEAL_ENVELOPE (169) is compared against spec value (185), so the stated chain is not verified",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return short(got) === short([16384, 22528, 246, 512, 169]) || false;"
+          },
+          {
+            "sentence": "Spec does not document the countFor/membersFor fallback to ownIdleBytes when idle is zero, nor the Math.max clamp on negative counts",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return Math.max(0, Math.floor((mb - rest) * 1048576 / perMember));"
+          },
+          {
+            "sentence": "fitsSealed boundary test uses SEALED_MAX-1 and the spec's 'one byte more' wording is inconsistent with the escaped-quote counting used",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "L.fitsSealed('x'.repeat(L.SEALED_MAX - 1))"
+          },
+          {
+            "sentence": "Spec's 'what the test must try to break' includes a byte cap measured in characters; the test covers it, but the spec does not document that boundedGet uses unescape/encodeURIComponent rather than Buffer, an undocumented method split",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "var bytes = unescape(encodeURIComponent(JSON.stringify(answer))).length;"
+          },
+          {
+            "sentence": "Module-level require of script.js before nodeFs and nodeOs are assigned is an undocumented ordering dependency",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "require('../script.js');\n  nodeFs = require('fs');"
+          }
+        ]
+      }
+    ]
+  }
+}

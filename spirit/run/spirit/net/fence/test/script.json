@@ -1,0 +1,155 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/net/fence/script.js",
+        "hash": "5ee191fa34abbf97337af4bdf1747c9d85a71b311404187e0fa043356b93afa5",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909342068,
+          "executionTime": 18982,
+          "tokensIn": 4312,
+          "tokensOut": 4412
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The exported lookup() function has no test at all, so the connect-time DNS re-check the spec relies on is unverified.",
+            "severity": 0.9,
+            "confidence": 0.9,
+            "quote": "function lookup(hostname, options, callback) {"
+          },
+          {
+            "sentence": "The spec says a name is checked at connect by netFence.lookup, but no test calls lookup; the test only checks that isThisMachine lets example.com through.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "test.run('a name is let through, to be checked at connect by netFence.lookup', 0.2, function () { const c = said('http://example.com:1/'); return c.said === false || false; }"
+          },
+          {
+            "sentence": "lookup() refuses a resolved address that is this machine, but no test provokes that refusal path.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "const near = all.filter(function (x) { return isThisMachine(x.address); })[0];"
+          },
+          {
+            "sentence": "No test calls isThisMachine or lookup with garbage arguments such as null, undefined, numbers, or non-string hostnames.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "function isThisMachine(address) {"
+          },
+          {
+            "sentence": "The test helper said() swallows every exception into null, hiding errors thrown by the fence and making failures indistinguishable from wrong answers.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "try { s = fence.isThisMachine(h); } catch (e) { s = null; }"
+          },
+          {
+            "sentence": "The error code 'this-machine' and its message are produced by lookup() but are neither tested nor documented in the spec.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "err.code = 'this-machine';"
+          },
+          {
+            "sentence": "The spec says the cloud metadata address stays open, but no test checks 169.254.169.254 or the LAN/RFC1918 claims.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "Not here: the LAN (RFC1918), link-local and the cloud metadata address stay open"
+          },
+          {
+            "sentence": "The own-interface refusal via ownAddresses() is reachable through isThisMachine but untested; the spec only notes the test does not ask it.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (kind && ownAddresses().indexOf(a.replace(/%.*$/, '')) !== -1) return true;"
+          },
+          {
+            "sentence": "The assertions 'c.said === true || false' and 'c.said === false || false' are redundant and sloppy; the '|| false' does nothing and is not documented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return c.said === true || false;"
+          },
+          {
+            "sentence": "The spec refers to netFence.js lines 7 and 22 and to netFence.lookup, but this script is spirit/net/fence/script.js and contains no such file or name; the doc is inconsistent with the script.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "(Andy: *\"ok, we block only loopback on the same machine.\"*, `netFence.js:7`)"
+          },
+          {
+            "sentence": "No test passes a missing or non-function callback or an options object to lookup(), so argument-shuffling behavior is untested.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "if (typeof options === 'function') { callback = options; options = {}; }"
+          },
+          {
+            "sentence": "The test says the 'a name is let through' case is about connect-time checks, yet the spec's 'What its test must try to break' does not mention DNS rebinding or a name resolving to loopback, which is never tested.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "test.run('a name is let through, to be checked at connect by netFence.lookup'"
+          },
+          {
+            "sentence": "Name resolution to a loopback address (e.g. a hostname resolving to 127.0.0.1) is a reachable path in lookup() with no test or doc mention.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "dns.lookup(hostname, options || {}, function (err, address, ipKind) {"
+          },
+          {
+            "sentence": "The IPv4-compatible forms beyond ::127.0.0.1 (for example ::0.0.0.0 or ::ffff:0:0) are not tested, although asIPv4 handles them.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const dotted = /^::(?:ffff:)?(\\d+\\.\\d+\\.\\d+\\.\\d+)$/.exec(s);"
+          },
+          {
+            "sentence": "The zone-id stripping (%) in isThisMachine and ownAddresses is untested, though it is a documented-by-code input path not covered by the spec.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "a = asIPv4(a);"
+          },
+          {
+            "sentence": "The spec says the node calls isThisMachine at spirit/server/script.js:588, a claim not verified by any test and not checkable from this script.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "The node asks `isThisMachine` of the target's hostname as `new URL` gives it (`spirit/server/script.js:588`)"
+          },
+          {
+            "sentence": "The mapped-hex branch of asIPv4 accepts non-mapped hex forms (e.g. ::7f00:1 with the optional ffff group), but only the ffff-mapped hex case is tested.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "const hex = /^::(ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(s);"
+          },
+          {
+            "sentence": "The fallback catch in ownAddresses that swallows os.networkInterfaces errors is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "try { all = os.networkInterfaces() || {}; } catch (e) { all = {}; }"
+          },
+          {
+            "sentence": "The fallback in asIPv4 returns the input unchanged on SocketAddress failure, a path with no test and no doc mention.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "try { s = new netlib.SocketAddress({ address: a.replace(/%.*$/, ''), family: 'ipv6' }).address.toLowerCase(); } catch (e) { return a; }"
+          },
+          {
+            "sentence": "The test file never checks the non-IP string branch (returns false for non-address input other than names), so the 'return false' tail is untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return false;\n}"
+          },
+          {
+            "sentence": "The spec's 'What its test must try to break' lists a fence made too wide, but no test covers a hostname that is not an IP and ends in a loopback-like label besides .localhost.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "if (a === 'localhost' || /\\.localhost$/.test(a)) return true;"
+          },
+          {
+            "sentence": "The test file's comment-free tests hardcode port 1 for every case, so the port never affects the result and this is undocumented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const c = said('http://127.0.0.1:1/');"
+          }
+        ]
+      }
+    ]
+  }
+}
