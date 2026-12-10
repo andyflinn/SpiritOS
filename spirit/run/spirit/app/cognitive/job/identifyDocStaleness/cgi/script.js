@@ -91,7 +91,7 @@ async function goThrough(given) {
   }
   tell('running', 'judging ' + list.length + ' script' + (list.length === 1 ? '' : 's'));
   let agent = null;
-  try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { list.forEach(function (one) { note(one, { state: 'failed', why: 'the agent app is not there: ' + why(e) }); }); tell('failed', 'the agent app is not there: ' + why(e)); return; }
+  try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { list.forEach(function (one) { note(one, { state: 'failed', by: 'the job', why: 'the agent app is not there: ' + why(e) }); }); tell('failed', 'the agent app is not there: ' + why(e)); return; }
   let failed = 0;
   let skipped = 0;
   const reasons = [];
@@ -107,7 +107,7 @@ async function goThrough(given) {
     const refused = await ask(list[k], agent);
     if (k === 0) began = Date.now();
     if (refused && refused.skipped) { skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
-    else if (refused) { failed += 1; note(list[k], { state: 'failed', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
+    else if (refused) { failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
   }
   tell(failed ? 'failed' : 'done', 'asked ' + (list.length - failed - skipped) + ' of ' + list.length + (skipped ? ', ' + skipped + ' skipped' : '') + (failed ? ', ' + failed + ' failed' : '') + (reasons.length ? ': ' + reasons.join('; ') : '') + (more ? ' (the first payload of the script search; more scripts than it holds)' : ''));
 }
@@ -119,6 +119,14 @@ function fileObject(script) {
   const value = JSON.parse(text);
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('state.json is no object');
   return { file: file, value: value };
+}
+
+function modelOf(head) {
+  const h = head && typeof head === 'object' ? head : {};
+  const out = {};
+  if (h.model) out.model = String(h.model);
+  if (h.provider) out.provider = String(h.provider);
+  return out;
 }
 
 function note(script, entry) {
@@ -158,7 +166,7 @@ function complain(args) {
   const answer = args.answer;
   if (!answer || !answer.head || answer.head.mode === 'not answered') {
     const reason = String((answer && answer.head && answer.head.why) || 'not answered');
-    note(args.script, { state: 'failed', why: reason });
+    note(args.script, Object.assign({ state: 'failed', by: 'the agent app', why: reason }, modelOf(answer && answer.head)));
     tell('progress', args.script + ' failed: ' + reason);
     return {};
   }
@@ -174,13 +182,13 @@ function complain(args) {
     tell('progress', args.script + ' answered by ' + String(head.model || 'a model') + (head.tokensIn !== undefined ? ', ' + head.tokensIn + ' tokens in, ' + head.tokensOut + ' out' : ''));
     tell('progress', args.script + (gaps.length ? ': ' + gaps.length + ' gap' + (gaps.length === 1 ? '' : 's') + ' filed' : ': nothing wrong'));
   } catch (e) {
-    note(args.script, { state: 'failed', why: why(e) });
+    note(args.script, Object.assign({ state: 'failed', by: 'the job, reading the answer of the model', why: why(e), reply: String(answer.reply === undefined ? '' : answer.reply).slice(0, 4000) }, modelOf(answer.head)));
     tell('progress', args.script + ' failed: ' + why(e));
   }
   return {};
 }
 
 appServer.serve({
-  run: { handler: function (args) { setImmediate(function () { goThrough(String(args.script || '')).then(null, function (e) { if (args.script) note(String(args.script), { state: 'failed', why: why(e) }); tell('failed', why(e)); }).then(function () { setTimeout(function () { process.exit(0); }, 250); }); }); return {}; } },
+  run: { handler: function (args) { setImmediate(function () { goThrough(String(args.script || '')).then(null, function (e) { if (args.script) note(String(args.script), { state: 'failed', by: 'the job', why: why(e) }); tell('failed', why(e)); }).then(function () { setTimeout(function () { process.exit(0); }, 250); }); }); return {}; } },
   complain: { handler: complain },
 });
