@@ -89,6 +89,11 @@ function standIn(q, s) {
     if (said.indexOf('fencedlistjob') !== -1) words = '```json\n' + JSON.stringify({ gaps: Array.from({ length: 400 }, function (_, n) { return { sentence: 'gap number ' + n, severity: 0.5, confidence: 0.5, quote: 'quote of gap number ' + n + ' padded out' }; }) }) + '\n```';
     if (said.indexOf('smalllistjob') !== -1) words = JSON.stringify({ gaps: [{ sentence: 'small gap', severity: 0.1, confidence: 0.2, quote: 'q' }] });
     if (said.indexOf('longjob') !== -1) words = 'longword '.repeat(400);
+    if (said.indexOf('jsonask') !== -1) words = '{"ok":1}';
+    if (said.indexOf('jsonprose') !== -1 && !/^\/second\//.test(q.url)) words = 'plain prose, no JSON at all';
+    if (said.indexOf('jsonallprose') !== -1) words = 'plain prose, no JSON at all';
+    if (said.indexOf('jsonbare') !== -1) words = '42';
+    if (said.indexOf('jsonfenced') !== -1) words = '```json\n{"ok":1}\n```';
     if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
     const answer = function () {
       const o = { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }] };
@@ -490,6 +495,44 @@ test.run('an answer that is valid JSON wrapped in a code fence and longer than t
   const list = said && Array.isArray(said.gaps) ? said.gaps : [];
   return (!!k && list.length > 0 && list.length < 400 && list.every(function (g) { return /^gap number \d+$/.test(String(g && g.sentence)); }) && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
+test.run('job.run.json declares json as an optional boolean, by the boolean type', 0.5, function () {
+  return REQUEST.json === 'spirit/type/boolean/script.js?' || false;
+}, test.limit.quick);
+test.run('a json that is no boolean is refused by the verb file\'s check, true and false pass', 0.5, function () {
+  const bad = ['yes', 1, {}, []].every(function (v) { const c = judged({ json: v }); return !!c && c.code === 'bad-request'; });
+  return (bad && judged({ json: true }) === null && judged({ json: false }) === null) || false;
+}, test.limit.quick);
+test.run('json true, the first model answers prose and the second JSON: the reply is the second\'s, and both were asked', 0.5, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await keptRunWith('Json next job', 'jsonask jsonprosefirst', { json: true });
+  return (!!k && k.reply === '{"ok":1}' && k.head.model === 'm-second' && k.head.mode === 'answered' && wentTo('jsonprosefirst').join(',') === ',/second') || false;
+}, test.limit.slow, { why: 'the call goes out and back, twice' });
+test.run('json absent, the first model answers prose: the reply is the prose, and no other model was asked', 0.5, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await keptRunWith('Json absent job', 'jsonask jsonproseabsent');
+  return (!!k && k.reply === 'plain prose, no JSON at all' && k.head.model === 'm-run' && wentTo('jsonproseabsent').join(',') === '') || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('json false, the first model answers prose: the reply is the prose, as when json is absent', 0.5, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await keptRunWith('Json false job', 'jsonask jsonprosefalse', { json: false });
+  return (!!k && k.reply === 'plain prose, no JSON at all' && k.head.model === 'm-run' && wentTo('jsonprosefalse').join(',') === '') || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('json true, a reply wrapped in a code fence that holds a JSON object is taken, as the model gave it', 0.5, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await keptRunWith('Json fenced job', 'jsonfenced', { json: true });
+  return (!!k && k.reply === '```json\n{"ok":1}\n```' && k.head.model === 'm-run' && k.head.mode === 'answered' && wentTo('jsonfenced').join(',') === '') || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('json true, a reply that is a bare number is no answer: it is a failed call, the next model is asked', 0.5, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await keptRunWith('Json bare job', 'jsonbare', { json: true });
+  return (!!k && k.head.mode === 'not answered' && k.reply === '' && wentTo('jsonbare').join(',') === ',/second') || false;
+}, test.limit.slow, { why: 'the call goes out and back, twice' });
+test.run('json true and every model answers prose: not answered, and the why names each model that was asked', 0.5, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await keptRunWith('Json all prose job', 'jsonallprose', { json: true });
+  const why = String((k && k.head && k.head.why) || '');
+  return (!!k && k.head.mode === 'not answered' && k.reply === '' && why.indexOf('m-run') !== -1 && why.indexOf('m-second') !== -1) || false;
+}, test.limit.slow, { why: 'the call goes out and back, twice' });
 const keptRunFile = async function (file, more) {
   N.tag += 1;
   const tag = 'file' + N.tag;
