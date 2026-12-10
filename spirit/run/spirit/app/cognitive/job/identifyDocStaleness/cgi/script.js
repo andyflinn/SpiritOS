@@ -51,7 +51,7 @@ async function ask(script, agent) {
   if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no test/script.md' };
   const sizes = [sizeOf(script), sizeOf(own), sizeOf(doc)];
   tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
-  const args = { job: JOB_FILE, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
+  const args = { job: JOB_FILE, json: true, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
   const until = Date.now() + WAIT_MS;
   for (;;) {
     try { await agent['job.run'](args); return null; } catch (e) {

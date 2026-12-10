@@ -96,6 +96,11 @@ function jobFile(name) {
   return { label: m[1], job: value.prompt, temperature: value.temperature === undefined ? -1 : value.temperature, maxTokens: value.maxTokens || 0 };
 }
 
+function readsAsJson(text) {
+  const body = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try { const v = JSON.parse(body); return !!v && typeof v === 'object'; } catch (e) { return false; }
+}
+
 function escapedBytes(v) { return Buffer.byteLength(JSON.stringify(JSON.stringify(v))) - 2; }
 
 function trimmedJson(text, room) {
@@ -211,8 +216,8 @@ function runs(ctx) {
     }
   }
 
-  async function asked(job, prompt, spare) {
-    const got = await askedOnce(job, prompt);
+  async function asked(job, prompt, spare, json) {
+    const got = await askedOnce(job, prompt, json);
     const room = LIMITS.PAYLOAD_MAX - Buffer.byteLength(JSON.stringify(got.head)) - spare;
     if (got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= room) return got;
     const trimmed = trimmedJson(got.reply, room);
@@ -224,7 +229,7 @@ function runs(ctx) {
     return { head: got.head, reply: cutToFit(got.reply, room) };
   }
 
-  async function askedOnce(job, prompt) {
+  async function askedOnce(job, prompt, json) {
     const start = Date.now();
     const head = { job: job.label, model: '', provider: '', mode: 'not answered', startTime: start, executionTime: 0 };
     let rated = [];
@@ -234,6 +239,10 @@ function runs(ctx) {
     if (!rated.length && head.why === undefined) head.why = 'no model is rated above 0';
     for (let k = 0; k < rated.length; k += 1) {
       const got = await askedOf(rated[k], job, prompt);
+      if (got.answered && json === true && !readsAsJson(got.answered.text)) {
+        tried.push(got.answered.model + ': its reply is no JSON object or array');
+        continue;
+      }
       if (got.answered) {
         head.model = got.answered.model;
         head.provider = got.answered.provider;
@@ -270,7 +279,7 @@ function runs(ctx) {
       callBack(a.callback, head, '').then(free, free);
     }, budget);
     let pending = null;
-    try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64); } catch (e) { clearTimeout(timer); free(); throw e; }
+    try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64, a.json === true); } catch (e) { clearTimeout(timer); free(); throw e; }
     pending.then(function (got) {
       if (over) return null;
       clearTimeout(timer);
