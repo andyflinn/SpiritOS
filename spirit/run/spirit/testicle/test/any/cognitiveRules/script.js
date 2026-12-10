@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FIELD = 'documentationJudged';
-const STATE = 'test/general/identifyDocStaleness/state.json';
+const STATE = 'test/script.json';
 const JUDGED = 'spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js';
 const SEVERITY = 0.5;
 const SUITE = { suite: 'spirit/testicle/test/any/cognitiveRules/script.js' };

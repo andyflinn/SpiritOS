@@ -24,7 +24,7 @@
       return Promise.resolve(fs.loadFile(f)).then(function (t) { return sha256(t); }, function () { return sha256(''); });
     })).then(function (hashes) { return sha256(hashes.join('')); });
   }
-  var STATE = 'test/general/identifyDocStaleness/state.json';
+  var STATE = 'test/script.json';
   function runsOf(fs, script) {
     var dir = script.slice(0, script.lastIndexOf('/'));
     return Promise.resolve(fs.loadFile(dir + '/' + STATE)).then(function (text) {

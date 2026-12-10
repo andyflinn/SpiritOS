@@ -15,7 +15,7 @@ const RETRY_MS = 400;
 function tell(state, text) { spirit.eventStream.publish({ job: { state: state, text: text } }); }
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
 function hashOf(script) { return spirit.requireScript('spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js').judgedHash(script, RUN); }
-const STATE = 'test/general/identifyDocStaleness/state.json';
+const STATE = 'test/script.json';
 const KEPT_RUNS = 4;
 function stateFile(script) { return path.join(RUN, path.dirname(script), STATE); }
 
@@ -144,7 +144,7 @@ function fileObject(script) {
   let text = null;
   try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e && e.code === 'ENOENT') return { file: file, value: {} }; throw e; }
   const value = JSON.parse(text);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('state.json is no object');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('script.json is no object');
   return { file: file, value: value };
 }
 
