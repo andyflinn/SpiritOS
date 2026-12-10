@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/contact/nodePresence/script.js",
+        "hash": "5f6f6abca8dfcf106dd92035f165317f15597e9bc1cfbb5c1e5ab4afecad376a",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905472864,
+          "executionTime": 26068,
+          "tokensIn": 13479,
+          "tokensOut": 5902
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says the first meeting is not tried because start never reaches an unpinned url, but openTo has an unpinned branch that start reaches via probe-claimed urls, and no test covers it.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "if (pin && !relayKeys.pinned(rootDir, url)) {"
+          },
+          {
+            "sentence": "Stop and forget never clear statusByRelay, so relayStatus keeps reporting a relay's last report after its stream closed, contradicting 'a closed stream stops asserting' and untested.",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "relayStatus: function () { return statusByRelay; },"
+          },
+          {
+            "sentence": "The waiting-stream placeholder path in openTo (close flag, deferred connect) is reachable through the exported start but is neither tested nor documented as reachable.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (waiting.closed || streams[url] !== waiting) return;"
+          },
+          {
+            "sentence": "The paced timer branch (setTimeout then fire) is never verified: the burst test only checks no immediate second nudge, never that the latest report is eventually nudged.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "n.pending = setTimeout(fire, wait);"
+          },
+          {
+            "sentence": "onOpen calls contactBook.pushOwnNames, a side effect on the contact book that the doc does not mention and no test verifies.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "contactBook.pushOwnNames(rootDir, '', owned.key);"
+          },
+          {
+            "sentence": "No test calls doorUrl or createPresence with garbage arguments (undefined, null, non-string urls), and doorUrl(undefined) silently returns 'undefined/spirit'.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return String(relayUrl).replace(//+$/, '') + '/spirit';"
+          },
+          {
+            "sentence": "The relay-status handler calls relayKeys.ownerSeat, writing owner state, an undocumented side effect that no test checks.",
+            "severity": 0.6,
+            "confidence": 0.65,
+            "quote": "try { relayKeys.ownerSeat(rootDir, url, msg.data && msg.data.owner); } catch (e) {  }"
+          },
+          {
+            "sentence": "The constructor guard checks onReply and onRequest but not post, though reconcile and handOverCard call router.post; a router without post is accepted despite the doc saying it is refused without the router it posts from.",
+            "severity": 0.6,
+            "confidence": 0.65,
+            "quote": "if (!router || typeof router.onReply !== 'function' || typeof router.onRequest !== 'function') {"
+          },
+          {
+            "sentence": "nudgeStatus uses Date.now() while the rest of the module uses the injected now clock, so pacing ignores the injected clock; the test fixes the clock and never exercises this path.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "n.last = Date.now();"
+          },
+          {
+            "sentence": "The start function's probe rejection branch returning an empty list is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": ".catch(function () { return []; });"
+          },
+          {
+            "sentence": "The connect body function signs with an empty relay key when the key is unpinned, so 'signed for that relay's pinned key alone' is never tested in that case.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "var relayKey = relayKeys.pinned(rootDir, url) || '';"
+          },
+          {
+            "sentence": "The signature test's check that the url lacks 'Sig' is a meaningless string check and does not verify the signature is tied to the url, so the 'stream signature good for any relay' claim is weakly tested.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "stream(URL_A).opts.url.indexOf('Sig') === -1"
+          },
+          {
+            "sentence": "The reconcile parse-failure path (JSON parse error setting out to null) is never exercised by a test.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "try { const parsed = JSON.parse(String((answer && answer.text) || '')); out = parsed && parsed.body ? parsed.body : parsed; } catch (e) { out = null; }"
+          },
+          {
+            "sentence": "The publish logMessage path that forces a publish even when the table is unchanged is never tested; the connected/lost messages are untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (asJson === lastJson && !logMessage) return false;"
+          },
+          {
+            "sentence": "The pin test only checks that pin was called for each url at any time, not 'as its stream opens' as the doc claims.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (W.pins.indexOf(URL_A) !== -1 && W.pins.indexOf(URL_B) !== -1) || false;"
+          },
+          {
+            "sentence": "Test ids: the doc's 'what its test must try to break' lists a closed relay still asserting, yet the test never checks relayStatus after close, leaving the stale-status path unverified.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (!W.p.detail()[URL_A] && dot(KEY_RA) === 'white' && dot(FRIEND) === 'green'"
+          },
+          {
+            "sentence": "The stop function does not reset the job, identity, or nudges state, yet jobId still returns the old job after stop; undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "streams = Object.create(null);\n    byRelay = Object.create(null);\n    lastJson = '';"
+          },
+          {
+            "sentence": "The burst test asserts paced nudges but the doc's claim 'the latest is kept' is checked only against statusByRelay, not that the pending nudge carries the latest report.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "return (W.relayEvents.length === before && W.p.relayStatus()[URL_A].members === 5) || false;"
+          },
+          {
+            "sentence": "The handOverCard describe-failure branch that sends an empty card is untested.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "catch (e) { card = ''; }"
+          },
+          {
+            "sentence": "publish returns false silently when no jobs are supplied; this no-jobs path is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!job || !jobs) return false;"
+          },
+          {
+            "sentence": "The both-streams-open test only checks that news was published, not the 'connected to' log content or the onOpen sequence the doc describes.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return W.news.length > 0 || false;"
+          },
+          {
+            "sentence": "The doc says the card is 'sealed to the relay's key', but the script only posts the card as plain call args to the relay with a key; no sealing occurs in this script.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "JSON.stringify({ call: 'spirit.relay.card', args: { card: card } }), { call: 'spirit.relay.card' });"
+          },
+          {
+            "sentence": "The relay-event handler without an onRelayEvent hook, and the owner-event handler without onOwnerEvent, are untested and undocumented as no-ops.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "else if (msg.event === 'relay-event' && onRelayEvent) {"
+          },
+          {
+            "sentence": "The onChange early return for a key the book does not know, without a prior record, is only tested for strangers via heard; the gone path for an unknown key is untested.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "if (knows && !knows(body.key) && byRelay[url][body.key] === undefined) return;"
+          },
+          {
+            "sentence": "The merge tie-break comparing timestamps when present flags agree is only partly exercised; equal-time and absent-over-present cases are untested.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "(said.present === had.present && said.at > had.at)"
+          },
+          {
+            "sentence": "The doc does not mention the nodeCard.describe dependency or that handOverCard silently drops the card when describe fails.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "try { card = nodeCard.describe(rootDir); }"
+          },
+          {
+            "sentence": "The test for the refused search checks only that the relay marks nobody, but the reconcile catch swallowing errors is never shown to keep the stream from closing across repeated failures.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "}).catch(function () {  });"
+          }
+        ]
+      }
+    ]
+  }
+}

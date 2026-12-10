@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/text/element/script.js",
+        "hash": "07b6dab5db93f3e15bbc7bf42bef319a6ff21af3c9d99d176e7c9e91b85fd138",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905117149,
+          "executionTime": 23189,
+          "tokensIn": 7823,
+          "tokensOut": 5364
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc lists only the search/file dependency, but the script also requires fstat, rowForm, codeMirror and fs, none documented.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "keepAnswer('spirit/element/fstat/script.js'), keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/search/file/script.js'),\n    keepAnswer('spirit/element/codeMirror.js'), keepAnswer('spirit/fs/script.js')"
+          },
+          {
+            "sentence": "Save failure path ('save failed: ...' on r.ok === false or rejection) is not provoked by any test and not documented.",
+            "severity": 0.65,
+            "confidence": 0.85,
+            "quote": "if (r && r.ok === false) { saving = false; status.textContent = 'save failed: ' + (r.reason || 'refused'); }"
+          },
+          {
+            "sentence": "The 'not loaded: <status>' path when fstat read returns non-200 or rejects is untested and undocumented.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "if (r.status !== 200) { status.textContent = 'not loaded: ' + r.status; return null; }"
+          },
+          {
+            "sentence": "Script has no test calling create with garbage arguments (null container, non-object opts, non-function title, missing path).",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function create(container, opts) {\n    var o = opts || {};"
+          },
+          {
+            "sentence": "The picker pick handler (directory vs file, line-based hit, picker.words()) is untested and undocumented.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "pick: function (r, key) {\n          if (!r || r.kind !== 'file') return;"
+          },
+          {
+            "sentence": "Doc requirement 'loads spirit/element/search/file/script.js' is the only load documented; the keptRows/KEPT_BRANCHES watch mechanism on spirit/fs/script.js is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }"
+          },
+          {
+            "sentence": "Doc does not mention the 'changed on disk' / 'saved' status messages from the file watcher; no test exercises the watch callback.",
+            "severity": 0.55,
+            "confidence": 0.75,
+            "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
+          },
+          {
+            "sentence": "The title option callback is supported by the script but neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "var title = typeof o.title === 'function' ? o.title : function () {};"
+          },
+          {
+            "sentence": "Read promise rejection branch ('not loaded: ' + e.message) is not provoked by tests.",
+            "severity": 0.45,
+            "confidence": 0.75,
+            "quote": "function (e) {\n          status.textContent = 'not loaded: ' + ((e && e.message) || e);"
+          },
+          {
+            "sentence": "Duplicate top-level requireScript of spirit/fs/script.js: once with a then, once with a catch, redundant and undocumented.",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+          },
+          {
+            "sentence": "Test 'its element file is there' only checks non-empty source, not that the element loads or exports create.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return !!code(path.join(APP, 'element', 'script.js')) || false;"
+          },
+          {
+            "sentence": "Test 'it loads the files list' is a regex over source text, not a check that the module loads at runtime; sloppy and undocumented.",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "return !!own && /spirit\\/element\\/search\\/file\\/script\\.js/.test(own) ? true : false;"
+          },
+          {
+            "sentence": "Unused imports and variables in the test (os, spawn, execSync, REPO) are dead code not documented.",
+            "severity": 0.25,
+            "confidence": 0.7,
+            "quote": "const { spawn, execSync } = require('child_process');"
+          },
+          {
+            "sentence": "The 'title({ file })' call on edit is undocumented and untested; the title bar test only checks icon and label.",
+            "severity": 0.35,
+            "confidence": 0.7,
+            "quote": "title({ file: path.split('/').pop() });"
+          },
+          {
+            "sentence": "Doc claims 'They are separate from fstat' is verified here, but no test in this file checks that fstat is separate; the claim is delegated to another test not verified by this one.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "They are separate from fstat, what it shows with a file: judged where Files hands it one"
+          },
+          {
+            "sentence": "The picker accept filter list and dropdown face are configured but no test checks accept or that the picker is a dropdown; doc's 'files list as a dropdown' is only loosely verified.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "accept: ['text/', 'application/json', 'application/javascript', '.md'],"
+          },
+          {
+            "sentence": "Doc claims Save is disabled after the press, but this script never sets disabled; the behaviour belongs to rowForm, and the doc attributes it to this element.",
+            "severity": 0.55,
+            "confidence": 0.6,
+            "quote": "press: function () { return press ? press() : null; }"
+          },
+          {
+            "sentence": "The 'Save is busy' test overrides window.spirit.fs.saveFile, but the script calls ANSWER['spirit/fs/script.js'].saveFile, a captured module reference; the test assumes they are the same object without documentation.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return Promise.resolve(ANSWER['spirit/fs/script.js'].saveFile(shown.path, shown.view.value()))"
+          },
+          {
+            "sentence": "destroy is not tested to be idempotent or to be safe when called before the parts promise resolves; the gone flag path is untested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (gone) return;"
+          },
+          {
+            "sentence": "Edit during an in-flight read: the shown !== mine guard path is untested and undocumented.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "if (gone || shown !== mine) return null;"
+          },
+          {
+            "sentence": "Element's o.path/o.words/o.line initial-open branch is only exercised with a manifest path; words and line options are untested and undocumented.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "if (o.path) edit(String(o.path), o.words, o.line);"
+          },
+          {
+            "sentence": "The codeMirror create options (mode, words, line) are passed but not documented as requirements.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "ANSWER['spirit/element/codeMirror.js'].create(place, { mode: 'edit', text: new TextDecoder().decode(r.bytes), words: words || '', line: line || 0, path: path })"
+          },
+          {
+            "sentence": "The code() helper strips comments with a regex that can also strip '//' inside string literals, making source checks unreliable and undocumented.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "replace(/(^|[^:])\\/\\/.*$/gm, '$1')"
+          },
+          {
+            "sentence": "The 'no uncaught error' test only inspects Runtime.exceptionThrown; rejections and console errors from this element are not checked, and this is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });"
+          },
+          {
+            "sentence": "Test 'it names neither the old shell nor a shell/ path' uses a regex that may miss shell references, and the doc's requirement is checked only lexically.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return !!own && !/shell\\/|spirit\\.shell\\b|\\.shell\\./.test(own) ? true : false;"
+          },
+          {
+            "sentence": "Test 'mounted with a file' leaves a previous mounted view unmounted and reassigns window.__m without destroying it, a sloppy test not documented.",
+            "severity": 0.25,
+            "confidence": 0.4,
+            "quote": "window.__m = E.create(b, { path: \"spirit/app/text/manifest.json\" }); return \"made\";"
+          },
+          {
+            "sentence": "Doc says 'the files list as a dropdown' and 'the picker sits in a bubble', but the bubble test uses '.shell-bubble' selectors that may match without verifying the rowForm kind.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "every(function (b) { return !!b.closest(\".shell-bubble\"); })"
+          },
+          {
+            "sentence": "module.exports is assigned unconditionally, which throws in a browser context without a module wrapper; undocumented reliance on spirit's loader.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "module.exports = { create: create };"
+          }
+        ]
+      }
+    ]
+  }
+}

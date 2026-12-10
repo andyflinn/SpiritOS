@@ -1,0 +1,113 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/publishData/cgi/script.js",
+        "hash": "6f51c2df7a6bf604a3a2b3546168abd43b3443ae854bc300cbe0e2005b75a206",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904536905,
+          "executionTime": 34844,
+          "tokensIn": 53026,
+          "tokensOut": 7896
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "stampOf uses an undefined variable iso, so writeIndex (relayMemory.md) and writeSuiteDocs (generalTests.md, ownSuites.md) throw; the run crashes or those documents are never written, contrary to the spec.",
+            "severity": 0.95,
+            "confidence": 0.9,
+            "quote": "return '**' + verb + ' ' + README.dayOf(iso) + ' by publishData at `' + commit + '`.**';"
+          },
+          {
+            "sentence": "No test passes garbage arguments (non-numeric port, asks, stall or divide); the script silently falls back to defaults or NaN handling.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "const port = /^\\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : Number(fromNode);"
+          },
+          {
+            "sentence": "The requirement 'No agent starts it: deskClient.js names no publishData' has no test checking deskClient.js.",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "No agent starts it: `deskClient.js` names no publishData."
+          },
+          {
+            "sentence": "The script's --pipe serve mode exposes a 'run' handler through the exported interface; the doc never mentions it and no test covers it.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (process.argv.indexOf('--pipe') !== -1) {"
+          },
+          {
+            "sentence": "The --divide flag is in the script but absent from the spec usage line and untested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;"
+          },
+          {
+            "sentence": "The test 'publishData posts nothing to the desk' only greps the source for chat.add, a sloppy check that does not exercise the behaviour.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (!!pub && !/chat\\.add/.test(pub)) ? true : false;"
+          },
+          {
+            "sentence": "The spec requires every document written into platform/<platform>/ to carry a UTC day and minute, and a whole run to exit 0, yet the stamp bug means the run's own tests for generalTests.md, ownSuites.md and relayMemory.md cannot pass; the doc claims them verified.",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "test.run('generalTests.md says the day and the UTC time it was made, a minute within the run'"
+          },
+          {
+            "sentence": "The usage line in the script and the spec's usage line omit --debug and --stall, which the script reads; the doc's usage is incomplete.",
+            "severity": 0.25,
+            "confidence": 0.5,
+            "quote": "node spirit/run/spirit/app/publishData/cgi/script.js <port> [--asks N] [--only packets] [--out <dir>]"
+          },
+          {
+            "sentence": "The testicle.db location test evaluates a source line extracted by regex with new Function, a sloppy static check rather than a behavioural test.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "at = line ? new Function('path', '__dirname', 'return ' + line)(path, path.dirname(FILE)) : '';"
+          },
+          {
+            "sentence": "The doc says the commit is pushed through pushOrigin, but the script pushes via spirit/git/push/script.js.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "await spirit.requireScript('spirit/git/push/script.js').push({ repo: clone, to: 'master' });"
+          },
+          {
+            "sentence": "memberCostText returns null when the limits line is absent, so the member figure is silently not committed; this error path is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!at) return null;"
+          },
+          {
+            "sentence": "The testicle busy/preferences ask path with no answer in time (ask returns null) is never tested, though the script depends on it for pausing.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "return r && r.status === 200 ? r : null;"
+          },
+          {
+            "sentence": "Errors are swallowed silently in several places (say's log, step, writeTestState, closingRows cleanup), undocumented and not provoked by tests.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').log('publishData: ' + text)).then(null, function () {  });"
+          },
+          {
+            "sentence": "The test 'run with no argument, publishData goes on past its arguments' accepts any status 1 as reaching the first step, a loose check that does not confirm the step.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (W.status === 1) ? true : false;"
+          },
+          {
+            "sentence": "An empty branch 'if (require.main !== module) {  }' is dead-looking code not marked in the doc.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "if (require.main !== module) {  } else if"
+          }
+        ]
+      }
+    ]
+  }
+}

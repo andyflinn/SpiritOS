@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/monitor/element/script.js",
+        "hash": "65b222c9a8e061cc3560978777f4bb296be208b30d6f249a45029dac86deebd3",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904470808,
+          "executionTime": 20372,
+          "tokensIn": 4966,
+          "tokensOut": 4450
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Script has no guard for create() called with a null or missing container; destroy() then throws at container.innerHTML, and no test passes garbage arguments",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "container.innerHTML = '';"
+          },
+          {
+            "sentence": "No test calls create() with garbage arguments (null, undefined, a non-element) to check the failure behaviour",
+            "severity": 0.75,
+            "confidence": 0.8,
+            "quote": "function create(container) {"
+          },
+          {
+            "sentence": "Spec claims manifest is intrinsic true (Andy's 7f6ebbbe), but no test checks the intrinsic field",
+            "severity": 0.55,
+            "confidence": 0.8,
+            "quote": "return typeof m.icon === 'string' && m.icon.trim() !== '' && m.label === 'Monitor' ? true : false;"
+          },
+          {
+            "sentence": "If requireScript rejects, ANSWER stays empty and the parts.then callback throws TypeError with no catch; the error path is neither tested nor documented",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "shown = ANSWER['spirit/element/monitor/job/script.js'].create(container);"
+          },
+          {
+            "sentence": "The preload and keepAnswer rejection handlers swallow errors silently (empty catch), which hides load failures; the doc does not mention this",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "Variable S is assigned and never used: dead code not marked in the doc for removal",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "Test 'after destroy, a later reading paints nothing' passes trivially when read() fails: JSON parse errors return {} so text is undefined on both sides and String(undefined) === String(undefined)",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "return String(still.text) === String(quiet.text) ? true : false;"
+          },
+          {
+            "sentence": "Spec says the icon is 🦻, but the test only checks that icon is a non-empty string, so the sloppy check is undocumented",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "typeof m.icon === 'string' && m.icon.trim() !== ''"
+          },
+          {
+            "sentence": "Spec says the manifest face is element/script.js; the test only regex-matches module.exports and create in the file and never reads the manifest face field",
+            "severity": 0.55,
+            "confidence": 0.7,
+            "quote": "return (/\\bmodule\\.exports\\s*=/.test(code) && /\\bcreate\\b/.test(code)) || false;"
+          },
+          {
+            "sentence": "Spec requires that it loads and shows spirit/element/monitor/job/script.js, but no test verifies that element loads in the browser; the test only string-matches the source",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "code.indexOf('spirit/element/monitor/job/script.js') !== -1"
+          },
+          {
+            "sentence": "Calling destroy twice is not tested and not documented; it calls shown.destroy again and clears the container again",
+            "severity": 0.5,
+            "confidence": 0.65,
+            "quote": "if (shown) shown.destroy();"
+          },
+          {
+            "sentence": "Test titled 'monitor.js is there' checks element/script.js, a name mismatch the doc does not explain",
+            "severity": 0.4,
+            "confidence": 0.65,
+            "quote": "test.run('monitor.js is there', 0.2, function () {"
+          },
+          {
+            "sentence": "The top-level preload swallows failures with an empty catch, undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": ".catch(function () {}); });"
+          },
+          {
+            "sentence": "keepAnswer dereferences window.spirit.requireScript without a guard, so the script throws if spirit or requireScript is absent, yet the preload line guards for exactly that case; undocumented",
+            "severity": 0.55,
+            "confidence": 0.6,
+            "quote": "var a = window.spirit.requireScript(p);"
+          },
+          {
+            "sentence": "read() masks evaluation errors by returning {} instead of failing, so the quiet-after-destroy test cannot distinguish a real empty reading from an error",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "catch (e) { return {}; } };"
+          },
+          {
+            "sentence": "The six-tiles test only counts [data-tile] elements; it does not check what they show, though the doc says the content is the element's",
+            "severity": 0.45,
+            "confidence": 0.55,
+            "quote": "return window.__box.querySelectorAll(\"[data-tile]\").length === 6"
+          },
+          {
+            "sentence": "The page-load test loads app/monitor/element/script.js but never checks that the job monitor element was requested or loaded",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "return window.spirit.requireScript(\"spirit/app/monitor/element/script.js\");"
+          },
+          {
+            "sentence": "Spec says it opens no other app, but the check only matches launchApp and data-launch-app patterns; other launch paths are not covered",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "!/spirit\\.shell|launchApp|data-launch-app/.test(code)"
+          },
+          {
+            "sentence": "The spec names the API spirit.required.spirit.app.monitor.element.create, but the script exposes no such object and only exports create through module.exports; the doc is untrue about the script",
+            "severity": 0.5,
+            "confidence": 0.45,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The 'no old code' checks rely on regexes over comment-stripped source; the comment stripper also removes '//' inside string literals such as URLs, and the doc does not say so",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "replace(/\\/\\/[^\\n]*/g, '')"
+          },
+          {
+            "sentence": "If the scratch node or Chrome is unavailable the browser tests return false rather than skipping, and the doc does not say the browser tests can fail for environment reasons",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "if (!W.chrome || W.chrome.error) return false;"
+          },
+          {
+            "sentence": "Spec requires no shell/ requirement, but the regex only matches quoted paths beginning with shell/, missing other forms such as path.join; the weakness is undocumented",
+            "severity": 0.35,
+            "confidence": 0.35,
+            "quote": "!/['\"]\\/?shell\\//.test(code)"
+          },
+          {
+            "sentence": "The test 'destroy leaves its container empty' sets W.destroyed even when parsing or the before/after check fails, so later tests run on an unverified state",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "W.destroyed = true;"
+          },
+          {
+            "sentence": "Test for 'no valued' is an indexOf over the whole file, which also rejects any incidental word containing 'valued'; the doc does not record this",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "code.indexOf('valued') === -1"
+          },
+          {
+            "sentence": "Spec says the job monitor element is loaded and shown, but the script exports only create and nothing about the job element is exposed; the doc's exposed-interface description is incomplete",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The 'opened, shows six tiles' test never checks that create() was accepted or that an error was raised, so failures in create are not provoked or reported",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "window.__made = window.spirit.app.monitor.element.create(d); return true;"
+          }
+        ]
+      }
+    ]
+  }
+}

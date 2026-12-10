@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/server/script.js",
+        "hash": "f8a5db4d439aa03c0f59d3a870914e49406c7ac93925d32d2e803ca73f3df4a2",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904864023,
+          "executionTime": 23641,
+          "tokensIn": 5307,
+          "tokensOut": 5048
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls verbs() with garbage arguments (undefined node, null node, node without appBranch or proxyVerb); the doc's 'must try to break' section is not met.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "const apps = node.appBranch;"
+          },
+          {
+            "sentence": "Garbage argument values for label, icon and active (non-string label, non-boolean active, missing key) are never sent.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "const r = await ask(NAME + '.active', { key: one.key, active: true });"
+          },
+          {
+            "sentence": "The doc claims each answer is judged against its description spirit/app/<verb>.json, but no test reads those JSON files or compares the answers to them.",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "what each answer does is judged\non a scratch node, at its one door, against the verb's own description, `spirit/app/<verb>.json`"
+          },
+          {
+            "sentence": "handed() swallows any exception from M.verbs and returns null, so a broken verbs() is reported only as a generic failure and the cause is hidden.",
+            "severity": 0.55,
+            "confidence": 0.7,
+            "quote": "try { S.IS_RELAY = relay; return M.verbs(HAND); } catch (e) { return null; } finally { S.IS_RELAY = was; }"
+          },
+          {
+            "sentence": "The icon refusal test accepts any 4xx and any non-ok body, while the spec says a key that is no app is refused and label/active use 404; the 404 requirement for icon is not tested or documented.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return (r.status >= 400 && r.status < 500 && !!r.body && r.body.ok !== true) || false;"
+          },
+          {
+            "sentence": "The relay check compares only key sets, not that the relay answers behave like the node answers, so a relay with a different handler set or behavior would pass.",
+            "severity": 0.6,
+            "confidence": 0.65,
+            "quote": "same(Object.keys(got).sort(), node)"
+          },
+          {
+            "sentence": "The active test checks node.json only after switching on; the switched-off state in the state file is never verified, though the doc says the switch is in node.json.",
+            "severity": 0.55,
+            "confidence": 0.65,
+            "quote": "const offRow = await rowOf(one.key);"
+          },
+          {
+            "sentence": "Many tests return false silently when a prerequisite is missing instead of failing with a reason, so a broken setup reads as a plain failure, and this is not documented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!one) return false;"
+          },
+          {
+            "sentence": "No test sends a malformed request body or a missing call name to the spirit endpoint for these verbs.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "body: JSON.stringify({ call: call, args: args || {} })"
+          },
+          {
+            "sentence": "The intrinsic 409 test returns false when no intrinsic app exists, so the 409 path may never run and the gap is not documented.",
+            "severity": 0.55,
+            "confidence": 0.55,
+            "quote": "if (!W.intrinsic) return false;"
+          },
+          {
+            "sentence": "verbs(node) dereferences node.proxyVerb without any check, and nothing in the doc states the node interface it requires.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "'search': { handler: node.proxyVerb(function (b) { return apps.search(b); }) },"
+          },
+          {
+            "sentence": "ask() returns status 0 when the node is down, and the tests then treat that as a plain mismatch; the error path for an unreachable node is not tested or documented.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "if (!W.node || !W.node.up) return { status: 0, body: null };"
+          },
+          {
+            "sentence": "The label-empty test depends on state left by the earlier label test, an undocumented order dependency.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "return (r.status === 200 && !!now && now.label === one.label) || false;"
+          },
+          {
+            "sentence": "The HAND proxy stub returns a function for any key, so the test never checks that each handler is wired to the right apps method (search, active, label, icon).",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return k === 'LIST' || k === 'JOB' ? { shape: true } : function () { return function () {}; };"
+          },
+          {
+            "sentence": "The doc says the answers stand in spirit/<verb>.json alone, but the test only checks absence of reply and request keys; it never verifies the handler set is derived from those files.",
+            "severity": 0.45,
+            "confidence": 0.45,
+            "quote": "!('reply' in got[v]) && !('request' in got[v])"
+          },
+          {
+            "sentence": "The search test only checks that more is a boolean; paging behavior behind 'more' is never exercised.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "typeof r.body.more === 'boolean'"
+          },
+          {
+            "sentence": "If scratchNode fails, the node tests all fail without a distinct report; the only check is a boolean, and the cascade is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "return (!!W.node && W.node.up) || false;"
+          },
+          {
+            "sentence": "The handler bodies (apps.search, apps.active, apps.label, apps.icon) are never invoked with the stub, so the mapping of each verb to its apps method is untested in isolation.",
+            "severity": 0.45,
+            "confidence": 0.45,
+            "quote": "'icon': { handler: node.proxyVerb(function (b) { return apps.icon(b); }) },"
+          },
+          {
+            "sentence": "The spec for icon says 'a key that is no app is refused' without a status code, while the test accepts a range; the doc is vague and the test is loose, undocumented.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "**icon** (`icon.json`): as label, for the icon; a key that is no app is refused."
+          },
+          {
+            "sentence": "The search test with q checks only that the first row is the named app and that counts match; it does not verify that the words only rank (goal/G49.61) as the doc claims.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "return (r.status === 200 && rows.length > 0 && rows.length === W.rows.length && rows[0].key === one.key) || false;"
+          },
+          {
+            "sentence": "The icon-empty test has the same undocumented order dependency on the earlier icon test.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "return (r.status === 200 && !!now && now.icon === one.icon) || false;"
+          },
+          {
+            "sentence": "The doc says the 'one more than on a node' relay case and missing answers are tested, but the relay test does not check for an extra answer beyond the node's key set in both directions and the doc does not say so.",
+            "severity": 0.35,
+            "confidence": 0.3,
+            "quote": "return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;"
+          },
+          {
+            "sentence": "The active test does not verify that the 409 refusal leaves node.json unchanged, nor that a refused active call does not write state.",
+            "severity": 0.35,
+            "confidence": 0.3,
+            "quote": "return refused(await ask(NAME + '.active', { key: W.intrinsic.key, active: false }), 409) || false;"
+          },
+          {
+            "sentence": "The doc attributes the 409 intrinsic refusal to this script, but the script contains no refusal logic; the behavior lives in the server and the doc does not say so.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const apps = node.appBranch;"
+          },
+          {
+            "sentence": "The label refusal test uses a key that is no app but never checks the label is left unchanged for real apps after the refusal.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return refused(await ask(NAME + '.label', { key: 'spirit.app.zzNoSuchApp', label: 'Zz' }), 404) || false;"
+          },
+          {
+            "sentence": "The script captures node.appBranch once at verbs() time, so a replaced app table would be served stale; this is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.25,
+            "quote": "const apps = node.appBranch;"
+          },
+          {
+            "sentence": "The 'nothing else' requirement on the module export is tested only by Object.keys, so extra non-enumerable or prototype exports are not checked, and this is undocumented.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "module.exports = { verbs: verbs };"
+          }
+        ]
+      }
+    ]
+  }
+}

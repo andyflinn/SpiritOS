@@ -1,0 +1,149 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/pullOrigin/client/script.js",
+        "hash": "a19597a30bcec1fdca64ee1ad3a4eb67f082b5a45dcfcf92d950c1d3e3cd43f9",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904679490,
+          "executionTime": 22492,
+          "tokensIn": 3160,
+          "tokensOut": 4960
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says the test must try reads at an old `.data` place, but no test does this.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "its reads at an old `.data` place"
+          },
+          {
+            "sentence": "No test calls client(given, out) with garbage or unexpected arguments such as null, numbers, or missing fields.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function client(given, out) {"
+          },
+          {
+            "sentence": "The window fallback branch that calls window.spirit.requireScript is never exercised by any test, and the doc does not describe it.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
+          },
+          {
+            "sentence": "The translator-keeps-rows case is not really tested: the job uses data {} and a minimal app.job, so no rows are produced to be kept.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "data: {}, app: { job: { state: 'done', text: 'pullOrigin: ok' } }"
+          },
+          {
+            "sentence": "The try/catch in the first test turns any error from world() into a plain false, so errors are not surfaced or documented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "The doc says the test must try a store kept in the client, but no test writes to or sets a store on the client object.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "A store kept in it"
+          },
+          {
+            "sentence": "The try/catch in the node test hides require or requireScript failures behind a false result.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "try { await Promise.resolve(s.requireScript('spirit/app/pullOrigin/script.js')); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "The module.exports branch (taken only when out is absent and module exists) has no test and no doc line.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+          },
+          {
+            "sentence": "The empty-branch test relies on a source-text regex rather than runtime behaviour, so the claim is only checked textually.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "/makeStore\\(\\s*OUT\\s*,\\s*'spirit\\.app\\.pullOrigin'\\s*,\\s*function\\s*\\(\\)\\s*\\{\\s*return\\s*\\{\\s*\\}"
+          },
+          {
+            "sentence": "The doc says the branch hands out an empty object, but no test calls the branch function to confirm it returns an empty object at runtime.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "Its branch hands out an empty object"
+          },
+          {
+            "sentence": "The `if (got)` guard and rejection of the requireScript promise are untested; a failed load is silently ignored.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (got) client(got, OUT);"
+          },
+          {
+            "sentence": "The `if (!D)` early-return path is never exercised with a falsy D, and it is not documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!D) {"
+          },
+          {
+            "sentence": "The exported OUT object, reachable via module.exports, is not documented as an exported interface.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "module.exports = OUT"
+          },
+          {
+            "sentence": "The doc claims the interface is the only script requiring the client, but no test checks which scripts require it.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "the one script that requires it"
+          },
+          {
+            "sentence": "The test checks rowsHeld(w.B), which reads the client's own _store, not the `<node>/spirit.app.pullOrigin` store the doc names.",
+            "severity": 0.5,
+            "confidence": 0.45,
+            "quote": "return rowsHeld(w.B) === 0 || false;"
+          },
+          {
+            "sentence": "The test does not check that takeJob actually delivered the job to the client, so a no-op stream would still pass.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.pullOrigin'"
+          },
+          {
+            "sentence": "The fallback `out || {}` default is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var OUT = out || {};"
+          },
+          {
+            "sentence": "The keeps-nothing test checks only four named keys with `in`, not the whole object, so other keep-like members would pass.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "['keep', 'status', 'watch', 'branch'].every"
+          },
+          {
+            "sentence": "The comment-stripping regex in the source-text test may mis-strip code and is not validated.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": ".replace(/(^|[^:\\'\"])\\/\\/.*$/gm, '$1')"
+          },
+          {
+            "sentence": "The node test depends on a global side effect of requiring the root script (globalThis.spirit) without asserting it was set.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const s = globalThis.spirit;"
+          },
+          {
+            "sentence": "The doc cites external goal and box references that no test or script line can verify.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "goal/G49.32, box v7"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/testicle/job/analyze/script.js",
+        "hash": "81ea5459b833b9cb97c16b1be8993560332733b8a62bd0d50228e8069bb0e8d5",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905018470,
+          "executionTime": 28620,
+          "tokensIn": 16267,
+          "tokensOut": 6248
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test passes garbage arguments: non-JSON text, JSON null, a number, or an array as the handed red.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!g || typeof g !== 'object') fail('the red handed is no row');"
+          },
+          {
+            "sentence": "Output field world is always null: placeholder code that is reachable through the output and undocumented, not marked for removal.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "world: null,"
+          },
+          {
+            "sentence": "Output keys blameMore, otherReds, suspectsMore, fixFirstMore, sameTestElsewhereMore and contradictsMore are emitted but not in the documented key order list, and the key-order test filters them out.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "const KEYS = ['said', 'red', 'lastGreen', 'blame', 'suspects', 'fixFirst', 'sameTestElsewhere', 'flaky', 'contradicts', 'world', 'unknown'];"
+          },
+          {
+            "sentence": "Blame.changes list with commit, at, subject and diff fields is produced by git but never checked by any test.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "changes.items.forEach(function (b) { Object.assign(b, shortDiff(git(['show', '-U0', '--format=', b.commit, '--'].concat(files)))); });"
+          },
+          {
+            "sentence": "The diff truncation path in shortDiff (DIFF_MAX, diffLinesCut) is never exercised by a test.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (ALL || Buffer.byteLength(s, 'utf8') <= DIFF_MAX) return { diff: s, diffLinesCut: 0 };"
+          },
+          {
+            "sentence": "Non-JSON argument error path ('the red handed is not JSON') is not provoked by any test and not documented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "try { g = JSON.parse(given); } catch (e) { fail('the red handed is not JSON'); }"
+          },
+          {
+            "sentence": "The 'leaves testicle.db as it found it' test only counts rows, not contents; a write altering rows would pass.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return db.prepare('SELECT count(*) n FROM testicle').get().n === WORLD.length;"
+          },
+          {
+            "sentence": "Script exposes a CLI argument path (--all flag, first positional JSON red) that the doc never describes as an interface; the doc only lists test titles.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const given = args.filter(function (a) { return a !== '--all'; })[0];"
+          },
+          {
+            "sentence": "The git failure catch path that pushes 'git could not be asked for the commits' is untested; no test runs outside a git repo.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "} catch (e) { unknown.push('git could not be asked for the commits'); }"
+          },
+          {
+            "sentence": "Handed a row with no script/suite/test but an id that does not exist: the 'no such red: id' error is never tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!byId) fail('no such red: id ' + g.id);"
+          },
+          {
+            "sentence": "Handed a row lacking script, suite or test fields is not tested and the error is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!g.script || !g.suite || !g.test) fail('the red handed names no script, suite and test');"
+          },
+          {
+            "sentence": "Top-level prepare of queries and db open run outside any try block; a testicle.db without the expected tables crashes with an unhandled exception, untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const Q = {\n  reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, tested DESC'),"
+          },
+          {
+            "sentence": "Test title says the run root holds a testicle.db 'with no red', yet the planted WORLD contains many red rows, and the run is started with no argument; the doc repeats the misleading claim.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "test.run('a scratch run root holds a planted testicle.db, and the tool is started in it with no red', 0.2"
+          },
+          {
+            "sentence": "sameTest falls back to comparing suiteHash when testHash is missing; this fallback branch is not tested or documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "function sameTest(a, b) { return byTestHash(a, b) ? String(a.testHash) === String(b.testHash) : String(a.suiteHash || '') === String(b.suiteHash || ''); }"
+          },
+          {
+            "sentence": "The 'says why on stderr' test accepts any non-empty stderr; the message content is not checked against the documented reason.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return r.code === 1 && r.out.trim() === '' && r.err.trim().length > 0 && !/Cannot find module/.test(r.err);"
+          },
+          {
+            "sentence": "The byTestHash helper name suggests a hash comparison but only checks both hashes are non-empty; the sloppy naming is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function byTestHash(a, b) { return !!String(a.testHash || '') && !!String(b.testHash || ''); }"
+          },
+          {
+            "sentence": "The contradicts scan stops after LIST_MAX+1 entries; the doc claims contradicts lists are complete for the planted case but the truncation path with more than 5 contradictions is untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!ALL && contradictsAll.length > LIST_MAX) break;"
+          },
+          {
+            "sentence": "The whereOf 'in a script requiring it' branch is reached only through requiringChanged; no test asserts it and the doc does not describe it.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (requiringChanged.length) return { where: 'in a script requiring it',"
+          },
+          {
+            "sentence": "The verdict branch 'a setup check of its run is red too' and 'the same test is red on N other scripts' are reached only after hash checks; their ordering and the 'not known' fallback are not covered by any test.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (elsewhereCount >= 3) return { where: 'not in this script', because: 'the same test is red on ' + elsewhereCount + ' other scripts: the test, a general rule or a file they share', scripts: [] };"
+          },
+          {
+            "sentence": "The unknown sentence about helper testHash changes is pushed but no test checks its presence for an in-script verdict beyond plain-sentence type.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "if (lastGreen && byTestHash(lastGreen, red) && /^in /.test(blame.where)) unknown.push('the verdict rests on testHash: a helper the test calls outside its own block can change without it');"
+          },
+          {
+            "sentence": "The suspects-by-change-time logic relies on changed timestamps only, and its sort and diff output is not verified by any test beyond the non-empty count for n.js.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "suspects.items.forEach(function (s) { Object.assign(s, shortDiff(git(['log', sinceArg, '-p', '-U0', '--format=', '--', inRepo(s.script)]))); });"
+          },
+          {
+            "sentence": "The DB path is resolved from process.cwd(), not the script location; the doc claims the tool runs in its own node's tree, and no test covers a run from another directory.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const RUN = process.cwd();"
+          },
+          {
+            "sentence": "The lastGreen.sameHashes field is asserted false in the test but its true case is never tested.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "sameHashes: String(green.judged || '') === red.judged && sameTest(green, red) } : null;"
+          },
+          {
+            "sentence": "The doc says the tool is 'a developer tool' that is invoked directly, but the exports of the script are none; the module exposes no JS functions, and its reachable helpers (fail, git, whereOf, saidOf) are not documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function saidOf() {"
+          },
+          {
+            "sentence": "The doc does not mention that the lock test only verifies the answer, not that it waited the full timeout; the busy_timeout PRAGMA is set after open and is not tested for its value.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "db.exec('PRAGMA busy_timeout = 5000');"
+          },
+          {
+            "sentence": "The posix helper normalizes paths for the query arguments, but no test passes a Windows-style separator path; untested and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const posix = function (p) { return String(p || '').split(path.sep).join('/').replace(/^\\.?\\//, ''); };"
+          }
+        ]
+      }
+    ]
+  }
+}

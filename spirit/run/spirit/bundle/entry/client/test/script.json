@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/bundle/entry/client/script.js",
+        "hash": "d2aeca4fa50e4fc59da5828c02b2a874d8980f765674d1c8ce5961cbf535a0fb",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905163562,
+          "executionTime": 22887,
+          "tokensIn": 4577,
+          "tokensOut": 5250
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls keyOf with missing or undefined fields, so keyOf(undefined) or keyOf({}) yielding 'undefined' strings is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return String(r.owner) + '\\n' + String(r.label) + '\\n' + String(r.path);"
+          },
+          {
+            "sentence": "Numeric or other non-string owner, label or path values are coerced to strings and kept; the doc and test do not say numbers are accepted, though the spec says a number must never be a key.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "V.set(p, { owner: String(r.owner), label: String(r.label), path: String(r.path) });"
+          },
+          {
+            "sentence": "watch silently ignores a non-function argument while still subscribing; no test passes garbage to watch and the behaviour is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "watch: function (fn) { return HOME.watch(ROWS, function (whole, v) { if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v); }); },"
+          },
+          {
+            "sentence": "The fallback branch when no D is given (window.spirit.requireScript path) is untested and undocumented.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+          },
+          {
+            "sentence": "Test 'branch' only checks prefix and absence of SENDER, not exact equality to 'spirit.bundle.entry/', so the claim that it is the whole path is loosely tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (typeof w.X.branch === 'string' && w.X.branch.indexOf(pre) === 0 && w.X.branch.length > pre.length && w.X.branch.indexOf(SENDER) === -1) || false;"
+          },
+          {
+            "sentence": "The test 'a row that names no owner...' counts total rows (length 2) left over from earlier tests, so it does not isolate that the three bad rows keep nothing.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return Object.keys(w.X.rows()).length === 2 || false;"
+          },
+          {
+            "sentence": "The test for row of no key checks only null, '' and a missing key; undefined and other garbage arguments are not exercised.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return (w.X.row(null) === null && w.X.row('') === null && w.X.row(K('node', 'never', 'spirit.fs')) === null) || false;"
+          },
+          {
+            "sentence": "Falsy but valid values such as owner 0 are silently dropped by the truthiness check, and this is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!d || !d.row || !d.row.owner || !d.row.label || !d.row.path) return;"
+          },
+          {
+            "sentence": "row() accepts a key containing '/' or '..', so it can reach store paths outside the rows branch; this reachable behaviour is untested and undocumented.",
+            "severity": 0.8,
+            "confidence": 0.5,
+            "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; },"
+          },
+          {
+            "sentence": "row() with a number key (e.g. 0 or 7) is not tested, though the spec says a number must not be used as a key.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null;"
+          },
+          {
+            "sentence": "Only the strict value gone === true deletes; truthy values such as gone: 'yes' are treated as upserts, untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (d.gone === true) V.del(p);"
+          },
+          {
+            "sentence": "Keys built by joining with newline are ambiguous: owner 'a\\nb' with label 'c' collides with owner 'a' and label 'b\\nc'; no test or doc covers this.",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "function keyOf(r) { return String(r.owner) + '\\n' + String(r.label) + '\\n' + String(r.path); }"
+          },
+          {
+            "sentence": "The test 'a job of another id keeps nothing' also relies on the cumulative row count of 2 from earlier tests, which is sloppy and not documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (w.X.row(K('node', 'friends', 'spirit.net')) === null && Object.keys(w.X.rows()).length === 2) || false;"
+          },
+          {
+            "sentence": "The node-require test only checks that row is a function, not rows, watch, keyOf or branch, so the claim of the client's reads is under-verified.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (!threw && !!X && typeof X.row === 'function') || false;"
+          },
+          {
+            "sentence": "Test for gone rows does not check deleting a row never kept, nor the case of a gone row without prior set.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (d.gone === true) V.del(p);"
+          },
+          {
+            "sentence": "When the script runs with an out argument, module.exports is not set, so the node exported interface differs by call form; this is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+          },
+          {
+            "sentence": "rows() returns the live branch of the store rather than a copy, which is not documented and is untested for mutation effects.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "rows: function () { return HOME.branch(ROWS); },"
+          },
+          {
+            "sentence": "The test for no node in the store path only checks the sender string, not a node level generally, so the 'no node level' claim is sloppily tested.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "w.X.branch.indexOf(SENDER) === -1"
+          },
+          {
+            "sentence": "The job handler accesses d.row without checking that data is an object of the right shape beyond truthiness; a string row or array data is untested garbage input.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "var d = job && job.id === JOB ? job.data : null;"
+          },
+          {
+            "sentence": "The watch test checks only the path of the heard row, not the whole row, so the payload given to watch is under-verified.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "heard.push([key, r ? r.path : r]);"
+          },
+          {
+            "sentence": "The spec says a row naming no owner keeps nothing, but no test checks an owner that is an empty string or whitespace only.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "w.job(job({ row: { label: 'x', path: 'spirit.fs' } }));"
+          },
+          {
+            "sentence": "The sender argument of takeJob is ignored by the client, and no test verifies rows from different senders are treated alike, which is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "job: function (job) { D.takeJob(job, SENDER); }"
+          },
+          {
+            "sentence": "The watch callback is wrapped in HOME.row(whole, ROWS), a reachable helper whose behaviour with other prefixes is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "fn(HOME.row(whole, ROWS), v);"
+          },
+          {
+            "sentence": "The test world loads SUBJECT twice (via pageSpirit real list and requireScript), an undocumented setup quirk that could hide double-registration bugs.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "win.spirit.requireScript(SUBJECT);"
+          },
+          {
+            "sentence": "The spec claims a node-level path is never used, but the script never checks the sender and the test does not verify rows' keys exclude node names, so the claim is unverified.",
+            "severity": 0.4,
+            "confidence": 0.3,
+            "quote": "w.job(job({ row: { owner: 'node', label: 'friends', path: 'spirit.fs.read', id: 7, extra: 'dropped' } }));"
+          },
+          {
+            "sentence": "The spec says the client is required from spirit/bundle/entry/script.js, but the test checks only globalThis.spirit, not that the table's client is the same object as the script's exports.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const X = S.bundle && S.bundle.entry && S.bundle.entry.client;"
+          },
+          {
+            "sentence": "The spec states the rows are kept as { owner, label, path } but the 'a row gone is let go' test never checks rows() count after deletion, so the removal is under-verified.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return (had && w.X.row(K('node', 'friends', 'spirit.job')) === null) || false;"
+          },
+          {
+            "sentence": "The doc omits that the client stores under the given HOME store and that errors thrown by makeStore are not handled or tested.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "D.makeStore(OUT, JOB, function (HOME) {"
+          }
+        ]
+      }
+    ]
+  }
+}

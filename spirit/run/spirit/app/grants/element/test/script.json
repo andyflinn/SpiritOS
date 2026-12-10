@@ -1,0 +1,149 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/grants/element/script.js",
+        "hash": "cede75afc5b2c9983e53f170f58b869930a0e7f4f113b1d6f2c23ae7d7806e5f",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904157920,
+          "executionTime": 32319,
+          "tokensIn": 22267,
+          "tokensOut": 7366
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the app keeps no cache of its own, but the script keeps an ANSWER cache of loaded modules; no test checks for this.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "var ANSWER = {};"
+          },
+          {
+            "sentence": "No test calls create or destroy with garbage arguments (null or non-element container, non-object opts, missing requireScript).",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.run('create, given a container and options, answers an object with a destroy function'"
+          },
+          {
+            "sentence": "Doc says create(container, opts), but the script's create ignores opts entirely and the doc does not say so.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function create(container) {"
+          },
+          {
+            "sentence": "Only the bundleEditor refusal is tested; refusals of tabContainer or grantsPanel are not, and errors thrown inside the then-callback are not caught by the rejection handler.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "}, function () { if (!gone) container.textContent = 'Grants could not be loaded.'; });"
+          },
+          {
+            "sentence": "The keepAnswer rejection handler swallows errors silently; the doc does not mention this failure mode.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "Doc says the element is mounted by setting spirit.required.spirit.app.grants.element, but the script only assigns module.exports and never sets that property.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "Each element is requested twice (once in keepAnswer, once in Promise.all); this duplicate loading is undocumented, and the Set-size test masks it.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/tabContainer/script.js');"
+          },
+          {
+            "sentence": "The 'destroyed before its elements load' test checks only late.tabs.length, not whether the panel or editor were made.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return late.tabs.length === 0 || false;"
+          },
+          {
+            "sentence": "The 'asks nothing itself: no cache of its own' test regex checks verbs and auth calls only, not any cache, so the cache claim is untested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return !/\\.verb\\s*\\(|\\bapi\\b|\\bauth\\.|\\bspirit\\.(grant|bundle|branch)\\.|\\bdata\\.js\\b|\\bspirit\\.data\\b|\\boutcome\\b|\\bfetch\\s*\\(/.test(CODE) || false;"
+          },
+          {
+            "sentence": "The 'requires nothing else' test checks a Set of paths, so it does not catch the duplicate requireScript calls.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return new Set(U.w.required).size === 3 || false;"
+          },
+          {
+            "sentence": "Doc names the test as ./grants.js and ./element.js, but the test file given is test/script.js for spirit/app/grants/element/script.js; the doc names do not match.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "Its test is `./grants.js`"
+          },
+          {
+            "sentence": "The guard checks window.spirit, but S = window.spirit || {} makes S.requireScript undefined when spirit is missing, so the Promise.all line throws unguarded; no test covers this.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "var parts = Promise.all("
+          },
+          {
+            "sentence": "Tests use a mocked nodeGrants; the real grantsPanel export of nodeGrants is never verified, though the script depends on it.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "grants: ANSWER['spirit/element/search/grant/grantsPanel/script.js'].nodeGrants"
+          },
+          {
+            "sentence": "destroy() destroys only the tabContainer; the grants panel and bundle editor returned by mount are never destroyed, and the doc does not say so.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (tabs) tabs.destroy();"
+          },
+          {
+            "sentence": "The 'draws nothing itself' test does not catch the innerHTML assignments in the script.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "container.innerHTML = '';"
+          },
+          {
+            "sentence": "The Bundles tab press falls back to an unscoped click, which is sloppy and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const pressed = await click('Bundles', '#zzBox .tab-button') || await click('Bundles');"
+          },
+          {
+            "sentence": "Double destroy and destroy after the tabs are built are not tested.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "gone = true;"
+          },
+          {
+            "sentence": "The test 'it empties its container' reads innerHTML before settle(), so it checks the synchronous clear only, and the doc does not say so.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const left = U.box.innerHTML;"
+          },
+          {
+            "sentence": "The element create test depends on a fixed 2500 ms sleep rather than a condition, and the doc does not mention this.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "setTimeout(r, 2500);"
+          },
+          {
+            "sentence": "The face test only checks that element/script.js exists, not that the page loads it, though the doc says the face is what the page loads.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return partThere(PARTS.face) || false;"
+          },
+          {
+            "sentence": "Doc says a server's bundle shows its branches to read, but the test only checks that the label text appears on the page.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (await pageText()).indexOf(B.serverBundle.label) !== -1 || false;"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/testicle/element/script.js",
+        "hash": "6eaef2f99069bc51d74e4cb0a765274e26c6bf66b5190b32342810c56b2a5b0d",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904942820,
+          "executionTime": 24871,
+          "tokensIn": 44720,
+          "tokensOut": 5435
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec names the file list as spirit/element/search/file/script.js, but the script and its test use spirit/element/search/script/script.js; the doc is untrue about the script and the test contradicts the spec.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "spirit/element/search/script/script.js (spec: spirit/element/search/file/script.js)"
+          },
+          {
+            "sentence": "Spec requires the file list to be drawn with flat: true, but create passes no flat option, so flat behaviour rests on undocumented list defaults.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "ANSWER['spirit/element/search/script/script.js'].create(box, { face: 'pane', pick: ... })"
+          },
+          {
+            "sentence": "No test calls create or the open functions with garbage arguments (null container, missing script, missing kind).",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function create(container) {"
+          },
+          {
+            "sentence": "The error path when the parts fail to load is never provoked by any test, and the 'could not be loaded' message is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "function () { if (!gone) container.textContent = 'testicle could not be loaded.'; }"
+          },
+          {
+            "sentence": "The spec requires the manifest to name element.js as its mount, with shell.mount and node.mount true; the test checks only icon, label and intrinsic.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "return (typeof id.icon === 'string' && !!id.icon && typeof id.label === 'string' && !!id.label) || false;"
+          },
+          {
+            "sentence": "openFile with an unknown kind silently falls back to opening the raw file; this branch is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "kind === 'document' ? dir + 'test/' + base.replace(/.js$/, '') + '.md' : file;"
+          },
+          {
+            "sentence": "Duplicate preload of spirit/app/testicle/script.js is sloppy code, undocumented and untested.",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});"
+          },
+          {
+            "sentence": "rowFormToggle is preloaded into parts but never used by the face; dead code not marked for removal in the doc.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "'spirit/element/search/app/rowFormToggle/script.js'"
+          },
+          {
+            "sentence": "destroy before the parts resolve (the gone guard) is never tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "parts.then(function () { if (gone) return;"
+          },
+          {
+            "sentence": "The test named 'a monitor row stands above the workbench, a busy icon in it' checks only position, not the busy icon, so the name overstates the test.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return !!ok || false;\n}, test.limit.slow, { why: 'it waits for the monitor row to be drawn' });"
+          },
+          {
+            "sentence": "The 'face never asks testicle.busy' test inspects only two files, not the whole face and data.js as the spec requires.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const files = ['spirit/app/testicle/element/script.js', 'spirit/app/testicle/client/script.js'];"
+          },
+          {
+            "sentence": "The metadata-dates test calls waitFor('true', 100), a no-op check that makes the test sloppy; this sloppiness is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const ok = await waitFor('true', 100);"
+          },
+          {
+            "sentence": "The regex /.js$/ leaves the dot unescaped, so it matches any character before 'js'; this sloppiness is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "base.replace(/.js$/, '')"
+          },
+          {
+            "sentence": "The spec says the manifest folder holds nothing beyond the named files; no test checks that, and the spec requirement that folder rules are judged is not tested here.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "test('it has a server beside the face, its server/script.js'"
+          },
+          {
+            "sentence": "The Document tab contrast test (4.5 ratio) is not in the spec; it is an undocumented test.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "'the Document tab\\'s markdown is readable: its text, headings and links keep a contrast of at least 4.5"
+          },
+          {
+            "sentence": "openTest accepts a row with no suite or test field and builds an odd tab name; this is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "var name = row.script + '|' + row.suite + '|' + row.test;"
+          },
+          {
+            "sentence": "config.destroy() is called without a typeof guard, unlike the other parts, so a failed or missing config mount would throw in destroy.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (config) config.destroy();"
+          },
+          {
+            "sentence": "The spec's 'Flat' requirement is not tested in the face's source: the test relies on the list drawing no folders, but the script never sets flat.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "test('with the field empty no folder row shows'"
+          },
+          {
+            "sentence": "Several preloaded modules (search/suite, cognitiveTab, testicle detail) are loaded through keepAnswer or parts but the doc never mentions this preloading or its reachability.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "keepAnswer('spirit/element/search/testicle/detail/script.js');"
+          },
+          {
+            "sentence": "The monitor-row icon test only checks the icon string, not that the busy icon sits behind the mode icon as the spec requires.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "'the monitor row\\'s first icon is the mode, 🖖 interactive at the start, ahead of the busy icon'"
+          },
+          {
+            "sentence": "ANSWER entries for pending keepAnswer loads are read in open() without a guard, so a tab can mount with undefined before its module arrives; untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return ANSWER['spirit/element/search/script/detail/script.js'].create(box, { script: file, open: openFile });"
+          },
+          {
+            "sentence": "The spec says the face is reached through spirit.requireScript and stands at spirit.required.spirit.app.testicle.element, but the script never exports or checks this; the test only checks a window.spirit path.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "module.exports = { create: create };"
+          },
+          {
+            "sentence": "The spec says an error from file.get shows in the tab, but the script's detail path has no test for a suite-search error other than 'no such file'.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return ANSWER['spirit/element/search/script/detail/script.js'].view(box, { script: file, kind: kind });"
+          },
+          {
+            "sentence": "Spec says the ⚙ panel is mounted in the left pane with its toggle form; the script mounts testicleSetting but no test checks the rowFormToggle use, so the spec's toggle-form claim is only indirectly tested.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "{ name: 'configuration', icon: '⚙', title: '⚙ Configuration', mount: function (box) { config = ANSWER['spirit/element/testicleSetting/script.js'].create(box); } }"
+          }
+        ]
+      }
+    ]
+  }
+}

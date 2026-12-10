@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/icons/engine/script.js",
+        "hash": "9afbac8fe1e65c5a0a0ab43bbee81ea4e0e32a72d438f8649613b1be1c884f88",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904261304,
+          "executionTime": 34531,
+          "tokensIn": 9952,
+          "tokensOut": 7524
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Garbage arguments to search are untested: no test sends a non-string text or extra arguments to icon.search, though TAKES and accepts define them as refusals",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const TAKES = { search: ['text'], get: ['glyph'], add: ['glyph', 'keywords'], set: ['glyph', 'keywords'], delete: ['glyph'] };"
+          },
+          {
+            "sentence": "A blank glyph sent to set is never tested; only add with a blank glyph is refused in the test",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return action === 'search' || !!String(a.glyph || '').trim();"
+          },
+          {
+            "sentence": "Publish failures are swallowed, so a job that fails to publish gives no error and the doc does not mention it; no test checks it",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').report({ app: row })).then(function () {}, function () {});"
+          },
+          {
+            "sentence": "The job test is sloppy: the '||' clause passes if any of the eight glyphs appears, and the spec's 'the moment the add has answered' timing is never checked",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return !!j && last.indexOf(eight[eight.length - 1]) !== -1 || !!j && eight.some(function (g) { return last.indexOf(g) !== -1; }) ? true : false;"
+          },
+          {
+            "sentence": "A glyph that is a number is tested only for add; get, set, and delete with non-string glyphs are not tested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if ('glyph' in a && typeof a.glyph !== 'string') return false;"
+          },
+          {
+            "sentence": "A corrupt or non-JSON own set is silently read as empty, so the next add overwrites the damaged file; this is undocumented and untested",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "try { set = JSON.parse(text); } catch (e) { set = {}; }"
+          },
+          {
+            "sentence": "Search with a text that matches nothing still returns every icon (score 0 items are seated), so a search does not filter; the doc and tests never say so and no test checks a non-matching search",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "const score = text ? Number(probabilityStringObjectMatch(text, rowOf(g, kw))) || 0 : 1;"
+          },
+          {
+            "sentence": "Invalid rows are silently dropped from the own set on every read and so on every write; the doc does not say so and no test covers it",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (ICON_ROW.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g];"
+          },
+          {
+            "sentence": "The 512-byte margin in the search answer size is an undocumented magic number; the test only checks the answer against ANSWER_MAX",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const out = bucket.serialize(null, limits.ANSWER_MAX - 512);"
+          },
+          {
+            "sentence": "An add with no keywords is accepted and stored as an empty list; the doc does not say so and no test covers it",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "next[glyph] = words(a.keywords);"
+          },
+          {
+            "sentence": "Keywords are silently trimmed and blank ones dropped; the doc does not describe this normalization and no test checks it",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": ".filter(Boolean)"
+          },
+          {
+            "sentence": "Keywords given as a raw JSON array rather than a string are refused, but no test sends a non-string keywords value",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if ('keywords' in a && !(typeof a.keywords === 'string' && listOf(a.keywords))) return false;"
+          },
+          {
+            "sentence": "The delete with no glyph refusal is tested, but a delete with a blank glyph is not",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return action === 'search' || !!String(a.glyph || '').trim();"
+          },
+          {
+            "sentence": "The 4000-icon test overwrites the own set file directly and never restores it, so the test leaves changed state behind; the doc does not mention this",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "fs.writeFileSync(W.SET, JSON.stringify(big));"
+          },
+          {
+            "sentence": "The refusal detail (why) is set on the error but the tests check only the 4xx status, so the error messages are not verified or documented",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "e.extra = { why: why };"
+          },
+          {
+            "sentence": "No test checks that an icon added to the own set appears in a later search, so search of the own set is unverified",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "Object.keys(set).forEach(function (g) {"
+          },
+          {
+            "sentence": "The search tie-break offset is an undocumented ordering rule with no test",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), itemOf(g, kw));"
+          },
+          {
+            "sentence": "The duplicate-spelling test covers only one direction for each system glyph, since withSel is chosen from the glyph's own form",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "const withSel = sys.indexOf('️') === -1 ? sys + '️' : bare(sys);"
+          },
+          {
+            "sentence": "The system-set check for eight adds only tests that the keys are present, not that the keywords are unchanged",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "return !lost.length || false;"
+          },
+          {
+            "sentence": "Adds with padded glyphs are trimmed before the duplicate check, an undocumented behavior with no test",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const glyph = String(a.glyph).trim();"
+          },
+          {
+            "sentence": "The concurrency guarantee in box item 9 rests on synchronous file calls, which the doc does not state; the eight-add test cannot show it",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "function writeSet(set) {"
+          },
+          {
+            "sentence": "The old verb icon is not in the verbs table, so its refusal comes from the framework, and the test covers only the op form of that call",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "verbs['icon.' + action] = {"
+          },
+          {
+            "sentence": "The keyword-search test uses only the first keyword of the first system glyph, so the search text path is sloppily tested",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const kw = (W.system[W.sys] || [])[0];"
+          },
+          {
+            "sentence": "The test reuses fresh[11] for both a get and a refused add, so the refusal tests depend on shared glyph state",
+            "severity": 0.15,
+            "confidence": 0.3,
+            "quote": "refusedCall('add', { glyph: F(11), keywords: '\"not a list\"' })"
+          },
+          {
+            "sentence": "The 'none of these reads wrote' test checks only that the file does not exist, not that its content is unchanged, so a changed existing own set would pass",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return !fs.existsSync(W.SET) || false;"
+          }
+        ]
+      }
+    ]
+  }
+}

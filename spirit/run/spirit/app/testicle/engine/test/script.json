@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/testicle/engine/script.js",
+        "hash": "8675b20eeab6e4ae0daaeb75d4d3f234c9885c0155964b3796f8fa71d11a2596",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904970160,
+          "executionTime": 47545,
+          "tokensIn": 89015,
+          "tokensOut": 10881
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says a job past 2 minutes is killed; the script sets the job limit to 10 minutes.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "const JOB_LIMIT_MS = 10 * 60 * 1000;"
+          },
+          {
+            "sentence": "Doc says an unknown preference name or wrong-typed value is refused; setPreferences silently ignores it and returns the prefs.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "if (typeof a.interactive === 'boolean' && a.interactive !== prefs.interactive) {"
+          },
+          {
+            "sentence": "Doc says a non-count runLimit is refused; the script coerces it silently (-1, 1.5, 'x' are stored or become 0), while the test expects status 400 or more.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "runLimit = Math.floor(Number(a.runLimit)) || 0;"
+          },
+          {
+            "sentence": "Doc says any result other than red or green is refused; testSearch treats any other value as red and answers rows.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return a.result === undefined || row.verified === (a.result === 'green');"
+          },
+          {
+            "sentence": "Doc and test say a non-count ms for timeLimit is refused; the script coerces it silently to 0 or a floored value.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "T.limitSet.run(Math.floor(Number(a.ms)) || 0, Number(row.id));"
+          },
+          {
+            "sentence": "Test expects a result with ms -1, 1.5 or 'x' to be refused; setResult coerces it silently with no refusal.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "const took = Math.floor(Number(runMs)) || 0;"
+          },
+          {
+            "sentence": "Doc says both browserOnly and nodeOnly true is refused as bad-request; no test sends that combination.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (a.browserOnly === true && a.nodeOnly === true) throw refused('bad-request');"
+          },
+          {
+            "sentence": "suite.success with a non-boolean success is refused; no test sends garbage to suiteSuccess.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!suite || typeof a.success !== 'boolean') throw refused('bad-request');"
+          },
+          {
+            "sentence": "Doc says the red verb lists every failed current test; redVerb caps the answer at 10 rows.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "sure.slice(0, RED_FIRST)"
+          },
+          {
+            "sentence": "Test title says a suite run is handed its job id, but the check asserts every start has job false.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (all.length > 0 && all.every(function (l) { return l.job === false; })) || false;"
+          },
+          {
+            "sentence": "The testicle.timeLimit re-run test passes on either a new start or a test row already set, so it can pass without any run.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "starts() > before || (!!row && yes(row.test))"
+          },
+          {
+            "sentence": "Doc says a search with from is refused; testSearch never checks from.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function testSearch(a) {"
+          },
+          {
+            "sentence": "Doc says red is every failed current test; redVerb also silently drops rows whose suite is flagged to run again.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const sure = T.reds.all().filter(function (r) { const sr = Q.suiteRow.get(r.script, r.suite); return !(sr && sr.test && !sr.deleted); });"
+          },
+          {
+            "sentence": "Doc names the verb testicle.title; the test calls testicle.rename, and the script exports testTitle.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "await ask('testicle.rename', { script: ND, suite: NDS, oldTitle: 'node never said this', title: 'node says it now' });"
+          },
+          {
+            "sentence": "suite.search without a script (every suite, each once) is documented but no test calls it that way.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "(script ? Q.suitesOfScript.all(script) : Q.everySuite.all()"
+          },
+          {
+            "sentence": "run refusals (not-a-suite, no-such-file, not-a-production-script) are documented but no test provokes them.",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "if (!/\\.js$/.test(suite) || suite.indexOf('..') !== -1 || !(isSuite(suite) || Q.suiteRow.get(script, suite))) throw refused('not-a-suite');"
+          },
+          {
+            "sentence": "A reason value 'duplicate titles' is set by suite.success but is not documented and no test provokes it.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "if (!a.success && a.reason === 'duplicateTitles') setReason.run('duplicate titles', script, suite);"
+          },
+          {
+            "sentence": "Debug test that the tree's own general tests never run passes trivially when no row exists at all.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "return !tables().test.some(function (r) { return TREE_GENERALS.indexOf(r.suite) !== -1; }) || false;"
+          },
+          {
+            "sentence": "The classifier fake calls the verb script.set, which the script does not export (it exports classify); the doc names script.classify.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "await f['script.set'](Object.assign({ script: rel }, classOf(rel), req ? { requires: JSON.stringify(req) } : {}));"
+          },
+          {
+            "sentence": "push-failed refusal is reached only when the push fails; no test provokes it, and the doc calls it owed without a test.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "throw refused('push-failed');"
+          },
+          {
+            "sentence": "script.classify refusals no-such-file and not-a-production-script are documented; no test sends them.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!row || row.deleted) throw refused('no-such-file');"
+          },
+          {
+            "sentence": "Test asserts a hung test's busy state with an always-truthy until result, so the busy check is weak.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const busy = await until(function () { return notBusy().then(function (a) { return !a; }); }, 3000);"
+          },
+          {
+            "sentence": "Exported reds is not the documented red verb and no caller reaches it; it is undocumented and apparently dead.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "function reds() { return mostSevereFirst(T.reds.all().map(testServed), true); }"
+          },
+          {
+            "sentence": "CODES is exported but no documentation mentions it as part of the interface.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "refused: refused, CODES: CODES };"
+          }
+        ]
+      }
+    ]
+  }
+}

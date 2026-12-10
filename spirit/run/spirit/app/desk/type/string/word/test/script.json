@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/desk/type/string/word/script.js",
+        "hash": "1eb992db84f084aa5cd34fd4697137e28e9a820e99d25372d12dd00574553eae",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904096259,
+          "executionTime": 18963,
+          "tokensIn": 2257,
+          "tokensOut": 4135
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "defaultValue is exposed but no test in this file exercises it",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "defaultValue: function () { return 'word'; },"
+          },
+          {
+            "sentence": "ruleDescription is exposed but no test in this file exercises it",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "ruleDescription: function () { return 'a word: letters, digits, dots, underscores or dashes, at most 32 bytes'; },"
+          },
+          {
+            "sentence": "the exported MAX_BYTES constant is not mentioned in the doc",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "MAX_BYTES: MAX_BYTES,"
+          },
+          {
+            "sentence": "the error messages thrown by isValid are not tested; test only checks instanceof Error, so the messages for each rejection case are unverified and undocumented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return e instanceof Error;"
+          },
+          {
+            "sentence": "garbage-argument coverage is incomplete: no test passes undefined, no argument, arrays, objects, booleans, or numbers wrapped as objects",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return ['', 'a'.repeat(33), 'two words', 'a/b', 5, null].every(throws) || false;"
+          },
+          {
+            "sentence": "isValid's MAX_BYTES byte check is unreachable beyond the length check: WORD admits only ASCII, so bytes(v) always equals v.length and the branch is redundant, but the doc does not mark it for removal",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (bytes(v) > MAX_BYTES) no('a word is at most ' + MAX_BYTES + ' bytes');"
+          },
+          {
+            "sentence": "the boundary of minimum length is untested: a single character like 'a' should be valid per '1 to 32' but no test checks it",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "test.run('isValid answers true, the boolean, for \"card\", \"a\".repeat(32), \"set_name-2.x\"'"
+          },
+          {
+            "sentence": "the 'exists and loads' test swallows all errors in a try/catch and sets T to null, hiding load failures; the sloppiness is undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+          },
+          {
+            "sentence": "the exposed interface is not fully documented: the doc only says 'what every type file holds' without listing MAX_BYTES",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "## What it is"
+          },
+          {
+            "sentence": "no test checks whitespace-padded or leading/trailing-dot/dash words such as ' card', 'card\\n', '.', '-', which the regex decides",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "var WORD = /^[A-Za-z0-9._-]+$/;"
+          },
+          {
+            "sentence": "the browser branch via the root parameter is reachable but no test covers it and the doc does not mention it",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "the doc claims 1 to 32 characters but the script limits bytes; the byte-versus-character distinction is undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (bytes(v) > MAX_BYTES) no('a word is at most ' + MAX_BYTES + ' bytes');"
+          },
+          {
+            "sentence": "no test checks multi-byte or non-ASCII input such as 'é' or emoji, so the byte-counting path is never exercised",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
+          },
+          {
+            "sentence": "the isValid tests wrap calls in try/catch returning false, so any unexpected exception is silently counted as a failure with no diagnostic; sloppy and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "try { return ['card', 'a'.repeat(32), 'set_name-2.x'].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }"
+          },
+          {
+            "sentence": "the redundant require of script.js in the load test is unused and not documented",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); }"
+          },
+          {
+            "sentence": "the root parameter is effectively unused: it is never assigned to window, so the browser exposure is dead or unmentioned code",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "(function (root) {"
+          },
+          {
+            "sentence": "the doc's claim that the word is 'fieldRules.js's spoken word (goal/G48.4)' is an external reference not verified by any test here",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "as fieldRules.js's spoken word (goal/G48.4)"
+          },
+          {
+            "sentence": "the script's typeof check rejects strings but the test never checks non-string objects such as String objects, so type-check branch is only partly exercised",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (typeof v !== 'string') no('a word is a string');"
+          },
+          {
+            "sentence": "the doc's claim that the type file 'keeps' defaultValue, isValid, ruleDescription is judged elsewhere and not verified by this test",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by"
+          },
+          {
+            "sentence": "the doc's 'What its test judges' section omits the test's name-based stated behavior that the load test requires an object, a claim the test checks but the doc does not clearly state",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (!!T && typeof T === 'object') || false;"
+          },
+          {
+            "sentence": "the doc does not mention that the error from isValid is an Error subclass instance check; the contract for thrown error type is undocumented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "function no(why) { throw new Error(why); }"
+          },
+          {
+            "sentence": "isValid silently accepts any string of the allowed charset of 32 bytes but the doc does not state the min length 1 explicitly in the script contract, so the 1-character minimum is only implied by the regex",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (!WORD.test(v)) no('a word is letters, digits, dots, underscores or dashes');"
+          },
+          {
+            "sentence": "the test file has an unexplained hard-coded depth of seven directory levels in RUN, a fragile path undocumented in the doc",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
+          },
+          {
+            "sentence": "the doc describes the test as judging isValid throws for '', but the doc omits the 'dots' and 'underscores' wording mismatch with the script's ruleDescription",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "a word: letters, digits, dots, underscores or dashes, at most 32 bytes"
+          },
+          {
+            "sentence": "the test for throws passes Array.every's index arguments through throws, which only uses the first parameter; harmless but the helper shape is undocumented",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+          },
+          {
+            "sentence": "no test confirms that isValid returns exactly true (not a truthy value) for every valid input beyond the three listed",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "return T.isValid(v) === true;"
+          },
+          {
+            "sentence": "the doc omits that the script file is wrapped in an IIFE and that root/module detection is part of its interface",
+            "severity": 0.1,
+            "confidence": 0.2,
+            "quote": "(function (root) {"
+          }
+        ]
+      }
+    ]
+  }
+}

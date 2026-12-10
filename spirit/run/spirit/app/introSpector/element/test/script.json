@@ -1,0 +1,203 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/introSpector/element/script.js",
+        "hash": "ab6e83a0eec503e5070fbfb1b2fbb6cf142aecb60e27c423a7e0c31b330af008",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904342944,
+          "executionTime": 22932,
+          "tokensIn": 4803,
+          "tokensOut": 5076
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the element registers spirit.required.spirit.app.introSpector.element.create, but the script only assigns module.exports and never writes to spirit.required.",
+            "severity": 0.9,
+            "confidence": 0.85,
+            "quote": "module.exports = {\n    create: function (container, options) {"
+          },
+          {
+            "sentence": "No test calls create with garbage arguments (null container, non-object options, missing container), and the doc does not record this gap.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "window.alone = J.create(c, {});"
+          },
+          {
+            "sentence": "Test named 'the element registers itself on the spirit object' never checks any registration; it only checks that create returns an object with destroy.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.run('the element registers itself on the spirit object, and its create answers an object with a destroy'"
+          },
+          {
+            "sentence": "Doc says the manifest icon is today 👓, but the test only checks that icon is a non-empty string.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;"
+          },
+          {
+            "sentence": "The face-load rejection handler is empty, so a failed load of the inner element is silently swallowed and create returns a no-op destroy with no error.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "Doc says the manifest face is element/script.js, but no test reads manifest.face; the test only checks that the part file exists.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return partThere(PARTS.face) || false;"
+          },
+          {
+            "sentence": "Test asserts that the party line 'self (this node)' is drawn, but the doc never mentions this line.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "/self \\(this node\\)/.test(document.getElementById(\"alone\").innerHTML)"
+          },
+          {
+            "sentence": "Test asserts a .branch-selector is shown after opening, but the doc never mentions a branch selector.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "!!l.querySelector(\".branch-selector\")"
+          },
+          {
+            "sentence": "Dead code: var S is assigned and never used.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "Doc says create takes { open }, but the script forwards options unchecked and never reads an open field.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "made = ANSWER['spirit/element/introSpector/script.js'].create(container, options);"
+          },
+          {
+            "sentence": "Doc claims the tile is 'intrinsic and on', but no test checks the tile is on; the tile test only checks visibility.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "test.run('introSpector has a visible tile in the app selector'"
+          },
+          {
+            "sentence": "Doc does not record the 'app selector drawn as tiles' test or its use of face: 'tiles' on the shared element.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "window.fsel = E.create(c, { face: \"tiles\" });"
+          },
+          {
+            "sentence": "Scratch-node test returns false silently when the node is not up, with no error recorded, so later tests skip without a clear cause.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!W.node.up || W.chrome.error) return false;"
+          },
+          {
+            "sentence": "Test passes only a well-formed div and {}; no test covers double destroy or destroy before the face has loaded.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "return { destroy: function () { gone = true; if (made) made.destroy(); made = null; } };"
+          },
+          {
+            "sentence": "Doc says the element is mounted in the shell with 'shell:mount only', which no test verifies.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "test.run('introSpector is mounted in the shell and has a tile, its face element/script.js'"
+          },
+          {
+            "sentence": "Many dependent tests return false when a prerequisite flag is unset, so their failures are masked rather than reported; this is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "if (!W.made) return false;"
+          },
+          {
+            "sentence": "Doc says destroy empties its container, but the script's destroy only calls made.destroy() and never clears the container itself; the claim rests on the inner element.",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "destroy: function () { gone = true; if (made) made.destroy(); made = null; }"
+          },
+          {
+            "sentence": "Undocumented silent failure: if the inner element's create throws, the error is an unhandled rejection and the caller gets no element.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "Promise.resolve(face).then(function () { if (!gone) made = ANSWER"
+          },
+          {
+            "sentence": "Undocumented reachable side effect: the script creates window.spirit if absent and stores ANSWER on it, although the doc does not mention global state.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "The test cleanup swallows all errors in test.after, so teardown failures are not reported and not documented.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "try { if (chrome.sock) chrome.sock.close(); } catch (e) {  }"
+          },
+          {
+            "sentence": "The 'draws nothing itself' test does not check that the element draws nothing; it only checks the absence of named helpers.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return src !== '' && !(/innerHTML|activateApp|callDialog|factRow/).test(src) ? true : false;"
+          },
+          {
+            "sentence": "The doc's requirement for manifest 'no server/script.js and no cgi/script.js' is tested only as a non-existence check that also depends on the manifest existing, so it could pass with a broken manifest.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return (!!OWN() && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;"
+          },
+          {
+            "sentence": "Doc says the element opens on tile press, but the test checks only the inner container's visibility and not the open-state option.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return !!l && /self \\(this node\\)/.test(l.innerHTML) && !!l.querySelector(\".branch-selector\");"
+          },
+          {
+            "sentence": "Doc says the element draws nothing itself, but the test regex strips // comments and would miss a call written across lines or using other DOM writes such as textContent.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!(/innerHTML|activateApp|callDialog|factRow/).test(src)"
+          },
+          {
+            "sentence": "Dead code: the keepAnswer return value is never used by the export path, and the doc does not mark it for removal.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return a;\n  }"
+          },
+          {
+            "sentence": "Doc's Andy quote 'both apps will be intrinsic' is not tested, since only introSpector is checked for intrinsic status.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return id.intrinsic === true || false;"
+          },
+          {
+            "sentence": "The ANSWER cache keyed by path is internal but reachable via the shared window.spirit object and is not documented.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "var ANSWER = {};"
+          },
+          {
+            "sentence": "Doc says the icon choice is untested (goal/G47.1), yet the spec's requirements list an icon without marking it as an open item.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "an icon, today 👓 (an icon; which one is Andy's and not tested, goal/G47.1)"
+          },
+          {
+            "sentence": "The folder-layout test uses a ternary returning true or false for a boolean expression, and the doc does not note this sloppiness.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "!partThere(PARTS.script) && !partThere(PARTS.client) ? true : false;"
+          },
+          {
+            "sentence": "The test wait durations and slow-limit notes for Windows are undocumented and make the timing-based tests fragile.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "{ why: 'it loads or waits on a Chrome page, which takes past a second on Windows' }"
+          }
+        ]
+      }
+    ]
+  }
+}

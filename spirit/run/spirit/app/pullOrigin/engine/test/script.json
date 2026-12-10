@@ -1,0 +1,161 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/pullOrigin/engine/script.js",
+        "hash": "fc3cad13341320b778de894a6bc33692ea1d264b7fceb9706f0f9eddccaa6d32",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904702591,
+          "executionTime": 27467,
+          "tokensIn": 8937,
+          "tokensOut": 5746
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "If keepOnBranch fails (e.g. branch name taken), the owner's commit is discarded by reset --hard yet the run still reports ok:true, so an owner's commit is lost, a red condition in the spec, with no test or doc for it",
+            "severity": 0.9,
+            "confidence": 0.8,
+            "quote": "const b = keepOnBranch(repo, before);\n    git(['reset', '-q', '--hard', 'origin/' + BRANCH], repo);"
+          },
+          {
+            "sentence": "The branch where the clone is on another branch (not master, not detached) is implemented but no test covers it and the spec does not document it",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "} else if (head !== BRANCH) {\n    if (!ok(git(['checkout', '-q', BRANCH], repo)))"
+          },
+          {
+            "sentence": "No test calls pullOrigin with garbage arguments such as a number, array or non-string repo; the spec's 'throws nothing' is not verified beyond undefined, {} and empty string",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "for (const a of [undefined, {}, { repo: '' }, { repo: tmp }])"
+          },
+          {
+            "sentence": "When stash pop fails, the script drops the stash, losing the owner's stashed uncommitted changes; undocumented and untested",
+            "severity": 0.8,
+            "confidence": 0.7,
+            "quote": "git(['stash', 'drop', '--quiet'], repo);"
+          },
+          {
+            "sentence": "The 'fetch failed' error path is never provoked by any test (no unreachable origin case) and is not documented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (!ok(fetched)) return Promise.resolve({ ok: false, reason: 'fetch failed: ' + out(fetched), did: did });"
+          },
+          {
+            "sentence": "The push-failure error path ('the push did not go through') is never provoked by any test and is not documented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (!r || !r.ok) return { ok: false, reason: 'the push did not go through: '"
+          },
+          {
+            "sentence": "A failed abort without an 'also' fallback is still reported as 'was ended', so the report claims something is ended when it is not; the spec's red list says nothing in progress may remain, and no test provokes an abort failure",
+            "severity": 0.65,
+            "confidence": 0.6,
+            "quote": "if (!ok(git(s.abort, repo)) && s.also) git(s.also, repo);\n    did.push(s.name + ' in progress was ended');"
+          },
+          {
+            "sentence": "The 'the detached HEAD could not go back' path leaves the owner's stash in place with no documentation or test",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!ok(git(['checkout', '-q', BRANCH], repo))) return Promise.resolve({ ok: false, reason: 'the detached HEAD could not go back to '"
+          },
+          {
+            "sentence": "The 'the clone is on X and could not go to master' path is never provoked by any test",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "reason: 'the clone is on ' + head + ' and could not go to ' + BRANCH"
+          },
+          {
+            "sentence": "The commit-failure path ('the changes could not be committed') is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!ok(c)) return Promise.resolve({ ok: false, reason: 'the changes could not be committed: ' + out(c), did: did });"
+          },
+          {
+            "sentence": "Stash of uncommitted work in the detached path is an undocumented behaviour not mentioned in the spec's requirements",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "git(['stash', 'push', '-u', '-m', label], repo);"
+          },
+          {
+            "sentence": "The CLI parses a JSON argument from argv, a behaviour the spec does not mention",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "JSON.parse(process.argv[2] || '{}')"
+          },
+          {
+            "sentence": "Malformed JSON on the command line is silently swallowed and treated as {}, with no test and no documentation",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "catch (e) { return {}; }"
+          },
+          {
+            "sentence": "The CLI failure exit (process.exit(1) with the reason) is never exercised by the tests; only the ok path is checked",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "console.error('pullOrigin: ' + r.reason + (said ? ' (' + said + ')' : ''));"
+          },
+          {
+            "sentence": "The pop-failure recovery uses checkout --theirs on the whole tree, silently overwriting the owner's work; not in the spec and not tested",
+            "severity": 0.65,
+            "confidence": 0.55,
+            "quote": "git(['checkout', '--theirs', '--', '.'], repo);"
+          },
+          {
+            "sentence": "Branch name pullOrigin-<time> uses second resolution; two runs in the same second collide, keepOnBranch returns '' and the commit is lost; untested and undocumented",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "const name = 'pullOrigin-' + stamp();"
+          },
+          {
+            "sentence": "The CLI rejection handler (promise error path) is untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "console.error('pullOrigin: ' + ((e && e.message) || e));"
+          },
+          {
+            "sentence": "With a non-string repo (e.g. a number), git spawnSync in pullOrigin throws synchronously instead of returning ok:false, contradicting the spec's 'throws nothing'",
+            "severity": 0.5,
+            "confidence": 0.45,
+            "quote": "const repo = opts && opts.repo;\n  if (!repo) return Promise.resolve"
+          },
+          {
+            "sentence": "The spec does not state that pushing is delegated to spirit/git/push/script.js (pushOrigin), an external dependency whose failure modes shape pullOrigin's result",
+            "severity": 0.25,
+            "confidence": 0.45,
+            "quote": "const { push: pushOrigin } = spirit.requireScript('spirit/git/push/script.js');"
+          },
+          {
+            "sentence": "The test returns false silently when the engine cannot be required, masking a broken module instead of failing with a reason",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "const lib = function () { try { return require(FILE).pullOrigin; } catch (e) { return null; } };"
+          },
+          {
+            "sentence": "The spec does not describe the pullOrigin-<time> format, nor the stamp used, so the branch name requirement is vague",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "function stamp() { return spiritTime.utc(Date.now())"
+          },
+          {
+            "sentence": "The clash-with-no-clean-side path is reported with a '(none: the branch could not be made)' message that the spec does not describe",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "', and ' + BRANCH + ' is origin\\'s');"
+          },
+          {
+            "sentence": "The doc claims clones keep line endings as written, but no test checks CRLF content; the claim is unverified",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "the clones keep line endings as written (`core.autocrlf` false, set at each `git clone`)"
+          }
+        ]
+      }
+    ]
+  }
+}

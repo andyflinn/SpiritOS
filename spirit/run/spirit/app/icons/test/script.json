@@ -1,0 +1,155 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/icons/script.js",
+        "hash": "02bb23d0ee87de4b1ae1f9559003f3d29a36621899dc97347dbb04446b7251dd",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904296505,
+          "executionTime": 21252,
+          "tokensIn": 9150,
+          "tokensOut": 4596
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Script exposes verbs as a bare name array, with no argument rules, yet the doc says each argument is declared with a rule and the test expects rules per verb",
+            "severity": 0.9,
+            "confidence": 0.85,
+            "quote": "verbs: ['icon.search', 'icon.get', 'icon.add', 'icon.set', 'icon.delete'],"
+          },
+          {
+            "sentence": "Test that the interface names its verbs only checks length >= 1, not that the five documented verbs are present",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "return W.verbs.length >= 1 || false;"
+          },
+          {
+            "sentence": "Only icon.search is exercised as an allowed call; icon.get, icon.add, icon.set and icon.delete are never shown to start a run",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "const r0 = await call(ID + '.icon.search', { text: '' });"
+          },
+          {
+            "sentence": "Test 'each argument of each icon verb carries a rule' reads W.api.verbs[v] as a rules object, but the script's verbs is an array, so the check cannot pass as the script stands",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "const rules = W.api.verbs[v]; return !!rules && Object.keys(rules).every(function (k) { return good(rules[k]); });"
+          },
+          {
+            "sentence": "No test sends a missing required argument (e.g. icon.get with no glyph, icon.delete with no glyph), so required-argument refusal is untested and undocumented",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "const c = await crooked(ID + '.icon.add', { glyph: 'x', keywords: '\"not a list\"' });"
+          },
+          {
+            "sentence": "The 'refused by a run, not by the node' tests read a shared W.last set by the previous test, so they depend on test order and do not check their own call",
+            "severity": 0.6,
+            "confidence": 0.65,
+            "quote": "const byRun = function () { return !W.up ? false : !W.last ? false : W.last.byRun || false; };"
+          },
+          {
+            "sentence": "Rule check accepts any lowercase word, so it does not verify the rules the doc specifies (text?, glyph, keywords?, etc.)",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "/^[a-z]+\\??$/i.test(r)"
+          },
+          {
+            "sentence": "Garbage-argument coverage is thin: only one non-text glyph, one string keywords, one nested op; no null, array, or oversized inputs for any verb",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const c = await crooked(ID + '.icon.add', { glyph: 5 });"
+          },
+          {
+            "sentence": "The 'refused' tests accept any 4xx from the node, so they do not distinguish node refusal from run refusal; this is not documented",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "W.last = { refused: r.status >= 400 && r.status < 500, byRun: !!after && after !== before };"
+          },
+          {
+            "sentence": "Page-level tests do not check the icon.get, icon.add, icon.set or icon.delete verbs are bound or answer, only icon.search",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return typeof (api && api[\"icon.search\"]); }, function () { return false; })"
+          },
+          {
+            "sentence": "Run detection uses fixed sleeps (400 ms, 300 ms) and an 800 ms job read, a timing race that is not documented as sloppy",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "await sleep(400);"
+          },
+          {
+            "sentence": "Doc requires every argument with a rule, but the script exposes no argument information at all; the doc claim is untrue about the script",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "each argument with a rule; it requires only its companion"
+          },
+          {
+            "sentence": "Test for the icons op type checks one hard-coded path only, so the op type may still exist elsewhere while the test passes",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return !fs.existsSync(path.join(ICONS, 'type', 'string', 'tableOp', 'script.js'));"
+          },
+          {
+            "sentence": "The page 'refuses an argument' test only checks the refusal of icon.search with zzExtra, so the refusal of other verbs on the page is undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return Promise.resolve(api[\"icon.search\"]({ zzExtra: 1 }))"
+          },
+          {
+            "sentence": "The test suite has dual-mode fallbacks (api.js/data.js versus script.js/client/script.js) that the doc never mentions",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "const FILE = path.join(__dirname, '..', FRESH ? 'script.js' : 'api.js');"
+          },
+          {
+            "sentence": "Test reports a refusal without a run as success when the job is missing: an empty pid compares unequal to a non-empty one, so a missing job can pass as a run",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "return !!after && after !== before;"
+          },
+          {
+            "sentence": "The 'no production file names old paths' test skips any file under a test/ folder and only checks the listed old paths, so other stale references are undetected and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return files.filter(function (f) { return /\\.(js|json|html|md)$/.test(f) && !/(^|\\/)test\\//.test(f)"
+          },
+          {
+            "sentence": "Doc says spirit.verb lists every verb of the file, but the test only checks that the listed verbs include the file's verbs, not that no extra verb is listed",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "W.verbs.every(function (v) { return listed.indexOf(v) !== -1; })"
+          },
+          {
+            "sentence": "The companion-file check only enforces that the single required path equals client/script.js and ignores the other requires shape, so it is loosely verified",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return asked.length > 0 && asked.every(function (p) { return p === COMPANION; }) || false;"
+          },
+          {
+            "sentence": "Verb-shape test compares the JSON request and reply keys with a string-match helper, which passes if keys are present in a different structure, so verb file shapes are loosely checked",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return named && said(j.request) === request.split(' ').filter(Boolean).sort().join(' ')"
+          },
+          {
+            "sentence": "Doc says the verb icon and the icons op type are gone, but the test only checks the verb file and branch entry for icon, not the op type's other locations",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return !!(W.verbs || []).length && !hasVerb('icon') && !fs.existsSync(path.join(ICONS, 'icon.json')) ? true : false;"
+          },
+          {
+            "sentence": "Script's own functions are not tested directly with garbage arguments; the script exposes no functions, and this is not stated in the doc",
+            "severity": 0.3,
+            "confidence": 0.25,
+            "quote": "module.exports = {"
+          }
+        ]
+      }
+    ]
+  }
+}

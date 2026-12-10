@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/publishData/measure/script.js",
+        "hash": "0d4814f2777a0418f5b1630e90a49972c4a3cf7cb3448eaef2988ac4be7b60fd",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904592730,
+          "executionTime": 43096,
+          "tokensIn": 15080,
+          "tokensOut": 10135
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "memberCost is exported but no test calls it",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "module.exports = { measure: measure, rssOf: rssOf, memberCost: memberCost, plan: plan };"
+          },
+          {
+            "sentence": "The spec's answer shape omits the member field that measure returns",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return { member: member, nodeAtRestMB: nodeAtRestMB, relayAtRestRss: relayAtRestRss"
+          },
+          {
+            "sentence": "memberCost is exported and reachable but undocumented in the spec",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "async function memberCost(lab, ownerKey, tell) {"
+          },
+          {
+            "sentence": "An invalid or zero divisor silently falls back to 4, which the spec does not document",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const d = Number(divisor) > 0 ? Number(divisor) : DIVISOR;"
+          },
+          {
+            "sentence": "No test calls the exposed functions with garbage arguments (bad divisor, non-function say, non-numeric pid)",
+            "severity": 0.55,
+            "confidence": 0.8,
+            "quote": "test.run('rssOf answers 0 for a process that has ended'"
+          },
+          {
+            "sentence": "The spec says measure takes two lab nodes and one relay, but the code takes up to six nodes and a second relay in memberCost",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "Takes two lab nodes and one lab relay from `spirit/testicle/labNodes/script.js`"
+          },
+          {
+            "sentence": "Error paths in measure (lab pair unreachable, node not up) are not provoked by any test",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (!ok) throw new Error('a lab pair could not reach each other through the lab relay');"
+          },
+          {
+            "sentence": "A refused post is undefined in the spec; the code counts failed or retried posts",
+            "severity": 0.4,
+            "confidence": 0.65,
+            "quote": "if (!got.ok || got.tries > 1) refused++;"
+          },
+          {
+            "sentence": "The Windows branch of rssOf is untested and the spec's locale-grouping claim does not match the digit-stripping code",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "return m ? Number(m[1].replace(/[^\\d]/g, '')) * 1024 : 0;"
+          },
+          {
+            "sentence": "The spec says the members figure takes relayAtRestRss, but memberCost never uses it",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "the members figure takes it, by the relay's own rule."
+          },
+          {
+            "sentence": "Non-divisible splits are silently floored, dropping posts, which the spec does not mention",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const perPeer = Math.floor(perSender / peers);"
+          },
+          {
+            "sentence": "perStream is the maximum of two slopes, an undocumented rule; the spec never describes it",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const perStream = Math.max(slope(xs, reads.map(function (r) { return r.rss; })), slope(xs, reads.map(function (r) { return r.held; })));"
+          },
+          {
+            "sentence": "The say test only checks that two calls happened, which is a weak check of each step being heard",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "return M.said.length >= 2 || false;"
+          },
+          {
+            "sentence": "The Linux cpuOf assumes a 100 Hz clock tick, an undocumented and untested assumption",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "return (Number(f[11]) + Number(f[12])) * 10;"
+          },
+          {
+            "sentence": "The relay-at-rest test requires over 1 MiB, but the spec says only above 0",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "return Number(M.got.relayAtRestRss) > 1048576 || false;"
+          },
+          {
+            "sentence": "The lock-free test only checks lock files holding this pid in a hard-coded path, not relay locks or the lock format",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return /\\.lock$/.test(f) && f !== '.lab.lock'"
+          },
+          {
+            "sentence": "Clamping flight at 0 breaks the average equals wait plus flight identity the test checks within 1 ms",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "flight: mean(rows.map(function (r) { return Math.max(0, r.ms - r.wait); }))"
+          },
+          {
+            "sentence": "The spec does not claim that measure never uses a live relay or the publishData node, and no test checks it",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const r = await labRelay(lab, a.key); held.push(r);"
+          },
+          {
+            "sentence": "Errors from measure are swallowed into a flag; no test checks the reason or that the error is reported",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "try { M.got = await M.mod.measure(function () { M.said.push(true); }, { divisor: 12 }); } catch (e) { M.threw = true; }"
+          },
+          {
+            "sentence": "The node-at-rest test checks an upper bound against machine RAM that the spec never states",
+            "severity": 0.25,
+            "confidence": 0.5,
+            "quote": "mb < require('os').totalmem() / 1048576"
+          },
+          {
+            "sentence": "The peer timeout of 256 s is undocumented and untested, so a stalled post silently becomes a failure",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const PEER_END_MS = 256000;"
+          },
+          {
+            "sentence": "trafficOf depends on node:sqlite, a runtime requirement undocumented in the spec",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "const { DatabaseSync } = require('node:sqlite');"
+          },
+          {
+            "sentence": "The crypto figure is per round of two seal and sign pairs, yet the spec calls it ms per request",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "return Number(process.hrtime.bigint() - t0) / 1e6 / CRYPTO_ROUNDS;"
+          },
+          {
+            "sentence": "The rssOf test tolerance of 25 percent is loose and not stated in the spec",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "Math.abs(got - own) / own < 0.25"
+          },
+          {
+            "sentence": "The say hook is a shared module-level global, so concurrent or repeated measure calls overwrite it",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "let WAIT_SAY = function () {};"
+          }
+        ]
+      }
+    ]
+  }
+}

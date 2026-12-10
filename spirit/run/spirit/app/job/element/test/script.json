@@ -1,0 +1,155 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/job/element/script.js",
+        "hash": "227e2c708405e76d9e3dd74c560bcb9b3a268ad637f891d3a54775d77769feb7",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904366545,
+          "executionTime": 20749,
+          "tokensIn": 5950,
+          "tokensOut": 4545
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls create with garbage arguments (null, undefined, non-object container or options).",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "create: function (container, options) {"
+          },
+          {
+            "sentence": "The spec requires the element to register spirit.required.spirit.app.job.element.create, but the script never assigns to spirit.required; it only sets window.spirit and exports via module.exports.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "The open option is passed through but no test checks that open is forwarded or invoked, and the doc does not describe it.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "made = ANSWER['spirit/element/search/job/script.js'].create(container, { open: (options || {}).open });"
+          },
+          {
+            "sentence": "A rejected face load is silently swallowed, so create becomes a no-op with no error and no test or doc mentions it.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "Destroy before the face promise resolves is handled by the gone flag, but no test exercises that race, and the doc does not mention it.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return { destroy: function () { gone = true; if (made) made.destroy(); made = null; } };"
+          },
+          {
+            "sentence": "The manifest test only checks that the file parses (!!OWN()), not the icon value; the doc's icon 📋 is not verified by any test.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return !!OWN() || false;"
+          },
+          {
+            "sentence": "The test named 'its shell mount and its tile are both on' only checks that element/script.js exists; it never checks that the shell mount or tile flags are on.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return partThere(PARTS.face) || false;"
+          },
+          {
+            "sentence": "A create whose face load failed returns a destroy that does nothing and no element is drawn; this silent failure is not tested or documented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "Promise.resolve(face).then(function () { if (!gone) made = ANSWER['spirit/element/search/job/script.js'].create(container, { open: (options || {}).open }); });"
+          },
+          {
+            "sentence": "create does not check the container; a null or missing container causes an error inside the deferred then, which is not guarded or tested.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (!gone) made = ANSWER['spirit/element/search/job/script.js'].create(container, { open: (options || {}).open });"
+          },
+          {
+            "sentence": "Calling destroy twice is not tested; the second call's safety relies on made being nulled, which is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (made) made.destroy(); made = null;"
+          },
+          {
+            "sentence": "The icon test only checks a non-empty string, so the spec's 📋 icon is untested and the gap is documented only as an untested Andy choice.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;"
+          },
+          {
+            "sentence": "The spec's manifest requirements (face element/script.js, no server/cgi) are not verified by checking manifest content; the face test only checks file existence.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (!!OWN() && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;"
+          },
+          {
+            "sentence": "The doc names the file element.js, but the script and tests use element/script.js; the doc's file name is untrue about the test and folder.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "element.js brings the job search, spirit/element/search/job/script.js (goal/G43.32)"
+          },
+          {
+            "sentence": "The variable S is assigned but never used, making it dead code that the doc does not mark for removal.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "The script's destroy does not itself empty the container; it only delegates to made.destroy, yet the spec states destroy empties its container.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (made) made.destroy(); made = null;"
+          },
+          {
+            "sentence": "The 'draws nothing itself' test uses a regex on comment-stripped source, which can be fooled by strings, dynamic access or other DOM writers; the weakness is not documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return src !== '' && !(/innerHTML|activateApp|callDialog|factRow/).test(src) ? true : false;"
+          },
+          {
+            "sentence": "The script mutates window.spirit by creating it when absent, a global side effect that is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "The destroy test calls window.alone.destroy and then checks children length, but it removes the container itself afterward, so it cannot distinguish a real empty from a removed node.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var c = document.getElementById(\"alone\"); var n = c.children.length; c.remove(); return n === 0;"
+          },
+          {
+            "sentence": "The code() helper strips everything after // on each line, which can corrupt strings such as URLs, so the source-based tests are sloppy and this is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\\/\\/.*$/gm, ''); } catch (e) { return ''; } }"
+          },
+          {
+            "sentence": "The keepAnswer call to window.spirit.requireScript is not wrapped, so a synchronous throw from requireScript escapes at load; no test or doc covers this error path.",
+            "severity": 0.4,
+            "confidence": 0.3,
+            "quote": "var a = window.spirit.requireScript(p);"
+          },
+          {
+            "sentence": "The ANSWER cache is a module-level global map keyed by path; its reachable state is not documented or tested.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "var ANSWER = {};"
+          },
+          {
+            "sentence": "The create return shape is tested only as typeof destroy === 'function'; no test checks that the object has only destroy or that its return is stable.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return window.alone && typeof window.alone.destroy === \"function\" ? \"made\" : false;"
+          }
+        ]
+      }
+    ]
+  }
+}

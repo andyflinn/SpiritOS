@@ -1,0 +1,119 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/bundle/server/script.js",
+        "hash": "62c91b7049a1f4b0a317445797b028f7d1e6aae546c15cdf2ba150ddeadf0883",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905236572,
+          "executionTime": 15654,
+          "tokensIn": 5432,
+          "tokensOut": 3118
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test sends garbage arguments to the handlers (null, non-object, arrays, non-string labels, oversized strings); the spec's 'must try to break' list is not exercised.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "const op = function (name) { return node.authVerb(function (b) { return auth.bundle(Object.assign({}, b, { op: name })); }); };"
+          },
+          {
+            "sentence": "The number-as-argument rule ('a number given is no argument') is tested only for get; add, search, and delete are never sent a number.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const r = await ask(NAME + '.get', { id: 1 });"
+          },
+          {
+            "sentence": "The relay requirement is only checked by comparing answer keys; no handler is exercised on a relay, so 'the same answers on a relay' is unverified in behaviour.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "test.run('on a relay it hands the same answers as on a node', 0.2, function () {"
+          },
+          {
+            "sentence": "Delete is tested with only one entry, so 'the bundle and every entry of it' is not verified for multiple entries; the spec's 'entry left in a deleted bundle' break is only weakly probed.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "const e = await ask(NAME + '.entry.add', { owner: OWN, label: LABEL, path: NAME });"
+          },
+          {
+            "sentence": "The app-server test silently returns false (a failure) when no app server exists, instead of skipping or documenting this dependency.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (!server) return false;"
+          },
+          {
+            "sentence": "The delete test silently returns false when the setup entry.add fails, masking the real cause; this sloppiness is not documented.",
+            "severity": 0.4,
+            "confidence": 0.65,
+            "quote": "if (e.status !== 200) return false;"
+          },
+          {
+            "sentence": "No test calls verbs() with a garbage node (undefined, null, or a node without apiAuth); the script would throw and this is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const auth = node.apiAuth;"
+          },
+          {
+            "sentence": "ask() returns status 0 when the scratch node is down, so every node-dependent test fails with misleading results rather than reporting the node failure; undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!W.node || !W.node.up) return { status: 0, body: null };"
+          },
+          {
+            "sentence": "The handler-shape test accepts any function as the handler; the handler's op name ('search','get','add','delete') is never checked to match its verb, so a swapped op would pass.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return { handler: op('search') },"
+          },
+          {
+            "sentence": "The 'no number' check on add's answer only inspects keys named 'id' and nested numbers, not numeric strings or other number carriers; the sloppy check is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return Object.keys(v).some(function (k) { return k === 'id' || numbered(v[k]); });"
+          },
+          {
+            "sentence": "The tests depend on execution order (get and search rely on the label added earlier and delete removes it later); this dependency is not documented.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "const LABEL = 'Zz Quokka Bundle';"
+          },
+          {
+            "sentence": "The verbs are not checked against the spec's 'one operation per verb' claim; no test asserts each handler maps to exactly one bundle operation.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "'search': { handler: op('search') },"
+          },
+          {
+            "sentence": "The entry-delete check uses entry.get refusal, which can be refused for any reason; it does not confirm the entry was removed rather than the lookup failing.",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "const entryGone = await ask(NAME + '.entry.get', { owner: OWN, label: LABEL, path: NAME });"
+          },
+          {
+            "sentence": "The search 'no number' check only tests keys against /^[0-9]+$/ and label numbers, not the item shape or the 'more' flag's semantics beyond typeof.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "typeof r.body.more === 'boolean'"
+          },
+          {
+            "sentence": "The spec states an 'owner narrows it to that owner's bundles' requirement, but the test only checks one owner and an unknown owner, not that other owners' bundles are excluded when present.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "node.every(function (i) { return (parsed(i.label) || {}).owner === OWN; })"
+          },
+          {
+            "sentence": "The spec says every verb of the branch needs an answer, but the script's verbs list is fixed to four names and the test compares against the branch file, so a branch verb added later (e.g. update) would only be caught by key comparison, not documented as a dependency.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "'delete': { handler: op('delete') },"
+          }
+        ]
+      }
+    ]
+  }
+}

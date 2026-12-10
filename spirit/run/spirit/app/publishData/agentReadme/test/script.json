@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/publishData/agentReadme/script.js",
+        "hash": "97fb4a916dd053f8458cc4d4ecc3252bb7ad72f277ef73c289652f0affca3fd1",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904517124,
+          "executionTime": 17477,
+          "tokensIn": 13094,
+          "tokensOut": 3918
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "writeList is exported and reachable but no test exercises it.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "function writeList(platformDir) {"
+          },
+          {
+            "sentence": "listOf is exported but no test calls it.",
+            "severity": 0.45,
+            "confidence": 0.9,
+            "quote": "function listOf(platforms) {"
+          },
+          {
+            "sentence": "Spec says write also writes out/summary.json when there is a summary; the script never writes summary.json.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "fs.writeFileSync(path.join(out, 'README.md'), lines.join('\\n'));"
+          },
+          {
+            "sentence": "Exported dayOf, fine, writeList and listOf are not in the spec's API section.",
+            "severity": 0.4,
+            "confidence": 0.85,
+            "quote": "module.exports = { dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };"
+          },
+          {
+            "sentence": "dayOf is exported and used for the measurement date, but no test covers it.",
+            "severity": 0.35,
+            "confidence": 0.85,
+            "quote": "function dayOf(ms) { return spirit.requireScript('spirit/time/script.js').day(Number(ms)); }"
+          },
+          {
+            "sentence": "Tests use only well-formed capacity objects; no test feeds write, writeList, listOf or dayOf garbage arguments.",
+            "severity": 0.55,
+            "confidence": 0.85,
+            "quote": "function write(out, platform, facts) {"
+          },
+          {
+            "sentence": "Spec says write(out, agent, machine?) takes a machine argument defaulting to machineOf(); the script's write takes (out, platform, facts) and never accepts a machine.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function write(out, platform, facts) {"
+          },
+          {
+            "sentence": "Spec says write's README is judged at ./publishData.md; the script writes README.md and the title is 'Info and Measurements on'.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "'# Info and Measurements on ' + platform"
+          },
+          {
+            "sentence": "issuesOf is a write-time branch that adds lines about outstanding test-database issues; no test covers it and the spec does not mention it.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "const out = ['- The product tree, right now, has ' + n(issues.count) + ' outstanding issues in the test database.'];"
+          },
+          {
+            "sentence": "Spec lists summaryOf's return as eight keys; the script also returns idleMembers, memberIdleBytes, memberBusyBytes and streams detail, undocumented.",
+            "severity": 0.35,
+            "confidence": 0.7,
+            "quote": "memberIdleBytes: idleBytes, memberBusyBytes: busyBytes,"
+          },
+          {
+            "sentence": "fine is exported and no test calls it directly.",
+            "severity": 0.25,
+            "confidence": 0.7,
+            "quote": "function fine(notes) { return notes.map(function (t) { return '<sub>' + t + '</sub><br>'; }); }"
+          },
+          {
+            "sentence": "The script spawns powershell or ps to count SpiritOS nodes; no test exercises spiritNodes and the Windows branch is untested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "? spawnSync('powershell', ['-NoProfile', '-Command',"
+          },
+          {
+            "sentence": "write with no summary silently prints 0 for every figure (s.members, s.loop, s.relayed), a sloppy default not tested or documented.",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "'- A SpiritOS relay given 512 MB of RAM serves at least ' + n(s.members)"
+          },
+          {
+            "sentence": "The memberIdleBytes override path (cap.memberIdleBytes) is never tested; the test always uses relay.ownIdleBytes.",
+            "severity": 0.35,
+            "confidence": 0.7,
+            "quote": "const idleBytes = Number(cap.memberIdleBytes) > 0 ? Number(cap.memberIdleBytes) : relay.ownIdleBytes();"
+          },
+          {
+            "sentence": "Spec says the members figure is limits.allowanceFor(512, ...) in seats; the script calls membersFor and idleMembersFor.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const members = relay.membersFor(RAM_MB, rest, idleBytes) || 0;"
+          },
+          {
+            "sentence": "The machine's lts field is computed but never tested or shown, and the spec promises LTS from the process; the test does not check node.lts or node.release.",
+            "severity": 0.25,
+            "confidence": 0.6,
+            "quote": "lts: String((process.release && process.release.lts) || '')"
+          },
+          {
+            "sentence": "The machineOf test for spiritNodes only checks it is a non-negative integer, not that it counts spirit/server.js processes.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return (Number.isInteger(m.spiritNodes) && m.spiritNodes >= 0) ? true : false;"
+          },
+          {
+            "sentence": "Test 'the machine's platform, arch and OS' deletes TMP as a side effect, mixing unrelated checks and making the test order-dependent.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "fs.rmSync(TMP, { recursive: true, force: true });"
+          },
+          {
+            "sentence": "Test for null capacity uses only a few non-positive or string inputs; undefined and NaN relayAtRestRss are untested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "R.summaryOf({ relayAtRestRss: 'x' }) === null"
+          },
+          {
+            "sentence": "The summaryOf peers test covers only perReachablePeerBytes 0; negative or non-numeric values are not tested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "peers: perPeer > 0 ? Math.floor(DISK_MB * 1048576 / perPeer) : 0"
+          },
+          {
+            "sentence": "The root-folder test checks a path relation of TMP rather than actually verifying no folder was made at the run root, so it is a weak check.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (/^\\.\\.([\\\\/]|$)/.test(rel) || path.isAbsolute(rel)) || false;"
+          },
+          {
+            "sentence": "ceilingOf returns an empty list when relay is 0 or missing, and the test never checks the zero or absent-relay case.",
+            "severity": 0.25,
+            "confidence": 0.5,
+            "quote": "if (!x || !(Number(x.relay) > 0)) return [];"
+          },
+          {
+            "sentence": "The round legend and row-count tests check fine print loosely; ms() rounding and secs() conversion have no test asserting exact values.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "function secs(x) { return String(Math.round(Number(x || 0) / 100) / 10); }"
+          },
+          {
+            "sentence": "Spec says the README is written as the agent's name with Machine Description, Measurements and Studies; the script's Details and Machine heading differ, and the spec's old layout was supposed to be removed, yet it is undocumented here.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "'## The Machine the Measurements come from'"
+          },
+          {
+            "sentence": "The 'at least' members line test compares against membersFor with a 100 MB rest argument, not the summary's own rest value, a sloppy check that does not confirm the write path uses the same rest.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "n(limits.idleMembersFor(512, 100)) + ' idle ones.';"
+          },
+          {
+            "sentence": "The spec says the time asked is recorded; the test tolerates a 60 second window, a loose check.",
+            "severity": 0.15,
+            "confidence": 0.3,
+            "quote": "Math.abs(Date.now() - m.at) < 60000"
+          }
+        ]
+      }
+    ]
+  }
+}

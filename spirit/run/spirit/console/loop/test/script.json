@@ -1,0 +1,185 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/console/loop/script.js",
+        "hash": "12bbe841d25032d95a87e02b410bed5639b2b4c66c8405c02af1939781998042",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905307640,
+          "executionTime": 19686,
+          "tokensIn": 5625,
+          "tokensOut": 4348
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec says the test checks `path node` gives `spirit.nodeFacts: `, but the test actually types `path bundle` and expects `spirit.bundle: `.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "test.run('then \"path bundle\" makes the prompt \"spirit.bundle: \"'"
+          },
+          {
+            "sentence": "The exported `inScope` is not documented in the spec, although the module exports it.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "module.exports = { start: start, inScope: inScope };"
+          },
+          {
+            "sentence": "The exported `inScope` function has no direct test; it is only exercised indirectly through the spawned console.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "function inScope(line, here) {"
+          },
+          {
+            "sentence": "The `exit` line handling (`process.exit(0)`) bypasses the queue and is neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (String(text).trim() === 'exit') process.exit(0);"
+          },
+          {
+            "sentence": "The 'close' handler forces process exit after the queue drains; this behaviour is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "rl.on('close', function () { closed = true; queue.then(function () { process.exit(0); }); });"
+          },
+          {
+            "sentence": "No test calls the loop or inScope with garbage arguments (empty line, non-string, bare 'path', 'path' with unusual spacing).",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "const m = /^path (.+)$/.exec(line);"
+          },
+          {
+            "sentence": "The down key behaviour, which the spec claims to offer translated history, is never tested.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "t.kid.stdin.write(UP);"
+          },
+          {
+            "sentence": "The 'card' test ignores the result of typing 'card' and 'nope', so it never verifies that 'card' actually ran successfully, although the spec and title depend on that.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "await type(W.t, 'card', 'spirit: ');"
+          },
+          {
+            "sentence": "A rejected `command.run` promise is not caught, so the queue breaks silently and the prompt is never redrawn; no test provokes this error and the spec does not mention it.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "return command.run(text).then(function (r) {"
+          },
+          {
+            "sentence": "The spec says the stored path is shown at start, but the test only starts the loop at the root; starting at a non-root stored path (which changes historyAt scope) is never tested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "fs.writeFileSync(STATE(), JSON.stringify({ path: 'spirit', history: [] }));"
+          },
+          {
+            "sentence": "The test for 'path nope' only checks that the prompt and state are unchanged; it never verifies that a refusal message was printed, so a refusal is not really proven.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "test.run('\"path nope\" is refused, and the prompt stays \"spirit.app.agent: \"'"
+          },
+          {
+            "sentence": "The 'nope not offered' test depends on W.afterCard from the prior test and passes vacuously if that earlier test failed midway, a sloppy dependency not documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return (!!W.afterCard && W.afterCard.length > 0 && W.afterCard.indexOf('nope') === -1) || false;"
+          },
+          {
+            "sentence": "The bare `path` word with no argument is not handled by the regex and falls through to verb lookup; this edge case is neither documented nor tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!m && !here) return Object.prototype.hasOwnProperty.call(spirit.verbs || {}, String(line).split(' ')[0]) ? line : null;"
+          },
+          {
+            "sentence": "The branch of inScope for lines at a non-root `here` that are not path commands (verb lines with arguments, returning the sliced line) is untested.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "if (!m) return line.indexOf(here + ' ') === 0 ? line.slice(here.length + 1) : null;"
+          },
+          {
+            "sentence": "The test title claims the logged 'path app.agent' is translated back, but no test inspects the history or the translated entry; the check is only indirect.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "test.run('at \"spirit.app: \" the up key offers \"path agent\", the logged \"path app.agent\" translated back'"
+          },
+          {
+            "sentence": "Timing-based tests (fixed 700 ms sleeps, 20 s until-polls) make the offers check flaky; the spec does not document this sloppiness.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "await H.sleep(700);"
+          },
+          {
+            "sentence": "The `type` helper returns the wait result but callers ignore it in several tests, so failed typing can go unnoticed.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "return H.until(function () { return Promise.resolve(since(t, mark).indexOf(prompt) !== -1); }, 20000);"
+          },
+          {
+            "sentence": "The spec does not mention the use of readline's undocumented `rl.history` property to inject history, which is fragile across Node versions.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const again = function () { rl.setPrompt(promptOf(here)); rl.history = historyAt(here); rl.prompt(); };"
+          },
+          {
+            "sentence": "The `historySize: command.HISTORY_MAX` dependency on a command export is undocumented in the spec.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "historySize: command.HISTORY_MAX"
+          },
+          {
+            "sentence": "The loop-existence test only checks that a file exists, a trivial check that is not described in the spec.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return fs.existsSync(path.join(RUN, 'spirit', 'console', 'loop', 'script.js')) || false;"
+          },
+          {
+            "sentence": "The `here` value is updated from the command result path without validation; a missing or invalid r.path is never tested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "here = r.path;"
+          },
+          {
+            "sentence": "The spec says the test judges the loop 'runs on every machine', but the test forces TTY flags via a data URL import, which is an undocumented workaround.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "const tty = 'data:text/javascript,process.stdin.isTTY=true;process.stdout.isTTY=true;process.stdout.columns=200;';"
+          },
+          {
+            "sentence": "The 'never offers path app.agent' test relies on the earlier offers result and fails open on empty results only partially; the vacuous dependence is not documented.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "return (!!W.atApp && W.atApp.length > 0 && W.atApp.indexOf('path app.agent') === -1 && W.atApp.indexOf('path app') === -1) || false;"
+          },
+          {
+            "sentence": "The `offers` helper takes the last matching line only, which can hide earlier offered items; this selection behaviour is undocumented.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "const shown = since(t, mark).split('\\n').filter(function (l) { return l.indexOf(prompt) !== -1; }).pop();"
+          },
+          {
+            "sentence": "The `again` redraw is skipped when closed, but no test checks behaviour after the input stream closes; this path is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!closed) again();"
+          },
+          {
+            "sentence": "The spec's claim that the loop shows 'spirit.' as prompt prefix is not verified; the test checks only full prompt strings for specific paths.",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "function promptOf(p) { return p + ': '; }"
+          },
+          {
+            "sentence": "The test file's after-hook releases the node and frees the tree, but these cleanup paths are not documented in the spec.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "try { if (W.node) H.freeTree(W.node); } catch (e) {  }"
+          }
+        ]
+      }
+    ]
+  }
+}

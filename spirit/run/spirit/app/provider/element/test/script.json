@@ -1,0 +1,209 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/provider/element/script.js",
+        "hash": "106cafa4970474a733a381f7e0d3dd078b861673a2bd9b67fae7b941d9cdc10f",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904491943,
+          "executionTime": 24722,
+          "tokensIn": 8221,
+          "tokensOut": 5311
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls create with garbage arguments (missing container, null options, non-function open, non-string key).",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "create: function (container, options) {"
+          },
+          {
+            "sentence": "The mark option handed to the search provider is undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "mark: got[1] || undefined"
+          },
+          {
+            "sentence": "Doc says the test must try to break a dropdown for a pane, but no test checks for a dropdown.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "A dropdown for a pane; an open not handed on; content left after destroy."
+          },
+          {
+            "sentence": "The face promise rejection is unhandled: if the search provider fails to load, create silently draws nothing and nothing is tested or documented for that error.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "Promise.all([face, rated]).then(function (got) { if (!gone) made = ANSWER"
+          },
+          {
+            "sentence": "Load failures of providerMark are swallowed into null with no test or doc of that path.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": ".catch(function () { return null; });"
+          },
+          {
+            "sentence": "The hard-coded face 'pane' and the dropdown behaviour the doc says must be broken are not tested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "{ face: 'pane', open: (options || {}).open"
+          },
+          {
+            "sentence": "The destroy test only checks innerText is empty; it does not verify the drawn container is removed or listeners are released, so the claim 'takes what it drew away' is sloppily tested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "return m.box.innerText.trim() === \"\";"
+          },
+          {
+            "sentence": "Doc claims no total is shown, but the regex checked omits 'total'.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const GONE = /model|price|spent|since/i;"
+          },
+          {
+            "sentence": "A missing open is silently replaced by undefined; no test or doc covers pressing a provider when no open was handed.",
+            "severity": 0.6,
+            "confidence": 0.65,
+            "quote": "open: (options || {}).open"
+          },
+          {
+            "sentence": "Error swallowing in keepAnswer is undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "destroy before the async creation completes (gone flag race) is neither tested nor documented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!gone) made = ANSWER"
+          },
+          {
+            "sentence": "Many tests in the test file are not documented in the spec, e.g. the add-row icon picker and the two-press key removal are only partly described.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "test.run('the add row picks its icon with the icon picker'"
+          },
+          {
+            "sentence": "The doc's 'an open not handed on' break is untested: no case where open is absent or throws.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "open: function (k) { window.zopened.push(k); return Promise.resolve({ set: function () {}, hide: function () {} }); }"
+          },
+          {
+            "sentence": "Garbage argument tests are absent for the exported create even though the doc claims behaviour under bad input is tested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "What its test must try to break"
+          },
+          {
+            "sentence": "The open test checks only the first call's argument and never checks that the open is called exactly once or that the mark option is honoured.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "return (!!got && (await page('window.zopened[0]')) === 'provider/' + W.alpha) || false;"
+          },
+          {
+            "sentence": "The second scenario (seeded provider with pairing, key handling) is not described by the spec, which mentions only the two-provider scenario.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "const p = await call('spirit.provider.add', { icon: '🦙', label: 'seeded'"
+          },
+          {
+            "sentence": "Spec items for detail, key, icon and delete behaviour are attributed to this wrapper, but this script only mounts the search provider; these behaviours are not implemented here and the doc is untrue about the script.",
+            "severity": 0.6,
+            "confidence": 0.55,
+            "quote": "module.exports = {"
+          },
+          {
+            "sentence": "The 'refused and says so' claim is only checked by a loose /pairing/i match, not the actual refusal message.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return /pairing/i.test(String(t).split('Delete this provider')[1] || '');"
+          },
+          {
+            "sentence": "The doc's 'a press on a row opens its detail' is not what the first-block open test verifies; it verifies the handed open.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "c.click(); return true; }())\"); });"
+          },
+          {
+            "sentence": "Test literal 'the list shows the provider's label and url' is not documented as a spec claim for this wrapper.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "test.run('the list shows the provider\\'s label and url'"
+          },
+          {
+            "sentence": "Test literal 'a label changed and left is saved' is undocumented in the spec.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "test.run('a label changed and left is saved'"
+          },
+          {
+            "sentence": "Block-scoped W and call are redefined, shadowing the first block's helpers, which is sloppy and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "const W = { node: null, chrome: null, provider: '', offer: '' };"
+          },
+          {
+            "sentence": "Doc says 'the page says so' for refused deletion, but the test never triggers a refused deletion path with a check of row survival beyond a truthy row.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (pressed === true && said && !!(await row())) || false;"
+          },
+          {
+            "sentence": "Test for 'destroy' depends on earlier test state (T.mounts.o) rather than being independent, which is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var m = T.mounts.o; if (!m || !m.made) return false;"
+          },
+          {
+            "sentence": "The text helper coerces undefined to the string 'undefined', so a failed page read can pass a text check silently.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "return String(await page('T.mounts.' + n + ' ? T.text(' + JSON.stringify(n) + ') : \"\"'));"
+          },
+          {
+            "sentence": "Chrome-unavailable path returns false without an error gap being documented; the test only covers the happy path.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "if (!W.chrome || W.chrome.error) return false;"
+          },
+          {
+            "sentence": "The created-but-failed branch in the second block's made check returns false silently and is not documented.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "document.body.appendChild(d); A.create(d, {}); return true; }, function () { return false; })"
+          },
+          {
+            "sentence": "The test never checks that a press on the list rejecting in open is handled.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "return Promise.resolve({ set: function () {}, hide: function () {} });"
+          },
+          {
+            "sentence": "The first-block open test relies on window.zopened global state, leaking state across tests, undocumented.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "await page(\"(function () { window.zopened = []; return true; }())\");"
+          },
+          {
+            "sentence": "The keepAnswer return value is unused, dead-ish code not marked for removal.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return a;"
+          },
+          {
+            "sentence": "The spec claims the two-provider node scenario; the test starts the node but the doc does not mention the test's 0.2 weight or 'slow' limits, so timing claims are untested.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "}, test.limit.slow, { why: 'a node and a browser are started' });"
+          }
+        ]
+      }
+    ]
+  }
+}

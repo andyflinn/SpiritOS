@@ -1,0 +1,161 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/element/armingButton/script.js",
+        "hash": "3590d81ff27ab7f1763c49389ef8b0ca9b85a784c9af91160b469d5889c95c08",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905605298,
+          "executionTime": 27740,
+          "tokensIn": 7938,
+          "tokensOut": 6268
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc places the API at window.spirit.required.armingButton, but the test and the loader path use window.spirit.element.armingButton, so the doc is untrue about the test.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "`window.spirit.required.armingButton.attach(button, { label, armedLabel, run })`"
+          },
+          {
+            "sentence": "A run() that rejects its promise is never tested; the plain-again path on rejection is unverified.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "answer.then(plain, plain);"
+          },
+          {
+            "sentence": "create forces overflow hidden on the button; neither the doc nor a test mentions this side effect.",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "if (button.style) button.style.overflow = 'hidden';"
+          },
+          {
+            "sentence": "Test asserts the element is exposed at window.spirit.element, contradicting the doc's stated location.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "test.run('it adds armingButton.create(container, options) to window.spirit.element'"
+          },
+          {
+            "sentence": "No test calls the functions with garbage arguments (null container, missing options, non-function run).",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function create(container, options) {"
+          },
+          {
+            "sentence": "Doc claims the shell paints the armed button red via shell.css; no test verifies this, and the script only sets data-armed.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "button.setAttribute('data-armed', 'true');"
+          },
+          {
+            "sentence": "A run() that throws synchronously is not handled or tested, and the doc does not say what happens.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "var answer = o.run();"
+          },
+          {
+            "sentence": "The guard for a non-function run is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (typeof o.run !== 'function') return;"
+          },
+          {
+            "sentence": "Doc says the busy mark sits left of the label, but the test only checks for a child with class shell-busy, not its position.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "button.insertBefore(mark, button.firstChild);"
+          },
+          {
+            "sentence": "Test 'its code names no api' is a regex over source text, a sloppy proxy for the no-hook requirement and its comment stripping is fragile.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (!/\\bapi\\b/.test(SRC)) ? true : false;"
+          },
+          {
+            "sentence": "Clicks on the button's descendants (the contains branch) are not tested, so the no-disarm path is unverified.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (t && (t === button || (typeof button.contains === 'function' && button.contains(t)))) return;"
+          },
+          {
+            "sentence": "A button removed from the DOM while armed keeps its document click listener, and the module-level loaded reference, with no test or doc mention.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "document.addEventListener('click', elsewhere);"
+          },
+          {
+            "sentence": "Doc claim that a redrawn button is a new, unarmed button is not verified by any test.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "A button drawn again is a new button, unarmed."
+          },
+          {
+            "sentence": "Doc says disarm happens before run is called; no test checks the order, only the run count.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "disarm();\n      if (typeof o.run !== 'function') return;"
+          },
+          {
+            "sentence": "Error paths are not provoked by the tests and no error behaviour is documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "try { b.disarm(); b.disarm(); elsewhere(); } catch (e) { threw = e; }"
+          },
+          {
+            "sentence": "Attaching twice to the same button adds a second click listener, causing double toggling; this is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "button.addEventListener('click', function (e) {"
+          },
+          {
+            "sentence": "The e === armedBy identity guard that skips the arming event is neither documented nor directly tested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!on || e === armedBy) return;"
+          },
+          {
+            "sentence": "The document-undefined guards are untested and undocumented, so a non-DOM environment behaviour is unknown.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('click', elsewhere);"
+          },
+          {
+            "sentence": "The busy path calls document.createElement without a guard, unlike the other document uses.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var mark = document.createElement('span');"
+          },
+          {
+            "sentence": "Default label for create with no label is an empty string, which the doc does not state.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "button.textContent = String(o.label == null ? '' : o.label);"
+          },
+          {
+            "sentence": "Several tests are duplicates or near-duplicates (repeated disarm/arm checks), giving sloppy coverage.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "test.run('after a disarm the next press arms again, running nothing'"
+          },
+          {
+            "sentence": "The default armedLabel for attach without a label, built from the button's own text, is not tested.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "var armedLabel = o.armedLabel != null ? String(o.armedLabel) : label + '? Press again';"
+          },
+          {
+            "sentence": "The 'one listener on the document' test checks a shared global docClicks array, so it can pass without isolating the one armed button.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (docClicks.length === 1) ? true : false;"
+          }
+        ]
+      }
+    ]
+  }
+}

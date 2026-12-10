@@ -1,0 +1,143 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/join/element/script.js",
+        "hash": "12b16053c0927f489f25be18483d15846af60fd6c5185dfc1690bd42276f9638",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904387690,
+          "executionTime": 17916,
+          "tokensIn": 5727,
+          "tokensOut": 3942
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Script never places itself at spirit.app.join.element; the spec and test require it, so the face test fails against this script.",
+            "severity": 0.9,
+            "confidence": 0.8,
+            "quote": "var S = window.spirit = window.spirit || {};"
+          },
+          {
+            "sentence": "Test 'join's face is there' is tautological (!!SRC || false) and verifies nothing about the script.",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "return !!SRC || false;"
+          },
+          {
+            "sentence": "No test calls create with garbage arguments (null, non-element container, non-object options), though the spec requires such a test.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "W.box = container();\n  W.m = W.w.J.create(W.box, {});"
+          },
+          {
+            "sentence": "Icon test accepts any lowercase key as a glyph because KEY only rejects uppercase names; sloppy, and not documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const KEY = /^[A-Z_]+$/;"
+          },
+          {
+            "sentence": "Spec header names the placement as spirit.required.spirit.app.join.element, but the test reads spirit.app.join.element: the doc contradicts the test.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "spirit.required.spirit.app.join.element.create(container, {}) -> { destroy() }"
+          },
+          {
+            "sentence": "Spec says join.json names every step's icon, but the new-format section says the manifest holds no steps: the doc contradicts itself.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "`join.json` names every step's icon as the glyph itself"
+          },
+          {
+            "sentence": "If joinList.create throws synchronously inside the then-callback, the error becomes an unhandled rejection; no test provokes it and the doc does not mention it.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "made = ANSWER['spirit/element/joinList/script.js'].create(container, {});"
+          },
+          {
+            "sentence": "Destroy called twice, and destroy after refusal, are never tested or documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "destroy: function () {\n        gone = true;\n        if (made) made.destroy();"
+          },
+          {
+            "sentence": "The no-production-path test returns true when a file cannot be read, so unreadable files silently pass; undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }"
+          },
+          {
+            "sentence": "Spec says its test is ./join.js, but the test was moved and the file judged is element/test/script.js, so the doc is untrue about the test file.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "Its test is `./join.js`, on a bare window"
+          },
+          {
+            "sentence": "Shell-use test strips only // comments and not strings or block comments, so it is sloppy and the sloppiness is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return !(/\\bactivateApp\\b|\\bspirit\\.shell\\b/).test(CODE) || false;"
+          },
+          {
+            "sentence": "The second create argument is accepted and silently ignored; no test or doc covers it.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "create: function (host, x) { const m = { host: host, opts: x,"
+          },
+          {
+            "sentence": "Load failures are swallowed silently in keepAnswer; the refusal path is only handled in create and is not documented as such.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function () {  }); else ANSWER[p] = a;"
+          },
+          {
+            "sentence": "joinList options argument is never verified: the create test checks only the host, not that {} is passed through.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return W.w.made.length === 1 && W.w.made[0].host === W.box ? true : false;"
+          },
+          {
+            "sentence": "Refusal test checks only the container text and that nothing was made; it never checks that container innerHTML was emptied first, so the leftover content path is untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return box3.textContent === 'Join could not be loaded.' && no.made.length === 0 ? true : false;"
+          },
+          {
+            "sentence": "The manifest-holds-no-steps test checks only the absence of steps and join.json, not that joinList draws the steps; the doc claims they are judged elsewhere without a check here.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (!!m && !('steps' in m) && !fs.existsSync(path.join(DIR, 'join.json'))) || false;"
+          },
+          {
+            "sentence": "Comment stripping with /\\/\\/.*$/ also removes text inside string literals such as URLs, so CODE-based checks can misread the script.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const CODE = SRC.replace(/\\/\\/.*$/gm, '');"
+          },
+          {
+            "sentence": "Dead code: keepAnswer's return value is never used by create, yet the doc does not mark it for removal.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return a;\n  }"
+          },
+          {
+            "sentence": "Spec's 'what its test must try to break' lists a wrapper that draws or asks anything of its own, but no test checks that the face asks no other requireScript beyond joinList on refusal or load paths.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "if (!W.w || !W.w.J) return false;\n  return JSON.stringify(W.w.required)"
+          },
+          {
+            "sentence": "ANSWER is a module-level store that is never cleared, so loaded modules are retained after destroy; not documented.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }"
+          }
+        ]
+      }
+    ]
+  }
+}

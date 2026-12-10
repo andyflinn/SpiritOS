@@ -1,0 +1,143 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/app/pushOrigin/engine/script.js",
+        "hash": "b16bd9fb64d017abf9b1abf3a39b380f250147c7b39d0d3b6193aef38c6b6d9a",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796904789655,
+          "executionTime": 33266,
+          "tokensIn": 8463,
+          "tokensOut": 7377
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Garbage arguments are not tested: only undefined, null, {} and {repo:''} are tried, never a non-string repo, a non-existent path, or an array/number.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "for (const a of [undefined, null, {}, { repo: '' }])"
+          },
+          {
+            "sentence": "The sloppy push check only catches a 'push' followed by '--'; 'push' with '-q', '-f' or 'origin' passes, and the engine's push ban is not really tested.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "!/['\"]push['\"]\\s*,\\s*['\"]--/.test(c)"
+          },
+          {
+            "sentence": "ownClone is exported and reachable, but only its typeof is tested; its return value (the repo top-level) is never checked, and the doc does not describe it.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function ownClone() { return (spawnSync('git', ['rev-parse', '--show-toplevel']"
+          },
+          {
+            "sentence": "The 'commit was refused' path in commitAll is never exercised by any test (no hook or missing identity case), and the doc does not mention it.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return c.status === 0 ? '' : 'the commit was refused: '"
+          },
+          {
+            "sentence": "The doc says pushOrigin only fails on a file needing merging, but push failures of other kinds (unreachable origin, rejected non-merge push) are not tested or documented as handled.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return push({ repo: a.repo, to: 'master' }).then(function (r) {"
+          },
+          {
+            "sentence": "The 'git add failed' path is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (add.status !== 0) return 'git add failed: '"
+          },
+          {
+            "sentence": "A non-existent or non-repo path given as repo is never tested, so the rev-parse/add failure behaviour is unverified.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const head = function () { return (spawnSync('git', ['rev-parse', 'HEAD']"
+          },
+          {
+            "sentence": "Malformed command-line JSON is silently replaced by {} and this fallback is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "catch (e) { return {}; } })();"
+          },
+          {
+            "sentence": "The doc claims the git runs carry no GIT_* variable, but the script itself never clears GIT_* variables; only the test does so in its own process.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "function pushOrigin(args) {"
+          },
+          {
+            "sentence": "The test lib() helper swallows require errors and returns null, so the other tests silently return false instead of reporting the load failure.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const lib = function () { try { return require(FILE); } catch (e) { return null; } };"
+          },
+          {
+            "sentence": "The CLI exit codes and error output on failure are never tested; only the run-with-no-argument success path is checked.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "console.error('pushOrigin: ' + ((r && r.reason) || 'failed'));"
+          },
+          {
+            "sentence": "The missing-repo requirement says it is 'refused as it always was', but the test never checks that the reason matches what spirit/git/push gives; it only checks reason is a non-empty string.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (!a.repo) return push(a);"
+          },
+          {
+            "sentence": "The CLI fallback to ownClone() when ownClone returns '' (not a repo) is untested and routes to the push path silently.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!args.repo) args.repo = ownClone();"
+          },
+          {
+            "sentence": "The rollback is skipped when the repo has no prior HEAD (before empty); this case is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!(r && r.ok) && committed && before) {"
+          },
+          {
+            "sentence": "A failing reset during rollback is ignored and never tested, so a failed rollback would leave the clone committed silently.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "spawnSync('git', ['reset', '-q', '--soft', before], { cwd: a.repo });"
+          },
+          {
+            "sentence": "If write-tree fails, staged stays empty and the later read-tree restore is skipped, leaving the owner's staging unrestored; this path is untested.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const staged = (spawnSync('git', ['write-tree']"
+          },
+          {
+            "sentence": "The merge test checks only that the reason contains the file name, not that it says a merge is needed.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "M.r.reason.indexOf('tracked.txt') !== -1"
+          },
+          {
+            "sentence": "A git diff --cached failure (non-zero other than 'no diff') is treated as something staged and commits anyway; this is sloppy and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: repo }).status === 0) return '';"
+          },
+          {
+            "sentence": "The test for run with no argument only checks exit status 0 and never checks the 'pushOrigin: ok' output the CLI prints.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "console.log('pushOrigin: ok'); process.exit(0);"
+          },
+          {
+            "sentence": "The no-repo path returns push(a) directly, which may not be a promise; the CLI calls .then on the result, and no test covers the non-promise case, although the doc says it throws nothing.",
+            "severity": 0.3,
+            "confidence": 0.2,
+            "quote": "if (!a.repo) return push(a);"
+          }
+        ]
+      }
+    ]
+  }
+}

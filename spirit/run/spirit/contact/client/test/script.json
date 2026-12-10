@@ -1,0 +1,155 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/contact/client/script.js",
+        "hash": "85dc7ee5cd67cfdd680ff493ec009de4cbd6074759c4dc8100f21f17a071fd05",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905345701,
+          "executionTime": 22799,
+          "tokensIn": 5035,
+          "tokensOut": 5109
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc requires that two nodes' rows are not mixed and that another node's rows are filed under that node, but no test runs two nodes or checks node separation.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "What its test must try to break: ... two nodes mixed"
+          },
+          {
+            "sentence": "Garbage arguments are never tested: contact(undefined/non-string), contacts with bad input, and watch with non-function arguments.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "contact: function (key) { return key ? HOME.get(CONTACTS + '/' + key) || null : null; },"
+          },
+          {
+            "sentence": "The exported reader hear is reachable through the exposed interface but is neither documented nor tested.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "hear: hear,"
+          },
+          {
+            "sentence": "Errors thrown by hearers are silently swallowed; undocumented and never provoked by a test.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "try { h(event); } catch (e) {  }"
+          },
+          {
+            "sentence": "Doc claims another node's rows are filed under that node; the script never handles a node key and the test never verifies it.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "Another node's rows are filed under that node."
+          },
+          {
+            "sentence": "Doc says the test reads through spirit.required.spirit.data.contact.data alone; the test actually reads through win.spirit.contact.client.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const X = win.spirit.contact && win.spirit.contact.client;"
+          },
+          {
+            "sentence": "The 'another id' test uses K4, which was already gone, so it passes trivially and does not prove a foreign job keeps nothing.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "w.job({ id: 'spirit.fs', data: { row: { publicKey: K4, keep: true } } });"
+          },
+          {
+            "sentence": "Presence proofs that are not objects are silently skipped; no test or doc covers this.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (!proof || typeof proof !== 'object') return;"
+          },
+          {
+            "sentence": "hear with a non-function returns a no-op release; untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "if (typeof fn !== 'function') return function () {};"
+          },
+          {
+            "sentence": "Doc says the test reads through spirit.required.spirit.data.contact.data and stands there; the test and script place the branch at spirit.contact.client.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "it stands at `spirit.required.spirit.data.contact.data`."
+          },
+          {
+            "sentence": "A row without a publicKey is silently ignored; this path is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (job.data.row && job.data.row.publicKey) {"
+          },
+          {
+            "sentence": "The 'run beside' test swallows the constructor error and returns false, hiding the cause; sloppy and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { w = world(); } catch (e) { w = null; return false; }"
+          },
+          {
+            "sentence": "Watch called with a non-function is silently ignored; the guard is never exercised by a test.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (typeof fn === 'function') fn(HOME.row(whole, CONTACTS), v);"
+          },
+          {
+            "sentence": "The browser loading branch via window.spirit.requireScript is reachable but untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
+          },
+          {
+            "sentence": "A rename with a missing caption falls back to an empty name; not tested or documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "name: String(d.caption || '')"
+          },
+          {
+            "sentence": "Jobs without data or job are silently dropped; no test covers this guard.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (!job || !job.data) return;"
+          },
+          {
+            "sentence": "Doc claims spirit.requireScript brings the script 'the one script that requires it'; nothing in the test or script verifies this uniqueness.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "brings it, the one script that requires it"
+          },
+          {
+            "sentence": "Test for contact() with an unknown but valid key returning null is missing; only the empty key is tested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "HOME.get(CONTACTS + '/' + key) || null"
+          },
+          {
+            "sentence": "The watch release is only implicitly checked; the test does not directly verify the released listener stops hearing.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "off();"
+          },
+          {
+            "sentence": "A key of the spoke removal path with no present value is untested; the removal branch is only partly covered.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (V.branch(CONTACTS)[key]) V.merge(CONTACTS + '/' + key, { present: undefined });"
+          },
+          {
+            "sentence": "The given-argument loading path is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;"
+          },
+          {
+            "sentence": "Item seating from another job id is not tested, though the doc says a job of another id keeps nothing.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (job.data.item) V.seat(CONTACTS, [job.data.item]);"
+          }
+        ]
+      }
+    ]
+  }
+}

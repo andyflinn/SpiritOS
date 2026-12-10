@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/contact/engine/script.js",
+        "hash": "8a3bf01238b8091993fcabdc026007dc51e06479d97059f96d7187fe65eff5db",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796905368910,
+          "executionTime": 20393,
+          "tokensIn": 7525,
+          "tokensOut": 4920
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Most exported functions (forget, acquire, noteLabel, accept, setBlocked, load, contacts, addressBook, listens, isBlocked, setMyLabel, byMyLabel, byPublicKey, labelForKey, sealKeyOf, pushOwnNames) have no test in the test file.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "module.exports = { pushOwnNames: pushOwnNames, forget: forget, load: load, ... labelForKey: labelForKey, };"
+          },
+          {
+            "sentence": "The spec documents only setCard, the star and contact.faceable; the other exported functions are not mentioned anywhere in the doc.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "# spirit/contact/engine/script.js ... This test holds one part of it (goal/G47.4)."
+          },
+          {
+            "sentence": "setCard's 'wrong key' rejection branch is never exercised by the test.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (fields.publicKey !== publicKey) return { ok: false, why: 'wrong key', signedBy: fields.publicKey };"
+          },
+          {
+            "sentence": "setCard's 'not a card' branch is never exercised; no test passes garbage card text.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (!fields) return { ok: false, why: 'not a card' };"
+          },
+          {
+            "sentence": "setCard's 'not newer' rejection is never tested, so a stale card replacing a newer one is unchecked.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (held && !(fields.at > held.at)) { return { ok: false, why: 'not newer', held: held.at, offered: fields.at }; }"
+          },
+          {
+            "sentence": "No test calls the script functions with garbage arguments (null/undefined/number keys, non-string cardText) to setCard, noteLabel, byPublicKey, setMyLabel, etc.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function byPublicKey(rootDir, publicKey) { return shaped(contactTable(rootDir).get(String(publicKey == null ? '' : publicKey))); }"
+          },
+          {
+            "sentence": "acquire throws on a missing publicKey; this error path is never provoked and not documented.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (!peer || !peer.publicKey) throw new Error('acquire needs publicKey');"
+          },
+          {
+            "sentence": "The spec's relay half of faceable (in ./hub.js, a seat-holding relay) is not tested; only node refusal is covered.",
+            "severity": 0.7,
+            "confidence": 0.75,
+            "quote": "refuses with a code a node (it is for a relay with a seat alone)"
+          },
+          {
+            "sentence": "Errors swallowed by the empty catch in setCard's identity load are not provoked by any test (missing identity.json).",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { me = auth.loadIdentity(rootDir).publicKey || ''; } catch (e) { me = ''; }"
+          },
+          {
+            "sentence": "forget returns two different shapes depending on blocked state; the inconsistent return is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (row.blocked) return shaped(row);\n  return { publicKey: publicKey, forgotten: true };"
+          },
+          {
+            "sentence": "cardOf's publicKey-mismatch branch (card signed by another key than the row) is never tested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return fields && fields.publicKey === row.publicKey ? fields : null;"
+          },
+          {
+            "sentence": "sealKeyOf is exported but has no test.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "function sealKeyOf(row) { const card = cardOf(row); return (card && card.sealKey) || null; }"
+          },
+          {
+            "sentence": "The pushOwnNames retry path (post-open retries, PUSH_TRIES) and its no-answer timeout are untested and undocumented.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (a && a.ok === false && a.code === 'post-open' && ++tries < PUSH_TRIES) {"
+          },
+          {
+            "sentence": "pushOwnNames is exported and reachable yet is not in the spec and has no test.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function pushOwnNames(rootDir, key, toRelayKey) {"
+          },
+          {
+            "sentence": "The 'contact.own is no verb' test accepts any 4xx status rather than checking the verb is absent, so it is sloppy and does not verify its name.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return (gone.status >= 400 && await starred(W.KEY)) || false;"
+          },
+          {
+            "sentence": "The faceable-off test checks only status 200 and the star; it never reads back that faceable became false, so the verb's effect is untested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "const off = await call('spirit.contact.faceable', { key: W.KEY, faceable: false });\n  return (off.status === 200 && await starred(W.KEY)) || false;"
+          },
+          {
+            "sentence": "The fallback when the node has no identity (mine must be false) is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "mine: !!me && ownerBadge.ownedBy(fields.owner, me)"
+          },
+          {
+            "sentence": "setCard creates or overwrites a row for an unknown key without any existence check; this behaviour is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "contactTable(rootDir).set(publicKey, { card: String(cardText), mine: !!me && ownerBadge.ownedBy(fields.owner, me) });"
+          },
+          {
+            "sentence": "The 10 s 'late' timer is never cleared, so each push leaves a pending timer keeping the process alive; undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const late = new Promise(function (r) { setTimeout(function () { r({ ok: false, code: 'no-answer' }); }, PUSH_WAIT_MS); });"
+          },
+          {
+            "sentence": "The faceable verb's relay acceptance, the positive 'does what own did' behaviour, is never verified by any test.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "it does what own did"
+          },
+          {
+            "sentence": "Tests depend on shared state set by earlier tests (W.puppet, W.KEY, W.node); a later test fails silently if an earlier one fails.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const said2 = contacts.setCard(W.home, W.puppet.publicKey, cardOf(W.puppet, other.publicKey, 2));"
+          },
+          {
+            "sentence": "The contacts loader falls back silently to an empty object, so a broken engine yields misleading or vacuous test failures.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { contacts = LOADER.requireScript('spirit/contact/engine/script.js'); } catch (e) { contacts = {}; }"
+          },
+          {
+            "sentence": "setMyLabel returns null for an unknown key; this branch is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!contactTable(rootDir).get(publicKey)) return null;"
+          },
+          {
+            "sentence": "labelForKey's fallback chain (myLabel, publicLabel, given fallback, raw key) is untested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (theirs) return theirs;\n  return String(publicKey || '');"
+          },
+          {
+            "sentence": "The magic labelRank value 4 is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "labelRank: 4"
+          },
+          {
+            "sentence": "The 'show as before on nodes and relays' requirement in the box spec has no test or doc check.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "the star is shown as before on nodes and relays"
+          },
+          {
+            "sentence": "The mine flag guard is not tested for the case where the owner field is empty while mine was previously true, so the star's removal path is only partly covered.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "ownerBadge.ownedBy(fields.owner, me)"
+          },
+          {
+            "sentence": "The 'scratch node comes up' test is ordered after tests that reference W.node, relying on registration order without documentation.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "test.run('the scratch node comes up', 0.2, async function () {"
+          }
+        ]
+      }
+    ]
+  }
+}
