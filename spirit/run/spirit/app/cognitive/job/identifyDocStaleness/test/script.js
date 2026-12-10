@@ -84,6 +84,7 @@ const ANSWERS = {
   MARKNOQUOTE: { gaps: [{ sentence: 'gapword: kept with its quote', severity: 0.5, confidence: 0.5, quote: 'DOC' }, { sentence: 'gapword: empty quote', severity: 0.5, confidence: 0.6, quote: '' }, { sentence: 'gapword: missing quote', severity: 0.5, confidence: 0.7 }] },
   MARKINVENT: { gaps: [{ sentence: 'gapword: kept, quote is there', severity: 0.5, confidence: 0.5, quote: 'var marker' }, { sentence: 'gapword: invented evidence', severity: 0.5, confidence: 0.6, quote: 'zzqqxx found in no file' }] },
   MARKSORT: { gaps: [{ sentence: 'gapword: low', severity: 0.5, confidence: 0.3, quote: 'DOC' }, { sentence: 'gapword: high first', severity: 0.5, confidence: 0.9, quote: 'DOC' }, { sentence: 'gapword: middle', severity: 0.5, confidence: 0.5, quote: 'DOC' }, { sentence: 'gapword: high second', severity: 0.5, confidence: 0.9, quote: 'DOC' }] },
+  MARKBATCH: { gaps: [0.9, 0.6, 0.3, 0.1].map(function (v, k) { return { sentence: 'gapword: now ' + v, severity: v, confidence: 0.2 + 0.2 * k, quote: 'DOC' }; }) },
   MARKSAMECONF: { gaps: [{ sentence: 'gapword: first even', severity: 0.5, confidence: 0.5, quote: 'DOC' }, { sentence: 'gapword: second even', severity: 0.3, confidence: 0.5, quote: 'DOC' }] },
 };
 function standIn(q, s) {
@@ -152,8 +153,10 @@ const plant = function (run) {
   for (let k = 0; k < 60; k += 1) {
     const name = 'y' + String(k).padStart(2, '0');
     one(name, 'DOC' + name + ' MARKFINE', null);
-    fs.writeFileSync(path.join(ZRUN(run), name, 'test', 'script.json'), JSON.stringify({ [FIELD]: { runs: [{ hash: hashOf(Z + name + '/script.js', run), head: {}, gaps: [] }] } }));
   }
+  one('batches', 'DOCbatches MARKBATCH', JSON.stringify({ [FIELD]: { runs: [{ hash: 'h', head: {}, gaps: [0.5, 0.4, 0.3].map(function (v) { return { sentence: 'gapword: earlier ' + v, severity: v, confidence: 0.5, quote: 'DOC' }; }) }] } }));
+  one('filed', 'DOCfiled MARKFINE', null);
+  fs.writeFileSync(path.join(ZRUN(run), 'filed', 'test', 'script.json'), JSON.stringify({ [FIELD]: { runs: [{ hash: hashOf(Z + 'filed/script.js', run), head: {}, gaps: [] }] } }));
   one('zzlast', 'DOCzzlast MARKFINE', null);
   const judged = hashOf(Z + 'judged/script.js', run);
   const put = function (name, value) { const f = path.join(ZRUN(run), name, 'test', 'script.json'); fs.writeFileSync(f, JSON.stringify(value)); };
@@ -246,6 +249,31 @@ test.run('a script with no test/script.json gets one holding only the field docu
   const got = await filedGaps('bare', 2);
   const j = jsonOf('bare');
   return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["documentationJudged"]') || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
+const rowsFor = async function (name) {
+  const r = await door('spirit.app.testicle.testicle.search', { script: Z + name + '/script.js', suite: JOBFILE, text: '' });
+  return ((r.body && r.body.items) || []).map(function (i) { try { return JSON.parse(i.label) || {}; } catch (e) { return {}; } });
+};
+const reported = async function (name) {
+  await until(async function () { return (await rowsFor(name)).length > 0; }, 15000);
+  return rowsFor(name);
+};
+let TITLE = '';
+test.run('a judged script is reported to testicle: one current row with the job file as its suite and a test title, failed when gaps were found', 0.8, async function () {
+  const rows = await reported('stale');
+  if (rows.length !== 1) return false;
+  TITLE = String(rows[0].test || '');
+  return (TITLE !== '' && rows[0].verified === false) || false;
+}, test.limit.slow, { why: 'the report is waited for' });
+test.run('a script with no gaps is reported passed, under the same test title, with the time the examination took', 0.8, async function () {
+  const rows = await reported('fine');
+  return (TITLE !== '' && rows.length === 1 && rows[0].test === TITLE && rows[0].verified === true && Number(rows[0].ms) > 0) || false;
+}, test.limit.slow, { why: 'the report is waited for' });
+test.run('the severity reported is the average of the top 3 severities of every batch the file holds: 0.9, 0.6 and 0.3 of this one with 0.5, 0.4 and 0.3 of the earlier one is 0.5', 0.8, async function () {
+  await runApp(Z + 'batches/script.js');
+  const got = await filedGaps('batches', 4);
+  const rows = await reported('batches');
+  return (!!got && rows.length === 1 && Math.abs(Number(rows[0].severity) - 0.5) < 0.001) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a sentence the model repeats is filed once, with the severity, confidence and quote of its higher-severity entry', 0.4, async function () {
   await runApp(Z + 'repeat/script.js');
@@ -381,17 +409,32 @@ test.run('a script keeps its newest four runs, newest first: after more judgemen
   const r = runsOf('direct');
   return (Array.isArray(r) && r.length === 4 && [5, 4, 3, 2].every(function (n, at) { return r[at].gaps[0].sentence === 'capword' + n; })) || false;
 }, test.limit.long, { why: 'a node is asked five times' });
-test.run('run with an empty script judges the scripts whose field is absent or whose hash is stale, one agent run at a time, never two together', 0.4, async function () {
+const productionScripts = function (dir) {
+  let out = [];
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(function (d) {
+    const full = path.join(dir, d.name);
+    if (d.isDirectory()) { if (d.name !== 'test') out = out.concat(productionScripts(full)); }
+    else if (d.name === 'script.js') out.push(path.relative(N.node.run, full).split(path.sep).join('/'));
+  });
+  return out;
+};
+const OWED = ['changed', 'oldshape', 'filed', 'zzlast'].map(function (n) { return Z + n + '/script.js'; });
+test.run('run with an empty script judges the scripts testicle has no current row of the job for, one agent run at a time, never two together', 0.6, async function () {
+  if (!TITLE) return false;
+  const others = productionScripts(path.join(N.node.run, 'spirit', 'app', 'testicle')).filter(function (s) { return OWED.indexOf(s) === -1; });
+  for (const s of others) await door('spirit.app.testicle.testicle.result', { script: s, suite: JOBFILE, test: TITLE, verified: true, severity: 0 });
   STAND.maxInFlight = 0;
-  const before = STAND.asked.length;
   await runApp('');
-  const several = await until(function () { return askedAbout('DOCchanged').length >= 1 && askedAbout('DOClocked').length >= 2; }, 60000);
+  const several = await until(function () { return askedAbout('DOCchanged').length >= 1 && askedAbout('DOColdshape').length >= 1; }, 60000);
   await settle();
   return (!!several && STAND.maxInFlight === 1) || false;
 }, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
-test.run('run with an empty script asks the model nothing for a script judged and unchanged: its hash is the hash of the three files', 0.4, function () {
-  return (askedAbout('DOClocked').length >= 2 && askedAbout('DOCjudged').length === 0) || false;
+test.run('run with an empty script asks the model nothing for a script testicle holds a current row of the job for', 0.6, function () {
+  return (askedAbout('DOCchanged').length >= 1 && askedAbout('DOCjudged').length === 0 && askedAbout('DOCy00').length === 0) || false;
 }, test.limit.quick);
+test.run('run with an empty script takes its scripts from testicle, not from the files: one whose test/script.json is up to date but has no row in testicle is judged', 0.6, async function () {
+  return !!(await until(function () { return askedAbout('DOCfiled').length >= 1; }, 60000)) || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('run with an empty script judges again a script whose hash is stale: the new run is the newest and the old run stays after it', 0.4, async function () {
   const got = await filedGaps('changed', 2);
   const r = runsOf('changed');
@@ -402,7 +445,7 @@ test.run('run with an empty script asks for a script whose file is in the old sh
   const r = runsOf('oldshape');
   return (askedAbout('DOColdshape').length >= 1 && !!got && Array.isArray(r) && r.length === 1 && r[0].gaps[0].sentence !== 'an old-shape gap') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('run with an empty script goes through every script that has a doc, however many: one that sorts after sixty others is asked as well', 0.6, async function () {
+test.run('scripts already judged do not use up the search answer: one that sorts after sixty judged ones is asked in the same run', 0.6, async function () {
   return !!(await until(function () { return askedAbout('DOCzzlast').length >= 1; }, 60000)) || false;
 }, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
 function listen() {
@@ -424,6 +467,8 @@ test.run('the job\'s progress for a script says how many bytes its three files w
   return (total > 0 && !!said) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a batch of several scripts says "estimating" before its first script is finished, and after each finished script says about how long the whole batch has left, as a number with its unit', 0.4, async function () {
+  ['y00', 'y01', 'y02'].forEach(function (n) { fs.appendFileSync(path.join(ZRUN(N.node.run), n, 'script.js'), 'var changed = ' + Date.now() + ';\n'); });
+  await new Promise(function (r) { setTimeout(r, 3000); });
   const heard = listen();
   await new Promise(function (r) { setTimeout(r, 500); });
   await runApp('');
@@ -432,3 +477,6 @@ test.run('a batch of several scripts says "estimating" before its first script i
   heard.stop();
   return (!!left && early) || false;
 }, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
+test.run('the general test of the cognitive rows is gone: the job reports its own findings', 0.6, function () {
+  return !has('spirit/testicle/test/any/cognitiveRules/script.js');
+}, test.limit.quick);

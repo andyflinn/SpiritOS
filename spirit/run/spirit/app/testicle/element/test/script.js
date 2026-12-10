@@ -359,7 +359,7 @@ test.run('the testicle search\'s tab stays first, and not closable', 0.2, async 
   const first = ((await T('tabs()')) || [])[0] || {};
   return first.closable === false || false;
 }, test.limit.quick);
-const COG_SUITE = 'spirit/testicle/test/any/cognitiveRules/script.js';
+const COG_SUITE = 'spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json';
 const COG_HASH = 'ab12cd34' + '0'.repeat(56);
 test.run('the Cognitive tab shows a judged script by its name, its gaps worst severity first, its hash and that it is to be re-judged', 0.2, async function () {
   if (!face()) return false;

@@ -39,6 +39,8 @@ script not classifyable red, its own test not run; the search (reds only, one sc
 and "no such file"; the hold (refusals, ask, hold, release, expiry); a deleted file's rows deleted one second later; the index and
 the testHash column; client mode refused.
 
+goal/G49.65 (box v43), judged with a stand-in cognitive job app planted under `spirit/app/testicle/zzjob/`: a suite that is a `.json` directly in a `cognitive/job` folder is cognitive (left out of the red verb and the count; a `test` folder under `cognitive/job` is not); `testicle.search` with `due`, a suite and a test title answers the scripts with no current row of them, never judged ones included, and a judged one again once its script changes; in auto such a change has testicle start the job's `run` with no script, and not again once the job has reported.
+
 Judged since Andy's answer to Q3 (*"do it smartly, effectively, and I'll give that test it's 3 minutes, but NOT a fucking half
 hour"*), each one permutation: a press stopping the running general test, the pressed run starting once its process is gone; the
 stopped run re-assembled, handed only what had not reported, in interactive too (set at once, so the flags alone would not
