@@ -35,7 +35,7 @@ function fitsWrappedReply(text, from, sig) {
   }) <= PAYLOAD_MAX;
 }
 
-var SEAL_ENVELOPE = 185;
+var SEAL_ENVELOPE = 169;
 
 var SEALED_MAX = 3 * Math.floor((PAYLOAD_MAX - SEAL_ENVELOPE) / 4);
 
