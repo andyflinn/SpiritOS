@@ -100,7 +100,8 @@ function escapedBytes(v) { return Buffer.byteLength(JSON.stringify(JSON.stringif
 
 function trimmedJson(text, room) {
   let value = null;
-  try { value = JSON.parse(text); } catch (e) { return null; }
+  const body = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try { value = JSON.parse(body); } catch (e) { return null; }
   if (!value || typeof value !== 'object') return null;
   for (let guard = 0; guard < 16 && escapedBytes(value) > room; guard += 1) {
     const total = escapedBytes(value);
