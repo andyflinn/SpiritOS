@@ -83,6 +83,7 @@ const ANSWERS = {
   MARKNOCONF: { gaps: [{ sentence: 'gapword: no confidence', severity: 0.5, quote: 'DOC' }] },
   MARKNOQUOTE: { gaps: [{ sentence: 'gapword: kept with its quote', severity: 0.5, confidence: 0.5, quote: 'DOC' }, { sentence: 'gapword: empty quote', severity: 0.5, confidence: 0.6, quote: '' }, { sentence: 'gapword: missing quote', severity: 0.5, confidence: 0.7 }] },
   MARKINVENT: { gaps: [{ sentence: 'gapword: kept, quote is there', severity: 0.5, confidence: 0.5, quote: 'var marker' }, { sentence: 'gapword: invented evidence', severity: 0.5, confidence: 0.6, quote: 'zzqqxx found in no file' }] },
+  MARKSORT: { gaps: [{ sentence: 'gapword: low', severity: 0.5, confidence: 0.3, quote: 'DOC' }, { sentence: 'gapword: high first', severity: 0.5, confidence: 0.9, quote: 'DOC' }, { sentence: 'gapword: middle', severity: 0.5, confidence: 0.5, quote: 'DOC' }, { sentence: 'gapword: high second', severity: 0.5, confidence: 0.9, quote: 'DOC' }] },
   MARKSAMECONF: { gaps: [{ sentence: 'gapword: first even', severity: 0.5, confidence: 0.5, quote: 'DOC' }, { sentence: 'gapword: second even', severity: 0.3, confidence: 0.5, quote: 'DOC' }] },
 };
 function standIn(q, s) {
@@ -137,6 +138,7 @@ const plant = function (run) {
   one('oldshape', 'DOColdshape MARKGAPS', JSON.stringify({ [FIELD]: { hash: 'old', gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } }));
   one('repeat', 'DOCrepeat MARKREPEAT', null);
   one('slow', 'DOCslow MARKSLOW', JSON.stringify({ other: 'keepme' }));
+  one('sorted', 'DOCsorted MARKSORT', null);
   one('judged', 'DOCjudged MARKGAPS', null);
   one('changed', 'DOCchanged MARKGAPS', null);
   const judged = hashOf(Z + 'judged/script.js', run);
@@ -248,11 +250,24 @@ test.run('a gap whose quote is empty or missing is still filed: the quote is a r
   const got = await filedGaps('noquote', 3);
   return !!got || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('the gaps are filed sorted by confidence, the surest first, and gaps of the same confidence keep the order the model gave', 0.4, async function () {
+  await runApp(Z + 'sorted/script.js');
+  const got = await filedGaps('sorted', 4);
+  const f = fieldOf('sorted');
+  const said = f ? f.gaps.map(function (g) { return g.sentence; }) : [];
+  return (!!got && JSON.stringify(said) === JSON.stringify(['gapword: high first', 'gapword: high second', 'gapword: middle', 'gapword: low'])) || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('a run filed by complain has its gaps sorted by confidence as well', 0.4, async function () {
+  const answer = REPLY('answered', JSON.stringify({ gaps: [{ sentence: 'gapword: weak', severity: 0.5, confidence: 0.2, quote: 'q' }, { sentence: 'gapword: sure', severity: 0.5, confidence: 0.8, quote: 'q' }] }));
+  const r = await door(APP + '.complain', { script: Z + 'direct/script.js', answer: answer });
+  const f = fieldOf('direct');
+  return (r.ok && !!f && f.gaps.length === 2 && f.gaps[0].sentence === 'gapword: sure' && f.gaps[1].sentence === 'gapword: weak') || false;
+}, test.limit.long, { why: 'a node is asked' });
 test.run('a gap whose quote is found in none of the script, its test and its spec is still filed: the job does not match quotes', 0.4, async function () {
   await runApp(Z + 'invent/script.js');
   const got = await filedGaps('invent', 2);
   const f = fieldOf('invent');
-  return (!!got && !!f && f.gaps[1].quote === 'zzqqxx found in no file') || false;
+  return (!!got && !!f && f.gaps.some(function (g) { return g.quote === 'zzqqxx found in no file'; })) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('two gaps with the same confidence are both filed: only the range 0 to 1 is checked of a confidence', 0.4, async function () {
   await runApp(Z + 'sameconf/script.js');
