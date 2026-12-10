@@ -1,0 +1,179 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/provider/offer/client/script.js",
+        "hash": "13a550bb23902ab0fbd87edc2d07fb79c8bd7f368fc4d9cb98b0b493249c5eaf",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909858408,
+          "executionTime": 18539,
+          "tokensIn": 3492,
+          "tokensOut": 4094
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "No test calls row(), rows() or watch() with garbage arguments (undefined, numbers, objects, non-function fn); the script silently accepts them.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "watch: function (fn) { return HOME.watch(ROWS, function (whole, v) { if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v); }); }"
+          },
+          {
+            "sentence": "The doc says the test must try to break the client, but no test sends a bad key to row(); the empty-key guard is untested.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; }"
+          },
+          {
+            "sentence": "Secret-leak check only covers row(); rows() and the values passed to watch are never checked for secrets.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "return (typeof r === 'string' && r.indexOf('zone') !== -1 && r.indexOf('zsecretvalue') === -1) || false;"
+          },
+          {
+            "sentence": "The watch return value (unsubscribe handle) is reachable through the exposed interface but is neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "watch: function (fn) { return HOME.watch(ROWS, function (whole, v) {"
+          },
+          {
+            "sentence": "onJob silently ignores jobs with a missing row, a missing row id, or a different job id; no test sends malformed jobs and the doc does not describe this.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (!d || !d.row || !d.row.id) return;"
+          },
+          {
+            "sentence": "The browser fallback path (window.spirit.requireScript when require is undefined) is untested and undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+          },
+          {
+            "sentence": "The secret test inspects only the row fetched via row(W.id), not the whole store or the watch stream, so a leak elsewhere would pass.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "JSON.stringify(window.spirit.provider.offer.client.row(\" + JSON.stringify(W.id) + \"))"
+          },
+          {
+            "sentence": "The gone branch (d.gone === true) is only exercised indirectly through the node's delete; the test never checks that the gone flag itself is handled, and the 'deleted row kept' risk is not directly tested.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (d.gone === true) HOME.del(p);"
+          },
+          {
+            "sentence": "Watch is never checked for deletion events; the doc claims a changed row is reported but says nothing about removals reaching watch.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "watch: function (fn) { return HOME.watch(ROWS, function (whole, v) {"
+          },
+          {
+            "sentence": "The doc does not mention that row() returns null for missing or empty keys, nor that rows() returns a branch rather than an array.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "rows: function () { return HOME.branch(ROWS); },"
+          },
+          {
+            "sentence": "The guard that ignores jobs for other ids is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var d = job && job.id === JOB ? job.data : null;"
+          },
+          {
+            "sentence": "The test relies on a shared mutable global window.zseen and W.id set by earlier tests; test order dependence is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "window.zseen = []; window.spirit.provider.offer.client.watch("
+          },
+          {
+            "sentence": "Errors from the node call are swallowed (return null), so a failed add yields an empty id and the test fails silently without reporting the cause; error handling is not tested or documented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { const r = await fetch(W.node.base + '/spirit'"
+          },
+          {
+            "sentence": "The delete test's precondition is `there === true`; if the row never arrived it fails rather than asserting the deletion, so the 'deleted row kept' check depends on the add test passing.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return (there === true && (await soon(\"!window.spirit.provider.offer.client.row(\" + JSON.stringify(W.id) + \")\"))) || false;"
+          },
+          {
+            "sentence": "The watch test checks only that a callback with the id and new label fires; it does not check the callback is called exactly for the changed row and not for others.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "window.zseen.some(function (s) { return s[0] === \" + JSON.stringify(W.id) + \" && s[1] === 'ztwo'; })"
+          },
+          {
+            "sentence": "The branch getter is reachable and tested only for a string ending in 'rows'; the doc does not say what it returns or that it is a getter.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "get branch() { return HOME.path(ROWS); },"
+          },
+          {
+            "sentence": "The module.exports branch for Node is untested and undocumented, so the export surface is not fully described.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+          },
+          {
+            "sentence": "The doc says 'a change that never arrives' must be tested, but the set test only checks the label, not that the row in row() and rows() also updates.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "await call('spirit.provider.offer.set', { id: W.id, label: 'ztwo' });"
+          },
+          {
+            "sentence": "The watch callback forwards HOME.row(whole, ROWS) as its key; the test never checks a non-row path change, so the key derivation is only sloppily verified.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "fn(HOME.row(whole, ROWS), v);"
+          },
+          {
+            "sentence": "The fallback when the store is missing (no makeStore result, out not reused) is not covered; the client silently returns nothing when D is falsy and no window exists.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!D) { window.spirit.requireScript"
+          },
+          {
+            "sentence": "Test timeouts (6000 ms in soon, 20000 ms readiness) are silently treated as failure with no distinction, and this flakiness is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const soon = async function (x) { return !!(await until(function () { return page(x); }, 6000)); };"
+          },
+          {
+            "sentence": "The doc does not mention the dependency on the store's makeStore/addTranslator, so the client's behaviour depends on undocumented store semantics.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "D.makeStore(OUT, JOB, function (HOME) {"
+          },
+          {
+            "sentence": "The doc's claim that the client 'stands at spirit.provider.offer.client' is verified only by a truthiness check on functions, not by checking the exact methods' types or absence of extra exposed items.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "typeof window.spirit.provider.offer.client.watch === 'function')"
+          },
+          {
+            "sentence": "The row() path concatenation with a key containing '/' is not guarded or tested, so keys can address nested paths unexpectedly.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null;"
+          },
+          {
+            "sentence": "The doc's 'What its test must try to break' section lists three hazards, but the test has no case for a row that is re-added after deletion.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "if (d.gone === true) HOME.del(p);"
+          },
+          {
+            "sentence": "Test names say 'a row the node adds' but the test also adds a provider; the provider's secrets handling is not verified by the client test and is undocumented here.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "secrets: { key: 'zsecretvalue' }"
+          }
+        ]
+      }
+    ]
+  }
+}

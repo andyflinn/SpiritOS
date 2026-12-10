@@ -1,0 +1,143 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/peer/relay/key/seal/script.js",
+        "hash": "a523de65ffabb0fbba6b89078f0d50db26c46feed88fd179c3e61a180c53c92c",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909769788,
+          "executionTime": 19114,
+          "tokensIn": 5134,
+          "tokensOut": 4185
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Concurrent relayKey calls for the same url are not tested. keyOf is only set after the await, so parallel calls both ask the relay, contradicting 'one fetch per run'.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "if (keyOf[url]) return Promise.resolve(keyOf[url]);"
+          },
+          {
+            "sentence": "The doc says 'asked again it stays refused', but the test only checks the returned '' and never asserts that the relay was asked a second time.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const again = await R.a.relayKey(URL_A);\n  return again === '' || false;"
+          },
+          {
+            "sentence": "No test calls relayKey with garbage arguments (non-string or empty url, undefined url), nor createAnswerer with no options or a missing askKey.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function createAnswerer(opts) {\n  opts = opts || {};"
+          },
+          {
+            "sentence": "The doc says a card with a failing signature never reaches relayKey because the reader refuses it, but relayKey never reads or verifies the card; it trusts answer.relayPublicKey directly, and no test shows the answerer relies on that refusal.",
+            "severity": 0.8,
+            "confidence": 0.6,
+            "quote": "var key = answer && answer.relayPublicKey;"
+          },
+          {
+            "sentence": "The 'one fetch per run' test only covers sequential calls, so the claim that a relay is asked once per process is not verified under concurrency.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const again = await W.a.relayKey(URL_A);"
+          },
+          {
+            "sentence": "A non-string relayPublicKey (number, object, array) is not tested; the script's typeof guard is only exercised by empty string and missing key.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (typeof key !== 'string' || !key) return null;"
+          },
+          {
+            "sentence": "Errors from relayKeys.accept (disk write failures) are swallowed by the final catch and return '' silently; the doc does not mention this and no test provokes it.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (verdict === 'new') relayKeys.accept(rootDir, url, key);"
+          },
+          {
+            "sentence": "The final catch silently converts every error into '' without documentation; the doc only says the relay not answering yields '', not that any internal failure does.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": ".catch(function () { return ''; });"
+          },
+          {
+            "sentence": "Tests depend on the global W and R set by earlier tests; if the first test fails, later tests silently return false, a sloppy test design not documented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!W) return false;"
+          },
+          {
+            "sentence": "The test for a refused relay uses R set by an earlier test, so the refusal checks are coupled, and the doc does not mention this ordering dependency.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!R) return false;"
+          },
+          {
+            "sentence": "Verdicts other than 'changed' and 'new' (for example an unexpected value) fall through to caching the key without any test or doc of that case.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (verdict === 'new') relayKeys.accept(rootDir, url, key);\n\n        keyOf[url] = key;"
+          },
+          {
+            "sentence": "The doc says 'pinned on disc', a typo for disk, and the test name repeats it; minor inaccuracy in documentation wording.",
+            "severity": 0.1,
+            "confidence": 0.5,
+            "quote": "its key pinned on disc"
+          },
+          {
+            "sentence": "The onKeyChanged call is wrapped in a try with an empty catch, so a throwing witness is silently swallowed; the doc describes the behaviour but not the silent swallowing as a deliberate choice.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "catch (e) {  }"
+          },
+          {
+            "sentence": "The answer's relaySealKey and card are planted by the test but never read by the script; the doc describes the answerer as reading the card, which the code does not do.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "return { key: key };"
+          },
+          {
+            "sentence": "The 'changed' verdict path with a pin unreadable (relayKeys.pinned throwing) is untested and the returned '' is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "try { onKeyChanged(url, relayKeys.pinned(rootDir, url), key); }"
+          },
+          {
+            "sentence": "The doc says a fetch that yields no key is not pinned, but the test never checks that a no-key answer is not cached, so a later valid answer for the same url is not tested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (typeof key !== 'string' || !key) return '';"
+          },
+          {
+            "sentence": "The askKey wrapper turns a missing opts.askKey (TypeError) into 'unreachable' silently; this path is not tested or documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": ".then(function () { return opts.askKey(url); })"
+          },
+          {
+            "sentence": "The doc says the pin is in a scratch folder, but the test's cleanup closes node stores by walking directories up to depth 6, a fragile heuristic undocumented.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "if (depth > 6) return;"
+          },
+          {
+            "sentence": "The fetchKey wrapper and its {key} object are an indirection with no purpose; the wrapper's null path is only hit by the no-key tests and is not documented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "function fetchKey(url) {"
+          },
+          {
+            "sentence": "The 'changed' test asserts exactly one onKeyChanged call but the earlier W answerer may have fired too; the test relies on a fresh answerer and this isolation is not documented.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "return (R.changed.length === 1 && c.url === URL_A"
+          }
+        ]
+      }
+    ]
+  }
+}

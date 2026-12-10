@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/peer/client/script.js",
+        "hash": "c4d3a0d0402044715306c1c70efd50ba8a1bd39539597914149b992695131cec",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909556254,
+          "executionTime": 24377,
+          "tokensIn": 7902,
+          "tokensOut": 5458
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says peer.acquire files a key, but the script exposes no acquire function; OUT only sets post, status, close, watch, whenFree and LIFE_MAX_MS.",
+            "severity": 0.9,
+            "confidence": 0.9,
+            "quote": "OUT.post = post; OUT.status = status; OUT.close = ..."
+          },
+          {
+            "sentence": "The doc claims the branch keeps nothing, but the script keeps openTo, endedEarly, endedOrder and watchers state, and calls D.makeStore(OUT,'spirit.peer').",
+            "severity": 0.9,
+            "confidence": 0.85,
+            "quote": "var openTo = Object.create(null); var endedEarly = Object.create(null);"
+          },
+          {
+            "sentence": "The doc never describes the exposed functions post, status, close, watch and whenFree, nor their 409/202/closed/open contracts, so they are undocumented items reachable through the exposed interface.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "OUT.whenFree = function (to) {"
+          },
+          {
+            "sentence": "No test calls any exposed function with garbage arguments (null, undefined, non-string to, non-function watcher, non-object status event); the doc does not say this is untested.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "OUT.watch = function (to, fn) { var k = String(to || '');"
+          },
+          {
+            "sentence": "The poster-rejection path of post (the error handler that clears an unhashed open entry and rethrows) is never exercised by a test, and the doc does not record it.",
+            "severity": 0.65,
+            "confidence": 0.8,
+            "quote": "}, function (e) { if (openTo[to] && !openTo[to].hash) { delete openTo[to]; tellTo(to, 'closed'); } throw e; });"
+          },
+          {
+            "sentence": "The hear() path that subscribes status to window.spirit.eventStream is never exercised; every test calls w.X.status directly, so real end events are untested and undocumented.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "if (sp && sp.eventStream && typeof sp.eventStream.subscribe === 'function') sp.eventStream.subscribe({ onPeerStatus: status });"
+          },
+          {
+            "sentence": "The endedEarly path (an end heard before the node's 202 returns, so the post is never held) is not tested.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "if (endedEarly[b.hash]) { delete openTo[to]; tellTo(to, 'closed'); return r; }"
+          },
+          {
+            "sentence": "The 64-entry eviction of endedEarly/endedOrder is untested and undocumented.",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "while (endedOrder.length > 64) delete endedEarly[endedOrder.shift()];"
+          },
+          {
+            "sentence": "Watcher exceptions are silently swallowed by an empty catch; no test checks that one throwing watcher does not stop others, and the doc does not mention it.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "(watchers[to] || []).slice().forEach(function (fn) { try { fn(state); } catch (e) {  } });"
+          },
+          {
+            "sentence": "The whenFree test named 'is kept when the client's 10 minutes end it' asserts the promise resolved (free === true), so its title contradicts its assertion.",
+            "severity": 0.55,
+            "confidence": 0.7,
+            "quote": "test.run('whenFree asked of a young post whose end is never heard is kept when the client\\'s 10 minutes end it'"
+          },
+          {
+            "sentence": "The browser fallback (no require, given absent, window.spirit.requireScript) is untested and undocumented; in node this branch cannot run.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+          },
+          {
+            "sentence": "Tests that exercise post, close, watch, whenFree and the 409/202 outcomes are not listed in the doc, so these tests are undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "test.run('close of an open post\\'s hash lets the next post to that peer be asked, no end heard'"
+          },
+          {
+            "sentence": "The doc does not mention the 'post-open' 409 response contract or the hash field that the test relies on.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "code: 'post-open', error: 'a post to that peer is still open: ' + (o.hash || 'being made')"
+          },
+          {
+            "sentence": "The unsubscribe returned by watch, which filters every entry equal to fn and deletes an empty list, is only tested in one path; duplicate registration of the same fn is untested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return function () { watchers[k] = (watchers[k] || []).filter(function (x) { return x !== fn; }); if (!watchers[k].length) delete watchers[k]; };"
+          },
+          {
+            "sentence": "The whenFree timer branch where openTo[k] has changed (else off(); resolve()) is not exercised by any test.",
+            "severity": 0.45,
+            "confidence": 0.6,
+            "quote": "else { off(); resolve(); }"
+          },
+          {
+            "sentence": "The doc says nothing about how whenFree resolves after LIFE_MAX_MS, nor about the timer's unref, both implemented in the script.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "if (timer && typeof timer.unref === 'function') timer.unref();"
+          },
+          {
+            "sentence": "The doc does not mention the guard that makes the whole block run only when OUT.post is not already a function, and no test covers reloading onto an existing OUT.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "if (typeof OUT.post !== 'function') {"
+          },
+          {
+            "sentence": "post with a missing or undefined args object is not guarded before poster(args); calling post(undefined, poster) is untested and would throw inside the promise chain.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "return Promise.resolve().then(function () { return poster(args); })"
+          },
+          {
+            "sentence": "The test for 'a job of every kind the node streams' sends only a few kinds (spirit.fs, spirit.auth, spirit.contact, spirit, transient), so the doc's claim of every kind is not verified.",
+            "severity": 0.45,
+            "confidence": 0.5,
+            "quote": "w.job({ id: 'j1', kind: 'transient', status: 'running', app: { rows: [1] }, data: { row: { id: 1, publicKey: 'k' } } });"
+          },
+          {
+            "sentence": "The held() check returns -1 when no _store exists, so the 'cache empty' assertion depends on makeStore side effects that the doc does not describe.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const T = d && d.value ? d.value.tables : null; return T ? Object.keys(T).reduce(...) : -1;"
+          },
+          {
+            "sentence": "The doc does not document the 'try' status being ignored, which a test relies on.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "w.X.status({ hash: 'hc1-peerA', status: 'try', try: 1 });"
+          },
+          {
+            "sentence": "The spec's required 'translator or branch that keeps rows' is only checked by counting translators, not by checking that no other branch's rows are shared.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "return w.translators.length === 0 || false;"
+          },
+          {
+            "sentence": "The module-export line only exports when out is absent, a path the tests never check, and the doc does not describe the given/out parameters.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+          },
+          {
+            "sentence": "The LIFE_MAX_MS value is exposed as a mutable property with no test that changing it has no effect and no doc note that it is a constant.",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "OUT.LIFE_MAX_MS = LIFE_MAX_MS;"
+          },
+          {
+            "sentence": "The doc claims in node it is loaded by its api.js, the one script that requires it, but the test loads it through the spirit loader and does not verify that only api.js requires it.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const S = globalThis.spirit;"
+          }
+        ]
+      }
+    ]
+  }
+}

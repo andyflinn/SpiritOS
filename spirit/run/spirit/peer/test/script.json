@@ -1,0 +1,149 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/peer/script.js",
+        "hash": "22b47e83dff801775c6572553686e7360590f9fb47fabdc76e65292b1565f9db",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909789885,
+          "executionTime": 27851,
+          "tokensIn": 4895,
+          "tokensOut": 6401
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says via may be left out of post, but the test requires post to refuse via with no-such-argument",
+            "severity": 0.9,
+            "confidence": 0.9,
+            "quote": "`via`, `patienceMs` and `kind` may be left out / refusedAs('post', { to: KEY, text: '{}', via: 'https://relay.example' }) === 'no-such-argument'"
+          },
+          {
+            "sentence": "No test calls the verbs with garbage arguments (null, undefined, numbers, arrays, extra junk) to exercise checkArgs",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "const call = function (verb, args) { return spirit.checkArgs('peer.' + verb, W.verbs[verb], args); };"
+          },
+          {
+            "sentence": "Node-mount test compares only verb names, never each verb's argument set against the node's request, so mismatched arguments pass undetected",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "return JSON.stringify(node) === JSON.stringify(here) || false;"
+          },
+          {
+            "sentence": "Doc says each rule is one of spirit.js's standard rules, but the test also accepts any spirit/type/... path",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "!/^spirit\\/type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule)"
+          },
+          {
+            "sentence": "Undocumented constraint: acquire's url must be an absolute URL; a bare host is refused",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "refusedAs('acquire', { publicKey: KEY, url: 'relay.example' }) === 'bad-request'"
+          },
+          {
+            "sentence": "Undocumented type constraint: patienceMs must be a number, and a string is refused",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "refusedAs('post', { to: KEY, text: hi, patienceMs: '3000' }) === 'bad-request'"
+          },
+          {
+            "sentence": "The spec requires testing an argument the handler reads left out or one never read added, but no such case is tested",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "an argument the handler reads left out, or one it never reads added."
+          },
+          {
+            "sentence": "No test checks that a require or global the loadInterface does not hand over is absent; the loader stub only supplies window.spirit",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "{ spirit: { requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); } } }"
+          },
+          {
+            "sentence": "Missing required-argument cases are untested: post without to and acquire without publicKey are never refused",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "refusedAs('acquire', { publicKey: NOT_KEY }) === 'bad-request'"
+          },
+          {
+            "sentence": "The mount-table test only checks the table is truthy, not that it carries verbs and their requests",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return !!W.mounted || false;"
+          },
+          {
+            "sentence": "Tests share mutable state in W and depend on run order, which the doc does not mention",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "const W = { api: null, verbs: {}, names: [], mounted: null };"
+          },
+          {
+            "sentence": "Doc says the companion is data.js, but the script and test name spirit/peer/client/script.js",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "it asks for its companion data.js, spirit/peer/client/script.js, and for nothing else"
+          },
+          {
+            "sentence": "Doc says post carries spirit.type.string.json, but no test checks that rule; only the literal 'hi' is refused",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "refusedAs('post', { to: KEY, text: 'hi' }) === 'bad-request'"
+          },
+          {
+            "sentence": "The passes helper returns false silently when a verb is absent, so a missing verb is reported as a generic failure and not as a missing declaration",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return !!W.verbs[verb] && call(verb, args) === null;"
+          },
+          {
+            "sentence": "Undocumented enumeration: kind is tested with only 'background'; no other accepted or refused values are checked or documented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "passes('post', { to: KEY, text: '{}', patienceMs: 3000, kind: 'background' })"
+          },
+          {
+            "sentence": "Every failure is reported as bad-request; no test checks that the specific error code matches the cause",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "=== 'bad-request'"
+          },
+          {
+            "sentence": "The rule check relies on spirit.checkArgs itself, so the test is circular and does not independently verify the rules",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return spirit.checkArgs('peer.' + verb, W.verbs[verb], args);"
+          },
+          {
+            "sentence": "Error paths of the loader test are not provoked: a failing load returns false without any negative case that checks the error",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "try { W.mounted = mounted(); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "Each test gates on W.api, so one failure cascades to later tests, a behaviour the doc does not document",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "if (!W.api) return false;"
+          },
+          {
+            "sentence": "Mapping non-plain requests to null lets a verb with no request pass the mount comparison without being flagged",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "verbs[v] = isPlain(req) ? Object.keys(req) : null;"
+          },
+          {
+            "sentence": "Doc cites goal/G32.3 for the node mapping the branch, but no test verifies that the node maps the branch",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "it names\n  no branch of its own (goal/G32.3: the node maps it)."
+          }
+        ]
+      }
+    ]
+  }
+}

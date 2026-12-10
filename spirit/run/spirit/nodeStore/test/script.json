@@ -1,0 +1,191 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/nodeStore/script.js",
+        "hash": "dc4e1a6c9ffb0aa717d9e46f608ae83014c2afdf14f302e3fd6d9162d3fd9215",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909489349,
+          "executionTime": 45693,
+          "tokensIn": 47454,
+          "tokensOut": 10853
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec lists auth.peer and auth.relabel (relabel refuses a key with no grant), but the script's auth object has neither; it exposes has, paths, all, label, grant, revoke, knownPath only",
+            "severity": 0.8,
+            "confidence": 0.95,
+            "quote": "`has`, `paths` (sorted), `peer`, `all`, `knownPath`. `label(key)` ... `revoke` says whether it went; `relabel` refuses a key with no grant."
+          },
+          {
+            "sentence": "Spec says lastAt answers '' when the log is empty; the script answers 0 and the test expects 0",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "lastAt: function () { const r = tq.lastAt.get(); return Number(r && r.at) || 0; },"
+          },
+          {
+            "sentence": "Spec says ms(at) takes an ISO string as its milliseconds; the script returns 0 for any non-number, and the test asserts 0 for an ISO string",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "ms: function (at) {\n        return typeof at === 'number' && at > 0 ? at : 0;"
+          },
+          {
+            "sentence": "Spec says listed() is the kept and the owned, each once, and nobody else; the script also unions member rows, which the doc does not mention",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "UNION SELECT * FROM contact WHERE member = 1'"
+          },
+          {
+            "sentence": "providers and offers are exposed on the store but the spec never documents them",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable', 'refuseMultipleRequests']),"
+          },
+          {
+            "sentence": "Transaction test 'keeps none of its writes' calls auth.grant inside a transaction; grant nests db.exec('BEGIN'), so it throws 'within a transaction' and the test passes for the wrong reason, the intended throw is never provoked",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "W.a.transaction(function () { W.a.contact.set('TX2', { keep: true }); W.a.auth.grant('TX2', 'p'); throw new Error('x'); });"
+          },
+          {
+            "sentence": "Spec says members.byKeys and members.each are not carried over, yet both remain in the script, undocumented as due for removal",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "byKeys: function (keys) { return (keys || []).map"
+          },
+          {
+            "sentence": "offers (keyedTable) is never exercised by any test, not even add or get",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "offers: keyedTable(db, 'offer', ['api', 'provider', 'icon', 'label', 'default', 'settings']),"
+          },
+          {
+            "sentence": "contact.byFace is exposed but neither documented nor tested",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "byFace: function (name) { return row(q.byFace.get(String(name || ''))); },"
+          },
+          {
+            "sentence": "store.neverShedCap, setNeverShedCap, neverShedFullWords and roomForNeverShed are reachable through the store but undocumented; setNeverShedCap's words argument is untested",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "setNeverShedCap: function (n, words) { if (Number(n) > 0) capNeverShed = Math.floor(Number(n)); if (typeof words === 'string' && words) capWords = words;"
+          },
+          {
+            "sentence": "The after hook closes C.r2 && C.r2.store, but C.r2 is never assigned; dead test code",
+            "severity": 0.2,
+            "confidence": 0.8,
+            "quote": "C.r2 && C.r2.store"
+          },
+          {
+            "sentence": "Destructive startup migration dropping the bundle and branch tables is undocumented and untested",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "db.exec('DROP TABLE bundle; DROP TABLE IF EXISTS branch;');"
+          },
+          {
+            "sentence": "The 'contact-full' error code thrown past the never-shed cap is never checked; tests only inspect row state, so the error is not properly provoked or verified",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "throw Object.assign(new Error('the never-shed rows are at their cap of ' + capNeverShed), { code: 'contact-full' });"
+          },
+          {
+            "sentence": "The available() false branch is never tested; the assertion '=== true || false' only ever checks the true case",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return nodeStore.available() === true || false;"
+          },
+          {
+            "sentence": "Every traffic write silently sweeps the replay index of entries older than a day, a coupling undocumented in the spec",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (q.rSweep.run(Date.now() - BACKLOG_MS).changes) db.exec('PRAGMA incremental_vacuum');"
+          },
+          {
+            "sentence": "transaction is not reentrant: bundles.del issues its own BEGIN, so calling it inside transaction fails; undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "db.exec('BEGIN');\n        try { q.entryDelOf.run"
+          },
+          {
+            "sentence": "auth.all returns a lazy iterator rather than an array like the other all() functions; undocumented, and the test papers over it with Array.from",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "all: function () { return q.aAll.iterate(); },"
+          },
+          {
+            "sentence": "queue.put has no garbage-argument test: a null or missing row throws an uncaught TypeError",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "const seq = row.seq || (q.qMaxSeq.get().n + 1);"
+          },
+          {
+            "sentence": "The legacy DROP INDEX contact_label migration is undocumented",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "db.exec('DROP INDEX IF EXISTS contact_label');"
+          },
+          {
+            "sentence": "On a conflicting hash, queue.put returns a seq that is never written to the row, so the answered seq can disagree with storage; undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "ON CONFLICT(hash) DO UPDATE SET attempts = excluded.attempts,"
+          },
+          {
+            "sentence": "traffic_owner_at index serves owner rows that the spec says have no reader; dead code not marked for removal",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "CREATE INDEX IF NOT EXISTS traffic_owner_at ON traffic (at) WHERE kind = 'owner';"
+          },
+          {
+            "sentence": "A second open of a cached home silently ignores its opts, such as maxNeverShed; undocumented",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "if (open_.has(key)) return open_.get(key);"
+          },
+          {
+            "sentence": "Listener and checkpoint errors are swallowed silently; undocumented error suppression not provoked by any test",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "listeners.slice().forEach(function (fn) { try { fn(shown); } catch (e) {  } });"
+          },
+          {
+            "sentence": "members.bytes duplicates contact.bytes and is undocumented",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "bytes: function () { return q.cacheBytes.get().n; },\n    },\n    invites"
+          },
+          {
+            "sentence": "entries.add does not check that its bundle exists, while the doc describes entries as added by bundle",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "add: function (owner, label, p) { q.entryPut.run(String(owner), String(label), String(p)); return"
+          },
+          {
+            "sentence": "Spec says the number of rows answered by sweepToBytes sheds oldest-first, yet the test named 'sheds the oldest unflagged rows first' also asserts ignored rows survive, a name that overstates what is checked",
+            "severity": 0.1,
+            "confidence": 0.4,
+            "quote": "test.run('a sweep to half sheds the oldest unflagged rows first and leaves every ignored one while unflagged are left'"
+          },
+          {
+            "sentence": "Test 'a store of unflagged...' and the 200-write timing test assert wall-clock performance (under 1 ms), making results environment-dependent and sloppy",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return ms < 1 || false;"
+          },
+          {
+            "sentence": "CONTACT_FLAGS is exported on the store but undocumented",
+            "severity": 0.1,
+            "confidence": 0.4,
+            "quote": "CONTACT_FLAGS: CONTACT_FLAGS,"
+          }
+        ]
+      }
+    ]
+  }
+}

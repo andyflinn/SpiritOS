@@ -1,0 +1,203 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/provider/server/script.js",
+        "hash": "9c2d85c4f509e0fb96a52e4aad1c757f83c1309707f94426a7d6ba5e789855ff",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909989478,
+          "executionTime": 19765,
+          "tokensIn": 6625,
+          "tokensOut": 4526
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "startOnce is exported but has no test and is not mentioned in the doc",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "module.exports = { verbs: verbs, table: table, listed: listed, changed: changed, startOnce: startOnce, relay: relay };"
+          },
+          {
+            "sentence": "startOnce forks the proxy child process and registers its job, but no test or doc covers this side effect",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "function startOnce(node, offerTables) {"
+          },
+          {
+            "sentence": "relay only tests the no-proxy path; forwarding a call to a running proxy and its id/calls bookkeeping are untested",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "held.calls.set(id, res);"
+          },
+          {
+            "sentence": "No garbage-argument test: verbs called with undefined or non-object args (a is dereferenced directly) is never exercised",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return t.search(rows().all().map(shown), a.text);"
+          },
+          {
+            "sentence": "Proxy respawn after exit or error (startProxy's gone handler, PROXY_AGAIN_MS timer) is untested and undocumented",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const again = setTimeout(function () { if (!held.child) startProxy(); }, PROXY_AGAIN_MS);"
+          },
+          {
+            "sentence": "heard() piece/refused/memory branches are untested and undocumented",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (m.refused) refusedInto(res, m.refused.code, m.refused.why);"
+          },
+          {
+            "sentence": "Test never calls verbs' add with invalid secrets; the BAD_SECRETS refusal on add is untested, though the spec only mentions set",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (secrets === null) return BAD_SECRETS;\n        const made"
+          },
+          {
+            "sentence": "Spec says table ranks a search, but no test ranks multiple rows; the single-row search test cannot verify ranking",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "bucket.seatFor(words ? score * (1 - 1e-9) + 1e-9 / (2 + i) : 1 / (2 + i), { key: row.id, label: JSON.stringify(row) });"
+          },
+          {
+            "sentence": "table's told silently swallows exceptions via an empty catch; this error swallowing is not documented or tested",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "try { node.jobs.ownNews(job, 'row', { row: row, gone: gone === true }); } catch (e) {  }"
+          },
+          {
+            "sentence": "Proxy-down refusal of in-flight calls on child exit is untested",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "held.calls.forEach(function (res) { if (res.headersSent) res.destroy(); else refusedInto(res, 'proxy-down', 'the proxy ended'); });"
+          },
+          {
+            "sentence": "Spec claims no answer or news carries a secret, but set's news is never checked for secrets; only add's news is tested",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "t.told(shown(rows().set(a.id, {"
+          },
+          {
+            "sentence": "secretsAfter non-string value refusal and empty-string deletion are untested",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "if (change[k] === '') delete out[k]; else out[k] = change[k];"
+          },
+          {
+            "sentence": "Search truncation via SEARCH_ROOM and the more=true path are untested; the test only asserts more===false",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const r = bucket.serialize(null, SEARCH_ROOM);"
+          },
+          {
+            "sentence": "Empty search text branch (score 1/(2+i)) is untested",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;"
+          },
+          {
+            "sentence": "set on an unknown id (none refusal) is untested; only get and delete after deletion hit no-such-provider",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (!was) return none(a.id);\n        const moved"
+          },
+          {
+            "sentence": "delete on an unknown id is untested",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "rows().del(a.id);"
+          },
+          {
+            "sentence": "set with refuseMultipleRequests is untested and shown() refuseMultipleRequests field is never asserted",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "const refuses = a.refuseMultipleRequests === undefined ? undefined : a.refuseMultipleRequests ? 1 : 0;"
+          },
+          {
+            "sentence": "Empty catch in heard memory branch silently hides errors and is untested",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (held.node.jobs) try { held.node.jobs.ownNews(PROXY_JOB, 'memory', { memory: m.memory }); } catch (e) {  }"
+          },
+          {
+            "sentence": "listed returns false when no root is active; this branch is untested",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (!active.root) return false;"
+          },
+          {
+            "sentence": "rowsChanged with a missing offer or provider id and the offer tell path are untested; offer tables are never exercised",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "if (o) held.tables.offer.told(held.shownOffer(o));"
+          },
+          {
+            "sentence": "The set handler's shadowing of module-level held with a local const held is sloppy and unmentioned",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const held = moved ? {} : parsed(was.secrets) || {};"
+          },
+          {
+            "sentence": "table told with no node.jobs (early return) is untested",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (!node.jobs) return;"
+          },
+          {
+            "sentence": "listed caches the api set and only refreshes when changed() is called; the stale-cache behaviour is only partly tested and not documented as a caveat",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!active.apis) active.apis = new Set("
+          },
+          {
+            "sentence": "parsed() rejecting arrays and invalid JSON is untested",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return v && typeof v === 'object' && !Array.isArray(v) ? v : null;"
+          },
+          {
+            "sentence": "The 502 fallback status in refusedInto when the error code is unknown is untested",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "res.writeHead((e && e.status) || 502, { 'Content-Type': 'application/json; charset=utf-8' });"
+          },
+          {
+            "sentence": "The 'changed url drops secrets' test does not verify a url change with an explicit new secret set; the moved-url plus secrets combination is untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const secrets = a.secrets === undefined ? (moved ? '{}' : undefined) : secretsAfter(held, a.secrets);"
+          },
+          {
+            "sentence": "Test for relay asserts only proxy-down; the spec's claim relay refuses proxy-down is verified but refusal when child is connected but missing is not",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (!held.child || !held.child.connected) { refusedInto(res, 'proxy-down', 'the proxy is not running'); return; }"
+          },
+          {
+            "sentence": "Tests use a stub node whose ownJob is a no-op, so the ownJob registration in table is untested despite the spec's job claim",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (node.jobs) node.jobs.ownJob(job);"
+          },
+          {
+            "sentence": "Test verbs only checks the set of verb keys; handler behaviour under authVerb is not tested, so sloppy authVerb wrapping goes unnoticed",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return Object.keys(W.v).sort().join(',') === 'add,delete,get,search,set' || false;"
+          },
+          {
+            "sentence": "Doc does not mention the refuseMultipleRequests and unusable fields returned in shown rows",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "unusable: !!r.unusable, refuseMultipleRequests: !!r.refuseMultipleRequests,"
+          }
+        ]
+      }
+    ]
+  }
+}

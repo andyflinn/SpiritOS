@@ -1,0 +1,161 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/peer/server/script.js",
+        "hash": "edf217ce916a9b92add8f0f18b46cba772b20a8b9f4793a2462ca4b747cc9618",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796909818131,
+          "executionTime": 19454,
+          "tokensIn": 9321,
+          "tokensOut": 4130
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec requires a post to an unreachable peer or via a relay that does not name it to be refused 503, but no test checks for 503.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "test.run('a post to a key A cannot seal to is refused, and its answer holds no hash', ... return (r.status >= 400 && ...)"
+          },
+          {
+            "sentence": "The via test expects 400 no-such-argument, contradicting the spec's 503 for a relay that does not name the peer; the doc and test disagree.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "return (r.status === 400 && !!r.body && r.body.code === 'no-such-argument' && r.body.argument === 'via')"
+          },
+          {
+            "sentence": "The spec does not document the card post behaviour (202 with hash, card delivered signed by B) that the tests verify.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "test.run('a card asked of B answers 202 with the post\\'s hash, a string'"
+          },
+          {
+            "sentence": "The spec does not document the grant-based refusal of B's asks to A (spirit.peer.post and spirit.subscribe), which the tests verify.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "test.run('B, granted spirit.peer by A, asking A for spirit.peer.post is refused'"
+          },
+          {
+            "sentence": "The spec does not document the patienceMs argument or the expiry timing (3 to 6 s) tested for post.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "patienceMs: 3000 }, 9000);"
+          },
+          {
+            "sentence": "No test passes garbage arguments to acquire, such as a non-string publicKey, a non-string publicLabel, or a malformed key.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "test.run('acquire without a publicKey is refused 400', 0.2, async function () {\n  return ((await ask(NAME + '.acquire', {})).status === 400) || false;"
+          },
+          {
+            "sentence": "The 503 refusal the spec requires for post.json is never provoked or verified by any test.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "**post** (`post.json`): to a peer no relay can reach, and via a relay that does not name it, refused 503."
+          },
+          {
+            "sentence": "The stranger-post test accepts any status >=400, so it does not verify the specific refusal the spec describes.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return (r.status >= 400 && !!r.body && !('hash' in r.body)) || false;"
+          },
+          {
+            "sentence": "The spec does not document the subscribe event stream, snapshot events, or the per-event queue and count fields the tests check.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "test.run('every event of the post names its queue, the scratch relay\\'s url, and carries its queue\\'s count of posts, a number'"
+          },
+          {
+            "sentence": "No test passes garbage arguments to post, such as non-string text, a malformed to key, or a non-JSON body.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "test.run('a post to a key A cannot seal to is refused, and its answer holds no hash'"
+          },
+          {
+            "sentence": "Several after-hooks and cleanup paths use empty catch blocks, so failures in teardown are silently hidden and this sloppiness is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });"
+          },
+          {
+            "sentence": "The test that the node sets each answer's request and reply from the verb's json files is not verified; it only checks their absence.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "!('request' in got[v]) && !('reply' in got[v])"
+          },
+          {
+            "sentence": "The relay test only compares verb key lists with the node; it does not verify any relay-specific behaviour or that IS_RELAY is actually consulted by verbs().",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "test.run('on a relay it hands the same answers as on a node'"
+          },
+          {
+            "sentence": "The handed() helper silently swallows exceptions and returns null, so a broken verbs() is reported only as a generic false, not as an error.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "try { S.IS_RELAY = relay; return M.verbs(HAND); } catch (e) { return null; } finally"
+          },
+          {
+            "sentence": "The relays list read from contact search is computed but never used to test any verb's relay path.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "W.relays = ((r.body && r.body.items) || []).map("
+          },
+          {
+            "sentence": "The spec does not document that the seat-and-restart setup (restarting both nodes, a scratch relay) is required by the post tests.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "await T.a.restart();\n  await T.b.restart();"
+          },
+          {
+            "sentence": "The spec does not document the 'via' refusal test or the spirit/peer/post.json check that via is absent from the request.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "!('via' in post) && !('via' in file.request)"
+          },
+          {
+            "sentence": "The timing-based assertions (3 to 6 s expiry, 15 s waits) are fragile and the spec does not document these tolerances.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "end.at - acc.at >= 3000 && end.at - acc.at <= 6000"
+          },
+          {
+            "sentence": "The handler for post passes a router option; no test checks that the router option is used or that the post handler's options are correct.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "node.hub.handlePost(rq, rs, node.readJsonBody, { router: node.router() });"
+          },
+          {
+            "sentence": "The spec's 'Known' note that a delivered post needs a relay is not reflected in the tests' claims; the delivered-post tests run without a relay-reachability precondition documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "Where acquire found a key is written on its row, which no verb answers; a delivered post needs a seat on a relay: not here."
+          },
+          {
+            "sentence": "The spec says the test must try to break a missing answer for a verb, but the test only compares key lists against the branch's declared verbs without checking each answer's handler behaviour against post.json's reply.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "same(Object.keys(got).sort(), W.declared)"
+          },
+          {
+            "sentence": "The spec does not document the acquire 201 contact.get check's dependence on a prior acquire, nor the ordering dependence between tests sharing state.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "test.run('a key acquired is then a contact: contact.get shows it kept, under the label it came with'"
+          },
+          {
+            "sentence": "The spec does not mention that the scratch relay is started with the node A as owner, a setup detail the test relies on.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "T.relay = await scratchRelay({ owner: auth.loadIdentity(T.a.run) });"
+          }
+        ]
+      }
+    ]
+  }
+}
