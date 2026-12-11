@@ -183,6 +183,10 @@ let woken = null;
 function wake() { if (woken) { const w = woken; woken = null; w(); } }
 test.hold = function () { holds += 1; start(); };
 test.release = function () { holds = Math.max(0, holds - 1); wake(); };
+let drains = [];
+let fed = false;
+test.feed = function (on) { fed = !!on; start(); wake(); };
+test.drained = function () { return new Promise(function (r) { drains.push(r); start(); wake(); }); };
 test.run = function (title, severity, body, limitMs, opts) {
   const own = opts && typeof opts.script === 'string' && opts.script ? opts.script : forScript;
   const ruleModule = opts && typeof opts.module === 'string' ? opts.module : '';
@@ -341,7 +345,11 @@ async function runAll() {
     reportChain = reportToTesticle(rec, 'suite.set', Promise.all(pendingOf[script] || [])) || reportChain;
   };
   for (let i = 0; ; i++) {
-    while (i > lastOf() && holds > 0) await new Promise(function (r) { woken = r; });
+    while (i > lastOf() && (holds > 0 || fed)) {
+      const more = new Promise(function (r) { woken = r; });
+      drains.splice(0).forEach(function (r) { r(); });
+      await more;
+    }
     if (i > lastOf()) break;
     const t = queue[i];
     const title = cutTitle(String(t.title));

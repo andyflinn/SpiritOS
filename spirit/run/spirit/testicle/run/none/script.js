@@ -94,10 +94,19 @@ function runModules(resource, list, given, tools, order) {
       }
     }());
   }
-  const answers = [];
-  if (!given.length) mine.forEach(function (r) { answers.push(part(r, '')); });
-  else given.forEach(function (one) { t.forScript(one, function () { mine.forEach(function (r) { answers.push(part(r, one)); }); }); });
-  return Promise.all(answers);
+  if (!given.length) return Promise.all(mine.map(function (r) { return part(r, ''); }));
+  const ran = function () { return typeof t.drained === 'function' ? t.drained() : new Promise(function (r) { setImmediate(r); }); };
+  const turn = async function () {
+    for (let k = 0; k < given.length; k += 1) {
+      if (k) await ran();
+      const answers = [];
+      t.forScript(given[k], function () { mine.forEach(function (r) { answers.push(part(r, given[k])); }); });
+      await Promise.all(answers);
+    }
+  };
+  if (typeof t.feed !== 'function') return turn();
+  t.feed(true);
+  return turn().finally(function () { t.feed(false); });
 }
 function needed(resource, list, given, own) {
   return list.some(function (r) {
