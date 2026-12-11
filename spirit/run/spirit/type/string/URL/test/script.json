@@ -1,0 +1,95 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/string/URL/script.js",
+        "hash": "e32e56ae2dbdf7645ffd91b09d5db8cfff11e8bd558a1533da95644cc4270139",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796947700482,
+          "executionTime": 26791,
+          "tokensIn": 2756,
+          "tokensOut": 1223
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc does not mention the page-default test: defaultValue returns the page's own URL when running in a page",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "on a page its default is the page's own URL"
+          },
+          {
+            "sentence": "Doc does not mention the node-default test (loopback URL with port)",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "on a node its default is the node's loopback URL with its port, http://127.0.0.1:<port>"
+          },
+          {
+            "sentence": "The 1024-byte limit in isValid is never tested (no over-length URL, no multibyte case) and not documented",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (bytes(v) > MAX_BYTES) no('a URL is at most ' + MAX_BYTES + ' bytes');"
+          },
+          {
+            "sentence": "defaultValue is exposed but its behaviour (page href, node port, fallback) is not documented",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "defaultValue: function () {"
+          },
+          {
+            "sentence": "The doc does not describe MAX_BYTES, an exported constant of 1024 bytes",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "MAX_BYTES: MAX_BYTES,"
+          },
+          {
+            "sentence": "Doc says the test judges only 3 items, but the test file has 5 tests (two default tests omitted); doc's description of what the test judges is incomplete",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "It exists and loads; isValid answers true for 'https://example.com/a', 'http://127.0.0.1:45441'; isValid throws an"
+          },
+          {
+            "sentence": "ruleDescription has no test and no doc line of its own (only delegated to the typeRules test)",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "ruleDescription: function () { return 'a URL: http:// or https://, no spaces, at most 1024 bytes'; }"
+          },
+          {
+            "sentence": "The fallback of defaultValue with no port (http://127.0.0.1) is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "Number(N.port) > 0 ? 'http://127.0.0.1:' + Number(N.port) : 'http://127.0.0.1'"
+          },
+          {
+            "sentence": "Garbage arguments are tested only with the number 5; null, undefined, objects, and arrays are not tested; the throw test also does not check the error message, only that an Error is thrown",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "['ftp://example.com', 'example.com', '', 'https://a b', 5].every(throws)"
+          },
+          {
+            "sentence": "The doc claims the typeRules test judges the type's rules, but that is not verified by this test file; the claim is unverified here",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "is judged by\n`spirit/testicle/test/any/typeRules/script.js`."
+          },
+          {
+            "sentence": "The node-default test mutates global spirit and assumes globalThis.spirit exists; restoring port to undefined leaves a stale nodeFacts; sloppy and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const S = globalThis.spirit; const was = S.nodeFacts && S.nodeFacts.port;"
+          },
+          {
+            "sentence": "Page-branch fallback for a non-http location (e.g. file://) is untested and undocumented; the regex accepts any non-space chars such as 'http://' followed by junk",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "/^https?:\\/\\/[^\\s]+$/.test(String(L.href || ''))"
+          }
+        ]
+      }
+    ]
+  }
+}

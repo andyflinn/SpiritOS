@@ -1,0 +1,143 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/number/temperature/script.js",
+        "hash": "3a85644ad0d285857ec144bb835cf46711b5888684e8460db9b8bd19aaeda2b4",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796947381309,
+          "executionTime": 16954,
+          "tokensIn": 2345,
+          "tokensOut": 3737
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Garbage arguments are not tested for undefined, booleans, arrays, objects, or a missing argument; isValid is only probed with some numbers and strings, and the doc does not say so.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.run('isValid throws an error for 3, 2.1, -0.5, -2, NaN, Infinity, \"0.3\", null'"
+          },
+          {
+            "sentence": "Error messages are never asserted by the test, and the doc does not say which error each rejection provokes, so not every error branch is properly provoked and verified.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (v !== -1 && (v < 0 || v > 2)) no('a temperature is from 0 to 2, or -1 for none');"
+          },
+          {
+            "sentence": "Boundary values just outside the accepted range (-1.0000001, -0.9, 2.0000001) are not tested; only -0.5, -2, 2.1 and 3 are.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "test.run('isValid throws an error for 3, 2.1, -0.5, -2, NaN, Infinity, \"0.3\", null'"
+          },
+          {
+            "sentence": "The rule description test uses loose regexes /0/, /2/, /-1/ that match any string containing those digits; it does not verify the phrase 'a temperature: 0 to 2, or -1 for none', and the looseness is not documented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return (/0/.test(d) && /2/.test(d) && /-1/.test(d)) || false;"
+          },
+          {
+            "sentence": "The throws helper accepts any Error, so a TypeError from a broken implementation counts as the intended rejection; the test never checks the message or the type of rejection, and this sloppiness is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+          },
+          {
+            "sentence": "NaN and Infinity fall into the 'a temperature is a number' branch, a misleading message for a value that is a number; the test does not check messages and the doc does not mention it.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (typeof v !== 'number' || !isFinite(v)) no('a temperature is a number');"
+          },
+          {
+            "sentence": "The doc asserts that -1 means the model's own default, but the script contains no code for that meaning; the semantic claim is unverified by the script and by the test.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return -1; },"
+          },
+          {
+            "sentence": "The unused root parameter and the window/globalThis branch are dead code in the script; the doc does not mark them for removal.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "Non-number types such as true, [], {} and undefined are not tested for isValid, so the typeof guard is only partly exercised.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (typeof v !== 'number' || !isFinite(v)) no('a temperature is a number');"
+          },
+          {
+            "sentence": "The sentinel boundary -1 is only tested as accepted; the near-sentinel values -1.5 and -0.99 are not tested, so the special-case check is not fully exercised.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (v !== -1 && (v < 0 || v > 2))"
+          },
+          {
+            "sentence": "The doc says the type's shape (defaultValue, isValid, ruleDescription) is judged by another file, but this test file does not invoke or reference that shared rules test, so the claim is not verified here.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by `spirit/testicle/test/any/typeRules/script.js`"
+          },
+          {
+            "sentence": "The tests share the mutable module variable T, so a failure in the first test silently makes the later tests return false; this coupling is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "let T = null;"
+          },
+          {
+            "sentence": "The doc cites external references (goal/G49.51, box v18, point 11) that cannot be verified from the script or the test.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "(goal/G49.51, box v18, point 11)"
+          },
+          {
+            "sentence": "The script's exported object and its three functions are documented, but the rejection behaviour is only described as 'throws an error' with no mention of the error messages or the accepted sentinel semantics for non-numbers.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "ruleDescription: function () { return 'a temperature: 0 to 2, or -1 for none'; },"
+          },
+          {
+            "sentence": "module.exports is assigned unconditionally, so in a browser without a module system the script throws a ReferenceError; the doc claims it works in a browser-like context via the root check but does not document this failure.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "module.exports = T;"
+          },
+          {
+            "sentence": "The browser path (window root) is reachable through the exposed interface but is not mentioned in the doc and is not tested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "typeof window !== 'undefined' ? window : globalThis"
+          },
+          {
+            "sentence": "The test file requires script.js twice (once bare, once via LOADER), a redundant load that the doc does not mention.",
+            "severity": 0.1,
+            "confidence": 0.4,
+            "quote": "require('../../../../script.js');"
+          },
+          {
+            "sentence": "The existence and load test only checks typeof object, so a loaded module exporting a non-function-holding object would pass; the doc claims the object carries the functions but the test does not check them.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return (!!T && typeof T === 'object') || false;"
+          },
+          {
+            "sentence": "The doc claims the test judges that the default is valid, but the test only checks the default through isValid; it does not check the default against the rule description.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "test.run('its default is -1, none, and the default is valid', 0.4"
+          },
+          {
+            "sentence": "Non-integer values are accepted by isValid (0.3 passes) and the doc says 'a number from 0 to 2' without stating that fractional values are allowed.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "test.run('isValid answers true, the boolean, for -1, 0, 0.3, 1, 2'"
+          }
+        ]
+      }
+    ]
+  }
+}

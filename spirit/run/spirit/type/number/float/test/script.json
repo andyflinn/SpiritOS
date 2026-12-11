@@ -1,0 +1,155 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/number/float/script.js",
+        "hash": "3f678ae3e323d135f85c26d97b71ed6bdbb3002129fc897dfe720e4ee9fb570c",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796947333094,
+          "executionTime": 15967,
+          "tokensIn": 2001,
+          "tokensOut": 3510
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "defaultValue is an exposed function with no test in the test file and no description in the doc",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "defaultValue: function () { return 0; }"
+          },
+          {
+            "sentence": "ruleDescription is an exposed function with no test in the test file",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "ruleDescription: function () { return 'a float: a finite number, with or without a fractional part'; }"
+          },
+          {
+            "sentence": "No garbage-argument test: undefined, booleans, empty string, arrays, functions, Symbol, BigInt or boxed Number are never passed to isValid",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return ['1.5', NaN, Infinity, null, {}].every(throws) || false;"
+          },
+          {
+            "sentence": "-Infinity is a non-finite input rejected by the script, but the test's throws list omits it",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (!isFinite(v)) no('a float is finite');"
+          },
+          {
+            "sentence": "The error messages thrown by isValid ('a float is a number', 'a float is finite') are undocumented and untested; the test only checks instanceof Error",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (typeof v !== 'number') no('a float is a number');"
+          },
+          {
+            "sentence": "The throws test list omits -Infinity, so the infinity rejection path is only half-tested (Infinity only)",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "['1.5', NaN, Infinity, null, {}].every(throws)"
+          },
+          {
+            "sentence": "The doc never states that defaultValue returns 0 or what ruleDescription returns",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by"
+          },
+          {
+            "sentence": "The test only checks instanceof Error, so a wrong error type or message in the throw path would pass, which is sloppy testing not documented",
+            "severity": 0.45,
+            "confidence": 0.7,
+            "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+          },
+          {
+            "sentence": "The 'root' parameter of the IIFE is unused; this is dead code not marked for removal in the doc",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "Boundary values such as Number.MAX_VALUE, Number.MIN_VALUE, -0 and very large finite numbers are not tested for acceptance",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return [1.5, 0.01, 0, -3, 1e6].every(function (v) { return T.isValid(v) === true; })"
+          },
+          {
+            "sentence": "The loaded-object check typeof T === 'object' is weak: any object passes, so missing isValid, defaultValue or ruleDescription would not be caught by the load test",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (!!T && typeof T === 'object') || false;"
+          },
+          {
+            "sentence": "module.exports is used unguarded, so in a browser context where module is undefined the script throws, contrary to the window/root handling suggesting browser support; the doc does not mention this",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "module.exports = T;"
+          },
+          {
+            "sentence": "No test calls defaultValue or ruleDescription with garbage or extra arguments",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "defaultValue: function () { return 0; },"
+          },
+          {
+            "sentence": "The doc does not document the return value contract of isValid beyond 'true' or the fact that it never returns false",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "isValid answers true for 1.5, 0.01, 0, -3, 1e6; isValid throws an error for"
+          },
+          {
+            "sentence": "The doc does not mention that the test checks the file's existence and that it loads only as an object, rather than checking its exported functions",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "test.run('spirit/type/number/float/script.js exists and loads', 0.2, function () {"
+          },
+          {
+            "sentence": "The doc claims defaultValue and ruleDescription are judged by typeRules, but this test file verifies neither, so the claim is not verified here",
+            "severity": 0.4,
+            "confidence": 0.45,
+            "quote": "is judged by\n`spirit/testicle/test/any/typeRules/script.js`"
+          },
+          {
+            "sentence": "The root argument (window or globalThis) is computed but never used, so the browser-support intent is not reachable and not documented",
+            "severity": 0.35,
+            "confidence": 0.45,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "The doc says the test judges the item as an object of static functions, but no test checks that isValid is a function, so that claim is unverified",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "An object of static functions;"
+          },
+          {
+            "sentence": "The doc claims the float covers 'with or without a fractional part' but no test exercises a fractional value beyond 1.5 and 0.01 for non-integer edge cases",
+            "severity": 0.25,
+            "confidence": 0.35,
+            "quote": "a finite number, with or without a fractional part, such as a disc size of 1.5"
+          },
+          {
+            "sentence": "The doc cites external references (goal/G48.4, Q23, Andy quote) that are not verifiable from the files and are not supported by any test",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "(goal/G48.4, Q23; Andy: \"spirit.type.number.float\")"
+          },
+          {
+            "sentence": "Non-number inputs such as the numeric string '1.5' are rejected, but the doc does not document that string coercion is deliberately not performed",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "if (typeof v !== 'number') no('a float is a number');"
+          },
+          {
+            "sentence": "The script uses global isFinite, which coerces, rather than Number.isFinite; this is not documented and not tested for coerced inputs",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "if (!isFinite(v)) no('a float is finite');"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/time/script.js",
+        "hash": "27b80e82d461a8049d401e8f7b4df5ebf8399f089ca24c8a6040a51499ae874f",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796946713891,
+          "executionTime": 27423,
+          "tokensIn": 3119,
+          "tokensOut": 1127
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "day(ms) is exported by the script but neither documented nor tested",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "function day(ms) {"
+          },
+          {
+            "sentence": "clock(ms) is exported by the script but neither documented nor tested",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "module.exports = { local: local, clock: clock, utc: utc, day: day };"
+          },
+          {
+            "sentence": "Garbage arguments (NaN, strings, null, undefined, Infinity, out-of-range dates) are never tested, and the empty-string fallback is neither documented nor tested",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!valid(ms)) return '';"
+          },
+          {
+            "sentence": "The doc says the test tries to break a utc() that paints local, but the test never compares the utc hour/minute with the UTC value. It checks only the year and the UTC marker, so a utc() that paints local time would pass",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "s.indexOf(String(D.getUTCFullYear())) !== -1"
+          },
+          {
+            "sentence": "The doc claims the local() test asserts the local day, but the test only checks that the day number appears as a substring. This is sloppy and weak (the day substring can match elsewhere), and the sloppiness is undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "s.indexOf(String(D.getDate())) !== -1"
+          },
+          {
+            "sentence": "utc() output format 'YYYY-MM-DD HH:MM:SS UTC' is not documented, and the format is left as 'cw's to choose'. Whether Date.parse accepts that string is implementation-dependent; the test relies on it",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "Date.parse(s) === MS"
+          },
+          {
+            "sentence": "The doc says the test checks 'no UTC string' for local, but a local() that appended ' UTC' would pass the test. The doc does not state this weakness",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!/\\dT\\d/.test(s) && !/Z$/.test(s)"
+          },
+          {
+            "sentence": "The doc says a test targets a local() that paints UTC, yet no test verifies local hours/minutes or distinguishes local from UTC if the timezone is UTC. The result depends on the environment TZ",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "local(ms) answers a string holding the local year and the local day"
+          },
+          {
+            "sentence": "The test 'exists and hands out local and utc' is not documented, nor is the existence check. The statelessness test is not documented in detail either",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "spirit/time/script.js exists and hands out local and utc"
+          },
+          {
+            "sentence": "The doc claim that 'two moments painted alike' is covered is weak: only a 36h gap is tested. Sub-day differences, such as seconds, are not distinguished by tests",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "MS + 36 * 3600 * 1000"
+          },
+          {
+            "sentence": "The doc mentions only local and utc; the valid() helper and the two() padding behavior are reachable via the exports but undocumented; the day-of-week/month names are undocumented too",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var WEEKDAYS = ['Sunday'"
+          }
+        ]
+      }
+    ]
+  }
+}

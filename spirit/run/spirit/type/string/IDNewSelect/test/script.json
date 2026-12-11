@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/string/IDNewSelect/script.js",
+        "hash": "3cbec670b79a3b917c41a34e2d7ff949242eb953648da9c48a969f08e892d18a",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796947684389,
+          "executionTime": 15569,
+          "tokensIn": 2382,
+          "tokensOut": 3370
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "defaultValue and ruleDescription are exposed by the script but no test calls them",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "defaultValue: function () { return ''; },"
+          },
+          {
+            "sentence": "ruleDescription is exposed and its wording is not tested or documented",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "ruleDescription: function () { return 'empty for none, else a public key in its ID form, known here or not'; },"
+          },
+          {
+            "sentence": "isValid throws when the IDNew base is not loaded, a failure path the doc never mentions",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!D) no('an IDNew select needs spirit.type.string.IDNew, not loaded yet');"
+          },
+          {
+            "sentence": "the base-not-loaded throw is never tested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function baseType() { return DESC && typeof DESC.isValid === 'function' ? DESC : null; }"
+          },
+          {
+            "sentence": "the asynchronous requireScript branch that sets DESC is undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (asked && typeof asked.then === 'function') asked.then(function (m) { DESC = m; }, function () {  });"
+          },
+          {
+            "sentence": "promise rejection is silently swallowed, leaving DESC null without any documented error",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function () {  }); else DESC = asked;"
+          },
+          {
+            "sentence": "garbage arguments are only partially covered: undefined, booleans, objects, arrays and numeric zero are not tested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return [\"goal/G48\", fresh.slice(0, 20), 5, null].every(throws) || false;"
+          },
+          {
+            "sentence": "the fresh-key generation failure is swallowed, so the true-test silently returns false instead of reporting an error",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { fresh = spirit.requireScript('spirit/relayAuth/script.js').generateIdentity('zz-type-test').publicKey; } catch (e) { return false; }"
+          },
+          {
+            "sentence": "the load test swallows all load errors and sets T to null, hiding the real failure cause",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+          },
+          {
+            "sentence": "the doc claims the type is judged by typeRules, but this test file never exercises defaultValue or ruleDescription, so that claim is unverified here",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`."
+          },
+          {
+            "sentence": "isValid of an invalid string that is not a truncated key (e.g. a malformed value) is never tested to return false rather than throw",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return D.isValid(v);"
+          },
+          {
+            "sentence": "the throws helper returns false for a call that does not throw and for non-Error throws, so a wrong behavior is misreported",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+          },
+          {
+            "sentence": "the dependent tests return false silently when T or fresh is missing, so cascading failures are not reported as such",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!T || !fresh) return false;"
+          },
+          {
+            "sentence": "the doc claims the test covers the Select's contract, but the test does not verify the module.exports branch, so the export interface is untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+          },
+          {
+            "sentence": "the doc does not state that a non-empty value is passed to IDNew only after the '' check, so the short-circuit order is undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (v === '') return true;"
+          },
+          {
+            "sentence": "the root fallback to globalThis when root.spirit is missing makes isValid throw for every non-empty value, an undocumented reachable behavior",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "var S0 = root && root.spirit;"
+          },
+          {
+            "sentence": "the doc describes the test as judging the object but the test file never checks that T has exactly the three documented functions",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "It exists and loads;"
+          },
+          {
+            "sentence": "the doc says the script delegates to <type>.js, but it does not say that non-string garbage such as 5 or null errors come from IDNew rather than this file",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return D.isValid(v);"
+          },
+          {
+            "sentence": "the load test uses fs.existsSync and a boolean-coercing return that masks a falsy-but-defined load result",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (!!T && typeof T === 'object') || false;"
+          },
+          {
+            "sentence": "the test for true uses an array of values with a single check and never tests the Select's own short-circuit for the empty string versus delegation to IDNew",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return [\"\", fresh].every(function (v) { return T.isValid(v) === true; }) || false;"
+          },
+          {
+            "sentence": "the doc calls the script an object of static functions yet the script's T is a mutable object and its DESC state is shared module-level state, undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var DESC = null;"
+          },
+          {
+            "sentence": "the doc has no mention of the ruleDescription text claim that the value may be 'known here or not', which the script makes true for any key form",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "'empty for none, else a public key in its ID form, known here or not'"
+          },
+          {
+            "sentence": "the doc's test pointer './script.js' is ambiguous, since the actual test file is a separate script in the same folder and its path is not stated",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "Its test: `./script.js`."
+          },
+          {
+            "sentence": "the doc quotes Andy's rule but the script does not document the same '' short-circuit rule in code comments, leaving the spec as the only source",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (v === '') return true;"
+          }
+        ]
+      }
+    ]
+  }
+}

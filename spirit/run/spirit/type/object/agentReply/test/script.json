@@ -1,0 +1,113 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/object/agentReply/script.js",
+        "hash": "907665f427b79b70649b3ce12a92088365feec8bfcd43721a33f1c0fc9c8c8cd",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-opus-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796947416424,
+          "executionTime": 38419,
+          "tokensIn": 3069,
+          "tokensOut": 1177
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "isValid is exposed but never called directly by any test and not mentioned in the doc",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "isValid: function (v) {"
+          },
+          {
+            "sentence": "ruleDescription return value is never checked, only its type; the doc does not admit this sloppy test",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "typeof T.ruleDescription === 'function'"
+          },
+          {
+            "sentence": "Head members job, mode, startTime are required but no test deletes them; only provider, model and executionTime are tested, undocumented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "['provider', 'model', 'executionTime'].every"
+          },
+          {
+            "sentence": "Optional head members why, tokensIn, tokensOut: their optionality is never tested (omitted or wrong-typed), and the doc does not say so",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "\"tokensIn\": \"spirit/type/number/count/script.js?\""
+          },
+          {
+            "sentence": "The root parameter of the IIFE is unused, i.e. dead code; the doc does not mark it for removal",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "(function (root) {"
+          },
+          {
+            "sentence": "Unknown member inside head is never tested; only a top-level extra member is",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "Object.assign(good(), { zzExtra: 1 })"
+          },
+          {
+            "sentence": "isValid error messages ('no member ... in this type', 'an object of the members...') are never asserted by the tests",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "throw new Error('no member ' + k + ' in this type')"
+          },
+          {
+            "sentence": "Garbage inputs like undefined, functions, or wrong-typed head (e.g. head a string) are not tested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "[null, ['a'], 'a', 5].every"
+          },
+          {
+            "sentence": "defaultValue sets mode 'not answered' and empty strings; these specific values are never asserted or documented",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "\"mode\": \"not answered\""
+          },
+          {
+            "sentence": "Doc claims a missing member is refused, but isValid only rejects extra keys; the refusal must come from checkArgs, not from the script. The doc does not say where it comes from",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "a missing reply is refused"
+          },
+          {
+            "sentence": "Missing reply test asserts only bad-request code, not naming the member; the doc does not disclose this",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "missing.code === 'bad-request'"
+          },
+          {
+            "sentence": "The defaultValue omits the optional members, and no test checks the omission",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "\"startTime\": 0, \"executionTime\": 0 }"
+          },
+          {
+            "sentence": "Test weights and time limits (0.2, 0.4, 0.5, test.limit.quick) are not documented",
+            "severity": 0.1,
+            "confidence": 0.4,
+            "quote": "0.5, function () {"
+          },
+          {
+            "sentence": "Tests are chained on shared T; failure of the load test fails all, and the doc does not say so",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "if (!T) return false;"
+          },
+          {
+            "sentence": "Test requires the root script.js for side effects, and the doc does not say so",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "require('../../../../script.js');"
+          }
+        ]
+      }
+    ]
+  }
+}

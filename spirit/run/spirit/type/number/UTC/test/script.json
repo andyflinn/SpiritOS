@@ -1,0 +1,149 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/number/UTC/script.js",
+        "hash": "7651dcae8658b781707357b6ca7acd63a19743e0bf077d5c33370bdfd69554a7",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796947296895,
+          "executionTime": 17638,
+          "tokensIn": 2764,
+          "tokensOut": 3709
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The whole-milliseconds branch of isValid is never exercised by the tests: no fractional number such as 1.5 is passed, so Math.floor check is untested",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "if (Math.floor(v) !== v) no('a UTC date is whole milliseconds');"
+          },
+          {
+            "sentence": "Garbage-argument coverage is incomplete: undefined, booleans, numeric strings, arrays and objects are never passed to isValid",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "['2026-11-20', NaN, Infinity, null, new Date()].every(throws)"
+          },
+          {
+            "sentence": "ruleDescription is an exposed function that no test in the test file calls; the doc claims it is judged only by the shared typeRules test, which this file does not verify",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "ruleDescription: function () { return 'a UTC date: whole milliseconds since 1970'; }"
+          },
+          {
+            "sentence": "The doc's list of rejected inputs omits the fractional-millisecond rejection that the script enforces and no test covers",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "isValid throws an error for '2026-11-20', NaN, Infinity, null, new Date()"
+          },
+          {
+            "sentence": "The negative-number path is accepted by the script but neither tested nor documented, while the doc says the value is 'since 1970'",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (typeof v !== 'number' || !isFinite(v)) no('a UTC date is a number, milliseconds since 1970');"
+          },
+          {
+            "sentence": "The throws helper accepts any Error, so a TypeError from a broken T would pass the test; error type and message are not verified and this sloppiness is undocumented",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+          },
+          {
+            "sentence": "The loads test swallows every exception by setting T to null, hiding why loading failed; this is undocumented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+          },
+          {
+            "sentence": "The root parameter of the IIFE is never used, which is dead code the doc does not mark for removal",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "(function (root) {"
+          },
+          {
+            "sentence": "The doc does not mention ruleDescription or describe the full exposed interface of the object",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription)"
+          },
+          {
+            "sentence": "Error messages thrown by no() are never checked, so the messages that explain the rule are untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "function no(why) { throw new Error(why); }"
+          },
+          {
+            "sentence": "The doc claims the copies are gone and no production file names the paths, but the test checks only .js, .json, .html and .md extensions, a limitation the doc does not state",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const mine = function (x) { return /\\.(js|json|html|md)$/.test(x) && !/(^|\\/)test\\//.test(x) && fs.existsSync(path.join(RUN, x)); };"
+          },
+          {
+            "sentence": "The no-old-path test returns false when git ls-files fails, so an environment error reads as a failed goal; undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "catch (e) { return false; }"
+          },
+          {
+            "sentence": "The defaultValue test only checks a number within the time window; it does not verify the value is a whole millisecond, which the type's own rule requires",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (typeof d === 'number' && d >= before && d <= after) || false;"
+          },
+          {
+            "sentence": "The isValid true-test uses every with a trailing '|| false' and a catch returning false, masking failures; the sloppiness is undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "try { return [0, Date.now()].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }"
+          },
+          {
+            "sentence": "The browser branch of the IIFE passes window as root but the script only uses module.exports, which is undefined in a browser; this reachable path is untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "The doc asserts the test judges isValid for 0 and Date.now() but does not state that the test only checks the return value is strictly true, not other truthy values",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return T.isValid(v) === true;"
+          },
+          {
+            "sentence": "Infinity and NaN are rejected by the isFinite check, but -Infinity is not separately tested, leaving that branch of the finite guard unverified",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (typeof v !== 'number' || !isFinite(v)) no("
+          },
+          {
+            "sentence": "The doc says defaultValue returns now as it is asked, but the script's defaultValue is a plain Date.now call with no documented contract about calling convention",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "defaultValue: function () { return Date.now(); },"
+          },
+          {
+            "sentence": "The doc cites goal G48.4 and G49.59 without any test name linking them to the specific assertions, so the goal claims are not traceable",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "(goal/G48.4)"
+          },
+          {
+            "sentence": "The test file loads the loader and the subject, but the doc does not state that the loads test requires the loader to be present",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const LOADER = require(path.join(RUN, 'spirit', 'script.js'));"
+          },
+          {
+            "sentence": "The doc says the type is the one shared type, yet the script has no code tying it to the chat or desk, so the shared claim is only verified by file absence",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "test.run('the chat\\'s and the desk\\'s own copies are gone: the type stands once, at spirit/type/number/UTC', 0.4"
+          }
+        ]
+      }
+    ]
+  }
+}

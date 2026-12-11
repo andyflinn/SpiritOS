@@ -1,0 +1,161 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/object/relayFace/script.js",
+        "hash": "5c86c2884d1363ffd902c9efffcc7e5c6db9cb382eb890e6dafcfb115bbe0223",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796947546397,
+          "executionTime": 13188,
+          "tokensIn": 2374,
+          "tokensOut": 2970
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "isValid is exported on T but no test calls it directly and the spec never mentions it",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "isValid: function (v) {"
+          },
+          {
+            "sentence": "isValid is reachable through the exported object but is undocumented in the spec",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "- The script exists and loads, with members, defaultValue and ruleDescription."
+          },
+          {
+            "sentence": "ruleDescription is tested only for being a function; its returned text is never checked",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "typeof T.ruleDescription === 'function'"
+          },
+          {
+            "sentence": "no test passes undefined or a missing argument to the check or to isValid",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "[null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; })"
+          },
+          {
+            "sentence": "isValid's own error paths (non-object, array, unknown key) are not tested through isValid itself, only through the checkArgs wrapper",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!Object.prototype.hasOwnProperty.call(T.members, k)) throw new Error('no member ' + k + ' in this type');"
+          },
+          {
+            "sentence": "no test passes garbage such as undefined, booleans, functions or NaN, so the garbage coverage is partial and undocumented as such",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "- What is no object (null, a list, a string, a number) is refused."
+          },
+          {
+            "sentence": "the 'what is no object' test does not check the error message names the argument, unlike the member test",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return [null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; }) || false;"
+          },
+          {
+            "sentence": "the spec says the check is spirit.checkArgs, but the test calls LOADER.checkArgs",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "- Its defaultValue and a good value pass the check."
+          },
+          {
+            "sentence": "ruleDescription text is ungrammatical ('a relayFace: its members are named in the type') and is not documented as such",
+            "severity": 0.2,
+            "confidence": 0.45,
+            "quote": "ruleDescription: function () { return 'a relayFace: its members are named in the type'; },"
+          },
+          {
+            "sentence": "the missing-member refusal is checked only by code, never by message, although the spec says it is refused",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return (!!missing && missing.code === 'bad-request' && !!extra && extra.code === 'no-such-argument') || false;"
+          },
+          {
+            "sentence": "the missing-member and unknown-member cases are combined in one test, so a failure of one is not isolated",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "test.run('a missing member is refused, and a member the type does not name is refused', 0.4"
+          },
+          {
+            "sentence": "the spec's goal/G49.52 and box v19 claims are not verifiable from the script or test",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "(goal/G49.52, box v19)"
+          },
+          {
+            "sentence": "the loader-exists test swallows the require error and reports only false, hiding the cause of a load failure",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+          },
+          {
+            "sentence": "the 'what is no object' test title is ungrammatical and mismatches the spec wording 'What is no object'",
+            "severity": 0.1,
+            "confidence": 0.4,
+            "quote": "test.run('what is no object is refused: null, a list, a string, a number', 0.4"
+          },
+          {
+            "sentence": "members point to the fileContent script for both fields, a reference the spec never explains",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "members: {\"name\": \"spirit/type/string/fileContent/script.js\", \"email\": \"spirit/type/string/fileContent/script.js\"},"
+          },
+          {
+            "sentence": "the trailing '|| false' coercions in every test mask non-boolean results and show sloppy assertions",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "return (!!T && !!T.members && typeof T.members === 'object' && !Array.isArray(T.members) && typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function') || false;"
+          },
+          {
+            "sentence": "the spec has no statement on the empty-object case, which is a valid input neither refused nor tested",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');"
+          },
+          {
+            "sentence": "the test for a good value uses a single literal object and does not test a value with empty strings, which the default uses",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "fault({ name: 'a', email: 'b' }) === null"
+          },
+          {
+            "sentence": "the members map types are strings but no test verifies the member type declared as 'string' beyond the wrong-type case",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "members: {\"name\": \"spirit/type/string/fileContent/script.js\", \"email\": \"spirit/type/string/fileContent/script.js\"},"
+          },
+          {
+            "sentence": "the spec does not mention the defaultValue returning a new object each call, nor is that tested",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "defaultValue: function () { return {\"name\": \"\", \"email\": \"\"}; },"
+          },
+          {
+            "sentence": "the spec says the script loads, but the test ignores the thrown error so a load failure is not documented or diagnosed",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "- The script exists and loads, with members, defaultValue and ruleDescription."
+          },
+          {
+            "sentence": "the spec lists tests by title but omits the test that the type's members are a fixed set, so the fixed-member contract is undocumented",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const T = null;"
+          },
+          {
+            "sentence": "the test for a value with an unknown key uses zzExtra, a fixed name that does not probe other unknown-key forms such as inherited properties",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "const extra = fault(Object.assign({}, T.defaultValue(), { zzExtra: 1 }));"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/object/textMap/script.js",
+        "hash": "7bfd77b2c3709126b67367f838da3a6c39c63a61981a0f0f65a68906a0812121",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796947594020,
+          "executionTime": 15446,
+          "tokensIn": 2334,
+          "tokensOut": 3459
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Garbage arguments are not tested: functions, Symbols, NaN, Dates, empty arrays and null-prototype objects are never passed to isValid, and the spec does not mention this.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "return [null, ['a'], 'a', 5, undefined].every(throws) || false;"
+          },
+          {
+            "sentence": "The throws helper accepts any Error, so a TypeError or ReferenceError from a bug in isValid counts as a correct refusal; this sloppiness is undocumented.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+          },
+          {
+            "sentence": "The spec says isValid refuses invalid values, but does not state that it throws an Error rather than returning false, which is the actual contract.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "no('a text map is an object');"
+          },
+          {
+            "sentence": "The empty array [] is never tested as a refused value, although the script's Array.isArray branch is meant to reject it.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no('a text map is an object');"
+          },
+          {
+            "sentence": "The tests never check the error messages, so the specific refusal reasons the script provides are unverified and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "no('a text map holds texts, and ' + k + ' is not one');"
+          },
+          {
+            "sentence": "The spec claims the type is used by job.run, net fetch and provider add/set, but no test exercises those consumers and the spec does not mark this as unverified.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "The type spirit.type.object.textMap: names to texts (job.run's values, net fetch's headers, the secrets of provider add and set)."
+          },
+          {
+            "sentence": "defaultValue is claimed to be the empty map, but no test checks that each call returns a fresh object, so shared mutable state would go undetected.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "defaultValue: function () { return {}; },"
+          },
+          {
+            "sentence": "The ruleDescription test only checks that the result is a string longer than 10 characters, which is a weak assertion that is not documented as sloppy.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return ... typeof T.ruleDescription() === 'string' && T.ruleDescription().length > 10;"
+          },
+          {
+            "sentence": "The wrapper parameter 'root' is never used, which is dead code; the spec does not mark it for removal.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "The spec does not mention that the map check uses only own enumerable keys, so inherited or non-enumerable properties are silently ignored.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "Object.keys(v).forEach(function (k) { if (typeof v[k] !== 'string') no("
+          },
+          {
+            "sentence": "Functions are typeof 'function', so they are refused by the object check, but no test covers them and the spec does not list them among refused values.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no('a text map is an object');"
+          },
+          {
+            "sentence": "The loads test swallows any exception from requireScript and sets T to null, so a load failure is reported only as a generic false, which is not documented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+          },
+          {
+            "sentence": "Every test after the first silently returns false when T is null, so a load failure makes later tests fail without distinguishing their causes, and this is not documented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "test.run('isValid answers true, the boolean, for an empty map and for names each with its text', 0.4, function () {\n  if (!T) return false;"
+          },
+          {
+            "sentence": "The ruleDescription content ('a map of names, each with its text') is not described in the spec, which only says it is a sentence.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "ruleDescription: function () { return 'a map of names, each with its text'; },"
+          },
+          {
+            "sentence": "Keys that are non-string or special (such as __proto__ or the empty name) are not tested, although the spec claims names each with its text.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no('a text map is an object');"
+          },
+          {
+            "sentence": "The export uses bare module.exports, so loading in a browser where module is undefined fails, despite the window/globalThis guard; the spec does not mention browser use and no test covers it.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "module.exports = T;"
+          },
+          {
+            "sentence": "The 'no' helper is an internal function, but the spec does not document that it throws plain Error objects with the reason as message.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "function no(why) { throw new Error(why); }"
+          },
+          {
+            "sentence": "The spec does not document that isValid returns exactly true or throws, with no other return values, so callers cannot rely on a false result.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return true;"
+          },
+          {
+            "sentence": "The spec says the type 'loads' and lists its functions, but does not state that the script takes its global from root rather than module, so the browser path is untested.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "(function (root) {"
+          },
+          {
+            "sentence": "The test for the empty map and texts checks only true results and never checks that mixing valid and invalid entries is rejected in the same call, which the spec does not mention.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return [{}, { a: 'x' }, { 'Content-Type': 'text/plain', who: '' }].every(function (v) { return T.isValid(v) === true; }) || false;"
+          },
+          {
+            "sentence": "The spec says it refuses 'an object' as a value, but the script refuses any object whose value is not a string, and the spec's list of refused values is not precise about nested objects.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (typeof v[k] !== 'string') no('a text map holds texts, and ' + k + ' is not one');"
+          }
+        ]
+      }
+    ]
+  }
+}

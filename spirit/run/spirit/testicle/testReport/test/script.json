@@ -1,0 +1,137 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/testReport/script.js",
+        "hash": "3b1a03b7ad3fb61f9f81f509c1ce4c8341156140822fc8d6576700c5212b8288",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796946677697,
+          "executionTime": 35032,
+          "tokensIn": 28111,
+          "tokensOut": 2041
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "test.over is exported and has much behaviour (per-file rows, refused files, limit), but the doc never describes it",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.over = function (title, severity, files, judge, limitMs, opts) {"
+          },
+          {
+            "sentence": "opts.module, opts.suite and test.forScript are exported/reachable but undocumented; the doc mentions only opts.script and opts.why",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const ruleModule = opts && typeof opts.module === 'string' ? opts.module : '';"
+          },
+          {
+            "sentence": "The SPIRIT_TEST_LIMITS hand-limit override env var is undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const file = process.env.SPIRIT_TEST_LIMITS;"
+          },
+          {
+            "sentence": "test.hold / test.release are exported but undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "test.hold = function () { holds += 1; start(); };"
+          },
+          {
+            "sentence": "Doc says the hang limit is a plain limit; the script gives unlisted tests two tries (limit × 2) and a 'needed ms' note, and the doc does not describe this step. Only the test file covers it",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const grows = Number(bestTimes()[t.title]) > 0 || Number(handLimits()[t.title]) > 0 ? 1 : TRIES;"
+          },
+          {
+            "sentence": "Doc says a title of 129 bytes fails its test and is printed whole; the script cuts it to 128 bytes. The test file asserts the cut-and-run behaviour, contradicting the doc",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (Buffer.byteLength(s, 'utf8') <= TITLE_MAX_BYTES) return s;"
+          },
+          {
+            "sentence": "Suite-level reporting (suite.set, success, duplicateTitles/hung/crashed reasons, requires list) is not in the doc. The reasons 'hung' and 'crashed' and 'requires' are untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (SUITE_FILE === ownSuiteOf(script)) rec.requires = JSON.stringify(requiresOfSuite(script));"
+          },
+          {
+            "sentence": "Doc says a title said twice fails the second time; the test asserts both runs pass (✅ ✅), contradicting the doc",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "lines[0] === 'one title ✅' && lines[1] === 'one title ✅'"
+          },
+          {
+            "sentence": "Spec says a failed send is retried up to three times; the script tries once and then retries twice at most (once, again, again). The retry/backoff is not tested, since the fake node never fails",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return once().catch(again).catch(again)"
+          },
+          {
+            "sentence": "Test claims 129 bytes is cut and run but only checks the 128-byte title; the 129-byte case is not verified. The doc's 'fails' claim is untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "a title of 128 bytes passes, and one of 129 bytes is cut to its first 128 and run"
+          },
+          {
+            "sentence": "The warm-up preloading of testicle json files, and the vendored/takesRow filtering of files, are undocumented and untested directly",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function takesRow(rel) {"
+          },
+          {
+            "sentence": "There is no test with garbage arguments (non-function body, non-string title, non-numeric severity, non-array opts); the non-function body path is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "typeof t.body !== 'function'"
+          },
+          {
+            "sentence": "The doc says the tests after the crash still run; unhandled exceptions outside a test (thrown with no current) are neither documented nor tested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (!crashedOutside) test.failureCount++;"
+          },
+          {
+            "sentence": "Doc claims the severity of a test given an out-of-range value or invalid title is reported as it is; the script reports crash 0.7 for it. Not documented or tested",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const severity = v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);"
+          },
+          {
+            "sentence": "The ✅:4 ❌:8 count assertion is brittle and fragile; the test for the empty title only checks for a lone ❌, which is sloppy",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "marks.indexOf('❌') !== -1 && marks.indexOf('✅') === -1"
+          },
+          {
+            "sentence": "The 10 s wait for reports and the lost-reports message (exit 1) are undocumented and untested; the doc claims 'ten seconds later'",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "report(s) to testicle were refused and are lost"
+          },
+          {
+            "sentence": "The doc's claim that the retry for other-cause refusals happens is not verified by any test; the non-ECONNREFUSED retry path is untested",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "function unreachable(e) { return !!e && (e.code === 'no-node'"
+          },
+          {
+            "sentence": "Doc says no limit given means quick; the test 'no limit given' passes undefined but another is verified only by its failure, not the limit value. Unreported unreachable code and an undocumented 'unsaid' penalty",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const unsaid = Number(t.limit) > test.limit.quick && !t.why;"
+          },
+          {
+            "sentence": "The doc says 'Its one test is ./script.js' while the test mentions the stop-message ipc and the timing claims not all verified (the 'hang not slow machine' claim)",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "A limit catches a hang, not a slow machine."
+          }
+        ]
+      }
+    ]
+  }
+}

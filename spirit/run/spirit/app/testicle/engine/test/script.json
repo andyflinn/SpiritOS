@@ -3,6 +3,203 @@
     "runs": [
       {
         "script": "spirit/app/testicle/engine/script.js",
+        "hash": "b6f55817d5c091dc12c2b800910f4187b260cf8257fb1acfdcbf79e0a4edab78",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "deepseek-flash",
+          "provider": "deepseek",
+          "mode": "answered",
+          "startTime": 1796946508611,
+          "executionTime": 138161,
+          "tokensIn": 68480,
+          "tokensOut": 14778
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says the rename verb is testicle.title, but the test calls testicle.rename.",
+            "severity": 0.9,
+            "confidence": 1,
+            "quote": "ask('testicle.rename', { script: ND, suite: NDS, oldTitle: 'node never said this', title: 'node says it now' })"
+          },
+          {
+            "sentence": "Spec says an unknown preference or wrong type is refused, but setPreferences ignores it and returns preferences.",
+            "severity": 0.9,
+            "confidence": 1,
+            "quote": "if (typeof a.interactive === 'boolean' && a.interactive !== prefs.interactive) {"
+          },
+          {
+            "sentence": "scriptSearch is exported and tested as script.search but the spec's verb list omits script.search.",
+            "severity": 0.8,
+            "confidence": 1,
+            "quote": "scriptSearch: scriptSearch"
+          },
+          {
+            "sentence": "timeLimit is exported and tested as testicle.timeLimit but is not documented.",
+            "severity": 0.8,
+            "confidence": 1,
+            "quote": "timeLimit: timeLimit"
+          },
+          {
+            "sentence": "runLimitGet and runLimitSet are exported and tested but are not documented.",
+            "severity": 0.8,
+            "confidence": 1,
+            "quote": "runLimitGet: runLimitGet, runLimitSet: runLimitSet"
+          },
+          {
+            "sentence": "redVerb caps its answer at ten rows, but the spec does not document that red answers at most ten.",
+            "severity": 0.7,
+            "confidence": 1,
+            "quote": "const RED_FIRST = 10;"
+          },
+          {
+            "sentence": "redVerb excludes rows whose suite row is flagged to run again, but this exclusion is not documented in the spec.",
+            "severity": 0.7,
+            "confidence": 0.95,
+            "quote": "return !(sr && sr.test && !sr.deleted);"
+          },
+          {
+            "sentence": "The test for SPIRIT_JOB_ID not being handed to suites is not documented in the spec.",
+            "severity": 0.6,
+            "confidence": 0.95,
+            "quote": "test.run('no suite testicle runs is handed its job id, SPIRIT_JOB_ID'"
+          },
+          {
+            "sentence": "timeLimit does not validate ms, although its test expects negative, fractional and non-numeric ms to be refused.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "T.limitSet.run(Math.floor(Number(a.ms)) || 0, Number(row.id));"
+          },
+          {
+            "sentence": "runLimitSet does not validate runLimit, although its test expects negative, fractional and non-numeric values to be refused.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "runLimit = Math.floor(Number(a.runLimit)) || 0;"
+          },
+          {
+            "sentence": "scriptGet mutates rows for an existing script by adding its own suite row, while the spec says a file with rows answers its row as it stands.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "if (row && there(own) && !Q.suiteRow.get(name, own)) { Q.putSuite.run(name, own, hashOf(own), Date.now());"
+          },
+          {
+            "sentence": "The spec lists bad-title, duplicate-title and push-failed refusals, but the test only checks no-such-test, same-title, not-found-once and suite-has-edits.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "code(a) === 'no-such-test' && code(b) === 'same-title' && code(c) === 'not-found-once' && code(d) === 'suite-has-edits'"
+          },
+          {
+            "sentence": "refused is exported but is not documented.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "refused: refused"
+          },
+          {
+            "sentence": "CODES is exported but is not documented.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "CODES: CODES"
+          },
+          {
+            "sentence": "The test for ms and limitMs columns is not documented in the spec.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "test.run('the testicle table holds the columns ms and limitMs, whole numbers, 0 for every row that had none'"
+          },
+          {
+            "sentence": "The testicle.timeLimit tests are not documented in the spec.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "test.run('testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off'"
+          },
+          {
+            "sentence": "The runLimit.get and runLimit.set tests are not documented in the spec.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "test.run('runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking it off'"
+          },
+          {
+            "sentence": "The script.search tests are not documented in the spec.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "test.run('script.search answers the script rows of the table as items and more, the engine of testicle among them'"
+          },
+          {
+            "sentence": "The manifest remote-false test is not documented in the spec.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "manifest.json sets remote false"
+          },
+          {
+            "sentence": "classify refuses both browserOnly and nodeOnly true, but no test provokes that error.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "if (a.browserOnly === true && a.nodeOnly === true) throw refused('bad-request');"
+          },
+          {
+            "sentence": "testSet does not validate ms, although its test expects negative, fractional and non-numeric ms to be refused.",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "const took = Math.floor(Number(runMs)) || 0;"
+          },
+          {
+            "sentence": "classify's production-script validation errors are not directly provoked by a script.classify test.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "if (!/\\.js$/.test(name) || name.indexOf('..') !== -1 || ignored(path.join(RUN, name))) throw refused('not-a-production-script');"
+          },
+          {
+            "sentence": "reds is exported as a separate red-listing function but is neither documented nor directly tested.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function reds() { return mostSevereFirst(T.reds.all().map(testServed), true); }"
+          },
+          {
+            "sentence": "testSet silently clamps severity to 0..1, but the spec does not document the clamp and no test checks out-of-range severity.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "Math.max(0, Math.min(1, Number(a.severity) || 0))"
+          },
+          {
+            "sentence": "suiteSuccess allows a suite file as the script when it has a script row, an undocumented special case.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "const toolWithRow = isSuite(script) && !!Q.script.get(script);"
+          },
+          {
+            "sentence": "scriptSearch returns a lean row without hash and deleted, but the spec does not document those exact fields.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const lean = { name: row.name, changed: row.changed, reClassify: row.reClassify, browserOnly: row.browserOnly, nodeOnly: row.nodeOnly };"
+          },
+          {
+            "sentence": "suiteSearch returns a lean row without outcome and reason, but the spec does not document those exact fields.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const lean = { key: row.key, script: row.script, suite: row.suite, test: row.test, status: row.status, deleted: row.deleted };"
+          },
+          {
+            "sentence": "testSearch does not refuse an unknown result, although the test expects a non-red/non-green result to be judged.",
+            "severity": 0.8,
+            "confidence": 0.6,
+            "quote": "return a.result === undefined || row.verified === (a.result === 'green');"
+          },
+          {
+            "sentence": "The test for the lean testicle.search row fields is not documented in the spec.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "test.run('a row of testicle.search holds its key and the fields the testicle list draws, no hashes, no ids'"
+          },
+          {
+            "sentence": "suiteSearch silently treats any result other than red as green, which is undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (a.result !== undefined && row.outcome !== (a.result === 'red' ? 'red' : 'green')) return;"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/testicle/engine/script.js",
         "hash": "062a515553a06433e496c12d615fffce96d5451c5f129a3417355a77e501702c",
         "head": {
           "job": "identifyDocStaleness",
