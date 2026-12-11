@@ -3,6 +3,101 @@
     "runs": [
       {
         "script": "spirit/element/search/testicle/list/script.js",
+        "hash": "afed8b8a6660926015bec837b1f7b64d8c130eadef212e1571152d3392f16a08",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796950735700,
+          "executionTime": 30781,
+          "tokensIn": 14836,
+          "tokensOut": 1329
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says tests are set through `testicle.testicle.set`, but the test calls `testicle.testicle.result` (and `suite.set`)",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "'spirit.app.testicle.testicle.result'"
+          },
+          {
+            "sentence": "No test passes garbage arguments to create (null container, non-function pick, bad options); the script reads container.innerHTML and fails on null",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function create(container, options) {"
+          },
+          {
+            "sentence": "The error path 'The tests could not be loaded.' is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "container.textContent = 'The tests could not be loaded.'"
+          },
+          {
+            "sentence": "The face option 'dropdown' is reachable through create options but undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "face: o.face === 'dropdown' ? 'dropdown' : 'pane',"
+          },
+          {
+            "sentence": "Spec says the test must try asking on past 100 tests, but nothing verifies that the HELD_MAX 100 limit holds. The 150 greens are only set; the test never asserts a cap or no paging beyond the first answer",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "most: HELD_MAX,"
+          },
+          {
+            "sentence": "The row-parsing fallback (derived script/suite/test/id from key, malformed labels) is undocumented and untested. rowOfItem also throws on a bad JSON label, swallowed in rowsOf",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (r.script === undefined && a > 0 && b > a && z > b)"
+          },
+          {
+            "sentence": "The spec requires 'the replaced row of a flip drawn beside the current one' to be broken, but the 'flipped' test only checks that the key appears once for FAILS. The planted FLIPS replaced row is never directly asserted",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "a test flipped on the node while the list is open shows once, by its new current row"
+          },
+          {
+            "sentence": "The hidden 'current' filter (test returns row.current) is undocumented and untested directly",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "{ name: 'current', when: function () { return false; }"
+          },
+          {
+            "sentence": "The initial red prefetch `ask({text:'', result:'red'})` with swallowed errors is undocumented and untested",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "ask({ text: '', result: 'red' }).then(null, function () {  });"
+          },
+          {
+            "sentence": "Spec claims the result is checked 'by file name' and 'suite of two scripts is listed once', but the test checks only that the GEN key appears once and the selector load. Also the destroy test only checks the innerHTML, not that the child lists are destroyed or that the listeners are removed",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "destroy: function () {"
+          },
+          {
+            "sentence": "The spec says 'both off is refused' and the test only checks green stays on. The case of red staying on when green is on and red pressed is not covered. The 'two decimals' claim is checked only for one row",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "with red off, a press on green leaves it on: both off is refused"
+          },
+          {
+            "sentence": "The spec mentions the sort order, most severe first, but only red-only is tested. The order function (green last) and the sort of columns are untested. The ordering is not documented under 'sloppy'",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "order: function (a, b)"
+          },
+          {
+            "sentence": "The spec says the script chosen narrows 'the suite selector' and 'asks with green sent'. The test sends `result: green` only for green-alone, and does not check that the script and suite args are sent in asks",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (scriptSel.value) a.script = String(scriptSel.value);"
+          }
+        ]
+      },
+      {
+        "script": "spirit/element/search/testicle/list/script.js",
         "hash": "1d90bfd404507fa5dc824a8b1fcc948ec1de7234b1691398dd8aa93f4e263402",
         "head": {
           "job": "identifyDocStaleness",

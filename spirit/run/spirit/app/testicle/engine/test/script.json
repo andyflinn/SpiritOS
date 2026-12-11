@@ -3,6 +3,125 @@
     "runs": [
       {
         "script": "spirit/app/testicle/engine/script.js",
+        "hash": "bde62329503d7e229adf511623f62d605e35422abed868df51e5b43a2a30a9f0",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796950698893,
+          "executionTime": 35971,
+          "tokensIn": 89351,
+          "tokensOut": 1809
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec claims a unknown preference name or wrong type is refused. The script's setPreferences silently ignores unknown names and non-boolean values, and the test never provokes it",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (typeof a.interactive === 'boolean' && a.interactive !== prefs.interactive) {"
+          },
+          {
+            "sentence": "Exports runLimitGet/runLimitSet, timeLimit, scriptSearch, redVerb, and the run-limit alarm are not documented in the spec at all",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "runLimitGet: runLimitGet, runLimitSet: runLimitSet"
+          },
+          {
+            "sentence": "The timeLimit verb and ms/limitMs columns (and SPIRIT_TEST_TIMES/LIMITS env files) are undocumented in the spec",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function timeLimit(a) {"
+          },
+          {
+            "sentence": "Spec says a testicle verb 'script.classify' is tested through the stand-in classifier; the verbs script.set / script.classify are never directly exercised with garbage (bad-request for both flags true, ../ names, non-.js names)",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (a.browserOnly === true && a.nodeOnly === true) throw refused('bad-request');"
+          },
+          {
+            "sentence": "Spec says a job running past 2 minutes is killed; the script uses 10 minutes for job and 60s for batch, and debug 10s; doc untrue about script",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "const JOB_LIMIT_MS = 10 * 60 * 1000;"
+          },
+          {
+            "sentence": "Doc says test must stay in sync with many scenarios (zzLimit, killed at limit, classifier compiles first, lab cleaning, stale-title erasing, title rename success, hold of bare origin) that the test file does not contain",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "Owed here: a world with a local bare origin"
+          },
+          {
+            "sentence": "Lab sweep code (sweep, chromesOn, treeOf, endTree) is reachable but the test never exercises it in debug mode with a stray lab node; doc describes it as tested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function sweep(when) {"
+          },
+          {
+            "sentence": "Spec says a search with `from` is refused and 'any other result' is refused; the script treats any non-'red' result as green; the test only checks 'blue' loosely via judged()",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "row.outcome !== (a.result === 'red' ? 'red' : 'green')"
+          },
+          {
+            "sentence": "Doc says every message carries `doing`, but the script publishes `running` (JSON) instead; doc untrue about script",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function runningNow() {"
+          },
+          {
+            "sentence": "Spec says script classification refuses non-production names; test never calls script.classify with garbage; also run verb refusals (not-a-suite, not-a-production-script) are never tested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "throw refused('not-a-suite');"
+          },
+          {
+            "sentence": "Doc says 'testicle.script.get' / 'script.set' verbs; the script exports scriptGet, and the doc lists script.set which has no export; 'file.get' naming outdated; doc untrue/unclear",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "scriptGet: scriptGet"
+          },
+          {
+            "sentence": "Spec says only a test row alone never sets suite; but cognitive suite rows are judged by testSet (undocumented side effect)",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (isCognitive(suite) && Q.suiteRow.get(script, suite)) {"
+          },
+          {
+            "sentence": "Spec says the hold verb is tested for key-missing refusal; test only checks generic refused for missing test, not the code",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "throw refused('key-missing');"
+          },
+          {
+            "sentence": "Test for testicle.result with severity out of range / garbage (clamping) is absent and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "Math.max(0, Math.min(1, Number(a.severity) || 0))"
+          },
+          {
+            "sentence": "The preferences verb with debug: file written preserves debug; documented as 'no verb sets it' but untested; dead handling of readPrefs failure",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "Object.assign(DEBUG ? { debug: true } : {}, next)"
+          },
+          {
+            "sentence": "Dead/unreachable code: pruneUnfit and 'dependency' dropStale, and unused exports 'refused', 'CODES' not documented; `reds` export and `T.titlesElsewhere` details undocumented",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "reds: reds, hold: hold, refused: refused, CODES: CODES"
+          },
+          {
+            "sentence": "Doc says cognitive job started by testicle in auto; startCognitive behavior with spirit.requireScript of app script is undocumented in detail and sloppy tested only as once",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "function startCognitive() {"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/testicle/engine/script.js",
         "hash": "b6f55817d5c091dc12c2b800910f4187b260cf8257fb1acfdcbf79e0a4edab78",
         "head": {
           "job": "identifyDocStaleness",

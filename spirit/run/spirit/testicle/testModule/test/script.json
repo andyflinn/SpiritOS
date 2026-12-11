@@ -3,6 +3,113 @@
     "runs": [
       {
         "script": "spirit/testicle/testModule/script.js",
+        "hash": "66078e754b4136d6d549decf3994b7a472f6d4cc228287188c3a687a0b09203b",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796950826826,
+          "executionTime": 30672,
+          "tokensIn": 11046,
+          "tokensOut": 1577
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The exported function isRunner and the constants TOOLS and SPECIAL are not documented, and isRunner has no direct test.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "module.exports = { testsFor: testsFor, branchesOf: branchesOf, isRunner: isRunner, TOOLS: TOOLS, SPECIAL: SPECIAL };"
+          },
+          {
+            "sentence": "The command line interface (require.main) printing of the test list is not documented or tested.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (require.main === module) {"
+          },
+          {
+            "sentence": "Tests give no garbage arguments (null, nonexistent file, absolute path, non-string) to testsFor/branchesOf/isRunner; the doc does not mention it.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function testsFor(file, opts)"
+          },
+          {
+            "sentence": "The doc claims the tests read the tree 'read only' and module under spirit/run/spirit/, but the tests use spirit/peer/door/script.js and the script strips 'spirit/run/' prefixes; the path claim is untrue.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "a product module under `spirit/run/spirit/` with its own test"
+          },
+          {
+            "sentence": "The doc says the tools' tests live in spirit/test/ ('the three tools are in spirit/test/' test name), but the tools are in spirit/testicle/. A test title contradicts the doc and script.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "test.run('the three tools are in spirit/test/'"
+          },
+          {
+            "sentence": "The script skips 'state', 'app-state', '.git' and vendored folders in walk; this is undocumented and not tested for walk, only partially in the branch test.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const SKIP = ['state', 'app-state', '.git'];"
+          },
+          {
+            "sentence": "Absolute-path target handling and the stripping of the 'spirit/run/' prefix are reachable but undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "target = target.replace(/^spirit\\/run\\//, '');"
+          },
+          {
+            "sentence": "The -sibling- general test semantics (judges everything under the folder) is undocumented, and only a plant test uses it in the 'whole list' case; sibling on blast radius is untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "[^/]+\\.js$/.exec(path.posix.basename(t))"
+          },
+          {
+            "sentence": "The doc does not describe that a script.js's change reaches own tests of folders above/below it (parent test walk), nor that siblings are excluded; this is tested only on a plant.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "a script.js\\'s change reaches the own tests of the scripts above it, and never a sibling\\'s"
+          },
+          {
+            "sentence": "The doc says the box is 'testModule.js looks for ./spirit.js', while the script has no such logic and the tests only check absence of spirit.js at root; the doc item is stale.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "testModule.js looks for ./spirit.js."
+          },
+          {
+            "sentence": "The fallback where a -child- test resolves to folder/script.js is documented nowhere; it is tested only against the real tree (search), which is fragile.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (!has(module) && m[2] === 'child' && inFolder) module = inFolder;"
+          },
+          {
+            "sentence": "Tests depending on the real tree (spirit/element/search, spirit/app/desk) are brittle and not documented as such; the 'search-child-general' test is not mentioned in the doc.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "spirit/element/test/search-child-general.js"
+          },
+          {
+            "sentence": "The doc does not mention that the branchesOf result includes the 'kind' field and sorted order, nor the app/system distinction. This is untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "kind: 'system' }); });"
+          },
+          {
+            "sentence": "The runner tests are added for every judged module; the 'listed once' claim is checked only for runners, not other tests (dedupe via seen is untested).",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "if (seen[key]) return;"
+          },
+          {
+            "sentence": "Doc states 'some must be found; no count is written' but the test also requires fresh.length>0, and test verifies only absence, with weak assertions that are not documented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "fresh.length > 0 && dirs.length > 0 && !folders.length"
+          }
+        ]
+      },
+      {
+        "script": "spirit/testicle/testModule/script.js",
         "hash": "3d2d24672e34cf8bad57d8e16aca207e48909ab38a46386bf86e557291c9853b",
         "head": {
           "job": "identifyDocStaleness",
