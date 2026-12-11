@@ -180,7 +180,7 @@ function writeTestState(out, platform, commit) {
   const rest = reds.filter(function (r) { return !shown.has(r); })
     .sort(function (a, b) { return b.severity - a.severity || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
   const md = ['# Test state: ' + platform, '']
-    .concat(top.length ? ['## The files with the most severe reds', ''].concat(redTable(top)).concat(['']) : [])
+    .concat(top.length ? ['### The files with the most severe reds', ''].concat(redTable(top)).concat(['']) : [])
     .concat([
     '**Written ' + README.dayOf(report.measuredAt) + onNode() + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
