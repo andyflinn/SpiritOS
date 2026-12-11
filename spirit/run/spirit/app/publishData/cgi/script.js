@@ -30,11 +30,16 @@ function end(code, text) {
   if (!ending) {
     ending = true;
     const J = spirit.requireScript('spirit/job/processJob/script.js');
-    const told = Promise.resolve(code ? J.fail(text) : Promise.resolve(J.log(text)).then(function () { return J.complete({ text: text }); }))
-      .then(null, function () {  });
+    const told = Promise.resolve(undoTesticle ? undoTesticle() : null).then(null, function () {  })
+      .then(function () { return closeRun(J, code, text); }).then(null, function () {  });
     told.then(function () { process.exit(code); });
   }
   throw ENDED;
+}
+function closeRun(J, code, text) {
+  if (argv.indexOf('--pipe') !== -1) return Promise.resolve(J.log(text)).then(function () { return J.end(code ? new Error(text) : { text: text }); });
+  if (code) return J.fail(text);
+  return Promise.resolve(J.log(text)).then(function () { return J.complete({ text: text }); });
 }
 function say(text) {
   moved(text);
@@ -213,7 +218,8 @@ function writeIndex(out, platform, commit, measured, state) {
   README.write(out, platform, {
     at: Date.now(), commit: commit,
     summary: { members: sum.members || 0, idleMembers: sum.idleMembers || 0, nodeAtRestMB: measured.nodeAtRestMB, loop: measured.loop, relayed: measured.relayed, rounds: measured.rounds,
-      issues: state ? { count: reds.length, module: leaderOf(reds, 'script'), suite: leaderOf(reds, 'suite') } : null },
+      issues: state ? { count: reds.length, module: leaderOf(reds, 'script'), suite: leaderOf(reds, 'suite') } : null,
+      cognitive: state ? { scripts: new Set((state.cognitive || []).map(function (r) { return r.script; })).size } : null },
     details: [{ label: 'The test state', file: 'testState.md' }, { label: 'What a member costs a relay', file: 'relayMemory.md' }].concat(SUITE_DOCS),
   });
 }

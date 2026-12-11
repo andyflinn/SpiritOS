@@ -87,6 +87,11 @@ function issuesOf(issues) {
   if (issues.suite) out.push('- The leading test suite contributing to the error count is ' + issues.suite.name + ', with ' + n(issues.suite.count) + ' of them.');
   return out;
 }
+function cognitiveOf(cognitive) {
+  if (!cognitive) return [];
+  const open = cognitive.scripts ? n(cognitive.scripts) + ' of them have gaps open right now, listed in [the test state](testState.md#cognitive)' : 'none has a gap open right now';
+  return ['', '## Cognitive', '', 'SpiritOS also runs cognitive checks, a language model reading its scripts against their documentation: ' + open + '. They are not failing tests.'];
+}
 function write(out, platform, facts) {
   const f = facts || {};
   const m = f.machine || machineOf();
@@ -107,7 +112,7 @@ function write(out, platform, facts) {
     '- A call to a node on its own machine answers in ' + ms(s.loop && s.loop.median) + ' ms, the slowest in ' + ms(s.loop && s.loop.max) + ' ms.',
     '- A card request through a relay takes ' + ms(s.relayed && s.relayed.median) + ' ms, the slowest ' + ms(s.relayed && s.relayed.max) +
       ' ms; sealing and signing take ' + ms(s.relayed && s.relayed.crypto) + ' ms of it.',
-  ].concat(ceilingOf(s.rounds)).concat(roundLines(s.rounds)).concat(issuesOf(s.issues)).concat(['', '## Details', ''])
+  ].concat(ceilingOf(s.rounds)).concat(roundLines(s.rounds)).concat(issuesOf(s.issues)).concat(cognitiveOf(s.cognitive)).concat(['', '## Details', ''])
     .concat((f.details || []).map(function (d) { return '- [' + d.label + '](' + d.file + ')'; })).concat(['']);
   fs.writeFileSync(path.join(out, 'README.md'), lines.join('\n'));
 }
