@@ -833,7 +833,7 @@ function stopJob(j, why, later) {
   logError('runner: stopped ' + (j.classify ? 'classifying' : j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts)' : ' for ' + j.script)) + ': ' + why, null);
   if (j.kid) killTree(j, 'stopJob');
   if (j.whole) delete wholeAt[j.suite];
-  else if (later) return;
+  else if (later) { if (!j.batch && !j.classify && there(j.suite)) Q.putSuite.run(j.script, j.suite, hashOf(j.suite), Date.now()); }
   else if (j.batch) front.push({ resume: true, script: '', suite: j.suite, title: '' });
   else if (!j.classify) front.push({ script: j.script, suite: j.suite, title: j.title || '' });
 }
