@@ -5,8 +5,11 @@ goal/G49.65, box v44: *"the Cognitive tab is a search.file:pane filtered for /te
 ## Requirements
 
 - `create(container)` answers `{ destroy }`; it is a file search panel (`spirit/element/search/file`) in the pane face, showing `test/script.json` files and no other file.
-- A click on one opens a tab "🧠 script-folder-name" holding a table, one row per gap of the newest run: severity, confidence, the gap, the quote.
+- A click on one opens a tab "🧠 script-folder-name" holding a table, one row per gap of the newest run.
 - `create(container, { open })` calls `open(path)` on a click; `gaps(container, { file })` draws that table from the file, redraws when the file changes, and answers `{ destroy }`.
+- Box v54: each file row holds a narrow column "> 75%" (its cell of class `cognitive-sure`): how many gaps of the latest run have a confidence above 0.75; 0 when none is that sure, blank with no run. The row follows its file.
+- Box v54: the table has three columns: severity, confidence (both narrow, at most two decimals, sortable by a press of their header, the next press the other way), and the third filling the width, "quote: <text>" above "gap: <text>". It follows its file.
+- The tab's label is "🔵Cognitive".
 - The running text of the earlier tab is gone.
 - `destroy` lets the panel go and empties the container.
 

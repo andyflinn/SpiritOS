@@ -1129,6 +1129,23 @@ test.run('the red verb leaves out the rows of the cognitive suite, however sever
   const rows = items(r);
   return (r.status === 200 && rows.some(function (x) { return x.suite === OWNJOB; }) && rows.every(function (x) { return x.suite !== COGNITIVE; })) || false;
 }, test.limit.slow, { why: 'a node is asked' });
+const bluesIn = function (text) { const out = []; const re = /"blues":(\d+)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
+test.run('the stream tells as blues how many scripts hold a failed row of the cognitive suite: two on one script count once, passed ones leave it, and the red count never moves', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(60000);
+  const heard = listen();
+  await sleep(500);
+  const last = function (list) { return list[list.length - 1]; };
+  const tell = async function (title, verified) { await ask('testicle.result', { script: BR, suite: COGNITIVE, test: title, verified: verified, severity: verified ? 0 : 0.5 }); await sleep(1500); return { blues: last(bluesIn(heard.text)), reds: last(redsIn(heard.text)) }; };
+  const start = await tell('cognitive: blue one', true);
+  const one = await tell('cognitive: blue one', false);
+  const two = await tell('cognitive: blue two', false);
+  await tell('cognitive: blue one', true);
+  const none = await tell('cognitive: blue two', true);
+  heard.stop();
+  return (typeof start.blues === 'number' && one.blues === start.blues + 1 && two.blues === one.blues && none.blues === start.blues && [one, two, none].every(function (x) { return x.reds === start.reds; })) || false;
+}, test.limit.slow, { why: 'it waits for the stream to tell the counts five times' });
 function listen() {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) {  } } };

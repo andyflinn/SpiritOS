@@ -47,7 +47,7 @@ function testicleCounts() {
   if (!fs.existsSync(PLANTED_DB)) return null;
   const { DatabaseSync } = require('node:sqlite');
   const db = new DatabaseSync(PLANTED_DB, { readOnly: true });
-  try { db.exec('PRAGMA busy_timeout = 5000'); return { all: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1').get().n, red: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND verified = 0').get().n }; } finally { db.close(); }
+  try { db.exec('PRAGMA busy_timeout = 5000'); return { all: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND suite NOT LIKE \'%/cognitive/job/%.json\'').get().n, red: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND verified = 0 AND suite NOT LIKE \'%/cognitive/job/%.json\'').get().n }; } finally { db.close(); }
 }
 test.run('publishData reads testicle\'s testicle.db where testicle keeps it, in its state folder spirit/state/app/testicle/data/', 0.2, function () {
   const lines = code(FILE).split('\n').filter(function (l) { return /const\s+\w+\s*=\s*path\.join\(__dirname[^;]*testicle\.db/.test(l); });
@@ -84,7 +84,10 @@ const PLANTED_SPIRIT = path.join(TREE_RUN, 'spirit', 'script.js');
 const PLANTED_DB = path.join(TREE_RUN, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db');
 const NODE_RUN = 'spirit/testicle/run/node/script.js', NONE_RUN = 'spirit/testicle/run/none/script.js';
 const ZA = 'spirit/zzA/script.js', ZB = 'spirit/zzB/script.js';
+const COG_SUITE = 'spirit/app/zzjob/cognitive/job/zzjob.json';
+const isCog = function (suite) { return suite === COG_SUITE; };
 const PLANTED_TESTS = [
+  [ZA, COG_SUITE, 'zz gap one', 0, 0.9], [ZA, COG_SUITE, 'zz gap two', 0, 0.6], [ZA, COG_SUITE, 'zz gap three', 0, 0.3],
   [ZA, 'spirit/zzA/test/script.js', 'zz a red', 0, 0.8], [ZA, 'spirit/zzA/test/script.js', 'zz a green', 1, 0.4],
   [ZA, NODE_RUN, 'zz node rule', 0, 0.4], [ZB, NODE_RUN, 'zz node rule', 1, 0.4],
   [ZB, 'spirit/zzB/test/script.js', 'zz b red', 0, 0.5], [ZB, 'spirit/zzB/test/script.js', 'zz b second red', 0, 0.2], [ZB, 'spirit/zzB/test/script.js', 'zz b third red', 0, 0.1],
@@ -173,12 +176,12 @@ function trafficLog(clone, rows) {
   const dir = path.join(clone, 'spirit', 'run', 'spirit', 'state');
   fs.mkdirSync(dir, { recursive: true });
   const db = new DatabaseSync(path.join(dir, 'node.db'));
-  db.exec('CREATE TABLE traffic (at TEXT, dir TEXT, kind TEXT, outcome TEXT, code TEXT, ms INTEGER, extra TEXT)');
+  db.exec('CREATE TABLE traffic (at INTEGER, dir TEXT, kind TEXT, outcome TEXT, code TEXT, ms INTEGER, extra TEXT)');
   const add = db.prepare('INSERT INTO traffic (at, dir, kind, outcome, code, ms, extra) VALUES (?, ?, ?, ?, ?, ?, ?)');
   rows.forEach(function (r) { add.run(r[0], r[1], r[2], r[3], r[4], r[5], r[6] === null ? null : JSON.stringify(r[6])); });
   db.close();
 }
-const NEW = '2999-01-01T00:00:00.000Z';
+const NEW = Date.UTC(2999, 0, 1);
 const ROWS = [
   [NEW, 'in', 'reply', 'receipted', '', 30, { waitMs: 10, attempts: 1 }],
   [NEW, 'in', 'reply', 'receipted', '', 50, { waitMs: 20, attempts: 2 }],
@@ -186,7 +189,7 @@ const ROWS = [
   [NEW, 'out', 'request', 'no-answer', '', 0, null],
   [NEW, 'out', 'request', 'receipted', '', 9, { waitMs: 1 }],
   [NEW, 'in', 'request', 'receipted', '', 9, { waitMs: 1 }],
-  ['2000-01-01T00:00:00.000Z', 'in', 'reply', 'receipted', '', 99, { waitMs: 99 }],
+  [Date.UTC(2000, 0, 1), 'in', 'reply', 'receipted', '', 99, { waitMs: 99 }],
 ];
 
 function setup() {
@@ -292,7 +295,7 @@ test.run('packets.json names the platform, no agent, the commit, the asks and wh
   if (!WR.ready) return false;
   p = null;
   try { p = JSON.parse(fs.readFileSync(path.join(OUT, 'packets.json'), 'utf8')); } catch (e) { p = null; }
-  return (p && p.platform === PLATFORM && !('agent' in p) && p.commit === WR.COMMIT && p.asks === 3 && !isNaN(Date.parse(p.measuredAt))) ? true : false;
+  return (p && p.platform === PLATFORM && !('agent' in p) && p.commit === WR.COMMIT && p.asks === 3 && Number.isInteger(p.measuredAt) && p.measuredAt > 0) ? true : false;
 }, test.limit.quick);
 test.run('packets.json counts as posts the closing rows since it began: replies in, and requests out refused or unanswered', 0.2, function () {
   if (!WR.ready) return false;
@@ -342,6 +345,19 @@ test.run('testState.md holds the reds and no table of the suites', 0.2, function
   if (!WR.ready) return false;
   tsmd = fs.existsSync(path.join(OUT, 'testState.md')) ? fs.readFileSync(path.join(OUT, 'testState.md'), 'utf8') : '';
   return (tsmd.indexOf('# Test state: ' + PLATFORM) === 0 && tsmd.indexOf('## Red') !== -1 && !tsmd.split('\n').some(function (l) { return /^\|/.test(l); })) ? true : false;
+}, test.limit.quick);
+test.run('cognitive reds are out of testState.json\'s tests and reds, and stand in a list of their own, cognitive', 0.8, function () {
+  if (!ts) return false;
+  const list = Array.isArray(ts.cognitive) ? ts.cognitive : [];
+  const code = PLANTED_TESTS.filter(function (r) { return !isCog(r[1]); });
+  return (ts.tests === code.length && ts.red === code.filter(function (r) { return r[3] === 0; }).length && (ts.reds || []).every(function (x) { return !isCog(x.suite); }) && list.length === 3 && list.every(function (x) { return x.script === ZA && isCog(x.suite) && /^zz gap/.test(x.title || x.test || ''); })) || false;
+}, test.limit.quick);
+test.run('testState.md tells them apart: under "## Cognitive", marked 🔵, and none under "## Red"', 0.8, function () {
+  if (!tsmd) return false;
+  const lines = tsmd.split('\n');
+  const under = function (head) { const i = lines.indexOf(head); if (i === -1) return null; const out = []; for (let k = i + 1; k < lines.length && !/^## /.test(lines[k]); k++) if (/^- /.test(lines[k])) out.push(lines[k]); return out; };
+  const red = under('## Red'), cog = under('## Cognitive');
+  return (!!red && !!cog && cog.length === 3 && cog.every(function (l) { return l.indexOf('- 🔵') === 0 && /zz gap/.test(l); }) && red.every(function (l) { return !/zz gap/.test(l); })) || false;
 }, test.limit.quick);
 let RL = [];
 const bulletsUnder = function (heading) {
@@ -447,13 +463,17 @@ test.run('the fourth summary bullet gives a card request\'s time through a relay
 const tracked = function (rel) { return /^spirit\/[\w./-]+\.js$/.test(rel) && PLANTED_TESTS.some(function (r) { return r[0] === rel || r[1] === rel; }); };
 const leads = function (rel, n, at) {
   const count = Object.create(null);
-  PLANTED_TESTS.filter(function (r) { return r[3] === 0; }).forEach(function (r) { count[r[at]] = (count[r[at]] || 0) + 1; });
+  PLANTED_TESTS.filter(function (r) { return r[3] === 0 && !isCog(r[1]); }).forEach(function (r) { count[r[at]] = (count[r[at]] || 0) + 1; });
   const most = Math.max.apply(null, Object.keys(count).map(function (k) { return count[k]; }));
   return count[rel] === n && n === most;
 };
 test.run('the fifth Summary bullet is "The product tree, right now, has <number> outstanding issues in the test database."', 0.4, function () {
   if (!SUM) return false;
   return /^- The product tree, right now, has \d[\d,]* outstanding issues in the test database\.$/.test(SUM[ISSUES_AT] || '') || false;
+}, test.limit.quick);
+test.run('the outstanding issues the README counts leave the cognitive reds out', 0.6, function () {
+  if (!SUM) return false;
+  return issuesIn(SUM[ISSUES_AT]) === PLANTED_TESTS.filter(function (r) { return r[3] === 0 && !isCog(r[1]); }).length || false;
 }, test.limit.quick);
 test.run('the sixth Summary bullet names the leading module, a script of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;

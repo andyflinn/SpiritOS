@@ -155,6 +155,13 @@ The box, in Andy's words, judged on what a run writes:
   run alone took past the long limit on WSL; what publishData writes of the figures is judged, and each run stays within the
   slow limit; the scratch clone's setup makes a bare origin and two clones with git, so it has the slow limit.
 
+## Cognitive reds apart (goal/G49.65)
+
+Andy, box v54: *"publishData is clear about the difference."* The planted database holds three failed rows of a cognitive suite
+(`.../cognitive/job/<name>.json`). `testState.json`'s tests, green, red and reds leave cognitive rows out and `cognitive` lists
+the failed ones; `testState.md` lists them under `## Cognitive`, each line marked 🔵, and not under `## Red`; the README's count
+of outstanding issues leaves them out.
+
 ## Its stub (goal/G49.32)
 
 Since goal/G49.12, `spirit/script.js` fills the one spirit object it finds and sets its `requireScript` and `callOutcome` on it,

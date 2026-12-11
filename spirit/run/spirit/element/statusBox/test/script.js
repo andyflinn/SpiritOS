@@ -237,9 +237,10 @@ test.run('the status bar shows the number of reds the stream brings in a red box
   if (!W.ok) return false;
   return (await W.pub.play([redsStep(3)]))[0] || false;
 }, test.limit.slow, { why: 'it publishes the reds and waits for the box' });
-test.run('the red box stands at the right edge of the status bar', 0.4, function () {
+test.run('the red box stands right of the two rows', 0.4, async function () {
   const b = W.box;
-  return (!!b && !b.none && Math.abs(b.barRight - b.right) <= 2) || false;
+  const rowsRight = await ev('document.querySelector("#zzA .testicle-rows").getBoundingClientRect().right');
+  return (!!b && !b.none && rowsRight > 0 && b.right > rowsRight) || false;
 }, test.limit.quick);
 test.run('the red box\'s number is double large: 2em, twice the font size of the bar, as its icons are', 0.4, function () {
   const b = W.box;
@@ -263,6 +264,32 @@ test.run('with no reds in the stream the red box is not seen', 0.4, async functi
 }, test.limit.slow, { why: 'it publishes the reds and waits for the box' });
 const ALARM = 'running everything took 2500 ms, past its limit 1000';
 const alarmNow = function () { return ev('(function () { var i = document.querySelector("#zzA .testicle-busy"), r = document.querySelectorAll("#zzA .testicle-rows > .testicle-row"); return JSON.stringify({ outline: i ? getComputedStyle(i).outlineStyle + " " + getComputedStyle(i).outlineColor : "", row2: r[1] ? String(r[1].textContent || "").trim() : "" }); }())').then(function (t) { return t ? JSON.parse(t) : null; }); };
+const BLUE_BOX = RED_BOX.replace('Number(m[1]) >= 150 && Number(m[2]) <= 110 && Number(m[3]) <= 110', 'Number(m[3]) >= 150 && Number(m[1]) <= 110');
+const blueBox = function () { return ev(BLUE_BOX).then(function (t) { return t ? JSON.parse(t) : null; }); };
+const colourStep = function (reds, blues) { return { app: { testicle: { reds: reds, blues: blues } }, landed: async function () { const r = await redBox(), b = await blueBox(); W.red = r; W.blue = b; return !!r && !!b && (reds ? r.n === reds : r.none === true) && (blues ? b.n === blues : b.none === true); } }; };
+test.run('the cognitive count the stream brings as blues is shown in a blue box, beside the red box and its own number', 0.8, async function () {
+  if (!W.ok) return false;
+  return (await W.pub.play([colourStep(3, 5)]))[0] || false;
+}, test.limit.slow, { why: 'it publishes both counts and waits for the boxes' });
+test.run('the blue box stands just right of the red box, at the right edge of the status bar', 0.6, function () {
+  const r = W.red, b = W.blue;
+  return (!!r && !r.none && !!b && !b.none && b.right - b.w >= r.right - 1 && b.right - b.w - r.right <= b.boxPx && Math.abs(b.barRight - b.right) <= 2) || false;
+}, test.limit.quick);
+test.run('the blue box is built as the big red one: its number 2em, the box 3em wide', 0.4, function () {
+  const b = W.blue;
+  return (!!b && !b.none && Math.abs(b.px - 2 * b.barPx) < 0.5 && Math.abs(b.w - 3 * b.boxPx) < 1) || false;
+}, test.limit.quick);
+test.run('with no blues in the stream the blue box is not seen, and the red box keeps its number', 0.4, async function () {
+  if (!W.blue || W.blue.none) return false;
+  return (await W.pub.play([colourStep(3, 0)]))[0] || false;
+}, test.limit.slow, { why: 'it publishes the counts and waits for the boxes' });
+test.run('with blues and no reds only the blue box is seen', 0.4, async function () {
+  if (!W.ok) return false;
+  const ok = (await W.pub.play([colourStep(0, 2)]))[0];
+  await W.pub.play([colourStep(0, 0)]);
+  return ok || false;
+}, test.limit.slow, { why: 'it publishes the counts and waits for the boxes' });
+
 test.run('an alarm in the stream is told in the second row, and the run icon takes a red outline', 0.4, async function () {
   if (!W.ok) return false;
   return (await W.pub.play([{ app: { testicle: { alarm: ALARM } }, landed: function () { return alarmNow().then(function (a) { return !!a && a.row2 === ALARM && /solid/.test(a.outline) && /rgb\(2\d\d, 0, 0\)|rgb\(208, 0, 0\)/.test(a.outline); }); } }]))[0] || false;
