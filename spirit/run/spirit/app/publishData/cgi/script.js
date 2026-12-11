@@ -292,10 +292,13 @@ async function main() {
     undoTesticle = function () { undoTesticle = null; return ask('testicle.preferences', { interactive: false }); };
     await step(3, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
     const until = Date.now() + TESTICLE_IDLE_MS;
+    const from = Date.now();
+    let told = from;
     while (Date.now() < until) {
       const b = await ask('testicle.busy', {});
       if (!b || b.body === false) break;
       moved('measuring on lab nodes: waiting for testicle\'s run in progress to end');
+      if (Date.now() - told >= 30000) { told = Date.now(); say('still waiting for testicle, ' + Math.round((told - from) / 1000) + ' s'); }
       await new Promise(function (r) { setTimeout(r, 2000); });
     }
   }
