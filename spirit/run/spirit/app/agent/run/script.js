@@ -192,7 +192,7 @@ function runs(ctx) {
     return once();
   }
 
-  async function askedOf(model, job, prompt) {
+  async function askedOf(model, job, prompt, json) {
     const out = { model: model.label, provider: '' };
     try {
       const pairing = await answers.onNode(OFFER, function (offer) { return offer.get({ id: model.offer }); });
@@ -205,6 +205,7 @@ function runs(ctx) {
       const body = { model: model.label, messages: [{ role: 'user', content: prompt }] };
       if (job.maxTokens > 0) body.max_tokens = job.maxTokens;
       if (job.temperature >= 0) body.temperature = job.temperature;
+      if (json === true) body.response_format = { type: 'json_object' };
       const done = await answers.onNode(CHAT, function (chat) { return chat.complete({ offer: model.offer, body: body }); });
       if (done.status === 409 && done.body && done.body.code === 'provider-busy') return { busy: out };
       if (done.status !== 200) throw new Error(answers.whyOf(done));
@@ -238,7 +239,7 @@ function runs(ctx) {
     let reply = '';
     if (!rated.length && head.why === undefined) head.why = 'no model is rated above 0';
     for (let k = 0; k < rated.length; k += 1) {
-      const got = await askedOf(rated[k], job, prompt);
+      const got = await askedOf(rated[k], job, prompt, json);
       if (got.answered && json === true && !readsAsJson(got.answered.text)) {
         tried.push(got.answered.model + ': its reply is no JSON object or array');
         continue;
