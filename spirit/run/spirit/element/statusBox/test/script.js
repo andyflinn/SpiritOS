@@ -271,9 +271,9 @@ test.run('the cognitive count the stream brings as blues is shown in a blue box,
   if (!W.ok) return false;
   return (await W.pub.play([colourStep(3, 5)]))[0] || false;
 }, test.limit.slow, { why: 'it publishes both counts and waits for the boxes' });
-test.run('the blue box stands just right of the red box, at the right edge of the status bar', 0.6, function () {
+test.run('the red box stands just right of the blue box, at the right edge of the status bar', 0.6, function () {
   const r = W.red, b = W.blue;
-  return (!!r && !r.none && !!b && !b.none && b.right - b.w >= r.right - 1 && b.right - b.w - r.right <= b.boxPx && Math.abs(b.barRight - b.right) <= 2) || false;
+  return (!!r && !r.none && !!b && !b.none && r.right - r.w >= b.right - 1 && r.right - r.w - b.right <= r.boxPx && Math.abs(r.barRight - r.right) <= 2) || false;
 }, test.limit.quick);
 test.run('the blue box is built as the big red one: its number 2em, the box 3em wide', 0.4, function () {
   const b = W.blue;

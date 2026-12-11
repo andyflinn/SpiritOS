@@ -59,8 +59,8 @@ bar's right edge, its number 2em, the box 3em wide, raised and lowered as the st
 empty container.
 
 The cognitive count (goal/G49.65, box v54: *"the red-count in testicle subtracts cognitive reds and puts them in a \"blue\"
-box, just to the right of the big red box."*) comes on the stream as `blues`: shown in a blue box just right of the red one, at
-the bar's right edge, sized as the red one, unseen at zero, each box with its own number.
+box, just to the right of the big red box."*) comes on the stream as `blues`: shown in a blue box just left of the red one, which
+keeps the bar's right edge (Andy after v54: *"the red and the blue box must switch places."*), sized as the red one, unseen at zero, each box with its own number.
 
 Left to testicle's own tests (they judged testicle, not the box): that classifying planted scripts streams a running classifier;
 that the stream's leaders, reds and owed match testicle's database; that the stream never brings a doing text; that a page loaded
