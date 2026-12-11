@@ -3,6 +3,107 @@
     "runs": [
       {
         "script": "spirit/element/search/script.js",
+        "hash": "5187e5de813655eb38f78b72e95c0343f6bb4560ee2100b1a54d49b6f1223d18",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796996659200,
+          "executionTime": 35069,
+          "tokensIn": 79511,
+          "tokensOut": 1815
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says published(fn), when handed, re-asks on each call and destroy stops listening to published; the script never reads o.published, and the test asserts published is never called, contradicting the spec",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "a search takes no update hook from its caller: published: is never called"
+          },
+          {
+            "sentence": "The spec says a date sort compares by Date.parse; the script uses Number(x)||0, so date strings are not parsed (the test's 'garbage' date reads 0). The test only uses numeric timestamps.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "else if (how === 'date') d = (Number(x) || 0) - (Number(y) || 0);"
+          },
+          {
+            "sentence": "The order() option `order` (custom comparator) and the `options.most` slice limit, `visible` filter exist in the script but order's state spec omits `order`, and `most` is not documented anywhere; none is tested.",
+            "severity": 0.55,
+            "confidence": 0.7,
+            "quote": "if (Number(o.most) > 0) rows = rows.slice(0, Number(o.most));"
+          },
+          {
+            "sentence": "The spec lists the options `rows` and `server` as read; the script never uses o.server or o.rows (dead options). Tests pass `server` without effect, and the spec does not mark them for removal.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "`server`, `verb`, `search`, `published`, `args`, `columns`, `data`, `element`, `face`,"
+          },
+          {
+            "sentence": "The script has a received() / watchList path that merges branch-pushed rows and deletes rows no longer in the list, plus a reconnect subscription; the spec documents only the reconnect (box v148) and the 'published' re-ask, and does not document watchList. The deletion is only tested in Chrome.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "off = reads.watchList(o.verb, received);"
+          },
+          {
+            "sentence": "The spec says the list's rows come from `rows`/`data`; the `visible` option is listed but nothing tests it, and the `own` order comparator is never tested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (typeof o.visible === 'function') entries = entries.filter(function (e) { return o.visible(e.row); });"
+          },
+          {
+            "sentence": "The spec says a filter that answers NaN or 2 must be tried; the test uses 'x' and 0.5/2, but there is no real NaN. No test uses garbage arguments for create (non-array columns, null container) or for matchRanges with non-string words.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "{ key: 'wx', row: { v: 'x' }, at: 3 }"
+          },
+          {
+            "sentence": "Undocumented behaviour: document-level keydown handling (docKeys) lets keys work when focus is elsewhere; also `press(key)` and keyboard navigation under tiles (ArrowLeft/Right). The docKeys path is untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (keysDoc) keysDoc.addEventListener('keydown', docKeys);"
+          },
+          {
+            "sentence": "Spec test claim: 'sloppy' tests like 'the new row is marked' always return true, and 'the filters' weights multiply' relies on state from earlier tests; sloppiness is not documented.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "await ev('K.mark(); return true;');\n    return true;"
+          },
+          {
+            "sentence": "The spec says the module sets `window.spirit.required.search`, but the script exports through module.exports and only sets window.spirit.matchRanges; the claim is not verified or true.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "module.exports = { create: create, order: order };"
+          },
+          {
+            "sentence": "The spec says matchRanges returns half-open ranges; the matchRanges guard for an empty match (`!hit[0]`) is unreachable, since words are filtered non-empty: dead code not marked for removal.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!hit[0]) { re.lastIndex += 1; continue; }"
+          },
+          {
+            "sentence": "Spec says the test for the 'one verb filter' belongs to the search; the test merely greps other files' source for strings, an unrelated and weak test that the doc only mentions briefly.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "the branch picker and the party selector both load the one verb filter, search/branch/verb"
+          },
+          {
+            "sentence": "Dropdown positioning (place, floating, ResizeObserver) and the popover are only checked in Chrome; spec says only one dropdown is open at a time, but the script has no cross-dropdown logic, the closing is only by the outside click handler; the tests assert it but the mechanism is undocumented.",
+            "severity": 0.35,
+            "confidence": 0.35,
+            "quote": "if (dropdown && typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('click', outside);"
+          },
+          {
+            "sentence": "Spec's `fold`, `details`, `visible`, `most` and the elements' `mount` interface are only lightly tested; destroy of an element is tested, but `details` in a dropdown is not.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "if (!dropdown && typeof o.details === 'function') { o.details(w.row, w.key, w.el || null); return; }"
+          }
+        ]
+      },
+      {
+        "script": "spirit/element/search/script.js",
         "hash": "b55dc373e33c567bf996480749bb3f176c34856cefbb8ddaa52504c6b6ea637d",
         "head": {
           "job": "identifyDocStaleness",

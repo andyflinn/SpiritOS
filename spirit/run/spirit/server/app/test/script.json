@@ -3,6 +3,119 @@
     "runs": [
       {
         "script": "spirit/server/app/script.js",
+        "hash": "cd165c8374f05a27d759a6c617c5ddf49e199c37b34f98ed6652d4482e9db0d5",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796996726842,
+          "executionTime": 36539,
+          "tokensIn": 61735,
+          "tokensOut": 2037
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec says a gate answering status 0 yields 502 (target-unreached) and the server survives. The doc's shared-gate section only covers accepts() and no-such-argument, so the 502 behavior and its test go undocumented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "a server whose gate answers status 0 answers that call 502 and still answers the next"
+          },
+          {
+            "sentence": "The exported `publishTo` and `publishAndWait` are not documented and have no direct test (the tests only call publish and leave).",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "publishTo: publishTo,\n  publishAndWait: publishAndWait,"
+          },
+          {
+            "sentence": "Exports `matches`, `RESERVED`, `AUTO_VERBS`, `job`, `start` and `data` are neither documented nor tested directly.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "matches: matches,\n  RESERVED: RESERVED,\n  AUTO_VERBS: AUTO_VERBS,"
+          },
+          {
+            "sentence": "The `addVerb`/`dropVerb` runtime verb API, `declareCodes` (opts.codes), the `fallback` option and the `background` verb flag are reachable but undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "addVerb: function (name, declaration) {"
+          },
+          {
+            "sentence": "The size limits (app-request-too-large, app-answer-too-large) are reachable but have no test and no doc line.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "refusal('app-request-too-large', { bytes: size, max: limits.BODY_MAX })"
+          },
+          {
+            "sentence": "Tests never call createAppServer or route with garbage arguments, such as a non-object verbs table, a bad verb name, a reserved name, a non-handler, or a non-JSON body. The errors thrown by checkVerbs are not provoked, and this gap is not documented.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "function checkVerbs(verbs) {\n  if (!isPlain(verbs)) throw new Error('appServer: verbs must be an object of {name: {handler}}');"
+          },
+          {
+            "sentence": "The doc describes a background check with contacts that refuse (not-granted) or stay silent, and a list holding only the first. The test's fake contact returns one peer, and no test checks the filtering described. The test only checks that a search run starts.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "remote.json keeps the first and not the refusing one. Loading a peer's interface is not being let in."
+          },
+          {
+            "sentence": "The doc says 'Some 160 rows of 8 KB pass the cap' and that the app server's default sheds the oldest, but the test only checks loose bounds (kept.length < 161) and a prefix, which is sloppy and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "kept.length > 1 && kept.length < 161"
+          },
+          {
+            "sentence": "The doc claims the test 'must try to break' a verb with no check taking an argument and a <name>.branch folder; the test only checks the gate and an appApiPath string. The 'branch path judged by branchPath' claim is not tested as written.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "A branch path written anywhere but `branchPath`, or a `<name>.branch` folder left."
+          },
+          {
+            "sentence": "The doc says deskClient's own test checks that it follows the desk, but this is not verified here. The doc also says 'each verb asked with an argument no verb takes is refused by its argument check when served'; the child test only checks code !== no-such-verb.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "deskClient's own test, \"it serves its verbs and follows the desk's stream\", is that check."
+          },
+          {
+            "sentence": "The doc claims a cgi 'leaves' after 'both have been taken', and 'exits with code 0'. The behaviors of the letGo flag (the run verb) and the 20 s limit are undocumented and untested.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (letGo) { letGo = false; return; }"
+          },
+          {
+            "sentence": "The debug-state reporting (reportDebug, DEBUG verb) has only an error-message test. The on/off toggle and the report to the job are untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (now !== was) reportDebug();"
+          },
+          {
+            "sentence": "Client-mode details are undocumented and untested: the queue overflow (QUEUE_MAX) that drops a subscriber, and the stale-agents warning in withAgents.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (q.rows.length > QUEUE_MAX) { subscribers.delete(key); return; }"
+          },
+          {
+            "sentence": "The `remote: false` refusal (no-remote-support) and the withChecked reply checking are reachable but untested and undocumented. This includes the check of a verb's reply against replies, and the 'its interface did not load' refusal.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "throw Object.assign(new Error('no-remote-support'), { refusal: 'no-remote-support' });"
+          },
+          {
+            "sentence": "The doc references a test file and a section ('./appServer-stateCache.js', 'today: red, 3 of 6', 'red on cw's b43c5da1b'). These are stale and untrue about the test file, which holds one test file with sections, and the doc says the one-hour thing is a 'Not asserted yet' item (includeServer) while the script implements s.query/s.cached.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "s.query = function (key, verb, args, how) {"
+          },
+          {
+            "sentence": "The doc says the cache keeps 'every goal the sender sends' and refers to the old terms 'branchPath' and 'api.js', but the script has no branchPath and uses clientOf with a regex. The doc is out of date.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "function clientOf(branch) {"
+          }
+        ]
+      },
+      {
+        "script": "spirit/server/app/script.js",
         "hash": "76166c45bd9fa805a2f1f438d6bb1a24c62e939c1e22e7cb866abf94b6381eba",
         "head": {
           "job": "identifyDocStaleness",

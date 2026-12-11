@@ -3,6 +3,125 @@
     "runs": [
       {
         "script": "spirit/app/desk/element/desk/script.js",
+        "hash": "9b164d56af06f2a8857688ad5c9992f2885af1a9265d627fbbb0b6f4fb4dd3c5",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796996582581,
+          "executionTime": 31616,
+          "tokensIn": 32828,
+          "tokensOut": 1596
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec says every item opens in one details layer and the test requires one layer; the test asserts layers === 2 and the spec describes one layer, so the doc is untrue about the test",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "return second.layers === 2 || false;"
+          },
+          {
+            "sentence": "The spec describes the Desk as showing the List and the Rules, but the script has no Rules; the spec is stale and contradicts itself on Rules",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "The Desk app's page: the List of goals and items, and the Rules."
+          },
+          {
+            "sentence": "No test passes garbage arguments to create (null container, non-object opts) or to the exposed functions",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "module.exports = { create: function (container, opts) {"
+          },
+          {
+            "sentence": "Dead code: unused variables, a title that is always empty, unused var K in deskRowShown, an unused S, unused onFiles, unused deskLastChange logic, deskTab only 'list'; not marked for removal",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "var title = '';\n    var arming = '';"
+          },
+          {
+            "sentence": "Reachable but undocumented: the Add Goal form (goal.add then make-current)",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return deskAsk('goal.add', { title: title })"
+          },
+          {
+            "sentence": "The spec does not document the backup status line, which is reachable and untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "Backup: last check"
+          },
+          {
+            "sentence": "Error display paths (deskError, deskRefusalText, deskWriteError) are untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function deskRefusalText(body) {"
+          },
+          {
+            "sentence": "Published-event handling (change ordering, dedup, session.set, dropped, reconnect) is untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function deskOnPublished(obj) {"
+          },
+          {
+            "sentence": "The spec requires every probabilitySearch list in a fill box including rules.search, but the test only checks items.search and the rules tab check is dead",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const rulesTab = wf.document.querySelector('[data-tab=\"rules\"]');"
+          },
+          {
+            "sentence": "The spec does not document the waiting-count in the List tab or the DESK_ALERT mark; untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "'List' + (waiting ? ' (' + waiting + ')' : '')"
+          },
+          {
+            "sentence": "Several tests are sloppy: the source-text regex checks pass on absence, and the Done test accepts either 'Done (1)' or 'Done'; the sloppy tests are not documented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "b.textContent === 'Done (1)' || b.textContent === 'Done'"
+          },
+          {
+            "sentence": "Row-open details dialog (deskDialog/deskOpenRow, Include Closed filter, hear) is only tested in Chrome and the Include Closed filter has no test or doc",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "{ name: 'includeClosed', toggle: true, word: 'Include Closed'"
+          },
+          {
+            "sentence": "The script exposes only create and a destroy handle, yet the spec says the page loads a Desk element; the test mounts spirit/app/desk/element/script.js, not desk/script.js, so the spec path and test target differ",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "E.create(d, {}); return true;"
+          },
+          {
+            "sentence": "Spec 'what the test must try to break' is partly not tried: Close-on-first-press check passes with armedNotClose which only checks the text differs",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const armedNotClose = function (t) { return !!t && t !== 'Close'; };"
+          },
+          {
+            "sentence": "The spec requires a 'No push from stream' claim; the test never verifies this and the page uses a stand-in desk",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "with nothing on the stream"
+          },
+          {
+            "sentence": "The spec says the test references goal/G49.50 and goal/G41.9 etc.; the filter logic (deskListFilter's auto-pressing) is only tested in the browser page, an external file not part of the doc",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "function deskListFilter(values) {"
+          },
+          {
+            "sentence": "The spec claims the dropdown is not asked, which no test verifies except by the face filter in the push",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (!o || o.face !== 'dropdown') panes.push"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/desk/element/desk/script.js",
         "hash": "3cf4768071baa3f613924e683c186b702d2333bbb881ba0c7f3c0410d75f2ae0",
         "head": {
           "job": "identifyDocStaleness",
