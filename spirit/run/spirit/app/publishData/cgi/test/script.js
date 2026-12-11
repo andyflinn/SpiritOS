@@ -90,7 +90,7 @@ const PLANTED_TESTS = [
   [ZA, COG_SUITE, 'zz gap title', 0, 0.9], [ZB, COG_SUITE, 'zz gap title', 0, 0.456],
   [ZA, 'spirit/zzA/test/script.js', 'zz a red', 0, 0.8], [ZA, 'spirit/zzA/test/script.js', 'zz a green', 1, 0.4],
   [ZA, NODE_RUN, 'zz node rule', 0, 0.4], [ZB, NODE_RUN, 'zz node rule', 1, 0.4],
-  [ZB, 'spirit/zzB/test/script.js', 'zz b red', 0, 0.5], [ZB, 'spirit/zzB/test/script.js', 'zz b second red', 0, 0.2], [ZB, 'spirit/zzB/test/script.js', 'zz b third red', 0, 0.1],
+  [ZB, 'spirit/zzB/test/script.js', 'zz b red', 0, 0.5], [ZB, 'spirit/zzB/test/script.js', 'zz b second red', 0, 0.2], [ZB, 'spirit/zzB/test/script.js', 'zz b third red', 0, 0.1234567],
   [ZA, NONE_RUN, 'zz none rule', 1, 0.4], [ZB, NONE_RUN, 'zz none rule', 1, 0.4],
 ];
 const PLANTED_SUITES = [[ZA, NODE_RUN, 1200], [ZB, NODE_RUN, 15000], [ZA, NONE_RUN, 300], [ZB, NONE_RUN, 500],
@@ -376,6 +376,9 @@ test.run('a row gives the file, then its highest confidence, then its highest se
   if (!tsmd) return false;
   const cells = function (script) { return rowOfScript(script).split('|').map(function (c) { return c.trim(); }).filter(Boolean).slice(-2).map(Number); };
   return (String(cells(ZA)) === '0.95,0.9' && String(cells(ZB)) === '0.81,0.46') || false;
+}, test.limit.quick);
+test.run('testState.md holds no raw millisecond time and no number with more than two decimals', 0.6, function () {
+  return (!!tsmd && tsmd.indexOf('zz b third red') !== -1 && !/\b\d{13}\b/.test(tsmd) && !/\d\.\d{3,}/.test(tsmd)) || false;
 }, test.limit.quick);
 let RL = [];
 const bulletsUnder = function (heading) {
