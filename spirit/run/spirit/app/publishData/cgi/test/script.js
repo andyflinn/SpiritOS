@@ -639,7 +639,7 @@ const redFiles = function () {
   return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.max - a.max; });
 };
 const redRowsIn = function (text) { return String(text || '').split('\n').filter(function (l) { return /^\| *❌ *\|/.test(l); }); };
-const topRows = function () { return redRowsIn(tsmd.split('\n## ')[0]); };
+const topRows = function () { return redRowsIn(tsmd.split('\n## Cognitive\n')[0]); };
 const restRows = function () { return redRowsIn((tsmd.split('\n## Red\n')[1] || '').split('\n## ')[0]); };
 const cellsIn = function (l) { return l.split('|').slice(1, -1).map(function (c) { return c.trim(); }); };
 const fileIn = function (l) { return String(cellsIn(l)[1] || '').replace(/`/g, ''); };
