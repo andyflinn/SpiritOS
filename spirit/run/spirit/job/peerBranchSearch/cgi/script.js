@@ -41,15 +41,17 @@ function keep(target, known) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file + '.' + process.pid + '.tmp', JSON.stringify({ current: current, known: known }));
   fs.renameSync(file + '.' + process.pid + '.tmp', file);
-  return current;
+  const changed = JSON.stringify((held && held.known) || []) !== JSON.stringify(known);
+  return { current: current, changed: changed };
 }
 function work(target) {
   return search(target).then(function (known) {
-    const current = keep(target, known);
+    const kept = keep(target, known);
+    if (!kept.changed) return null;
     const facts = spirit.nodeFacts || {};
     const me = String(facts.key || '');
     const items = [{ key: me, label: String(facts.name || '') }].concat(known);
-    return appServer.publishTo(target, { remote: { current: current || me, items: items, more: false } });
+    return appServer.publishTo(target, { remote: { current: kept.current || me, items: items, more: false } });
   }).then(null, function (e) { console.log('peerBranchSearch: ' + ((e && e.message) || e)); })
     .then(function () { appServer.leave(0); });
 }
