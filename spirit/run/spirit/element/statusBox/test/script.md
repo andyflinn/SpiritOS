@@ -62,6 +62,9 @@ The cognitive count (goal/G49.65, box v54: *"the red-count in testicle subtracts
 box, just to the right of the big red box."*) comes on the stream as `blues`: shown in a blue box just left of the red one, which
 keeps the bar's right edge (Andy after v54: *"the red and the blue box must switch places."*), sized as the red one, unseen at zero, each box with its own number.
 
+A long running path never widens the bar (Andy: *"on ubuntu the red box floats of the right windows edge...."*): in a 520 px
+space that lets its content size it, the bar stays 520 px wide with both boxes inside.
+
 Left to testicle's own tests (they judged testicle, not the box): that classifying planted scripts streams a running classifier;
 that the stream's leaders, reds and owed match testicle's database; that the stream never brings a doing text; that a page loaded
 anew is handed owed from the job's data (testicle's client).

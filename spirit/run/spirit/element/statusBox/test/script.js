@@ -290,6 +290,17 @@ test.run('with blues and no reds only the blue box is seen', 0.4, async function
   return ok || false;
 }, test.limit.slow, { why: 'it publishes the counts and waits for the boxes' });
 
+test.run('a long running path never widens the bar: in a 520 px space it stays 520 px wide, both boxes inside', 0.8, async function () {
+  if (!W.ok) return false;
+  await ev('(function () { var g = document.createElement("div"); g.id = "zzG"; g.style.cssText = "display:grid;width:520px"; var b = document.createElement("div"); g.appendChild(b); document.body.appendChild(g); window.m_zzG = window.spirit.element.statusBox.create(b); return true; }())');
+  const long = Z + 'a/very/long/way/down/to/a/script/with/a/long/name/indeed/'.repeat(3) + 'zzLong.js';
+  await W.pub.play([{ app: { testicle: { busy: true, running: running({ suite: long, script: long, tested: 1 }), reds: 1234, blues: 567 } }, landed: function () { return ev('String(document.querySelector("#zzG .testicle-rows").textContent).indexOf("zzLong.js") !== -1').then(function (v) { return v === true; }); } }]);
+  const w = await ev('(function () { var g = document.getElementById("zzG").getBoundingClientRect(); var at = function (q) { var r = document.querySelector("#zzG " + q).getBoundingClientRect(); return { w: r.width, right: r.right - g.left }; }; return { bar: at(".testicle-status"), red: at(".testicle-reds"), blue: at(".testicle-blues") }; }())');
+  await ev('(function () { window.m_zzG.destroy(); document.getElementById("zzG").remove(); return true; }())');
+  await W.pub.play([{ app: { testicle: { busy: false, running: '', reds: 0, blues: 0 } }, landed: function () { return Promise.resolve(true); } }]);
+  return (!!w && w.bar.w <= 521 && w.red.right <= 521 && w.blue.right <= 521) || false;
+}, test.limit.slow, { why: 'it mounts a second box and publishes a long path' });
+
 test.run('an alarm in the stream is told in the second row, and the run icon takes a red outline', 0.4, async function () {
   if (!W.ok) return false;
   return (await W.pub.play([{ app: { testicle: { alarm: ALARM } }, landed: function () { return alarmNow().then(function (a) { return !!a && a.row2 === ALARM && /solid/.test(a.outline) && /rgb\(2\d\d, 0, 0\)|rgb\(208, 0, 0\)/.test(a.outline); }); } }]))[0] || false;
