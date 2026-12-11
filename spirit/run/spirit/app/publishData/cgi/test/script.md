@@ -225,3 +225,5 @@ write for four seconds, a look still writes `testState.json`.
 
 Andy: *"absolutely, i think that giving our cognitive concepts some air time shift the perception of of SpiritOS correctly."*
 The README of a platform says a sentence about cognitive gaps.
+
+A run that gives up, as one whose measuring never answers, sets testicle back to auto if it found it so.

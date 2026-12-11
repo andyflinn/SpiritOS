@@ -987,6 +987,7 @@ test.run('a run whose measuring never answers ends its job failed, the error nam
   const last = (STALL.r.progress || []).map(function (p) { return p.text; }).filter(Boolean).pop() || '';
   return (!!last && failedWith(STALL.r, last)) || false;
 }, test.limit.quick);
+test.run('after a run that gave up on a measuring that never answers, testicle is set back to auto as it was found', 0.6, function () { return (!!STALL.r && setBack(STALL.r)) || false; }, test.limit.quick);
 test.run('in debug mode, a run whose measuring is silent for 15 s and then answers finishes, its job not failed', 0.4, function () {
   if (!WR.ready) return false;
   const r = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-silent'), '--asks', '1', '--debug', 'true'], Object.assign({}, STOOD_IN, { PD_MEASURE_SILENT_MS: '15000' }));
