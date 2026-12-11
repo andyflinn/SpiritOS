@@ -140,7 +140,8 @@ const plant = function (run) {
   one('stale', 'DOCstale MARKGAPS', JSON.stringify({ other: 'keepme' }));
   one('fine', 'DOCfine MARKFINE', JSON.stringify({ other: 'keepme', staleDocumentation: 'an old complaint' }));
   one('bare', 'DOCbare MARKGAPS', null);
-  one('failing', 'DOCfailing MARKFAIL', JSON.stringify({ other: 'keepme', [FIELD]: { runs: [{ hash: 'h', head: {}, gaps: [] }] } }));
+  one('rooted', 'DOCrooted MARKGAPS', JSON.stringify({ other: 'keepme', [FIELD]: { runs: [{ hash: 'rootedold', head: {}, gaps: [] }] } }));
+  one('failing', 'DOCfailing MARKFAIL', JSON.stringify({ other: 'keepme', gaps: { [FIELD]: { runs: [{ hash: 'h', head: {}, gaps: [] }] } } }));
   one('locked', 'DOClocked MARKGAPS', 'dir');
   one('direct', 'DOCdirect', JSON.stringify({ other: 'keepme' }));
   one('badjson', 'DOCbadjson MARKBAD', JSON.stringify({ other: 'keepme' }));
@@ -151,7 +152,7 @@ const plant = function (run) {
   one('invent', 'DOCinvent MARKINVENT', null);
   one('tie', 'DOCtie MARKTIE', null);
   one('sameconf', 'DOCsameconf MARKSAMECONF', null);
-  one('oldshape', 'DOColdshape MARKGAPS', JSON.stringify({ [FIELD]: { hash: 'old', gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } }));
+  one('oldshape', 'DOColdshape MARKGAPS', JSON.stringify({ gaps: { [FIELD]: { hash: 'old', gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } } }));
   one('repeat', 'DOCrepeat MARKREPEAT', null);
   one('slow', 'DOCslow MARKSLOW', JSON.stringify({ other: 'keepme' }));
   one('sorted', 'DOCsorted MARKSORT', null);
@@ -161,14 +162,14 @@ const plant = function (run) {
     const name = 'y' + String(k).padStart(2, '0');
     one(name, 'DOC' + name + ' MARKFINE', null);
   }
-  one('batches', 'DOCbatches MARKBATCH', JSON.stringify({ [FIELD]: { runs: [{ hash: 'h', head: {}, gaps: [0.5, 0.4, 0.3].map(function (v) { return { sentence: 'gapword: earlier ' + v, severity: v, confidence: 0.5, quote: 'DOC' }; }) }] } }));
+  one('batches', 'DOCbatches MARKBATCH', JSON.stringify({ gaps: { [FIELD]: { runs: [{ hash: 'h', head: {}, gaps: [0.5, 0.4, 0.3].map(function (v) { return { sentence: 'gapword: earlier ' + v, severity: v, confidence: 0.5, quote: 'DOC' }; }) }] } } }));
   one('filed', 'DOCfiled MARKFINE', null);
-  fs.writeFileSync(path.join(ZRUN(run), 'filed', 'test', 'script.json'), JSON.stringify({ [FIELD]: { runs: [{ hash: hashOf(Z + 'filed/script.js', run), head: {}, gaps: [] }] } }));
+  fs.writeFileSync(path.join(ZRUN(run), 'filed', 'test', 'script.json'), JSON.stringify({ gaps: { [FIELD]: { runs: [{ hash: hashOf(Z + 'filed/script.js', run), head: {}, gaps: [] }] } } }));
   one('zzlast', 'DOCzzlast MARKFINE', null);
   const judged = hashOf(Z + 'judged/script.js', run);
   const put = function (name, value) { const f = path.join(ZRUN(run), name, 'test', 'script.json'); fs.writeFileSync(f, JSON.stringify(value)); };
-  put('judged', { [FIELD]: { runs: [{ hash: judged, head: {}, gaps: [] }] } });
-  put('changed', { [FIELD]: { runs: [{ hash: 'e'.repeat(64), head: {}, gaps: [{ sentence: 'an old gap', severity: 0.5, confidence: 0.5, quote: 'DOC' }] }] } });
+  put('judged', { gaps: { [FIELD]: { runs: [{ hash: judged, head: {}, gaps: [] }] } } });
+  put('changed', { gaps: { [FIELD]: { runs: [{ hash: 'e'.repeat(64), head: {}, gaps: [{ sentence: 'an old gap', severity: 0.5, confidence: 0.5, quote: 'DOC' }] }] } } });
 };
 const N = { node: null };
 const door = async function (name, args) {
@@ -185,11 +186,11 @@ const runApp = async function (script) {
   return r;
 };
 const fileOf = function (name, f) { try { return fs.readFileSync(path.join(ZRUN(N.node.run), name, f || STATE), 'utf8'); } catch (e) { return null; } };
-const runsOf = function (name) { try { return JSON.parse(fileOf(name))[FIELD].runs; } catch (e) { return undefined; } };
+const runsOf = function (name) { try { return JSON.parse(fileOf(name)).gaps[FIELD].runs; } catch (e) { return undefined; } };
 const fieldOf = function (name) { const r = runsOf(name); return Array.isArray(r) ? r[0] : undefined; };
 const jsonOf = function (name) { try { return JSON.parse(fileOf(name)); } catch (e) { return null; } };
-const runsText = function (name) { const j = jsonOf(name); return j ? JSON.stringify(j[FIELD]) : null; };
-const failedWith = function (name, script) { const j = jsonOf(name); const a = j && j.documentationAttempt; return !!a && a.script === script && a.state === 'failed' && typeof a.why === 'string' && a.why !== '' && typeof a.at === 'number'; };
+const runsText = function (name) { const j = jsonOf(name); return j && j.gaps ? JSON.stringify(j.gaps[FIELD]) : null; };
+const failedWith = function (name, script) { const j = jsonOf(name); const a = j && j.gaps && j.gaps.documentationAttempt; return !!a && a.script === script && a.state === 'failed' && typeof a.why === 'string' && a.why !== '' && typeof a.at === 'number'; };
 const settle = function () { return new Promise(function (r) { setTimeout(r, 1500); }); };
 test.after(async function () {
   try { if (STAND.server) STAND.server.close(); } catch (e) {  }
@@ -251,11 +252,18 @@ test.run('a script the model finds nothing wrong with is filed as one run with g
   const j = jsonOf('fine');
   return (!!got && !!f && f.hash === hashOf(Z + 'fine/script.js', N.node.run) && !!j && j.other === 'keepme' && j.staleDocumentation === 'an old complaint') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script with no test/script.json gets one holding only the field documentationJudged', 0.4, async function () {
+test.run('a script with no test/script.json gets one holding only gaps, and gaps holding only the field documentationJudged', 0.4, async function () {
   await runApp(Z + 'bare/script.js');
   const got = await filedGaps('bare', 2);
   const j = jsonOf('bare');
-  return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["documentationJudged"]') || false;
+  return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["gaps"]' && JSON.stringify(Object.keys(j.gaps)) === '["documentationJudged"]') || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('a script whose file still holds documentationJudged at the root has it moved under gaps when the job next writes: no such key stays at the root, and the old run is kept', 0.4, async function () {
+  await runApp(Z + 'rooted/script.js');
+  const got = await filedGaps('rooted', 2);
+  const j = jsonOf('rooted');
+  const r = runsOf('rooted');
+  return (!!got && !!j && !('documentationJudged' in j) && j.other === 'keepme' && Array.isArray(r) && r.some(function (x) { return x.hash === 'rootedold'; })) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 const rowsFor = async function (name) {
   const of = { script: Z + name + '/script.js', suite: JOBFILE, text: '' };
@@ -370,7 +378,7 @@ test.run('while the model has not answered, nothing is in the test/script.json: 
   const asked = await until(function () { return askedAbout('DOCslow').length >= 1; }, 30000);
   const waiting = fileOf('slow');
   const filed = await filedGaps('slow', 0);
-  return (!!asked && before !== null && waiting === before && !!filed && jsonOf('slow').documentationAttempt === undefined) || false;
+  return (!!asked && before !== null && waiting === before && !!filed && (jsonOf('slow').gaps || {}).documentationAttempt === undefined) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a script whose test/script.json cannot be written does not stop the app: a script run after it is still filed', 0.4, async function () {
   await runApp(Z + 'locked/script.js');
