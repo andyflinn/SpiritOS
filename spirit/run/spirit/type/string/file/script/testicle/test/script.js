@@ -23,7 +23,7 @@ test.run('it takes a script under a test folder: a module\'s own test and every 
 }, test.limit.quick);
 test.run('it takes the three runners and the doc job\'s folder, which testicle also runs to judge other scripts', 0.8, function () {
   return (!!T && ['spirit/testicle/run/none/script.js', 'spirit/testicle/run/node/script.js', 'spirit/testicle/run/browser/script.js',
-    'spirit/app/cognitive/job/identifyDocStaleness/script.js', 'spirit/app/cognitive/job/identifyDocStaleness/cgi/script.js'].every(takes)) || false;
+    'spirit/app/testicle/cognitive/job/gaps/script.js', 'spirit/app/testicle/cognitive/job/gaps/cgi/script.js'].every(takes)) || false;
 }, test.limit.quick);
 test.run('it refuses every other script: spirit.js, testicle\'s engine, a runner-named product file, a type', 0.8, function () {
   return (!!T && ['spirit/script.js', 'spirit/app/testicle/engine/script.js', 'spirit/app/desk/script.js', 'spirit/testicle/testReport/script.js', 'spirit/type/string/file/script/script.js'].every(throws)) || false;

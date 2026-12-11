@@ -8,7 +8,7 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
   function script() { return SCRIPT && typeof SCRIPT.isValid === 'function' ? SCRIPT : null; }
   function no(why) { throw new Error(why); }
   var NAMED = ['spirit/testicle/run/none/script.js', 'spirit/testicle/run/node/script.js', 'spirit/testicle/run/browser/script.js'];
-  var NAMED_FOLDERS = ['spirit/app/cognitive/job/identifyDocStaleness/'];
+  var NAMED_FOLDERS = ['spirit/app/testicle/cognitive/job/gaps/'];
   var UNDER = /(^|\/)test\//;
   function underTest(path) { return UNDER.test(String(path)); }
   function ownTest(path) { var parts = String(path).split('/'); return parts[parts.length - 2] === 'test'; }

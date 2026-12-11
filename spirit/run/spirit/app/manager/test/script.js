@@ -26,7 +26,9 @@ function scratchApp(...p) { return path.join(W.node.root, 'spirit', 'run', 'spir
 const stateFile = function (k) { return path.join(W.node.root, 'spirit', 'run', ...SPIRIT.statePath(SPIRIT.slashedPath(idOf(k))).split('/'), 'node.json'); };
 const activeIn = function (k) { try { return JSON.parse(fs.readFileSync(stateFile(k), 'utf8')).active; } catch (e) { return undefined; } };
 const stateRead = function (k) { try { return JSON.parse(fs.readFileSync(stateFile(k), 'utf8')); } catch (e) { return {}; } };
-const idOf = function (n) { return 'spirit.app.' + n; };
+const WHERE = { publishData: 'testicle/job/publishData' };
+const whereOf = function (n) { return WHERE[n] || n; };
+const idOf = function (n) { return 'spirit.app.' + whereOf(n).split('/').join('.'); };
 const identityIn = function (dir) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch (e) { return null; } };
 const intrinsicApp = function (id) { const dir = SPIRIT.slashedPath(id).split('/'); const own = identityIn(path.join(W.node.root, 'spirit', 'run', ...dir)); return !!own && own.intrinsic === true; };
 
@@ -474,7 +476,7 @@ const SHELL_ONLY = {
   text: { icon: '✏️', label: 'Text Editor', intrinsic: false },
 };
 const SO = Object.keys(SHELL_ONLY);
-const appFile = function (n, rel) { return path.join(FOLDER, n, rel); };
+const appFile = function (n, rel) { return path.join(FOLDER, whereOf(n), rel); };
 const isThere = function (p) { try { return fs.statSync(p).isFile(); } catch (e) { return false; } };
 const jsonAt = function (p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } };
 test.run('each shell-only app holds its manifest.json, its identity of before and nothing else', 0.4, function () {
@@ -540,7 +542,7 @@ test.run('each one-shot is a cgi app and a branch: cgi/script.js, script.js and 
   const has = function (rel) { return isThere(path.join(RUN, rel)); };
   const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
   return C3.every(function (n) {
-    const d = 'spirit/app/' + n;
+    const d = 'spirit/app/' + whereOf(n);
     const p = SPIRIT.appParts(d);
     return has(p.cgi) && has(p.script) && has(p.client) && !has(p.server) && !has(p.face) && SPIRIT.isAppPath(d, has, read) === true && SPIRIT.isBranchPath(d, has) === true;
   }) || false;
@@ -550,7 +552,7 @@ test.run("each one-shot's script.js declares the one verb run, taking nothing", 
   for (const n of C3) {
     let m = null; try { const at = require.resolve(appFile(n, 'script.js')); delete require.cache[at]; m = require(at); } catch (e) { return false; }
     const listed = m && JSON.stringify(m.verbs);
-    let b = null; try { b = await SPIRIT.requireScript('spirit/app/' + n + '/script.js'); } catch (e) { b = null; }
+    let b = null; try { b = await SPIRIT.requireScript('spirit/app/' + whereOf(n) + '/script.js'); } catch (e) { b = null; }
     if (!(listed === '["run"]' && !!b && JSON.stringify(Object.keys(b.verbs || {})) === '["run"]' && JSON.stringify(b.verbs.run) === '{}')) ok = false;
   }
   return ok || false;
@@ -564,8 +566,8 @@ test.run('each one-shot has its run.json, describing run, taking nothing, and it
 }, test.limit.quick);
 test.run("each one-shot's client/script.js keeps nothing: a branch with no reads", 0.4, function () {
   return C3.every(function (n) {
-    const c = codeOf('spirit/app/' + n + '/client/script.js');
-    return c !== null && /makeStore\(\s*\w+\s*,\s*'spirit\.app\.\w+'\s*,\s*function\s*\(\)\s*\{\s*return\s*\{\s*\}\s*;?\s*\}\s*\)/.test(c);
+    const c = codeOf('spirit/app/' + whereOf(n) + '/client/script.js');
+    return c !== null && /makeStore\(\s*\w+\s*,\s*'spirit\.app\.[\w.]+'\s*,\s*function\s*\(\)\s*\{\s*return\s*\{\s*\}\s*;?\s*\}\s*\)/.test(c);
   }) || false;
 }, test.limit.quick);
 test.run("pullOrigin's and pushOrigin's work stands in engine/script.js, exporting pullOrigin and pushOrigin", 0.4, function () {
@@ -576,7 +578,7 @@ test.run("pullOrigin's and pushOrigin's work stands in engine/script.js, exporti
 }, test.limit.quick);
 test.run("the push stands in spirit/git/push/script.js, and pushOrigin's engine and publishData's cgi script call it", 0.4, function () {
   const a = codeOf('spirit/app/pushOrigin/engine/script.js') || '';
-  const b = codeOf('spirit/app/publishData/cgi/script.js') || '';
+  const b = codeOf('spirit/app/testicle/job/publishData/cgi/script.js') || '';
   return (isThere(path.join(RUN, 'spirit', 'git', 'push', 'script.js')) && a.indexOf('spirit/git/push/script.js') !== -1 && b.indexOf('spirit/git/push/script.js') !== -1) || false;
 }, test.limit.quick);
 test.run('no app requires another: no production file outside pushOrigin names spirit/app/pushOrigin/', 0.4, function () {

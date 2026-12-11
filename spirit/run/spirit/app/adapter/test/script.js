@@ -66,7 +66,7 @@ function plantCgi(run) {
 }
 const alive = function (pid) { try { process.kill(Number(pid), 0); return true; } catch (e) { return false; } };
 
-const LONGAPP = 'spirit/app/cognitive/job/identifyDocStaleness';
+const LONGAPP = 'spirit/app/testicle/cognitive/job/gaps';
 const DEEP = '/' + 'zzDeepFolder/'.repeat(25) + 'spirit/run';
 const doorOf = function (root, dir) { return SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(root, dir, 'linux'); };
 test.run('on Linux an app\'s door path is at most 107 characters, however deep the checkout stands', 0.4, function () {

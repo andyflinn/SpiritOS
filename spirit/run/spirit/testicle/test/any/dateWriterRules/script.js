@@ -26,7 +26,7 @@ const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 
 function code(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, ' '); }).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 }
-const WRITERS = ['spirit/app/publishData/agentReadme/script.js', 'spirit/app/publishData/cgi/script.js', 'spirit/app/publishData/measure/script.js', 'spirit/app/backup/cgi/script.js', 'spirit/time/script.js'];
+const WRITERS = ['spirit/app/testicle/job/publishData/agentReadme/script.js', 'spirit/app/testicle/job/publishData/cgi/script.js', 'spirit/app/testicle/job/publishData/measure/script.js', 'spirit/app/backup/cgi/script.js', 'spirit/time/script.js'];
 const CALLS = /\.to(ISO|UTC)String\s*\(/;
 function callers() {
   return FILES.filter(function (f) { return /\.js$/.test(f) && CALLS.test(code(read(f))); });

@@ -14,7 +14,7 @@ function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.
 const ISO = 'to' + 'ISOString', UTC_S = 'to' + 'UTCString', LOC = 'to' + 'LocaleString', LOC_D = 'to' + 'LocaleDateString';
 const run = function (name, files) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); Object.keys(files).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), files[f]); }); return root; };
 const HELPER = "'use strict';\nfunction utc(ms) { return new Date(ms)." + ISO + "(); }\nmodule.exports = { utc: utc };\n";
-const KEEPS = run('keeps', { 'spirit/time/script.js': HELPER, 'spirit/app/publishData/cgi/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t)." + UTC_S + "(); };\n", 'spirit/zz/script.js': "'use strict';\n// not " + ISO + "() here\nmodule.exports = 1;\n" });
+const KEEPS = run('keeps', { 'spirit/time/script.js': HELPER, 'spirit/app/testicle/job/publishData/cgi/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t)." + UTC_S + "(); };\n", 'spirit/zz/script.js': "'use strict';\n// not " + ISO + "() here\nmodule.exports = 1;\n" });
 const BREAKS = run('breaks', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t)." + ISO + "(); };\n" });
 const BREAKS_UTC = run('breaksUtc', { 'spirit/time/script.js': HELPER, 'spirit/zz/script.js': "'use strict';\nmodule.exports = function (t) { return new Date(t)." + UTC_S + "(); };\n" });
 const ISOC = 'i' + 'so';
