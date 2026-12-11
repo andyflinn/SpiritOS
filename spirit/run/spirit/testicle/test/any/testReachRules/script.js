@@ -59,7 +59,7 @@ function pathIn(args) {
   while ((m = re.exec(args))) pieces.push(m[1] !== undefined ? m[1] : m[2] !== undefined ? m[2] : m[3]);
   return pieces.join('/').replace(/\/+/g, '/');
 }
-const LOADS = /\b(require|import|readFileSync|createReadStream|readFile)\s*\(/g;
+const LOADS = /\b(require|import|requireScript)\s*\(/g;
 function reaches(rel) {
   const text = code(readSource(rel));
   const out = [];

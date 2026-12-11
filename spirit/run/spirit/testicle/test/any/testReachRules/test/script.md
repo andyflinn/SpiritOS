@@ -30,10 +30,10 @@ that one; given none, every tracked production `.js` file.
 
 - **A production file** is a tracked `.js` file under `spirit/run/`, not inside a `test/` folder (`spirit/test/`'s
   tools included), not vendor code (`node_modules`, CodeMirror).
-- **It loads no test file**: in its code, comments left out, no `require()`, `import()`, `spirit.requireScript()`,
-  `readFileSync()`, `readFile()` or `createReadStream()` names a path into a `test/` folder. The path is read from the
-  call's own text, its string pieces joined as `path.join` joins them, so `path.join(__dirname, 'test', 'x.js')` is
-  caught as `'test/x.js'` is.
+- **It takes no code from a test folder**: in its code, comments left out, no `require()`, `import()` or
+  `spirit.requireScript()` names a path into a `test/` folder. The path is read from the call's own text, its string pieces
+  joined as `path.join` joins them, so `path.join(__dirname, 'test', 'x.js')` is caught as `'test/x.js'` is. Reading a file
+  there is no dependence and breaks nothing.
 - **Running a suite is not loading it**: a suite started as its own process (spawn, execFile, fork), as the desk and its
   verifier start suites by their path, loads nothing into the module and is not asked.
 - **DEBUG.js is the one exception** (`spirit/DEBUG/script.js` and `spirit/DEBUG/`): its test routes serve a test folder's
@@ -44,11 +44,10 @@ that one; given none, every tracked production `.js` file.
 #### What its test must try to break
 
 - A `require('./test/x.js')` added to a production file.
-- A test file read through `path.join(__dirname, 'test', ...)`.
+- A test file required through `path.join(__dirname, 'test', ...)`.
 - A test path only in a comment, which is no load.
 
 ## Reading is allowed, depending on code is not (goal/G49.65)
 
 Andy: *"production code can read anything."*, *"i object heavily on production code depending on any code beyond test/
-paths"*. This replaces, in the contract above, the reads (`readFileSync()`, `readFile()`, `createReadStream()`): they break
-nothing. `require()`, `import()` and `spirit.requireScript()` of a path under `test/` are red.
+paths"*.
