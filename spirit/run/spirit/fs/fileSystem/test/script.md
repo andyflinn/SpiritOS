@@ -45,3 +45,12 @@ tree's `spirit/state/`. Nothing is written into the checkout.
   be made because the system refuses it (EPERM, a plain Windows user), no one running as the node's user can plant one, and
   that refusal passes; any other failure to make it is red.
 - A second name of a file in `spirit/state/`, a hard link: fileServable refuses, loadFile and statFile answer null.
+
+## One folder under spirit/server/ is served (goal/G49.68)
+
+Andy: *"the node has to allow spirit.server.app.verbs, THAT'S FOR SURE. that must be fileServable"*
+
+### Requirements
+
+- `spirit/server/app/verbs/script.js` and its five `<verb>.json` are served to a browser.
+- Everything else under `spirit/server/` stays refused.

@@ -23,7 +23,8 @@ function refuses(v, args) { const j = described(v); return !!j && !!SPIRIT.check
 
 test.run('its script.js lists DEBUG, listener, remote, subscribe and unsubscribe, and nothing else', 0.6, function () {
   const v = listed();
-  return Array.isArray(v) && JSON.stringify(v.slice().sort()) === JSON.stringify(FIVE.slice().sort());
+  const names = Array.isArray(v) ? v.slice() : Object.keys(v || {});
+  return JSON.stringify(names.sort()) === JSON.stringify(FIVE.slice().sort());
 }, test.limit.quick);
 test.run('each of the five has its <verb>.json, its request and its reply described by spirit.type paths', 0.6, function () {
   return FIVE.every(function (v) {
@@ -37,8 +38,8 @@ test.run('DEBUG takes nothing or on, a true or false', 0.4, function () {
 test.run('listener takes json, a JSON string, and requires it', 0.4, function () {
   return takes('listener', { json: '[]' }) && refuses('listener', {}) && refuses('listener', { json: 5 });
 }, test.limit.quick);
-test.run('remote takes nothing or id, a string', 0.4, function () {
-  return takes('remote', {}) && takes('remote', { id: 'abc' }) && refuses('remote', { id: 5 }) && refuses('remote', { zz: 1 });
+test.run('remote takes nothing or id, a node\'s key', 0.4, function () {
+  return takes('remote', {}) && takes('remote', { id: 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=' }) && refuses('remote', { id: 'abc' }) && refuses('remote', { id: 5 }) && refuses('remote', { zz: 1 });
 }, test.limit.quick);
 test.run('subscribe takes branch, and run and since beside it or not', 0.4, function () {
   return takes('subscribe', { branch: 'spirit.app.desk' }) && takes('subscribe', { branch: 'spirit.app.desk', run: 'a1', since: 3 }) &&

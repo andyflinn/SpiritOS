@@ -60,10 +60,10 @@ test.run('DEBUG is appServer\'s verb and is not listed', 0.2, function () {
   return W.names.indexOf('DEBUG') === -1 || false;
 }, test.limit.quick);
 
-test.run('each verb listed is a handler of desk.js, or, for subscribe and unsubscribe, of appServer\'s streamPublisher', 0.2, function () {
+test.run('each verb listed is a handler of desk.js', 0.2, function () {
   if (!W.api) return false;
   const engine = fs.existsSync(path.join(RUN, 'spirit', 'app', 'desk', 'engine', 'script.js')) ? 'spirit/app/desk/engine/script.js' : 'spirit/app/desk/server/server.js';
-  const source = [engine, 'spirit/server/app/script.js']
+  const source = [engine]
     .map(function (f) { return fs.readFileSync(path.join(RUN, f), 'utf8'); }).join('\n');
   const unserved = W.names.filter(function (v) { return !new RegExp('[\'"]' + esc(v) + '[\'"]\\s*:|^\\s*' + esc(v) + '\\s*:|\\ball\\.' + esc(v) + '\\s*=', 'm').test(source); });
   return unserved.length === 0 || false;
@@ -76,14 +76,6 @@ test.run('an argument the verb does not take is refused as no-such-argument', 0.
 test.run('an id left out or empty is refused', 0.2, function () {
   if (!W.api) return false;
   return (refusedAs('item.get', {}) === 'bad-request' && refusedAs('item.get', { id: '' }) === 'bad-request') ? true : false;
-}, test.limit.quick);
-test.run('unsubscribe takes nothing', 0.2, function () {
-  if (!W.api) return false;
-  return passes('unsubscribe', {}) || false;
-}, test.limit.quick);
-test.run('unsubscribe refuses anything given', 0.2, function () {
-  if (!W.api) return false;
-  return (refusedAs('unsubscribe', { why: 'x' }) === 'no-such-argument') ? true : false;
 }, test.limit.quick);
 
 test.run('an empty box is a box: box.write takes an empty text', 0.2, function () {
@@ -265,7 +257,7 @@ const MOVED = [
 const GONE = ['element/desk/desk.json', 'element/deskDetails/deskDetails.json'];
 const STAY = ['box.write.json', 'chat.add.json', 'chat.search.json', 'check.add.json', 'check.set.json', 'goal.add.json', 'item.add.json', 'item.box.json',
   'item.chat.json', 'item.checks.json', 'item.delete.json', 'item.get.json', 'item.rename.json', 'item.status.json', 'items.search.json',
-  'subscribe.json', 'unsubscribe.json', 'AGENTS.md', 'element/desk/DATA_STRUCTURES.md'];
+  'AGENTS.md', 'element/desk/DATA_STRUCTURES.md'];
 const OWN_TYPES = ['box', 'chatScope', 'checkKind', 'checkState', 'deskId', 'deskIdSelect', 'paragraphSelect', 'statusTone'];
 test.run('none of desk\'s old files is left where it stood', 0.4, function () {
   return MOVED.every(function (m) { return !at(m[0]); }) || false;

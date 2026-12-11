@@ -29,8 +29,8 @@ test.run('the tracked files on disk are read', 0.2, function () {
 const top = path.join(RUN, 'spirit', 'app', 'agent', 'script.js');
 const NOW = ['persona.add', 'persona.set', 'persona.delete', 'persona.get', 'persona.search',
   'model.add', 'model.set', 'model.delete', 'model.get', 'model.search', 'model.fill',
-  'job.run', 'subscribe', 'unsubscribe'];
-test.run('spirit/app/agent/script.js is there, in git, with a verb for each action of persona and model, job.run, subscribe and unsubscribe, and no other', 0.2, function () {
+  'job.run'];
+test.run('spirit/app/agent/script.js is there, in git, with a verb for each action of persona and model, job.run, and no other', 0.2, function () {
   if (!X.tracked) return false;
   try { delete require.cache[top]; const v = require(top).verbs; X.verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { X.verbs = []; }
   return X.tracked.indexOf('spirit/run/spirit/app/agent/script.js') !== -1 && JSON.stringify(X.verbs.slice().sort()) === JSON.stringify(NOW.slice().sort())
@@ -100,7 +100,7 @@ test.run('the verb model.fill declares in its own file its request, field by fie
   return declares('model.fill', { provider: MAY }, ['added', 'removed', 'failed'], true);
 }, test.limit.quick);
 test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.run', { job: NEED, values: NEED, files: NEED, timeBudget: MAY, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
+  return declares('job.run', { job: NEED, values: NEED, files: NEED, timeBudget: MAY, json: MAY, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
 }, test.limit.quick);
 const PROB = 'spirit/type/number/probability/script.js';
 test.run('model.add, model.set and model.search declare useProbability as the type spirit.type.number.probability, a key the call may leave out', 0.2, function () {

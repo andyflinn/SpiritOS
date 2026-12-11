@@ -10,13 +10,13 @@ the handlers (Andy, 2026-10-22: "request validation worth a damn?").
 - It exports `{ verbs }` and nothing else: it names no branch of its own.
 - Each verb's arguments are a plain object; each rule is one of spirit.js's rules (`spirit.ruleNames`), with `'?'` optional.
 - DEBUG is appServer's, not listed.
-- **Every verb listed is served**: a handler in desk.js's verb table or appServer's
-  streamPublisher (`subscribe`, `unsubscribe`).
+- **Every verb listed is served**: a handler in desk.js's verb table. `subscribe` and `unsubscribe` are not its own:
+  the app server has them, described in `spirit/server/app/verbs` (goal/G49.68).
 - An argument is required wherever the handler needs it, optional only where the handler lets it be left out; the rule
   is the tightest every value the handler takes still passes:
   - `''` is a real value for `box.write` text, `chat.search`'s filters (all sent), `check.add` words and test,
     `press.start-design` id (a start with nothing open).
-  - Optional: `item.status` tone. `unsubscribe` takes nothing and refuses anything given.
+  - Optional: `item.status` tone.
   - `box.write` version is a number; `items.search`'s three flags are booleans.
   - `item.add` takes a goal and a title, its title passing the label rule, and `blocks`, the goal or item the new one
     blocks, left out or given (goal/G49, the plunger).

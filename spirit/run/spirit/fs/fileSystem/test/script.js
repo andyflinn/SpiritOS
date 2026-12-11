@@ -37,7 +37,11 @@ function cases(p) {
 const SERVER_FOLDER_FILES = ['spirit/server/node/script.js', 'spirit/server/relay/script.js', 'spirit/server/app/script.js', 'spirit/server/serveCommon/script.js'];
 const APP_SERVER_FILES = ['agent', 'backup', 'chat', 'desk', 'deskClient', 'icons', 'testicle'].map(function (n) { return 'spirit/app/' + n + '/server/server.js'; })
   .concat(['spirit/app/desk/server/deskLoop.js', 'spirit/app/testicle/server/testAll.js', 'spirit/app/zzAnyApp/server/anyHelper.js']);
-test.run('fileServable refuses every file under spirit/server/: node.js, relay.js, app.js and serveCommon.js', 0.8, function () {
+const SHARED_VERBS = ['script.js', 'DEBUG.json', 'listener.json', 'remote.json', 'subscribe.json', 'unsubscribe.json'].map(function (n) { return 'spirit/server/app/verbs/' + n; });
+test.run('fileServable serves spirit/server/app/verbs: its script.js and the five verb files', 0.8, function () {
+  return SHARED_VERBS.every(function (p) { return ask('fileServable', p) === true; }) || false;
+}, test.limit.quick);
+test.run('fileServable refuses every other file under spirit/server/: node.js, relay.js, app.js and serveCommon.js', 0.8, function () {
   return SERVER_FOLDER_FILES.every(function (p) { return ask('fileServable', p) === false && cases(p).every(function (c) { return ask('fileServable', c) === false; }); }) || false;
 }, test.limit.quick);
 test.run('fileServable refuses every file under an app\'s server/ folder: its server.js and its helpers, of any app', 0.8, function () {

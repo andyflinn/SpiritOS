@@ -45,12 +45,12 @@ test.run('each argument of each icon verb carries a rule', 0.2, function () {
   const good = function (r) { return typeof r === 'string' && (/^[a-z]+\??$/i.test(r) || /^spirit(\/app\/icons)?\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(r)); };
   return W.verbs.every(function (v) { const rules = W.api.verbs[v]; return !!rules && Object.keys(rules).every(function (k) { return good(rules[k]); }); });
 }, test.limit.quick);
-test.run('the icons interface handles nothing: it requires only its companion client', 0.2, function () {
+test.run('the icons interface handles nothing: it requires only its companion client and the five verbs\' description', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   const code = fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, '');
   const asked = (code.match(/require(?:Script)?\s*\(\s*['"][^'"]+['"]\s*\)/g) || []).map(function (r) { return /['"]([^'"]+)['"]/.exec(r)[1]; })
     .filter(function (p) { return path.resolve(path.dirname(FILE), p) !== path.join(RUN, 'spirit', 'script.js'); });
-  return asked.length > 0 && asked.every(function (p) { return p === COMPANION; }) || false;
+  return asked.length > 0 && asked.every(function (p) { return p === COMPANION || p === 'spirit/server/app/verbs/script.js'; }) || false;
 }, test.limit.quick);
 
 test.run('a scratch node comes up with Icons switched on, and a Chrome page opens', 0.2, async function () {

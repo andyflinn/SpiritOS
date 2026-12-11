@@ -9,8 +9,8 @@ Andy: *"spirit/app/<name>/ folders are now ALMOST the same shape as spirit/jobs/
 
 - **1. The agent's branch sits at the app's top.**
   - `spirit/app/agent/script.js` is in git, with a verb for each action of persona, model and job (goal/G49.50,
-    below), and the publisher's subscribe and
-    unsubscribe (goal/G43.32; Andy: *"for now, it needs to declare them in api.js"*).
+    below). `subscribe` and `unsubscribe` are not its own: the app server has them, described in
+    `spirit/server/app/verbs` (goal/G49.68).
   - The agent's old api folder is gone, and no app keeps an `./api/` folder.
 - **3. One `<verb>.json` per verb.** Each verb has its `<verb>.json`, with a description, as `spirit/job/get.json` has.
 - **4. No file names the agent's old api folder.**

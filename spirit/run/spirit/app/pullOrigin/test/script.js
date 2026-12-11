@@ -27,10 +27,10 @@ test.run('its run.json describes run and takes nothing, as script.js declares it
   let j = null; try { j = JSON.parse(read(DIR + '/run.json')); } catch (e) { j = null; }
   return (!!j && typeof j.description === 'string' && !!j.description.trim() && JSON.stringify(j.request || {}) === '{}') || false;
 }, test.limit.quick);
-test.run('it requires its own client, spirit/app/pullOrigin/client/script.js, and no other script', 0.4, function () {
+test.run('it requires its own client, spirit/app/pullOrigin/client/script.js, the five verbs\' description, and no other script', 0.4, function () {
   const named = own().match(/requireScript\(\s*'([^']+)'\s*\)/g) || [];
   const paths = named.map(function (r) { return /'([^']+)'/.exec(r)[1]; }).filter(function (p, i, a) { return a.indexOf(p) === i; });
-  return (JSON.stringify(paths) === JSON.stringify(['spirit/app/pullOrigin/client/script.js'])) || false;
+  return (JSON.stringify(paths.sort()) === JSON.stringify(['spirit/app/pullOrigin/client/script.js', 'spirit/server/app/verbs/script.js'])) || false;
 }, test.limit.quick);
 test.run('in node, requiring it brings its client, at spirit.app.pullOrigin.client', 0.2, async function () {
   const s = globalThis.spirit;

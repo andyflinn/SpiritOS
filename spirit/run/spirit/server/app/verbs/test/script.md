@@ -11,7 +11,7 @@ Andy: *"there can only be one canonical data set for that."*, *"spirit.server.ap
 - The arguments are the ones each verb takes today:
   - `DEBUG`: nothing, or `on`;
   - `listener`: `json`;
-  - `remote`: nothing, or `id`;
+  - `remote`: nothing, or `id`, a node's key;
   - `subscribe`: `branch`, with `run` and `since` optional;
   - `unsubscribe`: nothing.
 - It has no client script, so it is no branch.

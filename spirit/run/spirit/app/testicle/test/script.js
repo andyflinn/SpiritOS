@@ -26,7 +26,7 @@ const SHAPES = {
   'testicle.hold': ['script suite test holder?', 'holder'],
 };
 const TABLE_VERBS = Object.keys(SHAPES);
-const VERBS = TABLE_VERBS.concat(['testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe']);
+const VERBS = TABLE_VERBS.concat(['testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'busy', 'preferences']);
 const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
@@ -57,7 +57,7 @@ test.run("every rule is one of spirit.js's standard rules or a type's path, a tr
   });
   return bad === 0 || false;
 }, test.limit.quick);
-test.run('script.js names exactly the nine table verbs, run, busy, preferences, subscribe and unsubscribe', 0.2, function () {
+test.run('script.js names exactly the nine table verbs, the run limits, red, run, busy and preferences', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === VERBS.slice().sort().join() || false;
 }, test.limit.quick);
@@ -116,14 +116,9 @@ test.run("run takes a script and a suite, required, and a test's title, optional
   return (passes('run', { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js' }) && passes('run', { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', testicle: 'a title' })
     && refusedAs('run', { script: 'spirit/seal/script.js' }) === 'bad-request') || false;
 }, test.limit.quick);
-test.run('subscribe takes the branch, a non-empty id, and optional run and since, and unsubscribe takes nothing', 0.2, function () {
-  if (!W.api) return false;
-  return (passes('subscribe', { branch: 'spirit.app.testicle' }) && passes('subscribe', { branch: 'spirit.app.testicle', run: 'r', since: 3 }) && refusedAs('subscribe', { branch: '' }) === 'bad-request'
-    && passes('unsubscribe', {}) && refusedAs('unsubscribe', { branch: 'testicle' }) === 'no-such-argument') || false;
-}, test.limit.quick);
 
-test.run('run.json, busy.json, preferences.json, subscribe.json and unsubscribe.json stay', 0.4, function () {
-  return ['run', 'busy', 'preferences', 'subscribe', 'unsubscribe'].every(function (v) { return !!jsonOf(v); }) || false;
+test.run('run.json, busy.json and preferences.json stay', 0.4, function () {
+  return ['run', 'busy', 'preferences'].every(function (v) { return !!jsonOf(v); }) || false;
 }, test.limit.quick);
 test.run('no .json of an old verb is left: script, suite, testicle, red, hold, script.classify, suite.success, testicle.set, testicle.title', 0.4, function () {
   return OLD.every(function (v) { return !fs.existsSync(path.join(APP, v + '.json')); }) || false;

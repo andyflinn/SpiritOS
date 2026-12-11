@@ -21,13 +21,13 @@ test.run('it lists its verbs', 0.2, function () {
   try { const at = require.resolve(FILE); delete require.cache[at]; const v = require(at).verbs; X.verbs = Array.isArray(v) ? v.slice() : null; } catch (e) { X.verbs = null; }
   return !!X.verbs && X.verbs.length > 0 ? true : false;
 }, test.limit.quick);
-test.run('it requires nothing but the spirit object and its companion client: it is an interface', 0.2, function () {
+test.run('it requires nothing but the spirit object, its companion client and the five verbs\' description: it is an interface', 0.2, function () {
   const file = FILE;
   const companion = 'spirit/app/chat/client/script.js';
   const src = fs.readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '');
   const names = (src.match(/require(?:Script)?\s*\(\s*['"][^'"]+['"]\s*\)/g) || []).map(function (r) { return r.replace(/^require(?:Script)?\s*\(\s*['"]|['"]\s*\)$/g, ''); });
   const asRun = function (n) { return /^\./.test(n) ? path.relative(RUN, path.resolve(path.dirname(file), n)).split(path.sep).join('/') : n; };
-  return names.length > 0 && names.map(asRun).every(function (n) { return n === 'spirit/script.js' || n === companion; }) ? true : false;
+  return names.length > 0 && names.map(asRun).every(function (n) { return n === 'spirit/script.js' || n === companion || n === 'spirit/server/app/verbs/script.js'; }) ? true : false;
 }, test.limit.quick);
 test.run('it lists line.write, which the server serves', 0.2, function () {
   return X.verbs && X.verbs.indexOf('line.write') !== -1 ? true : false;

@@ -211,8 +211,8 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     // goal/G49.2 (Andy: "assert the \"branch\"", "yes on the two verbs"): subscribe takes {branch, run?, since?}, and goes out so.
     posted = null;
     postedKind = null;
-    try { await both[0].subscribe({ branch: 'zzBranch', since: 3 }); } catch (e) { /* judged by what was posted */ }
-    out.peerSubscribe = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzDemo.subscribe' && posted.args && posted.args.branch === 'zzBranch' && posted.args.since === 3);
+    try { await both[0].subscribe({ branch: 'spirit.zzDemo', since: 3 }); } catch (e) { /* judged by what was posted */ }
+    out.peerSubscribe = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzDemo.subscribe' && posted.args && posted.args.branch === 'spirit.zzDemo' && posted.args.since === 3);
   }
   process.stdout.write(JSON.stringify(out));
 }()).catch(function (e) { process.stdout.write(JSON.stringify({ threw: String(e && e.stack || e) })); });
