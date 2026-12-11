@@ -1308,6 +1308,23 @@ function cgiLeavesPart() {
     if ((await answered(run, { listener: { json: bundle } }, { 'X-Spirit-Caller': SIBLING })) !== 200) return false;
     return (await left(run)) && carried(run.answeredAtExit, 'from-sibling');
   }, test.limit.long, { why: 'it starts a planted cgi beside a slow stand-in node' });
+  test.run('in client mode a cgi woken by its sibling\'s push does not subscribe again, so two nodes cannot wake each other forever', 0.8, async function () {
+    if (!stand.server) return false;
+    const client = { current: SIBLING, known: [{ key: SIBLING, label: 'sibling' }] };
+    const subscribes = function (from) { return stand.asked.slice(from).some(function (b) { return b.indexOf('.subscribe') !== -1; }); };
+    let at = stand.asked.length;
+    const asked = start(client);
+    if ((await answered(asked, { go: {} }, { 'X-Spirit-Caller': SIBLING, 'X-Spirit-Owner': '1', 'X-Spirit-Loopback': '1' })) === 0) return false;
+    await left(asked);
+    const pageSubscribes = subscribes(at);
+    at = stand.asked.length;
+    const woken = start(client);
+    const bundle = JSON.stringify([{ run: 'r2', n: 1, row: { zz: 'pushed-again' } }]);
+    if ((await answered(woken, { listener: { json: bundle } }, { 'X-Spirit-Caller': SIBLING })) !== 200) return false;
+    if (!(await left(woken))) return false;
+    await tick(1000);
+    return pageSubscribes && !subscribes(at) || false;
+  }, test.limit.long, { why: 'it starts two planted cgis beside a slow stand-in node' });
 }
 
 if (CHILD) {
