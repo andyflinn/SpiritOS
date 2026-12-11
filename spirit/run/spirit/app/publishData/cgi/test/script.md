@@ -239,3 +239,11 @@ information"*: testState.md shows neither, in its red list too. testState.json i
 
 Andy: *"if you make the date human readable, no time, that would be allowed in the table."* A date column is allowed, not
 required. Then: *"the current for will suffice"*: spirit/time's present forms serve, a time of day in them or not.
+
+## goal/G49.65: three tables, one formatting
+
+Andy: *"sort the cognitive table newest first"*; *"the red table on top and at the bottom, use the same formatting concept,
+those two tables sorted by severity, where the bottom one does NOT repeas the 10 most severe ones."* The reading, agreed with
+claude-windows: both red tables have one row per file, `❌ | file | reds | highest severity | worst check (suite and title) |
+checked`; the top one the ten files with the most severe reds, the one under `## Red` every other file. testState.json is
+unchanged.

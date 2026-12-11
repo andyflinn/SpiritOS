@@ -87,12 +87,13 @@ const ZA = 'spirit/zzA/script.js', ZB = 'spirit/zzB/script.js';
 const COG_SUITE = 'spirit/app/zzjob/cognitive/job/zzjob.json';
 const isCog = function (suite) { return suite === COG_SUITE; };
 const PLANTED_TESTS = [
-  [ZA, COG_SUITE, 'zz gap title', 0, 0.9], [ZB, COG_SUITE, 'zz gap title', 0, 0.456],
+  [ZA, COG_SUITE, 'zz gap title', 0, 0.9, 3], [ZB, COG_SUITE, 'zz gap title', 0, 0.456],
   [ZA, 'spirit/zzA/test/script.js', 'zz a red', 0, 0.8], [ZA, 'spirit/zzA/test/script.js', 'zz a green', 1, 0.4],
   [ZA, NODE_RUN, 'zz node rule', 0, 0.4], [ZB, NODE_RUN, 'zz node rule', 1, 0.4],
   [ZB, 'spirit/zzB/test/script.js', 'zz b red', 0, 0.5], [ZB, 'spirit/zzB/test/script.js', 'zz b second red', 0, 0.2], [ZB, 'spirit/zzB/test/script.js', 'zz b third red', 0, 0.1234567],
   [ZA, NONE_RUN, 'zz none rule', 1, 0.4], [ZB, NONE_RUN, 'zz none rule', 1, 0.4],
 ];
+for (let i = 1; i <= 10; i++) { const n = (i < 10 ? '0' : '') + i; PLANTED_TESTS.push(['spirit/zzC' + n + '/script.js', 'spirit/zzC' + n + '/test/script.js', 'zz c' + n + ' red', 0, i / 100]); }
 const PLANTED_SUITES = [[ZA, NODE_RUN, 1200], [ZB, NODE_RUN, 15000], [ZA, NONE_RUN, 300], [ZB, NONE_RUN, 500],
   [ZA, 'spirit/zzA/test/script.js', 900], [ZB, 'spirit/zzB/test/script.js', 700]];
 const gapOf = function (severity, confidence) { return { severity: severity, confidence: confidence, quote: 'zz', sentence: 'zz' }; };
@@ -112,7 +113,7 @@ function plantTree() {
   db.exec("CREATE TABLE testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT '', severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT '', testHash TEXT NOT NULL DEFAULT '', heldBy TEXT NOT NULL DEFAULT '', heldSince INTEGER NOT NULL DEFAULT 0)");
   const now = Date.now();
   const t = db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, severity) VALUES (?, ?, ?, 1, ?, ?, ?)');
-  PLANTED_TESTS.forEach(function (r) { t.run(r[0], r[1], r[2], r[3], now, r[4]); });
+  PLANTED_TESTS.forEach(function (r) { t.run(r[0], r[1], r[2], r[3], now - (r[5] || 0) * 86400000, r[4]); });
   const s = db.prepare('INSERT INTO suite (script, suite, changed, ms) VALUES (?, ?, ?, ?)');
   PLANTED_SUITES.forEach(function (r) { s.run(r[0], r[1], now, r[2]); });
   db.close();
@@ -348,10 +349,10 @@ test.run('testState.json\'s test and red counts match testicle\'s current rows, 
   const named = (ts.reds || []).every(function (x) { return !!x.script && !!x.suite && !!(x.test || x.title); });
   return ((fits(WR.before) || fits(now)) && named) ? true : false;
 }, test.limit.quick);
-test.run('testState.md holds the reds and no table of the suites', 0.2, function () {
+test.run('testState.md is titled for its platform and holds the reds under "## Red"', 0.2, function () {
   if (!WR.ready) return false;
   tsmd = fs.existsSync(path.join(OUT, 'testState.md')) ? fs.readFileSync(path.join(OUT, 'testState.md'), 'utf8') : '';
-  return (tsmd.indexOf('# Test state: ' + PLATFORM) === 0 && tsmd.indexOf('## Red') !== -1 && !tsmd.split('## Cognitive')[0].split('\n').concat((tsmd.split('\n## Red')[1] || '').split('\n')).some(function (l) { return /^\|/.test(l); })) ? true : false;
+  return (tsmd.indexOf('# Test state: ' + PLATFORM) === 0 && tsmd.indexOf('\n## Red\n') !== -1) ? true : false;
 }, test.limit.quick);
 test.run('cognitive reds are out of testState.json\'s tests and reds, and stand in a list of their own, cognitive', 0.8, function () {
   if (!ts) return false;
@@ -366,6 +367,11 @@ test.run('testState.md tells them apart: under "## Cognitive" a table, one 🔵 
   if (!tsmd) return false;
   const red = (tsmd.split('\n## Red\n')[1] || '').split('\n## ')[0];
   return (cognitiveRows().length === 2 && !!rowOfScript(ZA) && !!rowOfScript(ZB) && red.indexOf('zz gap') === -1 && red.indexOf('🔵') === -1) || false;
+}, test.limit.quick);
+test.run('the cognitive table lists the newest checked first', 0.6, function () {
+  if (!tsmd) return false;
+  const rows = cognitiveRows();
+  return (rows.length === 2 && rows[0].indexOf(ZB) !== -1 && rows[1].indexOf(ZA) !== -1) || false;
 }, test.limit.quick);
 test.run('what every row would repeat titles the table, said once, and no row carries it or a time', 0.8, function () {
   if (!tsmd) return false;
@@ -627,45 +633,38 @@ test.run('generalTests.md starts the row of a general test with no red with ✅'
   const all = withoutReds();
   return (all.length > 0 && all.every(function (g) { return /^✅ /.test(cellsOf(lineOf(g.suite))[0]); })) || false;
 }, test.limit.quick);
-test.run('every line of testState.md\'s red list starts with ❌', 0.2, function () {
-  if (!tsmd) return false;
-  const lines = tsmd.split('\n');
-  const at = lines.indexOf('## Red');
-  const reds = at === -1 ? [] : lines.slice(at + 1).filter(function (l) { return /^- /.test(l); });
-  return (reds.length > 0 && reds.every(function (l) { return /^- ❌ /.test(l); })) || false;
-}, test.limit.quick);
-test.run('testState.md starts with the ten scripts with the most severe reds, the most severe first', 0.2, function () {
-  if (!ts || !tsmd) return false;
+const redFiles = function () {
   const by = {};
-  (ts.reds || []).forEach(function (x) { const b = by[x.script] || (by[x.script] = { script: x.script, max: -1, count: 0, reds: [] }); b.count += 1; b.reds.push(x); if (Number(x.severity) > b.max) b.max = Number(x.severity); });
-  const all = Object.keys(by).map(function (k) { return by[k]; });
-  if (!all.length) return false;
-  const want = Math.min(10, all.length);
-  const top = tsmd.split('\n').slice(1).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, want);
-  const listed = top.map(function (l) { const m = /`([^`]+)`/.exec(l); return m ? all.filter(function (b) { return b.script === m[1]; })[0] || null : null; });
-  if (listed.some(function (b) { return !b; })) return false;
-  const ordered = listed.every(function (b, i) { return i === 0 || listed[i - 1].max >= b.max; });
-  const unlisted = all.filter(function (b) { return listed.indexOf(b) === -1; });
-  const highest = listed.every(function (b) { return unlisted.every(function (u) { return u.max <= b.max; }); });
-  const distinct = new Set(listed.map(function (b) { return b.script; })).size === listed.length;
-  return (ordered && highest && distinct) || false;
-}, test.limit.quick);
-test.run('each of those top lines of testState.md names the script, its most severe red (severity, test and suite) and its count of reds', 0.2, function () {
+  ((ts && ts.reds) || []).forEach(function (x) { const b = by[x.script] || (by[x.script] = { script: x.script, max: -1, count: 0, reds: [] }); b.count += 1; b.reds.push(x); if (Number(x.severity) > b.max) b.max = Number(x.severity); });
+  return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.max - a.max; });
+};
+const redRowsIn = function (text) { return String(text || '').split('\n').filter(function (l) { return /^\| *❌ *\|/.test(l); }); };
+const topRows = function () { return redRowsIn(tsmd.split('\n## ')[0]); };
+const restRows = function () { return redRowsIn((tsmd.split('\n## Red\n')[1] || '').split('\n## ')[0]); };
+const cellsIn = function (l) { return l.split('|').slice(1, -1).map(function (c) { return c.trim(); }); };
+const fileIn = function (l) { return String(cellsIn(l)[1] || '').replace(/`/g, ''); };
+const rightRow = function (l) {
+  const b = redFiles().filter(function (x) { return x.script === fileIn(l); })[0];
+  if (!b) return false;
+  const c = cellsIn(l);
+  const rest = c.slice(4).join(' ');
+  return Number(c[2]) === b.count && Number(c[3]) === Number(b.max.toFixed(2)) && b.reds.some(function (x) { return Number(x.severity) === b.max && rest.indexOf(x.suite) !== -1 && rest.indexOf(x.title) !== -1; });
+};
+const bySeverity = function (rows) { return rows.every(function (l, i) { return i === 0 || Number(cellsIn(rows[i - 1])[3]) >= Number(cellsIn(l)[3]); }); };
+test.run('testState.md starts with a table of the ten files with the most severe reds, the most severe first', 0.4, function () {
   if (!ts || !tsmd) return false;
-  const by = {};
-  (ts.reds || []).forEach(function (x) { const b = by[x.script] || (by[x.script] = { script: x.script, max: -1, count: 0, reds: [] }); b.count += 1; b.reds.push(x); if (Number(x.severity) > b.max) b.max = Number(x.severity); });
-  const all = Object.keys(by).map(function (k) { return by[k]; });
-  if (!all.length) return false;
-  const top = tsmd.split('\n').slice(1).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, Math.min(10, all.length));
-  const bad = top.filter(function (l) {
-    const m = /`([^`]+)`/.exec(l);
-    const b = m ? all.filter(function (x) { return x.script === m[1]; })[0] : null;
-    if (!b) return true;
-    const rest = l.replace(b.script, '');
-    const worst = b.reds.filter(function (x) { return Number(x.severity) === b.max && rest.indexOf(x.suite) !== -1 && rest.indexOf(x.title) !== -1; });
-    return !worst.length || rest.indexOf(String(b.max)) === -1 || !new RegExp('\\b' + b.count + '\\b').test(rest.replace(worst[0].suite, '').replace(worst[0].title, ''));
-  });
-  return !bad.length || false;
+  const want = redFiles().slice(0, 10).map(function (b) { return b.script; }).sort();
+  return (redFiles().length > 10 && String(topRows().map(fileIn).sort()) === String(want) && bySeverity(topRows())) || false;
+}, test.limit.quick);
+test.run('the table under "## Red" has the other files, none of the top ten again, the most severe first', 0.6, function () {
+  if (!ts || !tsmd) return false;
+  const want = redFiles().slice(10).map(function (b) { return b.script; }).sort();
+  return (want.length > 0 && String(restRows().map(fileIn).sort()) === String(want) && bySeverity(restRows())) || false;
+}, test.limit.quick);
+test.run('a row of either red table reads ❌, file, reds, highest severity, then its worst check by suite and title', 0.4, function () {
+  if (!ts || !tsmd) return false;
+  const rows = topRows().concat(restRows());
+  return (rows.length === redFiles().length && rows.every(rightRow)) || false;
 }, test.limit.quick);
 test.run('run with --only packets, publishData runs no harness', 0.2, function () {
   if (!WR.ready) return false;
