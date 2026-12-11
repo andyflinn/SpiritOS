@@ -108,12 +108,12 @@ function cognitiveTables(cognitive) {
   return Object.keys(byTitle).sort().reduce(function (all, title) {
     const rows = byTitle[title].map(function (r) {
       const gaps = newestGaps(r.script);
-      return { script: r.script, confidence: most(gaps, 'confidence'), severity: gaps.length ? most(gaps, 'severity') : r.severity };
+      return { script: r.script, at: r.at, confidence: most(gaps, 'confidence'), severity: gaps.length ? most(gaps, 'severity') : r.severity };
     }).sort(function (a, b) { return b.severity - a.severity || b.confidence - a.confidence || (a.script < b.script ? -1 : 1); });
     return all.concat(['### ' + title, '',
       'Each file below does not pass this check: a language model read the script, its test and its documentation and found gaps. Confidence is how sure the model is, severity how much a gap matters, both from 0 to 1, the highest among the gaps of the file\'s latest run.', '',
-      '| | File | Highest confidence | Highest severity |', '|---|---|---|---|'])
-      .concat(rows.map(function (r) { return '| 🔵 | `' + r.script + '` | ' + two(r.confidence) + ' | ' + two(r.severity) + ' |'; })).concat(['']);
+      '| | File | Highest confidence | Highest severity | Checked |', '|---|---|---|---|---|'])
+      .concat(rows.map(function (r) { return '| 🔵 | `' + r.script + '` | ' + two(r.confidence) + ' | ' + two(r.severity) + ' | ' + (r.at ? README.dayOf(r.at) : '') + ' |'; })).concat(['']);
   }, []).slice(0, -1);
 }
 function writeTestState(out, platform, commit) {
