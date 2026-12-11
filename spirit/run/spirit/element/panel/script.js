@@ -48,6 +48,17 @@
           (Array.isArray(r.items) ? r.items : []).forEach(function (i) { labels[String(i.key)] = String(i.label || i.key); });
           showCurrent();
         }
+        function nameCurrent() {
+          Promise.resolve(S.readyPromise).then(function () { return Promise.all([S.requireScript('spirit/fs/script.js'), S.requireScript('spirit/script.js')]); }).then(function (got) {
+            var held = Promise.resolve(got[0].loadFile(S.statePath(S.slashedPath(server)) + '/remote.json')).then(function (t) { return JSON.parse(t); }).then(null, function () { return null; });
+            return Promise.all([held, got[1].card({})]);
+          }).then(function (got) {
+            if (dropped) return;
+            var held = got[0] || {};
+            var me = String((got[1] && got[1].publicKey) || '');
+            take({ current: String(held.current || me), items: [{ key: me, label: String((got[1] && got[1].name) || '') }].concat(Array.isArray(held.known) ? held.known : []) });
+          }).then(null, function () {  });
+        }
         var unwatchRemote = null;
         keepAnswer('spirit/element/search/script.js').then(function () {
           if (dropped) return;
@@ -88,7 +99,7 @@
           };
           remoteList = ANSWER['spirit/element/search/script.js'].create(mid, opts);
           mid.appendChild(said);
-          remoteList.refresh();
+          nameCurrent();
           mid.addEventListener('click', function (e) {
             var t = e && e.target;
             if (t && typeof t.id === 'string' && /field$/.test(t.id) && remoteList) remoteList.refresh();

@@ -100,7 +100,6 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         details: function (row, key) { openIcon(String(key || (row && row.glyph) || '')); },
         empty: 'No icon matches.',
       });
-      list.refresh();
     }, function () { if (part('pane')) part('pane').textContent = 'Icons could not be loaded.'; });
 
     function add() {
