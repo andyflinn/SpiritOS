@@ -39,12 +39,12 @@
     var shownMode = null;
     container.innerHTML = '<div class="testicle-status shell-bubble" style="display:flex;align-items:center;height:calc(2.6em + 0.6em + 2px);overflow:hidden;white-space:nowrap">' +
       '<span class="testicle-icons" style="display:inline-flex;align-items:center;flex:none;font-size:2em;line-height:1;align-self:stretch"><span class="testicle-mode" style="' + ICON + '"></span>&nbsp;<span class="testicle-busy" style="' + ICON + '"></span>&nbsp;</span>' +
-      '<span class="testicle-rows" style="display:inline-flex;flex-direction:column;flex:1;min-width:0;overflow:hidden">' +
+      '<span class="testicle-rows" style="display:inline-flex;flex-direction:column;flex:1 1 0;width:0;min-width:0;overflow:hidden">' +
       ROW_HTML + ROW_HTML + '</span>' +
-      '<span class="testicle-reds" data-reds="" style="flex:none;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;' +
-      'width:3em;overflow:hidden;font-size:2em;font-weight:bold;line-height:1;color:#fff;background:#d00;border-radius:0.2em;visibility:hidden"></span>' +
       '<span class="testicle-blues" data-blues="" style="flex:none;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;' +
-      'width:3em;overflow:hidden;font-size:2em;font-weight:bold;line-height:1;color:#fff;background:#0057d9;border-radius:0.2em;visibility:hidden"></span></div>';
+      'width:3em;overflow:hidden;font-size:2em;font-weight:bold;line-height:1;color:#fff;background:#0057d9;border-radius:0.2em;visibility:hidden"></span>' +
+      '<span class="testicle-reds" data-reds="" style="flex:none;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;' +
+      'width:3em;overflow:hidden;font-size:2em;font-weight:bold;line-height:1;color:#fff;background:#d00;border-radius:0.2em;visibility:hidden"></span></div>';
     var redBox = container.querySelector('.testicle-reds');
     var blueBox = container.querySelector('.testicle-blues');
     var mode = container.querySelector('.testicle-mode');
