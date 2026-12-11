@@ -15,7 +15,7 @@ const LIST_TRIES = 3;
 
 const argv = process.argv.slice(2);
 const fromNode = (/:(\d+)\//.exec(String(process.env.SPIRIT_CALLBACK_URL || '')) || [])[1];
-const port = /^\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : Number(fromNode);
+const port = /^\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : Number(fromNode) || (argv.indexOf('--pipe') !== -1 ? Number((spirit.nodeFacts || {}).port) : 0) || 0;
 function flag(name) { const i = argv.indexOf(name); return i === -1 ? '' : String(argv[i + 1] || ''); }
 const DEBUG_ON = (function () { const i = argv.indexOf('--debug'); return (i !== -1 && argv[i + 1] === 'true') || spirit.debugLog() === true; }());
 if (!Number.isInteger(port) || port <= 0) { if (DEBUG_ON) console.error(USAGE); process.exit(2); }
@@ -382,8 +382,8 @@ function work() {
   moved('starting');
   return main().catch(crashed);
 }
-if (require.main !== module) {  } else if (process.argv.indexOf('--pipe') !== -1) {
+if (process.argv.indexOf('--pipe') !== -1) {
   spirit.requireScript('spirit/server/app/script.js').serve({
     run: { handler: function () { setImmediate(work); return { started: true }; } },
   });
-} else work();
+} else if (require.main === module) work();
