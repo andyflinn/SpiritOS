@@ -1082,3 +1082,12 @@ test.run('started as the node starts it, through the launcher with --pipe, its s
   kid.kill();
   return (up && alive) || false;
 }, test.limit.slow, { why: 'it starts publishData as a process and waits for its pipe' });
+test.run('with testicle writing its database as it reads, the test state is still written', 0.8, async function () {
+  if (!WR.ready) return false;
+  const holder = require('child_process').spawn(process.execPath, ['-e', "const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync(process.argv[1]); db.exec('BEGIN EXCLUSIVE'); process.stdout.write('held'); setTimeout(function () { db.exec('COMMIT'); db.close(); }, 4000);", PLANTED_DB], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+  const held = await new Promise(function (done) { holder.stdout.once('data', function () { done(true); }); holder.once('exit', function () { done(false); }); });
+  const dir = path.join(TMP, 'locked');
+  const run = held ? publish(CLONE, ['45440', '--only', 'packets', '--out', dir, '--asks', '1'], STOOD_IN) : null;
+  holder.kill();
+  return (!!run && run.status === 0 && fs.existsSync(path.join(dir, 'testState.json'))) || false;
+}, test.limit.slow, { why: 'it holds the database locked and runs publishData as a process' });
