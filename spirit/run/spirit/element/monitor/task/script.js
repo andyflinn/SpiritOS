@@ -76,8 +76,9 @@
         stopEl.type = 'button';
         stopEl.textContent = 'Cancel';
         stopEl.setAttribute('data-part', 'cancel');
-        stopEl.style.cssText = 'display:none;margin-left:0.5em';
+        stopEl.style.cssText = 'display:none';
         stopEl.addEventListener('click', function () { var j = job(); if (JOB && j) Promise.resolve(JOB.cancel({ id: String(j.id || id) })).then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); }); });
+        form.root.appendChild(document.createTextNode(' '));
         form.root.appendChild(stopEl);
         said = document.createElement('div');
         box.appendChild(said);
