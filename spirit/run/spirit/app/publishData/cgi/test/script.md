@@ -209,3 +209,9 @@ at 180 requests a sender, then what a member costs), and what reaches the job is
 - a run publishes at most 40 progress updates, never one a second.
 
 The words around the pairs, the nodes and the requests a sender are not judged.
+
+## Run reaches it (goal/G49.65)
+
+Andy pressed Run and got *"the app server is not running"*. The node starts a cgi app through the launcher (`spirit/server/script.js
+--app <script> ... --pipe <pipe>`), which requires the script: started so, publishData's server must stay up and answer on its pipe.
+No run is asked of it, so nothing is measured, committed or pushed.

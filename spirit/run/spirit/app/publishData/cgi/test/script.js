@@ -1069,3 +1069,16 @@ test.run('the real tree\'s limits file is as it was when the suite loaded: no ru
   try { now = fs.readFileSync(REAL_LIMITS_FILE); } catch (e) { return false; }
   return now.equals(REAL_LIMITS) || false;
 }, test.limit.quick);
+test.run('started as the node starts it, through the launcher with --pipe, its server stays up and answers on its pipe', 0.8, async function () {
+  const pipe = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/app/adapter/script.js').pipePathFor(TMP, 'spirit/app/publishData', process.platform);
+  fs.mkdirSync(path.join(TMP, 'served'), { recursive: true });
+  const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:1/spirit' });
+  delete env.SPIRIT_JOB_ID;
+  const kid = require('child_process').spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/publishData/cgi/script.js', '{}', '--pipe', pipe, '--state', path.join(TMP, 'served'), '--node', JSON.stringify({ name: 'zz', publicKey: 'zz', ownerKey: '' })], { cwd: RUN, env: env, stdio: 'ignore', windowsHide: true });
+  const reached = function () { return new Promise(function (done) { const s = require('net').connect(pipe, function () { s.destroy(); done(true); }); s.on('error', function () { done(false); }); }); };
+  let up = false;
+  for (let i = 0; i < 50 && !up && kid.exitCode === null; i++) { await new Promise(function (r) { setTimeout(r, 200); }); up = await reached(); }
+  const alive = kid.exitCode === null;
+  kid.kill();
+  return (up && alive) || false;
+}, test.limit.slow, { why: 'it starts publishData as a process and waits for its pipe' });
