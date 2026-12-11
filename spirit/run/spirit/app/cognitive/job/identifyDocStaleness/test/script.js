@@ -117,6 +117,13 @@ const unspecified = function (dir) {
 };
 const plant = function (run) {
   unspecified(path.join(run, 'spirit'));
+  const picky = path.join(run, 'spirit', 'type', 'string', 'zzPicky');
+  fs.mkdirSync(picky, { recursive: true });
+  fs.writeFileSync(path.join(picky, 'script.js'), "'use strict';\nmodule.exports = { defaultValue: function () { return ''; }, ruleDescription: function () { return 'a script, not the refused one'; }, isValid: function (v) { if (typeof v !== 'string' || !/\\.js$/.test(v) || v.indexOf('/refused/') !== -1) throw new Error('this path is refused'); return true; } };\n");
+  const verb = path.join(run, 'spirit', 'app', 'cognitive', 'job', 'identifyDocStaleness', 'complain.json');
+  const said = JSON.parse(fs.readFileSync(verb, 'utf8'));
+  said.request.script = 'spirit/type/string/zzPicky/script.js';
+  fs.writeFileSync(verb, JSON.stringify(said, null, 2) + '\n');
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
   fs.mkdirSync(on, { recursive: true });
   fs.writeFileSync(path.join(on, 'preferences.json'), JSON.stringify({ debug: true }));
@@ -490,6 +497,16 @@ test.run('a batch of several scripts says "estimating" before its first script i
   heard.stop();
   return (!!left && early) || false;
 }, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
+test.run('an answer the app\'s own callback refuses reaches the job all the same: within seconds, not its ten minute wait, the test/script.json holds the failure with its reason', 0.8, async function () {
+  const dir = path.join(ZRUN(N.node.run), 'refused');
+  fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'test', 'script.js'), "'use strict';\n");
+  fs.writeFileSync(path.join(dir, 'test', 'script.md'), 'DOCrefused MARKGAPS');
+  await runApp(Z + 'refused/script.js');
+  const noted = await until(function () { return failedWith('refused', Z + 'refused/script.js'); }, 30000);
+  return (!!noted && askedAbout('DOCrefused').length === 1 && runsOf('refused') === undefined && (await rowsFor('refused')).length === 0) || false;
+}, test.limit.long, { why: 'the agent run and its refused callback are waited for' });
 test.run('the general test of the cognitive rows is gone: the job reports its own findings', 0.6, function () {
   return !has('spirit/testicle/test/any/cognitiveRules/script.js');
 }, test.limit.quick);

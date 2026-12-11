@@ -12,5 +12,6 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 - A run with an empty script asks `testicle.search` (blank script, the job file as the suite, the job's test title, `due`) and goes through the scripts it answers, one agent run at a time, never two together (goal/G49.65).
 - What the job finds it reports with `testicle.result`: its test title, the job file as the suite, red or green (green: no gaps), the time the examination took, and as severity the average of the top 3 severities of every batch the `test/script.json` holds.
 - A judging that fails is not reported: the script stays due.
+- An answer its own callback refuses (the agent's `agentGaveUp` for it) is noted as a failed `documentationAttempt` with the reason, within seconds, and the job goes on (goal/G49.65, Andy: *"WHY DO YOU NOT FIX FUCKING \"DEEPER FAULT\""*).
 - The general test `cognitiveRules` is gone.
 - `complain` refuses what is no script.
