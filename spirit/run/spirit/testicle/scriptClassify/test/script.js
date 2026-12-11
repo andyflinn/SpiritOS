@@ -11,7 +11,8 @@ const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 
 const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
-const OWN = [SUBJECT, 'spirit/testicle/scriptClassify/nodeLoad/script.js'];
+const RECORD = 'spirit/app/testicle/job/publishData/scriptRecord/script.js';
+const OWN = [SUBJECT, 'spirit/testicle/scriptClassify/nodeLoad/script.js', RECORD];
 const TITLE = 'it loads, so it can be classified';
 const NODE = 'spirit/zzClassify/nodeSide.js';
 const PAGE = 'spirit/zzClassify/pageSide.js';
@@ -23,6 +24,8 @@ PLANTED[PAGE] = "'use strict';\nmodule.exports = { title: window.document.title 
 PLANTED[BROKEN] = "'use strict';\nthrow new Error('it fails to load');\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
 const HANDED = [NODE, PAGE, BROKEN];
+const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
+const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
 const TESTICLE = 'spirit.app.testicle';
 const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity, ms: 0, limitMs: 0 }; };
@@ -81,6 +84,8 @@ test.run('a stand-in node and a lab tree holding the classifier and the planted 
   const run = W.tree.run;
   OWN.forEach(function (rel) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.copyFileSync(path.join(RUN, rel), path.join(run, rel)); });
   Object.keys(PLANTED).forEach(function (rel) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), PLANTED[rel]); });
+  fs.mkdirSync(path.dirname(recordOf(run, NODE)), { recursive: true });
+  fs.writeFileSync(recordOf(run, NODE), JSON.stringify({ spec: { title: 'kept' } }));
   fs.mkdirSync(path.join(run, 'spirit', 'state'), { recursive: true });
   fs.writeFileSync(path.join(run, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: W.node.port }));
   return (W.node.port > 0 && HANDED.concat([UNHANDED]).every(function (rel) { return fs.existsSync(path.join(run, rel)); })) || false;
@@ -104,6 +109,28 @@ test.run('the page script is reported classifyable and told browser-only', 0.8, 
 
 test.run('the script that fails to load is reported not classifyable and told no class', 0.8, function () {
   return (reportedOnce(BROKEN, false) && classOf(BROKEN).length === 0) || false;
+}, test.limit.quick);
+
+test.run('the node script\'s test/<name>.json names the members it exposes, cpus and pid, under fact.exposed', 0.8, function () {
+  const j = W.tree ? jsonOf(recordOf(W.tree.run, NODE)) : null;
+  const e = j && j.fact && j.fact.exposed;
+  return (Array.isArray(e) && e.length === 2 && e.indexOf('cpus') !== -1 && e.indexOf('pid') !== -1) || false;
+}, test.limit.quick);
+
+test.run('the node script\'s fact holds the hash the node named for that file, under scriptFile.hash', 0.8, function () {
+  const j = W.tree ? jsonOf(recordOf(W.tree.run, NODE)) : null;
+  return (!!j && !!j.fact && !!j.fact.scriptFile && j.fact.scriptFile.hash === 'zzhash') || false;
+}, test.limit.quick);
+
+test.run('the classifier keeps the spec root the node script\'s file already held', 0.8, function () {
+  const j = W.tree ? jsonOf(recordOf(W.tree.run, NODE)) : null;
+  return (!!j && !!j.spec && j.spec.title === 'kept') || false;
+}, test.limit.quick);
+
+test.run('the script that fails to load gets no file, and the page script no exposed', 0.8, function () {
+  if (!W.tree) return false;
+  const page = jsonOf(recordOf(W.tree.run, PAGE));
+  return (!fs.existsSync(recordOf(W.tree.run, BROKEN)) && (!page || !page.fact || page.fact.exposed === undefined)) || false;
 }, test.limit.quick);
 
 test.run('nothing is reported for a script it was not handed', 0.4, function () {

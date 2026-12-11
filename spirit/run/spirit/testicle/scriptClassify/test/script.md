@@ -22,6 +22,8 @@ and `script.classify`; testicle's interface is read from disc, never asked of th
   `script.classify` once, node-only and not browser-only.
 - The page script: the same, told browser-only and not node-only.
 - The script that fails to load: its test reported once, at 0.8, failed; told no class.
+- The node script's `test/nodeSide.json` (written beside it by `scriptRecord`'s `writeRecord`) holds `fact.exposed`, the two members it exports, and `fact.scriptFile.hash`, the hash the node answered `script.set` with; the `spec` root it already held is still there (Andy, goal/G49.60 issue 2: the classifier writes this into script.json).
+- The script that fails to load gets no such file, and the page script has no `fact.exposed`.
 - Nothing is reported, and no class told, for any script it was not handed.
 
 ## What it must catch
