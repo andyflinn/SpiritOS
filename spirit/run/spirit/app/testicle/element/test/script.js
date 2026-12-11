@@ -1047,7 +1047,7 @@ test.run('pressing 📖 opens a panel in the left pane with a search field, its 
 test.run('a branch folder pressed in that panel opens a tab 📖 with its dotted path, showing the folder\'s test/script.json in CodeMirror', 0.6, async function () {
   if (!face()) return false;
   const BRANCH = 'spirit/fs';
-  const WANT = fs.readFileSync(path.join(s.run, BRANCH, 'test', 'script.json'), 'utf8');
+  const WANT = fs.readFileSync(path.join(s.run, BRANCH, 'test', 'script.json'), 'utf8').replace(/\r\n/g, '\n');
   await T('typeLeft("spirit/fs")');
   if (!(await waitFor('leftKeys().some(function (k) { return k.replace(/\\/$/, "") === ' + JSON.stringify(BRANCH) + '; })', 15000))) return false;
   const key = ((await T('leftKeys()')) || []).filter(function (k) { return k.replace(/\/$/, '') === BRANCH; })[0];
