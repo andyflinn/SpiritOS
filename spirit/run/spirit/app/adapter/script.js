@@ -12,6 +12,7 @@ const APP_RE = /^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9_-]{1,64}){0,7}$/;
 
 const DOOR_WAIT_MS = 12000;
 const LEAVE_MS = 30000;
+const NEXT_WAITS_MS = 3000;
 
 const ANSWER_MAX = limits.ANSWER_MAX;
 
@@ -82,7 +83,7 @@ function createAppClient(opts) {
       if (detach && row.running) return error('already-running', { app: row.app });
       return runOnce(row, request_, caller, detach);
     });
-    row.queue = turn.then(function () {}, function () {});
+    row.queue = turn.then(function () { return row.leaving; }, function () { return row.leaving; }).then(function () {}, function () {});
     return turn;
   }
   function runOnce(row, request_, caller, detach) {
@@ -115,7 +116,8 @@ function createAppClient(opts) {
       }
       if (a && !a.refused) {
         const late = setTimeout(function () { try { child.kill(); } catch (e) {  } }, LEAVE_MS);
-        ended.then(function () { clearTimeout(late); });
+        const left = ended.then(function () { clearTimeout(late); });
+        row.leaving = Promise.race([left, new Promise(function (r) { const t = setTimeout(r, NEXT_WAITS_MS); left.then(function () { clearTimeout(t); r(); }); })]);
         return a;
       }
       try { child.kill(); } catch (e) {  }
