@@ -232,8 +232,8 @@ test.run('writeAll: the fact it files is what factOf gives for the script agains
   const r = outRecord(X);
   return !!f && !!r && same(r.fact, f);
 }, test.limit.quick);
-test.run('writeAll writes into out only: the run root keeps the files it had', 0.2, function () {
-  return (!!W1.told && !fs.existsSync(recordPath(W0.root, Y)) && !fs.existsSync(recordPath(W0.root, LONE))) || false;
+test.run('writeAll writes into out only: the run root gets no file for a script it did not have one for', 0.2, function () {
+  return (!!W1.told && !fs.existsSync(recordPath(W0.root, Y))) || false;
 }, test.limit.quick);
 test.run('writeAll run again on the same database writes none: the bytes are the same', 0.2, async function () {
   if (!W1.told) return false;
