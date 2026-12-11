@@ -111,6 +111,16 @@ test.run('a setup step that does not come up within its limit is not up', 0.4, a
   const up = await NONE.timed(function () { return Promise.resolve(true); }, 200);
   return (late === false && refused === false && up === true) || false;
 }, test.limit.quick);
+test.run('handed many scripts it makes the first one\'s checks and returns: the others are made later, so results flow while the rest wait', 0.8, async function () {
+  global.zzCalls = [];
+  const K = keeper();
+  const list = NONE.found(PLANT, LOAD);
+  const done = NONE.runModules('none', list, ['spirit/zzOne.js', 'spirit/zzTwo.js', 'spirit/zzThree.js'], { test: K.T, run: PLANT, spirit: SPIRIT, node: { node: 'shared' }, forbids: NONE.forbidsOf(list) });
+  const early = global.zzCalls.map(function (c) { return c.path; });
+  await done;
+  const all = global.zzCalls.map(function (c) { return c.path; });
+  return (early.length > 0 && early.every(function (p) { return p === 'spirit/zzOne.js'; }) && ['spirit/zzTwo.js', 'spirit/zzThree.js'].every(function (p) { return all.indexOf(p) !== -1; })) || false;
+}, test.limit.quick);
 test.run('a module is needed only when one of its resource applies to a script handed', 0.4, function () {
   if (!W.list) return false;
   return (NONE.needed('node', W.list, [], false) && NONE.needed('node', W.list, ['spirit/zzOne.js'], true) &&
