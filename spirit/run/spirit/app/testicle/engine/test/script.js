@@ -365,6 +365,24 @@ test.run('a press during none\'s slow run jumps it: none stopped, the pressed ru
   const nd = startOf(NDS, from)[0];
   return (!!jumped && !!was && !!mid && mid.id === was.id && !!e0 && e0.at - n0.at < 1700 && !!nd && nd.at >= e0.at && !!again) || false;
 }, test.limit.slow, { why: 'it waits out a stopped run and its re-run' });
+test.run('switched to interactive during a run it started itself, testicle stops that run, starts it no more while interactive, and runs it again once back in auto', 0.8, async function () {
+  if (!slowRan) return false;
+  await idle(20000);
+  say(NONES, SLOW);
+  const from = runlog().length;
+  touch(NONE);
+  if (!(await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 15000))) return false;
+  await sleep(300);
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await sleep(4000);
+  const n = startOf(NONES, from)[0], e = endOf(n);
+  const whileInteractive = startOf(NONES, from).length;
+  await call('spirit.app.testicle.preferences', { interactive: false });
+  const again = await until(function () { return Promise.resolve(startOf(NONES, from).length >= 2); }, 15000);
+  await idle(20000);
+  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
+  return (!!e && e.at - n.at < 1700 && whileInteractive === 1 && !!again) || false;
+}, test.limit.slow, { why: 'it waits out a stopped run, a quiet spell and its re-run' });
 
 const severityNow = function (title) { const c = current(tables(), ND, NDS, title); return c ? Number(c.severity) : null; };
 const reported = async function (what, title, sev) {

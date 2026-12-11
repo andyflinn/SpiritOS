@@ -432,3 +432,8 @@ Origin"*. Refusals: `no-such-test`, `bad-title` (the description rule's words in
 `not-found-once`, `suite-has-edits` (the suite or its spec has edits of its own), `push-failed` (the file, its spec and the
 rows put back). The suite and its spec are committed alone, by path; origin moved meanwhile is taken first, then pushed
 again. Owed here: a world with a local bare origin (the lab's repo has none, so a push from a lab node fails safely).
+
+## goal/G49.65: switching to interactive stops the run
+
+Andy, *"all, go."* on stopping testicle's run when publishData switches it to manual. A run testicle started itself ends when
+the preference turns interactive, is not started again while interactive, and runs once testicle is back in auto.
