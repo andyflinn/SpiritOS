@@ -1,0 +1,95 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/string/path/script.js",
+        "hash": "daba0d7db2669d73d0eab9d98e096944cef7a59177ea29e56c3a2468483a48f8",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796948562741,
+          "executionTime": 28751,
+          "tokensIn": 2536,
+          "tokensOut": 1393
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc's test list omits the 107/108 byte boundary test, which the test file contains",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "a path of 107 bytes is valid and one of 108 bytes throws"
+          },
+          {
+            "sentence": "The doc does not mention the MAX_BYTES test (107 and the description containing 107); MAX_BYTES is exported but undocumented",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "its MAX_BYTES is 107 and its description says so"
+          },
+          {
+            "sentence": "The doc never states the 107-byte limit, an enforced rule in the script",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "if (bytes(v) > MAX_BYTES) no('a path is at most ' + MAX_BYTES + ' bytes');"
+          },
+          {
+            "sentence": "The doc does not describe the allowed folder characters ([A-Za-z0-9_-]); the regex rule is undocumented, and no test covers disallowed characters (spaces, unicode, etc.)",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "/^spirit(\\.[A-Za-z0-9_-]+)*$/"
+          },
+          {
+            "sentence": "The doc says defaultValue, isValid and ruleDescription are judged elsewhere; this test file never calls defaultValue, and ruleDescription is only checked for containing '107'. Not documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "defaultValue: function () { return 'spirit'; }"
+          },
+          {
+            "sentence": "Garbage-argument testing is shallow: only 5 and null are tried. undefined, objects, arrays and booleans are not tested, and the thrown error messages are never checked, so the type of error is not verified (the helper only checks instanceof Error).",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return e instanceof Error; } };"
+          },
+          {
+            "sentence": "The byte check is effectively unreachable for non-ASCII, since the regex only allows ASCII. The multi-byte TextEncoder usage is dead or redundant and undocumented. The byte-based length is only tested with ASCII.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
+          },
+          {
+            "sentence": "The sloppy 'throws' helper accepts any Error, so the wrong error could be provoked (e.g. a TypeError from a bug) and still pass. This sloppiness is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+          },
+          {
+            "sentence": "The doc does not mention that the test file's loading test has a dependency on the LOADER or that the tests all fail when T is null. The doc claim 'it exists and loads' is only weakly verified (it checks only that the export is an object).",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (!!T && typeof T === 'object') || false;"
+          },
+          {
+            "sentence": "The doc says the type 'designates a folder' and refers to goal/G48.4. These claims are not verified by any test. Also, the typeRules test is referenced but its coverage is not verified here.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "it designates a folder and always starts with spirit (the box"
+          },
+          {
+            "sentence": "Edge cases are untested: 'spirit.' with trailing dot is covered, but 'spirit-x', 'spiritual', 'Spirit' (case) and a leading dot are not. The doc does not mention them.",
+            "severity": 0.35,
+            "confidence": 0.4,
+            "quote": "'app.desk', 'spirit/app', '', 'spirit..app', 'spirit.app.', 5, null"
+          },
+          {
+            "sentence": "The doc's test description says the test file is `./script.js`, but the test makes the boundary helper pathOf with no documentation of its odd logic (it appends 'b' for odd sizes). Sloppy helper, undocumented.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "return p.length < bytes ? p + 'b' : p;"
+          }
+        ]
+      }
+    ]
+  }
+}

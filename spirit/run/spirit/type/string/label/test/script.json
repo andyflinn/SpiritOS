@@ -1,0 +1,101 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/string/label/script.js",
+        "hash": "c205f0d62ab58f7980dbca1d1337f708fb2178ef880972be96f808d64c64928d",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796948500354,
+          "executionTime": 28452,
+          "tokensIn": 2444,
+          "tokensOut": 1405
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "defaultValue and ruleDescription are delegated to an external typeRules test. The doc does not say what they return ('new' and the rule text), and this test file does not exercise them.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "defaultValue: function () { return 'new'; },"
+          },
+          {
+            "sentence": "The doc does not describe ruleDescription's text, which is not tested here.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "ruleDescription: function () { return 'a label: a few words, not empty, nothing invisible, at most 64 bytes'; },"
+          },
+          {
+            "sentence": "Whitespace normalization (NFC, collapsing whitespace, trim) is applied before validation. It is undocumented and untested. Whitespace-only strings, collapsed internal spaces, and length measured after normalization are not covered.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "function words(v) { return v.normalize('NFC').replace(/\\s+/g, ' ').trim(); }"
+          },
+          {
+            "sentence": "The limit is in bytes (UTF-8), but the tests use only ASCII. Multibyte strings at the boundary are not tested, and the doc does not mention this.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "if (bytes(n) > MAX_BYTES) no('a label is at most ' + MAX_BYTES + ' bytes');"
+          },
+          {
+            "sentence": "The error test only checks that an Error is thrown, not which message or which rule was violated. Each error branch is not provoked distinctly: the non-string branch is checked only for 5, null and undefined, and the error messages are undocumented.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "return e instanceof Error; }"
+          },
+          {
+            "sentence": "The spec says the limit is fieldRules.js's MAX_BYTES, but the script defines its own local MAX_BYTES = 64 and does not use fieldRules.js.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "var MAX_BYTES = 64;"
+          },
+          {
+            "sentence": "The exposed MAX_BYTES constant is not documented as part of the object and is not directly tested.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "MAX_BYTES: MAX_BYTES,"
+          },
+          {
+            "sentence": "Invisible and control character ranges are only sampled with a single character (U+200D). The other ranges (control characters, 0x7F-0x9F, soft hyphen, BOM, etc.) are untested and undocumented. U+200D is also not an obvious member of the BAD ranges, so the test is sloppy.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "'a\\u200db'"
+          },
+          {
+            "sentence": "Garbage arguments are only lightly tested. Objects, arrays, NaN, booleans and a missing argument are not covered, and the doc does not mention that non-strings throw.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (typeof v !== 'string') no('a label is a string');"
+          },
+          {
+            "sentence": "The spec says isValid answers true, but it never says that isValid throws instead of returning false. The 'a few words' rule is not enforced by any word count.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "a label: a few words, not empty"
+          },
+          {
+            "sentence": "The spec refers to a test at './script.js' and to goal G48.4, but neither is verifiable. The test's first case also swallows load errors and is only loosely checked.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "Its test: `./script.js`."
+          },
+          {
+            "sentence": "The doc claims the test 'exists and loads', but the test also checks that the loaded object is of type 'object'. Loading is also done through a try/catch that silences failures.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "catch (e) { T = null; }"
+          },
+          {
+            "sentence": "The INVISIBLE helper, a fake regex object, is internal code with undocumented behaviour. Characters beyond the BMP (surrogates) are not checked, and this is undocumented.",
+            "severity": 0.2,
+            "confidence": 0.25,
+            "quote": "var INVISIBLE = { test: function (s)"
+          }
+        ]
+      }
+    ]
+  }
+}

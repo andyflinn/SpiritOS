@@ -1,0 +1,161 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/string/labelSelect/script.js",
+        "hash": "91f276a417acd48dee6916b7385664324816e9941658a09456a18edd41306051",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796948529496,
+          "executionTime": 14374,
+          "tokensIn": 2314,
+          "tokensOut": 3173
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "defaultValue is exposed by the script but no test calls it and the doc does not describe its result",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "defaultValue: function () { return ''; },"
+          },
+          {
+            "sentence": "ruleDescription is exposed and has branching logic, but no test calls it and the doc never describes its output",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a label'); },"
+          },
+          {
+            "sentence": "The error thrown when spirit.type.string.label is not yet loaded is never provoked by any test and is not documented",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!D) no('a label select needs spirit.type.string.label, not loaded yet');"
+          },
+          {
+            "sentence": "The asynchronous requireScript branch (promise then/rejection handler that swallows errors) is untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (asked && typeof asked.then === 'function') asked.then(function (m) { DESC = m; }, function () {  });"
+          },
+          {
+            "sentence": "Garbage-argument testing is sparse: isValid is tested only with 5 and null, not undefined, objects, arrays, booleans, or NaN",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return [\"a\".repeat(65), 5, null].every(throws) || false;"
+          },
+          {
+            "sentence": "The fallback branch in ruleDescription when the base type is not loaded ('a label') is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "(D ? D.ruleDescription() : 'a label')"
+          },
+          {
+            "sentence": "The rejection handler silently swallows load failures, leaving DESC null without any documented behavior",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function () {  }"
+          },
+          {
+            "sentence": "The doc claims the test judges the type by typeRules, but this test file does not run or reference typeRules, so that claim is not verified here",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`."
+          },
+          {
+            "sentence": "The doc does not mention the dependency on spirit.type.string.label or the fact that the type is unusable until that label type is loaded",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "var asked = S0 && typeof S0.requireScript === 'function' ? S0.requireScript('spirit/type/string/label/script.js') : null;"
+          },
+          {
+            "sentence": "The throws helper accepts any Error instance, so it does not verify which error or message is raised for 5 and null",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+          },
+          {
+            "sentence": "The doc says the test covers the type rules, but the test never checks defaultValue or ruleDescription, which typeRules would require",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "It exists and loads; isValid answers true for \"\", \"Andy\", \"a\".repeat(64); isValid throws an error for \"a\".repeat(65), 5, null."
+          },
+          {
+            "sentence": "The doc does not describe the browser path: the script only exports via module.exports and never registers itself on root.spirit, so the object is unreachable in browsers and this is undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+          },
+          {
+            "sentence": "The DESC variable is mutated asynchronously, so isValid results depend on load timing, which is neither tested nor documented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "var DESC = null;"
+          },
+          {
+            "sentence": "The test's exists-and-loads case silently swallows load errors by setting T to null, hiding failures, and this is not documented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+          },
+          {
+            "sentence": "Test only checks that isValid answers the boolean true for valid inputs; it never checks that false would be returned for invalid strings, so the boolean contract is not verified",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return T.isValid(v) === true; }) || false;"
+          },
+          {
+            "sentence": "The root fallback to globalThis/window is not exercised or documented by any test",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "The test's redundant '|| false' after every() shows sloppy assertion code that is not documented",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "return [\"\", \"Andy\", \"a\".repeat(64)].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }"
+          },
+          {
+            "sentence": "The doc's 'What it is' section does not document that ruleDescription depends on the base type's ruleDescription output",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "'empty for none, else ' + (D ? D.ruleDescription() : 'a label')"
+          },
+          {
+            "sentence": "The doc does not mention that isValid throws rather than returning false for invalid input, and no test verifies the non-throwing false case",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "isValid throws an error for \"a\".repeat(65), 5, null."
+          },
+          {
+            "sentence": "The no() helper introduces a throw path for an unloaded dependency that the doc does not list among the type's behaviors",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function no(why) { throw new Error(why); }"
+          },
+          {
+            "sentence": "The empty-string short-circuit is checked, but the delegation to label for non-empty values is only verified through a few values and no rejection path for whitespace or other edge strings",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (v === '') return true;"
+          },
+          {
+            "sentence": "The doc says the test is ./script.js but the test has no documented dependency on the label type; the isValid cases for 64/65 chars rely on untested label behavior",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "\"a\".repeat(64)"
+          },
+          {
+            "sentence": "The doc omits that empty string is the only value accepted without consulting the label type, so the validation contract is incompletely described",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (v === '') return true;"
+          }
+        ]
+      }
+    ]
+  }
+}

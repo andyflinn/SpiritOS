@@ -1,0 +1,101 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/string/verbName/script.js",
+        "hash": "2a40857c69ce86cd27ca63d5c9563e1bc7887e030f30f9198d9ede693806ad51",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796948710702,
+          "executionTime": 27649,
+          "tokensIn": 2724,
+          "tokensOut": 1284
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says nothing about ruleDescription's content, and the test only checks that it is a string longer than 10 characters (sloppy test, undocumented)",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "T.ruleDescription().length > 10"
+          },
+          {
+            "sentence": "The byte limit test uses 1100 chars, so the exact 1024 boundary is never tested (off-by-one is not caught), and the doc doesn't say so",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "throws('spirit.app.' + 'a'.repeat(1100))"
+          },
+          {
+            "sentence": "The doc's 'It loads' claim omits that the test also checks the file exists; the spec says nothing about ruleDescription being a sentence, which the test asserts (test not documented)",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "ruleDescription is a sentence"
+          },
+          {
+            "sentence": "The test only checks that an Error is thrown, not the error message, so the distinct error branches (type, size, pattern) are not verified as the right ones and the doc doesn't mention it",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return e instanceof Error; }"
+          },
+          {
+            "sentence": "The doc says the verb is a string whose 'whole name' is valid, but does not document the allowed character set (A-Za-z0-9_-), and the test never checks digits, underscores or hyphens as accepted",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "/^spirit(\\.[A-Za-z0-9_-]+){2,}$/"
+          },
+          {
+            "sentence": "MAX_BYTES is exported by the script but the doc mentions the 1024 limit only in passing and never names the export",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "MAX_BYTES: MAX_BYTES,"
+          },
+          {
+            "sentence": "The doc claims the name is checked in bytes, but the test uses ASCII only, so multibyte counting (TextEncoder) is untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "new TextEncoder().encode(v).length > MAX_BYTES"
+          },
+          {
+            "sentence": "The doc says nothing about the exposed defaultValue value ('spirit.app.verb'); the test only checks that it passes isValid",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return 'spirit.app.verb';"
+          },
+          {
+            "sentence": "The doc says 'the path type takes spirit alone' and refers to job.run's callback.call and the path type, which no test verifies",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "(the path type takes spirit alone)"
+          },
+          {
+            "sentence": "Garbage argument tests are limited: no tests for NaN, boolean, function, Symbol, a String object, or a name with a newline or non-ASCII; the doc doesn't flag this",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "[5, null, ['spirit.a.b'], { a: 1 }, undefined]"
+          },
+          {
+            "sentence": "The doc says the limit is the path type's 1024 but the script defines its own constant; the link to the path type is not tested or enforced",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "the path type's limit"
+          },
+          {
+            "sentence": "The script uses TextEncoder, a global which is not documented, and the root parameter is unused (dead code), with the doc not marking it for removal",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "Newline case: the $ anchor in the regex permits a trailing newline? No, in JS $ without m does not; no test of trailing newline is present",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "spirit.app.x."
+          }
+        ]
+      }
+    ]
+  }
+}
