@@ -327,7 +327,11 @@ function sweep(when) {
   let profiles = '';
   try { profiles = spirit.requireScript('spirit/tempFolder/script.js').path('spirit/test/headLessChrome'); } catch (e) { profiles = ''; }
   const chromes = profiles ? chromesOn(profiles) : [];
-  const spare = (records.length || chromes.length) && world && world.kid && world.kid.pid ? treeOf(world.kid.pid) : [];
+  const pairs = records.length || chromes.length ? processPairs() : [];
+  const mine = world && world.kid && world.kid.pid ? treeOf(world.kid.pid, pairs) : [];
+  const beside = [];
+  pairs.forEach(function (p) { if (p[1] === process.ppid && p[0] !== process.pid && records.some(function (r) { return r.pid === p[0]; })) beside.push.apply(beside, treeOf(p[0], pairs)); });
+  const spare = mine.concat(beside);
   const spared = function (pid) { return pid === process.pid || spare.indexOf(pid) !== -1; };
   let pids = [];
   records.forEach(function (r) {
@@ -341,7 +345,7 @@ function sweep(when) {
   logError('sweep ' + when + ': ending ' + pids.length + ' loitering process(es): ' + pids.join(' '), null);
   pids.forEach(endTree);
 }
-function treeOf(root) {
+function processPairs() {
   let pairs = [];
   try {
     if (process.platform === 'linux') {
@@ -356,6 +360,9 @@ function treeOf(root) {
         .map(function (l) { const m = /^\s*(\d+)\s+(\d+)/.exec(l); return m ? [Number(m[1]), Number(m[2])] : null; }).filter(Boolean);
     }
   } catch (e) { pairs = []; }
+  return pairs;
+}
+function treeOf(root, pairs) {
   const out = [root];
   for (let i = 0; i < out.length; i++) pairs.forEach(function (p) { if (p[1] === out[i] && out.indexOf(p[0]) === -1) out.push(p[0]); });
   return out;

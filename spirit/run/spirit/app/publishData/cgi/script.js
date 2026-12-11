@@ -94,6 +94,7 @@ function writeTestState(out, platform, commit) {
   if (fs.existsSync(TESTICLE_DB)) {
     const { DatabaseSync } = require('node:sqlite');
     const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
+    db.exec('PRAGMA busy_timeout = 30000');
     try {
       rows = db.prepare('SELECT script, suite, test, verified, severity, tested FROM testicle WHERE current = 1 ORDER BY script, suite, test').all();
       db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0').all().forEach(function (r) { msOf[r.script + '|' + r.suite] = Number(r.ms) || 0; });
