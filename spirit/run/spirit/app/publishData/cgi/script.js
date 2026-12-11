@@ -109,12 +109,27 @@ function cognitiveTables(cognitive) {
     const rows = byTitle[title].map(function (r) {
       const gaps = newestGaps(r.script);
       return { script: r.script, at: r.at, confidence: most(gaps, 'confidence'), severity: gaps.length ? most(gaps, 'severity') : r.severity };
-    }).sort(function (a, b) { return b.severity - a.severity || b.confidence - a.confidence || (a.script < b.script ? -1 : 1); });
+    }).sort(function (a, b) { return b.at - a.at || (a.script < b.script ? -1 : 1); });
     return all.concat(['### ' + title, '',
       'Each file below does not pass this check: a language model read the script, its test and its documentation and found gaps. Confidence is how sure the model is, severity how much a gap matters, both from 0 to 1, the highest among the gaps of the file\'s latest run.', '',
       '| | File | Highest confidence | Highest severity | Checked |', '|---|---|---|---|---|'])
       .concat(rows.map(function (r) { return '| 🔵 | `' + r.script + '` | ' + two(r.confidence) + ' | ' + two(r.severity) + ' | ' + (r.at ? README.dayOf(r.at) : '') + ' |'; })).concat(['']);
   }, []).slice(0, -1);
+}
+function redCell(text) { return String(text).replace(/\|/g, '\\|').replace(/\r?\n/g, ' '); }
+function redTable(files) {
+  return ['A red is a check that failed. Each row is one file: how many reds it has, and its most severe one. Severity is from 0 to 1, how much the check matters.', '',
+    '| | File | Reds | Highest severity | Its most severe red | Checked |', '|---|---|---|---|---|---|']
+    .concat(files.map(function (b) {
+      return '| ❌ | `' + b.script + '` | ' + b.count + ' | ' + b.worst.severity.toFixed(2) + ' | `' + b.worst.suite + '` ' + redCell(b.worst.title) + ' | ' + (b.worst.at ? README.dayOf(b.worst.at) : '') + ' |';
+    }));
+}
+function otherReds(reds) {
+  return ['Every other red, one row each, the most severe first. The ones in the table above are not listed again.', '',
+    '| | File | Severity | Red | Checked |', '|---|---|---|---|---|']
+    .concat(reds.map(function (r) {
+      return '| ❌ | `' + r.script + '` | ' + r.severity.toFixed(2) + ' | `' + r.suite + '` ' + redCell(r.title) + ' | ' + (r.at ? README.dayOf(r.at) : '') + ' |';
+    }));
 }
 function writeTestState(out, platform, commit) {
   let rows = [];
@@ -158,18 +173,21 @@ function writeTestState(out, platform, commit) {
     b.count += 1;
     if (!b.worst || r.severity > b.worst.severity) b.worst = r;
   });
-  const top = Object.keys(byScript).map(function (k) { return byScript[k]; })
-    .sort(function (a, b) { return b.worst.severity - a.worst.severity || b.count - a.count; }).slice(0, 10);
+  const worstFirst = Object.keys(byScript).map(function (k) { return byScript[k]; })
+    .sort(function (a, b) { return b.worst.severity - a.worst.severity || b.count - a.count || (a.script < b.script ? -1 : 1); });
+  const top = worstFirst.slice(0, 10);
+  const shown = new Set(top.map(function (b) { return b.worst; }));
+  const rest = reds.filter(function (r) { return !shown.has(r); })
+    .sort(function (a, b) { return b.severity - a.severity || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
   const md = ['# Test state: ' + platform, '']
-    .concat(top.map(function (b) { return '- `' + b.script + '`: ' + b.count + ' reds, the worst `' + b.worst.suite + '` ' + b.worst.title + ' (severity ' + b.worst.severity.toFixed(2) + ')'; }))
-    .concat(top.length ? [''] : [])
+    .concat(top.length ? ['## The files with the most severe reds', ''].concat(redTable(top)).concat(['']) : [])
     .concat([
     '**Written ' + README.dayOf(report.measuredAt) + onNode() + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
     .concat(['', '## Cognitive', '', 'A model\'s gaps in the documentation, not failing tests; they are not counted above.', ''])
     .concat(cognitiveTables(cognitive))
     .concat(['', '## Red', ''])
-    .concat(reds.length ? reds.map(function (r) { return '- ❌ `' + r.script + '` `' + r.suite + '` ' + r.title + ' (severity ' + r.severity.toFixed(2) + ')'; }) : ['none'])
+    .concat(rest.length ? otherReds(rest) : [reds.length ? 'none beyond those above' : 'none'])
     .concat(['']));
   fs.writeFileSync(path.join(out, 'testState.md'), md.join('\n'));
   writeSuiteDocs(out, report);
