@@ -11,7 +11,7 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const SUBJECT = 'spirit/job/processJob/script.js';
-const VERBS = ['watch', 'report', 'log', 'complete', 'fail', 'publish', 'cycle', 'start', 'progress', 'end'];
+const VERBS = ['watch', 'settled', 'report', 'log', 'complete', 'fail', 'publish', 'cycle', 'start', 'progress', 'end'];
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/job/processJob/test'), { recursive: true, force: true }); } catch (e) {  } });
 
 function fakeNode() {
@@ -54,6 +54,9 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     await J.progress(1, 2, 'half');
     await J.end({ done: true });
     await J.report({ data: { reported: true } });
+    J.report({ data: { unawaited: true } }).then(function () { out.arrived = true; }, function () {});
+    await J.settled();
+    out.settled = out.arrived === true;
   }
   process.stdout.write(JSON.stringify(out));
 }()).catch(function (e) { process.stdout.write(JSON.stringify({ threw: String(e && e.stack || e) })); });
@@ -80,7 +83,7 @@ test.run('a process of a scratch run root naming a fake node runs processJob by 
   T.o = await observe(T.root, 'spirit.app.zzjob');
   return (!!T.o && !T.o.threw) || false;
 }, test.limit.slow, { why: 'it runs processJob in a child process' });
-test.run('spirit/job/processJob/script.js exposes an object holding watch, report, log, complete, fail, publish, cycle, start, progress and end', 0.2, function () {
+test.run('spirit/job/processJob/script.js exposes an object holding watch, settled, report, log, complete, fail, publish, cycle, start, progress and end', 0.2, function () {
   return (!!T.o && JSON.stringify(T.o.verbs) === JSON.stringify(VERBS.slice().sort())) || false;
 }, test.limit.quick);
 const published = function () { return T.node ? T.node.asked.filter(function (b) { return b.call === 'spirit.publish'; }).map(function (b) { return b.args || {}; }) : []; };
@@ -96,6 +99,9 @@ test.run('a function given to watch is told what start, progress and end publish
 }, test.limit.quick);
 test.run('report goes out by spirit.publish with the job\'s id and its patch', 0.2, function () {
   return published().some(function (u) { return u.id === 'spirit.app.zzjob' && u.data && u.data.reported === true; }) || false;
+}, test.limit.quick);
+test.run('settled resolves only once every report sent has been answered', 0.2, function () {
+  return (!!T.o && T.o.settled === true) || false;
 }, test.limit.quick);
 test.run('it posts nothing but spirit.publish: no job.update', 0.2, function () {
   return (!!T.node && T.node.asked.length > 0 && !T.node.asked.some(function (b) { return b.call === 'job.update'; })) || false;

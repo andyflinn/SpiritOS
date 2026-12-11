@@ -55,7 +55,7 @@ function post(call, args) {
       function () { return { status: 0, body: null }; });
 }
 function theJob() { return SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, APP, { ms: 800 }); }
-function printed(job) { return ((job && job.log) || []).map(function (l) { return String(l.message || ''); }).filter(function (m) { return /^\d{4}-\d\d-\d\dT/.test(m); }); }
+function printed(job) { return ((job && job.log) || []).map(function (l) { return String(l.message || ''); }).filter(function (m) { return /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC /.test(m); }); }
 async function runToEnd() {
   if (!W.node || !W.node.up) return null;
   const before = printed(await theJob()).length;
@@ -114,7 +114,7 @@ test.run('the run prints one line, on its job\'s console, that it wrote or check
 }, test.limit.quick);
 test.run('what the run did is on the app\'s job: done, its lastCheck, its lastCopy, no lastError', 0.2, function () {
   const j = W.r1 && W.r1.job && W.r1.job.app && W.r1.job.app.job;
-  return (!!j && j.state === 'done' && !!j.lastCheck && !isNaN(Date.parse(j.lastCheck)) && !!j.lastCopy && j.lastError === '') || false;
+  return (!!j && j.state === 'done' && Number.isInteger(j.lastCheck) && j.lastCheck > 0 && !!j.lastCopy && j.lastError === '') || false;
 }, test.limit.quick);
 
 test.run('another process\'s state, spirit/state/app/desk/data/marker.json, is copied', 0.2, function () {
