@@ -222,7 +222,7 @@ test.run('the workBench\'s left strip is drawn', 0.2, async function () {
   if (!face()) return false;
   return !!(await waitFor('icons("left") && icons("left").length > 0')) || false;
 }, test.limit.slow, { why: 'it waits for the left strip to be drawn' });
-test.run('its left strip holds four icons, 📁, 🏃‍♂️, 📖 and ⚙, each once', 0.2, async function () {
+test.run('its left strip holds four icons, the files, the run, the doc and the configuration icon, each once', 0.2, async function () {
   if (!face()) return false;
   const left = await T('icons("left")');
   const once = function (g) { return Array.isArray(left) && left.filter(function (i) { return i.indexOf(g) !== -1; }).length === 1; };
@@ -1097,7 +1097,7 @@ test.run("no production file of the tree names testicle's old element paths or w
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;
 }, test.limit.slow, { why: 'it reads every file of the tree' });
-test.run('pressing 🏃‍♂️ opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive tests', 0.4, async function () {
+test.run('pressing the run icon opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive tests', 0.4, async function () {
   if (!face()) return false;
   if (!(await T('pressIcon("🏃‍♂️")'))) return false;
   return !!(await waitFor('leftForms() === 2', 10000)) || false;
