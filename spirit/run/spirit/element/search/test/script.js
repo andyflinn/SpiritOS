@@ -525,31 +525,22 @@ test.run('the lent call answers its own answer', 0.2, async function () {
   A.release({ status: 200, body: { ok: true, done: 1 } });
   return ((await lentLater).done === 1) ? true : false;
 }, test.limit.quick);
-test.run('it listens for publishes through its published option', 0.2, async function () {
+test.run('a search takes no update hook from its caller: published: is never called', 0.2, async function () {
   A.held = false;
   await tick();
   await tick();
-  return (typeof A.heard === 'function') ? true : false;
-}, test.limit.quick);
-test.run('a publish asks the search again', 0.2, function () {
   n1 = A.calls.length;
-  A.heard();
-  return (A.calls.length === n1 + 1 && A.calls[n1].name === 'srv.search') ? true : false;
-}, test.limit.quick);
-test.run('destroy stops listening to publishes', 0.2, async function () {
-  await tick();
-  await tick();
-  L.destroy();
-  return (A.off === 1) ? true : false;
+  return A.heard === null || false;
 }, test.limit.quick);
 test.run('after destroy nothing draws and nothing is asked', 0.2, async function () {
+  L.destroy();
   drawn = c1.get('list').innerHTML;
   page = [{ key: 'new', name: 'newcomer' }];
   fill(B1, page);
   L.redraw();
   c1.type('ne');
   await tick();
-  return (c1.get('list').innerHTML === drawn && A.calls.length === n1 + 1) ? true : false;
+  return (c1.get('list').innerHTML === drawn && A.calls.length === n1) ? true : false;
 }, test.limit.quick);
 test.run('its code reads no api off its options', 0.2, function () {
   SRC = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
@@ -1052,6 +1043,48 @@ bubblePart();
 popupPart();
 tilesPart();
 keptPart();
+const FACES = [["pane", {}], ["dropdown", { face: "dropdown", placeholder: "pick one" }]];
+async function publishedRemote(face) {
+  const id = "spirit.app.zzlist" + face[0];
+  const file = "spirit/app/zzlist" + face[0] + "/script.js";
+  const D = window.spirit.client;
+  const reads = {};
+  D.makeStore(reads, id, function () { return {}; });
+  const had = window.spirit.requireScript;
+  window.spirit.requireScript = function (p) {
+    if (p === file) return Promise.resolve({ client: reads, verbs: ["remote"] });
+    return p === "spirit/client/script.js" ? Promise.resolve(D) : Promise.reject(new Error("no stand-in for " + p));
+  };
+  const item = function (k) { return { key: k, label: JSON.stringify({ key: k, label: k }) }; };
+  const says = function (keys) { D.takeJob({ id: id, module: id, app: { remote: { current: "here", items: keys.map(function (k) { return { key: k, label: k }; }), more: false } } }); };
+  const c = container();
+  const L = PS.create(c, Object.assign({ branch: file, verb: "remote", columns: [{ field: "label" }], args: function () { return {}; },
+    search: function () { return Promise.resolve({ status: 200, body: { ok: true, items: [item("here")], more: false } }); } }, face[1]));
+  if (face[1].face) c.fire("click", { target: c.get("field") });
+  L.refresh();
+  await tick(); await tick();
+  const first = c.shown().join();
+  says(["here", "granted"]);
+  await tick(); await tick();
+  const came = c.shown().slice().sort().join();
+  says(["here"]);
+  await tick(); await tick();
+  const went = c.shown().join();
+  L.destroy();
+  window.spirit.requireScript = had;
+  return { first: first, came: came, went: went };
+}
+const SAID = {};
+FACES.forEach(function (face) {
+  test.run("in a " + face[0] + ", a row published on its branch shows in the open list, the caller wiring nothing", 0.2, async function () {
+    SAID[face[0]] = await publishedRemote(face);
+    return SAID[face[0]].first === "here" && SAID[face[0]].came === "granted,here" || false;
+  }, test.limit.quick);
+  test.run("in a " + face[0] + ", a row the published list no longer holds leaves the open list", 0.2, function () {
+    const o = SAID[face[0]];
+    return !!o && o.came === "granted,here" && o.went === "here" || false;
+  }, test.limit.quick);
+});
 reconnectPart();
 
 async function keptPart() {
