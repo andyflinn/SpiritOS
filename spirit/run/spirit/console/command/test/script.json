@@ -1,352 +1,354 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/console/command/script.js",
-        "hash": "4c77b47a08a1429a6e9076048bbbc43091f09f5e688ea19784f88805e66f087d",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796987123731,
-          "executionTime": 36612,
-          "tokensIn": 22042,
-          "tokensOut": 2013
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/console/command/script.js",
+          "hash": "4c77b47a08a1429a6e9076048bbbc43091f09f5e688ea19784f88805e66f087d",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796987123731,
+            "executionTime": 36612,
+            "tokensIn": 22042,
+            "tokensOut": 2013
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc claims a test of `bundle op=get id=<n>` and `bundle op=add` at spirit.auth, and the test file has no such test.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "at\nspirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made"
+            },
+            {
+              "sentence": "Doc says `verb` at the root is a JSON error and lists verbs at spirit.nodeFacts; the test lists the root's verbs successfully and uses spirit.app.desk. The doc is untrue about the test and script.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "`verb` at the root a JSON error; at spirit.nodeFacts the names its api.js gives, sorted"
+            },
+            {
+              "sentence": "Doc says `card`, `setDescription` and `debug` run at spirit.nodeFacts, but the tests run them at the root (spirit).",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "at spirit.nodeFacts `card` shows the node's own card answer"
+            },
+            {
+              "sentence": "Doc says `active key=icons`, but the test uses key=spirit.app.icons.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "`active key=icons active=true` answers ok"
+            },
+            {
+              "sentence": "Tests for numeric, boolean and wrong-type arguments (timeoutMs=5 at spirit.net, keep=true) and the 'timeoutMs=five' refusal are not documented in the doc.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "a number argument is read as a number: at spirit.net, fetch timeoutMs=5"
+            },
+            {
+              "sentence": "Exported items state, verbsAt, relative, ROOT and HISTORY_MAX are not documented. Only verbsAt is exercised, by tests, and relative, ROOT and HISTORY_MAX are untested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "module.exports = { run: run, state: state, verbsAt: verbsAt, relative: relative, ROOT: ROOT, HISTORY_MAX: HISTORY_MAX }"
+            },
+            {
+              "sentence": "The `wait timeout <seconds>` validation (non-integer, zero, wrong word count) is untested and undocumented beyond the command name.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "wait timeout <seconds>, a whole number above 0"
+            },
+            {
+              "sentence": "Wait error codes (already-there, no-such-wait, no-such-command for wait subcommands, open-quote, bad-argument, no-such-argument) are neither provoked by tests nor documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "refused(s, 'already-there', 'already a wait-row: ' + text)"
+            },
+            {
+              "sentence": "Unterminated quote, an argument that is not name=value, and an unknown argument name are reachable but not tested or documented. No test passes garbage arguments.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "refused(s, 'open-quote', 'a quote is left open: '"
+            },
+            {
+              "sentence": "The doc does not mention the 'since.json' pointer persistence, the shed note, the wait.pid lock, the EBUSY retry or the printed() callback. The tests only partly cover them, with a chmod test.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const POINTER = path.join(RUN, 'spirit', 'state', 'console', 'since.json');"
+            },
+            {
+              "sentence": "The history/state sanitising (non-string entries, invalid path, timeout default 600) is undocumented and untested. The default wait timeout of 600 is not in the doc.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const WAIT_TIMEOUT_DEFAULT = 600;"
+            },
+            {
+              "sentence": "The wait test chmod trick of making node.json read-only and the sequencing tests (SEQ-A..E) are not documented in the doc.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "with the console's state file unwritable while the wait prints"
+            },
+            {
+              "sentence": "The auto verbs (remote, DEBUG) added by served() are documented only in the 'fixed' section. The fallback via spirit.app.searchApp and the on-disk check are undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return spirit.app.searchApp({ q: m[1] });"
+            },
+            {
+              "sentence": "Doc says the state is `{path}` only, but the state also stores waits, timeout and history. The history is described as a 'rolling command history' logged from the root, but the log of the verb listing and wait commands is not documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "`{ \"path\": \"app.desk\" }`, the root an empty path"
+            },
+            {
+              "sentence": "The doc says the root is an empty path, but the script stores 'spirit', and relative() gives ''.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const ROOT = 'spirit';"
+            },
+            {
+              "sentence": "Test 'wait with no wait-row' and similar tests are order-dependent and weak. They use sleeps and accept any non-0/1 exit code as a timeout.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "p.code !== 0 && p.code !== 1 && p.code !== null"
+            },
+            {
+              "sentence": "The functions mapping (at.functions) is documented only for active. The `_spiritPath` fallback is untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "(at && at._spiritPath) || apiFiles(s.path)[apiFiles(s.path).length - 1]"
+            },
+            {
+              "sentence": "The history-rolling test checks only length and the second-to-last entry, which is sloppy. The test titles say 'after 300 more lines', but the test is not documented as weak.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "h.length === 256 && h[h.length - 2] === 'path app'"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc claims a test of `bundle op=get id=<n>` and `bundle op=add` at spirit.auth, and the test file has no such test.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "at\nspirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made"
+        {
+          "script": "spirit/console/command/script.js",
+          "hash": "0edf364897bf5b5f54ad44cc0365e72bd7ec619f66336f2361aca2872321abb0",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905275953,
+            "executionTime": 30986,
+            "tokensIn": 22019,
+            "tokensOut": 6983
           },
-          {
-            "sentence": "Doc says `verb` at the root is a JSON error and lists verbs at spirit.nodeFacts; the test lists the root's verbs successfully and uses spirit.app.desk. The doc is untrue about the test and script.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "`verb` at the root a JSON error; at spirit.nodeFacts the names its api.js gives, sorted"
-          },
-          {
-            "sentence": "Doc says `card`, `setDescription` and `debug` run at spirit.nodeFacts, but the tests run them at the root (spirit).",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "at spirit.nodeFacts `card` shows the node's own card answer"
-          },
-          {
-            "sentence": "Doc says `active key=icons`, but the test uses key=spirit.app.icons.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "`active key=icons active=true` answers ok"
-          },
-          {
-            "sentence": "Tests for numeric, boolean and wrong-type arguments (timeoutMs=5 at spirit.net, keep=true) and the 'timeoutMs=five' refusal are not documented in the doc.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "a number argument is read as a number: at spirit.net, fetch timeoutMs=5"
-          },
-          {
-            "sentence": "Exported items state, verbsAt, relative, ROOT and HISTORY_MAX are not documented. Only verbsAt is exercised, by tests, and relative, ROOT and HISTORY_MAX are untested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "module.exports = { run: run, state: state, verbsAt: verbsAt, relative: relative, ROOT: ROOT, HISTORY_MAX: HISTORY_MAX }"
-          },
-          {
-            "sentence": "The `wait timeout <seconds>` validation (non-integer, zero, wrong word count) is untested and undocumented beyond the command name.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "wait timeout <seconds>, a whole number above 0"
-          },
-          {
-            "sentence": "Wait error codes (already-there, no-such-wait, no-such-command for wait subcommands, open-quote, bad-argument, no-such-argument) are neither provoked by tests nor documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "refused(s, 'already-there', 'already a wait-row: ' + text)"
-          },
-          {
-            "sentence": "Unterminated quote, an argument that is not name=value, and an unknown argument name are reachable but not tested or documented. No test passes garbage arguments.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "refused(s, 'open-quote', 'a quote is left open: '"
-          },
-          {
-            "sentence": "The doc does not mention the 'since.json' pointer persistence, the shed note, the wait.pid lock, the EBUSY retry or the printed() callback. The tests only partly cover them, with a chmod test.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const POINTER = path.join(RUN, 'spirit', 'state', 'console', 'since.json');"
-          },
-          {
-            "sentence": "The history/state sanitising (non-string entries, invalid path, timeout default 600) is undocumented and untested. The default wait timeout of 600 is not in the doc.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const WAIT_TIMEOUT_DEFAULT = 600;"
-          },
-          {
-            "sentence": "The wait test chmod trick of making node.json read-only and the sequencing tests (SEQ-A..E) are not documented in the doc.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "with the console's state file unwritable while the wait prints"
-          },
-          {
-            "sentence": "The auto verbs (remote, DEBUG) added by served() are documented only in the 'fixed' section. The fallback via spirit.app.searchApp and the on-disk check are undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return spirit.app.searchApp({ q: m[1] });"
-          },
-          {
-            "sentence": "Doc says the state is `{path}` only, but the state also stores waits, timeout and history. The history is described as a 'rolling command history' logged from the root, but the log of the verb listing and wait commands is not documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "`{ \"path\": \"app.desk\" }`, the root an empty path"
-          },
-          {
-            "sentence": "The doc says the root is an empty path, but the script stores 'spirit', and relative() gives ''.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const ROOT = 'spirit';"
-          },
-          {
-            "sentence": "Test 'wait with no wait-row' and similar tests are order-dependent and weak. They use sleeps and accept any non-0/1 exit code as a timeout.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "p.code !== 0 && p.code !== 1 && p.code !== null"
-          },
-          {
-            "sentence": "The functions mapping (at.functions) is documented only for active. The `_spiritPath` fallback is untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "(at && at._spiritPath) || apiFiles(s.path)[apiFiles(s.path).length - 1]"
-          },
-          {
-            "sentence": "The history-rolling test checks only length and the second-to-last entry, which is sloppy. The test titles say 'after 300 more lines', but the test is not documented as weak.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "h.length === 256 && h[h.length - 2] === 'path app'"
-          }
-        ]
-      },
-      {
-        "script": "spirit/console/command/script.js",
-        "hash": "0edf364897bf5b5f54ad44cc0365e72bd7ec619f66336f2361aca2872321abb0",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905275953,
-          "executionTime": 30986,
-          "tokensIn": 22019,
-          "tokensOut": 6983
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc claims 'bundle op=get id=<n>' at spirit.auth finds a bundle added by 'bundle op=add' and an unknown id is refused; no test in the test file exercises spirit.auth or bundle.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "at spirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made"
-          },
-          {
-            "sentence": "Doc says the test runs the 'verb' check at spirit.nodeFacts, but the test runs it at the root (spirit) and never at spirit.nodeFacts.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "test.run('\"verb\" at the root, the spirit branch, lists its verbs in JSON'"
-          },
-          {
-            "sentence": "No test calls wait timeout with garbage values (0, 3.5, 'x', extra words), though the doc says it is refused for non-whole numbers above 0.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (words.length !== 2 || !Number.isInteger(n) || n <= 0) return Promise.resolve(refused(s, 'bad-argument'"
-          },
-          {
-            "sentence": "Doc claims 'card' at spirit.nodeFacts shows the node's own card; the test runs 'card' at the root instead.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "test.run('at the root, \"card\" executes spirit.card"
-          },
-          {
-            "sentence": "No test feeds garbage to the command processor: an open quote, a path with dots or slashes, or extra words after 'path'; the open-quote refusal is untested and undocumented.",
-            "severity": 0.65,
-            "confidence": 0.75,
-            "quote": "if (words === null) return Promise.resolve(refused(s, 'open-quote', 'a quote is left open: '"
-          },
-          {
-            "sentence": "The 'bad-argument' refusal for a verb word lacking name=value is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (eq < 1) return Promise.resolve(refused(s, 'bad-argument', 'not name=value: ' + words[i]));"
-          },
-          {
-            "sentence": "Doc says 'verb' at spirit.nodeFacts names its api.js sorted; no test covers spirit.nodeFacts at all.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "at spirit.nodeFacts the names its api.js gives, sorted"
-          },
-          {
-            "sentence": "The script's state() sanitizes a non-spirit or invalid path in node.json back to ROOT, and an invalid timeout to the default; no test or doc covers these recovery paths.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const p = s && typeof s.path === 'string' && (s.path === ROOT || s.path.indexOf(ROOT + '.') === 0) ? s.path : ROOT;"
-          },
-          {
-            "sentence": "Exported 'relative' is reachable through module.exports but no test calls it and the doc never mentions the exported interface.",
-            "severity": 0.45,
-            "confidence": 0.7,
-            "quote": "module.exports = { run: run, state: state, verbsAt: verbsAt, relative: relative, ROOT: ROOT, HISTORY_MAX: HISTORY_MAX };"
-          },
-          {
-            "sentence": "The shed notice (oldest row past the pointer) is an undocumented, untested reporting branch.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (oldest && Number(oldest.at) > s.since) notes.push({ shed: true, since: s.since, oldest: oldest.at });"
-          },
-          {
-            "sentence": "The backlog path that re-reads when rows reach WAIT_READ_MAX is untested, though the doc promises a wake reads every row past the pointer once.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (rows.length >= WAIT_READ_MAX) { setImmediate(look); return; }"
-          },
-          {
-            "sentence": "The 'already-waiting' refusal from liveLock (stale or live pid lock) is never triggered by a test and is not documented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (liveLock()) return Promise.resolve(refused(s, 'already-waiting', 'a wait already runs on this node'));"
-          },
-          {
-            "sentence": "The 'already-there' refusal for a duplicate wait add is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (s.waits.indexOf(text) !== -1) return Promise.resolve(refused(s, 'already-there'"
-          },
-          {
-            "sentence": "The 'no-such-wait' refusal for removing an unknown wait-row is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (at === -1) return Promise.resolve(refused(s, 'no-such-wait'"
-          },
-          {
-            "sentence": "Path names with illegal characters (e.g. '../x') are refused by NAME, but no test covers this garbage input.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!asked.every(function (n) { return NAME.test(n); })) return Promise.resolve(refused(s, 'no-such-path'"
-          },
-          {
-            "sentence": "The 'no-such-argument' refusal is never exercised by a test and is not in the doc.",
-            "severity": 0.45,
-            "confidence": 0.7,
-            "quote": "if (!Object.prototype.hasOwnProperty.call(rules, name)) return Promise.resolve(refused(s, 'no-such-argument'"
-          },
-          {
-            "sentence": "The 'no description of' error when a verb's .json is unreadable is untested.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "function () { return refused(s, 'no-such-verb', 'no description of ' + verb + ' at ' + s.path); }"
-          },
-          {
-            "sentence": "The 'wait add api=' test accepts any non-zero exit as refusal and does not check the bad-argument refusal the script returns; sloppy test.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (added.ended && added.code !== 0 && p.ended && p.out.indexOf('api=zzwait.ping') === -1) || false;"
-          },
-          {
-            "sentence": "Exported 'state' and 'verbsAt' are reachable through the exported interface, undocumented in the doc.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "module.exports = { run: run, state: state, verbsAt: verbsAt"
-          },
-          {
-            "sentence": "A yes/no argument given a non-boolean value (e.g. keep=maybe) is passed through as a string; untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (kind === 'boolean') return text === 'true' ? true : text === 'false' ? false : text;"
-          },
-          {
-            "sentence": "The served() fallback that queries the app search when not on a node is untested, and the doc does not mention it.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return Promise.resolve(appAsked).then(function () {\n      return spirit.app.searchApp({ q: m[1] });"
-          },
-          {
-            "sentence": "The 'active' test only checks the answer is ok; it does not verify the answer comes through the function named by api.js, which the doc claims.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (p.ended && p.code === 0 && !!o && o.ok === true) || false;"
-          },
-          {
-            "sentence": "Stale-lock handling (dead pid treated as free) is untested.",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "try { process.kill(pid, 0); return true; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "Undocumented reliance on an '_spiritPath' property and an api.js 'functions' mapping for resolving a verb to its function; neither is in the doc and the test does not check the mapping.",
-            "severity": 0.35,
-            "confidence": 0.55,
-            "quote": "const file = (at && at._spiritPath) || apiFiles(s.path)[apiFiles(s.path).length - 1];"
-          },
-          {
-            "sentence": "Several wait tests depend on W.waitMs set by an earlier test, so the 'about 3 s' test fails if the timeout test is skipped; the dependency is undocumented.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return (typeof W.waitMs === 'number' && W.waitMs >= TIMEOUT_S * 1000"
-          },
-          {
-            "sentence": "pointer() falls back to 0 on an unreadable or invalid pointer file, so the wait restarts at the first row; this recovery is untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return v && typeof v.since === 'number' && isFinite(v.since) ? v.since : 0;"
-          },
-          {
-            "sentence": "The 'path' and 'verb' dispatch with extra words (e.g. 'path a b', 'verb x=1') falls through to a generic no-such-command; untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "if (words[0] === 'verb' && words.length <= 2 && (words[1] || '').indexOf('=') === -1)"
-          },
-          {
-            "sentence": "A number argument that is not numeric (NaN) is returned as NaN; only 'five' is tested, not the empty or mixed case, and the doc says only that numbers are read as numbers.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "if (kind === 'number') return text.trim() === '' ? text : Number(text);"
-          },
-          {
-            "sentence": "arrive() is called without await in the wait tests, so the line may not be written before the wait starts; sloppy test and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "arrive(zz('ping', { x: 1 }));\n  const t0 = Date.now();"
-          },
-          {
-            "sentence": "The pointer write retry on EBUSY/EPERM loops up to POINTER_TRIES with Atomics.wait; only the chmod case is tested, and the retry-then-throw path is not documented.",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "if ((e.code !== 'EBUSY' && e.code !== 'EPERM') || n >= POINTER_TRIES) throw e;"
-          },
-          {
-            "sentence": "The there() helper converts any stat error into 'not there' silently; the error branch is untested.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": ".then(function (b) { return !(b && b.ok === false); }, function () { return false; });"
-          },
-          {
-            "sentence": "The 'printed' callback on the wait result is the only place the pointer is moved after printing; no test or doc describes this contract, and the console caller is not shown.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "printed: function () { movePointer(since, true); }"
-          },
-          {
-            "sentence": "Test helper call() swallows every network error into status 0, so a failed call is silently compared against a stale value.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "} catch (e) { return { status: 0, body: null }; }"
-          },
-          {
-            "sentence": "The doc claims 'a dot sequence' navigation and 'verb' usage brackets for optional arguments, but the usage bracket format is never asserted by a test.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return /\\?$/.test(rule) ? '[' + one + ']' : one;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc claims 'bundle op=get id=<n>' at spirit.auth finds a bundle added by 'bundle op=add' and an unknown id is refused; no test in the test file exercises spirit.auth or bundle.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "at spirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made"
+            },
+            {
+              "sentence": "Doc says the test runs the 'verb' check at spirit.nodeFacts, but the test runs it at the root (spirit) and never at spirit.nodeFacts.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "test.run('\"verb\" at the root, the spirit branch, lists its verbs in JSON'"
+            },
+            {
+              "sentence": "No test calls wait timeout with garbage values (0, 3.5, 'x', extra words), though the doc says it is refused for non-whole numbers above 0.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (words.length !== 2 || !Number.isInteger(n) || n <= 0) return Promise.resolve(refused(s, 'bad-argument'"
+            },
+            {
+              "sentence": "Doc claims 'card' at spirit.nodeFacts shows the node's own card; the test runs 'card' at the root instead.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "test.run('at the root, \"card\" executes spirit.card"
+            },
+            {
+              "sentence": "No test feeds garbage to the command processor: an open quote, a path with dots or slashes, or extra words after 'path'; the open-quote refusal is untested and undocumented.",
+              "severity": 0.65,
+              "confidence": 0.75,
+              "quote": "if (words === null) return Promise.resolve(refused(s, 'open-quote', 'a quote is left open: '"
+            },
+            {
+              "sentence": "The 'bad-argument' refusal for a verb word lacking name=value is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "if (eq < 1) return Promise.resolve(refused(s, 'bad-argument', 'not name=value: ' + words[i]));"
+            },
+            {
+              "sentence": "Doc says 'verb' at spirit.nodeFacts names its api.js sorted; no test covers spirit.nodeFacts at all.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "at spirit.nodeFacts the names its api.js gives, sorted"
+            },
+            {
+              "sentence": "The script's state() sanitizes a non-spirit or invalid path in node.json back to ROOT, and an invalid timeout to the default; no test or doc covers these recovery paths.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const p = s && typeof s.path === 'string' && (s.path === ROOT || s.path.indexOf(ROOT + '.') === 0) ? s.path : ROOT;"
+            },
+            {
+              "sentence": "Exported 'relative' is reachable through module.exports but no test calls it and the doc never mentions the exported interface.",
+              "severity": 0.45,
+              "confidence": 0.7,
+              "quote": "module.exports = { run: run, state: state, verbsAt: verbsAt, relative: relative, ROOT: ROOT, HISTORY_MAX: HISTORY_MAX };"
+            },
+            {
+              "sentence": "The shed notice (oldest row past the pointer) is an undocumented, untested reporting branch.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (oldest && Number(oldest.at) > s.since) notes.push({ shed: true, since: s.since, oldest: oldest.at });"
+            },
+            {
+              "sentence": "The backlog path that re-reads when rows reach WAIT_READ_MAX is untested, though the doc promises a wake reads every row past the pointer once.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (rows.length >= WAIT_READ_MAX) { setImmediate(look); return; }"
+            },
+            {
+              "sentence": "The 'already-waiting' refusal from liveLock (stale or live pid lock) is never triggered by a test and is not documented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (liveLock()) return Promise.resolve(refused(s, 'already-waiting', 'a wait already runs on this node'));"
+            },
+            {
+              "sentence": "The 'already-there' refusal for a duplicate wait add is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (s.waits.indexOf(text) !== -1) return Promise.resolve(refused(s, 'already-there'"
+            },
+            {
+              "sentence": "The 'no-such-wait' refusal for removing an unknown wait-row is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (at === -1) return Promise.resolve(refused(s, 'no-such-wait'"
+            },
+            {
+              "sentence": "Path names with illegal characters (e.g. '../x') are refused by NAME, but no test covers this garbage input.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!asked.every(function (n) { return NAME.test(n); })) return Promise.resolve(refused(s, 'no-such-path'"
+            },
+            {
+              "sentence": "The 'no-such-argument' refusal is never exercised by a test and is not in the doc.",
+              "severity": 0.45,
+              "confidence": 0.7,
+              "quote": "if (!Object.prototype.hasOwnProperty.call(rules, name)) return Promise.resolve(refused(s, 'no-such-argument'"
+            },
+            {
+              "sentence": "The 'no description of' error when a verb's .json is unreadable is untested.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "function () { return refused(s, 'no-such-verb', 'no description of ' + verb + ' at ' + s.path); }"
+            },
+            {
+              "sentence": "The 'wait add api=' test accepts any non-zero exit as refusal and does not check the bad-argument refusal the script returns; sloppy test.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (added.ended && added.code !== 0 && p.ended && p.out.indexOf('api=zzwait.ping') === -1) || false;"
+            },
+            {
+              "sentence": "Exported 'state' and 'verbsAt' are reachable through the exported interface, undocumented in the doc.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "module.exports = { run: run, state: state, verbsAt: verbsAt"
+            },
+            {
+              "sentence": "A yes/no argument given a non-boolean value (e.g. keep=maybe) is passed through as a string; untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (kind === 'boolean') return text === 'true' ? true : text === 'false' ? false : text;"
+            },
+            {
+              "sentence": "The served() fallback that queries the app search when not on a node is untested, and the doc does not mention it.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return Promise.resolve(appAsked).then(function () {\n      return spirit.app.searchApp({ q: m[1] });"
+            },
+            {
+              "sentence": "The 'active' test only checks the answer is ok; it does not verify the answer comes through the function named by api.js, which the doc claims.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (p.ended && p.code === 0 && !!o && o.ok === true) || false;"
+            },
+            {
+              "sentence": "Stale-lock handling (dead pid treated as free) is untested.",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "try { process.kill(pid, 0); return true; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "Undocumented reliance on an '_spiritPath' property and an api.js 'functions' mapping for resolving a verb to its function; neither is in the doc and the test does not check the mapping.",
+              "severity": 0.35,
+              "confidence": 0.55,
+              "quote": "const file = (at && at._spiritPath) || apiFiles(s.path)[apiFiles(s.path).length - 1];"
+            },
+            {
+              "sentence": "Several wait tests depend on W.waitMs set by an earlier test, so the 'about 3 s' test fails if the timeout test is skipped; the dependency is undocumented.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "return (typeof W.waitMs === 'number' && W.waitMs >= TIMEOUT_S * 1000"
+            },
+            {
+              "sentence": "pointer() falls back to 0 on an unreadable or invalid pointer file, so the wait restarts at the first row; this recovery is untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "return v && typeof v.since === 'number' && isFinite(v.since) ? v.since : 0;"
+            },
+            {
+              "sentence": "The 'path' and 'verb' dispatch with extra words (e.g. 'path a b', 'verb x=1') falls through to a generic no-such-command; untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "if (words[0] === 'verb' && words.length <= 2 && (words[1] || '').indexOf('=') === -1)"
+            },
+            {
+              "sentence": "A number argument that is not numeric (NaN) is returned as NaN; only 'five' is tested, not the empty or mixed case, and the doc says only that numbers are read as numbers.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "if (kind === 'number') return text.trim() === '' ? text : Number(text);"
+            },
+            {
+              "sentence": "arrive() is called without await in the wait tests, so the line may not be written before the wait starts; sloppy test and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "arrive(zz('ping', { x: 1 }));\n  const t0 = Date.now();"
+            },
+            {
+              "sentence": "The pointer write retry on EBUSY/EPERM loops up to POINTER_TRIES with Atomics.wait; only the chmod case is tested, and the retry-then-throw path is not documented.",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "if ((e.code !== 'EBUSY' && e.code !== 'EPERM') || n >= POINTER_TRIES) throw e;"
+            },
+            {
+              "sentence": "The there() helper converts any stat error into 'not there' silently; the error branch is untested.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": ".then(function (b) { return !(b && b.ok === false); }, function () { return false; });"
+            },
+            {
+              "sentence": "The 'printed' callback on the wait result is the only place the pointer is moved after printing; no test or doc describes this contract, and the console caller is not shown.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "printed: function () { movePointer(since, true); }"
+            },
+            {
+              "sentence": "Test helper call() swallows every network error into status 0, so a failed call is silently compared against a stale value.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "} catch (e) { return { status: 0, body: null }; }"
+            },
+            {
+              "sentence": "The doc claims 'a dot sequence' navigation and 'verb' usage brackets for optional arguments, but the usage bracket format is never asserted by a test.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return /\\?$/.test(rule) ? '[' + one + ']' : one;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

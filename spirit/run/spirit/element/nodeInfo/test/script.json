@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/nodeInfo/script.js",
-        "hash": "3c94ca3b29f5b37fcc0b9646b1c6910db71aac81d99fc8bd59d48af8c29e5913",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906349538,
-          "executionTime": 42939,
-          "tokensIn": 27133,
-          "tokensOut": 9718
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the relays handed to the forms are only rows claimed or owned whose roll names the relay's key, but the script pushes every relay row and the test asserts all four rows, including unclaimed B, are handed over",
-            "severity": 0.9,
-            "confidence": 0.85,
-            "quote": "gets.forEach(function (g) { if (!g || !g.ok || !g.relay) return; rows.push(g.relay);"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/nodeInfo/script.js",
+          "hash": "3c94ca3b29f5b37fcc0b9646b1c6910db71aac81d99fc8bd59d48af8c29e5913",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906349538,
+            "executionTime": 42939,
+            "tokensIn": 27133,
+            "tokensOut": 9718
           },
-          {
-            "sentence": "Doc says the email form picks among relays with pick: 'seated', but the script passes no pick and the test asserts no pick is present",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "drawForm('email', 'spirit/element/joinForm/script.js', 'email', { relays: relays });"
-          },
-          {
-            "sentence": "Doc says no answer is said as node.card did not answer, but the script says spirit.card did not answer",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "say((card && card.error) || 'spirit.card did not answer');"
-          },
-          {
-            "sentence": "Test title says it asks spirit.relay.status once with an empty string, but the assertions check contact.search with relay and keep set to true",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "test.run('it asks spirit.relay.status once, with an empty string'"
-          },
-          {
-            "sentence": "No test calls create with garbage arguments such as a null container, a non-object opts, or a missing container, though the script dereferences container.innerHTML directly",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "made = NI.create(host, {});"
-          },
-          {
-            "sentence": "Doc says the card is asked through spirit.required.spirit.node.api.card, but the script asks s.card({}) through spirit/script.js and the test stubs spirit.card on the spirit branch",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "return s.card({});"
-          },
-          {
-            "sentence": "Dead code: relaysOf computes name, ownedUrls, claimedUrls, mustPick, relayStatus and more, none of which nodeInfo reads, and the doc does not mark them for removal",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "mustPick: ownedUrls.length > 1, relayStatus: relayStatus, more: !!s.more };"
-          },
-          {
-            "sentence": "The rotate fill calls keepAnswer for rotateKey.js with no rejection handler, so a refused dialog file is unhandled and no test provokes it",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return keepAnswer('spirit/element/rotateKey/script.js').then(function () {"
-          },
-          {
-            "sentence": "The test pressing the rotate button rotates nothing only scans recorded call names for rotate and never checks the rotation recorder, so it is weakly verified",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return (w.calls.filter(function (c) { return /rotate/i.test(c.name); }).length === 0) ? true : false;"
-          },
-          {
-            "sentence": "The test titled the email form stands above the face form only checks each form's host slot, never the order, so the claim is untested",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "join.host === w.slot(host, 'email') && face.host === w.slot(host, 'face')"
-          },
-          {
-            "sentence": "Doc claims each form holds a contact watch (rule/8), and no test verifies a contact watch exists",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "each holds a contact watch, rule/8"
-          },
-          {
-            "sentence": "Doc says the card is kept in spirit.required.spirit.data.node.data.card, but the script keeps it through ANSWER client.card.keep and the test checks spiritBranch.client, a different location",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "ANSWER['spirit/script.js'].client.card.keep(card);"
-          },
-          {
-            "sentence": "Doc names the export as spirit.elements.nodeInfo, while the script only exports create via module.exports and the tests read spirit.element.nodeInfo",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "module.exports = { create: create };"
-          },
-          {
-            "sentence": "Dead parameter: relaysOf takes name but loadRelays always passes an empty string, so the name path is unreachable and undocumented",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "relaysOf(s, '')"
-          },
-          {
-            "sentence": "Redundant top-level keepAnswer preloads duplicate the panel, changeMyLabel, changeMyDescription and rowForm loads done again in parts, undocumented",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/panel/script.js');"
-          },
-          {
-            "sentence": "After destroy, stack is null, so a rotate press still calls stack.open and throws a TypeError; the listener is never removed and no test covers it",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "var into = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };"
-          },
-          {
-            "sentence": "Doc says the tests live in nodeInfo-forms.js, nodeInfo-parts.js and nodeInfo-rotate.js, but the test file inlines all parts and no such files are referenced",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "(once `./nodeInfo-rotate.js`)"
-          },
-          {
-            "sentence": "Rotate-part tests return false whenever the scratch node or Chrome is missing instead of skipping, so a broken precondition is reported as failure of each check, and this masking is not documented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!N || !N.up) return false;"
-          },
-          {
-            "sentence": "Test for destroy checks that both forms were destroyed but not that destroy is idempotent or safe to call twice, which is not tested anywhere",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "destroy: function () {\n        gone = true;"
-          },
-          {
-            "sentence": "Doc requires that a part refused says Info could not be loaded, but the test covers only changeMyLabel refusal, and a missing ANSWER for joinForm or faceForm is silently skipped with no test",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "if (!F) return;"
-          },
-          {
-            "sentence": "The relay-table, push and rename absence test relies on grepping source text for names instead of behaviour, so it can pass while behaviour exists",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "!/What each relay calls you/.test(SRC) && !/infoDrawRelays|infoPush|infoPushed|rename\\s*:/.test(SRC)"
-          },
-          {
-            "sentence": "Test title has typos and an unclear claim: 'offers one relays with with a faceable mark', so the title misstates what is checked",
-            "severity": 0.1,
-            "confidence": 0.4,
-            "quote": "the face form offers one relays with with a faceable mark"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the relays handed to the forms are only rows claimed or owned whose roll names the relay's key, but the script pushes every relay row and the test asserts all four rows, including unclaimed B, are handed over",
+              "severity": 0.9,
+              "confidence": 0.85,
+              "quote": "gets.forEach(function (g) { if (!g || !g.ok || !g.relay) return; rows.push(g.relay);"
+            },
+            {
+              "sentence": "Doc says the email form picks among relays with pick: 'seated', but the script passes no pick and the test asserts no pick is present",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "drawForm('email', 'spirit/element/joinForm/script.js', 'email', { relays: relays });"
+            },
+            {
+              "sentence": "Doc says no answer is said as node.card did not answer, but the script says spirit.card did not answer",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "say((card && card.error) || 'spirit.card did not answer');"
+            },
+            {
+              "sentence": "Test title says it asks spirit.relay.status once with an empty string, but the assertions check contact.search with relay and keep set to true",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "test.run('it asks spirit.relay.status once, with an empty string'"
+            },
+            {
+              "sentence": "No test calls create with garbage arguments such as a null container, a non-object opts, or a missing container, though the script dereferences container.innerHTML directly",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "made = NI.create(host, {});"
+            },
+            {
+              "sentence": "Doc says the card is asked through spirit.required.spirit.node.api.card, but the script asks s.card({}) through spirit/script.js and the test stubs spirit.card on the spirit branch",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "return s.card({});"
+            },
+            {
+              "sentence": "Dead code: relaysOf computes name, ownedUrls, claimedUrls, mustPick, relayStatus and more, none of which nodeInfo reads, and the doc does not mark them for removal",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "mustPick: ownedUrls.length > 1, relayStatus: relayStatus, more: !!s.more };"
+            },
+            {
+              "sentence": "The rotate fill calls keepAnswer for rotateKey.js with no rejection handler, so a refused dialog file is unhandled and no test provokes it",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return keepAnswer('spirit/element/rotateKey/script.js').then(function () {"
+            },
+            {
+              "sentence": "The test pressing the rotate button rotates nothing only scans recorded call names for rotate and never checks the rotation recorder, so it is weakly verified",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return (w.calls.filter(function (c) { return /rotate/i.test(c.name); }).length === 0) ? true : false;"
+            },
+            {
+              "sentence": "The test titled the email form stands above the face form only checks each form's host slot, never the order, so the claim is untested",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "join.host === w.slot(host, 'email') && face.host === w.slot(host, 'face')"
+            },
+            {
+              "sentence": "Doc claims each form holds a contact watch (rule/8), and no test verifies a contact watch exists",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "each holds a contact watch, rule/8"
+            },
+            {
+              "sentence": "Doc says the card is kept in spirit.required.spirit.data.node.data.card, but the script keeps it through ANSWER client.card.keep and the test checks spiritBranch.client, a different location",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "ANSWER['spirit/script.js'].client.card.keep(card);"
+            },
+            {
+              "sentence": "Doc names the export as spirit.elements.nodeInfo, while the script only exports create via module.exports and the tests read spirit.element.nodeInfo",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "module.exports = { create: create };"
+            },
+            {
+              "sentence": "Dead parameter: relaysOf takes name but loadRelays always passes an empty string, so the name path is unreachable and undocumented",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "relaysOf(s, '')"
+            },
+            {
+              "sentence": "Redundant top-level keepAnswer preloads duplicate the panel, changeMyLabel, changeMyDescription and rowForm loads done again in parts, undocumented",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/panel/script.js');"
+            },
+            {
+              "sentence": "After destroy, stack is null, so a rotate press still calls stack.open and throws a TypeError; the listener is never removed and no test covers it",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "var into = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };"
+            },
+            {
+              "sentence": "Doc says the tests live in nodeInfo-forms.js, nodeInfo-parts.js and nodeInfo-rotate.js, but the test file inlines all parts and no such files are referenced",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "(once `./nodeInfo-rotate.js`)"
+            },
+            {
+              "sentence": "Rotate-part tests return false whenever the scratch node or Chrome is missing instead of skipping, so a broken precondition is reported as failure of each check, and this masking is not documented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!N || !N.up) return false;"
+            },
+            {
+              "sentence": "Test for destroy checks that both forms were destroyed but not that destroy is idempotent or safe to call twice, which is not tested anywhere",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "destroy: function () {\n        gone = true;"
+            },
+            {
+              "sentence": "Doc requires that a part refused says Info could not be loaded, but the test covers only changeMyLabel refusal, and a missing ANSWER for joinForm or faceForm is silently skipped with no test",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "if (!F) return;"
+            },
+            {
+              "sentence": "The relay-table, push and rename absence test relies on grepping source text for names instead of behaviour, so it can pass while behaviour exists",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "!/What each relay calls you/.test(SRC) && !/infoDrawRelays|infoPush|infoPushed|rename\\s*:/.test(SRC)"
+            },
+            {
+              "sentence": "Test title has typos and an unclear claim: 'offers one relays with with a faceable mark', so the title misstates what is checked",
+              "severity": 0.1,
+              "confidence": 0.4,
+              "quote": "the face form offers one relays with with a faceable mark"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

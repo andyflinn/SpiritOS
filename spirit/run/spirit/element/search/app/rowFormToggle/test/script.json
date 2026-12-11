@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/app/rowFormToggle/script.js",
-        "hash": "60e7babd032f57de9a3790cb5ad4a2a427f6f081e2f6419a3844fd6945eb8cb3",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906804788,
-          "executionTime": 19798,
-          "tokensIn": 4606,
-          "tokensOut": 4432
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says a set with the state and words it already shows draws nothing, but no test checks this early return.",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "if (nextOn === on && nextWords === words) return;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/app/rowFormToggle/script.js",
+          "hash": "60e7babd032f57de9a3790cb5ad4a2a427f6f081e2f6419a3844fd6945eb8cb3",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906804788,
+            "executionTime": 19798,
+            "tokensIn": 4606,
+            "tokensOut": 4432
           },
-          {
-            "sentence": "No test calls create or set with garbage arguments (null host, non-function press, non-boolean on, null words).",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "function create(host, options) {"
-          },
-          {
-            "sentence": "set with on=false is never tested; only set(true, ...) is exercised, so the off redraw path is unverified.",
-            "severity": 0.5,
-            "confidence": 0.9,
-            "quote": "set: function (now, said) {"
-          },
-          {
-            "sentence": "Doc says the toggle acts exactly like the detail's two switches, but no test compares it with appSelector:detail.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "Andy: *\"it acts exactly like the two toggle switches in appSelector:detail.\"*"
-          },
-          {
-            "sentence": "create reads ANSWER for rowForm and icon without checking they have loaded, so an async or failed load throws a TypeError; neither the doc nor a test covers this.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "var f = ANSWER['spirit/element/rowForm/script.js'].create(root, {"
-          },
-          {
-            "sentence": "keepAnswer swallows load rejections silently; no test provokes a failed rowForm or icon load, and the doc does not mention it.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "set called without a words argument (said undefined keeps the old words) is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "var nextWords = said !== undefined ? String(said == null ? '' : said) : words;"
-          },
-          {
-            "sentence": "Optional defaults (on false, words '') and an absent press are undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "var on = o.on === true;"
-          },
-          {
-            "sentence": "The icon script is loaded only if window.spirit.requireScript exists, yet create always uses it; this hidden dependency is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');"
-          },
-          {
-            "sentence": "The press wrapper silently returns undefined when press is not a function; this behaviour is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "press: function () { return typeof o.press === 'function' ? o.press() : undefined; }"
-          },
-          {
-            "sentence": "Busy-state tests rely on a setTimeout(r, 0) wait for the promise to settle, which is timing-sloppy and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: btn.disabled"
-          },
-          {
-            "sentence": "Doc names the export as spirit.required.spirit.element.search.app.rowFormToggle.create, but the test reaches it as spirit.element.search.app.rowFormToggle.create.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "`spirit.required.spirit.element.search.app.rowFormToggle.create(host, { on, words, press })`"
-          },
-          {
-            "sentence": "Test checks the form count by the .shell-row-form class and the busy state by .shell-busy, coupling it to rowForm internals; the doc does not note this dependency.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "forms: b.querySelectorAll(\".shell-row-form\").length"
-          },
-          {
-            "sentence": "Doc says destroy empties its host, but does not say what happens to a press still pending at destroy; no test covers that case.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "destroy: function () { host.innerHTML = ''; },"
-          },
-          {
-            "sentence": "The rowForm's dedicated error path that the doc relies on for the busy button is not provoked by any test with a rejected press answer.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "return new Promise(function (r) { window.__letGo = r; });"
-          },
-          {
-            "sentence": "Test for an unanswered press creates host #tw and never removes it; the leftover DOM is undocumented and can affect later tests.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "var b = document.createElement(\"div\"); b.id = \"tw\"; document.body.appendChild(b);"
-          },
-          {
-            "sentence": "The off-state test passes if the text merely contains 🔴 anywhere, which is weaker than checking the icon element itself.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "return off.text.indexOf('🔴') !== -1 && off.button === '🟢' ? true : false;"
-          },
-          {
-            "sentence": "The string-typed words coercion (String of non-string values) is undocumented and untested.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "var words = String(o.words == null ? '' : o.words);"
-          },
-          {
-            "sentence": "No test checks that set after destroy is harmless or that destroy leaves other host children intact.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "destroy: function () { host.innerHTML = ''; },"
-          },
-          {
-            "sentence": "Doc says a press changes nothing by itself, but the only check is one click with no set; the test does not verify that the press leaves the root DOM unchanged.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "await chrome.evaluate('document.querySelector(\"#t button\").click(); 1');"
-          },
-          {
-            "sentence": "The root style overflow hidden line is undocumented and untested.",
-            "severity": 0.1,
-            "confidence": 0.4,
-            "quote": "if (root.style) root.style.overflow = 'hidden';"
-          },
-          {
-            "sentence": "Doc claims the toggle is configurable with a description, yet the test only checks words text and never a changed description after set.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "Andy: *\"it is configurable with a description of what is being toggled.\"*"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says a set with the state and words it already shows draws nothing, but no test checks this early return.",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "if (nextOn === on && nextWords === words) return;"
+            },
+            {
+              "sentence": "No test calls create or set with garbage arguments (null host, non-function press, non-boolean on, null words).",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "function create(host, options) {"
+            },
+            {
+              "sentence": "set with on=false is never tested; only set(true, ...) is exercised, so the off redraw path is unverified.",
+              "severity": 0.5,
+              "confidence": 0.9,
+              "quote": "set: function (now, said) {"
+            },
+            {
+              "sentence": "Doc says the toggle acts exactly like the detail's two switches, but no test compares it with appSelector:detail.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "Andy: *\"it acts exactly like the two toggle switches in appSelector:detail.\"*"
+            },
+            {
+              "sentence": "create reads ANSWER for rowForm and icon without checking they have loaded, so an async or failed load throws a TypeError; neither the doc nor a test covers this.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "var f = ANSWER['spirit/element/rowForm/script.js'].create(root, {"
+            },
+            {
+              "sentence": "keepAnswer swallows load rejections silently; no test provokes a failed rowForm or icon load, and the doc does not mention it.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "set called without a words argument (said undefined keeps the old words) is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "var nextWords = said !== undefined ? String(said == null ? '' : said) : words;"
+            },
+            {
+              "sentence": "Optional defaults (on false, words '') and an absent press are undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "var on = o.on === true;"
+            },
+            {
+              "sentence": "The icon script is loaded only if window.spirit.requireScript exists, yet create always uses it; this hidden dependency is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');"
+            },
+            {
+              "sentence": "The press wrapper silently returns undefined when press is not a function; this behaviour is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "press: function () { return typeof o.press === 'function' ? o.press() : undefined; }"
+            },
+            {
+              "sentence": "Busy-state tests rely on a setTimeout(r, 0) wait for the promise to settle, which is timing-sloppy and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: btn.disabled"
+            },
+            {
+              "sentence": "Doc names the export as spirit.required.spirit.element.search.app.rowFormToggle.create, but the test reaches it as spirit.element.search.app.rowFormToggle.create.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "`spirit.required.spirit.element.search.app.rowFormToggle.create(host, { on, words, press })`"
+            },
+            {
+              "sentence": "Test checks the form count by the .shell-row-form class and the busy state by .shell-busy, coupling it to rowForm internals; the doc does not note this dependency.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "forms: b.querySelectorAll(\".shell-row-form\").length"
+            },
+            {
+              "sentence": "Doc says destroy empties its host, but does not say what happens to a press still pending at destroy; no test covers that case.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "destroy: function () { host.innerHTML = ''; },"
+            },
+            {
+              "sentence": "The rowForm's dedicated error path that the doc relies on for the busy button is not provoked by any test with a rejected press answer.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "return new Promise(function (r) { window.__letGo = r; });"
+            },
+            {
+              "sentence": "Test for an unanswered press creates host #tw and never removes it; the leftover DOM is undocumented and can affect later tests.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "var b = document.createElement(\"div\"); b.id = \"tw\"; document.body.appendChild(b);"
+            },
+            {
+              "sentence": "The off-state test passes if the text merely contains 🔴 anywhere, which is weaker than checking the icon element itself.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "return off.text.indexOf('🔴') !== -1 && off.button === '🟢' ? true : false;"
+            },
+            {
+              "sentence": "The string-typed words coercion (String of non-string values) is undocumented and untested.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "var words = String(o.words == null ? '' : o.words);"
+            },
+            {
+              "sentence": "No test checks that set after destroy is harmless or that destroy leaves other host children intact.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "destroy: function () { host.innerHTML = ''; },"
+            },
+            {
+              "sentence": "Doc says a press changes nothing by itself, but the only check is one click with no set; the test does not verify that the press leaves the root DOM unchanged.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "await chrome.evaluate('document.querySelector(\"#t button\").click(); 1');"
+            },
+            {
+              "sentence": "The root style overflow hidden line is undocumented and untested.",
+              "severity": 0.1,
+              "confidence": 0.4,
+              "quote": "if (root.style) root.style.overflow = 'hidden';"
+            },
+            {
+              "sentence": "Doc claims the toggle is configurable with a description, yet the test only checks words text and never a changed description after set.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "Andy: *\"it is configurable with a description of what is being toggled.\"*"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

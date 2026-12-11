@@ -1,113 +1,115 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/type/string/signature/script.js",
-        "hash": "e35116d0847efda0e214f9c61e3cb8e1fd386966b48bc1627d32ee3a1a97cbfa",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796948668450,
-          "executionTime": 14754,
-          "tokensIn": 2654,
-          "tokensOut": 3101
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "ruleDescription is exported and reachable through the interface but has no test and is not documented in the spec",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "ruleDescription: function () { return 'a signature: 64 bytes in base64, 86 base64 characters and =='; }"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/type/string/signature/script.js",
+          "hash": "e35116d0847efda0e214f9c61e3cb8e1fd386966b48bc1627d32ee3a1a97cbfa",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796948668450,
+            "executionTime": 14754,
+            "tokensIn": 2654,
+            "tokensOut": 3101
           },
-          {
-            "sentence": "MAX_BYTES is exported but never used by isValid or any other code, so it is dead code not marked for removal",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "var MAX_BYTES = 88;"
-          },
-          {
-            "sentence": "MAX_BYTES is an exported item with no test and no documentation",
-            "severity": 0.4,
-            "confidence": 0.85,
-            "quote": "MAX_BYTES: MAX_BYTES,"
-          },
-          {
-            "sentence": "FORM is an exported item with no test and no documentation",
-            "severity": 0.4,
-            "confidence": 0.85,
-            "quote": "FORM: FORM,"
-          },
-          {
-            "sentence": "The error messages thrown by isValid (e.g. 'a signature is a string') are not verified by any test, and the spec does not mention them",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "if (typeof v !== 'string') no('a signature is a string');"
-          },
-          {
-            "sentence": "The spec header names the file as spirit/type/string/signature/test/script.js, but the subject under test is spirit/type/string/signature/script.js",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "# spirit/type/string/signature/test/script.js"
-          },
-          {
-            "sentence": "The spec says the type is for 'one for every signed argument on node and relay alike', a claim no test verifies",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "one for every signed argument on node and relay alike"
-          },
-          {
-            "sentence": "The test suite calls auth.sign and generateIdentity at module load outside any test.run, so a failure there crashes the whole file, undocumented",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "const SIGNED = (function () {"
-          },
-          {
-            "sentence": "Garbage-argument coverage is partial: no test for booleans, NaN, functions, symbols, Buffers, arrays, or 86-character strings with wrong padding such as '=A' endings, and the spec does not say so",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "return [undefined, null, 7, { sig: SIGNED[0] }].every(throws) || false;"
-          },
-          {
-            "sentence": "The test never checks the false branch of isValid; the only non-throwing outcome tested is true, and the spec says it answers true without noting this",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return SIGNED.every(function (v) { return T.isValid(v) === true; }) || false;"
-          },
-          {
-            "sentence": "The browser fallback branch of the module wrapper (window / globalThis) is reachable but neither tested nor documented",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The test 'exists and loads' swallows the load exception and sets T to null, hiding the cause of failure; the spec does not mention this",
-            "severity": 0.2,
-            "confidence": 0.45,
-            "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "defaultValue is only checked to pass isValid; its type and exact value are not tested, and the spec does not say so",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "defaultValue: function () { return 'A'.repeat(86) + '=='; },"
-          },
-          {
-            "sentence": "The FORM regex accepts non-canonical base64 (unused trailing bits in the last character), yet the spec claims the rule is exactly 64 bytes, and no test or doc covers this sloppiness",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "var FORM = /^[A-Za-z0-9+/]{86}==$/;"
-          },
-          {
-            "sentence": "The test suite depends on spirit/relayAuth/script.js to create its fixtures, so it fails if that module breaks, and the spec does not note this coupling beyond naming it",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const auth = LOADER.requireScript('spirit/relayAuth/script.js');"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "ruleDescription is exported and reachable through the interface but has no test and is not documented in the spec",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "ruleDescription: function () { return 'a signature: 64 bytes in base64, 86 base64 characters and =='; }"
+            },
+            {
+              "sentence": "MAX_BYTES is exported but never used by isValid or any other code, so it is dead code not marked for removal",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "var MAX_BYTES = 88;"
+            },
+            {
+              "sentence": "MAX_BYTES is an exported item with no test and no documentation",
+              "severity": 0.4,
+              "confidence": 0.85,
+              "quote": "MAX_BYTES: MAX_BYTES,"
+            },
+            {
+              "sentence": "FORM is an exported item with no test and no documentation",
+              "severity": 0.4,
+              "confidence": 0.85,
+              "quote": "FORM: FORM,"
+            },
+            {
+              "sentence": "The error messages thrown by isValid (e.g. 'a signature is a string') are not verified by any test, and the spec does not mention them",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "if (typeof v !== 'string') no('a signature is a string');"
+            },
+            {
+              "sentence": "The spec header names the file as spirit/type/string/signature/test/script.js, but the subject under test is spirit/type/string/signature/script.js",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "# spirit/type/string/signature/test/script.js"
+            },
+            {
+              "sentence": "The spec says the type is for 'one for every signed argument on node and relay alike', a claim no test verifies",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "one for every signed argument on node and relay alike"
+            },
+            {
+              "sentence": "The test suite calls auth.sign and generateIdentity at module load outside any test.run, so a failure there crashes the whole file, undocumented",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "const SIGNED = (function () {"
+            },
+            {
+              "sentence": "Garbage-argument coverage is partial: no test for booleans, NaN, functions, symbols, Buffers, arrays, or 86-character strings with wrong padding such as '=A' endings, and the spec does not say so",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "return [undefined, null, 7, { sig: SIGNED[0] }].every(throws) || false;"
+            },
+            {
+              "sentence": "The test never checks the false branch of isValid; the only non-throwing outcome tested is true, and the spec says it answers true without noting this",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return SIGNED.every(function (v) { return T.isValid(v) === true; }) || false;"
+            },
+            {
+              "sentence": "The browser fallback branch of the module wrapper (window / globalThis) is reachable but neither tested nor documented",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The test 'exists and loads' swallows the load exception and sets T to null, hiding the cause of failure; the spec does not mention this",
+              "severity": 0.2,
+              "confidence": 0.45,
+              "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "defaultValue is only checked to pass isValid; its type and exact value are not tested, and the spec does not say so",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "defaultValue: function () { return 'A'.repeat(86) + '=='; },"
+            },
+            {
+              "sentence": "The FORM regex accepts non-canonical base64 (unused trailing bits in the last character), yet the spec claims the rule is exactly 64 bytes, and no test or doc covers this sloppiness",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "var FORM = /^[A-Za-z0-9+/]{86}==$/;"
+            },
+            {
+              "sentence": "The test suite depends on spirit/relayAuth/script.js to create its fixtures, so it fails if that module breaks, and the spec does not note this coupling beyond naming it",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const auth = LOADER.requireScript('spirit/relayAuth/script.js');"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

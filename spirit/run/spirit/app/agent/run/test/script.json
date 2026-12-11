@@ -1,477 +1,479 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/agent/run/script.js",
-        "hash": "3f1996c6a167253742b6cad29610a51077a251acf38cec457536eaa28e49f519",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796948116397,
-          "executionTime": 34662,
-          "tokensIn": 29339,
-          "tokensOut": 1710
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/agent/run/script.js",
+          "hash": "3f1996c6a167253742b6cad29610a51077a251acf38cec457536eaa28e49f519",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796948116397,
+            "executionTime": 34662,
+            "tokensIn": 29339,
+            "tokensOut": 1710
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the test covers only a handful of behaviours; the test file also covers files with @word substitution and .js comment stripping (stripComments), none of it documented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "a .js file named in files is put in without its comments"
+            },
+            {
+              "sentence": "Time budget, 'too slow' callback and the already-running refusal (one run per callback verb) are tested but not documented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "throw refuse('already-running'"
+            },
+            {
+              "sentence": "Oversized-answer handling (trimmedJson list cutting, the cap request to the first model, cutToFit) is tested but not described in the doc",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "an answer longer than the payload limit is sent to the first model of the rated list"
+            },
+            {
+              "sentence": "Model choice by useProbability, ordering, fallback to the next model, busy and not-loaded handling are tested but not in the doc; the doc says they are tested elsewhere (../../job/test/) while this test file does them",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "A run that picks a model by its use probability, and the reply it wraps for its callback (goal/G49.51), are asked of a scratch node, in `../../job/test/`"
+            },
+            {
+              "sentence": "The doc does not mention the JSON-mode fallback: a non-JSON reply makes the run try the next model; fenced JSON is accepted; a bare number is rejected",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "its reply is no JSON object or array"
+            },
+            {
+              "sentence": "Doc says the run tests need no node, but the test file starts a scratch node and a stand-in server",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "asked on its own with no node"
+            },
+            {
+              "sentence": "Callback retry for an unreachable app (surelyNotArrived, 60s retry) and the 'Not delivered' follow-up are tested but undocumented; the doc's 'not covered' remark only mentions refused/timed-out",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "Not covered: that a refused or a timed-out callback is not repeated."
+            },
+            {
+              "sentence": "The jobFile function is exported through runs() and is parsed from the job file name, but the doc doesn't mention it; its refusals are only tested through the node",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return { run: run, jobFile: jobFile };"
+            },
+            {
+              "sentence": "The doc says the test must try bad arguments, but no test calls run with garbage like a null callback, a non-object values, or an invalid job; the direct tests call run with a missing callback only via valid shapes",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "A run that starts on bad arguments"
+            },
+            {
+              "sentence": "The visible() filter that strips invisible characters is tested only for a few characters; the sanitising behaviour is not in the doc",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "characters a chat line refuses are taken out of the answer"
+            },
+            {
+              "sentence": "The token usage (tokensIn/tokensOut) and the temperature/maxTokens pass-through are tested but not documented",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (job.temperature >= 0) body.temperature = job.temperature;"
+            },
+            {
+              "sentence": "Doc says 'The jobs here hold no model', but the test file runs jobs against stand-in models",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "The jobs here hold no model (box v15, point 2)."
+            },
+            {
+              "sentence": "The doc says the not-repeated case is not covered, yet the script repeats on surelyNotArrived and sends a second 'not answered' callback on refusal; the second delivery is only partly tested",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "if (refused(e) && !surelyNotArrived(e)) return made({ head: Object.assign({}, head, { mode: 'not answered'"
+            },
+            {
+              "sentence": "The local test sets db: null, so the model-reading failure branch ('the models could not be read') is reached but never asserted; the 'no model rated' path is tested only via the node",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "head.why = 'the models could not be read: '"
+            },
+            {
+              "sentence": "Test for the callback that names no verb is sloppy: the count of published items is only bounded between 2 and 4, and a retry is not exercised",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "published.length >= 2 && published.length <= 4"
+            },
+            {
+              "sentence": "The test of the code-stripping check uses source regexes, a brittle and sloppy check of 'no hand check'; undocumented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "!/typeof a\\.values\\[k\\]/.test(SOURCE)"
+            },
+            {
+              "sentence": "Dead or unreachable code: the `made` counter is shadowed by the inner function `made` in callBack, and the `if (!found)` branch is only exercised via zzNoBranch",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "let made = 0;"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the test covers only a handful of behaviours; the test file also covers files with @word substitution and .js comment stripping (stripComments), none of it documented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "a .js file named in files is put in without its comments"
+        {
+          "script": "spirit/app/agent/run/script.js",
+          "hash": "60c373a97bbf792f800c6c74629dd6e549ed77198c6f4119f5e90e86c5275c17",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903131210,
+            "executionTime": 25364,
+            "tokensIn": 28624,
+            "tokensOut": 5282
           },
-          {
-            "sentence": "Time budget, 'too slow' callback and the already-running refusal (one run per callback verb) are tested but not documented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "throw refuse('already-running'"
-          },
-          {
-            "sentence": "Oversized-answer handling (trimmedJson list cutting, the cap request to the first model, cutToFit) is tested but not described in the doc",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "an answer longer than the payload limit is sent to the first model of the rated list"
-          },
-          {
-            "sentence": "Model choice by useProbability, ordering, fallback to the next model, busy and not-loaded handling are tested but not in the doc; the doc says they are tested elsewhere (../../job/test/) while this test file does them",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "A run that picks a model by its use probability, and the reply it wraps for its callback (goal/G49.51), are asked of a scratch node, in `../../job/test/`"
-          },
-          {
-            "sentence": "The doc does not mention the JSON-mode fallback: a non-JSON reply makes the run try the next model; fenced JSON is accepted; a bare number is rejected",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "its reply is no JSON object or array"
-          },
-          {
-            "sentence": "Doc says the run tests need no node, but the test file starts a scratch node and a stand-in server",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "asked on its own with no node"
-          },
-          {
-            "sentence": "Callback retry for an unreachable app (surelyNotArrived, 60s retry) and the 'Not delivered' follow-up are tested but undocumented; the doc's 'not covered' remark only mentions refused/timed-out",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "Not covered: that a refused or a timed-out callback is not repeated."
-          },
-          {
-            "sentence": "The jobFile function is exported through runs() and is parsed from the job file name, but the doc doesn't mention it; its refusals are only tested through the node",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return { run: run, jobFile: jobFile };"
-          },
-          {
-            "sentence": "The doc says the test must try bad arguments, but no test calls run with garbage like a null callback, a non-object values, or an invalid job; the direct tests call run with a missing callback only via valid shapes",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "A run that starts on bad arguments"
-          },
-          {
-            "sentence": "The visible() filter that strips invisible characters is tested only for a few characters; the sanitising behaviour is not in the doc",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "characters a chat line refuses are taken out of the answer"
-          },
-          {
-            "sentence": "The token usage (tokensIn/tokensOut) and the temperature/maxTokens pass-through are tested but not documented",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (job.temperature >= 0) body.temperature = job.temperature;"
-          },
-          {
-            "sentence": "Doc says 'The jobs here hold no model', but the test file runs jobs against stand-in models",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "The jobs here hold no model (box v15, point 2)."
-          },
-          {
-            "sentence": "The doc says the not-repeated case is not covered, yet the script repeats on surelyNotArrived and sends a second 'not answered' callback on refusal; the second delivery is only partly tested",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "if (refused(e) && !surelyNotArrived(e)) return made({ head: Object.assign({}, head, { mode: 'not answered'"
-          },
-          {
-            "sentence": "The local test sets db: null, so the model-reading failure branch ('the models could not be read') is reached but never asserted; the 'no model rated' path is tested only via the node",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "head.why = 'the models could not be read: '"
-          },
-          {
-            "sentence": "Test for the callback that names no verb is sloppy: the count of published items is only bounded between 2 and 4, and a retry is not exercised",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "published.length >= 2 && published.length <= 4"
-          },
-          {
-            "sentence": "The test of the code-stripping check uses source regexes, a brittle and sloppy check of 'no hand check'; undocumented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "!/typeof a\\.values\\[k\\]/.test(SOURCE)"
-          },
-          {
-            "sentence": "Dead or unreachable code: the `made` counter is shadowed by the inner function `made` in callBack, and the `if (!found)` branch is only exercised via zzNoBranch",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "let made = 0;"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/agent/run/script.js",
-        "hash": "60c373a97bbf792f800c6c74629dd6e549ed77198c6f4119f5e90e86c5275c17",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903131210,
-          "executionTime": 25364,
-          "tokensIn": 28624,
-          "tokensOut": 5282
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The doc says the test is asked on its own with no node, but the test file starts a scratch node and two stand-in HTTP servers",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "Its test: `./script.js`, asked on its own with no node."
+            },
+            {
+              "sentence": "The exposed jobFile function is not mentioned in the doc and has no unit test of its own",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "return { run: run, jobFile: jobFile };"
+            },
+            {
+              "sentence": "Options timeBudget, maxTokens, temperature, json and files are reachable through run but never mentioned in the doc",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;"
+            },
+            {
+              "sentence": "The doc says the run is asked of a scratch node, yet the doc's 'What its test judges' section omits all node-level tests (model choice, busy, retries, JSON, budget), so most of the test file is undocumented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "## What its test judges"
+            },
+            {
+              "sentence": "Garbage arguments are not tested on run: a missing callback throws a TypeError instead of a refusal, and the refusal helper returns '' for any non-bad-request error, hiding it",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "const verb = String(a.callback.call);"
+            },
+            {
+              "sentence": "The 'no hand check' test only greps the source text for regexes and a function name, a sloppy proxy that does not test behaviour",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "return (!/typeof a\\.values\\[k\\]/.test(SOURCE) && !/\\{2,\\}\\)\\$\\/\\.test\\(c\\.call\\)/.test(SOURCE)"
+            },
+            {
+              "sentence": "Files named in 'files' are read from any path under RUN_ROOT with no '..' or absolute-path check, unlike jobFile which rejects '..'; reachable through the exposed run, and neither the doc nor any test covers it",
+              "severity": 0.9,
+              "confidence": 0.7,
+              "quote": "const text = FS.readFileSync(PATH.join(RUN_ROOT, named.file), 'utf8');"
+            },
+            {
+              "sentence": "No unit test provokes the already-running refusal; it is only checked in the node tests, undocumented in the doc",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (active[verb]) throw refuse('already-running', 'job: run: ' + verb + ' is already active"
+            },
+            {
+              "sentence": "The jobFile error paths (not JSON, not a job file, '..' segment, invalid cognitiveJob) are not exercised by any unit test",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!m || rel.split('/').indexOf('..') !== -1) throw refuse('bad-request'"
+            },
+            {
+              "sentence": "The 'given up and published' test accepts 2 to 4 published items and relies on a fixed 200 ms wait, so a lost or extra callback can pass",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return (n.length === published.length && published.length >= 2 && published.length <= 4) || false;"
+            },
+            {
+              "sentence": "The unit test calls no function other than run with garbage such as undefined job, numeric values or missing files, so the filled() and run() guards are not stress-tested",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const refusal = function (a, job) { try { R.run(a, job || JOB); return ''; }"
+            },
+            {
+              "sentence": "The 'variable given no value' test checks only indexOf('&word') and returns false silently when no refusal is thrown, so a wrong refusal reason passes or fails unnoticed",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return refusal({ values: {}, callback: callback() }).indexOf('&word') !== -1 || false;"
+            },
+            {
+              "sentence": "The doc's 'must try to break' asks to catch a lost callback, but the doc's 'Not covered' note leaves the retry of a refused or timed-out callback untested and undocumented as a risk",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "Not covered: that a refused or a timed-out callback is not repeated."
+            },
+            {
+              "sentence": "The timeBudget guard accepts any positive number (e.g. 1.5), while the doc and the node test imply whole seconds; the unit test does not check it",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;"
+            },
+            {
+              "sentence": "stripComments uses a heuristic regexAllowed and KEYWORD test that is not covered by any test for division, regex literals or template strings, so comments may be wrongly removed or kept",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const regexAllowed = function () { return last === '' || /[(,=:[!&|?{};+\\-*%<>~^]$/.test(last) || KEYWORD.test(last); };"
+            },
+            {
+              "sentence": "The try/catch around asked() is dead code: asked is async and cannot throw synchronously, so the active flag cleanup there never runs",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64, a.json === true); } catch (e) { clearTimeout(timer); free(); throw e; }"
+            },
+            {
+              "sentence": "The JSON trimming path (trimmedJson) and its fence handling have no unit test and their limit behaviour is not documented",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "for (let guard = 0; guard < 16 && escapedBytes(value) > room; guard += 1) {"
+            },
+            {
+              "sentence": "The 'a run answers {run} at once' test does not check that the run is refused on unfilled or non-text jobs, and its callbacks are named by a nonexistent verb so the test never exercises a real branch",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const one = R.run({ values: { word: 'w' }, callback: callback() }, JOB);"
+            },
+            {
+              "sentence": "Inner function 'made' inside callBack shadows the outer counter 'made', a confusing reuse that is undocumented and untested",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "function made(sent) {"
+            },
+            {
+              "sentence": "The visible() character filter (bad control and format characters) is only checked by one integration test and not by any unit test; its ranges are undocumented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const BAD = [[0x0, 0x8], [0xB, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD]"
+            },
+            {
+              "sentence": "The unit test with null db hits the models-read failure path, but this path and its 'the models could not be read' why are not in the doc or tested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "head.why = 'the models could not be read: ' + String((e && e.message) || e);"
+            },
+            {
+              "sentence": "The file-reading error for @files returns a bad-request whose message is not tested, and a missing file is not covered by any test",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "throw refuse('bad-request', 'job: run: the file ' + named.file + ' for @' + name + ' cannot be read');"
+            },
+            {
+              "sentence": "The loop in verbNamed never tries the one-part prefix and silently returns null, so a callback whose branch exists only at the top level is given up; this behaviour is undocumented",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "for (let k = parts.length - 1; k > 1; k -= 1) {"
+            },
+            {
+              "sentence": "The unit test's shared 'published' array is global and the test before it can publish, so the count assertion depends on test order",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "const published = [];"
+            },
+            {
+              "sentence": "The gap between the 'run answers {run} at once' claim and the busy-run and retry behaviour is undocumented: a run also publishes news via gaveUp on refused callbacks, which the doc omits",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "function gaveUp(callback, why) { ctx.publish({ agentGaveUp: { call: callback.call, why: why } }); }"
+            },
+            {
+              "sentence": "The doc claims the run holds no hand check of values, but the 'values' refusal of non-string values is only tested through checkArgs; the doc does not state which error is raised for a bad callback",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "values that are no names with their texts are refused by the verb file\\'s check"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The doc says the test is asked on its own with no node, but the test file starts a scratch node and two stand-in HTTP servers",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "Its test: `./script.js`, asked on its own with no node."
+        {
+          "script": "spirit/app/agent/run/script.js",
+          "hash": "60c373a97bbf792f800c6c74629dd6e549ed77198c6f4119f5e90e86c5275c17",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796887101724,
+            "executionTime": 35789,
+            "tokensIn": 28624,
+            "tokensOut": 8027
           },
-          {
-            "sentence": "The exposed jobFile function is not mentioned in the doc and has no unit test of its own",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "return { run: run, jobFile: jobFile };"
-          },
-          {
-            "sentence": "Options timeBudget, maxTokens, temperature, json and files are reachable through run but never mentioned in the doc",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;"
-          },
-          {
-            "sentence": "The doc says the run is asked of a scratch node, yet the doc's 'What its test judges' section omits all node-level tests (model choice, busy, retries, JSON, budget), so most of the test file is undocumented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "## What its test judges"
-          },
-          {
-            "sentence": "Garbage arguments are not tested on run: a missing callback throws a TypeError instead of a refusal, and the refusal helper returns '' for any non-bad-request error, hiding it",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "const verb = String(a.callback.call);"
-          },
-          {
-            "sentence": "The 'no hand check' test only greps the source text for regexes and a function name, a sloppy proxy that does not test behaviour",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "return (!/typeof a\\.values\\[k\\]/.test(SOURCE) && !/\\{2,\\}\\)\\$\\/\\.test\\(c\\.call\\)/.test(SOURCE)"
-          },
-          {
-            "sentence": "Files named in 'files' are read from any path under RUN_ROOT with no '..' or absolute-path check, unlike jobFile which rejects '..'; reachable through the exposed run, and neither the doc nor any test covers it",
-            "severity": 0.9,
-            "confidence": 0.7,
-            "quote": "const text = FS.readFileSync(PATH.join(RUN_ROOT, named.file), 'utf8');"
-          },
-          {
-            "sentence": "No unit test provokes the already-running refusal; it is only checked in the node tests, undocumented in the doc",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (active[verb]) throw refuse('already-running', 'job: run: ' + verb + ' is already active"
-          },
-          {
-            "sentence": "The jobFile error paths (not JSON, not a job file, '..' segment, invalid cognitiveJob) are not exercised by any unit test",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!m || rel.split('/').indexOf('..') !== -1) throw refuse('bad-request'"
-          },
-          {
-            "sentence": "The 'given up and published' test accepts 2 to 4 published items and relies on a fixed 200 ms wait, so a lost or extra callback can pass",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return (n.length === published.length && published.length >= 2 && published.length <= 4) || false;"
-          },
-          {
-            "sentence": "The unit test calls no function other than run with garbage such as undefined job, numeric values or missing files, so the filled() and run() guards are not stress-tested",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const refusal = function (a, job) { try { R.run(a, job || JOB); return ''; }"
-          },
-          {
-            "sentence": "The 'variable given no value' test checks only indexOf('&word') and returns false silently when no refusal is thrown, so a wrong refusal reason passes or fails unnoticed",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return refusal({ values: {}, callback: callback() }).indexOf('&word') !== -1 || false;"
-          },
-          {
-            "sentence": "The doc's 'must try to break' asks to catch a lost callback, but the doc's 'Not covered' note leaves the retry of a refused or timed-out callback untested and undocumented as a risk",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "Not covered: that a refused or a timed-out callback is not repeated."
-          },
-          {
-            "sentence": "The timeBudget guard accepts any positive number (e.g. 1.5), while the doc and the node test imply whole seconds; the unit test does not check it",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;"
-          },
-          {
-            "sentence": "stripComments uses a heuristic regexAllowed and KEYWORD test that is not covered by any test for division, regex literals or template strings, so comments may be wrongly removed or kept",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const regexAllowed = function () { return last === '' || /[(,=:[!&|?{};+\\-*%<>~^]$/.test(last) || KEYWORD.test(last); };"
-          },
-          {
-            "sentence": "The try/catch around asked() is dead code: asked is async and cannot throw synchronously, so the active flag cleanup there never runs",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64, a.json === true); } catch (e) { clearTimeout(timer); free(); throw e; }"
-          },
-          {
-            "sentence": "The JSON trimming path (trimmedJson) and its fence handling have no unit test and their limit behaviour is not documented",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "for (let guard = 0; guard < 16 && escapedBytes(value) > room; guard += 1) {"
-          },
-          {
-            "sentence": "The 'a run answers {run} at once' test does not check that the run is refused on unfilled or non-text jobs, and its callbacks are named by a nonexistent verb so the test never exercises a real branch",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const one = R.run({ values: { word: 'w' }, callback: callback() }, JOB);"
-          },
-          {
-            "sentence": "Inner function 'made' inside callBack shadows the outer counter 'made', a confusing reuse that is undocumented and untested",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "function made(sent) {"
-          },
-          {
-            "sentence": "The visible() character filter (bad control and format characters) is only checked by one integration test and not by any unit test; its ranges are undocumented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const BAD = [[0x0, 0x8], [0xB, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD]"
-          },
-          {
-            "sentence": "The unit test with null db hits the models-read failure path, but this path and its 'the models could not be read' why are not in the doc or tested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "head.why = 'the models could not be read: ' + String((e && e.message) || e);"
-          },
-          {
-            "sentence": "The file-reading error for @files returns a bad-request whose message is not tested, and a missing file is not covered by any test",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "throw refuse('bad-request', 'job: run: the file ' + named.file + ' for @' + name + ' cannot be read');"
-          },
-          {
-            "sentence": "The loop in verbNamed never tries the one-part prefix and silently returns null, so a callback whose branch exists only at the top level is given up; this behaviour is undocumented",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "for (let k = parts.length - 1; k > 1; k -= 1) {"
-          },
-          {
-            "sentence": "The unit test's shared 'published' array is global and the test before it can publish, so the count assertion depends on test order",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "const published = [];"
-          },
-          {
-            "sentence": "The gap between the 'run answers {run} at once' claim and the busy-run and retry behaviour is undocumented: a run also publishes news via gaveUp on refused callbacks, which the doc omits",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "function gaveUp(callback, why) { ctx.publish({ agentGaveUp: { call: callback.call, why: why } }); }"
-          },
-          {
-            "sentence": "The doc claims the run holds no hand check of values, but the 'values' refusal of non-string values is only tested through checkArgs; the doc does not state which error is raised for a bad callback",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "values that are no names with their texts are refused by the verb file\\'s check"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/agent/run/script.js",
-        "hash": "60c373a97bbf792f800c6c74629dd6e549ed77198c6f4119f5e90e86c5275c17",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796887101724,
-          "executionTime": 35789,
-          "tokensIn": 28624,
-          "tokensOut": 8027
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The doc says the test is asked on its own with no node, but the test file starts a scratch node, two HTTP stand-ins and a headless-browser helper.",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "asked on its own with no node"
-          },
-          {
-            "sentence": "The doc says the test judges only the unit checks, but the test file contains a large undocumented scratch-node block with about 60 end-to-end tests.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');"
-          },
-          {
-            "sentence": "The try/catch around asked() is dead code: asked is an async function, so it can never throw synchronously, and the doc does not mark it for removal.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64, a.json === true); } catch (e) { clearTimeout(timer); free(); throw e; }"
-          },
-          {
-            "sentence": "No test calls R.run with garbage arguments (no callback, a null or non-object argument); a missing callback throws an uncaught TypeError.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "const verb = String(a.callback.call);"
-          },
-          {
-            "sentence": "jobFile is an exported function on the returned object, but the doc never mentions it and the unit test never calls it directly.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return { run: run, jobFile: jobFile };"
-          },
-          {
-            "sentence": "The doc says a refused or timed-out callback is not repeated, but the script retries a surelyNotArrived callback for 60 seconds and the test file tests that retry.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (surelyNotArrived(e) && Date.now() < until) return new Promise(function (r) { setTimeout(r, RETRY_MS); }).then(once);"
-          },
-          {
-            "sentence": "The doc's 'must try to break' item of a run starting on bad arguments is not met: the unit tests only pass garbage through the verb file's checkArgs, never into R.run itself.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "const r = R.run({ values: { word: 'w' }, callback: callback() }, JOB);"
-          },
-          {
-            "sentence": "The one-run-per-callback-verb refusal ('already-running') is reachable and tested, but the doc does not document it.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (active[verb]) throw refuse('already-running', 'job: run: ' + verb + ' is already active"
-          },
-          {
-            "sentence": "The doc does not document the run options json, temperature, maxTokens, files, values and timeBudget, although the script reads them and tests cover them.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;"
-          },
-          {
-            "sentence": "The 'no hand check' test is a regex scan of the script's source text rather than a behavioural test, so it is fragile and says nothing about behaviour.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return (!/typeof a\\.values\\[k\\]/.test(SOURCE)"
-          },
-          {
-            "sentence": "A @word naming a file not listed in files is silently left in the prompt; the doc does not say so and no test covers it.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!named) return whole;"
-          },
-          {
-            "sentence": "Timing constants (BUDGET_SECONDS 600, RETRY_FOR_MS 60000, RETRY_MS, LIST_WAIT_MS 5000) govern observable behaviour but the doc does not state them.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "const BUDGET_SECONDS = 600;"
-          },
-          {
-            "sentence": "The given-up-callback test accepts anywhere from 2 to 4 published items, a loose check that would pass with duplicated news.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "published.length <= 4"
-          },
-          {
-            "sentence": "The inner function made shadows the outer counter made in runs, which is confusing and undocumented.",
-            "severity": 0.2,
-            "confidence": 0.6,
-            "quote": "function made(sent) {"
-          },
-          {
-            "sentence": "The shortening path, which asks a model to condense an oversized answer, is reachable but not documented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const capped = await askedOf(got.first, {}, 'Shorten the text below to under '"
-          },
-          {
-            "sentence": "The error for a @file that cannot be read is never provoked by any test, and the doc does not mention it.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "throw refuse('bad-request', 'job: run: the file ' + named.file + ' for @' + name + ' cannot be read');"
-          },
-          {
-            "sentence": "The path-traversal guard in jobFile is not tested; no test sends a '..' path that matches the job pattern.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (!m || rel.split('/').indexOf('..') !== -1) throw refuse('bad-request'"
-          },
-          {
-            "sentence": "A timeBudget of zero or negative silently falls back to 600 seconds; no test checks this and the doc is silent.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;"
-          },
-          {
-            "sentence": "stripComments' regex-literal and template-literal branches are not tested; only whole-line, trailing and block comments are, so mis-stripping of // inside regexes or templates goes unnoticed.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (c === '/' && regexAllowed()) {"
-          },
-          {
-            "sentence": "stripComments also collapses blank lines and trims trailing spaces; this behaviour is neither documented nor tested.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "filter(function (l, k, all) { return l !== '' || (k > 0 && all[k - 1] !== ''); })"
-          },
-          {
-            "sentence": "readsAsJson accepts arrays and objects alike, but only a bare number is tested and the doc says nothing about arrays.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "try { const v = JSON.parse(body); return !!v && typeof v === 'object'; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "The published news shape ({agentGaveUp:{call,why}}) is not documented; the doc only says the news names the callback.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "ctx.publish({ agentGaveUp: { call: callback.call, why: why } });"
-          },
-          {
-            "sentence": "The guard limit of 16 iterations in trimmedJson is an undocumented cap with no test reaching it.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "for (let guard = 0; guard < 16 && escapedBytes(value) > room; guard += 1) {"
-          },
-          {
-            "sentence": "Empty or missing job prompts are tested only with whitespace; an undefined or empty-string prompt path is not exercised.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "if (!prompt.trim()) throw refuse('bad-request', 'job: run: this job has no text');"
-          },
-          {
-            "sentence": "The classification helper refused() decides which errors are refused, but the doc does not mention it and the tests do not cover its status branch.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (e.status) return !(e.body && (e.body.code === 'app-did-not-answer'"
-          },
-          {
-            "sentence": "The doc claims the test judges that the callback is given up and published, but the script publishes on every error path, including the refusal path, so a double publish occurs and is not documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "gaveUp(callback, whyOf(e));"
-          },
-          {
-            "sentence": "verbNamed never tries a two-part branch name, a rule that is neither documented nor tested for a verb like spirit.a.verb.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "for (let k = parts.length - 1; k > 1; k -= 1) {"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The doc says the test is asked on its own with no node, but the test file starts a scratch node, two HTTP stand-ins and a headless-browser helper.",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "asked on its own with no node"
+            },
+            {
+              "sentence": "The doc says the test judges only the unit checks, but the test file contains a large undocumented scratch-node block with about 60 end-to-end tests.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');"
+            },
+            {
+              "sentence": "The try/catch around asked() is dead code: asked is an async function, so it can never throw synchronously, and the doc does not mark it for removal.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64, a.json === true); } catch (e) { clearTimeout(timer); free(); throw e; }"
+            },
+            {
+              "sentence": "No test calls R.run with garbage arguments (no callback, a null or non-object argument); a missing callback throws an uncaught TypeError.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "const verb = String(a.callback.call);"
+            },
+            {
+              "sentence": "jobFile is an exported function on the returned object, but the doc never mentions it and the unit test never calls it directly.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return { run: run, jobFile: jobFile };"
+            },
+            {
+              "sentence": "The doc says a refused or timed-out callback is not repeated, but the script retries a surelyNotArrived callback for 60 seconds and the test file tests that retry.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (surelyNotArrived(e) && Date.now() < until) return new Promise(function (r) { setTimeout(r, RETRY_MS); }).then(once);"
+            },
+            {
+              "sentence": "The doc's 'must try to break' item of a run starting on bad arguments is not met: the unit tests only pass garbage through the verb file's checkArgs, never into R.run itself.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "const r = R.run({ values: { word: 'w' }, callback: callback() }, JOB);"
+            },
+            {
+              "sentence": "The one-run-per-callback-verb refusal ('already-running') is reachable and tested, but the doc does not document it.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (active[verb]) throw refuse('already-running', 'job: run: ' + verb + ' is already active"
+            },
+            {
+              "sentence": "The doc does not document the run options json, temperature, maxTokens, files, values and timeBudget, although the script reads them and tests cover them.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;"
+            },
+            {
+              "sentence": "The 'no hand check' test is a regex scan of the script's source text rather than a behavioural test, so it is fragile and says nothing about behaviour.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return (!/typeof a\\.values\\[k\\]/.test(SOURCE)"
+            },
+            {
+              "sentence": "A @word naming a file not listed in files is silently left in the prompt; the doc does not say so and no test covers it.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!named) return whole;"
+            },
+            {
+              "sentence": "Timing constants (BUDGET_SECONDS 600, RETRY_FOR_MS 60000, RETRY_MS, LIST_WAIT_MS 5000) govern observable behaviour but the doc does not state them.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "const BUDGET_SECONDS = 600;"
+            },
+            {
+              "sentence": "The given-up-callback test accepts anywhere from 2 to 4 published items, a loose check that would pass with duplicated news.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "published.length <= 4"
+            },
+            {
+              "sentence": "The inner function made shadows the outer counter made in runs, which is confusing and undocumented.",
+              "severity": 0.2,
+              "confidence": 0.6,
+              "quote": "function made(sent) {"
+            },
+            {
+              "sentence": "The shortening path, which asks a model to condense an oversized answer, is reachable but not documented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const capped = await askedOf(got.first, {}, 'Shorten the text below to under '"
+            },
+            {
+              "sentence": "The error for a @file that cannot be read is never provoked by any test, and the doc does not mention it.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "throw refuse('bad-request', 'job: run: the file ' + named.file + ' for @' + name + ' cannot be read');"
+            },
+            {
+              "sentence": "The path-traversal guard in jobFile is not tested; no test sends a '..' path that matches the job pattern.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (!m || rel.split('/').indexOf('..') !== -1) throw refuse('bad-request'"
+            },
+            {
+              "sentence": "A timeBudget of zero or negative silently falls back to 600 seconds; no test checks this and the doc is silent.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const budget = (a.timeBudget > 0 ? a.timeBudget : BUDGET_SECONDS) * 1000;"
+            },
+            {
+              "sentence": "stripComments' regex-literal and template-literal branches are not tested; only whole-line, trailing and block comments are, so mis-stripping of // inside regexes or templates goes unnoticed.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (c === '/' && regexAllowed()) {"
+            },
+            {
+              "sentence": "stripComments also collapses blank lines and trims trailing spaces; this behaviour is neither documented nor tested.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "filter(function (l, k, all) { return l !== '' || (k > 0 && all[k - 1] !== ''); })"
+            },
+            {
+              "sentence": "readsAsJson accepts arrays and objects alike, but only a bare number is tested and the doc says nothing about arrays.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "try { const v = JSON.parse(body); return !!v && typeof v === 'object'; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "The published news shape ({agentGaveUp:{call,why}}) is not documented; the doc only says the news names the callback.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "ctx.publish({ agentGaveUp: { call: callback.call, why: why } });"
+            },
+            {
+              "sentence": "The guard limit of 16 iterations in trimmedJson is an undocumented cap with no test reaching it.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "for (let guard = 0; guard < 16 && escapedBytes(value) > room; guard += 1) {"
+            },
+            {
+              "sentence": "Empty or missing job prompts are tested only with whitespace; an undefined or empty-string prompt path is not exercised.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "if (!prompt.trim()) throw refuse('bad-request', 'job: run: this job has no text');"
+            },
+            {
+              "sentence": "The classification helper refused() decides which errors are refused, but the doc does not mention it and the tests do not cover its status branch.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (e.status) return !(e.body && (e.body.code === 'app-did-not-answer'"
+            },
+            {
+              "sentence": "The doc claims the test judges that the callback is given up and published, but the script publishes on every error path, including the refusal path, so a double publish occurs and is not documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "gaveUp(callback, whyOf(e));"
+            },
+            {
+              "sentence": "verbNamed never tries a two-part branch name, a rule that is neither documented nor tested for a verb like spirit.a.verb.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "for (let k = parts.length - 1; k > 1; k -= 1) {"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

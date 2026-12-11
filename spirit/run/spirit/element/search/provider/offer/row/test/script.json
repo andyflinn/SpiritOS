@@ -1,191 +1,193 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/provider/offer/row/script.js",
-        "hash": "ba8acdcca119cd41eb8e14a5602ccc10a260cf6fa613649948ac5bb19335cdd8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907931945,
-          "executionTime": 20759,
-          "tokensIn": 4708,
-          "tokensOut": 4647
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create() with garbage arguments (undefined row, null options, non-function say, non-string id).",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "function create(row, options) {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/provider/offer/row/script.js",
+          "hash": "ba8acdcca119cd41eb8e14a5602ccc10a260cf6fa613649948ac5bb19335cdd8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907931945,
+            "executionTime": 20759,
+            "tokensIn": 4708,
+            "tokensOut": 4647
           },
-          {
-            "sentence": "The spec claims create paints the icon, but the test never reads the icon cell, so iconHtml output is unverified.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "{ name: 'icon', paint: function (v) { return iconHtml(v.icon); } },"
-          },
-          {
-            "sentence": "The spec says a refusal is told to say, but told() silently swallows the error when options.say is not a function; this behaviour is undocumented and untested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "function told(p) { return p.then(null, function (e) { if (typeof o.say === 'function') o.say(e); }); }"
-          },
-          {
-            "sentence": "iconHtml falls back to plain escaped glyph when the icon module is absent; this fallback is undocumented and never exercised by a test.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);"
-          },
-          {
-            "sentence": "The test never checks the Delete cell paint, so the Delete button presence claimed by the spec is unverified.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "{ name: 'delete', paint: function () { return '<button type=\"button\" class=\"cancel-btn\" data-action=\"delete\">Delete</button>'; } },"
-          },
-          {
-            "sentence": "The live update path (dispatch, idx.forKey, client.watch) is reachable through the index but is neither documented nor tested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "off = ANSWER[BRANCH].client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });"
-          },
-          {
-            "sentence": "The test helper call() returns null on any failure, silently masking backend errors, so error paths are not properly provoked.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return r.status === 200 ? await r.json() : null; } catch (e) { return null; }"
-          },
-          {
-            "sentence": "The doc never mentions that create() reads ANSWER[BRANCH] and the row/icon/armingButton modules, so a missing or failed dependency throws a TypeError that no test provokes or documents.",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "var mount = el.mount;"
-          },
-          {
-            "sentence": "The spec says the default mark is shown, but the test only checks the default mark after a repaint, never on a row created as default.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return v['default'] ? '✅ default' : '<button type=\"button\" data-action=\"default\">Make default</button>';"
-          },
-          {
-            "sentence": "Make default is tested by calling el.act directly, never by clicking the rendered data-action=\"default\" button, so the button wiring is unverified.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "await page(\"zel.act('default', {}).then(function () { return true; })\");"
-          },
-          {
-            "sentence": "The test verifies Make default only on the new default, not that the previous default lost its mark, though the spec says it 'moves' the default.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return (moved && !!held && held['default'] === true) || false;"
-          },
-          {
-            "sentence": "The el.mount override only attaches arming when hosts.delete has querySelector; without that host, Delete is unarmed and this path is untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (del) ANSWER['spirit/element/armingButton/script.js'].attach(del, { label: 'Delete', run: function () { return el.act('delete', {}); } });"
-          },
-          {
-            "sentence": "The refusal test never documents or checks why Delete is refused (the row is the default); the refusal condition is absent from the spec.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "test.run(\"a refused Delete is told to say\", 0.2, async function () {"
-          },
-          {
-            "sentence": "view() coerces the default field with !!, so string 'false' becomes true; this sloppy coercion is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "default: !!v['default']"
-          },
-          {
-            "sentence": "view() turns missing id, label, or api into empty strings; the key becomes '' and no test checks this.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return { id: String(v.id || ''), icon: String(v.icon || ''), label: String(v.label || ''), api: String(v.api || ''), default: !!v['default'] };"
-          },
-          {
-            "sentence": "Labels are escaped with esc(), but no test passes HTML in label or api to verify escaping, although the spec claims it paints label and api.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "{ name: 'label', paint: function (v) { return esc(v.label); } },"
-          },
-          {
-            "sentence": "The up() helper returns false silently, making the first test pass or fail without error detail when the scratch node or Chrome fails, and this is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!(await up())) return false;"
-          },
-          {
-            "sentence": "The module-level kind index is cached once and bound to the first dispatch; this shared state is undocumented and untested across multiple creates.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "kind = kind || ANSWER['spirit/element/row/script.js'].index(dispatch);"
-          },
-          {
-            "sentence": "The spec says Delete arms, but the arming relies on the armingButton module and a data-armed attribute that the test queries; this coupling is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "var b = zhosts['delete'].querySelector('button[data-armed]');"
-          },
-          {
-            "sentence": "The test for first Delete press only checks that a button exists and was clicked; it does not verify that the armed state changed, so sloppy assertion goes undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "var b = window.zhosts && zhosts['delete'].querySelector('button'); if (!b) return false; b.click(); return true;"
-          },
-          {
-            "sentence": "Tests never call a nonexistent or stale id against the backend, so error handling for missing pairings is unexercised.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "W.second = idOf(await call('spirit.provider.offer.add', { api: API, provider: W.id, icon: '💬', label: 'zsecond' }));"
-          },
-          {
-            "sentence": "The spec does not list the module's dependencies (row, icon, armingButton, provider/offer script, readyPromise), so the undocumented requirements are unknown to readers.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var ready = Promise.all([keepAnswer(BRANCH), Promise.resolve(window.spirit.readyPromise)]);"
-          },
-          {
-            "sentence": "The spec omits the exported el.mount override and the dispatch return (unsubscribe) function, both reachable through create's return value.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return function () { gone = true; if (off) off(); off = null; };"
-          },
-          {
-            "sentence": "The test's Delete-arming check uses sleep(500) as a fixed wait, a timing-based sloppy assertion that is not documented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "await sleep(500);"
-          },
-          {
-            "sentence": "The preload forEach at the top of the script duplicates keepAnswer loading of provider/offer, which is redundant and undocumented.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
-          },
-          {
-            "sentence": "The create test waits on soon() which returns false on timeout without failing loudly, so a missing repaint may pass undetected.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return !!(await until(function () { return page(x); }, 6000));"
-          },
-          {
-            "sentence": "The spec does not state that the default row's Make default button is absent, while the test only asserts presence on a non-default row.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "cell('default') + \" === 'Make default'\""
-          },
-          {
-            "sentence": "The test for Delete checks removal via until() with a 6000ms timeout, which can return false silently and mask a failed deletion.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const gone = !!(await until(async function () { return !(await call('spirit.provider.offer.get', { id: W.pair })); }, 6000));"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create() with garbage arguments (undefined row, null options, non-function say, non-string id).",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "function create(row, options) {"
+            },
+            {
+              "sentence": "The spec claims create paints the icon, but the test never reads the icon cell, so iconHtml output is unverified.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "{ name: 'icon', paint: function (v) { return iconHtml(v.icon); } },"
+            },
+            {
+              "sentence": "The spec says a refusal is told to say, but told() silently swallows the error when options.say is not a function; this behaviour is undocumented and untested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function told(p) { return p.then(null, function (e) { if (typeof o.say === 'function') o.say(e); }); }"
+            },
+            {
+              "sentence": "iconHtml falls back to plain escaped glyph when the icon module is absent; this fallback is undocumented and never exercised by a test.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);"
+            },
+            {
+              "sentence": "The test never checks the Delete cell paint, so the Delete button presence claimed by the spec is unverified.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "{ name: 'delete', paint: function () { return '<button type=\"button\" class=\"cancel-btn\" data-action=\"delete\">Delete</button>'; } },"
+            },
+            {
+              "sentence": "The live update path (dispatch, idx.forKey, client.watch) is reachable through the index but is neither documented nor tested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "off = ANSWER[BRANCH].client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });"
+            },
+            {
+              "sentence": "The test helper call() returns null on any failure, silently masking backend errors, so error paths are not properly provoked.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return r.status === 200 ? await r.json() : null; } catch (e) { return null; }"
+            },
+            {
+              "sentence": "The doc never mentions that create() reads ANSWER[BRANCH] and the row/icon/armingButton modules, so a missing or failed dependency throws a TypeError that no test provokes or documents.",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "var mount = el.mount;"
+            },
+            {
+              "sentence": "The spec says the default mark is shown, but the test only checks the default mark after a repaint, never on a row created as default.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return v['default'] ? '✅ default' : '<button type=\"button\" data-action=\"default\">Make default</button>';"
+            },
+            {
+              "sentence": "Make default is tested by calling el.act directly, never by clicking the rendered data-action=\"default\" button, so the button wiring is unverified.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "await page(\"zel.act('default', {}).then(function () { return true; })\");"
+            },
+            {
+              "sentence": "The test verifies Make default only on the new default, not that the previous default lost its mark, though the spec says it 'moves' the default.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return (moved && !!held && held['default'] === true) || false;"
+            },
+            {
+              "sentence": "The el.mount override only attaches arming when hosts.delete has querySelector; without that host, Delete is unarmed and this path is untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (del) ANSWER['spirit/element/armingButton/script.js'].attach(del, { label: 'Delete', run: function () { return el.act('delete', {}); } });"
+            },
+            {
+              "sentence": "The refusal test never documents or checks why Delete is refused (the row is the default); the refusal condition is absent from the spec.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "test.run(\"a refused Delete is told to say\", 0.2, async function () {"
+            },
+            {
+              "sentence": "view() coerces the default field with !!, so string 'false' becomes true; this sloppy coercion is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "default: !!v['default']"
+            },
+            {
+              "sentence": "view() turns missing id, label, or api into empty strings; the key becomes '' and no test checks this.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return { id: String(v.id || ''), icon: String(v.icon || ''), label: String(v.label || ''), api: String(v.api || ''), default: !!v['default'] };"
+            },
+            {
+              "sentence": "Labels are escaped with esc(), but no test passes HTML in label or api to verify escaping, although the spec claims it paints label and api.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "{ name: 'label', paint: function (v) { return esc(v.label); } },"
+            },
+            {
+              "sentence": "The up() helper returns false silently, making the first test pass or fail without error detail when the scratch node or Chrome fails, and this is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!(await up())) return false;"
+            },
+            {
+              "sentence": "The module-level kind index is cached once and bound to the first dispatch; this shared state is undocumented and untested across multiple creates.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "kind = kind || ANSWER['spirit/element/row/script.js'].index(dispatch);"
+            },
+            {
+              "sentence": "The spec says Delete arms, but the arming relies on the armingButton module and a data-armed attribute that the test queries; this coupling is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "var b = zhosts['delete'].querySelector('button[data-armed]');"
+            },
+            {
+              "sentence": "The test for first Delete press only checks that a button exists and was clicked; it does not verify that the armed state changed, so sloppy assertion goes undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "var b = window.zhosts && zhosts['delete'].querySelector('button'); if (!b) return false; b.click(); return true;"
+            },
+            {
+              "sentence": "Tests never call a nonexistent or stale id against the backend, so error handling for missing pairings is unexercised.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "W.second = idOf(await call('spirit.provider.offer.add', { api: API, provider: W.id, icon: '💬', label: 'zsecond' }));"
+            },
+            {
+              "sentence": "The spec does not list the module's dependencies (row, icon, armingButton, provider/offer script, readyPromise), so the undocumented requirements are unknown to readers.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var ready = Promise.all([keepAnswer(BRANCH), Promise.resolve(window.spirit.readyPromise)]);"
+            },
+            {
+              "sentence": "The spec omits the exported el.mount override and the dispatch return (unsubscribe) function, both reachable through create's return value.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return function () { gone = true; if (off) off(); off = null; };"
+            },
+            {
+              "sentence": "The test's Delete-arming check uses sleep(500) as a fixed wait, a timing-based sloppy assertion that is not documented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "await sleep(500);"
+            },
+            {
+              "sentence": "The preload forEach at the top of the script duplicates keepAnswer loading of provider/offer, which is redundant and undocumented.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+            },
+            {
+              "sentence": "The create test waits on soon() which returns false on timeout without failing loudly, so a missing repaint may pass undetected.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return !!(await until(function () { return page(x); }, 6000));"
+            },
+            {
+              "sentence": "The spec does not state that the default row's Make default button is absent, while the test only asserts presence on a non-default row.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "cell('default') + \" === 'Make default'\""
+            },
+            {
+              "sentence": "The test for Delete checks removal via until() with a 6000ms timeout, which can return false silently and mask a failed deletion.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const gone = !!(await until(async function () { return !(await call('spirit.provider.offer.get', { id: W.pair })); }, 6000));"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

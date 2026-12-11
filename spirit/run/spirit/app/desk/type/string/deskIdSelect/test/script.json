@@ -1,131 +1,133 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/desk/type/string/deskIdSelect/script.js",
-        "hash": "a7619941b8922898c2ecc9671372b1a752eb33c319a2130141070920f96d9b8c",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796904015105,
-          "executionTime": 14102,
-          "tokensIn": 2382,
-          "tokensOut": 3050
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "defaultValue is exposed by the script but no test calls it and the doc never describes its result.",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "defaultValue: function () { return ''; },"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/desk/type/string/deskIdSelect/script.js",
+          "hash": "a7619941b8922898c2ecc9671372b1a752eb33c319a2130141070920f96d9b8c",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796904015105,
+            "executionTime": 14102,
+            "tokensIn": 2382,
+            "tokensOut": 3050
           },
-          {
-            "sentence": "ruleDescription is exposed and has a branch that depends on whether deskId is loaded, but no test calls it.",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a deskId'); },"
-          },
-          {
-            "sentence": "The error path taken when spirit.app.desk.type.string.deskId is not loaded is reachable through the exposed isValid but is neither tested nor documented.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "if (!D) no('a deskId select needs spirit.app.desk.type.string.deskId, not loaded yet');"
-          },
-          {
-            "sentence": "Garbage-argument coverage is thin: undefined, NaN, objects, arrays, booleans and whitespace-padded strings are not tested, and the doc does not admit this.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "return [\"G48\", \"goal/G48.4.1\", 5, null].every(throws) || false;"
-          },
-          {
-            "sentence": "The throws helper returns true for any Error, including the TypeError raised when T is null, so the throw test can pass without isValid ever being evaluated correctly.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
-          },
-          {
-            "sentence": "The asynchronous load rejection is silently swallowed, leaving DESC null so every non-empty value throws; this behavior is undocumented and untested.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "asked.then(function (m) { DESC = m; }, function () {  });"
-          },
-          {
-            "sentence": "The throw test passes if the script fails to load at all, since T is null and the TypeError counts as a throw; the sloppiness is not documented.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return [\"G48\", \"goal/G48.4.1\", 5, null].every(throws) || false;"
-          },
-          {
-            "sentence": "The loads-test only checks that T is an object; it does not verify that defaultValue, isValid and ruleDescription are functions as the doc's 'object of static functions' implies.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return (!!T && typeof T === 'object') || false;"
-          },
-          {
-            "sentence": "The doc claims the type's functions are judged by typeRules, but this test file never exercises defaultValue or ruleDescription, and the doc does not say the local test skips them.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`."
-          },
-          {
-            "sentence": "The true-path test covers only \"\" and \"goal/G48.4\"; no invalid-but-close string or whitespace case confirms the empty-string shortcut does not hide deskId checks.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return [\"\", \"goal/G48.4\"].every(function (v) { return T.isValid(v) === true; }) || false;"
-          },
-          {
-            "sentence": "The loads-test returns false on any exception and swallows the load error, so the cause of a failed load is never reported.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "The browser fallback for root (window or globalThis) and the missing module.exports branch are not exercised by any test and are not documented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The doc does not mention the not-loaded state, the empty-string shortcut's interaction with it, or any other run-time error source of the type.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function baseType() { return DESC && typeof DESC.isValid === 'function' ? DESC : null; }"
-          },
-          {
-            "sentence": "The module.exports guard is only reached under Node; the browser path exposes nothing and this is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
-          },
-          {
-            "sentence": "The doc lists no error messages or the exact error type thrown, yet the test only checks instanceof Error.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
-          },
-          {
-            "sentence": "The doc says isValid answers the boolean, but the test covers only the true branch; no test confirms it returns false for any value, since the script never returns false explicitly.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (v === '') return true;"
-          },
-          {
-            "sentence": "Redundant '|| false' fallbacks in the test mask unexpected return values and add no checking.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "return [\"G48\", \"goal/G48.4.1\", 5, null].every(throws) || false;"
-          },
-          {
-            "sentence": "The doc describes the type as an object of static functions, but the script never states whether the returned object is frozen or immutable; this is untested and undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var T = {"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "defaultValue is exposed by the script but no test calls it and the doc never describes its result.",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "defaultValue: function () { return ''; },"
+            },
+            {
+              "sentence": "ruleDescription is exposed and has a branch that depends on whether deskId is loaded, but no test calls it.",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a deskId'); },"
+            },
+            {
+              "sentence": "The error path taken when spirit.app.desk.type.string.deskId is not loaded is reachable through the exposed isValid but is neither tested nor documented.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "if (!D) no('a deskId select needs spirit.app.desk.type.string.deskId, not loaded yet');"
+            },
+            {
+              "sentence": "Garbage-argument coverage is thin: undefined, NaN, objects, arrays, booleans and whitespace-padded strings are not tested, and the doc does not admit this.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "return [\"G48\", \"goal/G48.4.1\", 5, null].every(throws) || false;"
+            },
+            {
+              "sentence": "The throws helper returns true for any Error, including the TypeError raised when T is null, so the throw test can pass without isValid ever being evaluated correctly.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+            },
+            {
+              "sentence": "The asynchronous load rejection is silently swallowed, leaving DESC null so every non-empty value throws; this behavior is undocumented and untested.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "asked.then(function (m) { DESC = m; }, function () {  });"
+            },
+            {
+              "sentence": "The throw test passes if the script fails to load at all, since T is null and the TypeError counts as a throw; the sloppiness is not documented.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return [\"G48\", \"goal/G48.4.1\", 5, null].every(throws) || false;"
+            },
+            {
+              "sentence": "The loads-test only checks that T is an object; it does not verify that defaultValue, isValid and ruleDescription are functions as the doc's 'object of static functions' implies.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return (!!T && typeof T === 'object') || false;"
+            },
+            {
+              "sentence": "The doc claims the type's functions are judged by typeRules, but this test file never exercises defaultValue or ruleDescription, and the doc does not say the local test skips them.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`."
+            },
+            {
+              "sentence": "The true-path test covers only \"\" and \"goal/G48.4\"; no invalid-but-close string or whitespace case confirms the empty-string shortcut does not hide deskId checks.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return [\"\", \"goal/G48.4\"].every(function (v) { return T.isValid(v) === true; }) || false;"
+            },
+            {
+              "sentence": "The loads-test returns false on any exception and swallows the load error, so the cause of a failed load is never reported.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "The browser fallback for root (window or globalThis) and the missing module.exports branch are not exercised by any test and are not documented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The doc does not mention the not-loaded state, the empty-string shortcut's interaction with it, or any other run-time error source of the type.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "function baseType() { return DESC && typeof DESC.isValid === 'function' ? DESC : null; }"
+            },
+            {
+              "sentence": "The module.exports guard is only reached under Node; the browser path exposes nothing and this is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+            },
+            {
+              "sentence": "The doc lists no error messages or the exact error type thrown, yet the test only checks instanceof Error.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+            },
+            {
+              "sentence": "The doc says isValid answers the boolean, but the test covers only the true branch; no test confirms it returns false for any value, since the script never returns false explicitly.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (v === '') return true;"
+            },
+            {
+              "sentence": "Redundant '|| false' fallbacks in the test mask unexpected return values and add no checking.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "return [\"G48\", \"goal/G48.4.1\", 5, null].every(throws) || false;"
+            },
+            {
+              "sentence": "The doc describes the type as an object of static functions, but the script never states whether the returned object is frozen or immutable; this is untested and undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var T = {"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

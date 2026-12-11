@@ -1,173 +1,175 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/media/element/script.js",
-        "hash": "614b9845c88a0b3c1f3e232425da54041df252fdd7d210fe8b73103cfb7123cb",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796904446673,
-          "executionTime": 23097,
-          "tokensIn": 7089,
-          "tokensOut": 4993
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the title bar reads the media viewer's icon from manifest.json then 'Media Viewer', but the element script never reads manifest.json; its title uses FS.iconOf(key) and a hardcoded name.",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "title({ file: key.split('/').pop(), icon: FS.iconOf(key) });"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/media/element/script.js",
+          "hash": "614b9845c88a0b3c1f3e232425da54041df252fdd7d210fe8b73103cfb7123cb",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796904446673,
+            "executionTime": 23097,
+            "tokensIn": 7089,
+            "tokensOut": 4993
           },
-          {
-            "sentence": "Garbage-argument test is missing: create is never called with a null/undefined container, non-function title, or bad opts.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function create(container, opts) {\n    var o = opts || {};"
-          },
-          {
-            "sentence": "The parts rejection error path ('Media could not be loaded.') is neither tested nor documented.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "}, function () { box.textContent = 'Media could not be loaded.'; });"
-          },
-          {
-            "sentence": "Test 'the one bar in view' checks the spirit/element tile bar, not this element's title; the Q15 claim is not verified by this element's tests.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "await until(readBar, 10000);"
-          },
-          {
-            "sentence": "Doc says the Chrome page is /face.html, but the test navigates to '/'.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "await W.c.send('Page.navigate', { url: W.N.base + '/' });"
-          },
-          {
-            "sentence": "Non-200 read in the plain path is silently ignored, leaving no media shown; untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (live && r.status === 200) el.src = url(new Blob([r.bytes], { type: mime }));"
-          },
-          {
-            "sentence": "Doc says the create is spirit.required.spirit.app.media.element.create, but the test loads it via spirit.requireScript and the script exposes no 'required' path.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return spirit.requireScript(\"spirit/app/' + NAME + '/element/script.js\")"
-          },
-          {
-            "sentence": "Streaming path never checks r.status, so an error response is fed as media and playback can hang; untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (failed) el.src = url(new Blob([r.bytes], { type: mime }));\n        else feed();"
-          },
-          {
-            "sentence": "FS.read promise in the plain branch has no rejection handler, so failures become unhandled rejections; undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "FS.read(path).then(function (r) { if (live && r.status === 200)"
-          },
-          {
-            "sentence": "Errors in MediaSource setup and buffer appends are swallowed (failed=true, empty catch blocks); not documented as sloppy and not provoked by tests.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "try { buffer.appendBuffer(queue.shift()); } catch (e) { failed = true; }"
-          },
-          {
-            "sentence": "Test 'the picker sits in a bubble' uses Array.every, which is vacuously true for an empty list, so it passes without any picker present.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "}).every(function (b) { return !!b.closest(\".shell-bubble\"); })');"
-          },
-          {
-            "sentence": "Empty catch blocks in destroy and endOfStream hide errors; the sloppiness is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "try { el.removeAttribute('src'); if (typeof el.load === 'function') el.load(); } catch (e) {  }"
-          },
-          {
-            "sentence": "Audio branch (tagFor 'audio', no style, controls set) is never exercised by any test here, and the doc does not say so.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (tag !== 'audio') el.style.cssText = 'flex:1 1 0;"
-          },
-          {
-            "sentence": "The file-picked path (pick callback, accept filter, view with a file, title from o.path) is untested in this file; the doc only defers to another test without noting the gap here.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (o.path) { title({ file: String(o.path).split('/').pop(), icon: FS.iconOf(String(o.path)) }); shown = view(area, String(o.path)); }"
-          },
-          {
-            "sentence": "The accept filter and the pick guard (row.kind !== 'file') are not tested, nor documented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "accept: function (row) { var kind = FS.kindOf(FS.mimeOf(row.path)); return !!kind && kind !== 'code'; },"
-          },
-          {
-            "sentence": "Test 'mounted with no file, it shows the file picker' only checks that some field button is visible; the doc's claim that the files list is a dropdown is not verified.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return !!W.picker || false;"
-          },
-          {
-            "sentence": "picker.destroy() is called on the search/file element without any test confirming that element exposes destroy.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (picker) picker.destroy();"
-          },
-          {
-            "sentence": "Test 'the picker sits in a bubble' relies on the 'button[id$=field]' selector, an implicit contract with the search/file element that is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "document.querySelectorAll(\"#zzBox button[id$=field]\")"
-          },
-          {
-            "sentence": "Test 'in a narrow pane' uses a fixed 400ms timeout and a fallback of '' on missing row, so it can pass or fail on timing; sloppy and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return new Promise(function (r) { setTimeout(r, 400); })"
-          },
-          {
-            "sentence": "Test 'no uncaught error on the page' only checks Runtime.exceptionThrown and a fixed 300ms sleep, missing console errors and unhandled rejections the element can produce.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });"
-          },
-          {
-            "sentence": "The element's first test only checks that the file is non-empty, a weak check that does not verify the file is the element script.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "return !!code(path.join(APP, 'element', 'script.js')) || false;"
-          },
-          {
-            "sentence": "The module-loading keepAnswer swallows rejections, so ANSWER entries silently stay undefined and the failure is not documented or tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The progress callback in FS.read (queue and feed on each piece) and the ended/endOfStream logic are not tested here or documented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "FS.read(path, function (piece) { if (live) { queue.push(piece); feed(); } })"
-          },
-          {
-            "sentence": "tagFor and mime-based routing (video, MediaSource.isTypeSupported) are unverified by any test in this file; the doc does not record which branches are covered.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "} else if (tag !== 'img' && window.MediaSource && MediaSource.isTypeSupported(mime)) {"
-          },
-          {
-            "sentence": "Doc claims 'the files list as a dropdown' and 'Rows are inline' folding, yet the element script itself does not set the row fold behaviour; the claim depends on undocumented CSS in another file.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "row.className = 'shell-bubble shell-row-form';"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the title bar reads the media viewer's icon from manifest.json then 'Media Viewer', but the element script never reads manifest.json; its title uses FS.iconOf(key) and a hardcoded name.",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "title({ file: key.split('/').pop(), icon: FS.iconOf(key) });"
+            },
+            {
+              "sentence": "Garbage-argument test is missing: create is never called with a null/undefined container, non-function title, or bad opts.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function create(container, opts) {\n    var o = opts || {};"
+            },
+            {
+              "sentence": "The parts rejection error path ('Media could not be loaded.') is neither tested nor documented.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "}, function () { box.textContent = 'Media could not be loaded.'; });"
+            },
+            {
+              "sentence": "Test 'the one bar in view' checks the spirit/element tile bar, not this element's title; the Q15 claim is not verified by this element's tests.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "await until(readBar, 10000);"
+            },
+            {
+              "sentence": "Doc says the Chrome page is /face.html, but the test navigates to '/'.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "await W.c.send('Page.navigate', { url: W.N.base + '/' });"
+            },
+            {
+              "sentence": "Non-200 read in the plain path is silently ignored, leaving no media shown; untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (live && r.status === 200) el.src = url(new Blob([r.bytes], { type: mime }));"
+            },
+            {
+              "sentence": "Doc says the create is spirit.required.spirit.app.media.element.create, but the test loads it via spirit.requireScript and the script exposes no 'required' path.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return spirit.requireScript(\"spirit/app/' + NAME + '/element/script.js\")"
+            },
+            {
+              "sentence": "Streaming path never checks r.status, so an error response is fed as media and playback can hang; untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (failed) el.src = url(new Blob([r.bytes], { type: mime }));\n        else feed();"
+            },
+            {
+              "sentence": "FS.read promise in the plain branch has no rejection handler, so failures become unhandled rejections; undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "FS.read(path).then(function (r) { if (live && r.status === 200)"
+            },
+            {
+              "sentence": "Errors in MediaSource setup and buffer appends are swallowed (failed=true, empty catch blocks); not documented as sloppy and not provoked by tests.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "try { buffer.appendBuffer(queue.shift()); } catch (e) { failed = true; }"
+            },
+            {
+              "sentence": "Test 'the picker sits in a bubble' uses Array.every, which is vacuously true for an empty list, so it passes without any picker present.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "}).every(function (b) { return !!b.closest(\".shell-bubble\"); })');"
+            },
+            {
+              "sentence": "Empty catch blocks in destroy and endOfStream hide errors; the sloppiness is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "try { el.removeAttribute('src'); if (typeof el.load === 'function') el.load(); } catch (e) {  }"
+            },
+            {
+              "sentence": "Audio branch (tagFor 'audio', no style, controls set) is never exercised by any test here, and the doc does not say so.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (tag !== 'audio') el.style.cssText = 'flex:1 1 0;"
+            },
+            {
+              "sentence": "The file-picked path (pick callback, accept filter, view with a file, title from o.path) is untested in this file; the doc only defers to another test without noting the gap here.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (o.path) { title({ file: String(o.path).split('/').pop(), icon: FS.iconOf(String(o.path)) }); shown = view(area, String(o.path)); }"
+            },
+            {
+              "sentence": "The accept filter and the pick guard (row.kind !== 'file') are not tested, nor documented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "accept: function (row) { var kind = FS.kindOf(FS.mimeOf(row.path)); return !!kind && kind !== 'code'; },"
+            },
+            {
+              "sentence": "Test 'mounted with no file, it shows the file picker' only checks that some field button is visible; the doc's claim that the files list is a dropdown is not verified.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return !!W.picker || false;"
+            },
+            {
+              "sentence": "picker.destroy() is called on the search/file element without any test confirming that element exposes destroy.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (picker) picker.destroy();"
+            },
+            {
+              "sentence": "Test 'the picker sits in a bubble' relies on the 'button[id$=field]' selector, an implicit contract with the search/file element that is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "document.querySelectorAll(\"#zzBox button[id$=field]\")"
+            },
+            {
+              "sentence": "Test 'in a narrow pane' uses a fixed 400ms timeout and a fallback of '' on missing row, so it can pass or fail on timing; sloppy and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return new Promise(function (r) { setTimeout(r, 400); })"
+            },
+            {
+              "sentence": "Test 'no uncaught error on the page' only checks Runtime.exceptionThrown and a fixed 300ms sleep, missing console errors and unhandled rejections the element can produce.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });"
+            },
+            {
+              "sentence": "The element's first test only checks that the file is non-empty, a weak check that does not verify the file is the element script.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "return !!code(path.join(APP, 'element', 'script.js')) || false;"
+            },
+            {
+              "sentence": "The module-loading keepAnswer swallows rejections, so ANSWER entries silently stay undefined and the failure is not documented or tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The progress callback in FS.read (queue and feed on each piece) and the ended/endOfStream logic are not tested here or documented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "FS.read(path, function (piece) { if (live) { queue.push(piece); feed(); } })"
+            },
+            {
+              "sentence": "tagFor and mime-based routing (video, MediaSource.isTypeSupported) are unverified by any test in this file; the doc does not record which branches are covered.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "} else if (tag !== 'img' && window.MediaSource && MediaSource.isTypeSupported(mime)) {"
+            },
+            {
+              "sentence": "Doc claims 'the files list as a dropdown' and 'Rows are inline' folding, yet the element script itself does not set the row fold behaviour; the claim depends on undocumented CSS in another file.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "row.className = 'shell-bubble shell-row-form';"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

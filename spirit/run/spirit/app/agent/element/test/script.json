@@ -1,310 +1,312 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/agent/element/script.js",
-        "hash": "7853dd80cdde506237fb056cdfb362b83ca0cc571b540f22264706e34aa1b9c6",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796902982501,
-          "executionTime": 24766,
-          "tokensIn": 32126,
-          "tokensOut": 5547
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/agent/element/script.js",
+          "hash": "7853dd80cdde506237fb056cdfb362b83ca0cc571b540f22264706e34aa1b9c6",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796902982501,
+            "executionTime": 24766,
+            "tokensIn": 32126,
+            "tokensOut": 5547
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the left strip has a job tool (model, persona, job), but the script's TABLES list has only model and persona.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "var TABLES = [ { name: 'model'... }, { name: 'persona'... } ];"
+            },
+            {
+              "sentence": "Doc says each table's tool requires spirit/app/agent/table/<name>/list.js, but the script requires spirit/element/table/<name>/list/script.js.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "spirit.requireScript('spirit/element/table/model/list/script.js')"
+            },
+            {
+              "sentence": "Dead code: T = ANSWER['spirit/element/table/list/script.js'] is assigned in detail.open and never used; the doc does not mark it for removal.",
+              "severity": 0.4,
+              "confidence": 0.85,
+              "quote": "var T = ANSWER['spirit/element/table/list/script.js'];"
+            },
+            {
+              "sentence": "No test calls the script's functions with garbage arguments (null container, bad spec in detail.open, non-string persona row).",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "open: function (make, spec) { if (!tabs) return; var s = spec || {};"
+            },
+            {
+              "sentence": "Doc says a tab has one listener on its row; the test asserts opened === 2 (tab plus editor), contradicting the doc.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return (hadPersona && opened === 2) ? true : false;"
+            },
+            {
+              "sentence": "Sloppy test: the expression '|| (into === X.app && false)' is always false, so the check reduces to a regex on className and the disjunct is untested.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "return (/\\bfill\\b/).test(String(into.className || '')) || (into === X.app && false) ? true : false;"
+            },
+            {
+              "sentence": "Error paths are not provoked by the tests: the table, bundle editor, chatPane and server panel load-failure messages are never triggered, and the doc does not note this.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "}, function () { box.textContent = 'The ' + t.name + ' table could not be loaded.'; });"
+            },
+            {
+              "sentence": "Doc lists a job table header and a job tool, but no job table exists in the script and no test covers one.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "TABLES = ['model', 'persona'];"
+            },
+            {
+              "sentence": "Doc says a table tab closes when its row is deleted, but the test only checks deletion of a node bundle; model and persona deletion is untested.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "test.run('the bundle\\'s tab closes itself too when its bundle is deleted'"
+            },
+            {
+              "sentence": "Doc says a non-node-owned bundle shows in italic, but no test checks the italic print of a non-node bundle; only the plain-print node bundle is tested.",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "return (owner || 'node') === 'node' ? label : { label: '(' + label + ')', italic: true };"
+            },
+            {
+              "sentence": "Unused top-level require of spirit/app/script.js, an undocumented side effect; nothing in the app uses it.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+            },
+            {
+              "sentence": "The workBench load failure message is never tested, and the keepAnswer rejection is silently swallowed.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "loaded.then(function () { if (gone) return; build(); }, function () { benchBox.textContent = 'The workbench could not be loaded.'; });"
+            },
+            {
+              "sentence": "Doc's 'what its test must try to break' lists a DEBUG switch that follows the job, but the app has no DEBUG switch and no test attempts that.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "A DEBUG switch that does not follow the server's job in spirit.required.spirit.data.job.data, or follows the click instead."
+            },
+            {
+              "sentence": "Doc claims a Grants header rule '<owner>-<bundle>' in spirit/app/grants/element/test/script.js, which is another app; nothing here verifies it.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "Grants keeps `<owner>-<bundle>`: `spirit/app/grants/element/test/script.js`."
+            },
+            {
+              "sentence": "Doc lists 'a state kept in the cache before the app opened' as something the test must break; no test does this.",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "A state kept in the cache before the app opened, not shown at once."
+            },
+            {
+              "sentence": "The 'with no workBench' test overrides global.window.spirit.requireScript and never restores it, leaking state into later tests.",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "global.window.spirit.requireScript = function (p) { required.push(String(p)); return Promise.resolve(p === 'spirit/element/workBench/script.js' ? w3.workBench"
+            },
+            {
+              "sentence": "Doc says the job tab header is '<icon> <label>' and that a job panel exists, but the header code and tests cover only model and persona.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "Headers: model, persona and job `<icon> <label>`"
+            },
+            {
+              "sentence": "The three-presses test checks only that the live counter is zero, which does not show that a press on an open row adds no listener; the test is weak.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "stacked = await c.evaluate('window.__live');\n    return (stacked === 0) ? true : false;"
+            },
+            {
+              "sentence": "Doc says the list asks agent.<table> through the spirit object, but the test only checks that no 'api' word appears; it does not verify the agent.<table> call.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return !/\\bapi\\b/.test(CODE.replace(/'spirit\\/[\\w/]*api\\.js'/g, \"''\")) ? true : false;"
+            },
+            {
+              "sentence": "The mount-time check of the table is not tested for an unknown table name; detail.look falls back to name and title but no test covers this fallback.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "return t ? { icon: t.icon, name: t.one, title: t.title } : { icon: '', name: table, title: table };"
+            },
+            {
+              "sentence": "Script's pick handler coerces missing row ids and labels to strings silently; the doc does not document this, and no test checks it.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "var picked = { id: String((row && row.id) || key || ''), label: String((row && row.label) || '') };"
+            },
+            {
+              "sentence": "Doc says the app's tables are handed the branch, but the script's create(box, detail) passes no branch; the test checks the branch in the browser suite only, not the element suite.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "made.push({ into: into, detail: detail, handed: arguments.length });"
+            },
+            {
+              "sentence": "Script's unhandled rejections are swallowed in keepAnswer and in KEPT_BRANCHES loading, which is undocumented error handling.",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the left strip has a job tool (model, persona, job), but the script's TABLES list has only model and persona.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "var TABLES = [ { name: 'model'... }, { name: 'persona'... } ];"
+        {
+          "script": "spirit/app/agent/element/script.js",
+          "hash": "7853dd80cdde506237fb056cdfb362b83ca0cc571b540f22264706e34aa1b9c6",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796886936076,
+            "executionTime": 41511,
+            "tokensIn": 32126,
+            "tokensOut": 9374
           },
-          {
-            "sentence": "Doc says each table's tool requires spirit/app/agent/table/<name>/list.js, but the script requires spirit/element/table/<name>/list/script.js.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "spirit.requireScript('spirit/element/table/model/list/script.js')"
-          },
-          {
-            "sentence": "Dead code: T = ANSWER['spirit/element/table/list/script.js'] is assigned in detail.open and never used; the doc does not mark it for removal.",
-            "severity": 0.4,
-            "confidence": 0.85,
-            "quote": "var T = ANSWER['spirit/element/table/list/script.js'];"
-          },
-          {
-            "sentence": "No test calls the script's functions with garbage arguments (null container, bad spec in detail.open, non-string persona row).",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "open: function (make, spec) { if (!tabs) return; var s = spec || {};"
-          },
-          {
-            "sentence": "Doc says a tab has one listener on its row; the test asserts opened === 2 (tab plus editor), contradicting the doc.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return (hadPersona && opened === 2) ? true : false;"
-          },
-          {
-            "sentence": "Sloppy test: the expression '|| (into === X.app && false)' is always false, so the check reduces to a regex on className and the disjunct is untested.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "return (/\\bfill\\b/).test(String(into.className || '')) || (into === X.app && false) ? true : false;"
-          },
-          {
-            "sentence": "Error paths are not provoked by the tests: the table, bundle editor, chatPane and server panel load-failure messages are never triggered, and the doc does not note this.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "}, function () { box.textContent = 'The ' + t.name + ' table could not be loaded.'; });"
-          },
-          {
-            "sentence": "Doc lists a job table header and a job tool, but no job table exists in the script and no test covers one.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "TABLES = ['model', 'persona'];"
-          },
-          {
-            "sentence": "Doc says a table tab closes when its row is deleted, but the test only checks deletion of a node bundle; model and persona deletion is untested.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "test.run('the bundle\\'s tab closes itself too when its bundle is deleted'"
-          },
-          {
-            "sentence": "Doc says a non-node-owned bundle shows in italic, but no test checks the italic print of a non-node bundle; only the plain-print node bundle is tested.",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "return (owner || 'node') === 'node' ? label : { label: '(' + label + ')', italic: true };"
-          },
-          {
-            "sentence": "Unused top-level require of spirit/app/script.js, an undocumented side effect; nothing in the app uses it.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
-          },
-          {
-            "sentence": "The workBench load failure message is never tested, and the keepAnswer rejection is silently swallowed.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "loaded.then(function () { if (gone) return; build(); }, function () { benchBox.textContent = 'The workbench could not be loaded.'; });"
-          },
-          {
-            "sentence": "Doc's 'what its test must try to break' lists a DEBUG switch that follows the job, but the app has no DEBUG switch and no test attempts that.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "A DEBUG switch that does not follow the server's job in spirit.required.spirit.data.job.data, or follows the click instead."
-          },
-          {
-            "sentence": "Doc claims a Grants header rule '<owner>-<bundle>' in spirit/app/grants/element/test/script.js, which is another app; nothing here verifies it.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "Grants keeps `<owner>-<bundle>`: `spirit/app/grants/element/test/script.js`."
-          },
-          {
-            "sentence": "Doc lists 'a state kept in the cache before the app opened' as something the test must break; no test does this.",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "A state kept in the cache before the app opened, not shown at once."
-          },
-          {
-            "sentence": "The 'with no workBench' test overrides global.window.spirit.requireScript and never restores it, leaking state into later tests.",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "global.window.spirit.requireScript = function (p) { required.push(String(p)); return Promise.resolve(p === 'spirit/element/workBench/script.js' ? w3.workBench"
-          },
-          {
-            "sentence": "Doc says the job tab header is '<icon> <label>' and that a job panel exists, but the header code and tests cover only model and persona.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "Headers: model, persona and job `<icon> <label>`"
-          },
-          {
-            "sentence": "The three-presses test checks only that the live counter is zero, which does not show that a press on an open row adds no listener; the test is weak.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "stacked = await c.evaluate('window.__live');\n    return (stacked === 0) ? true : false;"
-          },
-          {
-            "sentence": "Doc says the list asks agent.<table> through the spirit object, but the test only checks that no 'api' word appears; it does not verify the agent.<table> call.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return !/\\bapi\\b/.test(CODE.replace(/'spirit\\/[\\w/]*api\\.js'/g, \"''\")) ? true : false;"
-          },
-          {
-            "sentence": "The mount-time check of the table is not tested for an unknown table name; detail.look falls back to name and title but no test covers this fallback.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "return t ? { icon: t.icon, name: t.one, title: t.title } : { icon: '', name: table, title: table };"
-          },
-          {
-            "sentence": "Script's pick handler coerces missing row ids and labels to strings silently; the doc does not document this, and no test checks it.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "var picked = { id: String((row && row.id) || key || ''), label: String((row && row.label) || '') };"
-          },
-          {
-            "sentence": "Doc says the app's tables are handed the branch, but the script's create(box, detail) passes no branch; the test checks the branch in the browser suite only, not the element suite.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "made.push({ into: into, detail: detail, handed: arguments.length });"
-          },
-          {
-            "sentence": "Script's unhandled rejections are swallowed in keepAnswer and in KEPT_BRANCHES loading, which is undocumented error handling.",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/agent/element/script.js",
-        "hash": "7853dd80cdde506237fb056cdfb362b83ca0cc571b540f22264706e34aa1b9c6",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796886936076,
-          "executionTime": 41511,
-          "tokensIn": 32126,
-          "tokensOut": 9374
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the left strip has a job tool, but the script's TABLES list only has model and persona, so no job tool is mounted.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "{ name: 'persona', icon: '🎭', title: 'Personas', one: 'Persona'"
-          },
-          {
-            "sentence": "Doc says each table's tool requires spirit/app/agent/table/<name>/list.js, but the script requires spirit/element/table/<name>/list/script.js.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "load: function () { return spirit.requireScript('spirit/element/table/model/list/script.js'); }"
-          },
-          {
-            "sentence": "Test contains a no-op clause (into === X.app && false), so the fill-class check is sloppy.",
-            "severity": 0.4,
-            "confidence": 0.85,
-            "quote": "return (/\\bfill\\b/).test(String(into.className || '')) || (into === X.app && false) ? true : false;"
-          },
-          {
-            "sentence": "No test covers a job tool, and the unit test's TABLES is only ['model','persona'], so the documented job tool is unverified.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const TABLES = ['model', 'persona'];"
-          },
-          {
-            "sentence": "Doc requires three or more list panes at least, but the test accepts two.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "return (all.length >= 2 && !bad.length) ? true : false;"
-          },
-          {
-            "sentence": "No test calls create or any exposed function with garbage arguments.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function create(container) {"
-          },
-          {
-            "sentence": "Load-failure messages in the workBench, table, bundle editor and server panel paths are never provoked by any test and are not documented.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "box.textContent = 'The server panel could not be loaded.';"
-          },
-          {
-            "sentence": "The title check stubs titleRow itself, so the test never verifies the real 💬 Select Persona title row the doc requires.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "titleRow: function (look, names) {"
-          },
-          {
-            "sentence": "The italic non-node bundle header, documented as (<bundle-name>) in italic, is never tested; only the plain node bundle is checked.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "return String(row.owner || 'node') === 'node' ? label : { label: '(' + label + ')', italic: true };"
-          },
-          {
-            "sentence": "The table-load failure message is untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.75,
-            "quote": "box.textContent = 'The ' + t.name + ' table could not be loaded.';"
-          },
-          {
-            "sentence": "destroy() is never exercised: no test checks that it sets gone, destroys owned modules, server panel and tabs, or clears the container.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "destroy: function () {\n          gone = true;"
-          },
-          {
-            "sentence": "Doc says the app keeps no state of its own, but the script keeps module-level caches (KEPT_BRANCHES, ANSWER) and no test checks this.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var KEPT_BRANCHES = {};"
-          },
-          {
-            "sentence": "The no-Add check looks in the chat box's innerHTML, where the persona selector is never drawn, so it verifies nothing about the selector.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "!/Add a persona/.test(cb.innerHTML)"
-          },
-          {
-            "sentence": "A preload of spirit/app/script.js runs with its result discarded; it is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "['spirit/app/script.js'].forEach"
-          },
-          {
-            "sentence": "The end-to-end tests return false silently when Chrome or the node is absent, instead of skipping or reporting; the doc does not mention this.",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "if (!where) { STOP = true; return false; }"
-          },
-          {
-            "sentence": "If the keepAnswer promise for workBench rejects, its failure is swallowed, so Promise.all resolves and build() throws on an undefined ANSWER entry; no test or doc covers this.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  })"
-          },
-          {
-            "sentence": "Doc says the chat tab is closable, but the unit test only checks that the chat tab exists and its persona, not closability.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "tabs.add({ name: name, label: adding ? 'new ' + s.table + '*' : header(s, Object.assign({}, s.row || {}, kept || {})), closable: true"
-          },
-          {
-            "sentence": "detail.look returns a fallback for unknown tables; this behaviour is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return t ? { icon: t.icon, name: t.one, title: t.title } : { icon: '', name: table, title: table };"
-          },
-          {
-            "sentence": "The persona-picked handler accepts missing row data, which is never tested with garbage input.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "var picked = { id: String((row && row.id) || key || ''), label: String((row && row.label) || '') };"
-          },
-          {
-            "sentence": "detail.open silently returns when tabs is not yet built; undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "if (!tabs) return;"
-          },
-          {
-            "sentence": "Doc's Grants cross-reference points to another app's test file, which this app's test never verifies.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "spirit/app/grants/element/test/script.md"
-          },
-          {
-            "sentence": "The unit test for the Select Persona tool asserts the persona table's search is handed no api, but it does not check that the selector is in its own box, ignoring the second argument, or that the pick handler tolerates missing row data.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "pick: function (row, key) {"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the left strip has a job tool, but the script's TABLES list only has model and persona, so no job tool is mounted.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "{ name: 'persona', icon: '🎭', title: 'Personas', one: 'Persona'"
+            },
+            {
+              "sentence": "Doc says each table's tool requires spirit/app/agent/table/<name>/list.js, but the script requires spirit/element/table/<name>/list/script.js.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "load: function () { return spirit.requireScript('spirit/element/table/model/list/script.js'); }"
+            },
+            {
+              "sentence": "Test contains a no-op clause (into === X.app && false), so the fill-class check is sloppy.",
+              "severity": 0.4,
+              "confidence": 0.85,
+              "quote": "return (/\\bfill\\b/).test(String(into.className || '')) || (into === X.app && false) ? true : false;"
+            },
+            {
+              "sentence": "No test covers a job tool, and the unit test's TABLES is only ['model','persona'], so the documented job tool is unverified.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "const TABLES = ['model', 'persona'];"
+            },
+            {
+              "sentence": "Doc requires three or more list panes at least, but the test accepts two.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "return (all.length >= 2 && !bad.length) ? true : false;"
+            },
+            {
+              "sentence": "No test calls create or any exposed function with garbage arguments.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function create(container) {"
+            },
+            {
+              "sentence": "Load-failure messages in the workBench, table, bundle editor and server panel paths are never provoked by any test and are not documented.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "box.textContent = 'The server panel could not be loaded.';"
+            },
+            {
+              "sentence": "The title check stubs titleRow itself, so the test never verifies the real 💬 Select Persona title row the doc requires.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "titleRow: function (look, names) {"
+            },
+            {
+              "sentence": "The italic non-node bundle header, documented as (<bundle-name>) in italic, is never tested; only the plain node bundle is checked.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "return String(row.owner || 'node') === 'node' ? label : { label: '(' + label + ')', italic: true };"
+            },
+            {
+              "sentence": "The table-load failure message is untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.75,
+              "quote": "box.textContent = 'The ' + t.name + ' table could not be loaded.';"
+            },
+            {
+              "sentence": "destroy() is never exercised: no test checks that it sets gone, destroys owned modules, server panel and tabs, or clears the container.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "destroy: function () {\n          gone = true;"
+            },
+            {
+              "sentence": "Doc says the app keeps no state of its own, but the script keeps module-level caches (KEPT_BRANCHES, ANSWER) and no test checks this.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "var KEPT_BRANCHES = {};"
+            },
+            {
+              "sentence": "The no-Add check looks in the chat box's innerHTML, where the persona selector is never drawn, so it verifies nothing about the selector.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "!/Add a persona/.test(cb.innerHTML)"
+            },
+            {
+              "sentence": "A preload of spirit/app/script.js runs with its result discarded; it is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "['spirit/app/script.js'].forEach"
+            },
+            {
+              "sentence": "The end-to-end tests return false silently when Chrome or the node is absent, instead of skipping or reporting; the doc does not mention this.",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "if (!where) { STOP = true; return false; }"
+            },
+            {
+              "sentence": "If the keepAnswer promise for workBench rejects, its failure is swallowed, so Promise.all resolves and build() throws on an undefined ANSWER entry; no test or doc covers this.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  })"
+            },
+            {
+              "sentence": "Doc says the chat tab is closable, but the unit test only checks that the chat tab exists and its persona, not closability.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "tabs.add({ name: name, label: adding ? 'new ' + s.table + '*' : header(s, Object.assign({}, s.row || {}, kept || {})), closable: true"
+            },
+            {
+              "sentence": "detail.look returns a fallback for unknown tables; this behaviour is undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return t ? { icon: t.icon, name: t.one, title: t.title } : { icon: '', name: table, title: table };"
+            },
+            {
+              "sentence": "The persona-picked handler accepts missing row data, which is never tested with garbage input.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "var picked = { id: String((row && row.id) || key || ''), label: String((row && row.label) || '') };"
+            },
+            {
+              "sentence": "detail.open silently returns when tabs is not yet built; undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "if (!tabs) return;"
+            },
+            {
+              "sentence": "Doc's Grants cross-reference points to another app's test file, which this app's test never verifies.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "spirit/app/grants/element/test/script.md"
+            },
+            {
+              "sentence": "The unit test for the Select Persona tool asserts the persona table's search is handed no api, but it does not check that the selector is in its own box, ignoring the second argument, or that the pick handler tolerates missing row data.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "pick: function (row, key) {"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

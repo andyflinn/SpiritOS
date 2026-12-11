@@ -1,203 +1,205 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/seenPeers/script.js",
-        "hash": "3f77b14f929c6c278cbe7a74fbe5cddf61a772a15cd3ef4c58024344114e4d99",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796910580131,
-          "executionTime": 28517,
-          "tokensIn": 8100,
-          "tokensOut": 6257
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "There is no test calling the exposed functions with garbage arguments (non-string keys, undefined or null fields, non-numeric seen, string present values)",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "function note(publicKey, what) {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/seenPeers/script.js",
+          "hash": "3f77b14f929c6c278cbe7a74fbe5cddf61a772a15cd3ef4c58024344114e4d99",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796910580131,
+            "executionTime": 28517,
+            "tokensIn": 8100,
+            "tokensOut": 6257
           },
-          {
-            "sentence": "The 'a note sheds too' assertion is weakened by an OR clause, so it passes whenever all kept rows survive even if the bound is breached",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "return (F.store.contact.bytes() <= s.maxBytes || onlyKept) && F.plain.every(function (k) { return s.get(k) === null; }) || false;"
-          },
-          {
-            "sentence": "The 'oldest first' claim for shedding plain rows is not verified: the test only checks plainLeft < plain length, never which rows survived",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "return (n < 600 && keptLeft === 20 && ignoredLeft === 40 && plainLeft < F.plain.length && s.bytes() <= s.maxBytes) || false;"
-          },
-          {
-            "sentence": "The doc says each test opens a store on a scratch home with a planted clock, but many tests reuse shared W.s or F.store, and the rootDir test uses no planted clock",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "Each test opens a\nstore on a scratch home, the path the node takes, with a planted clock."
-          },
-          {
-            "sentence": "set() does not trim or validate the key while note, get and forget do, so set('  key ') writes a different row than get('  key ') reads",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "function set(publicKey, fields) { var r = rows.set(publicKey, fields); sweep(); return r; }"
-          },
-          {
-            "sentence": "roomToAdd exempts owned rows (row.mine) as well as kept rows, but the doc and the test only cover kept rows; the mine exemption is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (row && (row.keep || row.mine)) return true;"
-          },
-          {
-            "sentence": "note() writes label and relay unconditionally, so the 'label not blanked' and 'relay never goes back to false' rules depend on nodeStore merge behaviour that this script never states or enforces",
-            "severity": 0.8,
-            "confidence": 0.6,
-            "quote": "rows.put(key, {\n      label: label, labelRank: rank, labelAt: now, relay: !!(what && what.relay === true),"
-          },
-          {
-            "sentence": "A rank value is not validated: any truthy garbage (e.g. 'x', 99, -1) is stored as labelRank, and no test passes garbage ranks",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var rank = (what && what.rank) || HEARSAY;"
-          },
-          {
-            "sentence": "The branch where the store lacks roomForNeverShed is never exercised by any test, and the doc never mentions this fallback",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (typeof store.roomForNeverShed === 'function' && !store.roomForNeverShed(publicKey)) return false;"
-          },
-          {
-            "sentence": "The 'ignored' flag used by the bound test is never mentioned in the doc nor handled in the script; the doc's 'before ignored ones' rule is untraceable to any code here",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (i < 40) { s.set(key, { ignored: true }); F.ignored.push(key); }"
-          },
-          {
-            "sentence": "The 'no route, via or road' test checks only key names, so a route stored under another name or value would pass; the test is sloppy",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const found = Object.keys(r).filter(function (k) { return /route|via|road/i.test(k); });"
-          },
-          {
-            "sentence": "Presence null is claimed, but the script writes undefined when present is absent; the null value comes from nodeStore and is not guaranteed by this script",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "present: hasPresence ? present : undefined, seen: now,"
-          },
-          {
-            "sentence": "Garbage maxBytes is silently replaced: opts.maxBytes of 0, negative or a string falls back or is accepted with no test or doc",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var maxBytes = opts.maxBytes || MAX_BYTES;"
-          },
-          {
-            "sentence": "When both store and rootDir are given, store silently wins over rootDir; this precedence is neither tested nor documented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var store = opts.store || (opts.rootDir ? nodeStore.open(opts.rootDir) : null);"
-          },
-          {
-            "sentence": "Rank precedence (a worse rank never overwrites a better label) is not implemented in this script; the script's own code has no rank comparison, so the spec's 'rank first' claim is unverified here",
-            "severity": 0.7,
-            "confidence": 0.5,
-            "quote": "var rank = (what && what.rank) || HEARSAY;"
-          },
-          {
-            "sentence": "roomToAdd looks up the row with the trimmed key but checks roomForNeverShed with the untrimmed publicKey, an inconsistency no test covers",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (typeof store.roomForNeverShed === 'function' && !store.roomForNeverShed(publicKey)) return false;"
-          },
-          {
-            "sentence": "The 'now' option is replaced by Date.now on any falsy value, and a non-function now is accepted without check; no test or doc covers this",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "var nowFn = opts.now || Date.now;"
-          },
-          {
-            "sentence": "createSeenPeers() with no argument is not tested; only the {} case is, and the doc does not say the opts parameter is optional",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "opts = opts || {};"
-          },
-          {
-            "sentence": "The rootDir test opens the same store a second time with nodeStore.open and pushes it for closing, duplicating the handle createSeenPeers already opened; the test is sloppy about store lifecycle",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "opened.push(nodeStore.open(root));"
-          },
-          {
-            "sentence": "The 'a store holds 600 rows' test asserts only F.bytes > 0 and size 600, a weak check for the space-bound claim",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (s.size() === 600 && F.bytes > 0) || false;"
-          },
-          {
-            "sentence": "note() passes an empty label and relay:false into the row, which would blank a learned label or clear relay if put overwrites fields; the test 'relay: true is kept' only passes if the store merges",
-            "severity": 0.7,
-            "confidence": 0.45,
-            "quote": "relay: !!(what && what.relay === true)"
-          },
-          {
-            "sentence": "The 'label not blanked' rule relies on labelAt being moved even by an empty-label note, which is written here but never tested or documented",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "labelAt: now"
-          },
-          {
-            "sentence": "The doc's claim that silence never marks somebody away is verified only through nodeStore behaviour; the script itself has no code protecting present from being overwritten by undefined",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "present: hasPresence ? present : undefined"
-          },
-          {
-            "sentence": "Exported and exposed bytes() is a raw passthrough with no sweep, and the doc does not describe it as an exposed function",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "bytes: function () { return rows.bytes(); },"
-          },
-          {
-            "sentence": "The cleanup walker in closeStoresUnder opens stores by parent path to close them, a fragile undocumented teardown that can mask leaks",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) {  } }"
-          },
-          {
-            "sentence": "The set() path can shed the row it just wrote, because sweep runs after every set and no test checks the returned row survives under bound pressure",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "function set(publicKey, fields) { var r = rows.set(publicKey, fields); sweep(); return r; }"
-          },
-          {
-            "sentence": "forget() does not sweep or check the key, and no test covers forget with an empty or garbage key",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "function forget(publicKey) { rows.forget(String(publicKey || '').trim()); }"
-          },
-          {
-            "sentence": "get() returns row.lastSeen mapped to seen, while note writes seen; the field mapping is undocumented and the test checks both names, so a store rename would break silently",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "return Object.assign({}, row, { seen: row.lastSeen });"
-          },
-          {
-            "sentence": "The age-limit test uses a planted clock that moves once, so 'no age limit' is only checked across one jump and not across a sweep triggered by a note",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "t = 1 + 400 * 24 * 3600 * 1000;"
-          },
-          {
-            "sentence": "The exposed maxBytes field is a copied value, not a live bound; changes to the bound are not reflected, and the doc does not say so",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "maxBytes: maxBytes,"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "There is no test calling the exposed functions with garbage arguments (non-string keys, undefined or null fields, non-numeric seen, string present values)",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "function note(publicKey, what) {"
+            },
+            {
+              "sentence": "The 'a note sheds too' assertion is weakened by an OR clause, so it passes whenever all kept rows survive even if the bound is breached",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "return (F.store.contact.bytes() <= s.maxBytes || onlyKept) && F.plain.every(function (k) { return s.get(k) === null; }) || false;"
+            },
+            {
+              "sentence": "The 'oldest first' claim for shedding plain rows is not verified: the test only checks plainLeft < plain length, never which rows survived",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "return (n < 600 && keptLeft === 20 && ignoredLeft === 40 && plainLeft < F.plain.length && s.bytes() <= s.maxBytes) || false;"
+            },
+            {
+              "sentence": "The doc says each test opens a store on a scratch home with a planted clock, but many tests reuse shared W.s or F.store, and the rootDir test uses no planted clock",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "Each test opens a\nstore on a scratch home, the path the node takes, with a planted clock."
+            },
+            {
+              "sentence": "set() does not trim or validate the key while note, get and forget do, so set('  key ') writes a different row than get('  key ') reads",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function set(publicKey, fields) { var r = rows.set(publicKey, fields); sweep(); return r; }"
+            },
+            {
+              "sentence": "roomToAdd exempts owned rows (row.mine) as well as kept rows, but the doc and the test only cover kept rows; the mine exemption is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (row && (row.keep || row.mine)) return true;"
+            },
+            {
+              "sentence": "note() writes label and relay unconditionally, so the 'label not blanked' and 'relay never goes back to false' rules depend on nodeStore merge behaviour that this script never states or enforces",
+              "severity": 0.8,
+              "confidence": 0.6,
+              "quote": "rows.put(key, {\n      label: label, labelRank: rank, labelAt: now, relay: !!(what && what.relay === true),"
+            },
+            {
+              "sentence": "A rank value is not validated: any truthy garbage (e.g. 'x', 99, -1) is stored as labelRank, and no test passes garbage ranks",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "var rank = (what && what.rank) || HEARSAY;"
+            },
+            {
+              "sentence": "The branch where the store lacks roomForNeverShed is never exercised by any test, and the doc never mentions this fallback",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (typeof store.roomForNeverShed === 'function' && !store.roomForNeverShed(publicKey)) return false;"
+            },
+            {
+              "sentence": "The 'ignored' flag used by the bound test is never mentioned in the doc nor handled in the script; the doc's 'before ignored ones' rule is untraceable to any code here",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (i < 40) { s.set(key, { ignored: true }); F.ignored.push(key); }"
+            },
+            {
+              "sentence": "The 'no route, via or road' test checks only key names, so a route stored under another name or value would pass; the test is sloppy",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const found = Object.keys(r).filter(function (k) { return /route|via|road/i.test(k); });"
+            },
+            {
+              "sentence": "Presence null is claimed, but the script writes undefined when present is absent; the null value comes from nodeStore and is not guaranteed by this script",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "present: hasPresence ? present : undefined, seen: now,"
+            },
+            {
+              "sentence": "Garbage maxBytes is silently replaced: opts.maxBytes of 0, negative or a string falls back or is accepted with no test or doc",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "var maxBytes = opts.maxBytes || MAX_BYTES;"
+            },
+            {
+              "sentence": "When both store and rootDir are given, store silently wins over rootDir; this precedence is neither tested nor documented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var store = opts.store || (opts.rootDir ? nodeStore.open(opts.rootDir) : null);"
+            },
+            {
+              "sentence": "Rank precedence (a worse rank never overwrites a better label) is not implemented in this script; the script's own code has no rank comparison, so the spec's 'rank first' claim is unverified here",
+              "severity": 0.7,
+              "confidence": 0.5,
+              "quote": "var rank = (what && what.rank) || HEARSAY;"
+            },
+            {
+              "sentence": "roomToAdd looks up the row with the trimmed key but checks roomForNeverShed with the untrimmed publicKey, an inconsistency no test covers",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (typeof store.roomForNeverShed === 'function' && !store.roomForNeverShed(publicKey)) return false;"
+            },
+            {
+              "sentence": "The 'now' option is replaced by Date.now on any falsy value, and a non-function now is accepted without check; no test or doc covers this",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "var nowFn = opts.now || Date.now;"
+            },
+            {
+              "sentence": "createSeenPeers() with no argument is not tested; only the {} case is, and the doc does not say the opts parameter is optional",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "opts = opts || {};"
+            },
+            {
+              "sentence": "The rootDir test opens the same store a second time with nodeStore.open and pushes it for closing, duplicating the handle createSeenPeers already opened; the test is sloppy about store lifecycle",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "opened.push(nodeStore.open(root));"
+            },
+            {
+              "sentence": "The 'a store holds 600 rows' test asserts only F.bytes > 0 and size 600, a weak check for the space-bound claim",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (s.size() === 600 && F.bytes > 0) || false;"
+            },
+            {
+              "sentence": "note() passes an empty label and relay:false into the row, which would blank a learned label or clear relay if put overwrites fields; the test 'relay: true is kept' only passes if the store merges",
+              "severity": 0.7,
+              "confidence": 0.45,
+              "quote": "relay: !!(what && what.relay === true)"
+            },
+            {
+              "sentence": "The 'label not blanked' rule relies on labelAt being moved even by an empty-label note, which is written here but never tested or documented",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "labelAt: now"
+            },
+            {
+              "sentence": "The doc's claim that silence never marks somebody away is verified only through nodeStore behaviour; the script itself has no code protecting present from being overwritten by undefined",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "present: hasPresence ? present : undefined"
+            },
+            {
+              "sentence": "Exported and exposed bytes() is a raw passthrough with no sweep, and the doc does not describe it as an exposed function",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "bytes: function () { return rows.bytes(); },"
+            },
+            {
+              "sentence": "The cleanup walker in closeStoresUnder opens stores by parent path to close them, a fragile undocumented teardown that can mask leaks",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (names.indexOf('node.db') !== -1 && path.basename(dir) === 'state') { try { NS.open(path.dirname(path.dirname(dir))).close(); } catch (e) {  } }"
+            },
+            {
+              "sentence": "The set() path can shed the row it just wrote, because sweep runs after every set and no test checks the returned row survives under bound pressure",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "function set(publicKey, fields) { var r = rows.set(publicKey, fields); sweep(); return r; }"
+            },
+            {
+              "sentence": "forget() does not sweep or check the key, and no test covers forget with an empty or garbage key",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "function forget(publicKey) { rows.forget(String(publicKey || '').trim()); }"
+            },
+            {
+              "sentence": "get() returns row.lastSeen mapped to seen, while note writes seen; the field mapping is undocumented and the test checks both names, so a store rename would break silently",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "return Object.assign({}, row, { seen: row.lastSeen });"
+            },
+            {
+              "sentence": "The age-limit test uses a planted clock that moves once, so 'no age limit' is only checked across one jump and not across a sweep triggered by a note",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "t = 1 + 400 * 24 * 3600 * 1000;"
+            },
+            {
+              "sentence": "The exposed maxBytes field is a copied value, not a live bound; changes to the bound are not reflected, and the doc does not say so",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "maxBytes: maxBytes,"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

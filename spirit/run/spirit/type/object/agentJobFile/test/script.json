@@ -1,137 +1,139 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/type/object/agentJobFile/script.js",
-        "hash": "f26657d71e2f141d0835064e245bcda3721469b33aec32d8df8da56f06fcd4f8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796947399375,
-          "executionTime": 16431,
-          "tokensIn": 2838,
-          "tokensOut": 3732
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The doc says a word and a file in run:// pass the check, but the test uses plain relative paths such as 'spirit/app/agent/script.md' with no run:// scheme, so the doc claim is not what is verified.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "test.run('a word and a file in run:// pass the argument check, and so does its defaultValue', 0.4, function () {\n  if (!T) return false;\n  return (fault({ word: 'docs', file: 'spirit/app/agent/script.md' }) === null"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/type/object/agentJobFile/script.js",
+          "hash": "f26657d71e2f141d0835064e245bcda3721469b33aec32d8df8da56f06fcd4f8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796947399375,
+            "executionTime": 16431,
+            "tokensIn": 2838,
+            "tokensOut": 3732
           },
-          {
-            "sentence": "ruleDescription is only checked for typeof function; its returned text is never verified, though the doc claims the type is tested for ruleDescription.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "ruleDescription: function () { return 'an agentJobFile: the word that marks a file in the job text, and the file'; },"
-          },
-          {
-            "sentence": "The argument-garbage tests cover null, array, string and number only; undefined, boolean, function and other garbage values are never passed, so the claim that no object is refused is incomplete.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return [null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; }) || false;"
-          },
-          {
-            "sentence": "No test passes garbage member values such as non-string word, empty word, or number file; only one whitespace-containing word is tested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const r = fault({ word: 'two words', file: 'spirit/app/agent/script.md' });"
-          },
-          {
-            "sentence": "No test calls isValid directly; it is reachable through the exposed object but the doc only says the type is judged by checkArgs, so the direct interface is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "isValid: function (v) {"
-          },
-          {
-            "sentence": "Path traversal is tested with only one case ('../outside.md'); absolute paths and nested escapes like 'a/../../x' are not exercised, so the doc claim that a file leaving the run folder is refused is under-verified.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const r = fault({ word: 'docs', file: '../outside.md' });"
-          },
-          {
-            "sentence": "The script throws plain Error objects; the error messages ('an object of the members named in this type', 'no member ... in this type') are never verified by tests, so error messages are not properly provoked or checked.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');"
-          },
-          {
-            "sentence": "The missing-member test checks only the code bad-request, not that the message names the missing file member, unlike the word and file tests.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (!!missing && missing.code === 'bad-request' && !!extra && extra.code === 'no-such-argument') || false;"
-          },
-          {
-            "sentence": "The existence/load test swallows load errors with an empty catch, so a broken script is reported only as false without the reason, a sloppy test not documented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "The script's key-whitelist check uses hasOwnProperty, so inherited or special keys such as 'constructor', 'toString' or '__proto__' are untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!Object.prototype.hasOwnProperty.call(T.members, k)) throw new Error('no member ' + k + ' in this type');"
-          },
-          {
-            "sentence": "defaultValue is tested only for passing the check; its returned values 'docs' and 'untitled' are not verified and the doc does not describe them.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "defaultValue: function () { return { \"word\": \"docs\", \"file\": \"untitled\" }; },"
-          },
-          {
-            "sentence": "isValid only checks key names; the script does not validate member types itself, and the doc does not state that member type checks are delegated to the member types.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "Object.keys(v).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(T.members, k)) throw new Error('no member ' + k + ' in this type'); });"
-          },
-          {
-            "sentence": "Each test ends with '|| false', coercing undefined results to false; this masks failures and is undocumented sloppiness.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (!!T && !!T.members && typeof T.members === 'object' && !Array.isArray(T.members) && typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function') || false;"
-          },
-          {
-            "sentence": "The doc uses dotted names (spirit.type.string.word) while the script stores slash paths; the mapping between the two notations is not documented.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "members: { \"word\": \"spirit/type/string/word/script.js\", \"file\": \"spirit/type/string/file/script.js\" },"
-          },
-          {
-            "sentence": "The file default 'untitled' is not a path under run://, yet defaultValue is claimed to pass the check; the test relies on checkArgs accepting it without verifying the value.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "defaultValue: function () { return { \"word\": \"docs\", \"file\": \"untitled\" }; },"
-          },
-          {
-            "sentence": "Every test returns false early when T is null, so a load failure makes all later tests fail silently without a documented dependency on the first test.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "test.run('its members are word, of the type spirit.type.string.word, and file, of the type spirit.type.string.file, and no other', 0.5, function () {\n  if (!T) return false;"
-          },
-          {
-            "sentence": "The UMD wrapper that selects window or globalThis is reachable and loaded in browsers, but neither the doc nor the tests cover the browser path.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The test suite never checks that the type's members are exported unchanged between load and use, and no test checks the object is frozen or immutable, which is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "var T = {"
-          },
-          {
-            "sentence": "The doc's claim that the type 'holds its two members' is not verified for the members' values beyond exact string equality with paths, leaving the member references unchecked as real modules.",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "m.word === 'spirit/type/string/word/script.js' && m.file === 'spirit/type/string/file/script.js'"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The doc says a word and a file in run:// pass the check, but the test uses plain relative paths such as 'spirit/app/agent/script.md' with no run:// scheme, so the doc claim is not what is verified.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "test.run('a word and a file in run:// pass the argument check, and so does its defaultValue', 0.4, function () {\n  if (!T) return false;\n  return (fault({ word: 'docs', file: 'spirit/app/agent/script.md' }) === null"
+            },
+            {
+              "sentence": "ruleDescription is only checked for typeof function; its returned text is never verified, though the doc claims the type is tested for ruleDescription.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "ruleDescription: function () { return 'an agentJobFile: the word that marks a file in the job text, and the file'; },"
+            },
+            {
+              "sentence": "The argument-garbage tests cover null, array, string and number only; undefined, boolean, function and other garbage values are never passed, so the claim that no object is refused is incomplete.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return [null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; }) || false;"
+            },
+            {
+              "sentence": "No test passes garbage member values such as non-string word, empty word, or number file; only one whitespace-containing word is tested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const r = fault({ word: 'two words', file: 'spirit/app/agent/script.md' });"
+            },
+            {
+              "sentence": "No test calls isValid directly; it is reachable through the exposed object but the doc only says the type is judged by checkArgs, so the direct interface is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "isValid: function (v) {"
+            },
+            {
+              "sentence": "Path traversal is tested with only one case ('../outside.md'); absolute paths and nested escapes like 'a/../../x' are not exercised, so the doc claim that a file leaving the run folder is refused is under-verified.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const r = fault({ word: 'docs', file: '../outside.md' });"
+            },
+            {
+              "sentence": "The script throws plain Error objects; the error messages ('an object of the members named in this type', 'no member ... in this type') are never verified by tests, so error messages are not properly provoked or checked.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');"
+            },
+            {
+              "sentence": "The missing-member test checks only the code bad-request, not that the message names the missing file member, unlike the word and file tests.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (!!missing && missing.code === 'bad-request' && !!extra && extra.code === 'no-such-argument') || false;"
+            },
+            {
+              "sentence": "The existence/load test swallows load errors with an empty catch, so a broken script is reported only as false without the reason, a sloppy test not documented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "The script's key-whitelist check uses hasOwnProperty, so inherited or special keys such as 'constructor', 'toString' or '__proto__' are untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!Object.prototype.hasOwnProperty.call(T.members, k)) throw new Error('no member ' + k + ' in this type');"
+            },
+            {
+              "sentence": "defaultValue is tested only for passing the check; its returned values 'docs' and 'untitled' are not verified and the doc does not describe them.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "defaultValue: function () { return { \"word\": \"docs\", \"file\": \"untitled\" }; },"
+            },
+            {
+              "sentence": "isValid only checks key names; the script does not validate member types itself, and the doc does not state that member type checks are delegated to the member types.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "Object.keys(v).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(T.members, k)) throw new Error('no member ' + k + ' in this type'); });"
+            },
+            {
+              "sentence": "Each test ends with '|| false', coercing undefined results to false; this masks failures and is undocumented sloppiness.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (!!T && !!T.members && typeof T.members === 'object' && !Array.isArray(T.members) && typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function') || false;"
+            },
+            {
+              "sentence": "The doc uses dotted names (spirit.type.string.word) while the script stores slash paths; the mapping between the two notations is not documented.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "members: { \"word\": \"spirit/type/string/word/script.js\", \"file\": \"spirit/type/string/file/script.js\" },"
+            },
+            {
+              "sentence": "The file default 'untitled' is not a path under run://, yet defaultValue is claimed to pass the check; the test relies on checkArgs accepting it without verifying the value.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "defaultValue: function () { return { \"word\": \"docs\", \"file\": \"untitled\" }; },"
+            },
+            {
+              "sentence": "Every test returns false early when T is null, so a load failure makes all later tests fail silently without a documented dependency on the first test.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "test.run('its members are word, of the type spirit.type.string.word, and file, of the type spirit.type.string.file, and no other', 0.5, function () {\n  if (!T) return false;"
+            },
+            {
+              "sentence": "The UMD wrapper that selects window or globalThis is reachable and loaded in browsers, but neither the doc nor the tests cover the browser path.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The test suite never checks that the type's members are exported unchanged between load and use, and no test checks the object is frozen or immutable, which is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "var T = {"
+            },
+            {
+              "sentence": "The doc's claim that the type 'holds its two members' is not verified for the members' values beyond exact string equality with paths, leaving the member references unchecked as real modules.",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "m.word === 'spirit/type/string/word/script.js' && m.file === 'spirit/type/string/file/script.js'"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/testicle/script.js",
-        "hash": "c4c24a7d32a4e4dfbb1c249ef06f8f792ee0cd1afd8df36a08852535ac7dc2c3",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908314402,
-          "executionTime": 22312,
-          "tokensIn": 20832,
-          "tokensOut": 4693
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The same prefetch of 'spirit/app/testicle/script.js' is duplicated verbatim on two lines; the spec never documents this side effect or the duplication.",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/testicle/script.js",
+          "hash": "c4c24a7d32a4e4dfbb1c249ef06f8f792ee0cd1afd8df36a08852535ac7dc2c3",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908314402,
+            "executionTime": 22312,
+            "tokensIn": 20832,
+            "tokensOut": 4693
           },
-          {
-            "sentence": "The module's own script selector is never required by the module; the 'file search loaded' test passes if the string appears in any sibling file, so the claim that it loads the file search is not verified for this script.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return /['\"]spirit\\/element\\/search\\/file\\/script\\.js['\"]/.test(src) || false;"
-          },
-          {
-            "sentence": "No test calls create or the module with garbage arguments (null or undefined container, missing options, unknown face value), though the spec requires such tests.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "module.exports = { create: function (container, options) { var root = createTesticleSearch(options); container.appendChild(root); return root; } };"
-          },
-          {
-            "sentence": "The test named 'with both filters on, one answer shows... and the page asks for no more' never checks that no further request is made; the claim about no paging is untested and undocumented as a gap.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "test.run('with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more', 0.2, async function () {"
-          },
-          {
-            "sentence": "Rejections of requireScript are silently swallowed, so a failed list load leaves the search empty with no error, and no test provokes this failure.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The test 'the script selector lists production scripts only' plants notes.md but never checks it is excluded; it only checks that paths ending in .js without 'test' appear.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (planted0.length > 0 && planted0.every(function (k) { return /\\.js$/.test(k) && k.split('/').indexOf('test') === -1; }) && planted0.some(function (k) { return k === A; })) || false;"
-          },
-          {
-            "sentence": "The magic number 171 and REDS = 27 + GAMMA_REDS are unexplained; the spec says the answer holds 'about 13 tests', which the test never checks.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const REDS = 27 + GAMMA_REDS;"
-          },
-          {
-            "sentence": "The then-callback calling create has no catch; an exception in the list script's create becomes an unhandled rejection that is neither documented nor tested.",
-            "severity": 0.45,
-            "confidence": 0.55,
-            "quote": "made = ANSWER['spirit/element/search/testicle/list/script.js'].create(root, { pick: o.pick, face: o.face });"
-          },
-          {
-            "sentence": "The options.face and options.pick parameters are passed through and drive the layout class, but the spec and the tests never mention or exercise the 'dropdown' face or pick option.",
-            "severity": 0.35,
-            "confidence": 0.55,
-            "quote": "root.className = o.face === 'dropdown' ? 'testicle-search' : 'testicle-search fill';"
-          },
-          {
-            "sentence": "The module never requires or references testicle.testicle.search, so the spec's claim that it is a view over that search is not shown by the script.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "keepAnswer('spirit/element/search/testicle/list/script.js')"
-          },
-          {
-            "sentence": "The test 'it has two selectors... each a dropdown' checks only that a field button exists; it never verifies a dropdown behaviour beyond opening it, so the 'each a dropdown' claim is sloppily tested.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return (sels.length === 2 && sels.every(function (x) { return x && x.field !== null; })) || false;"
-          },
-          {
-            "sentence": "The test 'with both filters on, the reds show first' accepts firstPass === -1, so an answer of only reds passes without checking the reds-first order that the spec requires.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return (got[0] === '❌' && (firstPass === -1 || got.slice(firstPass).indexOf('❌') === -1)) || false;"
-          },
-          {
-            "sentence": "The sort check 'ordered' only compares adjacent values and returns true for empty or one-element lists, so a header sort with few rows passes vacuously.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return true;\n};\nconst sortsBy"
-          },
-          {
-            "sentence": "The test titled 'the node holds 110 passing tests of beta at severity 1, 25 failing tests of alpha at 0.3...' is not a check of the node; it only verifies plant responses, and the 'holds' claim is unverified.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "many = out.every(function (r) { return r.status === 200; });"
-          },
-          {
-            "sentence": "The root.destroy path can run before the list has loaded and then nothing is removed from ANSWER or the pending create; the race is untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (gone) return;"
-          },
-          {
-            "sentence": "The module exports only create; there is no exported destroy or handle, and the spec does not say how the mounted search is torn down except through root.destroy, which is an undocumented reachable function.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "root.destroy = function () {"
-          },
-          {
-            "sentence": "The 'grouped' check for the result header accepts a list where the first item differs, without checking that failures come first in the first press and successes first in the second.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (grouped(first) && grouped(second) && first[0] !== second[0]) || false;"
-          },
-          {
-            "sentence": "The 'a press on the header... sorts' tests use a fixed 200 ms sleep to wait for a re-sort, a timing assumption that makes the test flaky and is not documented.",
-            "severity": 0.25,
-            "confidence": 0.4,
-            "quote": "await sleep(200);\n  const first = await columnNow(0);"
-          },
-          {
-            "sentence": "The spec says the search is the testicle search and mounts in the first tab, but the script never mentions the face tab, the test element, or the detail; the spec's claim about testicle's face is not verified by any script line.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "var root = createTesticleSearch(options);"
-          },
-          {
-            "sentence": "The spec says a suite of two scripts is listed once, but the test only checks suiteKeysOf(keys, GEN) length 1 without checking that the rows with a script prefix are not duplicated for other suites.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "return suiteKeysOf(keys, GEN).length === 1 || false;"
-          },
-          {
-            "sentence": "The spec says the script and suite columns show the file name with no path, and the tooltip shows the full name, but the 'hovering' tests compare tips to B and GEN only for two rows, leaving other rows and the path-free claim for the suite column unverified.",
-            "severity": 0.25,
-            "confidence": 0.3,
-            "quote": "return tip === B || false;"
-          },
-          {
-            "sentence": "The 'destroy leaves its container empty' test calls window.__made.destroy inside the page and only checks innerHTML, so it does not show the container empty when other nodes were added by the test harness.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return b ? b.innerHTML : \"gone\"; }())');"
-          },
-          {
-            "sentence": "The spec says the search answers the tests a closed row's old flips would hide, and the test file checks 'each test once', but the script has no dedupe logic at all, so the dedupe claim depends on the server and is undocumented in the script.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "const keys = ((await T('keys()')) || []).filter(function (k) { return k.indexOf(Z) === 0; });"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The same prefetch of 'spirit/app/testicle/script.js' is duplicated verbatim on two lines; the spec never documents this side effect or the duplication.",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+            },
+            {
+              "sentence": "The module's own script selector is never required by the module; the 'file search loaded' test passes if the string appears in any sibling file, so the claim that it loads the file search is not verified for this script.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return /['\"]spirit\\/element\\/search\\/file\\/script\\.js['\"]/.test(src) || false;"
+            },
+            {
+              "sentence": "No test calls create or the module with garbage arguments (null or undefined container, missing options, unknown face value), though the spec requires such tests.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "module.exports = { create: function (container, options) { var root = createTesticleSearch(options); container.appendChild(root); return root; } };"
+            },
+            {
+              "sentence": "The test named 'with both filters on, one answer shows... and the page asks for no more' never checks that no further request is made; the claim about no paging is untested and undocumented as a gap.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "test.run('with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more', 0.2, async function () {"
+            },
+            {
+              "sentence": "Rejections of requireScript are silently swallowed, so a failed list load leaves the search empty with no error, and no test provokes this failure.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The test 'the script selector lists production scripts only' plants notes.md but never checks it is excluded; it only checks that paths ending in .js without 'test' appear.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (planted0.length > 0 && planted0.every(function (k) { return /\\.js$/.test(k) && k.split('/').indexOf('test') === -1; }) && planted0.some(function (k) { return k === A; })) || false;"
+            },
+            {
+              "sentence": "The magic number 171 and REDS = 27 + GAMMA_REDS are unexplained; the spec says the answer holds 'about 13 tests', which the test never checks.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const REDS = 27 + GAMMA_REDS;"
+            },
+            {
+              "sentence": "The then-callback calling create has no catch; an exception in the list script's create becomes an unhandled rejection that is neither documented nor tested.",
+              "severity": 0.45,
+              "confidence": 0.55,
+              "quote": "made = ANSWER['spirit/element/search/testicle/list/script.js'].create(root, { pick: o.pick, face: o.face });"
+            },
+            {
+              "sentence": "The options.face and options.pick parameters are passed through and drive the layout class, but the spec and the tests never mention or exercise the 'dropdown' face or pick option.",
+              "severity": 0.35,
+              "confidence": 0.55,
+              "quote": "root.className = o.face === 'dropdown' ? 'testicle-search' : 'testicle-search fill';"
+            },
+            {
+              "sentence": "The module never requires or references testicle.testicle.search, so the spec's claim that it is a view over that search is not shown by the script.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "keepAnswer('spirit/element/search/testicle/list/script.js')"
+            },
+            {
+              "sentence": "The test 'it has two selectors... each a dropdown' checks only that a field button exists; it never verifies a dropdown behaviour beyond opening it, so the 'each a dropdown' claim is sloppily tested.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "return (sels.length === 2 && sels.every(function (x) { return x && x.field !== null; })) || false;"
+            },
+            {
+              "sentence": "The test 'with both filters on, the reds show first' accepts firstPass === -1, so an answer of only reds passes without checking the reds-first order that the spec requires.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "return (got[0] === '❌' && (firstPass === -1 || got.slice(firstPass).indexOf('❌') === -1)) || false;"
+            },
+            {
+              "sentence": "The sort check 'ordered' only compares adjacent values and returns true for empty or one-element lists, so a header sort with few rows passes vacuously.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "return true;\n};\nconst sortsBy"
+            },
+            {
+              "sentence": "The test titled 'the node holds 110 passing tests of beta at severity 1, 25 failing tests of alpha at 0.3...' is not a check of the node; it only verifies plant responses, and the 'holds' claim is unverified.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "many = out.every(function (r) { return r.status === 200; });"
+            },
+            {
+              "sentence": "The root.destroy path can run before the list has loaded and then nothing is removed from ANSWER or the pending create; the race is untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (gone) return;"
+            },
+            {
+              "sentence": "The module exports only create; there is no exported destroy or handle, and the spec does not say how the mounted search is torn down except through root.destroy, which is an undocumented reachable function.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "root.destroy = function () {"
+            },
+            {
+              "sentence": "The 'grouped' check for the result header accepts a list where the first item differs, without checking that failures come first in the first press and successes first in the second.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (grouped(first) && grouped(second) && first[0] !== second[0]) || false;"
+            },
+            {
+              "sentence": "The 'a press on the header... sorts' tests use a fixed 200 ms sleep to wait for a re-sort, a timing assumption that makes the test flaky and is not documented.",
+              "severity": 0.25,
+              "confidence": 0.4,
+              "quote": "await sleep(200);\n  const first = await columnNow(0);"
+            },
+            {
+              "sentence": "The spec says the search is the testicle search and mounts in the first tab, but the script never mentions the face tab, the test element, or the detail; the spec's claim about testicle's face is not verified by any script line.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "var root = createTesticleSearch(options);"
+            },
+            {
+              "sentence": "The spec says a suite of two scripts is listed once, but the test only checks suiteKeysOf(keys, GEN) length 1 without checking that the rows with a script prefix are not duplicated for other suites.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "return suiteKeysOf(keys, GEN).length === 1 || false;"
+            },
+            {
+              "sentence": "The spec says the script and suite columns show the file name with no path, and the tooltip shows the full name, but the 'hovering' tests compare tips to B and GEN only for two rows, leaving other rows and the path-free claim for the suite column unverified.",
+              "severity": 0.25,
+              "confidence": 0.3,
+              "quote": "return tip === B || false;"
+            },
+            {
+              "sentence": "The 'destroy leaves its container empty' test calls window.__made.destroy inside the page and only checks innerHTML, so it does not show the container empty when other nodes were added by the test harness.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return b ? b.innerHTML : \"gone\"; }())');"
+            },
+            {
+              "sentence": "The spec says the search answers the tests a closed row's old flips would hide, and the test file checks 'each test once', but the script has no dedupe logic at all, so the dedupe claim depends on the server and is undocumented in the script.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "const keys = ((await T('keys()')) || []).filter(function (k) { return k.indexOf(Z) === 0; });"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

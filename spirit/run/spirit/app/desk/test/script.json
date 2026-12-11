@@ -1,274 +1,276 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/desk/script.js",
-        "hash": "4c39adb36e874a36ecbcdc518a583e5037bccc9da0f4ef2418394b69442a19f8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796986590755,
-          "executionTime": 46828,
-          "tokensIn": 13488,
-          "tokensOut": 3703
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/desk/script.js",
+          "hash": "4c39adb36e874a36ecbcdc518a583e5037bccc9da0f4ef2418394b69442a19f8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796986590755,
+            "executionTime": 46828,
+            "tokensIn": 13488,
+            "tokensOut": 3703
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Several listed verbs have no argument test and no per-verb doc line: goal.add, item.box, item.chat, item.checks, item.delete, item.rename and check.set. The tests only check that they exist as listed names, so their rules are unverified and the gap is undocumented.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "'goal.add', 'item.add', 'item.box', 'item.chat', 'item.checks', 'item.delete', 'item.get', 'item.rename'"
+            },
+            {
+              "sentence": "Tests for chat.add's paragraph rule, the pasted block with an emoji and joiner, and the 2048 byte limit are not in the spec. The limit is tested only at its boundary and never exceeded.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "chat.add takes a pasted block: two lines, a runner emoji with its joiner, 2048 bytes"
+            },
+            {
+              "sentence": "The spec says the file holds every verb with each argument and its rule. The script exports only an array of verb names, and the tests read the rule table from the loader (`spirit/app/desk/script.js` via requireScript), so the spec misdescribes the file.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "module.exports = {\n  verbs: ['box.write', 'chat.add',"
+            },
+            {
+              "sentence": "The 'Found while reading' section is stale or untrue. It says desk.js serves item.rules.add, item.rules.remove, rule.add and rule.version, while the rules section says all rule verbs are removed and a test asserts they are not declared. It also says the test does not assert this, which contradicts the 'none of the seven rule verbs' test.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "desk.js serves `item.rules.add` and\n`item.rules.remove`, which this file does not list"
+            },
+            {
+              "sentence": "No test passes garbage arguments (null, undefined, non-object args, arrays, wrong types on most verbs). The spec does not mention this gap.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const call = function (verb, args) { return spirit.checkArgs(verb, W.verbs[verb], args); };"
+            },
+            {
+              "sentence": "The claim that subscribe and unsubscribe belong to the app server (described in spirit/server/app/verbs) is not tested. The script's `requireScript` of that verbs file is not documented either.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "require('../../script.js').requireScript('spirit/server/app/verbs/script.js')"
+            },
+            {
+              "sentence": "The 'served' test only greps the engine source with a loose regex. The spec says verbs live in desk.js's verb table, but desk.js is now server/script.js and the test reads engine/script.js. The test is sloppy and the spec names the wrong file.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const unserved = W.names.filter(function (v) { return !new RegExp("
+            },
+            {
+              "sentence": "The chat.reply refusal tests only assert `!passes(...)` and never check the error code. Any refusal, including one for an unrelated cause, satisfies them. The spec says nothing about this looseness.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (!passes('chat.reply', replyWith({ mode: 'finished' })) && !passes('chat.reply', replyWith({ mode: '' }))) || false;"
+            },
+            {
+              "sentence": "The spec says a rule is one of spirit.ruleNames. The test also accepts type-script paths matching a regex (spirit/.../type/.../script.js), and the spec does not document this. The chat.add paragraph rule depends on it.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "!/^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/[A-Za-z0-9\\/]+\\/script\\.js$/.test(rule)"
+            },
+            {
+              "sentence": "The script loads spirit/app/desk/client/script.js and spirit/server/app/verbs/script.js as side effects. Neither the spec nor the tests mention this.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "requireScript('spirit/app/desk/client/script.js')"
+            },
+            {
+              "sentence": "The tests for 'an id left out or empty is refused' and for the loader's verb table matching the listed names in order are not documented. The spec only says args are required where needed.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "an id left out or empty is refused"
+            },
+            {
+              "sentence": "The spec says startTime must be an ISO 8601 time, while the test title says UTC time. The test tries only 'yesterday' and never a non-UTC or malformed ISO string, so the ISO claim is only weakly verified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "chat.reply refuses a startTime that is no UTC time"
+            },
+            {
+              "sentence": "The spec claims every press verb has a described verb file and takes `id` alone, but only a goal id and an empty id for start-design are tested. Empty or garbage ids for the other press verbs are never tried, and the claim that the rule is the tightest passing every handler value is unverified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "passes(v, { id: 'goal/G1' }) && refusedAs(v, { id: 'goal/G1', what: 'go' }) === 'no-such-argument'"
+            },
+            {
+              "sentence": "The git-based test of 'no production file names old paths' returns false if git is unavailable. It also excludes all test folders. The spec says only 'no production file names its old paths', so the dependency and the exclusion are undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard']"
+            },
+            {
+              "sentence": "The spec's claim that 'the rules.search and rule.add checks go' and 'Their argument checks go' has no matching test. The tests only verify that the verbs are absent. The claim is unverified.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "the rules.search and rule.add checks go."
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Several listed verbs have no argument test and no per-verb doc line: goal.add, item.box, item.chat, item.checks, item.delete, item.rename and check.set. The tests only check that they exist as listed names, so their rules are unverified and the gap is undocumented.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "'goal.add', 'item.add', 'item.box', 'item.chat', 'item.checks', 'item.delete', 'item.get', 'item.rename'"
+        {
+          "script": "spirit/app/desk/script.js",
+          "hash": "5d31959c04d0bdd6948010b5234512f8950327142cff78f57263d37673ec6d61",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903843240,
+            "executionTime": 22285,
+            "tokensIn": 13653,
+            "tokensOut": 5064
           },
-          {
-            "sentence": "Tests for chat.add's paragraph rule, the pasted block with an emoji and joiner, and the 2048 byte limit are not in the spec. The limit is tested only at its boundary and never exceeded.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "chat.add takes a pasted block: two lines, a runner emoji with its joiner, 2048 bytes"
-          },
-          {
-            "sentence": "The spec says the file holds every verb with each argument and its rule. The script exports only an array of verb names, and the tests read the rule table from the loader (`spirit/app/desk/script.js` via requireScript), so the spec misdescribes the file.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "module.exports = {\n  verbs: ['box.write', 'chat.add',"
-          },
-          {
-            "sentence": "The 'Found while reading' section is stale or untrue. It says desk.js serves item.rules.add, item.rules.remove, rule.add and rule.version, while the rules section says all rule verbs are removed and a test asserts they are not declared. It also says the test does not assert this, which contradicts the 'none of the seven rule verbs' test.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "desk.js serves `item.rules.add` and\n`item.rules.remove`, which this file does not list"
-          },
-          {
-            "sentence": "No test passes garbage arguments (null, undefined, non-object args, arrays, wrong types on most verbs). The spec does not mention this gap.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const call = function (verb, args) { return spirit.checkArgs(verb, W.verbs[verb], args); };"
-          },
-          {
-            "sentence": "The claim that subscribe and unsubscribe belong to the app server (described in spirit/server/app/verbs) is not tested. The script's `requireScript` of that verbs file is not documented either.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "require('../../script.js').requireScript('spirit/server/app/verbs/script.js')"
-          },
-          {
-            "sentence": "The 'served' test only greps the engine source with a loose regex. The spec says verbs live in desk.js's verb table, but desk.js is now server/script.js and the test reads engine/script.js. The test is sloppy and the spec names the wrong file.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const unserved = W.names.filter(function (v) { return !new RegExp("
-          },
-          {
-            "sentence": "The chat.reply refusal tests only assert `!passes(...)` and never check the error code. Any refusal, including one for an unrelated cause, satisfies them. The spec says nothing about this looseness.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (!passes('chat.reply', replyWith({ mode: 'finished' })) && !passes('chat.reply', replyWith({ mode: '' }))) || false;"
-          },
-          {
-            "sentence": "The spec says a rule is one of spirit.ruleNames. The test also accepts type-script paths matching a regex (spirit/.../type/.../script.js), and the spec does not document this. The chat.add paragraph rule depends on it.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "!/^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/[A-Za-z0-9\\/]+\\/script\\.js$/.test(rule)"
-          },
-          {
-            "sentence": "The script loads spirit/app/desk/client/script.js and spirit/server/app/verbs/script.js as side effects. Neither the spec nor the tests mention this.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "requireScript('spirit/app/desk/client/script.js')"
-          },
-          {
-            "sentence": "The tests for 'an id left out or empty is refused' and for the loader's verb table matching the listed names in order are not documented. The spec only says args are required where needed.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "an id left out or empty is refused"
-          },
-          {
-            "sentence": "The spec says startTime must be an ISO 8601 time, while the test title says UTC time. The test tries only 'yesterday' and never a non-UTC or malformed ISO string, so the ISO claim is only weakly verified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "chat.reply refuses a startTime that is no UTC time"
-          },
-          {
-            "sentence": "The spec claims every press verb has a described verb file and takes `id` alone, but only a goal id and an empty id for start-design are tested. Empty or garbage ids for the other press verbs are never tried, and the claim that the rule is the tightest passing every handler value is unverified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "passes(v, { id: 'goal/G1' }) && refusedAs(v, { id: 'goal/G1', what: 'go' }) === 'no-such-argument'"
-          },
-          {
-            "sentence": "The git-based test of 'no production file names old paths' returns false if git is unavailable. It also excludes all test folders. The spec says only 'no production file names its old paths', so the dependency and the exclusion are undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard']"
-          },
-          {
-            "sentence": "The spec's claim that 'the rules.search and rule.add checks go' and 'Their argument checks go' has no matching test. The tests only verify that the verbs are absent. The claim is unverified.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "the rules.search and rule.add checks go."
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/desk/script.js",
-        "hash": "5d31959c04d0bdd6948010b5234512f8950327142cff78f57263d37673ec6d61",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903843240,
-          "executionTime": 22285,
-          "tokensIn": 13653,
-          "tokensOut": 5064
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The chat.reply startTime is tested only as typeof string, so a non-ISO string passes the file check while the doc requires an ISO 8601 time",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "['job', 'model', 'provider', 'mode', 'why', 'startTime', 'executionTime', 'tokensIn', 'tokensOut'].every(function (k) { return typeof h[k] === 'string'; })"
-          },
-          {
-            "sentence": "The rule check accepts any path matching the type regex without verifying the type exists, so a rule to a missing type passes",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "!/^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/[A-Za-z0-9\\/]+\\/script\\.js$/.test(rule)"
-          },
-          {
-            "sentence": "Verbs goal.add, item.box, item.chat, item.delete, item.rename and item.checks are listed but have no test of their arguments",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "'goal.add', 'item.add', 'item.box', 'item.chat', 'item.checks', 'item.delete', 'item.get', 'item.rename'"
-          },
-          {
-            "sentence": "check.set is declared and kept but no test exercises its arguments",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "test.run('check.add and check.set are still declared, for the red Qs'"
-          },
-          {
-            "sentence": "The test name says startTime must be a UTC time, but the doc says ISO 8601 time; the name and spec disagree",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "test.run('chat.reply refuses a startTime that is no UTC time, and an executionTime that is no whole number of at least 0'"
-          },
-          {
-            "sentence": "The startTime refusal is checked only with the string 'yesterday'; no ISO 8601 boundary value is tried",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "!passes('chat.reply', replyWith({ startTime: 'yesterday' }))"
-          },
-          {
-            "sentence": "The served-verb check is a regex over source text, which matches comments and strings, not a real handler lookup",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "new RegExp('[\\'\"]' + esc(v) + '[\\'\"]\\\\s*:|^\\\\s*' + esc(v) + '\\\\s*:|\\\\ball\\\\.' + esc(v) + '\\\\s*=', 'm')"
-          },
-          {
-            "sentence": "No test calls the verbs with garbage argument values such as null, undefined, numbers or arrays for string rules",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const refusedAs = function (verb, args) { const r = call(verb, args); return r ? r.code : ''; };"
-          },
-          {
-            "sentence": "The label-rule claim for item.add title is only tested with one overlong string; the label rule itself is never checked",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "title: 'x'.repeat(200) }) === 'bad-request'"
-          },
-          {
-            "sentence": "The chat.reply file test checks that executionTime, tokensIn and tokensOut are strings, which contradicts the whole-number rule the doc requires",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "typeof h[k] === 'string'"
-          },
-          {
-            "sentence": "The doc does not document the arguments of many listed verbs (goal.add, item.get, item.box, item.chat, item.delete, item.rename, check.set), so the interface is only partly specified",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "every verb the desk serves, each argument with its rule"
-          },
-          {
-            "sentence": "The 'no production file names old paths' test silently returns true on read errors, so it can pass without checking files",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "catch (e) { return true; }"
-          },
-          {
-            "sentence": "The optional-field test reads only the JSON file's '?' suffix and never checks the rule that chat.reply actually applies at runtime",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "const opt = function (k) { return typeof h[k] === 'string' && h[k].charAt(h[k].length - 1) === '?'; };"
-          },
-          {
-            "sentence": "The doc says the node answers the spec text to 'api {branch}', but no test verifies that answer",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "The node answers this text to `api {branch}` and maps it to"
-          },
-          {
-            "sentence": "item.rules.add and item.rules.remove are served by desk.js but not listed; the doc notes it but no test asserts it",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "'item.add', 'item.box', 'item.chat'"
-          },
-          {
-            "sentence": "The unsubscribe refusal test checks only one argument name, not that every argument is refused",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (refusedAs('unsubscribe', { why: 'x' }) === 'no-such-argument') ? true : false;"
-          },
-          {
-            "sentence": "The verb file-based press tests read no per-verb rule beyond the request keys, so a press verb reply with extra fields passes unnoticed",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Object.keys((verbFile(v) || {}).reply || {}).join() === 'change'"
-          },
-          {
-            "sentence": "The doc states the rule.add and rule.version autoAttach gap is untested and undeclared, yet the script leaves it listed as absent without a test",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "its `rule.add` and `rule.version` take an optional\n`autoAttach` this file does not list"
-          },
-          {
-            "sentence": "The test for item.status tone uses the optional case but never checks that omitting word is refused",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "passes('item.status', { id: 'goal/G1.1', word: 'working' })"
-          },
-          {
-            "sentence": "The chat.add pasted-block test checks passing only, not that the text is preserved or refused for longer input",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "passes('chat.add', { id: 'goal/G1.1', text: 'a'.repeat(2048) })"
-          },
-          {
-            "sentence": "The DEBUG test passes only if the name is absent; it does not check that DEBUG is served by appServer",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return W.names.indexOf('DEBUG') === -1 || false;"
-          },
-          {
-            "sentence": "Unlisted verbs chat.reply's answer fields are checked only for presence, not for whether reply is non-empty",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "typeof a.reply === 'string'"
-          },
-          {
-            "sentence": "The sloppy test for item.add blocks passes even if blocks is refused when left out; the 'left out' case is only implied",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "passes('item.add', { goal: 'goal/G1', title: 'a title' })"
-          },
-          {
-            "sentence": "The test for the verb press gone checks the type deskPress only at the desk-relative path, not at the old spirit/type location",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "!fs.existsSync(path.join(__dirname, '..', 'type', 'string', 'deskPress', 'script.js'))"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The chat.reply startTime is tested only as typeof string, so a non-ISO string passes the file check while the doc requires an ISO 8601 time",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "['job', 'model', 'provider', 'mode', 'why', 'startTime', 'executionTime', 'tokensIn', 'tokensOut'].every(function (k) { return typeof h[k] === 'string'; })"
+            },
+            {
+              "sentence": "The rule check accepts any path matching the type regex without verifying the type exists, so a rule to a missing type passes",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "!/^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/[A-Za-z0-9\\/]+\\/script\\.js$/.test(rule)"
+            },
+            {
+              "sentence": "Verbs goal.add, item.box, item.chat, item.delete, item.rename and item.checks are listed but have no test of their arguments",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "'goal.add', 'item.add', 'item.box', 'item.chat', 'item.checks', 'item.delete', 'item.get', 'item.rename'"
+            },
+            {
+              "sentence": "check.set is declared and kept but no test exercises its arguments",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "test.run('check.add and check.set are still declared, for the red Qs'"
+            },
+            {
+              "sentence": "The test name says startTime must be a UTC time, but the doc says ISO 8601 time; the name and spec disagree",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "test.run('chat.reply refuses a startTime that is no UTC time, and an executionTime that is no whole number of at least 0'"
+            },
+            {
+              "sentence": "The startTime refusal is checked only with the string 'yesterday'; no ISO 8601 boundary value is tried",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "!passes('chat.reply', replyWith({ startTime: 'yesterday' }))"
+            },
+            {
+              "sentence": "The served-verb check is a regex over source text, which matches comments and strings, not a real handler lookup",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "new RegExp('[\\'\"]' + esc(v) + '[\\'\"]\\\\s*:|^\\\\s*' + esc(v) + '\\\\s*:|\\\\ball\\\\.' + esc(v) + '\\\\s*=', 'm')"
+            },
+            {
+              "sentence": "No test calls the verbs with garbage argument values such as null, undefined, numbers or arrays for string rules",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const refusedAs = function (verb, args) { const r = call(verb, args); return r ? r.code : ''; };"
+            },
+            {
+              "sentence": "The label-rule claim for item.add title is only tested with one overlong string; the label rule itself is never checked",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "title: 'x'.repeat(200) }) === 'bad-request'"
+            },
+            {
+              "sentence": "The chat.reply file test checks that executionTime, tokensIn and tokensOut are strings, which contradicts the whole-number rule the doc requires",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "typeof h[k] === 'string'"
+            },
+            {
+              "sentence": "The doc does not document the arguments of many listed verbs (goal.add, item.get, item.box, item.chat, item.delete, item.rename, check.set), so the interface is only partly specified",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "every verb the desk serves, each argument with its rule"
+            },
+            {
+              "sentence": "The 'no production file names old paths' test silently returns true on read errors, so it can pass without checking files",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "catch (e) { return true; }"
+            },
+            {
+              "sentence": "The optional-field test reads only the JSON file's '?' suffix and never checks the rule that chat.reply actually applies at runtime",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "const opt = function (k) { return typeof h[k] === 'string' && h[k].charAt(h[k].length - 1) === '?'; };"
+            },
+            {
+              "sentence": "The doc says the node answers the spec text to 'api {branch}', but no test verifies that answer",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "The node answers this text to `api {branch}` and maps it to"
+            },
+            {
+              "sentence": "item.rules.add and item.rules.remove are served by desk.js but not listed; the doc notes it but no test asserts it",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "'item.add', 'item.box', 'item.chat'"
+            },
+            {
+              "sentence": "The unsubscribe refusal test checks only one argument name, not that every argument is refused",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (refusedAs('unsubscribe', { why: 'x' }) === 'no-such-argument') ? true : false;"
+            },
+            {
+              "sentence": "The verb file-based press tests read no per-verb rule beyond the request keys, so a press verb reply with extra fields passes unnoticed",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "Object.keys((verbFile(v) || {}).reply || {}).join() === 'change'"
+            },
+            {
+              "sentence": "The doc states the rule.add and rule.version autoAttach gap is untested and undeclared, yet the script leaves it listed as absent without a test",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "its `rule.add` and `rule.version` take an optional\n`autoAttach` this file does not list"
+            },
+            {
+              "sentence": "The test for item.status tone uses the optional case but never checks that omitting word is refused",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "passes('item.status', { id: 'goal/G1.1', word: 'working' })"
+            },
+            {
+              "sentence": "The chat.add pasted-block test checks passing only, not that the text is preserved or refused for longer input",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "passes('chat.add', { id: 'goal/G1.1', text: 'a'.repeat(2048) })"
+            },
+            {
+              "sentence": "The DEBUG test passes only if the name is absent; it does not check that DEBUG is served by appServer",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return W.names.indexOf('DEBUG') === -1 || false;"
+            },
+            {
+              "sentence": "Unlisted verbs chat.reply's answer fields are checked only for presence, not for whether reply is non-empty",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "typeof a.reply === 'string'"
+            },
+            {
+              "sentence": "The sloppy test for item.add blocks passes even if blocks is refused when left out; the 'left out' case is only implied",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "passes('item.add', { goal: 'goal/G1', title: 'a title' })"
+            },
+            {
+              "sentence": "The test for the verb press gone checks the type deskPress only at the desk-relative path, not at the old spirit/type location",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "!fs.existsSync(path.join(__dirname, '..', 'type', 'string', 'deskPress', 'script.js'))"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

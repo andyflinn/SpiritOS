@@ -71,6 +71,18 @@ function ask(verb, args) {
   return Promise.race([asked, late]).then(function (r) { return r && r.status === 200 ? r : null; }, function () { return null; });
 }
 
+function filedRecords(clone) {
+  if (!fs.existsSync(TESTICLE_DB)) return { told: { written: 0, left: 0 }, dir: '', files: [] };
+  const tmp = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishData/records-' + process.pid);
+  const copy = path.join(tmp, 'testicle.db');
+  ['', '-wal', '-shm'].forEach(function (x) { if (fs.existsSync(TESTICLE_DB + x)) fs.copyFileSync(TESTICLE_DB + x, copy + x); });
+  const dir = path.join(tmp, 'out');
+  const told = RECORD.writeAll(copy, path.join(clone, 'spirit', 'run'), dir);
+  const files = [];
+  (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach(function (e) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(path.relative(dir, p).split(path.sep).join('/')); }); }(fs.existsSync(dir) ? dir : tmp));
+  return { told: told, dir: dir, files: fs.existsSync(dir) ? files : [] };
+}
+
 function median(a) { if (!a.length) return 0; const s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
 function max(a) { return a.length ? Math.max.apply(null, a) : 0; }
 
@@ -96,7 +108,7 @@ const TESTICLE_DB = path.join(__dirname, '..', '..', '..', '..', '..', 'state', 
 function newestGaps(script) {
   try {
     const said = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', '..', '..', path.dirname(script), 'test', 'script.json'), 'utf8'));
-    return said.documentationJudged.runs[0].gaps || [];
+    return said.gaps.documentationJudged.runs[0].gaps || [];
   } catch (e) { return []; }
 }
 function cognitiveTables(cognitive) {
@@ -237,6 +249,7 @@ function writeSuiteDocs(out, report) {
 }
 
 const README = spirit.requireScript('spirit/app/testicle/job/publishData/agentReadme/script.js');
+const RECORD = spirit.requireScript('spirit/app/testicle/job/publishData/scriptRecord/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
 function leaderOf(reds, key) {
   const by = Object.create(null);
@@ -362,6 +375,9 @@ async function main() {
 
   if (packetsOnly || outArg) end(0, 'publishData: written to ' + out);
   if (!packets.posts) say('the testicle asks counted 0 posts; published as measured (is the node\'s testicle answering?)');
+  let records = { told: { written: 0, left: 0 }, dir: '', files: [] };
+  try { records = filedRecords(clone); } catch (e) { say('script records: not filed: ' + ((e && e.message) || e)); }
+  say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified');
   await step(4, 'committing and pushing platform/' + platform + '/');
   const rel = 'platform/' + platform;
   const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');
@@ -392,6 +408,13 @@ async function main() {
     spawnSync('git', ['read-tree', base], withIndex);
     const put = function (relPath, text) { spawnSync('git', ['update-index', '--add', '--cacheinfo', '100644,' + blob(text) + ',' + relPath], withIndex); };
     mine.forEach(function (f) { put(rel + '/' + f, fs.readFileSync(path.join(out, f))); });
+    records.files.forEach(function (f) {
+      const repoPath = 'spirit/run/' + f;
+      const held = git(['show', base + ':' + repoPath], clone);
+      const was = held.status === 0 ? held.stdout : '';
+      const text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact });
+      if (text !== was) put(repoPath, text);
+    });
     const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')
       .map(function (l) { return l.trim().split('/').pop(); })
       .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).status === 0; });

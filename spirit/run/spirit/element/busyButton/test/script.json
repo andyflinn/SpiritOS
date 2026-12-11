@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/busyButton/script.js",
-        "hash": "b1abe8a923127ce33a982d366fcb5276f8d3074871f16f20ffe139a6bd83ee89",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905652617,
-          "executionTime": 18860,
-          "tokensIn": 5463,
-          "tokensOut": 4217
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the element adds no style of its own, but create sets an inline overflow style on the button, and no test checks for it.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "if (b.style) b.style.overflow = 'hidden';"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/busyButton/script.js",
+          "hash": "b1abe8a923127ce33a982d366fcb5276f8d3074871f16f20ffe139a6bd83ee89",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905652617,
+            "executionTime": 18860,
+            "tokensIn": 5463,
+            "tokensOut": 4217
           },
-          {
-            "sentence": "Doc claims a done() never wipes a mark another element put on the same button, but done() removes whichever .shell-busy mark it finds first, regardless of owner.",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "var mark = button.querySelector('.shell-busy'); if (mark) button.removeChild(mark);"
-          },
-          {
-            "sentence": "No test calls create or attach with garbage arguments (null or missing options, non-function run, non-element button, non-string label).",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "function create(container, options) { var o = options || {};"
-          },
-          {
-            "sentence": "Doc says the element is exposed as window.spirit.required.busyButton, while the test checks window.spirit.element.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "it adds busyButton with its create and its attach to window.spirit.element"
-          },
-          {
-            "sentence": "Test named 'create answers a button of type button' never checks the button's type attribute, only that m.create.button is truthy.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "return (m.create.button && m.create.appended) ? true : false;"
-          },
-          {
-            "sentence": "Doc requires that a rowForm handed no press leaves its button as it is, but no test in this file exercises a rowForm or a null run.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "So a rowForm handed no\n  press leaves its button as it is"
-          },
-          {
-            "sentence": "Doc says the icon's animation is a keyframes rule of shell.css, but the test only checks animation is not 'none' and that a sheet is present, not that it is a keyframes rule of shell.css.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "l.animation !== 'none' && l.shellSheet === true"
-          },
-          {
-            "sentence": "Test named 'pressed again ... by a click and by a dispatched event' checks one combined count, so the dispatched-event path is not separately verified.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return (m.secondPress === 1) ? true : false;"
-          },
-          {
-            "sentence": "The test for 'the element adds no sheet and no style' compares style-sheet counts only, so it misses inline style changes the script makes.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return (m.sheets.after === m.sheets.before && m.sheets.stylesAfter === m.sheets.stylesBefore) ? true : false;"
-          },
-          {
-            "sentence": "The className check uses a loose word-boundary regex rather than an exact class match, so a className that merely contains my-ask passes.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "/\\bmy-ask\\b/.test(m.create.className)"
-          },
-          {
-            "sentence": "Attaching a second listener to the same button creates a separate busy flag, so a second press runs the request twice; this is neither tested nor documented.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "var busy = false;\n    function done() {"
-          },
-          {
-            "sentence": "Label handling for null, undefined and non-string labels (String(o.label)) is not tested or documented.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "b.textContent = o.label == null ? '' : String(o.label);"
-          },
-          {
-            "sentence": "Title and className are applied only when truthy, so empty-string values are silently dropped; this behaviour is untested and undocumented.",
-            "severity": 0.25,
-            "confidence": 0.55,
-            "quote": "if (o.title) b.title = String(o.title);"
-          },
-          {
-            "sentence": "The catch around run() silently swallows a throw; the doc mentions only that the button goes plain, not that the error is discarded.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "try { answer = typeof o.run === 'function' ? o.run() : null; } catch (err) { busy = false; return; }"
-          },
-          {
-            "sentence": "Doc says First users (Ask in the model table, Grant in the grants panel) are tested in their own folders, but this test file does not verify those integrations; the claim is unverified here.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "## First users"
-          },
-          {
-            "sentence": "Doc does not mention the defensive guards (e && e.stopImmediatePropagation, if (b.style), o.label == null) which are effectively untested branches.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "if (e && e.stopImmediatePropagation) e.stopImmediatePropagation();"
-          },
-          {
-            "sentence": "done() also resets button.disabled to false unconditionally, which would re-enable a button another element disabled; the doc's no-wipe claim is not tested.",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "button.disabled = false;"
-          },
-          {
-            "sentence": "The attached-button test covers only one attach call on a page button; no test checks attach with a button that already carries a label or a busy mark.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return (busy(m.attach.waiting, 'Reload') && plain(m.attach.answered, 'Reload')) ? true : false;"
-          },
-          {
-            "sentence": "Doc says the attach path mirrors armingButton, a claim with no test or reference check in this file.",
-            "severity": 0.15,
-            "confidence": 0.4,
-            "quote": "Made the way armingButton is"
-          },
-          {
-            "sentence": "Doc requires that a click dispatched by a script is also blocked while busy, but the stopImmediatePropagation behaviour is not documented or distinguished from a real click in the test.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "e.stopImmediatePropagation(); return;"
-          },
-          {
-            "sentence": "Test for 'a refusal and a throw reach no further' checks counters from the page, but no test confirms that a refusal is handled without the app's rejection being suppressed.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (m.heard.unhandled === 0 && m.heard.errors === 0) ? true : false;"
-          },
-          {
-            "sentence": "Doc's 'what its test must try to break' lists an icon that is not left of its label, but the test helper busy checks only spin.right against labelLeft with a tolerance of 1px, a loose check left unexplained.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "l.spin.right <= l.labelLeft + 1"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the element adds no style of its own, but create sets an inline overflow style on the button, and no test checks for it.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "if (b.style) b.style.overflow = 'hidden';"
+            },
+            {
+              "sentence": "Doc claims a done() never wipes a mark another element put on the same button, but done() removes whichever .shell-busy mark it finds first, regardless of owner.",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "var mark = button.querySelector('.shell-busy'); if (mark) button.removeChild(mark);"
+            },
+            {
+              "sentence": "No test calls create or attach with garbage arguments (null or missing options, non-function run, non-element button, non-string label).",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "function create(container, options) { var o = options || {};"
+            },
+            {
+              "sentence": "Doc says the element is exposed as window.spirit.required.busyButton, while the test checks window.spirit.element.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "it adds busyButton with its create and its attach to window.spirit.element"
+            },
+            {
+              "sentence": "Test named 'create answers a button of type button' never checks the button's type attribute, only that m.create.button is truthy.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "return (m.create.button && m.create.appended) ? true : false;"
+            },
+            {
+              "sentence": "Doc requires that a rowForm handed no press leaves its button as it is, but no test in this file exercises a rowForm or a null run.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "So a rowForm handed no\n  press leaves its button as it is"
+            },
+            {
+              "sentence": "Doc says the icon's animation is a keyframes rule of shell.css, but the test only checks animation is not 'none' and that a sheet is present, not that it is a keyframes rule of shell.css.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "l.animation !== 'none' && l.shellSheet === true"
+            },
+            {
+              "sentence": "Test named 'pressed again ... by a click and by a dispatched event' checks one combined count, so the dispatched-event path is not separately verified.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return (m.secondPress === 1) ? true : false;"
+            },
+            {
+              "sentence": "The test for 'the element adds no sheet and no style' compares style-sheet counts only, so it misses inline style changes the script makes.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return (m.sheets.after === m.sheets.before && m.sheets.stylesAfter === m.sheets.stylesBefore) ? true : false;"
+            },
+            {
+              "sentence": "The className check uses a loose word-boundary regex rather than an exact class match, so a className that merely contains my-ask passes.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "/\\bmy-ask\\b/.test(m.create.className)"
+            },
+            {
+              "sentence": "Attaching a second listener to the same button creates a separate busy flag, so a second press runs the request twice; this is neither tested nor documented.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "var busy = false;\n    function done() {"
+            },
+            {
+              "sentence": "Label handling for null, undefined and non-string labels (String(o.label)) is not tested or documented.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "b.textContent = o.label == null ? '' : String(o.label);"
+            },
+            {
+              "sentence": "Title and className are applied only when truthy, so empty-string values are silently dropped; this behaviour is untested and undocumented.",
+              "severity": 0.25,
+              "confidence": 0.55,
+              "quote": "if (o.title) b.title = String(o.title);"
+            },
+            {
+              "sentence": "The catch around run() silently swallows a throw; the doc mentions only that the button goes plain, not that the error is discarded.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "try { answer = typeof o.run === 'function' ? o.run() : null; } catch (err) { busy = false; return; }"
+            },
+            {
+              "sentence": "Doc says First users (Ask in the model table, Grant in the grants panel) are tested in their own folders, but this test file does not verify those integrations; the claim is unverified here.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "## First users"
+            },
+            {
+              "sentence": "Doc does not mention the defensive guards (e && e.stopImmediatePropagation, if (b.style), o.label == null) which are effectively untested branches.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "if (e && e.stopImmediatePropagation) e.stopImmediatePropagation();"
+            },
+            {
+              "sentence": "done() also resets button.disabled to false unconditionally, which would re-enable a button another element disabled; the doc's no-wipe claim is not tested.",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "button.disabled = false;"
+            },
+            {
+              "sentence": "The attached-button test covers only one attach call on a page button; no test checks attach with a button that already carries a label or a busy mark.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return (busy(m.attach.waiting, 'Reload') && plain(m.attach.answered, 'Reload')) ? true : false;"
+            },
+            {
+              "sentence": "Doc says the attach path mirrors armingButton, a claim with no test or reference check in this file.",
+              "severity": 0.15,
+              "confidence": 0.4,
+              "quote": "Made the way armingButton is"
+            },
+            {
+              "sentence": "Doc requires that a click dispatched by a script is also blocked while busy, but the stopImmediatePropagation behaviour is not documented or distinguished from a real click in the test.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "e.stopImmediatePropagation(); return;"
+            },
+            {
+              "sentence": "Test for 'a refusal and a throw reach no further' checks counters from the page, but no test confirms that a refusal is handled without the app's rejection being suppressed.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (m.heard.unhandled === 0 && m.heard.errors === 0) ? true : false;"
+            },
+            {
+              "sentence": "Doc's 'what its test must try to break' lists an icon that is not left of its label, but the test helper busy checks only spin.right against labelLeft with a tolerance of 1px, a loose check left unexplained.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "l.spin.right <= l.labelLeft + 1"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

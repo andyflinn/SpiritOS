@@ -1,149 +1,151 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/git/push/script.js",
-        "hash": "2788d9504a46f450b513c43e38be15b5d5f826cd1be62109b8533093e48c1fd0",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908942000,
-          "executionTime": 21796,
-          "tokensIn": 7639,
-          "tokensOut": 5028
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Retry loop (MAX_PUSH_TRIES) is never exercised: no test forces a push rejection to trigger a second attempt or the 'push failed after 3 tries' answer, and the spec does not say so.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "for (let attempt = 0; attempt < MAX_PUSH_TRIES; attempt++) {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/git/push/script.js",
+          "hash": "2788d9504a46f450b513c43e38be15b5d5f826cd1be62109b8533093e48c1fd0",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908942000,
+            "executionTime": 21796,
+            "tokensIn": 7639,
+            "tokensOut": 5028
           },
-          {
-            "sentence": "The 'fetch failed' error path is never provoked by any test (e.g. an unreachable origin), and the spec does not mention it.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (fetched.status !== 0) return answer({ ok: false, reason: 'fetch failed: ' + out(fetched) });"
-          },
-          {
-            "sentence": "The optional 'to' parameter is exposed through pushOrigin but no test passes it and the spec never documents it.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const target = String((opts && opts.to) || branch);"
-          },
-          {
-            "sentence": "The push-failure-after-retries answer is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "return answer({ ok: false, reason: 'push failed after ' + MAX_PUSH_TRIES + ' tries (likely a persistent race): ' + lastReason });"
-          },
-          {
-            "sentence": "The 'could not be put back and is kept' path is never exercised, yet the spec claims pushOrigin 'or says it could not'.",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "if (popped.status !== 0) return 'its stash ' + mine[0] + ' (\"' + stashLabel + '\") could not be put back and is kept: ' + out(popped);"
-          },
-          {
-            "sentence": "Garbage arguments are only partly tested: non-string repo values (numbers, arrays, functions) and garbage 'to' values are never passed.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "for (const a of [undefined, null, {}, { repo: '' }, { repo: path.join(tmp, 'not-there') }, { repo: tmp }]) {"
-          },
-          {
-            "sentence": "rebaseInProgress only checks rebase-apply in tests; the rebase-merge directory branch is never exercised.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return ['rebase-merge', 'rebase-apply'].some(function (d) {"
-          },
-          {
-            "sentence": "The stash pop fallback without --index is untested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (popped.status !== 0 && /without --index/i.test(out(popped))) popped = git(['stash', 'pop', '--quiet', mine[0]], repo);"
-          },
-          {
-            "sentence": "The 'stash not found in list' answer is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!mine) return 'its stash \"' + stashLabel + '\" was not found in git stash list, so the unsaved edits were not put back';"
-          },
-          {
-            "sentence": "A detached HEAD with an explicit 'to' bypasses the refusal; this branch is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (branch === 'HEAD' && !(opts && opts.to)) return Promise.resolve({ ok: false, reason: 'the clone is on a detached HEAD: there is no branch to push; check one out first' });"
-          },
-          {
-            "sentence": "currentBranch silently falls back to 'master' when git fails; no test covers an empty repo or a failing rev-parse, and the fallback is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return (r.stdout || '').trim() || 'master';"
-          },
-          {
-            "sentence": "Spec says the three cases with an unsaved edit were red on Windows, but four test cases (clash, behind origin, stash, commits nothing) carry an unsaved edit.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "the three cases with an unsaved edit were red on Windows alone (goal/G47.1)"
-          },
-          {
-            "sentence": "Spec claims the 'commits nothing' case backs publishData behaviour (goal/G49.40), but this test does not exercise publishData or any other app.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "it commits nothing: an unsaved edit is still unsaved after the push, and origin does not hold it"
-          },
-          {
-            "sentence": "The stash is skipped when stash push fails or creates nothing; the 'stashed' false path is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const stashed = stash.status === 0 && (git(['stash', 'list', '--format=%gs'], repo).stdout || '').split('\\n').some("
-          },
-          {
-            "sentence": "Spec claims 'origin holds both commits', but the test only checks that theirs is an ancestor and that the tip subject contains 'mine'; it does not check the commit count or content.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const holds = git(['merge-base', '--is-ancestor', theirs, on], w.origin).status === 0 && /mine/.test(git(['log', '--format=%s', '-1', on], w.origin).stdout || '');"
-          },
-          {
-            "sentence": "The retries promised by the module's goal are not documented in the spec's list of behaviours and are not tested.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "the push itself, pushOrigin's git work with its retries, moves out of both apps"
-          },
-          {
-            "sentence": "The rebase --abort after a clash ignores its own failure; no test or doc covers an abort that fails.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "git(['rebase', '--abort'], repo);"
-          },
-          {
-            "sentence": "Spec says core.autocrlf false is set on the second clone at its git clone, but the first clone also has autocrlf set after cloning; the spec omits this.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "[clone].forEach(function (c) { git(['config', 'core.autocrlf', 'false'], c);"
-          },
-          {
-            "sentence": "Setup failures in the rebase test return false, masking test-harness problems as failures and hiding the path in the spec.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (owner.status === 0 || !fs.existsSync(apply)) return false;"
-          },
-          {
-            "sentence": "Unsaved edit is a modified tracked file; no test covers an empty repo with no commits, so the no-commit HEAD case is untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "const r = git(['rev-parse', '--abbrev-ref', 'HEAD'], repo);"
-          },
-          {
-            "sentence": "The clash test asserts the clone's stash is restored, but the spec describes only edits and untracked files; the untracked-file stash behaviour (-u) is not documented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const stash = git(['stash', 'push', '-u', '-m', stashLabel], repo);"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Retry loop (MAX_PUSH_TRIES) is never exercised: no test forces a push rejection to trigger a second attempt or the 'push failed after 3 tries' answer, and the spec does not say so.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "for (let attempt = 0; attempt < MAX_PUSH_TRIES; attempt++) {"
+            },
+            {
+              "sentence": "The 'fetch failed' error path is never provoked by any test (e.g. an unreachable origin), and the spec does not mention it.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (fetched.status !== 0) return answer({ ok: false, reason: 'fetch failed: ' + out(fetched) });"
+            },
+            {
+              "sentence": "The optional 'to' parameter is exposed through pushOrigin but no test passes it and the spec never documents it.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "const target = String((opts && opts.to) || branch);"
+            },
+            {
+              "sentence": "The push-failure-after-retries answer is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "return answer({ ok: false, reason: 'push failed after ' + MAX_PUSH_TRIES + ' tries (likely a persistent race): ' + lastReason });"
+            },
+            {
+              "sentence": "The 'could not be put back and is kept' path is never exercised, yet the spec claims pushOrigin 'or says it could not'.",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "if (popped.status !== 0) return 'its stash ' + mine[0] + ' (\"' + stashLabel + '\") could not be put back and is kept: ' + out(popped);"
+            },
+            {
+              "sentence": "Garbage arguments are only partly tested: non-string repo values (numbers, arrays, functions) and garbage 'to' values are never passed.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "for (const a of [undefined, null, {}, { repo: '' }, { repo: path.join(tmp, 'not-there') }, { repo: tmp }]) {"
+            },
+            {
+              "sentence": "rebaseInProgress only checks rebase-apply in tests; the rebase-merge directory branch is never exercised.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return ['rebase-merge', 'rebase-apply'].some(function (d) {"
+            },
+            {
+              "sentence": "The stash pop fallback without --index is untested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (popped.status !== 0 && /without --index/i.test(out(popped))) popped = git(['stash', 'pop', '--quiet', mine[0]], repo);"
+            },
+            {
+              "sentence": "The 'stash not found in list' answer is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!mine) return 'its stash \"' + stashLabel + '\" was not found in git stash list, so the unsaved edits were not put back';"
+            },
+            {
+              "sentence": "A detached HEAD with an explicit 'to' bypasses the refusal; this branch is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (branch === 'HEAD' && !(opts && opts.to)) return Promise.resolve({ ok: false, reason: 'the clone is on a detached HEAD: there is no branch to push; check one out first' });"
+            },
+            {
+              "sentence": "currentBranch silently falls back to 'master' when git fails; no test covers an empty repo or a failing rev-parse, and the fallback is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return (r.stdout || '').trim() || 'master';"
+            },
+            {
+              "sentence": "Spec says the three cases with an unsaved edit were red on Windows, but four test cases (clash, behind origin, stash, commits nothing) carry an unsaved edit.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "the three cases with an unsaved edit were red on Windows alone (goal/G47.1)"
+            },
+            {
+              "sentence": "Spec claims the 'commits nothing' case backs publishData behaviour (goal/G49.40), but this test does not exercise publishData or any other app.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "it commits nothing: an unsaved edit is still unsaved after the push, and origin does not hold it"
+            },
+            {
+              "sentence": "The stash is skipped when stash push fails or creates nothing; the 'stashed' false path is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const stashed = stash.status === 0 && (git(['stash', 'list', '--format=%gs'], repo).stdout || '').split('\\n').some("
+            },
+            {
+              "sentence": "Spec claims 'origin holds both commits', but the test only checks that theirs is an ancestor and that the tip subject contains 'mine'; it does not check the commit count or content.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const holds = git(['merge-base', '--is-ancestor', theirs, on], w.origin).status === 0 && /mine/.test(git(['log', '--format=%s', '-1', on], w.origin).stdout || '');"
+            },
+            {
+              "sentence": "The retries promised by the module's goal are not documented in the spec's list of behaviours and are not tested.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "the push itself, pushOrigin's git work with its retries, moves out of both apps"
+            },
+            {
+              "sentence": "The rebase --abort after a clash ignores its own failure; no test or doc covers an abort that fails.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "git(['rebase', '--abort'], repo);"
+            },
+            {
+              "sentence": "Spec says core.autocrlf false is set on the second clone at its git clone, but the first clone also has autocrlf set after cloning; the spec omits this.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "[clone].forEach(function (c) { git(['config', 'core.autocrlf', 'false'], c);"
+            },
+            {
+              "sentence": "Setup failures in the rebase test return false, masking test-harness problems as failures and hiding the path in the spec.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (owner.status === 0 || !fs.existsSync(apply)) return false;"
+            },
+            {
+              "sentence": "Unsaved edit is a modified tracked file; no test covers an empty repo with no commits, so the no-commit HEAD case is untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "const r = git(['rev-parse', '--abbrev-ref', 'HEAD'], repo);"
+            },
+            {
+              "sentence": "The clash test asserts the clone's stash is restored, but the spec describes only edits and untracked files; the untracked-file stash behaviour (-u) is not documented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const stash = git(['stash', 'push', '-u', '-m', stashLabel], repo);"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/desk/type/string/checkState/script.js",
-        "hash": "451b3741e0f95fb1ef1e99d8bdec01e28f8f6cb72c7b567776930d891db187fe",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903981536,
-          "executionTime": 15856,
-          "tokensIn": 2504,
-          "tokensOut": 3541
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "defaultValue is exposed on T but has no test in the test file",
-            "severity": 0.8,
-            "confidence": 0.95,
-            "quote": "defaultValue: function () { return OPTIONS[0]; }"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/desk/type/string/checkState/script.js",
+          "hash": "451b3741e0f95fb1ef1e99d8bdec01e28f8f6cb72c7b567776930d891db187fe",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903981536,
+            "executionTime": 15856,
+            "tokensIn": 2504,
+            "tokensOut": 3541
           },
-          {
-            "sentence": "ruleDescription is exposed on T but has no test in the test file",
-            "severity": 0.75,
-            "confidence": 0.95,
-            "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); }"
-          },
-          {
-            "sentence": "The doc never mentions defaultValue, so its exposed interface and its return value 'open' are undocumented",
-            "severity": 0.7,
-            "confidence": 0.93,
-            "quote": "## What its test judges"
-          },
-          {
-            "sentence": "The doc never mentions ruleDescription, so its exposed interface is undocumented",
-            "severity": 0.65,
-            "confidence": 0.93,
-            "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); }"
-          },
-          {
-            "sentence": "No test calls isValid with garbage arguments such as null, undefined, NaN or a plain object",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return [5, true, T.OPTIONS.slice()].every(throws) || false;"
-          },
-          {
-            "sentence": "The doc claims the type file keeps the shared typeRules conformance, but the test file never calls or references typeRules",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "Its test: `./script.js`; what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`."
-          },
-          {
-            "sentence": "OPTIONS is exposed as a mutable shared array reference; mutating it changes isValid behaviour, which is undocumented and untested",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "T = { OPTIONS: OPTIONS,"
-          },
-          {
-            "sentence": "The browser branch assigns nothing to root, so in a browser the object is unreachable; the root parameter is unused and this is undocumented",
-            "severity": 0.55,
-            "confidence": 0.65,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The doc does not say that isValid throws a plain Error instance, and the test only checks instanceof Error",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "return e instanceof Error; } } ;"
-          },
-          {
-            "sentence": "Error messages are not tested or documented; the message in isValid is domain-specific ('Desk check') inside a generic string type",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "if (OPTIONS.indexOf(v) === -1) no('the state of a Desk check is one of ' + OPTIONS.join(', '));"
-          },
-          {
-            "sentence": "The loader test swallows all errors in a try/catch and sets T to null, hiding load failures; this sloppiness is undocumented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "The case-flip test silently drops the case check when flipping produces a value already in OPTIONS or no case change occurs; this sloppiness is undocumented",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "const outside = ['zz-none-of-them', ''].concat(T.OPTIONS.indexOf(flipped) === -1 ? [flipped] : []);"
-          },
-          {
-            "sentence": "The test reads a bare-named test file path and the doc links goal/G48.4 that no file in the test verifies",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "(goal/G48.4, the box: *\"options for a multiple-choice will be held...\"*)"
-          },
-          {
-            "sentence": "The test title says 'one choice in other case' but the check is conditional, so it may test nothing and the title overstates coverage",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "test.run('isValid throws an error for a string that is none of its OPTIONS, for an empty one and for one choice in other case'"
-          },
-          {
-            "sentence": "The module.exports guard is conditional, so the export is skipped when module is absent; the doc does not mention this reachability limit",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
-          },
-          {
-            "sentence": "The doc says the test checks 'an error for a list', but the test only passes the full option list, not arbitrary lists",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "an error for 5, true and a list."
-          },
-          {
-            "sentence": "ruleDescription's wording ('one of ...') and isValid's error wording differ and neither is documented or tested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
-          },
-          {
-            "sentence": "Every isValid test wraps calls in try/catch returning false, so a thrown non-Error or unexpected failure is masked as a failing check; undocumented",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "try { return T.OPTIONS.every(function (o) { return T.isValid(o) === true; }) || false; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "isValid accepts only the exact OPTIONS array values; an array containing a single valid option is not tested and its rejection is undocumented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "[5, true, T.OPTIONS.slice()].every(throws)"
-          },
-          {
-            "sentence": "The doc states isValid returns true for one of the choices but does not state that it returns exactly the boolean true and never returns false",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "`isValid` true for one of them and an error for anything else."
-          },
-          {
-            "sentence": "The doc claims the test checks each OPTIONS choice is non-empty and distinct, but the doc does not cover the test's Set-based distinctness check details",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "new Set(T.OPTIONS).size === T.OPTIONS.length"
-          },
-          {
-            "sentence": "The test for the valid-choice path only checks the return value is true, not that unrelated inputs are unaffected; no negative case for empty array input is documented",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "return T.OPTIONS.every(function (o) { return T.isValid(o) === true; }) || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "defaultValue is exposed on T but has no test in the test file",
+              "severity": 0.8,
+              "confidence": 0.95,
+              "quote": "defaultValue: function () { return OPTIONS[0]; }"
+            },
+            {
+              "sentence": "ruleDescription is exposed on T but has no test in the test file",
+              "severity": 0.75,
+              "confidence": 0.95,
+              "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); }"
+            },
+            {
+              "sentence": "The doc never mentions defaultValue, so its exposed interface and its return value 'open' are undocumented",
+              "severity": 0.7,
+              "confidence": 0.93,
+              "quote": "## What its test judges"
+            },
+            {
+              "sentence": "The doc never mentions ruleDescription, so its exposed interface is undocumented",
+              "severity": 0.65,
+              "confidence": 0.93,
+              "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); }"
+            },
+            {
+              "sentence": "No test calls isValid with garbage arguments such as null, undefined, NaN or a plain object",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return [5, true, T.OPTIONS.slice()].every(throws) || false;"
+            },
+            {
+              "sentence": "The doc claims the type file keeps the shared typeRules conformance, but the test file never calls or references typeRules",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "Its test: `./script.js`; what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`."
+            },
+            {
+              "sentence": "OPTIONS is exposed as a mutable shared array reference; mutating it changes isValid behaviour, which is undocumented and untested",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "T = { OPTIONS: OPTIONS,"
+            },
+            {
+              "sentence": "The browser branch assigns nothing to root, so in a browser the object is unreachable; the root parameter is unused and this is undocumented",
+              "severity": 0.55,
+              "confidence": 0.65,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The doc does not say that isValid throws a plain Error instance, and the test only checks instanceof Error",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "return e instanceof Error; } } ;"
+            },
+            {
+              "sentence": "Error messages are not tested or documented; the message in isValid is domain-specific ('Desk check') inside a generic string type",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "if (OPTIONS.indexOf(v) === -1) no('the state of a Desk check is one of ' + OPTIONS.join(', '));"
+            },
+            {
+              "sentence": "The loader test swallows all errors in a try/catch and sets T to null, hiding load failures; this sloppiness is undocumented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "The case-flip test silently drops the case check when flipping produces a value already in OPTIONS or no case change occurs; this sloppiness is undocumented",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "const outside = ['zz-none-of-them', ''].concat(T.OPTIONS.indexOf(flipped) === -1 ? [flipped] : []);"
+            },
+            {
+              "sentence": "The test reads a bare-named test file path and the doc links goal/G48.4 that no file in the test verifies",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "(goal/G48.4, the box: *\"options for a multiple-choice will be held...\"*)"
+            },
+            {
+              "sentence": "The test title says 'one choice in other case' but the check is conditional, so it may test nothing and the title overstates coverage",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "test.run('isValid throws an error for a string that is none of its OPTIONS, for an empty one and for one choice in other case'"
+            },
+            {
+              "sentence": "The module.exports guard is conditional, so the export is skipped when module is absent; the doc does not mention this reachability limit",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+            },
+            {
+              "sentence": "The doc says the test checks 'an error for a list', but the test only passes the full option list, not arbitrary lists",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "an error for 5, true and a list."
+            },
+            {
+              "sentence": "ruleDescription's wording ('one of ...') and isValid's error wording differ and neither is documented or tested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+            },
+            {
+              "sentence": "Every isValid test wraps calls in try/catch returning false, so a thrown non-Error or unexpected failure is masked as a failing check; undocumented",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "try { return T.OPTIONS.every(function (o) { return T.isValid(o) === true; }) || false; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "isValid accepts only the exact OPTIONS array values; an array containing a single valid option is not tested and its rejection is undocumented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "[5, true, T.OPTIONS.slice()].every(throws)"
+            },
+            {
+              "sentence": "The doc states isValid returns true for one of the choices but does not state that it returns exactly the boolean true and never returns false",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "`isValid` true for one of them and an error for anything else."
+            },
+            {
+              "sentence": "The doc claims the test checks each OPTIONS choice is non-empty and distinct, but the doc does not cover the test's Set-based distinctness check details",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "new Set(T.OPTIONS).size === T.OPTIONS.length"
+            },
+            {
+              "sentence": "The test for the valid-choice path only checks the return value is true, not that unrelated inputs are unaffected; no negative case for empty array input is documented",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "return T.OPTIONS.every(function (o) { return T.isValid(o) === true; }) || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -102,7 +102,7 @@ function plantTree() {
   PLANTED_GAPS.forEach(function (g) {
     const file = path.join(TREE_RUN, path.dirname(g[0]), 'test', 'script.json');
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ documentationJudged: { runs: g[1].map(function (gaps) { return { gaps: gaps }; }) } }));
+    fs.writeFileSync(file, JSON.stringify({ gaps: { documentationJudged: { runs: g[1].map(function (gaps) { return { gaps: gaps }; }) } } }));
   });
   fs.mkdirSync(path.dirname(PD_FILE), { recursive: true });
   fs.copyFileSync(FILE, PD_FILE);

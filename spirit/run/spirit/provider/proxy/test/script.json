@@ -1,173 +1,175 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/provider/proxy/script.js",
-        "hash": "e2f4877dc1f984e63de7e741f99eadd10b9f386137c9ede86e047149b99065e8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909943006,
-          "executionTime": 22544,
-          "tokensIn": 7905,
-          "tokensOut": 4969
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The doc's 'what it must try to break' list names an answer not whole, but no test sends an incomplete answer, so finished:false is never checked.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "if (!answer.complete) finished = false;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/provider/proxy/script.js",
+          "hash": "e2f4877dc1f984e63de7e741f99eadd10b9f386137c9ede86e047149b99065e8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909943006,
+            "executionTime": 22544,
+            "tokensIn": 7905,
+            "tokensOut": 4969
           },
-          {
-            "sentence": "The plugin path (plugin.request, plugin.answer, pluginAnswered, secrets not sent as Bearer) is reachable through the exposed interface but is neither documented nor tested.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "const ask = plugin ? plugin.request(m.verb, m.args || {}, secrets) : code.request(m.verb, m.args || {}, settings);"
-          },
-          {
-            "sentence": "take silently ignores messages without an id or with a garbage argument; no test sends garbage arguments and the doc does not mention this.",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "if (!m || m.id === undefined) return Promise.resolve();"
-          },
-          {
-            "sentence": "The test suite never calls proxy functions with garbage arguments (malformed offer settings, non-object args, unknown api, non-string method), though the spec says it must try to break things.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "const settings = parsed(offer.settings) || {};"
-          },
-          {
-            "sentence": "The doc says a call with no pairing must never be sent anywhere, but the 'refused' path with a pairing of another api is not tested; the test only uses a nonexistent id 'nothere'.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "if (!named || named.api !== api) return { refused: { code: 'no-such-offer'"
-          },
-          {
-            "sentence": "pluginAnswered is reachable and untested and undocumented; the anthropic plugin path is not covered by the spec.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "async function pluginAnswered(m, offer, provider, ask, answer) {"
-          },
-          {
-            "sentence": "The 'no-such-provider' refusal is reachable through an offer naming a missing provider and is neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "send({ id: m.id, refused: { code: 'no-such-provider', why: 'the pairing names no provider' } }); return; }"
-          },
-          {
-            "sentence": "The doc says a dropped request leaves the provider free but the script also marks it unusable on that path, and this is neither documented nor asserted by the test.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "marked(provider.id, true);\n      send({ id: m.id, refused: { code: 'provider-unreachable'"
-          },
-          {
-            "sentence": "The thinking field of the piece stream (ask.thinking) is reachable, undocumented in the doc, and never exercised by a test.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "(ask.thinking ? ',\"thinking\":\"\"' : '')"
-          },
-          {
-            "sentence": "The 'ask.refused' branch from the code or plugin request builder is reachable, undocumented, and not tested.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "if (ask.refused) { send({ id: m.id, refused: ask.refused }); return; }"
-          },
-          {
-            "sentence": "The child-process entry point (argv[2], process.on message, disconnect exit) is reachable through the IPC interface but is not mentioned in the doc and not tested.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "process.on('disconnect', function () { process.exit(0); });"
-          },
-          {
-            "sentence": "The api lookup codeOf may return undefined for an api without a code module, so code.request throws a TypeError caught as proxy-failed; this sloppy path is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "const code = codeOf(m.api);"
-          },
-          {
-            "sentence": "The 'proxy-failed' catch-all in take is reachable (e.g. a plugin answer lacking body makes JSON.stringify(undefined).slice throw) and neither documented nor tested.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "return call(m).catch(function (e) { send({ id: m.id, refused: { code: 'proxy-failed'"
-          },
-          {
-            "sentence": "The 'memory' claim is only checked as last.memory > 0 on one message; the periodic setInterval memory reporting in the child-process entry point is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "setInterval(p.memory, MEMORY_EVERY_MS);"
-          },
-          {
-            "sentence": "process.send errors are silently swallowed by an empty catch, a sloppy error path that is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "try { process.send(m); } catch (e) {  }"
-          },
-          {
-            "sentence": "The doc says a pairing not of the api is refused no-such-offer, but the test never uses an existing pairing of a different api.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const id = await take('models', { offer: 'nothere' });"
-          },
-          {
-            "sentence": "The 'no message carries the key' test asserts only that more than five messages exist and a substring is absent; it does not check error messages or plugin paths, so it is a weak check.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return (W.sent.length > 5 && JSON.stringify(W.sent).indexOf(KEY) === -1) || false;"
-          },
-          {
-            "sentence": "The key is sent only when secrets.key is set and not a plugin, but no test covers a provider without a key or the plugin skip of the Bearer header; the doc claims 'with the row's key' without qualification.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (secrets.key && !ask.plugin) headers.authorization = 'Bearer ' + secrets.key;"
-          },
-          {
-            "sentence": "The 'at a ticked provider' test relies on a waitFor that returns false silently after 100 tries; its failure mode is not asserted, a sloppy timing test whose weakness is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "async function waitFor(fn) { for (let i = 0; i < 100; i += 1) { if (fn()) return true; await pause(10); } return false; }"
-          },
-          {
-            "sentence": "Test cleanup swallows all errors silently, so a failed temp-folder removal or server close is never reported.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "test.after(function () { try { if (W.server) W.server.close(); } catch (e) {  } try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) {  } });"
-          },
-          {
-            "sentence": "The doc does not mention that a stored offer's settings are passed to the code request builder, an undocumented input path, and no test varies settings.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "code.request(m.verb, m.args || {}, settings);"
-          },
-          {
-            "sentence": "The export of the module exposes only proxy, but the doc does not mention the exported interface shape or the memory function returned by proxy, which is reachable.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "memory: memory,"
-          },
-          {
-            "sentence": "The 'provider not reached' test closes the shared server and then the test 'no queue' and later tests depend on state from earlier tests; the order dependence is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "await new Promise(function (r) { W.server.close(r); W.server.closeAllConnections(); });"
-          },
-          {
-            "sentence": "The doc says the piece stream carries the provider's text 'as it came', but the script escapes it via JSON.stringify slicing; the test checks only one quoted string, so the byte-level fidelity claim is weakly verified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "send({ id: m.id, piece: JSON.stringify(text).slice(1, -1) });"
-          },
-          {
-            "sentence": "A non-GET request that yields no body on a refused provider does not reset the busy counter for GET; the GET bypass of provider-busy is claimed by the doc but the test for GET under busy is only indirectly covered by the models verb.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (String(ask.method).toUpperCase() === 'GET') { await sent(m, offer, provider, secrets, ask); return; }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The doc's 'what it must try to break' list names an answer not whole, but no test sends an incomplete answer, so finished:false is never checked.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "if (!answer.complete) finished = false;"
+            },
+            {
+              "sentence": "The plugin path (plugin.request, plugin.answer, pluginAnswered, secrets not sent as Bearer) is reachable through the exposed interface but is neither documented nor tested.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "const ask = plugin ? plugin.request(m.verb, m.args || {}, secrets) : code.request(m.verb, m.args || {}, settings);"
+            },
+            {
+              "sentence": "take silently ignores messages without an id or with a garbage argument; no test sends garbage arguments and the doc does not mention this.",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "if (!m || m.id === undefined) return Promise.resolve();"
+            },
+            {
+              "sentence": "The test suite never calls proxy functions with garbage arguments (malformed offer settings, non-object args, unknown api, non-string method), though the spec says it must try to break things.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "const settings = parsed(offer.settings) || {};"
+            },
+            {
+              "sentence": "The doc says a call with no pairing must never be sent anywhere, but the 'refused' path with a pairing of another api is not tested; the test only uses a nonexistent id 'nothere'.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "if (!named || named.api !== api) return { refused: { code: 'no-such-offer'"
+            },
+            {
+              "sentence": "pluginAnswered is reachable and untested and undocumented; the anthropic plugin path is not covered by the spec.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "async function pluginAnswered(m, offer, provider, ask, answer) {"
+            },
+            {
+              "sentence": "The 'no-such-provider' refusal is reachable through an offer naming a missing provider and is neither documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "send({ id: m.id, refused: { code: 'no-such-provider', why: 'the pairing names no provider' } }); return; }"
+            },
+            {
+              "sentence": "The doc says a dropped request leaves the provider free but the script also marks it unusable on that path, and this is neither documented nor asserted by the test.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "marked(provider.id, true);\n      send({ id: m.id, refused: { code: 'provider-unreachable'"
+            },
+            {
+              "sentence": "The thinking field of the piece stream (ask.thinking) is reachable, undocumented in the doc, and never exercised by a test.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "(ask.thinking ? ',\"thinking\":\"\"' : '')"
+            },
+            {
+              "sentence": "The 'ask.refused' branch from the code or plugin request builder is reachable, undocumented, and not tested.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "if (ask.refused) { send({ id: m.id, refused: ask.refused }); return; }"
+            },
+            {
+              "sentence": "The child-process entry point (argv[2], process.on message, disconnect exit) is reachable through the IPC interface but is not mentioned in the doc and not tested.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "process.on('disconnect', function () { process.exit(0); });"
+            },
+            {
+              "sentence": "The api lookup codeOf may return undefined for an api without a code module, so code.request throws a TypeError caught as proxy-failed; this sloppy path is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "const code = codeOf(m.api);"
+            },
+            {
+              "sentence": "The 'proxy-failed' catch-all in take is reachable (e.g. a plugin answer lacking body makes JSON.stringify(undefined).slice throw) and neither documented nor tested.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "return call(m).catch(function (e) { send({ id: m.id, refused: { code: 'proxy-failed'"
+            },
+            {
+              "sentence": "The 'memory' claim is only checked as last.memory > 0 on one message; the periodic setInterval memory reporting in the child-process entry point is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "setInterval(p.memory, MEMORY_EVERY_MS);"
+            },
+            {
+              "sentence": "process.send errors are silently swallowed by an empty catch, a sloppy error path that is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "try { process.send(m); } catch (e) {  }"
+            },
+            {
+              "sentence": "The doc says a pairing not of the api is refused no-such-offer, but the test never uses an existing pairing of a different api.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const id = await take('models', { offer: 'nothere' });"
+            },
+            {
+              "sentence": "The 'no message carries the key' test asserts only that more than five messages exist and a substring is absent; it does not check error messages or plugin paths, so it is a weak check.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return (W.sent.length > 5 && JSON.stringify(W.sent).indexOf(KEY) === -1) || false;"
+            },
+            {
+              "sentence": "The key is sent only when secrets.key is set and not a plugin, but no test covers a provider without a key or the plugin skip of the Bearer header; the doc claims 'with the row's key' without qualification.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (secrets.key && !ask.plugin) headers.authorization = 'Bearer ' + secrets.key;"
+            },
+            {
+              "sentence": "The 'at a ticked provider' test relies on a waitFor that returns false silently after 100 tries; its failure mode is not asserted, a sloppy timing test whose weakness is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "async function waitFor(fn) { for (let i = 0; i < 100; i += 1) { if (fn()) return true; await pause(10); } return false; }"
+            },
+            {
+              "sentence": "Test cleanup swallows all errors silently, so a failed temp-folder removal or server close is never reported.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "test.after(function () { try { if (W.server) W.server.close(); } catch (e) {  } try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) {  } });"
+            },
+            {
+              "sentence": "The doc does not mention that a stored offer's settings are passed to the code request builder, an undocumented input path, and no test varies settings.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "code.request(m.verb, m.args || {}, settings);"
+            },
+            {
+              "sentence": "The export of the module exposes only proxy, but the doc does not mention the exported interface shape or the memory function returned by proxy, which is reachable.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "memory: memory,"
+            },
+            {
+              "sentence": "The 'provider not reached' test closes the shared server and then the test 'no queue' and later tests depend on state from earlier tests; the order dependence is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "await new Promise(function (r) { W.server.close(r); W.server.closeAllConnections(); });"
+            },
+            {
+              "sentence": "The doc says the piece stream carries the provider's text 'as it came', but the script escapes it via JSON.stringify slicing; the test checks only one quoted string, so the byte-level fidelity claim is weakly verified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "send({ id: m.id, piece: JSON.stringify(text).slice(1, -1) });"
+            },
+            {
+              "sentence": "A non-GET request that yields no body on a refused provider does not reset the busy counter for GET; the GET bypass of provider-busy is claimed by the doc but the test for GET under busy is only indirectly covered by the models verb.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (String(ask.method).toUpperCase() === 'GET') { await sent(m, offer, provider, secrets, ask); return; }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

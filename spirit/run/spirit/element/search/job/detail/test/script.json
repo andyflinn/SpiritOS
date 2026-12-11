@@ -1,203 +1,205 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/job/detail/script.js",
-        "hash": "5618f606878ca2dff5f42ac92cb0e1de43c0e2eb5735f489f7f01b095e21ace0",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907749159,
-          "executionTime": 22527,
-          "tokensIn": 9860,
-          "tokensOut": 5233
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Cancel path is never exercised: no test presses Cancel, so Cancel ending the process, node removing it, and screen staying with close not called is unverified",
-            "severity": 0.85,
-            "confidence": 0.9,
-            "quote": "if (what === 'cancel') {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/job/detail/script.js",
+          "hash": "5618f606878ca2dff5f42ac92cb0e1de43c0e2eb5735f489f7f01b095e21ace0",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907749159,
+            "executionTime": 22527,
+            "tokensIn": 9860,
+            "tokensOut": 5233
           },
-          {
-            "sentence": "Test asserts a running cgi job offers neither Cancel nor Delete, contradicting the spec requirement that a running process offers Cancel",
-            "severity": 0.9,
-            "confidence": 0.85,
-            "quote": "test.run('a running cgi app\\'s job offers neither Cancel nor Delete'"
-          },
-          {
-            "sentence": "Garbage arguments are never passed to create (missing host, missing id, non-function close, unknown id), so no test covers them",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "function create(host, options) {"
-          },
-          {
-            "sentence": "The test for 'indented by two spaces' only checks that a newline exists, not that the indentation is JSON.stringify(object, null, 2)",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "return v.indexOf(\"\\\\n\") !== -1 && /^\\\\s*[{\\\\[]/.test(v);"
-          },
-          {
-            "sentence": "Cancel and Delete error handling (console.error via failed) is never provoked by any test and is undocumented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function failed(word) { return function (e) { console.error(word + ' failed', e); }; }"
-          },
-          {
-            "sentence": "The 'no reload' claim is not verified; the test only checks that the file name appears in an event line",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "test.run('a file change on the node shows as a new event line, no reload'"
-          },
-          {
-            "sentence": "The fact tests only check substrings 'Status', 'Id', 'Kind', 'Updated' anywhere in text, not their values, so they are sloppy and pass trivially",
-            "severity": 0.55,
-            "confidence": 0.8,
-            "quote": "return t1.indexOf('Id') !== -1 ? true : false;"
-          },
-          {
-            "sentence": "The optional title callback o.title is exposed by the script but neither documented in the spec nor tested",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "if (typeof o.title === 'function') o.title({ icon: j ? STATUS_ICON[j.status] || '📋' : '📋', label: id });"
-          },
-          {
-            "sentence": "Extract's JSON.parse fallback (raw line shown when the event is not JSON) is untested and undocumented",
-            "severity": 0.45,
-            "confidence": 0.75,
-            "quote": "try { pretty = JSON.stringify(JSON.parse(line.json), null, 2); } catch (e) {  }"
-          },
-          {
-            "sentence": "The events box test checks /Events/ which matches the static header, so it proves nothing about the events box",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return /Events/.test(t1) ? true : false;"
-          },
-          {
-            "sentence": "STATUS_ICON mapping for statuses such as cancelled, stopped, error, pending is untested and undocumented",
-            "severity": 0.35,
-            "confidence": 0.7,
-            "quote": "cancelled: '🟠',"
-          },
-          {
-            "sentence": "The unsubscribe performed by destroy (off) is never verified by a test",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (typeof off === 'function') off();"
-          },
-          {
-            "sentence": "The 'page threw nothing' test only listens for window error events; console.error from failed promises and unhandled rejections are not caught, so it is sloppy",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "window.addEventListener(\"error\", function () { window.pageErrors.push(1); });"
-          },
-          {
-            "sentence": "The watch filter that re-renders only for the changed id is an undocumented reachable behavior with no test",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "if (J && id) off = J.watch(function (changed) { if (!changed || changed === id) render(); });"
-          },
-          {
-            "sentence": "Doc claims 'Each works exactly as the old one' but no test compares against shell/jobsDetails behavior",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "*\"Each works exactly as the old one\"*"
-          },
-          {
-            "sentence": "Spec's 'running process offers Cancel' is inconsistent with the script, which shows Cancel via actionOf, yet the doc does not reconcile it with the test",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (a === 'cancel') return '<button type=\"button\" class=\"cancel-btn\" data-job=\"cancel\">Cancel</button>';"
-          },
-          {
-            "sentence": "Extract returns silently when the view or line is missing; this reachable path is untested and undocumented",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "if (!line || !view || !view.cm) return;"
-          },
-          {
-            "sentence": "destroy test does not verify that the Extract view is destroyed, only that the host is emptied",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "if (view && typeof view.destroy === 'function') view.destroy();"
-          },
-          {
-            "sentence": "keepAnswer swallows load failures silently; if a dependency rejects, parts rejects and the screen says the job is gone, an undocumented failure mode",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function () { part('head').innerHTML = '<div class=\"job-log-empty\">That job is no longer listed.</div>'; }"
-          },
-          {
-            "sentence": "Doc says the events box is judged by name, but no test checks the 256 window cap or what happens when the window is full",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "win.textContent = 'Events (the last ' + ((J && J.eventWindow) || 256) + ')';"
-          },
-          {
-            "sentence": "The Updated fact value formatting is untested; the test only checks the label appears",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "['Updated', j.updatedAt && ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(j.updatedAt)) : ''],"
-          },
-          {
-            "sentence": "buttonsHtml dereferences the row script without a guard, so a missing dependency throws; undocumented and untested",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "var a = ANSWER['spirit/element/search/job/row/script.js'].actionOf(job);"
-          },
-          {
-            "sentence": "Missing id leads to the 'no longer listed' screen; this reachable behavior is undocumented and untested",
-            "severity": 0.35,
-            "confidence": 0.55,
-            "quote": "function job() { var J = data(); return J && id ? J.job(id) : null; }"
-          },
-          {
-            "sentence": "Test for create's signature only checks that create is a function; it does not check that host, id and close are accepted and used",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "return J && typeof J.create === \"function\" ? \"loaded\" : \"\";"
-          },
-          {
-            "sentence": "The eventWindow fallback value 256 is undocumented in the spec as a config fallback and untested",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "((J && J.eventWindow) || 256)"
-          },
-          {
-            "sentence": "The title attribute depends on the time script's local() with a fallback, and this formatting path is untested and undocumented",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "title=\"' + esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(e.at) || 0) : '') +"
-          },
-          {
-            "sentence": "The Kind fact's module suffix shown in parentheses is documented nowhere and untested",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "['Kind', String(j.kind || '') + (j.module ? ' (' + j.module + ')' : '')],"
-          },
-          {
-            "sentence": "The 'no button' test for a missing job is run against whatever buttons remain from the previous mount, so it is sloppy and may pass falsely",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const b3 = await buttons();"
-          },
-          {
-            "sentence": "The close callback is called with no argument by the script but the test records null for it; the close contract is only loosely checked",
-            "severity": 0.25,
-            "confidence": 0.45,
-            "quote": "if (typeof o.close === 'function') o.close();"
-          },
-          {
-            "sentence": "The guard in render (gone or missing parts) is an undocumented silent-return path with no test",
-            "severity": 0.25,
-            "confidence": 0.45,
-            "quote": "if (gone || !head || !log) return;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Cancel path is never exercised: no test presses Cancel, so Cancel ending the process, node removing it, and screen staying with close not called is unverified",
+              "severity": 0.85,
+              "confidence": 0.9,
+              "quote": "if (what === 'cancel') {"
+            },
+            {
+              "sentence": "Test asserts a running cgi job offers neither Cancel nor Delete, contradicting the spec requirement that a running process offers Cancel",
+              "severity": 0.9,
+              "confidence": 0.85,
+              "quote": "test.run('a running cgi app\\'s job offers neither Cancel nor Delete'"
+            },
+            {
+              "sentence": "Garbage arguments are never passed to create (missing host, missing id, non-function close, unknown id), so no test covers them",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "function create(host, options) {"
+            },
+            {
+              "sentence": "The test for 'indented by two spaces' only checks that a newline exists, not that the indentation is JSON.stringify(object, null, 2)",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "return v.indexOf(\"\\\\n\") !== -1 && /^\\\\s*[{\\\\[]/.test(v);"
+            },
+            {
+              "sentence": "Cancel and Delete error handling (console.error via failed) is never provoked by any test and is undocumented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function failed(word) { return function (e) { console.error(word + ' failed', e); }; }"
+            },
+            {
+              "sentence": "The 'no reload' claim is not verified; the test only checks that the file name appears in an event line",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "test.run('a file change on the node shows as a new event line, no reload'"
+            },
+            {
+              "sentence": "The fact tests only check substrings 'Status', 'Id', 'Kind', 'Updated' anywhere in text, not their values, so they are sloppy and pass trivially",
+              "severity": 0.55,
+              "confidence": 0.8,
+              "quote": "return t1.indexOf('Id') !== -1 ? true : false;"
+            },
+            {
+              "sentence": "The optional title callback o.title is exposed by the script but neither documented in the spec nor tested",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "if (typeof o.title === 'function') o.title({ icon: j ? STATUS_ICON[j.status] || '📋' : '📋', label: id });"
+            },
+            {
+              "sentence": "Extract's JSON.parse fallback (raw line shown when the event is not JSON) is untested and undocumented",
+              "severity": 0.45,
+              "confidence": 0.75,
+              "quote": "try { pretty = JSON.stringify(JSON.parse(line.json), null, 2); } catch (e) {  }"
+            },
+            {
+              "sentence": "The events box test checks /Events/ which matches the static header, so it proves nothing about the events box",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return /Events/.test(t1) ? true : false;"
+            },
+            {
+              "sentence": "STATUS_ICON mapping for statuses such as cancelled, stopped, error, pending is untested and undocumented",
+              "severity": 0.35,
+              "confidence": 0.7,
+              "quote": "cancelled: '🟠',"
+            },
+            {
+              "sentence": "The unsubscribe performed by destroy (off) is never verified by a test",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (typeof off === 'function') off();"
+            },
+            {
+              "sentence": "The 'page threw nothing' test only listens for window error events; console.error from failed promises and unhandled rejections are not caught, so it is sloppy",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "window.addEventListener(\"error\", function () { window.pageErrors.push(1); });"
+            },
+            {
+              "sentence": "The watch filter that re-renders only for the changed id is an undocumented reachable behavior with no test",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "if (J && id) off = J.watch(function (changed) { if (!changed || changed === id) render(); });"
+            },
+            {
+              "sentence": "Doc claims 'Each works exactly as the old one' but no test compares against shell/jobsDetails behavior",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "*\"Each works exactly as the old one\"*"
+            },
+            {
+              "sentence": "Spec's 'running process offers Cancel' is inconsistent with the script, which shows Cancel via actionOf, yet the doc does not reconcile it with the test",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (a === 'cancel') return '<button type=\"button\" class=\"cancel-btn\" data-job=\"cancel\">Cancel</button>';"
+            },
+            {
+              "sentence": "Extract returns silently when the view or line is missing; this reachable path is untested and undocumented",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "if (!line || !view || !view.cm) return;"
+            },
+            {
+              "sentence": "destroy test does not verify that the Extract view is destroyed, only that the host is emptied",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "if (view && typeof view.destroy === 'function') view.destroy();"
+            },
+            {
+              "sentence": "keepAnswer swallows load failures silently; if a dependency rejects, parts rejects and the screen says the job is gone, an undocumented failure mode",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function () { part('head').innerHTML = '<div class=\"job-log-empty\">That job is no longer listed.</div>'; }"
+            },
+            {
+              "sentence": "Doc says the events box is judged by name, but no test checks the 256 window cap or what happens when the window is full",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "win.textContent = 'Events (the last ' + ((J && J.eventWindow) || 256) + ')';"
+            },
+            {
+              "sentence": "The Updated fact value formatting is untested; the test only checks the label appears",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "['Updated', j.updatedAt && ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(j.updatedAt)) : ''],"
+            },
+            {
+              "sentence": "buttonsHtml dereferences the row script without a guard, so a missing dependency throws; undocumented and untested",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "var a = ANSWER['spirit/element/search/job/row/script.js'].actionOf(job);"
+            },
+            {
+              "sentence": "Missing id leads to the 'no longer listed' screen; this reachable behavior is undocumented and untested",
+              "severity": 0.35,
+              "confidence": 0.55,
+              "quote": "function job() { var J = data(); return J && id ? J.job(id) : null; }"
+            },
+            {
+              "sentence": "Test for create's signature only checks that create is a function; it does not check that host, id and close are accepted and used",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "return J && typeof J.create === \"function\" ? \"loaded\" : \"\";"
+            },
+            {
+              "sentence": "The eventWindow fallback value 256 is undocumented in the spec as a config fallback and untested",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "((J && J.eventWindow) || 256)"
+            },
+            {
+              "sentence": "The title attribute depends on the time script's local() with a fallback, and this formatting path is untested and undocumented",
+              "severity": 0.25,
+              "confidence": 0.5,
+              "quote": "title=\"' + esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(e.at) || 0) : '') +"
+            },
+            {
+              "sentence": "The Kind fact's module suffix shown in parentheses is documented nowhere and untested",
+              "severity": 0.25,
+              "confidence": 0.5,
+              "quote": "['Kind', String(j.kind || '') + (j.module ? ' (' + j.module + ')' : '')],"
+            },
+            {
+              "sentence": "The 'no button' test for a missing job is run against whatever buttons remain from the previous mount, so it is sloppy and may pass falsely",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const b3 = await buttons();"
+            },
+            {
+              "sentence": "The close callback is called with no argument by the script but the test records null for it; the close contract is only loosely checked",
+              "severity": 0.25,
+              "confidence": 0.45,
+              "quote": "if (typeof o.close === 'function') o.close();"
+            },
+            {
+              "sentence": "The guard in render (gone or missing parts) is an undocumented silent-return path with no test",
+              "severity": 0.25,
+              "confidence": 0.45,
+              "quote": "if (gone || !head || !log) return;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

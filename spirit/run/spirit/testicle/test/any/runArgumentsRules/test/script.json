@@ -1,107 +1,109 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/runArgumentsRules/script.js",
-        "hash": "9a38c2a6f083e0e464e9e678e668d4f07890641b35ecca54c2198c68e8198c23",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796956455724,
-          "executionTime": 44738,
-          "tokensIn": 7843,
-          "tokensOut": 3309
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec says the element must create no button, input, textarea, select or form and write no such tag. Tests plant only a button and an input/status-line element. The textarea, select, form and `<form>` cases are never exercised.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const OWN = /createElement\\(\\s*['\"](button|input|textarea|select|form)['\"]\\s*\\)|<\\s*(button|input|textarea|select|form)\\b/i;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/runArgumentsRules/script.js",
+          "hash": "9a38c2a6f083e0e464e9e678e668d4f07890641b35ecca54c2198c68e8198c23",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796956455724,
+            "executionTime": 44738,
+            "tokensIn": 7843,
+            "tokensOut": 3309
           },
-          {
-            "sentence": "Spec says the element must require the common part and call its `create`. The script only tests for any `.create(` anywhere in the code, not one on the common module. No test has an element that requires the common part but never calls create, or that calls create on something else.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "REQUIRES.test(code) && /\\.create\\(/.test(code) && !OWN.test(code)"
-          },
-          {
-            "sentence": "The script strips comments (block and line) before checking the element. The spec does not mention this, and no test covers it: a commented-out requireScript or button, a `//` inside a string, or a URL. The line-comment regex may also mangle code.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
-          },
-          {
-            "sentence": "No test calls the module with garbage arguments: undefined or null scriptPath, a non-string, a path without a slash, missing tools. Malformed or non-object manifest.json or run.json, a non-boolean runArguments such as the string \"true\", and an array or non-object request are also never tried. The spec does not say how they are handled.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const json = function (rel) { const t = read(rel); if (t === null) return null; try { const v = JSON.parse(t); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };"
-          },
-          {
-            "sentence": "The script normalises the asked path (backslashes, leading ./, a spirit/run/ prefix), but neither the spec nor the tests document or exercise this.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "String(scriptPath || '').split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
-          },
-          {
-            "sentence": "`allApps` skips directories named test or state and dot-directories, and sorts the result. The spec says only 'every app of the tree', and no test plants an app under such a directory. When no apps exist, `files()` returns null; this is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.'"
-          },
-          {
-            "sentence": "The 'no script handed' test only asserts red for the whole planted tree. It does not show that every app is visited, nor that a tree with all-good apps is green. A single bad app anywhere would satisfy it, so it is sloppy.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "(await verdict('', SAYS)) === false && (await verdict('', ELEMENT)) === false"
-          },
-          {
-            "sentence": "`appliesTo` always returns true and ignores its argument. The spec only says it is handed out, so its behaviour is neither specified nor tested beyond being a function. `forbids: []` is likewise unspecified.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-          },
-          {
-            "sentence": "Dead or unused code: `SPIRIT` is required but never used, and `tools.spirit` and `tools.node` are unused. The guard `if (dir.lastIndexOf('/') < 0) break;` is effectively unreachable. The spec does not flag any of this for removal.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "const SPIRIT = require('../../../../script.js');"
-          },
-          {
-            "sentence": "A script under spirit/app with no manifest above it, or a script path outside spirit/app, is covered only by one loose path under spirit/zz. The spec's 'nearest folder holding a manifest.json' lookup is not tested for a script inside spirit/app without a manifest.",
-            "severity": 0.25,
-            "confidence": 0.4,
-            "quote": "plant('spirit/zz/loose/script.js', \"'use strict';\\n\");"
-          },
-          {
-            "sentence": "The script registers both tests with severity 0.4 and test.limit.quick. The spec does not mention the severity or limit.",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "test.over('its manifest says runArguments exactly when its run.json asks for arguments', 0.4, files, of(SAYS_OK), test.limit.quick);"
-          },
-          {
-            "sentence": "The spec claims the module is run by spirit/testicle/run/none/script.js and that the test file is ./script.js. No test verifies this.",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "run by `spirit/testicle/run/none/script.js`"
-          },
-          {
-            "sentence": "The test mock for `over` ignores severity and limit and swallows exceptions as null. This is sloppy, and it never checks that the real harness accepts the arguments.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "over: function (t, severity, files, judge) { kept.push({ title: t,"
-          },
-          {
-            "sentence": "One test combines several assertions: FACE_APP and FACE_BUTTON_APP, or the server and no-cgi apps across both rules. A failure cannot be pinned to a single case.",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "(await verdict(SERVER_APP, SAYS)) === true && (await verdict(SERVER_APP, ELEMENT)) === true && (await verdict(NO_CGI_APP, SAYS)) === true"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec says the element must create no button, input, textarea, select or form and write no such tag. Tests plant only a button and an input/status-line element. The textarea, select, form and `<form>` cases are never exercised.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const OWN = /createElement\\(\\s*['\"](button|input|textarea|select|form)['\"]\\s*\\)|<\\s*(button|input|textarea|select|form)\\b/i;"
+            },
+            {
+              "sentence": "Spec says the element must require the common part and call its `create`. The script only tests for any `.create(` anywhere in the code, not one on the common module. No test has an element that requires the common part but never calls create, or that calls create on something else.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "REQUIRES.test(code) && /\\.create\\(/.test(code) && !OWN.test(code)"
+            },
+            {
+              "sentence": "The script strips comments (block and line) before checking the element. The spec does not mention this, and no test covers it: a commented-out requireScript or button, a `//` inside a string, or a URL. The line-comment regex may also mangle code.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
+            },
+            {
+              "sentence": "No test calls the module with garbage arguments: undefined or null scriptPath, a non-string, a path without a slash, missing tools. Malformed or non-object manifest.json or run.json, a non-boolean runArguments such as the string \"true\", and an array or non-object request are also never tried. The spec does not say how they are handled.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const json = function (rel) { const t = read(rel); if (t === null) return null; try { const v = JSON.parse(t); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };"
+            },
+            {
+              "sentence": "The script normalises the asked path (backslashes, leading ./, a spirit/run/ prefix), but neither the spec nor the tests document or exercise this.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "String(scriptPath || '').split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+            },
+            {
+              "sentence": "`allApps` skips directories named test or state and dot-directories, and sorts the result. The spec says only 'every app of the tree', and no test plants an app under such a directory. When no apps exist, `files()` returns null; this is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.'"
+            },
+            {
+              "sentence": "The 'no script handed' test only asserts red for the whole planted tree. It does not show that every app is visited, nor that a tree with all-good apps is green. A single bad app anywhere would satisfy it, so it is sloppy.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "(await verdict('', SAYS)) === false && (await verdict('', ELEMENT)) === false"
+            },
+            {
+              "sentence": "`appliesTo` always returns true and ignores its argument. The spec only says it is handed out, so its behaviour is neither specified nor tested beyond being a function. `forbids: []` is likewise unspecified.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+            },
+            {
+              "sentence": "Dead or unused code: `SPIRIT` is required but never used, and `tools.spirit` and `tools.node` are unused. The guard `if (dir.lastIndexOf('/') < 0) break;` is effectively unreachable. The spec does not flag any of this for removal.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "const SPIRIT = require('../../../../script.js');"
+            },
+            {
+              "sentence": "A script under spirit/app with no manifest above it, or a script path outside spirit/app, is covered only by one loose path under spirit/zz. The spec's 'nearest folder holding a manifest.json' lookup is not tested for a script inside spirit/app without a manifest.",
+              "severity": 0.25,
+              "confidence": 0.4,
+              "quote": "plant('spirit/zz/loose/script.js', \"'use strict';\\n\");"
+            },
+            {
+              "sentence": "The script registers both tests with severity 0.4 and test.limit.quick. The spec does not mention the severity or limit.",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "test.over('its manifest says runArguments exactly when its run.json asks for arguments', 0.4, files, of(SAYS_OK), test.limit.quick);"
+            },
+            {
+              "sentence": "The spec claims the module is run by spirit/testicle/run/none/script.js and that the test file is ./script.js. No test verifies this.",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "run by `spirit/testicle/run/none/script.js`"
+            },
+            {
+              "sentence": "The test mock for `over` ignores severity and limit and swallows exceptions as null. This is sloppy, and it never checks that the real harness accepts the arguments.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "over: function (t, severity, files, judge) { kept.push({ title: t,"
+            },
+            {
+              "sentence": "One test combines several assertions: FACE_APP and FACE_BUTTON_APP, or the server and no-cgi apps across both rules. A failure cannot be pinned to a single case.",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "(await verdict(SERVER_APP, SAYS)) === true && (await verdict(SERVER_APP, ELEMENT)) === true && (await verdict(NO_CGI_APP, SAYS)) === true"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

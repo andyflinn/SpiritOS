@@ -1,191 +1,193 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/peer/door/script.js",
-        "hash": "9d62a8e904a296234dc95e8abf7bf80df40bf65ff5308182de7a1453d1199331",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909581393,
-          "executionTime": 29374,
-          "tokensIn": 10748,
-          "tokensOut": 7119
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "createCallDoor is exported but no test exercises it",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "module.exports = { createCallDoor: createCallDoor, answer: answer, branchTable: branchTable };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/peer/door/script.js",
+          "hash": "9d62a8e904a296234dc95e8abf7bf80df40bf65ff5308182de7a1453d1199331",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909581393,
+            "executionTime": 29374,
+            "tokensIn": 10748,
+            "tokensOut": 7119
           },
-          {
-            "sentence": "Doc names apiDoor.js, but the file is script.js; the doc item is untrue about the script file and the test checks script.js",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "`apiDoor.js` names no `FS.` verb."
-          },
-          {
-            "sentence": "createCallDoor is exported and reachable but undocumented in the doc",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function createCallDoor(opts) {"
-          },
-          {
-            "sentence": "No test calls answer with garbage arguments (null, arrays, extra keys, non-string call)",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (!env) return Promise.resolve({ status: 400"
-          },
-          {
-            "sentence": "branchTable is exported but neither tested nor documented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "branchTable: branchTable };"
-          },
-          {
-            "sentence": "The bad-request code path is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "code: 'bad-request'"
-          },
-          {
-            "sentence": "The store-unavailable refusal when pathsOf throws is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "'the grants cannot be read: ' + e.message"
-          },
-          {
-            "sentence": "The isKnown gate silently drops unknown senders; untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (!o.isKnown(message.fromKey)) return;"
-          },
-          {
-            "sentence": "The spirit.api. prefix refusal in granted is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "branch.indexOf('spirit.api.') === 0"
-          },
-          {
-            "sentence": "The answer-too-large fallback in reply is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "code: 'answer-too-large'"
-          },
-          {
-            "sentence": "Replies (info.re set) are silently ignored; untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (info.re) return;"
-          },
-          {
-            "sentence": "Post failure logging path is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "say('call door: the answer to '"
-          },
-          {
-            "sentence": "splitCall longest-prefix and lastIndexOf fallback is untested with nested or ambiguous branch names",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!best) { const at = c.lastIndexOf('.');"
-          },
-          {
-            "sentence": "spirit.verb with an unknown verb name or unknown branch is claimed to answer [] but no test checks an unknown name",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return { verbs: bounded(which ? verbs.filter(function (v) { return v === which; }) : verbs) };"
-          },
-          {
-            "sentence": "Merging of appServer.AUTO_VERBS into app branch verbs is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "const auto = apps.length ? appServer.AUTO_VERBS : [];"
-          },
-          {
-            "sentence": "Test silently falls back to an empty CONTACT list on load failure, so comparisons pass vacuously",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "try { delete require.cache[require.resolve(at)]; const v = require(at).verbs; return Array.isArray(v) ? v.slice() : Object.keys(v || {}); } catch (e) { return []; }"
-          },
-          {
-            "sentence": "Granting the root 'spirit' grants nothing; behaviour is neither tested as a claim nor documented",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "return paths.indexOf(branch) !== -1 || paths.indexOf(branch + '.' + verb) !== -1;"
-          },
-          {
-            "sentence": "The bounded cap truncation of answers is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "const cap = limits.PLAINTEXT_MAX;"
-          },
-          {
-            "sentence": "Caller label resolution through auth.labelOf is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "if (typeof label === 'string' && label) who.label = label;"
-          },
-          {
-            "sentence": "Non-call envelopes are silently dropped; the doc does not say so",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (!info || info.app !== 'call') return;"
-          },
-          {
-            "sentence": "The spirit.relay conditional in the tree walk is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (q === 'spirit/relay' && !S.IS_RELAY) return;"
-          },
-          {
-            "sentence": "Owner passthrough of key, label and loopback marks is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (c.loopback === true) own.loopback = true;"
-          },
-          {
-            "sentence": "Several negative tests pass on any non-200 answer, so they do not check the stated refusal or answer shape",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return !(r && r.status === 200 && (Array.isArray(r.body) || (r.body && Array.isArray(r.body.branches)))) || false;"
-          },
-          {
-            "sentence": "Test title uses the placeholder '<name>' instead of the probe name it exercises",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "'a member granted <name>.ping reaches it'"
-          },
-          {
-            "sentence": "The 'background' kind branch in reply is never produced by answer, so it is effectively dead code not marked for removal",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "const how = kind === 'background' ? { kind: 'background' } : undefined;"
-          },
-          {
-            "sentence": "The spirit/app subtree is not walked into; this reachability boundary is undocumented",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "if (q === 'spirit/app') { if (S.isBranchPath(q, has)) found.push(q); return; }"
-          },
-          {
-            "sentence": "FS-verb test strips only line comments and matches loosely on /FS\\./, a sloppy check",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return !/FS\\./.test(fs.readFileSync(path.join(RUN, 'spirit', 'peer', 'door', 'script.js'), 'utf8').replace(/\\/\\/.*$/gm, '')) || false;"
-          },
-          {
-            "sentence": "Doc claims the owner named every branch, but the test only checks length above 1 and that spirit.contact is present",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "b.branches.length > 1 && JSON.stringify(b.branches) === JSON.stringify(b.branches.slice().sort())"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "createCallDoor is exported but no test exercises it",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "module.exports = { createCallDoor: createCallDoor, answer: answer, branchTable: branchTable };"
+            },
+            {
+              "sentence": "Doc names apiDoor.js, but the file is script.js; the doc item is untrue about the script file and the test checks script.js",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "`apiDoor.js` names no `FS.` verb."
+            },
+            {
+              "sentence": "createCallDoor is exported and reachable but undocumented in the doc",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function createCallDoor(opts) {"
+            },
+            {
+              "sentence": "No test calls answer with garbage arguments (null, arrays, extra keys, non-string call)",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "if (!env) return Promise.resolve({ status: 400"
+            },
+            {
+              "sentence": "branchTable is exported but neither tested nor documented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "branchTable: branchTable };"
+            },
+            {
+              "sentence": "The bad-request code path is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "code: 'bad-request'"
+            },
+            {
+              "sentence": "The store-unavailable refusal when pathsOf throws is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "'the grants cannot be read: ' + e.message"
+            },
+            {
+              "sentence": "The isKnown gate silently drops unknown senders; untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (!o.isKnown(message.fromKey)) return;"
+            },
+            {
+              "sentence": "The spirit.api. prefix refusal in granted is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "branch.indexOf('spirit.api.') === 0"
+            },
+            {
+              "sentence": "The answer-too-large fallback in reply is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "code: 'answer-too-large'"
+            },
+            {
+              "sentence": "Replies (info.re set) are silently ignored; untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (info.re) return;"
+            },
+            {
+              "sentence": "Post failure logging path is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "say('call door: the answer to '"
+            },
+            {
+              "sentence": "splitCall longest-prefix and lastIndexOf fallback is untested with nested or ambiguous branch names",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!best) { const at = c.lastIndexOf('.');"
+            },
+            {
+              "sentence": "spirit.verb with an unknown verb name or unknown branch is claimed to answer [] but no test checks an unknown name",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return { verbs: bounded(which ? verbs.filter(function (v) { return v === which; }) : verbs) };"
+            },
+            {
+              "sentence": "Merging of appServer.AUTO_VERBS into app branch verbs is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "const auto = apps.length ? appServer.AUTO_VERBS : [];"
+            },
+            {
+              "sentence": "Test silently falls back to an empty CONTACT list on load failure, so comparisons pass vacuously",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "try { delete require.cache[require.resolve(at)]; const v = require(at).verbs; return Array.isArray(v) ? v.slice() : Object.keys(v || {}); } catch (e) { return []; }"
+            },
+            {
+              "sentence": "Granting the root 'spirit' grants nothing; behaviour is neither tested as a claim nor documented",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "return paths.indexOf(branch) !== -1 || paths.indexOf(branch + '.' + verb) !== -1;"
+            },
+            {
+              "sentence": "The bounded cap truncation of answers is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "const cap = limits.PLAINTEXT_MAX;"
+            },
+            {
+              "sentence": "Caller label resolution through auth.labelOf is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "if (typeof label === 'string' && label) who.label = label;"
+            },
+            {
+              "sentence": "Non-call envelopes are silently dropped; the doc does not say so",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (!info || info.app !== 'call') return;"
+            },
+            {
+              "sentence": "The spirit.relay conditional in the tree walk is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (q === 'spirit/relay' && !S.IS_RELAY) return;"
+            },
+            {
+              "sentence": "Owner passthrough of key, label and loopback marks is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (c.loopback === true) own.loopback = true;"
+            },
+            {
+              "sentence": "Several negative tests pass on any non-200 answer, so they do not check the stated refusal or answer shape",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return !(r && r.status === 200 && (Array.isArray(r.body) || (r.body && Array.isArray(r.body.branches)))) || false;"
+            },
+            {
+              "sentence": "Test title uses the placeholder '<name>' instead of the probe name it exercises",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "'a member granted <name>.ping reaches it'"
+            },
+            {
+              "sentence": "The 'background' kind branch in reply is never produced by answer, so it is effectively dead code not marked for removal",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "const how = kind === 'background' ? { kind: 'background' } : undefined;"
+            },
+            {
+              "sentence": "The spirit/app subtree is not walked into; this reachability boundary is undocumented",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "if (q === 'spirit/app') { if (S.isBranchPath(q, has)) found.push(q); return; }"
+            },
+            {
+              "sentence": "FS-verb test strips only line comments and matches loosely on /FS\\./, a sloppy check",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return !/FS\\./.test(fs.readFileSync(path.join(RUN, 'spirit', 'peer', 'door', 'script.js'), 'utf8').replace(/\\/\\/.*$/gm, '')) || false;"
+            },
+            {
+              "sentence": "Doc claims the owner named every branch, but the test only checks length above 1 and that spirit.contact is present",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "b.branches.length > 1 && JSON.stringify(b.branches) === JSON.stringify(b.branches.slice().sort())"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

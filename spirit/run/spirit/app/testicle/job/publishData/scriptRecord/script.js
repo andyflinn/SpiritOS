@@ -43,17 +43,22 @@ function factOf(db, script, run) {
   };
 }
 
-function writeRecord(run, script, parts) {
-  const file = recordFile(run, script);
-  let was = '';
+function mergeText(was, parts) {
   let held = {};
-  try { was = fs.readFileSync(file, 'utf8'); held = JSON.parse(was); } catch (e) { held = {}; }
+  try { held = JSON.parse(was); } catch (e) { held = {}; }
   if (held === null || typeof held !== 'object' || Array.isArray(held)) held = {};
   const given = parts && typeof parts === 'object' ? parts : {};
   if (given.spec !== undefined) held.spec = given.spec;
   if (given.gaps !== undefined) held.gaps = given.gaps;
   if (given.fact !== undefined) held.fact = Object.assign({}, held.fact && typeof held.fact === 'object' ? held.fact : {}, given.fact);
-  const text = JSON.stringify(held, null, 2) + '\n';
+  return JSON.stringify(held, null, 2) + '\n';
+}
+
+function writeRecord(run, script, parts) {
+  const file = recordFile(run, script);
+  let was = '';
+  try { was = fs.readFileSync(file, 'utf8'); } catch (e) { was = ''; }
+  const text = mergeText(was, parts);
   if (text === was) return { written: false };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = file + '.' + process.pid + '.tmp';
@@ -62,4 +67,17 @@ function writeRecord(run, script, parts) {
   return { written: true };
 }
 
-module.exports = { factOf: factOf, writeRecord: writeRecord, recordFile: recordFile };
+function writeAll(dbFile, run, out) {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(dbFile, { readOnly: true });
+  const told = { written: 0, left: 0 };
+  try {
+    db.prepare('SELECT name, reClassify FROM script WHERE deleted = 0 ORDER BY name').all().forEach(function (row) {
+      if (row.reClassify === 1) { told.left += 1; return; }
+      if (writeRecord(out, row.name, { fact: factOf(db, row.name, run) }).written) told.written += 1;
+    });
+  } finally { db.close(); }
+  return told;
+}
+
+module.exports = { factOf: factOf, writeRecord: writeRecord, writeAll: writeAll, mergeText: mergeText, recordFile: recordFile };

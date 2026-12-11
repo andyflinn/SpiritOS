@@ -1,167 +1,169 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/file/detail/script.js",
-        "hash": "38c8f78096eeb882376b649eaf06291a787d7bb222d4afb2cce71979a513b896",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907423901,
-          "executionTime": 16550,
-          "tokensIn": 3514,
-          "tokensOut": 3610
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "create is never called with garbage arguments (null host, missing opts, non-string path); no test or doc covers this",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "function create(host, opts) {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/file/detail/script.js",
+          "hash": "38c8f78096eeb882376b649eaf06291a787d7bb222d4afb2cce71979a513b896",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907423901,
+            "executionTime": 16550,
+            "tokensIn": 3514,
+            "tokensOut": 3610
           },
-          {
-            "sentence": "keepAnswer swallows a failed fstat load silently; the failure path is neither tested nor documented",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "Doc claims the detail fills its host and scrolls its own body; the script only sets overflow on firstElementChild and never sizes the host",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "if (frame && frame.style) frame.style.overflow = 'auto';"
-          },
-          {
-            "sentence": "Test for MIME type and size uses a loose regex (/javascript/i and any digit) so it does not verify the file's real MIME type or size",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "return /javascript/i.test(t) && /\\d/.test(t);"
-          },
-          {
-            "sentence": "destroy does not tear down the fstat instance it created; the returned fstat destroy is discarded, so fstat's resources may remain",
-            "severity": 0.8,
-            "confidence": 0.7,
-            "quote": "ANSWER['spirit/element/fstat/script.js'].create(host, { path: path });"
-          },
-          {
-            "sentence": "Test 'destroy leaves its host empty' checks only children.length, not innerHTML or leftover fstat state, so 'destroy that leaves something behind' is not really tested",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "return document.getElementById(\"zzDetail\").children.length; })()"
-          },
-          {
-            "sentence": "The fill and scroll requirement is claimed as judged by search-child-browser.js, but no test here exercises it",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "judged by\n  `spirit/element/test/search-child-browser.js`"
-          },
-          {
-            "sentence": "Doc says placement is at spirit.required.spirit.element.search.file.detail, but the test only checks spirit.element.search.file.detail",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "var at = (((window.spirit.element || {}).search || {}).file || {}).detail;"
-          },
-          {
-            "sentence": "Test 'is there' is trivially true: it only checks the source is non-empty after stripping comments, and the doc does not say so",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return !!code || false;"
-          },
-          {
-            "sentence": "Doc claims the Files app opens this detail for unknown file types only; nothing in the script or tests verifies this routing",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "The Files app opens it for a file neither of its\nopeners takes"
-          },
-          {
-            "sentence": "The path option is passed to fstat but no test verifies the displayed info matches the given path",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "ANSWER['spirit/element/fstat/script.js'].create(host, { path: path });"
-          },
-          {
-            "sentence": "The fstat load failure leaves the detail empty with no error surfaced; untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "parts.then(function () {"
-          },
-          {
-            "sentence": "The destroy test never calls destroy while fstat is still loading, so the gone flag path is untested",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "return { destroy: function () { gone = true; host.innerHTML = ''; } };"
-          },
-          {
-            "sentence": "Doc requires MIME type shown before size, but the test does not check order",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const shown = await until(function () { return text().then("
-          },
-          {
-            "sentence": "Scroll setup assumes fstat draws synchronously into host.firstElementChild; if fstat is async the overflow is never applied, undocumented",
-            "severity": 0.5,
-            "confidence": 0.45,
-            "quote": "var frame = host.firstElementChild;"
-          },
-          {
-            "sentence": "create does not validate that fstat's create exists; if it is missing a TypeError is thrown inside an unhandled promise, undocumented",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "ANSWER['spirit/element/fstat/script.js'].create(host, { path: path });"
-          },
-          {
-            "sentence": "Test 'draws with fstat' only checks that fstat was requested and create was called once, not that it drew the file",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "return asked.indexOf('spirit/element/fstat/script.js') !== -1 && drew ? true : false;"
-          },
-          {
-            "sentence": "The test patches window.spirit.requireScript and never restores it, leaving global state altered for later tests",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "window.spirit.requireScript = function (p) {"
-          },
-          {
-            "sentence": "Test for MIME type and size polls with until, so a timeout yields a false result without a reason, and failures are not distinguished",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "const shown = await until("
-          },
-          {
-            "sentence": "Test 'loads on a page' reports pass with a bare 'made' string, masking which check failed (not documented)",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "return made === 'made' ? true : false;"
-          },
-          {
-            "sentence": "Comment stripping regex also removes text after '//' inside string literals, so the 'is there' check reads a mangled source",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "replace(/\\/\\/[^\\n]*/g, '')"
-          },
-          {
-            "sentence": "Doc does not mention the ANSWER cache and its keyed storage, an internal detail reachable only through keepAnswer",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var ANSWER = {};"
-          },
-          {
-            "sentence": "Doc does not mention the Q21 rule that the panel itself never scrolls, so the claim is unsupported by the code's comments",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "so the panel's title bar above it stays (Q21: the panel itself never scrolls)"
-          },
-          {
-            "sentence": "Test 'scratch node comes up' asserts readiness with a 20 second wait but the doc does not state timing requirements",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "}, 20000)) ? true : false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "create is never called with garbage arguments (null host, missing opts, non-string path); no test or doc covers this",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "function create(host, opts) {"
+            },
+            {
+              "sentence": "keepAnswer swallows a failed fstat load silently; the failure path is neither tested nor documented",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "Doc claims the detail fills its host and scrolls its own body; the script only sets overflow on firstElementChild and never sizes the host",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "if (frame && frame.style) frame.style.overflow = 'auto';"
+            },
+            {
+              "sentence": "Test for MIME type and size uses a loose regex (/javascript/i and any digit) so it does not verify the file's real MIME type or size",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "return /javascript/i.test(t) && /\\d/.test(t);"
+            },
+            {
+              "sentence": "destroy does not tear down the fstat instance it created; the returned fstat destroy is discarded, so fstat's resources may remain",
+              "severity": 0.8,
+              "confidence": 0.7,
+              "quote": "ANSWER['spirit/element/fstat/script.js'].create(host, { path: path });"
+            },
+            {
+              "sentence": "Test 'destroy leaves its host empty' checks only children.length, not innerHTML or leftover fstat state, so 'destroy that leaves something behind' is not really tested",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "return document.getElementById(\"zzDetail\").children.length; })()"
+            },
+            {
+              "sentence": "The fill and scroll requirement is claimed as judged by search-child-browser.js, but no test here exercises it",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "judged by\n  `spirit/element/test/search-child-browser.js`"
+            },
+            {
+              "sentence": "Doc says placement is at spirit.required.spirit.element.search.file.detail, but the test only checks spirit.element.search.file.detail",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "var at = (((window.spirit.element || {}).search || {}).file || {}).detail;"
+            },
+            {
+              "sentence": "Test 'is there' is trivially true: it only checks the source is non-empty after stripping comments, and the doc does not say so",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return !!code || false;"
+            },
+            {
+              "sentence": "Doc claims the Files app opens this detail for unknown file types only; nothing in the script or tests verifies this routing",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "The Files app opens it for a file neither of its\nopeners takes"
+            },
+            {
+              "sentence": "The path option is passed to fstat but no test verifies the displayed info matches the given path",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "ANSWER['spirit/element/fstat/script.js'].create(host, { path: path });"
+            },
+            {
+              "sentence": "The fstat load failure leaves the detail empty with no error surfaced; untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "parts.then(function () {"
+            },
+            {
+              "sentence": "The destroy test never calls destroy while fstat is still loading, so the gone flag path is untested",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "return { destroy: function () { gone = true; host.innerHTML = ''; } };"
+            },
+            {
+              "sentence": "Doc requires MIME type shown before size, but the test does not check order",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const shown = await until(function () { return text().then("
+            },
+            {
+              "sentence": "Scroll setup assumes fstat draws synchronously into host.firstElementChild; if fstat is async the overflow is never applied, undocumented",
+              "severity": 0.5,
+              "confidence": 0.45,
+              "quote": "var frame = host.firstElementChild;"
+            },
+            {
+              "sentence": "create does not validate that fstat's create exists; if it is missing a TypeError is thrown inside an unhandled promise, undocumented",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "ANSWER['spirit/element/fstat/script.js'].create(host, { path: path });"
+            },
+            {
+              "sentence": "Test 'draws with fstat' only checks that fstat was requested and create was called once, not that it drew the file",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "return asked.indexOf('spirit/element/fstat/script.js') !== -1 && drew ? true : false;"
+            },
+            {
+              "sentence": "The test patches window.spirit.requireScript and never restores it, leaving global state altered for later tests",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "window.spirit.requireScript = function (p) {"
+            },
+            {
+              "sentence": "Test for MIME type and size polls with until, so a timeout yields a false result without a reason, and failures are not distinguished",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "const shown = await until("
+            },
+            {
+              "sentence": "Test 'loads on a page' reports pass with a bare 'made' string, masking which check failed (not documented)",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "return made === 'made' ? true : false;"
+            },
+            {
+              "sentence": "Comment stripping regex also removes text after '//' inside string literals, so the 'is there' check reads a mangled source",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "replace(/\\/\\/[^\\n]*/g, '')"
+            },
+            {
+              "sentence": "Doc does not mention the ANSWER cache and its keyed storage, an internal detail reachable only through keepAnswer",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var ANSWER = {};"
+            },
+            {
+              "sentence": "Doc does not mention the Q21 rule that the panel itself never scrolls, so the claim is unsupported by the code's comments",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "so the panel's title bar above it stays (Q21: the panel itself never scrolls)"
+            },
+            {
+              "sentence": "Test 'scratch node comes up' asserts readiness with a 20 second wait but the doc does not state timing requirements",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "}, 20000)) ? true : false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

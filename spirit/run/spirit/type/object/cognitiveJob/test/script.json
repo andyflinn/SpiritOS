@@ -1,238 +1,240 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/type/object/cognitiveJob/script.js",
-        "hash": "f5885a49c207ef482905803be36c9f680cfe97d9c7edab95479b7c38d88e4b94",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796957168694,
-          "executionTime": 27875,
-          "tokensIn": 2928,
-          "tokensOut": 1382
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/type/object/cognitiveJob/script.js",
+          "hash": "f5885a49c207ef482905803be36c9f680cfe97d9c7edab95479b7c38d88e4b94",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796957168694,
+            "executionTime": 27875,
+            "tokensIn": 2928,
+            "tokensOut": 1382
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The doc claims isPlace is tested/behaves a certain way, but no test calls isPlace at all",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "`isPlace(path)` says whether a path is a cognitive job file: a .json directly in a cognitive/job folder."
+            },
+            {
+              "sentence": "The script's isPlace function is never exercised by any test, so the doc claim is unverified (e.g. nested folders, non-json, Windows separators)",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "isPlace: function (path) { return /(^|\\/)cognitive\\/job\\/[^/]+\\.json$/.test(String(path)); }"
+            },
+            {
+              "sentence": "The doc does not mention the isValid function exposed by the script (object check, unknown-member rejection), and no test calls it directly",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "isValid: function (v) {"
+            },
+            {
+              "sentence": "The doc says temperature outside 0 to 2 and -1 is refused, but the test only checks 5, never -1 or boundary values (0, 2, -0.5); the 'and -1' wording is unverified",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const hot = fault({ prompt: 'x', temperature: 5 });"
+            },
+            {
+              "sentence": "No tests for garbage argument types for members (e.g. prompt as number/object, temperature as string, NaN)",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "A temperature outside 0 to 2 and -1, and a token limit below 0, are refused, naming the member."
+            },
+            {
+              "sentence": "Token limit refusal is tested only with -1; no test of 0, non-integer, or wrong types; the range rules live in other scripts and are not documented here",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const neg = fault({ prompt: 'x', maxTokens: -1 });"
+            },
+            {
+              "sentence": "The members' optionality (the '?' suffix) and their delegated types are not documented; the doc does not state which types the members use (fileContent, temperature, count)",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "\"temperature\": \"spirit/type/number/temperature/script.js?\""
+            },
+            {
+              "sentence": "The doc does not mention defaultValue's content ('Say hello.') nor ruleDescription's text; the tests only check they are functions",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "defaultValue: function () { return { \"prompt\": \"Say hello.\" }; }"
+            },
+            {
+              "sentence": "The isValid function is probably dead code, since validation is done by checkArgs via members; it is not marked for removal in the doc",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "Object.keys(v).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(T.members, k)) throw new Error('no member ' + k + ' in this type'); });"
+            },
+            {
+              "sentence": "The test for the missing prompt only checks code and message regex; an empty prompt string is not tested and not documented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const r = fault({ temperature: 0.3 });"
+            },
+            {
+              "sentence": "Doc claims refusal of non-objects and unknown member in one bullet, but the test combines them and checks different codes (no-such-argument vs bad-request); the doc does not state the error codes",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "extra.code === 'no-such-argument'"
+            },
+            {
+              "sentence": "The first test is sloppy: it swallows load errors and the exist check is conflated; the doc lists it as plain 'loads'. Also the test's weights (0.2 etc.) are undocumented",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "The doc cites a quote 'max_tokens' while the member is maxTokens; the naming mismatch is undocumented",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "optionally temparature and max_tokens"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The doc claims isPlace is tested/behaves a certain way, but no test calls isPlace at all",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "`isPlace(path)` says whether a path is a cognitive job file: a .json directly in a cognitive/job folder."
+        {
+          "script": "spirit/type/object/cognitiveJob/script.js",
+          "hash": "76a64f6052f27c0f285f38224040be02717fda7704538d8329e36eefd9b49906",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796947455999,
+            "executionTime": 17511,
+            "tokensIn": 2839,
+            "tokensOut": 3747
           },
-          {
-            "sentence": "The script's isPlace function is never exercised by any test, so the doc claim is unverified (e.g. nested folders, non-json, Windows separators)",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "isPlace: function (path) { return /(^|\\/)cognitive\\/job\\/[^/]+\\.json$/.test(String(path)); }"
-          },
-          {
-            "sentence": "The doc does not mention the isValid function exposed by the script (object check, unknown-member rejection), and no test calls it directly",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "isValid: function (v) {"
-          },
-          {
-            "sentence": "The doc says temperature outside 0 to 2 and -1 is refused, but the test only checks 5, never -1 or boundary values (0, 2, -0.5); the 'and -1' wording is unverified",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const hot = fault({ prompt: 'x', temperature: 5 });"
-          },
-          {
-            "sentence": "No tests for garbage argument types for members (e.g. prompt as number/object, temperature as string, NaN)",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "A temperature outside 0 to 2 and -1, and a token limit below 0, are refused, naming the member."
-          },
-          {
-            "sentence": "Token limit refusal is tested only with -1; no test of 0, non-integer, or wrong types; the range rules live in other scripts and are not documented here",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const neg = fault({ prompt: 'x', maxTokens: -1 });"
-          },
-          {
-            "sentence": "The members' optionality (the '?' suffix) and their delegated types are not documented; the doc does not state which types the members use (fileContent, temperature, count)",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "\"temperature\": \"spirit/type/number/temperature/script.js?\""
-          },
-          {
-            "sentence": "The doc does not mention defaultValue's content ('Say hello.') nor ruleDescription's text; the tests only check they are functions",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "defaultValue: function () { return { \"prompt\": \"Say hello.\" }; }"
-          },
-          {
-            "sentence": "The isValid function is probably dead code, since validation is done by checkArgs via members; it is not marked for removal in the doc",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "Object.keys(v).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(T.members, k)) throw new Error('no member ' + k + ' in this type'); });"
-          },
-          {
-            "sentence": "The test for the missing prompt only checks code and message regex; an empty prompt string is not tested and not documented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const r = fault({ temperature: 0.3 });"
-          },
-          {
-            "sentence": "Doc claims refusal of non-objects and unknown member in one bullet, but the test combines them and checks different codes (no-such-argument vs bad-request); the doc does not state the error codes",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "extra.code === 'no-such-argument'"
-          },
-          {
-            "sentence": "The first test is sloppy: it swallows load errors and the exist check is conflated; the doc lists it as plain 'loads'. Also the test's weights (0.2 etc.) are undocumented",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "The doc cites a quote 'max_tokens' while the member is maxTokens; the naming mismatch is undocumented",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "optionally temparature and max_tokens"
-          }
-        ]
-      },
-      {
-        "script": "spirit/type/object/cognitiveJob/script.js",
-        "hash": "76a64f6052f27c0f285f38224040be02717fda7704538d8329e36eefd9b49906",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796947455999,
-          "executionTime": 17511,
-          "tokensIn": 2839,
-          "tokensOut": 3747
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The doc and test title claim temperature is refused outside 0 to 2 and '-1', but no test checks a value in range, a boundary, or -1; only temperature 5 is tested.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "const hot = fault({ prompt: 'x', temperature: 5 });"
-          },
-          {
-            "sentence": "ruleDescription is exposed and documented as part of the type, but no test checks its returned text; the test only checks typeof.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "typeof T.ruleDescription === 'function'"
-          },
-          {
-            "sentence": "Garbage-argument coverage is sloppy: undefined, functions, NaN, numeric or string temperature and maxTokens values, and empty prompts are never passed, and the doc does not record this gap.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "[null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; })"
-          },
-          {
-            "sentence": "The script's isValid enforces no range on temperature or maxTokens; range checking is delegated to the member type files, which the doc never mentions, yet the doc implies the type itself refuses out-of-range values.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "isValid: function (v) {"
-          },
-          {
-            "sentence": "The doc and test name the error code 'no-such-argument' for unknown members and 'bad-request' for non-objects, but the doc does not document these codes.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "extra.code === 'no-such-argument'"
-          },
-          {
-            "sentence": "The boundary value 0 for maxTokens and the boundary values 0 and 2 for temperature are never tested, though the test title implies a range.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "fault({ prompt: 'x', maxTokens: -1 })"
-          },
-          {
-            "sentence": "The exists-and-loads test swallows the require error silently, returning false with no diagnosis, so a broken script reports only a generic failure.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "The test for members checks only key names, not each member's type-file reference (e.g. the optional '?' markers), so the optionality of temperature and maxTokens is untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "\"temperature\": \"spirit/type/number/temperature/script.js?\","
-          },
-          {
-            "sentence": "The empty-string prompt case is untested; the doc says a prompt alone passes but does not say whether an empty prompt is accepted.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "fault({ prompt: 'say hi' }) === null"
-          },
-          {
-            "sentence": "The doc's Andy quote names 'temparature' and 'max_tokens', while the script and test use 'temperature' and 'maxTokens'; the doc does not reconcile the naming.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "(optionally temparature and max_tokens"
-          },
-          {
-            "sentence": "The doc says the type is judged by spirit.checkArgs, but the test calls LOADER.checkArgs and the doc does not state the two are the same.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };"
-          },
-          {
-            "sentence": "defaultValue's returned content is never checked against the type; the test only asserts it passes the check, so a defaultValue missing its prompt would still be accepted if the check were loose.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "fault(T.defaultValue()) === null"
-          },
-          {
-            "sentence": "The test for missing prompt checks only the message pattern /v\\.prompt/ and not that the message names the member in the expected form, so a loose message would pass.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "/v\\.prompt/.test(r.message)"
-          },
-          {
-            "sentence": "The root parameter and window fallback in the script are used only to export; the doc does not mention the environment-dependent loading, and no test covers the window branch.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The doc says each test is listed, but the doc's test list paraphrases titles inexactly: the range test title mentions '-1' and the doc omits that a member is refused by code bad-request.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "a temperature outside 0 to 2 and -1, and a token limit below 0, are refused, naming the member"
-          },
-          {
-            "sentence": "The isValid check for hasOwnProperty on members is not exercised with inherited keys such as 'toString', so that branch is sloppily tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (!Object.prototype.hasOwnProperty.call(T.members, k))"
-          },
-          {
-            "sentence": "The test 'a member the type does not name is refused' does not check that a non-object refusal names anything, while the doc claims refusals name the member only for the range and missing cases.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "[null, ['a'], 'a', 5].every("
-          },
-          {
-            "sentence": "The doc does not describe the sub-folder convention <branch>/cognitive/job/ or the file-per-job layout, leaving the purpose of the type undocumented in the test doc.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const SUBJECT = 'spirit/type/object/cognitiveJob/script.js';"
-          },
-          {
-            "sentence": "Null and array inputs are checked by isValid, but the doc claims 'what is no object' is refused without listing the cases, which the test covers only partly (no undefined or boolean).",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v))"
-          },
-          {
-            "sentence": "The test for members asserts sort order and exact key list, which passes if a member is added with a different name that matches the sorted string; no test checks each member's declared type file path.",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "Object.keys(T.members).sort().join(',') === 'maxTokens,prompt,temperature'"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The doc and test title claim temperature is refused outside 0 to 2 and '-1', but no test checks a value in range, a boundary, or -1; only temperature 5 is tested.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "const hot = fault({ prompt: 'x', temperature: 5 });"
+            },
+            {
+              "sentence": "ruleDescription is exposed and documented as part of the type, but no test checks its returned text; the test only checks typeof.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "typeof T.ruleDescription === 'function'"
+            },
+            {
+              "sentence": "Garbage-argument coverage is sloppy: undefined, functions, NaN, numeric or string temperature and maxTokens values, and empty prompts are never passed, and the doc does not record this gap.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "[null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; })"
+            },
+            {
+              "sentence": "The script's isValid enforces no range on temperature or maxTokens; range checking is delegated to the member type files, which the doc never mentions, yet the doc implies the type itself refuses out-of-range values.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "isValid: function (v) {"
+            },
+            {
+              "sentence": "The doc and test name the error code 'no-such-argument' for unknown members and 'bad-request' for non-objects, but the doc does not document these codes.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "extra.code === 'no-such-argument'"
+            },
+            {
+              "sentence": "The boundary value 0 for maxTokens and the boundary values 0 and 2 for temperature are never tested, though the test title implies a range.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "fault({ prompt: 'x', maxTokens: -1 })"
+            },
+            {
+              "sentence": "The exists-and-loads test swallows the require error silently, returning false with no diagnosis, so a broken script reports only a generic failure.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "The test for members checks only key names, not each member's type-file reference (e.g. the optional '?' markers), so the optionality of temperature and maxTokens is untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "\"temperature\": \"spirit/type/number/temperature/script.js?\","
+            },
+            {
+              "sentence": "The empty-string prompt case is untested; the doc says a prompt alone passes but does not say whether an empty prompt is accepted.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "fault({ prompt: 'say hi' }) === null"
+            },
+            {
+              "sentence": "The doc's Andy quote names 'temparature' and 'max_tokens', while the script and test use 'temperature' and 'maxTokens'; the doc does not reconcile the naming.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "(optionally temparature and max_tokens"
+            },
+            {
+              "sentence": "The doc says the type is judged by spirit.checkArgs, but the test calls LOADER.checkArgs and the doc does not state the two are the same.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };"
+            },
+            {
+              "sentence": "defaultValue's returned content is never checked against the type; the test only asserts it passes the check, so a defaultValue missing its prompt would still be accepted if the check were loose.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "fault(T.defaultValue()) === null"
+            },
+            {
+              "sentence": "The test for missing prompt checks only the message pattern /v\\.prompt/ and not that the message names the member in the expected form, so a loose message would pass.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "/v\\.prompt/.test(r.message)"
+            },
+            {
+              "sentence": "The root parameter and window fallback in the script are used only to export; the doc does not mention the environment-dependent loading, and no test covers the window branch.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The doc says each test is listed, but the doc's test list paraphrases titles inexactly: the range test title mentions '-1' and the doc omits that a member is refused by code bad-request.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "a temperature outside 0 to 2 and -1, and a token limit below 0, are refused, naming the member"
+            },
+            {
+              "sentence": "The isValid check for hasOwnProperty on members is not exercised with inherited keys such as 'toString', so that branch is sloppily tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (!Object.prototype.hasOwnProperty.call(T.members, k))"
+            },
+            {
+              "sentence": "The test 'a member the type does not name is refused' does not check that a non-object refusal names anything, while the doc claims refusals name the member only for the range and missing cases.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "[null, ['a'], 'a', 5].every("
+            },
+            {
+              "sentence": "The doc does not describe the sub-folder convention <branch>/cognitive/job/ or the file-per-job layout, leaving the purpose of the type undocumented in the test doc.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const SUBJECT = 'spirit/type/object/cognitiveJob/script.js';"
+            },
+            {
+              "sentence": "Null and array inputs are checked by isValid, but the doc claims 'what is no object' is refused without listing the cases, which the test covers only partly (no undefined or boolean).",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v))"
+            },
+            {
+              "sentence": "The test for members asserts sort order and exact key list, which passes if a member is added with a different name that matches the sorted string; no test checks each member's declared type file path.",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "Object.keys(T.members).sort().join(',') === 'maxTokens,prompt,temperature'"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

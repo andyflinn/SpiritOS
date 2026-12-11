@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/nodeSearches/script.js",
-        "hash": "97ad4a2058c6d9c54c70a13499e9a78a3efcc264af33f40764f34e7af74d37fd",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909431783,
-          "executionTime": 30546,
-          "tokensIn": 7971,
-          "tokensOut": 7179
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says a non-match is left out, but fsSearch seats every entry, scoring non-matches 0, so they are listed.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "bucket.seatFor(words ? score * (1 - 1e-9) + 1e-9 / (1 + i) : 1 / (1 + i), { key: p, label: p });"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/nodeSearches/script.js",
+          "hash": "97ad4a2058c6d9c54c70a13499e9a78a3efcc264af33f40764f34e7af74d37fd",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909431783,
+            "executionTime": 30546,
+            "tokensIn": 7971,
+            "tokensOut": 7179
           },
-          {
-            "sentence": "No test calls jobsSearch or jobsGet with garbage arguments (undefined body, non-string q, arrays, objects).",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "var q = String((body && body.q) || '').trim();"
-          },
-          {
-            "sentence": "Doc says job words are ranked over the job 'as it is served', but jobsSearch scores the raw job including data and _timer, which jobsGet strips.",
-            "severity": 0.8,
-            "confidence": 0.7,
-            "quote": "var p = q ? probabilityStringObjectMatch(q, j) : 0;"
-          },
-          {
-            "sentence": "No test calls fsSearch with garbage arguments such as undefined body, numeric or array q.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "var words = String((body && body.q) == null ? '' : body.q).trim();"
-          },
-          {
-            "sentence": "Test asserts only that more matched lines score higher; it never varies file length, so the 'never by length' claim is untested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return (sc['app/notes.txt'] > sc['app/code.js'] && keys(C)[0] === 'app/notes.txt') || false;"
-          },
-          {
-            "sentence": "Test titles say files 'take the lowest place', but assertions check only score 0, not position last.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "scoreOf('app/picture.png') === 0 && scoreOf('app/code.js') > 0"
-          },
-          {
-            "sentence": "Test title promises non-matches are listed last, but the spec says they are left out; the doc and test contradict each other and the script.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "test.run('fs.search by words ranks the entries, best first, and lists an entry sharing no letter last: nothing is left out'"
-          },
-          {
-            "sentence": "The big-file test checks a zero score but not that the file takes the lowest place as the title claims.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "return (keys(C).indexOf('app/big.txt') !== -1 && scoreOf('app/big.txt') === 0) || false;"
-          },
-          {
-            "sentence": "The '*.png' test only checks the top hit; it does not prove '*' and '?' are literal, so the claim is sloppily tested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return got[0] === 'app/picture.png' || false;"
-          },
-          {
-            "sentence": "Error paths in contentsScore (statSync failure) are swallowed silently and never provoked by a test; the swallowing is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "try { st = fs.statSync(full); } catch (e) { return null; }"
-          },
-          {
-            "sentence": "Internal fields such as _timer and the data payload are searchable, so a score can leak what jobsGet hides.",
-            "severity": 0.6,
-            "confidence": 0.5,
-            "quote": "bucket.seatFor(p, { key: j.id, label: jobLabel(j) });"
-          },
-          {
-            "sentence": "Doc says the file watcher carries its fileCount, but the script's filter does not guarantee it and no test checks fileCount.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (k.charAt(0) !== '_' && k !== 'data' && k !== 'app') out[k] = job[k];"
-          },
-          {
-            "sentence": "The readFileSync failure path is swallowed and untested, not documented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "try { text = fs.readFileSync(full, 'utf8'); } catch (e) { return null; }"
-          },
-          {
-            "sentence": "contents is enabled only by strict true, but the test title says 'set to yes'; the doc and test disagree with the script's strict check.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "var contents = !!(body && body.contents === true) && !!rootDir && !!words;"
-          },
-          {
-            "sentence": "The exact 1 MB boundary is untested; only a file of 1 MB plus 10 bytes is checked.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (!st.isFile() || st.size > CONTENTS_MAX_BYTES) return null;"
-          },
-          {
-            "sentence": "Extension lookup has an edge case: names without a dot map to the '' key, and case handling is untested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "var mime = String(mimeTypes[dot === -1 ? '' : String(name).slice(dot).toLowerCase()] || '');"
-          },
-          {
-            "sentence": "Multi-word queries are split on whitespace for line matching but no test covers a multi-word query.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "var ws = words.toLowerCase().split(/\\s+/).filter(Boolean);"
-          },
-          {
-            "sentence": "The exact-id-match boost is untested: no test checks that an exact id beats other matching jobs.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (q && j.id === q) p = 1; else p = p * (1 - 1e-6);"
-          },
-          {
-            "sentence": "The contents result C is computed once at load and shared across tests, creating order dependence.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const C = N.fsSearch({ q: 'quokka', contents: true });"
-          },
-          {
-            "sentence": "Missing rootDir silently disables contents search; this behaviour is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "&& !!rootDir && !!words;"
-          },
-          {
-            "sentence": "The 413 refusal is delegated to limits.boundedGet, which is not in the script; the doc claim is unverified here.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return limits.boundedGet({ ok: true, status: 200, key: key, job: out });"
-          },
-          {
-            "sentence": "Folders in a contents search get score 0 and line 0 without being documented; the doc's 'each answer {path, score, line}' hides this.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var found = (f.kind === 'file' && isText(f.name) ? contentsScore(f, words, ws) : null) || { score: 0, line: 0 };"
-          },
-          {
-            "sentence": "`more` is coerced to boolean in jobsSearch but returned raw in fsSearch, an inconsistency no test checks.",
-            "severity": 0.1,
-            "confidence": 0.3,
-            "quote": "return { ok: true, status: 200, items: r.items, more: r.more };"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says a non-match is left out, but fsSearch seats every entry, scoring non-matches 0, so they are listed.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "bucket.seatFor(words ? score * (1 - 1e-9) + 1e-9 / (1 + i) : 1 / (1 + i), { key: p, label: p });"
+            },
+            {
+              "sentence": "No test calls jobsSearch or jobsGet with garbage arguments (undefined body, non-string q, arrays, objects).",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "var q = String((body && body.q) || '').trim();"
+            },
+            {
+              "sentence": "Doc says job words are ranked over the job 'as it is served', but jobsSearch scores the raw job including data and _timer, which jobsGet strips.",
+              "severity": 0.8,
+              "confidence": 0.7,
+              "quote": "var p = q ? probabilityStringObjectMatch(q, j) : 0;"
+            },
+            {
+              "sentence": "No test calls fsSearch with garbage arguments such as undefined body, numeric or array q.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "var words = String((body && body.q) == null ? '' : body.q).trim();"
+            },
+            {
+              "sentence": "Test asserts only that more matched lines score higher; it never varies file length, so the 'never by length' claim is untested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return (sc['app/notes.txt'] > sc['app/code.js'] && keys(C)[0] === 'app/notes.txt') || false;"
+            },
+            {
+              "sentence": "Test titles say files 'take the lowest place', but assertions check only score 0, not position last.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "scoreOf('app/picture.png') === 0 && scoreOf('app/code.js') > 0"
+            },
+            {
+              "sentence": "Test title promises non-matches are listed last, but the spec says they are left out; the doc and test contradict each other and the script.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "test.run('fs.search by words ranks the entries, best first, and lists an entry sharing no letter last: nothing is left out'"
+            },
+            {
+              "sentence": "The big-file test checks a zero score but not that the file takes the lowest place as the title claims.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "return (keys(C).indexOf('app/big.txt') !== -1 && scoreOf('app/big.txt') === 0) || false;"
+            },
+            {
+              "sentence": "The '*.png' test only checks the top hit; it does not prove '*' and '?' are literal, so the claim is sloppily tested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return got[0] === 'app/picture.png' || false;"
+            },
+            {
+              "sentence": "Error paths in contentsScore (statSync failure) are swallowed silently and never provoked by a test; the swallowing is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "try { st = fs.statSync(full); } catch (e) { return null; }"
+            },
+            {
+              "sentence": "Internal fields such as _timer and the data payload are searchable, so a score can leak what jobsGet hides.",
+              "severity": 0.6,
+              "confidence": 0.5,
+              "quote": "bucket.seatFor(p, { key: j.id, label: jobLabel(j) });"
+            },
+            {
+              "sentence": "Doc says the file watcher carries its fileCount, but the script's filter does not guarantee it and no test checks fileCount.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (k.charAt(0) !== '_' && k !== 'data' && k !== 'app') out[k] = job[k];"
+            },
+            {
+              "sentence": "The readFileSync failure path is swallowed and untested, not documented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "try { text = fs.readFileSync(full, 'utf8'); } catch (e) { return null; }"
+            },
+            {
+              "sentence": "contents is enabled only by strict true, but the test title says 'set to yes'; the doc and test disagree with the script's strict check.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "var contents = !!(body && body.contents === true) && !!rootDir && !!words;"
+            },
+            {
+              "sentence": "The exact 1 MB boundary is untested; only a file of 1 MB plus 10 bytes is checked.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (!st.isFile() || st.size > CONTENTS_MAX_BYTES) return null;"
+            },
+            {
+              "sentence": "Extension lookup has an edge case: names without a dot map to the '' key, and case handling is untested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "var mime = String(mimeTypes[dot === -1 ? '' : String(name).slice(dot).toLowerCase()] || '');"
+            },
+            {
+              "sentence": "Multi-word queries are split on whitespace for line matching but no test covers a multi-word query.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "var ws = words.toLowerCase().split(/\\s+/).filter(Boolean);"
+            },
+            {
+              "sentence": "The exact-id-match boost is untested: no test checks that an exact id beats other matching jobs.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (q && j.id === q) p = 1; else p = p * (1 - 1e-6);"
+            },
+            {
+              "sentence": "The contents result C is computed once at load and shared across tests, creating order dependence.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const C = N.fsSearch({ q: 'quokka', contents: true });"
+            },
+            {
+              "sentence": "Missing rootDir silently disables contents search; this behaviour is undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "&& !!rootDir && !!words;"
+            },
+            {
+              "sentence": "The 413 refusal is delegated to limits.boundedGet, which is not in the script; the doc claim is unverified here.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return limits.boundedGet({ ok: true, status: 200, key: key, job: out });"
+            },
+            {
+              "sentence": "Folders in a contents search get score 0 and line 0 without being documented; the doc's 'each answer {path, score, line}' hides this.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var found = (f.kind === 'file' && isText(f.name) ? contentsScore(f, words, ws) : null) || { score: 0, line: 0 };"
+            },
+            {
+              "sentence": "`more` is coerced to boolean in jobsSearch but returned raw in fsSearch, an inconsistency no test checks.",
+              "severity": 0.1,
+              "confidence": 0.3,
+              "quote": "return { ok: true, status: 200, items: r.items, more: r.more };"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,197 +1,199 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/relay/processor/script.js",
-        "hash": "663f8acbbe58a87d3bfa0c4e3655ee5ea9d158f3698f00a65a374975621a2568",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796910206472,
-          "executionTime": 28322,
-          "tokensIn": 47287,
-          "tokensOut": 5862
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The 650-post rate test passes even if every post is refused as 'peer not reachable' (503), because the peer never opens a stream; it only checks for 429/perMin/'too many posts', so it does not prove no limit applied or that posts were delivered.",
-            "severity": 0.9,
-            "confidence": 0.8,
-            "quote": "return (results.length === 650 && tooMany.length === 0) || false;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/relay/processor/script.js",
+          "hash": "663f8acbbe58a87d3bfa0c4e3655ee5ea9d158f3698f00a65a374975621a2568",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796910206472,
+            "executionTime": 28322,
+            "tokensIn": 47287,
+            "tokensOut": 5862
           },
-          {
-            "sentence": "The exported streamSignatureFrom is neither tested nor mentioned in the spec.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "function streamSignatureFrom(querySig, headers) {"
-          },
-          {
-            "sentence": "The exported forgetPeer is never exercised by any test, and the spec does not mention removing a peer.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "forgetPeer: forgetPeer,"
-          },
-          {
-            "sentence": "The exported reconfigure function (RAM/disc limits, restart) has no test and no spec coverage.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "reconfigure: reconfigure,"
-          },
-          {
-            "sentence": "senderIdentityOr is an unused wrapper (dead code) and the spec does not mark it for removal.",
-            "severity": 0.35,
-            "confidence": 0.75,
-            "quote": "function senderIdentityOr(token) {"
-          },
-          {
-            "sentence": "No test calls the script functions with garbage arguments (null, non-string, oversized or malformed input), although the spec's 'must try to break' lists do not cover it either.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "function faceAnswer(key, id, sig, source, meta) {"
-          },
-          {
-            "sentence": "faceAt (face host routing) is exported and reachable but has no test and no spec requirement.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "faceAt: faceAt,"
-          },
-          {
-            "sentence": "The join rate limit (joinCapped: 60 s gap, 5 per hour, 429) is never tested and not in the spec, though join mail is spec'd.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "if (joinCapped('key:' + key) || joinCapped('mail:' + mail)) return { ok: false, status: 429"
-          },
-          {
-            "sentence": "The stranger admission limits (address-too-early 429 and address-busy 503) are never provoked by a test and are not documented.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "code: 'address-too-early', retryAfterMs: e.ban,"
-          },
-          {
-            "sentence": "The owner-only monitor, debug, revoke and invite verbs in answerSelfInner have no test and no spec entry.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "if (body && body.monitor && owner) {"
-          },
-          {
-            "sentence": "The spec requires none of the 650 posts be refused, but the test never checks that results were ok or 202; the 'peer' is never streamed, so refusals of other kinds go unnoticed.",
-            "severity": 0.7,
-            "confidence": 0.65,
-            "quote": "const c = box.claim('peer', auth.sign(peer.privateKey, auth.claimMessage('peer')), peer.publicKey, null, minted.invite.token, 'peer');"
-          },
-          {
-            "sentence": "faceAnswer's bad-status and bad-signature error paths (400, 403, 404, 502) are not provoked by any test.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "if (status < 200 || status > 599) return badAnswer();"
-          },
-          {
-            "sentence": "faceLogout and faceSession are exported and untested; spec describes only login, not logout or session expiry.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "faceLogout: faceLogout,"
-          },
-          {
-            "sentence": "The exported snapshot, ownerPublic and monitorFilter/monitoring getters are reachable through the interface but untested and undocumented.",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "monitorFilter: function () { return monitorFilter; },"
-          },
-          {
-            "sentence": "The monitor filter (readMonitorFilter, monitorWants) is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function readMonitorFilter(raw) {"
-          },
-          {
-            "sentence": "The stalled-stream path failRoutesOf (refusing routes of a stalled peer) is untested and undocumented.",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "if (why === 'stalled') failRoutesOf(who_.id);"
-          },
-          {
-            "sentence": "meterFloor is exported but untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "meterFloor: meterFloor,"
-          },
-          {
-            "sentence": "Anti-enumeration path of faceLogin (unknown face or wrong email returns neutral with no mail) is untested and undocumented.",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "if (!m) return neutral;"
-          },
-          {
-            "sentence": "The search-size requirement says near 3/4 of the payload, but the test only checks len >= 12000, so a shrunk search still passes.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "return len >= 12000;"
-          },
-          {
-            "sentence": "Face session persistence (recallLogin from membership logins across restarts) is untested and undocumented.",
-            "severity": 0.45,
-            "confidence": 0.55,
-            "quote": "var s = faceSessions.get(id) || (id ? recallLogin(id) : null);"
-          },
-          {
-            "sentence": "Spec says a longer search (60,000 characters) is refused 413 by the wire, but no test provokes or checks this refusal.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (q.length > SEARCH_WORDS_MAX) out = { ok: false, status: 400, error: 'a search is ' + SEARCH_WORDS_MAX + ' characters at most' };"
-          },
-          {
-            "sentence": "The search length cap (SEARCH_WORDS_MAX 400 refusal) is untested and undocumented in the spec.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (q.length > SEARCH_WORDS_MAX)"
-          },
-          {
-            "sentence": "The join link check requires a path after the port, yet the spec's 'path starts with /' is only partly tested; a link with no path is never tested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!/^http:\\/\\/127\\.0\\.0\\.1(:\\d+)?\\//.test(link)) return bad;"
-          },
-          {
-            "sentence": "The owner-cap on seats uses a forced minimum of one member (Math.max(1, m)), which contradicts the spec's floor formula and is untested for the zero case.",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "return m === null ? null : Math.max(1, m) * SEAT_STREAMS;"
-          },
-          {
-            "sentence": "The join/login paths reject a link containing whitespace, but no test covers whitespace or length (2048 bytes) limits, which the spec does not document.",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "if (!link || /\\s/.test(link) || Buffer.byteLength(link, 'utf8') > 2048) return bad;"
-          },
-          {
-            "sentence": "The routeReply error paths (bad receipt signature, no such route) are untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "return { ok: false, status: 403, error: 'bad receipt signature' };"
-          },
-          {
-            "sentence": "The admission test reads MEMBER_IDLE_BYTES by platform, while the script derives MEMBER_BUSY_BYTES from LIMITS.ownIdleBytes(); the test may not check the script's real figure.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "var MEMBER_BUSY_BYTES = LIMITS.ownIdleBytes() + SEAT_STREAMS * LIMITS.STREAM_BACKLOG_MAX;"
-          },
-          {
-            "sentence": "The node-card counter check uses strict greater-than on a timestamp that can be equal within a millisecond, making the test sloppy about the 'counter higher' claim.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "next.at > NC.first.at"
-          },
-          {
-            "sentence": "The owner's status claim 'no memberPerMin' is checked only by string absence, and the relay-status shape is not described in the spec.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "status.indexOf('memberPerMin') === -1"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The 650-post rate test passes even if every post is refused as 'peer not reachable' (503), because the peer never opens a stream; it only checks for 429/perMin/'too many posts', so it does not prove no limit applied or that posts were delivered.",
+              "severity": 0.9,
+              "confidence": 0.8,
+              "quote": "return (results.length === 650 && tooMany.length === 0) || false;"
+            },
+            {
+              "sentence": "The exported streamSignatureFrom is neither tested nor mentioned in the spec.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "function streamSignatureFrom(querySig, headers) {"
+            },
+            {
+              "sentence": "The exported forgetPeer is never exercised by any test, and the spec does not mention removing a peer.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "forgetPeer: forgetPeer,"
+            },
+            {
+              "sentence": "The exported reconfigure function (RAM/disc limits, restart) has no test and no spec coverage.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "reconfigure: reconfigure,"
+            },
+            {
+              "sentence": "senderIdentityOr is an unused wrapper (dead code) and the spec does not mark it for removal.",
+              "severity": 0.35,
+              "confidence": 0.75,
+              "quote": "function senderIdentityOr(token) {"
+            },
+            {
+              "sentence": "No test calls the script functions with garbage arguments (null, non-string, oversized or malformed input), although the spec's 'must try to break' lists do not cover it either.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "function faceAnswer(key, id, sig, source, meta) {"
+            },
+            {
+              "sentence": "faceAt (face host routing) is exported and reachable but has no test and no spec requirement.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "faceAt: faceAt,"
+            },
+            {
+              "sentence": "The join rate limit (joinCapped: 60 s gap, 5 per hour, 429) is never tested and not in the spec, though join mail is spec'd.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "if (joinCapped('key:' + key) || joinCapped('mail:' + mail)) return { ok: false, status: 429"
+            },
+            {
+              "sentence": "The stranger admission limits (address-too-early 429 and address-busy 503) are never provoked by a test and are not documented.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "code: 'address-too-early', retryAfterMs: e.ban,"
+            },
+            {
+              "sentence": "The owner-only monitor, debug, revoke and invite verbs in answerSelfInner have no test and no spec entry.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "if (body && body.monitor && owner) {"
+            },
+            {
+              "sentence": "The spec requires none of the 650 posts be refused, but the test never checks that results were ok or 202; the 'peer' is never streamed, so refusals of other kinds go unnoticed.",
+              "severity": 0.7,
+              "confidence": 0.65,
+              "quote": "const c = box.claim('peer', auth.sign(peer.privateKey, auth.claimMessage('peer')), peer.publicKey, null, minted.invite.token, 'peer');"
+            },
+            {
+              "sentence": "faceAnswer's bad-status and bad-signature error paths (400, 403, 404, 502) are not provoked by any test.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "if (status < 200 || status > 599) return badAnswer();"
+            },
+            {
+              "sentence": "faceLogout and faceSession are exported and untested; spec describes only login, not logout or session expiry.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "faceLogout: faceLogout,"
+            },
+            {
+              "sentence": "The exported snapshot, ownerPublic and monitorFilter/monitoring getters are reachable through the interface but untested and undocumented.",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "monitorFilter: function () { return monitorFilter; },"
+            },
+            {
+              "sentence": "The monitor filter (readMonitorFilter, monitorWants) is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "function readMonitorFilter(raw) {"
+            },
+            {
+              "sentence": "The stalled-stream path failRoutesOf (refusing routes of a stalled peer) is untested and undocumented.",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "if (why === 'stalled') failRoutesOf(who_.id);"
+            },
+            {
+              "sentence": "meterFloor is exported but untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "meterFloor: meterFloor,"
+            },
+            {
+              "sentence": "Anti-enumeration path of faceLogin (unknown face or wrong email returns neutral with no mail) is untested and undocumented.",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "if (!m) return neutral;"
+            },
+            {
+              "sentence": "The search-size requirement says near 3/4 of the payload, but the test only checks len >= 12000, so a shrunk search still passes.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "return len >= 12000;"
+            },
+            {
+              "sentence": "Face session persistence (recallLogin from membership logins across restarts) is untested and undocumented.",
+              "severity": 0.45,
+              "confidence": 0.55,
+              "quote": "var s = faceSessions.get(id) || (id ? recallLogin(id) : null);"
+            },
+            {
+              "sentence": "Spec says a longer search (60,000 characters) is refused 413 by the wire, but no test provokes or checks this refusal.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (q.length > SEARCH_WORDS_MAX) out = { ok: false, status: 400, error: 'a search is ' + SEARCH_WORDS_MAX + ' characters at most' };"
+            },
+            {
+              "sentence": "The search length cap (SEARCH_WORDS_MAX 400 refusal) is untested and undocumented in the spec.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (q.length > SEARCH_WORDS_MAX)"
+            },
+            {
+              "sentence": "The join link check requires a path after the port, yet the spec's 'path starts with /' is only partly tested; a link with no path is never tested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!/^http:\\/\\/127\\.0\\.0\\.1(:\\d+)?\\//.test(link)) return bad;"
+            },
+            {
+              "sentence": "The owner-cap on seats uses a forced minimum of one member (Math.max(1, m)), which contradicts the spec's floor formula and is untested for the zero case.",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "return m === null ? null : Math.max(1, m) * SEAT_STREAMS;"
+            },
+            {
+              "sentence": "The join/login paths reject a link containing whitespace, but no test covers whitespace or length (2048 bytes) limits, which the spec does not document.",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "if (!link || /\\s/.test(link) || Buffer.byteLength(link, 'utf8') > 2048) return bad;"
+            },
+            {
+              "sentence": "The routeReply error paths (bad receipt signature, no such route) are untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "return { ok: false, status: 403, error: 'bad receipt signature' };"
+            },
+            {
+              "sentence": "The admission test reads MEMBER_IDLE_BYTES by platform, while the script derives MEMBER_BUSY_BYTES from LIMITS.ownIdleBytes(); the test may not check the script's real figure.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "var MEMBER_BUSY_BYTES = LIMITS.ownIdleBytes() + SEAT_STREAMS * LIMITS.STREAM_BACKLOG_MAX;"
+            },
+            {
+              "sentence": "The node-card counter check uses strict greater-than on a timestamp that can be equal within a millisecond, making the test sloppy about the 'counter higher' claim.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "next.at > NC.first.at"
+            },
+            {
+              "sentence": "The owner's status claim 'no memberPerMin' is checked only by string absence, and the relay-status shape is not described in the spec.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "status.indexOf('memberPerMin') === -1"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

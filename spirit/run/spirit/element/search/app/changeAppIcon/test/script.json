@@ -1,95 +1,97 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/app/changeAppIcon/script.js",
-        "hash": "2a6a47c32d2bddcf0703b5628581edcebad88f667cdf5ff23b20c46dcc72c97f",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906635109,
-          "executionTime": 38768,
-          "tokensIn": 5243,
-          "tokensOut": 1399
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create with garbage arguments (missing key, empty options, null host). The 'No app named: not configured.' branch is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (!key) { host.textContent = 'No app named: not configured.'; return { destroy: function () { host.innerHTML = ''; } }; }"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/app/changeAppIcon/script.js",
+          "hash": "2a6a47c32d2bddcf0703b5628581edcebad88f667cdf5ff23b20c46dcc72c97f",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906635109,
+            "executionTime": 38768,
+            "tokensIn": 5243,
+            "tokensOut": 1399
           },
-          {
-            "sentence": "The unconfigured-key behavior (message text, destroy still returned) is reachable through the exposed interface but not mentioned in the spec.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "host.textContent = 'No app named: not configured.'"
-          },
-          {
-            "sentence": "Error paths are swallowed silently (iconApp failure, searchApp failure, keepAnswer rejection). No test provokes them, and the spec doesn't say failures are ignored.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": ".then(null, function () {  });"
-          },
-          {
-            "sentence": "The script fetches the app list through searchApp and seats it when the row is absent, and also when any watch fires with an empty key. This refresh behavior is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!row()) ask();"
-          },
-          {
-            "sentence": "Spec says Change with nothing picked changes nothing; the test only presses Change and checks the icon is still 🤖, which is weak. It never checks that no iconApp call or write was made, and the press path that returns null is never verified directly.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!picked) return null;"
-          },
-          {
-            "sentence": "destroy is tested only by checking that the host has no children. The test does not check that the watchers are unsubscribed, that the list is destroyed, or that later changes do not paint. The gone flag is untested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return { destroy: function () { gone = true; offRow(); offAll(); list.destroy(); host.innerHTML = ''; } };"
-          },
-          {
-            "sentence": "The spec claims an icon changed elsewhere shows without reload. The test only does this via a node call, spirit.app.icon, and relies on a later poll; it does not test the watch/ask path for a row that is initially missing.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "await ask('spirit.app.icon', { key: AGENT, icon: '🧩' });"
-          },
-          {
-            "sentence": "The spec says the icon dropdown picks a glyph and that this is verified, but the test depends on clicking DOM text 'choose an icon' and the first row. That is sloppy and brittle, and it is not documented. The 'dropdown opens' test does not check that the dropdown shows the icon set.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "/choose an icon/.test(e.textContent || \"\")"
-          },
-          {
-            "sentence": "The test for 'the app's icon stays 🤖' is mislabelled and sloppy. It does not check that the picked state is empty, and it passes if Change does nothing at all.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "test.run('the app\\'s icon stays 🤖'"
-          },
-          {
-            "sentence": "The busy-state test is racy. It checks the state after a setTimeout of 0 and the click happens inside the same evaluate as the earlier Change test. Its result is only recorded, and it is bundled into the 'Change writes the glyph' test, which the spec doesn't mention.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "setTimeout(r, 0)"
-          },
-          {
-            "sentence": "The spec says the test is `./script.js`, but the test file path is not shown. The spec also doesn't list the 20+ concrete tests, the scratch node setup tests, or the load test.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "Its test is `./script.js`"
-          },
-          {
-            "sentence": "There is a dead-looking parameter and unused code. The pick callback's `r` is unused, and the module-level ANSWER cache for keepAnswer of the app script is repeatedly re-required. This is undocumented.",
-            "severity": 0.1,
-            "confidence": 0.2,
-            "quote": "pick: function (r, glyph)"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create with garbage arguments (missing key, empty options, null host). The 'No app named: not configured.' branch is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (!key) { host.textContent = 'No app named: not configured.'; return { destroy: function () { host.innerHTML = ''; } }; }"
+            },
+            {
+              "sentence": "The unconfigured-key behavior (message text, destroy still returned) is reachable through the exposed interface but not mentioned in the spec.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "host.textContent = 'No app named: not configured.'"
+            },
+            {
+              "sentence": "Error paths are swallowed silently (iconApp failure, searchApp failure, keepAnswer rejection). No test provokes them, and the spec doesn't say failures are ignored.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": ".then(null, function () {  });"
+            },
+            {
+              "sentence": "The script fetches the app list through searchApp and seats it when the row is absent, and also when any watch fires with an empty key. This refresh behavior is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!row()) ask();"
+            },
+            {
+              "sentence": "Spec says Change with nothing picked changes nothing; the test only presses Change and checks the icon is still 🤖, which is weak. It never checks that no iconApp call or write was made, and the press path that returns null is never verified directly.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!picked) return null;"
+            },
+            {
+              "sentence": "destroy is tested only by checking that the host has no children. The test does not check that the watchers are unsubscribed, that the list is destroyed, or that later changes do not paint. The gone flag is untested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return { destroy: function () { gone = true; offRow(); offAll(); list.destroy(); host.innerHTML = ''; } };"
+            },
+            {
+              "sentence": "The spec claims an icon changed elsewhere shows without reload. The test only does this via a node call, spirit.app.icon, and relies on a later poll; it does not test the watch/ask path for a row that is initially missing.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "await ask('spirit.app.icon', { key: AGENT, icon: '🧩' });"
+            },
+            {
+              "sentence": "The spec says the icon dropdown picks a glyph and that this is verified, but the test depends on clicking DOM text 'choose an icon' and the first row. That is sloppy and brittle, and it is not documented. The 'dropdown opens' test does not check that the dropdown shows the icon set.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "/choose an icon/.test(e.textContent || \"\")"
+            },
+            {
+              "sentence": "The test for 'the app's icon stays 🤖' is mislabelled and sloppy. It does not check that the picked state is empty, and it passes if Change does nothing at all.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "test.run('the app\\'s icon stays 🤖'"
+            },
+            {
+              "sentence": "The busy-state test is racy. It checks the state after a setTimeout of 0 and the click happens inside the same evaluate as the earlier Change test. Its result is only recorded, and it is bundled into the 'Change writes the glyph' test, which the spec doesn't mention.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "setTimeout(r, 0)"
+            },
+            {
+              "sentence": "The spec says the test is `./script.js`, but the test file path is not shown. The spec also doesn't list the 20+ concrete tests, the scratch node setup tests, or the load test.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "Its test is `./script.js`"
+            },
+            {
+              "sentence": "There is a dead-looking parameter and unused code. The pick callback's `r` is unused, and the module-level ANSWER cache for keepAnswer of the app script is repeatedly re-required. This is undocumented.",
+              "severity": 0.1,
+              "confidence": 0.2,
+              "quote": "pick: function (r, glyph)"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

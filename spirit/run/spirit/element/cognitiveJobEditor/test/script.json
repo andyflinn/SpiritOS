@@ -1,191 +1,193 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/cognitiveJobEditor/script.js",
-        "hash": "5a37d932b00bc3d56da58805ec6c52347fcbd85b63d915d1cdb76218ff6764ee",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905802513,
-          "executionTime": 26825,
-          "tokensIn": 9314,
-          "tokensOut": 5891
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Test 'a job with a prompt alone shows its two fields empty' never checks that the temperature and maxTokens fields are empty; it only checks the prompt and the file after a save.",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "return (!!ok && !!j && j.prompt === BETA_JOB.prompt && !('maxTokens' in j)) || false;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/cognitiveJobEditor/script.js",
+          "hash": "5a37d932b00bc3d56da58805ec6c52347fcbd85b63d915d1cdb76218ff6764ee",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905802513,
+            "executionTime": 26825,
+            "tokensIn": 9314,
+            "tokensOut": 5891
           },
-          {
-            "sentence": "No test calls the editor with garbage arguments (null or non-string path, non-existent path, non-JSON file, JSON array, JSON null), so the 'not loaded' branches are unexercised.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "if (text === null) { status.textContent = 'not loaded: no such file'; return null; }"
-          },
-          {
-            "sentence": "No test types a non-numeric value (a string) into a field, though the spec requires a test that tries a field that saves a string; member() passes such strings straight to checkArgs.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "return isNaN(n) ? t : n;"
-          },
-          {
-            "sentence": "The temperature-7 refusal test accepts any status text containing 'not', 'fail', 'temperature' or '7', so a loose or unrelated message passes; the 'says so' claim is sloppily tested.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "/7|temperature|refus|fail|not/i.test(said)"
-          },
-          {
-            "sentence": "The 'not loaded: not json' and 'not loaded: not a job' branches are never triggered by any test and are not documented.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "if (!job || typeof job !== 'object' || Array.isArray(job)) { status.textContent = 'not loaded: not a job'; return null; }"
-          },
-          {
-            "sentence": "The watch callback that sets 'saved' or 'changed on disk' is never tested, and the doc does not describe those status states.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
-          },
-          {
-            "sentence": "The save-failure paths (r.ok === false and a rejected saveFile promise) are never provoked by the tests and are not documented.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "if (r && r.ok === false) { saving = false; status.textContent = 'save failed: ' + (r.reason || ''); }"
-          },
-          {
-            "sentence": "The picker's accept function permits any app's cognitive/job path as the doc promises, but no test verifies a job from another app is listed; only the zzJobs folder is tested.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "accept: function (r) { return !!r && JOB.test(String(r.path || r.key || '')); },"
-          },
-          {
-            "sentence": "The fileContent type is loaded in TYPES and parts, yet the editor never uses it; this dead dependency is not documented or marked for removal.",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/number/temperature/script.js', 'spirit/type/number/count/script.js'];"
-          },
-          {
-            "sentence": "The fallback path when keptRows('spirit/fs/script.js') is unavailable silently replaces watch with a no-op; this degraded behaviour is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "off = keptRows('spirit/fs/script.js') ? keptRows('spirit/fs/script.js').watch(path, function (r) {"
-          },
-          {
-            "sentence": "Pressing save with no file open silently returns null, with no status message and no test, and the doc does not mention this.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "if (!current || !view) return null;"
-          },
-          {
-            "sentence": "The doc requires that a save drops nothing it did not edit, yet the empty-field case (clearing a field removes the member) is not tested or documented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (t !== undefined) job.temperature = t;"
-          },
-          {
-            "sentence": "The test for destroy checks only the container's innerHTML; it does not verify the watch is cancelled or the picker is destroyed, though destroy calls both.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "const r = await ev('(function () { window.e_zzAlpha.destroy(); return document.getElementById(\"zzAlpha\").innerHTML; }())');"
-          },
-          {
-            "sentence": "The test 'the picker lists no other file' depends on state left by the previous test (rows already typed in), so it cannot run alone; the order dependence is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "return (k.length >= 2 && LEFT_OUT.every(function (x) { return k.indexOf(x) === -1; })) || false;"
-          },
-          {
-            "sentence": "The doc says a value the type refuses is refused and the editor says so, but the status text on refusal is a fallback chain on guessed fault shapes ('fault.body.error', 'fault.code') that the doc never describes or verifies.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "status.textContent = 'not saved: ' + ((fault.body && (fault.body.error || fault.body.code)) || fault.error || fault.code || 'the job is refused by its type');"
-          },
-          {
-            "sentence": "The element's data-text parts (save button, status line) are assumed from the rowForm via setAttribute after creation; no test checks the button exists with that attribute before clicking it, and the doc calls these names only a guess.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "row.button.setAttribute('data-text', 'save');"
-          },
-          {
-            "sentence": "The 'exists' test only checks the file is on disk and never verifies that the element exports create, so the exported interface is not tested.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "return fs.existsSync(path.join(RUN, 'spirit', 'element', 'cognitiveJobEditor', 'script.js')) || false;"
-          },
-          {
-            "sentence": "The member() conversion of special strings such as '0', 'Infinity', '1e3' and whitespace-only input is untested and undocumented, though these values reach checkArgs.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var n = Number(t);"
-          },
-          {
-            "sentence": "The create function reads ANSWER entries and window.spirit directly with no guard; calling create with garbage (null container) throws and this is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "container.innerHTML = '';"
-          },
-          {
-            "sentence": "The picker-listing test depends on the search input id pattern 'input[id$=text]', an undocumented assumption about the search element's markup.",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "return (await H.until(function () { return ev('!!' + IN('zzNone', 'input[id$=text]')).then(Boolean); }, H.WAIT)) || false;"
-          },
-          {
-            "sentence": "The doc claims the editor saves only on a checked type, but the check uses a type name and the value passed to checkArgs without verification that checkArgs exists or returns the documented fault shape.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "var fault = window.spirit.checkArgs('job', { job: TYPE }, { job: job });"
-          },
-          {
-            "sentence": "Top-level requireScript calls for temperature and count duplicate the loads already done in TYPES, a redundant path that the doc does not describe.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "Promise.resolve(window.spirit.requireScript('spirit/type/number/temperature/script.js')).catch(function () {});"
-          },
-          {
-            "sentence": "The doc says a save writes only members of cognitiveJob, but the test checking this only inspects keys in the file after earlier saves and cannot detect extra members from the editor.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return (!!j && j.temperature === 0.5 && Object.keys(j).every(function (k) { return ['prompt', 'temperature', 'maxTokens'].indexOf(k) !== -1; })) || false;"
-          },
-          {
-            "sentence": "The doc does not describe the 'loaded', 'not loaded' and 'not saved' states the editor writes into its status line.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "status.textContent = 'loaded';"
-          },
-          {
-            "sentence": "The save-path test for an existing invalid file and the 'changed a field then reopened' flow are not tested, so stale state carry-over between edit() calls is unverified.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "inputs.temperature.value = '';"
-          },
-          {
-            "sentence": "The doc claims the job prompt is an editable CodeMirror, but no test checks that the prompt is not saved when the file cannot be parsed, nor that a non-string prompt falls back to an empty string.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "text: typeof job.prompt === 'string' ? job.prompt : '', path: 'prompt.txt'"
-          },
-          {
-            "sentence": "The temperature-7 test is labelled 'a temperature that is none (7)', a misleading description the doc does not explain.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "test.run('a temperature that is none (7), saved, is refused: the file is as it was, and the editor says so'"
-          },
-          {
-            "sentence": "The doc says the picker is flat with no folder, but the script never sets or checks a flat option beyond the file search call; the 'flat' claim is verified only indirectly by the test's regex.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "flat: true,"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Test 'a job with a prompt alone shows its two fields empty' never checks that the temperature and maxTokens fields are empty; it only checks the prompt and the file after a save.",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "return (!!ok && !!j && j.prompt === BETA_JOB.prompt && !('maxTokens' in j)) || false;"
+            },
+            {
+              "sentence": "No test calls the editor with garbage arguments (null or non-string path, non-existent path, non-JSON file, JSON array, JSON null), so the 'not loaded' branches are unexercised.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "if (text === null) { status.textContent = 'not loaded: no such file'; return null; }"
+            },
+            {
+              "sentence": "No test types a non-numeric value (a string) into a field, though the spec requires a test that tries a field that saves a string; member() passes such strings straight to checkArgs.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "return isNaN(n) ? t : n;"
+            },
+            {
+              "sentence": "The temperature-7 refusal test accepts any status text containing 'not', 'fail', 'temperature' or '7', so a loose or unrelated message passes; the 'says so' claim is sloppily tested.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "/7|temperature|refus|fail|not/i.test(said)"
+            },
+            {
+              "sentence": "The 'not loaded: not json' and 'not loaded: not a job' branches are never triggered by any test and are not documented.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "if (!job || typeof job !== 'object' || Array.isArray(job)) { status.textContent = 'not loaded: not a job'; return null; }"
+            },
+            {
+              "sentence": "The watch callback that sets 'saved' or 'changed on disk' is never tested, and the doc does not describe those status states.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
+            },
+            {
+              "sentence": "The save-failure paths (r.ok === false and a rejected saveFile promise) are never provoked by the tests and are not documented.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "if (r && r.ok === false) { saving = false; status.textContent = 'save failed: ' + (r.reason || ''); }"
+            },
+            {
+              "sentence": "The picker's accept function permits any app's cognitive/job path as the doc promises, but no test verifies a job from another app is listed; only the zzJobs folder is tested.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "accept: function (r) { return !!r && JOB.test(String(r.path || r.key || '')); },"
+            },
+            {
+              "sentence": "The fileContent type is loaded in TYPES and parts, yet the editor never uses it; this dead dependency is not documented or marked for removal.",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/number/temperature/script.js', 'spirit/type/number/count/script.js'];"
+            },
+            {
+              "sentence": "The fallback path when keptRows('spirit/fs/script.js') is unavailable silently replaces watch with a no-op; this degraded behaviour is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "off = keptRows('spirit/fs/script.js') ? keptRows('spirit/fs/script.js').watch(path, function (r) {"
+            },
+            {
+              "sentence": "Pressing save with no file open silently returns null, with no status message and no test, and the doc does not mention this.",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "if (!current || !view) return null;"
+            },
+            {
+              "sentence": "The doc requires that a save drops nothing it did not edit, yet the empty-field case (clearing a field removes the member) is not tested or documented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (t !== undefined) job.temperature = t;"
+            },
+            {
+              "sentence": "The test for destroy checks only the container's innerHTML; it does not verify the watch is cancelled or the picker is destroyed, though destroy calls both.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "const r = await ev('(function () { window.e_zzAlpha.destroy(); return document.getElementById(\"zzAlpha\").innerHTML; }())');"
+            },
+            {
+              "sentence": "The test 'the picker lists no other file' depends on state left by the previous test (rows already typed in), so it cannot run alone; the order dependence is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "return (k.length >= 2 && LEFT_OUT.every(function (x) { return k.indexOf(x) === -1; })) || false;"
+            },
+            {
+              "sentence": "The doc says a value the type refuses is refused and the editor says so, but the status text on refusal is a fallback chain on guessed fault shapes ('fault.body.error', 'fault.code') that the doc never describes or verifies.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "status.textContent = 'not saved: ' + ((fault.body && (fault.body.error || fault.body.code)) || fault.error || fault.code || 'the job is refused by its type');"
+            },
+            {
+              "sentence": "The element's data-text parts (save button, status line) are assumed from the rowForm via setAttribute after creation; no test checks the button exists with that attribute before clicking it, and the doc calls these names only a guess.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "row.button.setAttribute('data-text', 'save');"
+            },
+            {
+              "sentence": "The 'exists' test only checks the file is on disk and never verifies that the element exports create, so the exported interface is not tested.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "return fs.existsSync(path.join(RUN, 'spirit', 'element', 'cognitiveJobEditor', 'script.js')) || false;"
+            },
+            {
+              "sentence": "The member() conversion of special strings such as '0', 'Infinity', '1e3' and whitespace-only input is untested and undocumented, though these values reach checkArgs.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var n = Number(t);"
+            },
+            {
+              "sentence": "The create function reads ANSWER entries and window.spirit directly with no guard; calling create with garbage (null container) throws and this is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "container.innerHTML = '';"
+            },
+            {
+              "sentence": "The picker-listing test depends on the search input id pattern 'input[id$=text]', an undocumented assumption about the search element's markup.",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "return (await H.until(function () { return ev('!!' + IN('zzNone', 'input[id$=text]')).then(Boolean); }, H.WAIT)) || false;"
+            },
+            {
+              "sentence": "The doc claims the editor saves only on a checked type, but the check uses a type name and the value passed to checkArgs without verification that checkArgs exists or returns the documented fault shape.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "var fault = window.spirit.checkArgs('job', { job: TYPE }, { job: job });"
+            },
+            {
+              "sentence": "Top-level requireScript calls for temperature and count duplicate the loads already done in TYPES, a redundant path that the doc does not describe.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "Promise.resolve(window.spirit.requireScript('spirit/type/number/temperature/script.js')).catch(function () {});"
+            },
+            {
+              "sentence": "The doc says a save writes only members of cognitiveJob, but the test checking this only inspects keys in the file after earlier saves and cannot detect extra members from the editor.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return (!!j && j.temperature === 0.5 && Object.keys(j).every(function (k) { return ['prompt', 'temperature', 'maxTokens'].indexOf(k) !== -1; })) || false;"
+            },
+            {
+              "sentence": "The doc does not describe the 'loaded', 'not loaded' and 'not saved' states the editor writes into its status line.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "status.textContent = 'loaded';"
+            },
+            {
+              "sentence": "The save-path test for an existing invalid file and the 'changed a field then reopened' flow are not tested, so stale state carry-over between edit() calls is unverified.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "inputs.temperature.value = '';"
+            },
+            {
+              "sentence": "The doc claims the job prompt is an editable CodeMirror, but no test checks that the prompt is not saved when the file cannot be parsed, nor that a non-string prompt falls back to an empty string.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "text: typeof job.prompt === 'string' ? job.prompt : '', path: 'prompt.txt'"
+            },
+            {
+              "sentence": "The temperature-7 test is labelled 'a temperature that is none (7)', a misleading description the doc does not explain.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "test.run('a temperature that is none (7), saved, is refused: the file is as it was, and the editor says so'"
+            },
+            {
+              "sentence": "The doc says the picker is flat with no folder, but the script never sets or checks a flat option beyond the file search call; the 'flat' claim is verified only indirectly by the test's regex.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "flat: true,"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

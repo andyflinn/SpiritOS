@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/icon/row/script.js",
-        "hash": "725ba74be1ff4672be9e146525bbbacb358edea7faa4eee2362437a60053fc2f",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907703753,
-          "executionTime": 22099,
-          "tokensIn": 4277,
-          "tokensOut": 4725
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "create with no argument, null, or a non-object is never tested; the script silently coerces with 'row || {}' and String(), so garbage arguments are untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "var r = row || {};\n    var glyph = String(r.glyph || r.key || '');"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/icon/row/script.js",
+          "hash": "725ba74be1ff4672be9e146525bbbacb358edea7faa4eee2362437a60053fc2f",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907703753,
+            "executionTime": 22099,
+            "tokensIn": 4277,
+            "tokensOut": 4725
           },
-          {
-            "sentence": "Loaded-icon path passes the raw glyph to the icon element with no escaping in this script, and no test feeds markup through that path; the 'glyph as markup' attack the spec names is only tested on the unloaded path.",
-            "severity": 0.8,
-            "confidence": 0.7,
-            "quote": "if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return esc(glyph);\n    var hold = document.createElement('span');\n    I.create(hold, { glyph: glyph });"
-          },
-          {
-            "sentence": "The icon element and row element are required twice (keepAnswer and the forEach loop), a redundant duplicate load that the doc does not mention.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
-          },
-          {
-            "sentence": "Non-array keywords (e.g. a string) are silently turned into none; this branch is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "keywords: Array.isArray(r.keywords) ? r.keywords.slice() : []"
-          },
-          {
-            "sentence": "index() dereferences the row element without checking it is loaded; calling create before the row element arrives throws a TypeError, an error path no test provokes and the doc does not mention.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "function index() { icons = icons || ANSWER['spirit/element/row/script.js'].index(function () {}); return icons; }"
-          },
-          {
-            "sentence": "The 'once loaded' test uses a stub icon element that echoes the glyph unescaped, so it would pass even if markup were injected; it does not verify escaping.",
-            "severity": 0.6,
-            "confidence": 0.55,
-            "quote": "iconIn({ create: function (hold, o) { asked.push(o); hold.innerHTML = '<span class=\"the-icon\">' + o.glyph + '</span>'; return hold; } });"
-          },
-          {
-            "sentence": "Tests depend on shared mutable state from earlier tests (s, specs, indexes); the order dependence and the global window/document pollution are undocumented and make the suite sloppy.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "global.document = { createElement: function () { return { innerHTML: '' }; } };\n  global.window = { spirit: { element: {} } };"
-          },
-          {
-            "sentence": "create reads ANSWER for the row element directly, which is a Promise until resolved in the async case; calling create before load fails and this is neither tested nor documented.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "return ANSWER['spirit/element/row/script.js'].create({"
-          },
-          {
-            "sentence": "The document-undefined fallback in iconHtml is never exercised by tests and is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "typeof document === 'undefined') return esc(glyph);"
-          },
-          {
-            "sentence": "The doc places the module at spirit.required.spirit.element.search.icon.row, but the test checks spirit.element.search.icon.row; the placement path is inconsistent between doc and test.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "It stands at `spirit.required.spirit.element.search.icon.row` with a `create`"
-          },
-          {
-            "sentence": "The guard for window.spirit is inconsistent: earlier lines check window.spirit exists, but this line dereferences window.spirit unguarded and throws when it is missing.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js'"
-          },
-          {
-            "sentence": "The doc's 'what it must try to break' list is not matched by tests: no test feeds a row keyed by something other than its glyph with markup, and no garbage-argument attack exists.",
-            "severity": 0.5,
-            "confidence": 0.45,
-            "quote": "The icon element bypassed once it is loaded; a row keyed by something other than its glyph; a glyph drawn as markup."
-          },
-          {
-            "sentence": "The anonymous ANSWER map and keepAnswer swallow rejection silently, so a failed row or icon load is never reported and no test covers the rejection path.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "Spec says the icon element is bypassed once loaded and rows keyed by something other than the glyph are tested, but no test covers a glyph that is a non-string or a glyph-less row with an empty key.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "key: glyph,"
-          },
-          {
-            "sentence": "The 'rows share one index' test only checks indexes.length === 1 after earlier tests have already run create; the sharing claim is weakly verified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (indexes.length === 1 && specs.every(function (x) { return x.index === specs[0].index; })) || false;"
-          },
-          {
-            "sentence": "The script itself never places anything on spirit; placement is done by the page loader, so the doc's claim that the file stands at that path is untrue about the script.",
-            "severity": 0.4,
-            "confidence": 0.35,
-            "quote": "module.exports = { create: create };"
-          },
-          {
-            "sentence": "The cache variable icons is shared across all create calls and never reset; a rejected or changed row element leaves a stale index, undocumented.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "var icons = null;"
-          },
-          {
-            "sentence": "esc does not escape double or single quotes; the doc says the glyph is escaped, yet no test checks quote characters and the escape scope is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }"
-          },
-          {
-            "sentence": "The keywords field paints the joined array with esc, but a keyword containing only whitespace or null entries is not tested; garbage keyword entries are unverified.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return esc(v.keywords.join(', '));"
-          },
-          {
-            "sentence": "The 'keyed but no glyph' test does not cover a falsy-but-valid glyph such as 0 or an empty key, so the fallback logic is only partly verified.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var glyph = String(r.glyph || r.key || '');"
-          },
-          {
-            "sentence": "The doc claims the glyph is plain text while the icon element has not loaded, but the test only checks one markup input and not the ANSWER-undefined versus promise-pending states.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "const h = paint('glyph', { glyph: '<b>' });"
-          },
-          {
-            "sentence": "The unloaded-glyph branch is reached only through ANSWER being empty for the icon; the test never checks that a resolved-but-rejected icon load falls back to plain text.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "const I = ANSWER['spirit/element/icon/script.js'];"
-          },
-          {
-            "sentence": "The doc cites goal references (G41.3, G41.23, G41.21, G47.1, G30.21) that the test and script cannot verify; these claims are unverified by any test.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "(goal/G41.23; Andy, goal/G41.21:"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "create with no argument, null, or a non-object is never tested; the script silently coerces with 'row || {}' and String(), so garbage arguments are untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "var r = row || {};\n    var glyph = String(r.glyph || r.key || '');"
+            },
+            {
+              "sentence": "Loaded-icon path passes the raw glyph to the icon element with no escaping in this script, and no test feeds markup through that path; the 'glyph as markup' attack the spec names is only tested on the unloaded path.",
+              "severity": 0.8,
+              "confidence": 0.7,
+              "quote": "if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return esc(glyph);\n    var hold = document.createElement('span');\n    I.create(hold, { glyph: glyph });"
+            },
+            {
+              "sentence": "The icon element and row element are required twice (keepAnswer and the forEach loop), a redundant duplicate load that the doc does not mention.",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+            },
+            {
+              "sentence": "Non-array keywords (e.g. a string) are silently turned into none; this branch is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "keywords: Array.isArray(r.keywords) ? r.keywords.slice() : []"
+            },
+            {
+              "sentence": "index() dereferences the row element without checking it is loaded; calling create before the row element arrives throws a TypeError, an error path no test provokes and the doc does not mention.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "function index() { icons = icons || ANSWER['spirit/element/row/script.js'].index(function () {}); return icons; }"
+            },
+            {
+              "sentence": "The 'once loaded' test uses a stub icon element that echoes the glyph unescaped, so it would pass even if markup were injected; it does not verify escaping.",
+              "severity": 0.6,
+              "confidence": 0.55,
+              "quote": "iconIn({ create: function (hold, o) { asked.push(o); hold.innerHTML = '<span class=\"the-icon\">' + o.glyph + '</span>'; return hold; } });"
+            },
+            {
+              "sentence": "Tests depend on shared mutable state from earlier tests (s, specs, indexes); the order dependence and the global window/document pollution are undocumented and make the suite sloppy.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "global.document = { createElement: function () { return { innerHTML: '' }; } };\n  global.window = { spirit: { element: {} } };"
+            },
+            {
+              "sentence": "create reads ANSWER for the row element directly, which is a Promise until resolved in the async case; calling create before load fails and this is neither tested nor documented.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "return ANSWER['spirit/element/row/script.js'].create({"
+            },
+            {
+              "sentence": "The document-undefined fallback in iconHtml is never exercised by tests and is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "typeof document === 'undefined') return esc(glyph);"
+            },
+            {
+              "sentence": "The doc places the module at spirit.required.spirit.element.search.icon.row, but the test checks spirit.element.search.icon.row; the placement path is inconsistent between doc and test.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "It stands at `spirit.required.spirit.element.search.icon.row` with a `create`"
+            },
+            {
+              "sentence": "The guard for window.spirit is inconsistent: earlier lines check window.spirit exists, but this line dereferences window.spirit unguarded and throws when it is missing.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js'"
+            },
+            {
+              "sentence": "The doc's 'what it must try to break' list is not matched by tests: no test feeds a row keyed by something other than its glyph with markup, and no garbage-argument attack exists.",
+              "severity": 0.5,
+              "confidence": 0.45,
+              "quote": "The icon element bypassed once it is loaded; a row keyed by something other than its glyph; a glyph drawn as markup."
+            },
+            {
+              "sentence": "The anonymous ANSWER map and keepAnswer swallow rejection silently, so a failed row or icon load is never reported and no test covers the rejection path.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "Spec says the icon element is bypassed once loaded and rows keyed by something other than the glyph are tested, but no test covers a glyph that is a non-string or a glyph-less row with an empty key.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "key: glyph,"
+            },
+            {
+              "sentence": "The 'rows share one index' test only checks indexes.length === 1 after earlier tests have already run create; the sharing claim is weakly verified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (indexes.length === 1 && specs.every(function (x) { return x.index === specs[0].index; })) || false;"
+            },
+            {
+              "sentence": "The script itself never places anything on spirit; placement is done by the page loader, so the doc's claim that the file stands at that path is untrue about the script.",
+              "severity": 0.4,
+              "confidence": 0.35,
+              "quote": "module.exports = { create: create };"
+            },
+            {
+              "sentence": "The cache variable icons is shared across all create calls and never reset; a rejected or changed row element leaves a stale index, undocumented.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "var icons = null;"
+            },
+            {
+              "sentence": "esc does not escape double or single quotes; the doc says the glyph is escaped, yet no test checks quote characters and the escape scope is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }"
+            },
+            {
+              "sentence": "The keywords field paints the joined array with esc, but a keyword containing only whitespace or null entries is not tested; garbage keyword entries are unverified.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return esc(v.keywords.join(', '));"
+            },
+            {
+              "sentence": "The 'keyed but no glyph' test does not cover a falsy-but-valid glyph such as 0 or an empty key, so the fallback logic is only partly verified.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var glyph = String(r.glyph || r.key || '');"
+            },
+            {
+              "sentence": "The doc claims the glyph is plain text while the icon element has not loaded, but the test only checks one markup input and not the ANSWER-undefined versus promise-pending states.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "const h = paint('glyph', { glyph: '<b>' });"
+            },
+            {
+              "sentence": "The unloaded-glyph branch is reached only through ANSWER being empty for the icon; the test never checks that a resolved-but-rejected icon load falls back to plain text.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "const I = ANSWER['spirit/element/icon/script.js'];"
+            },
+            {
+              "sentence": "The doc cites goal references (G41.3, G41.23, G41.21, G47.1, G30.21) that the test and script cannot verify; these claims are unverified by any test.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "(goal/G41.23; Andy, goal/G41.21:"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

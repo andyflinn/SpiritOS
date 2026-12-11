@@ -1,179 +1,181 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/fs/node/script.js",
-        "hash": "5b30d522e67764bdf5ff8b113ac88f0419f681adacfd8843ccd6802a5e66b859",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908837231,
-          "executionTime": 26144,
-          "tokensIn": 8231,
-          "tokensOut": 5772
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls save or delete with garbage arguments (no args, null args, non-string or empty path); save/delete pass args.path straight to FS without the coercion that path() gives load/stat, and answer() has no try, so a throw would escape",
-            "severity": 0.9,
-            "confidence": 0.8,
-            "quote": "if (verb === 'save') return written(FS.saveFile(args && args.path, args && args.content, owner));"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/fs/node/script.js",
+          "hash": "5b30d522e67764bdf5ff8b113ac88f0419f681adacfd8843ccd6802a5e66b859",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908837231,
+            "executionTime": 26144,
+            "tokensIn": 8231,
+            "tokensOut": 5772
           },
-          {
-            "sentence": "Delete with missing or garbage arguments is never tested; delete passes args.path unchecked",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "if (verb === 'delete') return written(FS.deleteFile(args && args.path, owner));"
-          },
-          {
-            "sentence": "The written() mapping for reason 'file-not-found' to 404 not-found is neither documented for save/delete nor tested; the doc lists only 204, 403, 400, 500 for them",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (why === 'file-not-found') return { status: 404, body: { code: 'not-found' } };"
-          },
-          {
-            "sentence": "Doc says stat of a file not there answers `{ ok: false, code: not-found }`, but script also returns an extra `error: 'no such file'` field that is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "body: s || { ok: false, code: 'not-found', error: 'no such file' }"
-          },
-          {
-            "sentence": "Doc requires 403 for a member on root, vendored, sidecar and state paths, but member delete on root, vendored, sidecar and spirit/state/ is never tested (only delete of core)",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "test.run('a member is refused 403 forbidden a delete of a core file and a save into spirit/state/'"
-          },
-          {
-            "sentence": "The owner path with an explicit caller `{ owner: true }` is documented but never tested; all owner tests use an absent caller",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const owner = !caller || caller.owner === true;"
-          },
-          {
-            "sentence": "Doc claims 400 bad-path for names the disc will not take, but only a save onto a folder is tested; other bad names (empty, NUL, invalid) are untested",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "out.saveFolder = N.answer('save', { path: 'media/zzNode/aFolder', content: 'x' });"
-          },
-          {
-            "sentence": "Stat with no path (path '' via path(args)) is not tested, though load with no path is",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (verb === 'stat') {\n    const s = FS.statFile(path(args), owner);"
-          },
-          {
-            "sentence": "A caller object without a key and without owner mark (e.g. {}) is treated as a member; this edge is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const owner = !caller || caller.owner === true;"
-          },
-          {
-            "sentence": "Member stat of spirit/state/ is not tested although the doc places spirit/state/ under the member rules",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "test.run('a member is answered 404 not-found for a load, and not-found for a stat, of a file never served, and of spirit/state/'"
-          },
-          {
-            "sentence": "Owner delete of a vendored file and of a sidecar name is untested; owner save is tested but not the matching delete",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "out.delCore = N.answer('delete', { path: 'spirit/element/icon/script.js' });"
-          },
-          {
-            "sentence": "Test title promises 'not-found for a stat' of unserved files, but the assertion checks 200 with ok false; the title misdescribes the result",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "test.run('a member is answered 404 not-found for a load, and not-found for a stat, of a file never served, and of spirit/state/'"
-          },
-          {
-            "sentence": "Doc claims 500 failed for any other failure; only delete of a folder is tested, so the 500 branch is sloppily tested and not all failures are provoked",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "out.delFolder = N.answer('delete', { path: 'media/zzNode/aFolder' });"
-          },
-          {
-            "sentence": "The stat test checks only size's value and typeof mtimeMs; birthtimeMs is only checked for key presence, not type or value",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "typeof r.body.mtimeMs === 'number'"
-          },
-          {
-            "sentence": "The ask helper swallows all exceptions and returns null, hiding throws from the verb tests, and the doc does not mention that answer may throw",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const ask = function (verb, args) { try { return N.answer(verb, args); } catch (e) { return null; } };"
-          },
-          {
-            "sentence": "The 'answer' verb-dispatch test checks only search and nope; undefined, empty or prototype-like verb names (e.g. toString, constructor) are untested, so the undefined-answer contract is sloppily tested",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "N.answer('search', { q: 'x' }) === undefined && N.answer('nope', {}) === undefined"
-          },
-          {
-            "sentence": "Save with a non-string content (e.g. object or undefined) is untested; content is passed unvalidated to FS.saveFile",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "args && args.content, owner));"
-          },
-          {
-            "sentence": "The 404 mapping for save/delete is possibly unreachable (delete of a missing file answers 204 per test), so it is dead code not marked for removal",
-            "severity": 0.5,
-            "confidence": 0.4,
-            "quote": "if (why === 'file-not-found') return { status: 404, body: { code: 'not-found' } };"
-          },
-          {
-            "sentence": "Test compares objects via JSON.stringify, making equality depend on key order; the load assertion relies on {path, text} ordering",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "same(r.body, { path: SUBJECT, text: fs.readFileSync(path.join(RUN, SUBJECT), 'utf8') })"
-          },
-          {
-            "sentence": "The world test is a single gate: if the child process fails, all write/delete tests fail with no diagnostic, and the failure is not documented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "try { W.o = JSON.parse(r.stdout.slice(r.stdout.indexOf('{\"mSave\"'))); } catch (e) { W.o = null; }"
-          },
-          {
-            "sentence": "The load branch coerces path with String() but the save/delete branches do not; this inconsistency is undocumented and untested",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "function path(args) { return String((args && args.path) || ''); }"
-          },
-          {
-            "sentence": "Doc says reads of spirit/state/ are answered to the owner, but no test checks load or stat of a state path with an explicit owner caller",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "out.loadState = N.answer('load', { path: 'spirit/state/zzOwnerState.json' });"
-          },
-          {
-            "sentence": "Doc's 'what it must try to break' asks for refusals answered in node wording, but no test checks that a refused write leaves the file unchanged for a member save onto an existing core file beyond the state path",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "out.mSaveCore = N.answer('save', { path: 'spirit/script.js', content: 'member wrote' }, M);"
-          },
-          {
-            "sentence": "Doc does not document the 404 not-found answer for load of a missing file via caller member and owner distinction beyond the tested cases, nor the mapping of a null FS result to 500 failed",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return { status: 500, body: { code: 'failed' } };"
-          },
-          {
-            "sentence": "The test for requireScript checks only that the export has exactly the key answer; it does not check that answer is the function used by the verbs, so the exported interface is loosely tested",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return (typeof N.answer === 'function' && same(Object.keys(N), ['answer'])) || false;"
-          },
-          {
-            "sentence": "Doc's member rule ('judged by the old rules') is not documented in the script; the script defers all member judgement to fileSystem, a reachable dependency the doc does not mention",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "const FS = spirit.requireScript('spirit/fs/fileSystem/script.js');"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls save or delete with garbage arguments (no args, null args, non-string or empty path); save/delete pass args.path straight to FS without the coercion that path() gives load/stat, and answer() has no try, so a throw would escape",
+              "severity": 0.9,
+              "confidence": 0.8,
+              "quote": "if (verb === 'save') return written(FS.saveFile(args && args.path, args && args.content, owner));"
+            },
+            {
+              "sentence": "Delete with missing or garbage arguments is never tested; delete passes args.path unchecked",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "if (verb === 'delete') return written(FS.deleteFile(args && args.path, owner));"
+            },
+            {
+              "sentence": "The written() mapping for reason 'file-not-found' to 404 not-found is neither documented for save/delete nor tested; the doc lists only 204, 403, 400, 500 for them",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (why === 'file-not-found') return { status: 404, body: { code: 'not-found' } };"
+            },
+            {
+              "sentence": "Doc says stat of a file not there answers `{ ok: false, code: not-found }`, but script also returns an extra `error: 'no such file'` field that is undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "body: s || { ok: false, code: 'not-found', error: 'no such file' }"
+            },
+            {
+              "sentence": "Doc requires 403 for a member on root, vendored, sidecar and state paths, but member delete on root, vendored, sidecar and spirit/state/ is never tested (only delete of core)",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "test.run('a member is refused 403 forbidden a delete of a core file and a save into spirit/state/'"
+            },
+            {
+              "sentence": "The owner path with an explicit caller `{ owner: true }` is documented but never tested; all owner tests use an absent caller",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const owner = !caller || caller.owner === true;"
+            },
+            {
+              "sentence": "Doc claims 400 bad-path for names the disc will not take, but only a save onto a folder is tested; other bad names (empty, NUL, invalid) are untested",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "out.saveFolder = N.answer('save', { path: 'media/zzNode/aFolder', content: 'x' });"
+            },
+            {
+              "sentence": "Stat with no path (path '' via path(args)) is not tested, though load with no path is",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (verb === 'stat') {\n    const s = FS.statFile(path(args), owner);"
+            },
+            {
+              "sentence": "A caller object without a key and without owner mark (e.g. {}) is treated as a member; this edge is undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const owner = !caller || caller.owner === true;"
+            },
+            {
+              "sentence": "Member stat of spirit/state/ is not tested although the doc places spirit/state/ under the member rules",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "test.run('a member is answered 404 not-found for a load, and not-found for a stat, of a file never served, and of spirit/state/'"
+            },
+            {
+              "sentence": "Owner delete of a vendored file and of a sidecar name is untested; owner save is tested but not the matching delete",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "out.delCore = N.answer('delete', { path: 'spirit/element/icon/script.js' });"
+            },
+            {
+              "sentence": "Test title promises 'not-found for a stat' of unserved files, but the assertion checks 200 with ok false; the title misdescribes the result",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "test.run('a member is answered 404 not-found for a load, and not-found for a stat, of a file never served, and of spirit/state/'"
+            },
+            {
+              "sentence": "Doc claims 500 failed for any other failure; only delete of a folder is tested, so the 500 branch is sloppily tested and not all failures are provoked",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "out.delFolder = N.answer('delete', { path: 'media/zzNode/aFolder' });"
+            },
+            {
+              "sentence": "The stat test checks only size's value and typeof mtimeMs; birthtimeMs is only checked for key presence, not type or value",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "typeof r.body.mtimeMs === 'number'"
+            },
+            {
+              "sentence": "The ask helper swallows all exceptions and returns null, hiding throws from the verb tests, and the doc does not mention that answer may throw",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const ask = function (verb, args) { try { return N.answer(verb, args); } catch (e) { return null; } };"
+            },
+            {
+              "sentence": "The 'answer' verb-dispatch test checks only search and nope; undefined, empty or prototype-like verb names (e.g. toString, constructor) are untested, so the undefined-answer contract is sloppily tested",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "N.answer('search', { q: 'x' }) === undefined && N.answer('nope', {}) === undefined"
+            },
+            {
+              "sentence": "Save with a non-string content (e.g. object or undefined) is untested; content is passed unvalidated to FS.saveFile",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "args && args.content, owner));"
+            },
+            {
+              "sentence": "The 404 mapping for save/delete is possibly unreachable (delete of a missing file answers 204 per test), so it is dead code not marked for removal",
+              "severity": 0.5,
+              "confidence": 0.4,
+              "quote": "if (why === 'file-not-found') return { status: 404, body: { code: 'not-found' } };"
+            },
+            {
+              "sentence": "Test compares objects via JSON.stringify, making equality depend on key order; the load assertion relies on {path, text} ordering",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "same(r.body, { path: SUBJECT, text: fs.readFileSync(path.join(RUN, SUBJECT), 'utf8') })"
+            },
+            {
+              "sentence": "The world test is a single gate: if the child process fails, all write/delete tests fail with no diagnostic, and the failure is not documented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "try { W.o = JSON.parse(r.stdout.slice(r.stdout.indexOf('{\"mSave\"'))); } catch (e) { W.o = null; }"
+            },
+            {
+              "sentence": "The load branch coerces path with String() but the save/delete branches do not; this inconsistency is undocumented and untested",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "function path(args) { return String((args && args.path) || ''); }"
+            },
+            {
+              "sentence": "Doc says reads of spirit/state/ are answered to the owner, but no test checks load or stat of a state path with an explicit owner caller",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "out.loadState = N.answer('load', { path: 'spirit/state/zzOwnerState.json' });"
+            },
+            {
+              "sentence": "Doc's 'what it must try to break' asks for refusals answered in node wording, but no test checks that a refused write leaves the file unchanged for a member save onto an existing core file beyond the state path",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "out.mSaveCore = N.answer('save', { path: 'spirit/script.js', content: 'member wrote' }, M);"
+            },
+            {
+              "sentence": "Doc does not document the 404 not-found answer for load of a missing file via caller member and owner distinction beyond the tested cases, nor the mapping of a null FS result to 500 failed",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return { status: 500, body: { code: 'failed' } };"
+            },
+            {
+              "sentence": "The test for requireScript checks only that the export has exactly the key answer; it does not check that answer is the function used by the verbs, so the exported interface is loosely tested",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return (typeof N.answer === 'function' && same(Object.keys(N), ['answer'])) || false;"
+            },
+            {
+              "sentence": "Doc's member rule ('judged by the old rules') is not documented in the script; the script defers all member judgement to fileSystem, a reachable dependency the doc does not mention",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "const FS = spirit.requireScript('spirit/fs/fileSystem/script.js');"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/type/object/relayRow/script.js",
-        "hash": "4af9682e8e01339722017c062d985d313381f52388a6d21e0f01d1fa12f62d66",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796947577935,
-          "executionTime": 15136,
-          "tokensIn": 2927,
-          "tokensOut": 3334
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Duplicate key 'face' in the members literal: services.face and the top-level face (relayFace) collide, so the second silently overrides the first; neither the doc nor the test notices.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "\"services\": {\"sendMail\": \"spirit/type/boolean/script.js\", \"face\": \"spirit/type/boolean/script.js\"}, ... \"face\": \"spirit/type/object/relayFace/script.js?\""
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/type/object/relayRow/script.js",
+          "hash": "4af9682e8e01339722017c062d985d313381f52388a6d21e0f01d1fa12f62d66",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796947577935,
+            "executionTime": 15136,
+            "tokensIn": 2927,
+            "tokensOut": 3334
           },
-          {
-            "sentence": "isValid is an exposed function of the module but no test calls it and the doc does not mention it.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "isValid: function (v) {"
-          },
-          {
-            "sentence": "The doc claims 'a good value pass the check' but the test 'its defaultValue passes' calls fault(T.defaultValue()) twice; no distinct good value is ever checked.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return (fault(T.defaultValue()) === null && fault(T.defaultValue()) === null) || false;"
-          },
-          {
-            "sentence": "Sloppy test: the same assertion is duplicated, so the test does not verify two different things as its title suggests.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "fault(T.defaultValue()) === null && fault(T.defaultValue()) === null"
-          },
-          {
-            "sentence": "The doc does not mention the error code 'no-such-argument' that the test requires for an unknown member.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return (!!missing && missing.code === 'bad-request' && !!extra && extra.code === 'no-such-argument') || false;"
-          },
-          {
-            "sentence": "No test calls the script with garbage arguments such as undefined, no argument, a function, a symbol, or a nested garbage value beyond roll.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return [null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; }) || false;"
-          },
-          {
-            "sentence": "isValid's own error messages ('an object of the members named in this type', 'no member ... in this type') are never exercised directly, and the doc does not describe them.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "throw new Error('no member ' + k + ' in this type');"
-          },
-          {
-            "sentence": "The members declaration is inconsistent: 'services' is an object of type paths rather than a type path string like every other member, and the test never checks it.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "\"services\": {\"sendMail\": \"spirit/type/boolean/script.js\", \"face\": \"spirit/type/boolean/script.js\"}"
-          },
-          {
-            "sentence": "ruleDescription's return value is never checked against any expected text; the test only checks it is a function.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "ruleDescription: function () { return 'a relayRow: its members are named in the type'; },"
-          },
-          {
-            "sentence": "The doc does not describe ruleDescription's output at all, though it is an exposed function.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "- The script exists and loads, with members, defaultValue and ruleDescription."
-          },
-          {
-            "sentence": "The sloppiness of the duplicated assertion is not documented in the doc file.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "- Its defaultValue and a good value pass the check."
-          },
-          {
-            "sentence": "The doc says 'a missing member is refused' but the test only checks the code 'bad-request' and never checks that the missing member is named in the message.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const missing = fault({ url: '' });"
-          },
-          {
-            "sentence": "Undefined is not among the refused non-objects, so a call with undefined is untested despite being a common garbage input.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');"
-          },
-          {
-            "sentence": "The 'exists and loads' test depends on a try/catch that silently nulls T, hiding load errors; the failure cause is not reported or documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "The test titles and doc lines contain a grammatical error ('What is no object'), a sloppiness not documented or corrected.",
-            "severity": 0.1,
-            "confidence": 0.5,
-            "quote": "test.run('what is no object is refused: null, a list, a string, a number'"
-          },
-          {
-            "sentence": "The doc says the wrong-type refusal names the member, but the test checks a regex on the message only for 'v.status'; the naming of other wrong members is untested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (!!r && r.code === 'bad-request' && /v\\.status/.test(r.message)) || false;"
-          },
-          {
-            "sentence": "The doc does not mention that the optional members (roll, face, error, claimedLabel) are absent from defaultValue, and no test checks this.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "defaultValue: function () { return {\"url\": \"\", \"label\": \"\", \"status\": 0, ..."
-          },
-          {
-            "sentence": "The doc says the wrong value in roll is refused 'naming its place', but the relayRoll type's own correctness is never tested here, so the nested check depends on an untested external type.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "\"roll\": \"spirit/type/object/relayRoll/script.js?\""
-          },
-          {
-            "sentence": "The doc claims the type is judged by spirit.checkArgs, but the test uses LOADER.checkArgs through a local fault wrapper; the doc does not describe this indirection.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };"
-          },
-          {
-            "sentence": "The module's `root` parameter and the browser/global branch are never exercised by the tests and are undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The doc header cites a goal and box (goal/G49.52, box v19) that the test and script do not reference, so the claim is unverifiable.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "(goal/G49.52, box v19)"
-          },
-          {
-            "sentence": "The doc says the type 'holds its members' but the script's members map is not checked against defaultValue, so mismatches (e.g. error present in members but absent from defaults) go untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "\"error\": \"spirit/type/string/fileContent/script.js?\""
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Duplicate key 'face' in the members literal: services.face and the top-level face (relayFace) collide, so the second silently overrides the first; neither the doc nor the test notices.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "\"services\": {\"sendMail\": \"spirit/type/boolean/script.js\", \"face\": \"spirit/type/boolean/script.js\"}, ... \"face\": \"spirit/type/object/relayFace/script.js?\""
+            },
+            {
+              "sentence": "isValid is an exposed function of the module but no test calls it and the doc does not mention it.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "isValid: function (v) {"
+            },
+            {
+              "sentence": "The doc claims 'a good value pass the check' but the test 'its defaultValue passes' calls fault(T.defaultValue()) twice; no distinct good value is ever checked.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return (fault(T.defaultValue()) === null && fault(T.defaultValue()) === null) || false;"
+            },
+            {
+              "sentence": "Sloppy test: the same assertion is duplicated, so the test does not verify two different things as its title suggests.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "fault(T.defaultValue()) === null && fault(T.defaultValue()) === null"
+            },
+            {
+              "sentence": "The doc does not mention the error code 'no-such-argument' that the test requires for an unknown member.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return (!!missing && missing.code === 'bad-request' && !!extra && extra.code === 'no-such-argument') || false;"
+            },
+            {
+              "sentence": "No test calls the script with garbage arguments such as undefined, no argument, a function, a symbol, or a nested garbage value beyond roll.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return [null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; }) || false;"
+            },
+            {
+              "sentence": "isValid's own error messages ('an object of the members named in this type', 'no member ... in this type') are never exercised directly, and the doc does not describe them.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "throw new Error('no member ' + k + ' in this type');"
+            },
+            {
+              "sentence": "The members declaration is inconsistent: 'services' is an object of type paths rather than a type path string like every other member, and the test never checks it.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "\"services\": {\"sendMail\": \"spirit/type/boolean/script.js\", \"face\": \"spirit/type/boolean/script.js\"}"
+            },
+            {
+              "sentence": "ruleDescription's return value is never checked against any expected text; the test only checks it is a function.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "ruleDescription: function () { return 'a relayRow: its members are named in the type'; },"
+            },
+            {
+              "sentence": "The doc does not describe ruleDescription's output at all, though it is an exposed function.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "- The script exists and loads, with members, defaultValue and ruleDescription."
+            },
+            {
+              "sentence": "The sloppiness of the duplicated assertion is not documented in the doc file.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "- Its defaultValue and a good value pass the check."
+            },
+            {
+              "sentence": "The doc says 'a missing member is refused' but the test only checks the code 'bad-request' and never checks that the missing member is named in the message.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const missing = fault({ url: '' });"
+            },
+            {
+              "sentence": "Undefined is not among the refused non-objects, so a call with undefined is untested despite being a common garbage input.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');"
+            },
+            {
+              "sentence": "The 'exists and loads' test depends on a try/catch that silently nulls T, hiding load errors; the failure cause is not reported or documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "The test titles and doc lines contain a grammatical error ('What is no object'), a sloppiness not documented or corrected.",
+              "severity": 0.1,
+              "confidence": 0.5,
+              "quote": "test.run('what is no object is refused: null, a list, a string, a number'"
+            },
+            {
+              "sentence": "The doc says the wrong-type refusal names the member, but the test checks a regex on the message only for 'v.status'; the naming of other wrong members is untested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (!!r && r.code === 'bad-request' && /v\\.status/.test(r.message)) || false;"
+            },
+            {
+              "sentence": "The doc does not mention that the optional members (roll, face, error, claimedLabel) are absent from defaultValue, and no test checks this.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "defaultValue: function () { return {\"url\": \"\", \"label\": \"\", \"status\": 0, ..."
+            },
+            {
+              "sentence": "The doc says the wrong value in roll is refused 'naming its place', but the relayRoll type's own correctness is never tested here, so the nested check depends on an untested external type.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "\"roll\": \"spirit/type/object/relayRoll/script.js?\""
+            },
+            {
+              "sentence": "The doc claims the type is judged by spirit.checkArgs, but the test uses LOADER.checkArgs through a local fault wrapper; the doc does not describe this indirection.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };"
+            },
+            {
+              "sentence": "The module's `root` parameter and the browser/global branch are never exercised by the tests and are undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The doc header cites a goal and box (goal/G49.52, box v19) that the test and script do not reference, so the claim is unverifiable.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "(goal/G49.52, box v19)"
+            },
+            {
+              "sentence": "The doc says the type 'holds its members' but the script's members map is not checked against defaultValue, so mismatches (e.g. error present in members but absent from defaults) go untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "\"error\": \"spirit/type/string/fileContent/script.js?\""
+            }
+          ]
+        }
+      ]
+    }
   }
 }

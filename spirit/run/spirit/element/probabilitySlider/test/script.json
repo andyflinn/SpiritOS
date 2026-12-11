@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/probabilitySlider/script.js",
-        "hash": "da7ef8df996230471865fa7b6523868b6337deb7deb6d689e15822a904afa2ec",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906445008,
-          "executionTime": 16020,
-          "tokensIn": 5648,
-          "tokensOut": 3562
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "set(), dragging() and destroy() are exposed by create() but no test calls them, and the doc never mentions them",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "set: function (v) { value = clamp(v); range.value = String(value); paint(); },"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/probabilitySlider/script.js",
+          "hash": "da7ef8df996230471865fa7b6523868b6337deb7deb6d689e15822a904afa2ec",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906445008,
+            "executionTime": 16020,
+            "tokensIn": 5648,
+            "tokensOut": 3562
           },
-          {
-            "sentence": "no test calls create() with garbage arguments (NaN, strings, null, out-of-range values); clamp silently maps them to 0",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "function clamp(v) { var n = Number(v); return n >= 0 && n <= 1 ? n : 0; }"
-          },
-          {
-            "sentence": "dragging() is exposed and its pointerdown/down state is never exercised by any test",
-            "severity": 0.4,
-            "confidence": 0.85,
-            "quote": "dragging: function () { return down; },"
-          },
-          {
-            "sentence": "destroy() is exposed and untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.85,
-            "quote": "destroy: function () { container.innerHTML = ''; },"
-          },
-          {
-            "sentence": "the options.change callback is reachable through create() but is neither in the spec nor in the test's ASSUMED block",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "if (typeof o.change === 'function') o.change(value);"
-          },
-          {
-            "sentence": "the script requests spirit/type/number/probability/script.js and ignores its result; this side effect is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "window.spirit.requireScript('spirit/type/number/probability/script.js');"
-          },
-          {
-            "sentence": "the fieldInput attach promise rejection is swallowed by an empty handler, so failure is silent and undocumented",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "function () {  });"
-          },
-          {
-            "sentence": "clamp silently turns out-of-range or non-numeric values into 0, an undocumented behaviour",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "n >= 0 && n <= 1 ? n : 0"
-          },
-          {
-            "sentence": "the spec names the element spirit/element/probability/slider while the script and test are at spirit/element/probabilitySlider; the naming is inconsistent",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "spirit/element/probability/slider: a horizontal slider"
-          },
-          {
-            "sentence": "the spec's 'must try to break' case of a slider rounding a value near 0 is not tested: no test uses a value like 0.001 or 0.004 to check it does not show or snap to 0",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "test.run('its steps let it stand exactly on 0 and exactly on 1'"
-          },
-          {
-            "sentence": "the test uses only 0.5 for the between-number check, so a near-end value is never checked to show its number rather than the string",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "test.run('the number between the ends is the number, whether or not strings are given'"
-          },
-          {
-            "sentence": "the doc says a string given for one end leaves the other end its number, but the test only checks a 'never' string, not an 'always'-only string",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "test.run('with only a string for 0 given, the right end still shows 1'"
-          },
-          {
-            "sentence": "the pointerdown and drag-in-progress behaviour is not tested; the 'moved' helper only dispatches input and change events, so a slider that ignores dragging is not caught",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "range.addEventListener('pointerdown', function () { down = true; });"
-          },
-          {
-            "sentence": "the empty string option is silently ignored (falls back to the number), which is untested and undocumented",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "if (v === 0 && typeof o.never === 'string' && o.never) return o.never;"
-          },
-          {
-            "sentence": "omitting value (defaulting to 0) is an untested and undocumented path of create()",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "var value = clamp(o.value);"
-          },
-          {
-            "sentence": "the 'its steps' test reads seen(2) and seen(3) even when made() failed, so the check of standing on 0 and 1 is sloppy",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "(await made(2, 0)) === true && (await made(3, 1)) === true && (await seen(2)).value === 0"
-          },
-          {
-            "sentence": "the empty catch in the test hides failures of the scratch node and browser start, and the doc does not note it",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }"
-          },
-          {
-            "sentence": "the 'moved' helper dispatches synthetic events only, so the test does not catch a slider that fails to follow real user movement",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "i.dispatchEvent(new Event('input', { bubbles: true }));"
-          },
-          {
-            "sentence": "multiple sliders are identified by a module-level counter, and creating several instances is untested",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var pre = 'probabilitySlider' + made;"
-          },
-          {
-            "sentence": "the test for 'moved' to the right end depends on the previous test's state for box 9 and is not independent",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if ((await moved(9, 1)) !== true) return false;"
-          },
-          {
-            "sentence": "the test-level checks are gated by a shared Chrome and node state, so the test silently returns false when the environment is absent, which the doc does not mention",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (!fs.existsSync(FILE) || !B.found) return false;"
-          },
-          {
-            "sentence": "the doc does not state that the slider rounds nothing and that the step is fixed at 0.01, a choice the test only partly verifies",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "var STEP = 0.01;"
-          },
-          {
-            "sentence": "the spec's expected call form create(container, {value, never, always}) is only assumed in ASSUMED, so the test does not check the script's actual signature",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "const ASSUMED = { requires: 'spirit/element/probabilitySlider/script.js'"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "set(), dragging() and destroy() are exposed by create() but no test calls them, and the doc never mentions them",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "set: function (v) { value = clamp(v); range.value = String(value); paint(); },"
+            },
+            {
+              "sentence": "no test calls create() with garbage arguments (NaN, strings, null, out-of-range values); clamp silently maps them to 0",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "function clamp(v) { var n = Number(v); return n >= 0 && n <= 1 ? n : 0; }"
+            },
+            {
+              "sentence": "dragging() is exposed and its pointerdown/down state is never exercised by any test",
+              "severity": 0.4,
+              "confidence": 0.85,
+              "quote": "dragging: function () { return down; },"
+            },
+            {
+              "sentence": "destroy() is exposed and untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.85,
+              "quote": "destroy: function () { container.innerHTML = ''; },"
+            },
+            {
+              "sentence": "the options.change callback is reachable through create() but is neither in the spec nor in the test's ASSUMED block",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "if (typeof o.change === 'function') o.change(value);"
+            },
+            {
+              "sentence": "the script requests spirit/type/number/probability/script.js and ignores its result; this side effect is undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "window.spirit.requireScript('spirit/type/number/probability/script.js');"
+            },
+            {
+              "sentence": "the fieldInput attach promise rejection is swallowed by an empty handler, so failure is silent and undocumented",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "function () {  });"
+            },
+            {
+              "sentence": "clamp silently turns out-of-range or non-numeric values into 0, an undocumented behaviour",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "n >= 0 && n <= 1 ? n : 0"
+            },
+            {
+              "sentence": "the spec names the element spirit/element/probability/slider while the script and test are at spirit/element/probabilitySlider; the naming is inconsistent",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "spirit/element/probability/slider: a horizontal slider"
+            },
+            {
+              "sentence": "the spec's 'must try to break' case of a slider rounding a value near 0 is not tested: no test uses a value like 0.001 or 0.004 to check it does not show or snap to 0",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "test.run('its steps let it stand exactly on 0 and exactly on 1'"
+            },
+            {
+              "sentence": "the test uses only 0.5 for the between-number check, so a near-end value is never checked to show its number rather than the string",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "test.run('the number between the ends is the number, whether or not strings are given'"
+            },
+            {
+              "sentence": "the doc says a string given for one end leaves the other end its number, but the test only checks a 'never' string, not an 'always'-only string",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "test.run('with only a string for 0 given, the right end still shows 1'"
+            },
+            {
+              "sentence": "the pointerdown and drag-in-progress behaviour is not tested; the 'moved' helper only dispatches input and change events, so a slider that ignores dragging is not caught",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "range.addEventListener('pointerdown', function () { down = true; });"
+            },
+            {
+              "sentence": "the empty string option is silently ignored (falls back to the number), which is untested and undocumented",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "if (v === 0 && typeof o.never === 'string' && o.never) return o.never;"
+            },
+            {
+              "sentence": "omitting value (defaulting to 0) is an untested and undocumented path of create()",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "var value = clamp(o.value);"
+            },
+            {
+              "sentence": "the 'its steps' test reads seen(2) and seen(3) even when made() failed, so the check of standing on 0 and 1 is sloppy",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "(await made(2, 0)) === true && (await made(3, 1)) === true && (await seen(2)).value === 0"
+            },
+            {
+              "sentence": "the empty catch in the test hides failures of the scratch node and browser start, and the doc does not note it",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }"
+            },
+            {
+              "sentence": "the 'moved' helper dispatches synthetic events only, so the test does not catch a slider that fails to follow real user movement",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "i.dispatchEvent(new Event('input', { bubbles: true }));"
+            },
+            {
+              "sentence": "multiple sliders are identified by a module-level counter, and creating several instances is untested",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var pre = 'probabilitySlider' + made;"
+            },
+            {
+              "sentence": "the test for 'moved' to the right end depends on the previous test's state for box 9 and is not independent",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if ((await moved(9, 1)) !== true) return false;"
+            },
+            {
+              "sentence": "the test-level checks are gated by a shared Chrome and node state, so the test silently returns false when the environment is absent, which the doc does not mention",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (!fs.existsSync(FILE) || !B.found) return false;"
+            },
+            {
+              "sentence": "the doc does not state that the slider rounds nothing and that the step is fixed at 0.01, a choice the test only partly verifies",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "var STEP = 0.01;"
+            },
+            {
+              "sentence": "the spec's expected call form create(container, {value, never, always}) is only assumed in ASSUMED, so the test does not check the script's actual signature",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "const ASSUMED = { requires: 'spirit/element/probabilitySlider/script.js'"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

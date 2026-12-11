@@ -1,119 +1,121 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/typeRules/script.js",
-        "hash": "e63837ba9700fe30713ca3a9a9bcd210d3dd074fe0a2c4c4ac136e2a46bca1a1",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796956715659,
-          "executionTime": 31173,
-          "tokensIn": 8436,
-          "tokensOut": 1632
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec lists only the null/undefined rule and the forbidden-name rule; the face-rule tests (keeps, optional, red) are not documented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "test.run('a planted type that names a face with no element script there is red'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/typeRules/script.js",
+          "hash": "e63837ba9700fe30713ca3a9a9bcd210d3dd074fe0a2c4c4ac136e2a46bca1a1",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796956715659,
+            "executionTime": 31173,
+            "tokensIn": 8436,
+            "tokensOut": 1632
           },
-          {
-            "sentence": "The app-type-folder applicability and its planted keeps/breaks tests are not documented in the spec, which says it applies only under spirit/type/",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "it applies to a type file under an app\\'s own type folder"
-          },
-          {
-            "sentence": "Select rules (siblings, '' accepted, same throw behaviour, own ruleDescription, no line files) are exposed by checks but not documented and not tested",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "every <type>Select.js takes \"\", and its defaultValue() is \"\""
-          },
-          {
-            "sentence": "New rules (IDNew present, requires sibling, throws for 5/{}/true, own ruleDescription) are undocumented and untested",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "every <type>New.js takes what its <type>.js takes, and throws for a number, an object and true"
-          },
-          {
-            "sentence": "Rules for object shape, defaultValue validity and ruleDescription length (1–128 bytes) are undocumented and untested",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes"
-          },
-          {
-            "sentence": "Spec says it applies under spirit/type/ only, but the script also applies to any folder's own type/ directory",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "/^spirit\\/([^/]+\\/)*type\\//.test(rel) && !underTest(rel)"
-          },
-          {
-            "sentence": "Rule that isValid accepts its own defaultValue is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "for every type file, isValid answers true for its own defaultValue()"
-          },
-          {
-            "sentence": "Rule that line.js/lineSelect.js are gone and the descriptionSelect/fileSelect existence checks are undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "spirit/type/string/line.js and lineSelect.js are gone"
-          },
-          {
-            "sentence": "Test 'the planted run is a git tree' is undocumented and is a setup check, not a rule test; severity 0.2 inconsistent",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "test.run('the planted run is a git tree', 0.2"
-          },
-          {
-            "sentence": "No test calls appliesTo or checks with garbage arguments (numbers, objects, backslash paths, ./ prefix, spirit/run/ prefix)",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "String(scriptPath).replace(/\\\\/g, '/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
-          },
-          {
-            "sentence": "Path normalization and the empty/undefined scriptPath branch of appliesTo (true) are undocumented and untested",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return !scriptPath || isTypeTree("
-          },
-          {
-            "sentence": "Name rule tests are sloppy: the red case passes if verdict throws or the git init failed, and no test shows files not in the module are checked via git ls-files; the verdict uses a fake T.over that stops at the first failure",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (await verdict('', NAME_TITLE, forbids)) === false;"
-          },
-          {
-            "sentence": "The unforbidden masking only for own dir script.js or its test/ folder is undocumented; the test-folder branch is untested; the spec states only 'own files'",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "r.indexOf(dir + '/test/') === 0"
-          },
-          {
-            "sentence": "The mandated rule tests miss errors: the throws helper accepts any Error, and non-error throws or a type whose isValid throws only for null are not tested separately",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return e instanceof Error; }"
-          },
-          {
-            "sentence": "Unused/dead code: SPIRIT constant, the targets/asked filtering, and the resource/typeDirs 'state' exclusion are undocumented",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "const SPIRIT = require('../../../../script.js');"
-          },
-          {
-            "sentence": "Spec says Andy 'cw's way' and the box requires each module to plant a breaking and a keeping script; no break planted for face, New, Select rules",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "planting a tiny script breaking a rule and one keeping it"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec lists only the null/undefined rule and the forbidden-name rule; the face-rule tests (keeps, optional, red) are not documented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "test.run('a planted type that names a face with no element script there is red'"
+            },
+            {
+              "sentence": "The app-type-folder applicability and its planted keeps/breaks tests are not documented in the spec, which says it applies only under spirit/type/",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "it applies to a type file under an app\\'s own type folder"
+            },
+            {
+              "sentence": "Select rules (siblings, '' accepted, same throw behaviour, own ruleDescription, no line files) are exposed by checks but not documented and not tested",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "every <type>Select.js takes \"\", and its defaultValue() is \"\""
+            },
+            {
+              "sentence": "New rules (IDNew present, requires sibling, throws for 5/{}/true, own ruleDescription) are undocumented and untested",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "every <type>New.js takes what its <type>.js takes, and throws for a number, an object and true"
+            },
+            {
+              "sentence": "Rules for object shape, defaultValue validity and ruleDescription length (1–128 bytes) are undocumented and untested",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes"
+            },
+            {
+              "sentence": "Spec says it applies under spirit/type/ only, but the script also applies to any folder's own type/ directory",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "/^spirit\\/([^/]+\\/)*type\\//.test(rel) && !underTest(rel)"
+            },
+            {
+              "sentence": "Rule that isValid accepts its own defaultValue is undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "for every type file, isValid answers true for its own defaultValue()"
+            },
+            {
+              "sentence": "Rule that line.js/lineSelect.js are gone and the descriptionSelect/fileSelect existence checks are undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "spirit/type/string/line.js and lineSelect.js are gone"
+            },
+            {
+              "sentence": "Test 'the planted run is a git tree' is undocumented and is a setup check, not a rule test; severity 0.2 inconsistent",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "test.run('the planted run is a git tree', 0.2"
+            },
+            {
+              "sentence": "No test calls appliesTo or checks with garbage arguments (numbers, objects, backslash paths, ./ prefix, spirit/run/ prefix)",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "String(scriptPath).replace(/\\\\/g, '/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+            },
+            {
+              "sentence": "Path normalization and the empty/undefined scriptPath branch of appliesTo (true) are undocumented and untested",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return !scriptPath || isTypeTree("
+            },
+            {
+              "sentence": "Name rule tests are sloppy: the red case passes if verdict throws or the git init failed, and no test shows files not in the module are checked via git ls-files; the verdict uses a fake T.over that stops at the first failure",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (await verdict('', NAME_TITLE, forbids)) === false;"
+            },
+            {
+              "sentence": "The unforbidden masking only for own dir script.js or its test/ folder is undocumented; the test-folder branch is untested; the spec states only 'own files'",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "r.indexOf(dir + '/test/') === 0"
+            },
+            {
+              "sentence": "The mandated rule tests miss errors: the throws helper accepts any Error, and non-error throws or a type whose isValid throws only for null are not tested separately",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return e instanceof Error; }"
+            },
+            {
+              "sentence": "Unused/dead code: SPIRIT constant, the targets/asked filtering, and the resource/typeDirs 'state' exclusion are undocumented",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "const SPIRIT = require('../../../../script.js');"
+            },
+            {
+              "sentence": "Spec says Andy 'cw's way' and the box requires each module to plant a breaking and a keeping script; no break planted for face, New, Select rules",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "planting a tiny script breaking a rule and one keeping it"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

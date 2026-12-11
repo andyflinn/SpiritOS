@@ -1,101 +1,103 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/dateColumnRules/script.js",
-        "hash": "255c0d17def238f9c876f07bf15166541d8032f3e8de2f9d24c42df89344fb99",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796955917857,
-          "executionTime": 31533,
-          "tokensIn": 6699,
-          "tokensOut": 1595
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The rule 'every old TEXT time column has its INTEGER: created, received, refusedMs, born' and the hard-coded EXPECTED table are not documented",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "test.over('every old TEXT time column has its INTEGER: created, received, refusedMs, born'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/dateColumnRules/script.js",
+          "hash": "255c0d17def238f9c876f07bf15166541d8032f3e8de2f9d24c42df89344fb99",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796955917857,
+            "executionTime": 31533,
+            "tokensIn": 6699,
+            "tokensOut": 1595
           },
-          {
-            "sentence": "The test 'there are production scripts to judge' is not documented in the spec",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "test.run('there are production scripts to judge', 0.2"
-          },
-          {
-            "sentence": "The spec does not mention the chat/desk engine migration tests (OLD_KEPT, OLD_ONLY, OLD_NEW)",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "the chat engine whose old TEXT column at is migrated to an INTEGER created keeps the rule"
-          },
-          {
-            "sentence": "The spec does not document that an empty run is red (never green on nothing)",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "a run with no table has nothing to judge, and the rule is red: never green on nothing"
-          },
-          {
-            "sentence": "The spec does not document the heuristics: TIMEY/SPAN regexes, skipped directories (test, node_modules, state, temp, .git) and vendored folders",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const SKIP_DIRS = ['test', 'node_modules', 'state', 'temp', '.git'];"
-          },
-          {
-            "sentence": "No test passes garbage input (missing run folder, unreadable files, malformed SQL, null scriptPath); the walk and read functions swallow errors silently",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }"
-          },
-          {
-            "sentence": "SPAN regex is sloppy: 'age' matches any name containing it (e.g. message, page, image), and the duration exclusion is only tested with timeoutMs. The other SPAN words and the TIMEY alternatives are untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;"
-          },
-          {
-            "sentence": "The spec's 'at TEXT red' claim for the date-column rule is tested; however the 'splits over concatenated strings' test is only covered by BREAKS and not for other forms (template literals, escaped names). The CREATE TABLE parser has a 2500-char window and end heuristics that are untested and undocumented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "src.slice(re.lastIndex, re.lastIndex + 2500)"
-          },
-          {
-            "sentence": "The column list check is only verified for the 'text' literal and the TEXT pair. Variants (double quotes, the code() comment stripper, line comments) are untested and undocumented; the map regex flags any key typed 'text', not only those in a table",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "const TYPED_MAP = /([A-Za-z_$][\\w$]*)\\s*:\\s*['\"]text['\"]/g;"
-          },
-          {
-            "sentence": "appliesTo always returns true and its argument is unused; the exported forbids is an always-empty array. Neither is documented, and the doc claims no tests of the appliesTo behaviour beyond typeof",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-          },
-          {
-            "sentence": "The spec says the TEXT check names the rule on the table, but the verdict harness stubs the test API, so the real test.over / test.limit wiring is unverified. The rule also ignores REAL, NUMERIC and BLOB types and treats them as non-INTEGER silently, undocumented",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "(TEXT|INTEGER|REAL|BLOB|NUMERIC)"
-          },
-          {
-            "sentence": "The spec says it hands out the interface, but the test only checks typeof, not the behaviour of appliesTo",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'none'"
-          },
-          {
-            "sentence": "The spec refers to goal/G49.59 and the 'Andy 2026-12-09' section; the test's 'a name to type map' is documented only for at and claimedAt, while the dir/ms map entries are not documented",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "{ at: 'text', dir: 'text', ms: 'int' }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The rule 'every old TEXT time column has its INTEGER: created, received, refusedMs, born' and the hard-coded EXPECTED table are not documented",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "test.over('every old TEXT time column has its INTEGER: created, received, refusedMs, born'"
+            },
+            {
+              "sentence": "The test 'there are production scripts to judge' is not documented in the spec",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "test.run('there are production scripts to judge', 0.2"
+            },
+            {
+              "sentence": "The spec does not mention the chat/desk engine migration tests (OLD_KEPT, OLD_ONLY, OLD_NEW)",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "the chat engine whose old TEXT column at is migrated to an INTEGER created keeps the rule"
+            },
+            {
+              "sentence": "The spec does not document that an empty run is red (never green on nothing)",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "a run with no table has nothing to judge, and the rule is red: never green on nothing"
+            },
+            {
+              "sentence": "The spec does not document the heuristics: TIMEY/SPAN regexes, skipped directories (test, node_modules, state, temp, .git) and vendored folders",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const SKIP_DIRS = ['test', 'node_modules', 'state', 'temp', '.git'];"
+            },
+            {
+              "sentence": "No test passes garbage input (missing run folder, unreadable files, malformed SQL, null scriptPath); the walk and read functions swallow errors silently",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }"
+            },
+            {
+              "sentence": "SPAN regex is sloppy: 'age' matches any name containing it (e.g. message, page, image), and the duration exclusion is only tested with timeoutMs. The other SPAN words and the TIMEY alternatives are untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;"
+            },
+            {
+              "sentence": "The spec's 'at TEXT red' claim for the date-column rule is tested; however the 'splits over concatenated strings' test is only covered by BREAKS and not for other forms (template literals, escaped names). The CREATE TABLE parser has a 2500-char window and end heuristics that are untested and undocumented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "src.slice(re.lastIndex, re.lastIndex + 2500)"
+            },
+            {
+              "sentence": "The column list check is only verified for the 'text' literal and the TEXT pair. Variants (double quotes, the code() comment stripper, line comments) are untested and undocumented; the map regex flags any key typed 'text', not only those in a table",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "const TYPED_MAP = /([A-Za-z_$][\\w$]*)\\s*:\\s*['\"]text['\"]/g;"
+            },
+            {
+              "sentence": "appliesTo always returns true and its argument is unused; the exported forbids is an always-empty array. Neither is documented, and the doc claims no tests of the appliesTo behaviour beyond typeof",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+            },
+            {
+              "sentence": "The spec says the TEXT check names the rule on the table, but the verdict harness stubs the test API, so the real test.over / test.limit wiring is unverified. The rule also ignores REAL, NUMERIC and BLOB types and treats them as non-INTEGER silently, undocumented",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "(TEXT|INTEGER|REAL|BLOB|NUMERIC)"
+            },
+            {
+              "sentence": "The spec says it hands out the interface, but the test only checks typeof, not the behaviour of appliesTo",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'none'"
+            },
+            {
+              "sentence": "The spec refers to goal/G49.59 and the 'Andy 2026-12-09' section; the test's 'a name to type map' is documented only for at and claimedAt, while the dir/ms map entries are not documented",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "{ at: 'text', dir: 'text', ms: 'int' }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

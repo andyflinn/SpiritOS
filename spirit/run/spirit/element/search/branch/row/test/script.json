@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/branch/row/script.js",
-        "hash": "7859350daecf4257bfd6727da5dbe7e03d2dc818c59b6bf63854712132fda103",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906937110,
-          "executionTime": 18929,
-          "tokensIn": 3100,
-          "tokensOut": 3818
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "create() with no argument, null, or a non-object is never exercised; garbage arguments are untested.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "var r = row || {};"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/branch/row/script.js",
+          "hash": "7859350daecf4257bfd6727da5dbe7e03d2dc818c59b6bf63854712132fda103",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906937110,
+            "executionTime": 18929,
+            "tokensIn": 3100,
+            "tokensOut": 3818
           },
-          {
-            "sentence": "Escaping is verified only against a stand-in that replaces just '<', so real escaping of &, quotes and '>' is never checked; the test does not prove the row escapes.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); }"
-          },
-          {
-            "sentence": "Precedence when both name and key are given is untested and undocumented; the script always prefers name.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "var name = String(r.name || r.key || '');"
-          },
-          {
-            "sentence": "A failing or rejected requireScript is swallowed silently; the rejection handler is empty and undocumented.",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The test titled 'places itself on the spirit object' never inspects window.spirit or the spirit.required path; it only checks the return value of runAsPage.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return R && typeof R.create === 'function' ? true : false;"
-          },
-          {
-            "sentence": "If the shared row element never loads, R is undefined and create() throws a TypeError; this failure path is not tested or documented.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "index = index || R.index(function () {});"
-          },
-          {
-            "sentence": "The doc's claim that a tree read again replaces the list's rows whole, so a row has no dispatch, is not verified by any test.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "Its rows share one index. A tree read again replaces the list's rows whole"
-          },
-          {
-            "sentence": "The rejected-load path (no stand-in) is never exercised, though the test stand-in deliberately rejects unknown paths.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "Promise.reject(new Error('no stand-in for ' + p))"
-          },
-          {
-            "sentence": "The doc lists 'Unescaped text' as something the test must break, but the test never tries markup beyond a single '<', such as quotes or ampersands.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "test.run('a row handed only a key is named by it, and what it paints is escaped'"
-          },
-          {
-            "sentence": "The expected output '&lt;x>' encodes the stand-in's weakness, not the real escapeHtml contract; the doc claim 'what it paints is escaped' is unverified.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "b.fields[0].paint(b.row) === '&lt;x>'"
-          },
-          {
-            "sentence": "Falsy names (empty string, 0) silently fall through to key or '' and this is neither tested nor documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "String(r.name || r.key || '')"
-          },
-          {
-            "sentence": "The paint function is never tested with a row missing name or with a non-string name, so a crash on undefined input is unprobed.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "fields: [{ name: 'name', paint: function (v) { return esc(v.name); } }],"
-          },
-          {
-            "sentence": "The shared index is tested via a counter that depends on earlier tests having run, making the 'one index' test order-dependent.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return indexes === 1 && a.index === b.index ? true : false;"
-          },
-          {
-            "sentence": "The test mutates global.window and global.spirit and never restores them, leaking state into other tests; undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "global.window = { spirit: { escapeHtml"
-          },
-          {
-            "sentence": "The doc says the row is placed at spirit.required.spirit.element.search.branch.row, but the script only sets module.exports and never assigns to spirit.required; placement is not shown in the script.",
-            "severity": 0.5,
-            "confidence": 0.45,
-            "quote": "module.exports = { create: create };"
-          },
-          {
-            "sentence": "The doc does not mention the error-free-ness requirement or the escape helper's dependence on spirit.escapeHtml being present; a missing escapeHtml is untested.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }"
-          },
-          {
-            "sentence": "The doc claim that the row replaces the name column the list drew before is unverified and nothing in the test compares it with the list.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "the name column that list drew before"
-          },
-          {
-            "sentence": "The 'no actions' test checks only actions length, not that the spec contains no dispatch or other extra keys; a second field or action is not tried to break it.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "Array.isArray(a.actions) && !a.actions.length"
-          },
-          {
-            "sentence": "Non-null-but-undefined name values are coerced to '' by esc, yet the test never checks an undefined or null name, leaving the coercion unverified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "String(s == null ? '' : s)"
-          },
-          {
-            "sentence": "The index is cached in module state; no test checks whether the lazily created index is reused across module reloads or a failed first call.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "index = index || R.index(function () {});"
-          },
-          {
-            "sentence": "The fixed 20-tick settle is a timing assumption that can make the load test flaky; undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "for (let i = 0; i < 20; i++) await tick();"
-          },
-          {
-            "sentence": "The return value of keepAnswer is unused and the ANSWER cache is never read after storage except by create; the cache's purpose is undocumented.",
-            "severity": 0.1,
-            "confidence": 0.3,
-            "quote": "var ANSWER = {};"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "create() with no argument, null, or a non-object is never exercised; garbage arguments are untested.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "var r = row || {};"
+            },
+            {
+              "sentence": "Escaping is verified only against a stand-in that replaces just '<', so real escaping of &, quotes and '>' is never checked; the test does not prove the row escapes.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); }"
+            },
+            {
+              "sentence": "Precedence when both name and key are given is untested and undocumented; the script always prefers name.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "var name = String(r.name || r.key || '');"
+            },
+            {
+              "sentence": "A failing or rejected requireScript is swallowed silently; the rejection handler is empty and undocumented.",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The test titled 'places itself on the spirit object' never inspects window.spirit or the spirit.required path; it only checks the return value of runAsPage.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return R && typeof R.create === 'function' ? true : false;"
+            },
+            {
+              "sentence": "If the shared row element never loads, R is undefined and create() throws a TypeError; this failure path is not tested or documented.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "index = index || R.index(function () {});"
+            },
+            {
+              "sentence": "The doc's claim that a tree read again replaces the list's rows whole, so a row has no dispatch, is not verified by any test.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "Its rows share one index. A tree read again replaces the list's rows whole"
+            },
+            {
+              "sentence": "The rejected-load path (no stand-in) is never exercised, though the test stand-in deliberately rejects unknown paths.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "Promise.reject(new Error('no stand-in for ' + p))"
+            },
+            {
+              "sentence": "The doc lists 'Unescaped text' as something the test must break, but the test never tries markup beyond a single '<', such as quotes or ampersands.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "test.run('a row handed only a key is named by it, and what it paints is escaped'"
+            },
+            {
+              "sentence": "The expected output '&lt;x>' encodes the stand-in's weakness, not the real escapeHtml contract; the doc claim 'what it paints is escaped' is unverified.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "b.fields[0].paint(b.row) === '&lt;x>'"
+            },
+            {
+              "sentence": "Falsy names (empty string, 0) silently fall through to key or '' and this is neither tested nor documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "String(r.name || r.key || '')"
+            },
+            {
+              "sentence": "The paint function is never tested with a row missing name or with a non-string name, so a crash on undefined input is unprobed.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "fields: [{ name: 'name', paint: function (v) { return esc(v.name); } }],"
+            },
+            {
+              "sentence": "The shared index is tested via a counter that depends on earlier tests having run, making the 'one index' test order-dependent.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return indexes === 1 && a.index === b.index ? true : false;"
+            },
+            {
+              "sentence": "The test mutates global.window and global.spirit and never restores them, leaking state into other tests; undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "global.window = { spirit: { escapeHtml"
+            },
+            {
+              "sentence": "The doc says the row is placed at spirit.required.spirit.element.search.branch.row, but the script only sets module.exports and never assigns to spirit.required; placement is not shown in the script.",
+              "severity": 0.5,
+              "confidence": 0.45,
+              "quote": "module.exports = { create: create };"
+            },
+            {
+              "sentence": "The doc does not mention the error-free-ness requirement or the escape helper's dependence on spirit.escapeHtml being present; a missing escapeHtml is untested.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }"
+            },
+            {
+              "sentence": "The doc claim that the row replaces the name column the list drew before is unverified and nothing in the test compares it with the list.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "the name column that list drew before"
+            },
+            {
+              "sentence": "The 'no actions' test checks only actions length, not that the spec contains no dispatch or other extra keys; a second field or action is not tried to break it.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "Array.isArray(a.actions) && !a.actions.length"
+            },
+            {
+              "sentence": "Non-null-but-undefined name values are coerced to '' by esc, yet the test never checks an undefined or null name, leaving the coercion unverified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "String(s == null ? '' : s)"
+            },
+            {
+              "sentence": "The index is cached in module state; no test checks whether the lazily created index is reused across module reloads or a failed first call.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "index = index || R.index(function () {});"
+            },
+            {
+              "sentence": "The fixed 20-tick settle is a timing assumption that can make the load test flaky; undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "for (let i = 0; i < 20; i++) await tick();"
+            },
+            {
+              "sentence": "The return value of keepAnswer is unused and the ANSWER cache is never read after storage except by create; the cache's purpose is undocumented.",
+              "severity": 0.1,
+              "confidence": 0.3,
+              "quote": "var ANSWER = {};"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

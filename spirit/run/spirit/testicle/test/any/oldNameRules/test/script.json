@@ -1,95 +1,97 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/oldNameRules/script.js",
-        "hash": "9b9788bd478e10108c7bf1d1885ecb522b1488e71c4a9170913e720e982d8f20",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796956391101,
-          "executionTime": 29948,
-          "tokensIn": 5413,
-          "tokensOut": 1254
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Only one of roughly 12 exposed checks (the warning.txt rule) is tested; the fieldRules, buildStamp, packet.js, contact.faceable, relabel, processJob, /api/ and deskVerify checks have no test and no doc line",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "test.over('spirit/fieldRules/ is gone, and no product script names it'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/oldNameRules/script.js",
+          "hash": "9b9788bd478e10108c7bf1d1885ecb522b1488e71c4a9170913e720e982d8f20",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796956391101,
+            "executionTime": 29948,
+            "tokensIn": 5413,
+            "tokensOut": 1254
           },
-          {
-            "sentence": "The doc describes only the warning.txt rule. The other checks the module registers are undocumented, so the doc is incomplete",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "Given no file, on a planted git repository with no `<verb>.warning.txt`"
-          },
-          {
-            "sentence": "The exported forbids list (FORBIDS_NAMES) and its unforbidden() blanking mechanism are undocumented and untested beyond being an array; the doc mentions forbids only in the shape",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "const FORBIDS_NAMES = ['buildStamp', 'fieldRules', 'spirit/client/packet.js', 'contact.faceable', '.processJob', 'relabel'];"
-          },
-          {
-            "sentence": "The test harness passes forbids: {} so unforbidden() is never exercised, and the forbid-own branch is dead in tests and undocumented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "forbids: {} });"
-          },
-          {
-            "sentence": "The test 'the planted repositories are git trees' is a setup sanity test not documented in the doc",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "test.run('the planted repositories are git trees', 0.2"
-          },
-          {
-            "sentence": "The appliesTo function always returns true and is untested for behaviour (only typeof checked); doc doesn't state its semantics",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-          },
-          {
-            "sentence": "The checks branch for a non-empty scriptPath is never exercised, and nothing is documented about it. With a path, no checks are registered at all",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!String(ARGS[0] || '')) {"
-          },
-          {
-            "sentence": "No tests pass garbage arguments (null, non-string path, missing tools) to checks/appliesTo; errors such as git failing are not provoked",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function checks(scriptPath, tools) {"
-          },
-          {
-            "sentence": "The test's verdict helper swallows errors, returning null or false. A judge exception counts as false, so the red case could pass for the wrong reason",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "try { v = await judge(f); } catch (e) { v = false; }"
-          },
-          {
-            "sentence": "The doc says 'with add.warning.txt tracked, red', but the test plants zzOld/add.warning.txt; the test's red case is only loosely tied to 'add' and the test depends on git being available, which is undocumented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "plant('breaks', 'spirit/zzOld/add.warning.txt', 'a warning\\n');"
-          },
-          {
-            "sentence": "The hand-rolled fake test tool ignores severity and limits, so the rule's severity (0.4) and limit quick are unverified and undocumented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "over: function (t, severity, files, judge)"
-          },
-          {
-            "sentence": "The module's resource and own claim 'its checks moved from the one general rules module' is not verified by any test",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "its checks moved from the one general rules module"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Only one of roughly 12 exposed checks (the warning.txt rule) is tested; the fieldRules, buildStamp, packet.js, contact.faceable, relabel, processJob, /api/ and deskVerify checks have no test and no doc line",
+              "severity": 0.9,
+              "confidence": 0.9,
+              "quote": "test.over('spirit/fieldRules/ is gone, and no product script names it'"
+            },
+            {
+              "sentence": "The doc describes only the warning.txt rule. The other checks the module registers are undocumented, so the doc is incomplete",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "Given no file, on a planted git repository with no `<verb>.warning.txt`"
+            },
+            {
+              "sentence": "The exported forbids list (FORBIDS_NAMES) and its unforbidden() blanking mechanism are undocumented and untested beyond being an array; the doc mentions forbids only in the shape",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "const FORBIDS_NAMES = ['buildStamp', 'fieldRules', 'spirit/client/packet.js', 'contact.faceable', '.processJob', 'relabel'];"
+            },
+            {
+              "sentence": "The test harness passes forbids: {} so unforbidden() is never exercised, and the forbid-own branch is dead in tests and undocumented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "forbids: {} });"
+            },
+            {
+              "sentence": "The test 'the planted repositories are git trees' is a setup sanity test not documented in the doc",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "test.run('the planted repositories are git trees', 0.2"
+            },
+            {
+              "sentence": "The appliesTo function always returns true and is untested for behaviour (only typeof checked); doc doesn't state its semantics",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+            },
+            {
+              "sentence": "The checks branch for a non-empty scriptPath is never exercised, and nothing is documented about it. With a path, no checks are registered at all",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!String(ARGS[0] || '')) {"
+            },
+            {
+              "sentence": "No tests pass garbage arguments (null, non-string path, missing tools) to checks/appliesTo; errors such as git failing are not provoked",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function checks(scriptPath, tools) {"
+            },
+            {
+              "sentence": "The test's verdict helper swallows errors, returning null or false. A judge exception counts as false, so the red case could pass for the wrong reason",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "try { v = await judge(f); } catch (e) { v = false; }"
+            },
+            {
+              "sentence": "The doc says 'with add.warning.txt tracked, red', but the test plants zzOld/add.warning.txt; the test's red case is only loosely tied to 'add' and the test depends on git being available, which is undocumented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "plant('breaks', 'spirit/zzOld/add.warning.txt', 'a warning\\n');"
+            },
+            {
+              "sentence": "The hand-rolled fake test tool ignores severity and limits, so the rule's severity (0.4) and limit quick are unverified and undocumented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "over: function (t, severity, files, judge)"
+            },
+            {
+              "sentence": "The module's resource and own claim 'its checks moved from the one general rules module' is not verified by any test",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "its checks moved from the one general rules module"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

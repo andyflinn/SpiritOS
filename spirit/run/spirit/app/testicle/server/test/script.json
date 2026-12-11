@@ -1,173 +1,175 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/testicle/server/script.js",
-        "hash": "f0dccdcfc1d7c713d022a209067bc373b7a46a291d3ff04cbf2e4c515c9a97ed",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905070827,
-          "executionTime": 17358,
-          "tokensIn": 6830,
-          "tokensOut": 4111
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The test asserts `red` is a retired verb refused as one it has not, but the script still serves it.",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "red: verb(function () { return engine.redVerb(); }),"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/testicle/server/script.js",
+          "hash": "f0dccdcfc1d7c713d022a209067bc373b7a46a291d3ff04cbf2e4c515c9a97ed",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905070827,
+            "executionTime": 17358,
+            "tokensIn": 6830,
+            "tokensOut": 4111
           },
-          {
-            "sentence": "runLimit.get and runLimit.set are served by the script but never exercised by any test.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "'runLimit.get': verb(function () { return engine.runLimitGet(); }),"
-          },
-          {
-            "sentence": "testicle.timeLimit is served but has no test and no doc line.",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),"
-          },
-          {
-            "sentence": "The run verb is served and undocumented in the spec and untested by any test.",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "run: {\n    accepts: anObject,\n    handler: function (a) { return engine.run(a); },"
-          },
-          {
-            "sentence": "No test calls any verb with garbage arguments such as arrays, strings, null or numbers.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };"
-          },
-          {
-            "sentence": "The test lists `red` among the nine gone verbs, contradicting the script and the test's own SERVED list.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const GONE = ['script', 'suite', 'testicle', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title', 'hold'];"
-          },
-          {
-            "sentence": "The spec's requirements list omits the served verbs testicle.timeLimit, runLimit.get and runLimit.set, which the script exposes.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),"
-          },
-          {
-            "sentence": "The preferences write path (setPreferences) is served but untested; only the empty read is checked.",
-            "severity": 0.45,
-            "confidence": 0.8,
-            "quote": "handler: function (a) { return engine.setPreferences(a); },"
-          },
-          {
-            "sentence": "The testicle.rename success path is untested; only the no-such-test refusal is checked.",
-            "severity": 0.45,
-            "confidence": 0.8,
-            "quote": "'testicle.rename': verb(function (a) { return engine.testTitle(a); }),"
-          },
-          {
-            "sentence": "The spec claims subscribe and unsubscribe are served, but the script declares no such verbs.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "appServer.serve({"
-          },
-          {
-            "sentence": "The testicle.search red shortcut (reds) branch is not covered by the spec and only partially tested.",
-            "severity": 0.45,
-            "confidence": 0.7,
-            "quote": "if (a.result === 'red' && !a.text && a.script === undefined && a.suite === undefined && a.test === undefined) return engine.reds();"
-          },
-          {
-            "sentence": "The busy test accepts either a bare boolean or an object with a busy boolean, a sloppy check of the stated boolean answer, not documented.",
-            "severity": 0.35,
-            "confidence": 0.7,
-            "quote": "return (r.status === 200 && (typeof r.body === 'boolean' || (!!r.body && typeof r.body.busy === 'boolean'))) || false;"
-          },
-          {
-            "sentence": "The op refusal is only checked for status 400 on script.get, not on the other table verbs, and the spec's claim that ops are refused everywhere is not verified.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const r = await ask('script.get', { script: SCRIPT, op: 'get' });"
-          },
-          {
-            "sentence": "The testicle.hold refusal without a test checks only status 400, not the error code, so a different refusal would pass.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "const r = await ask('testicle.hold', { script: SCRIPT, suite: SUITE });"
-          },
-          {
-            "sentence": "The suite.search wait helper's result is ignored, so a timeout silently proceeds to assertions, undocumented.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "await until(function () { return ask('suite.search', { script: SCRIPT, text: '' }).then(function (a) { return itemsOf(a).some(function (i) { return i.row.suite === SUITE; }); }); }, 60000);"
-          },
-          {
-            "sentence": "Every test returns false silently when the server never came up, masking failures; the spec does not document this.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!W.up) return false;"
-          },
-          {
-            "sentence": "The publisher bootstrap stub and codes export are exposed to the server but neither is documented or tested.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "publisher: { bootstrap: function () { return []; } },"
-          },
-          {
-            "sentence": "The redVerb engine entry point is reachable through the exposed red verb yet undocumented in the spec.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return engine.redVerb();"
-          },
-          {
-            "sentence": "The hold handler forwards a caller argument, a reachable path the spec and tests never mention.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "handler: function (a, caller) { return engine.hold(a, caller); } },"
-          },
-          {
-            "sentence": "The script.set test checks only the happy path; invalid class arguments such as both browserOnly and nodeOnly true are not tested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return engine.classify(a);"
-          },
-          {
-            "sentence": "The spec says the test judges the server adds only, but the test names 'eight table verbs' while listing more verbs than eight.",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "test.run('it serves the eight table verbs, run, busy, preferences, subscribe and unsubscribe: none is refused as a verb it has not', 0.2"
-          },
-          {
-            "sentence": "The suite.set test never checks refusal of a missing suite or invalid success value.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "'suite.set': verb(function (a) { return engine.suiteSuccess(a); }),"
-          },
-          {
-            "sentence": "The testicle.result test does not verify the stored severity or the error path for a missing test.",
-            "severity": 0.25,
-            "confidence": 0.45,
-            "quote": "'testicle.result': verb(function (a) { return engine.testSet(a); }),"
-          },
-          {
-            "sentence": "The aliases anObject and verb are thin wrappers with no separate tests; the isPlain/anObject duplication is untested sloppiness.",
-            "severity": 0.15,
-            "confidence": 0.35,
-            "quote": "const anObject = function (a) { return isPlain(a); };"
-          },
-          {
-            "sentence": "The spec does not state the 404 'no-such-test' contract for testicle.rename in the script, and the script returns it only via the engine, untested beyond one case.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return engine.testTitle(a);"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The test asserts `red` is a retired verb refused as one it has not, but the script still serves it.",
+              "severity": 0.9,
+              "confidence": 0.9,
+              "quote": "red: verb(function () { return engine.redVerb(); }),"
+            },
+            {
+              "sentence": "runLimit.get and runLimit.set are served by the script but never exercised by any test.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "'runLimit.get': verb(function () { return engine.runLimitGet(); }),"
+            },
+            {
+              "sentence": "testicle.timeLimit is served but has no test and no doc line.",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),"
+            },
+            {
+              "sentence": "The run verb is served and undocumented in the spec and untested by any test.",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "run: {\n    accepts: anObject,\n    handler: function (a) { return engine.run(a); },"
+            },
+            {
+              "sentence": "No test calls any verb with garbage arguments such as arrays, strings, null or numbers.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };"
+            },
+            {
+              "sentence": "The test lists `red` among the nine gone verbs, contradicting the script and the test's own SERVED list.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "const GONE = ['script', 'suite', 'testicle', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title', 'hold'];"
+            },
+            {
+              "sentence": "The spec's requirements list omits the served verbs testicle.timeLimit, runLimit.get and runLimit.set, which the script exposes.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),"
+            },
+            {
+              "sentence": "The preferences write path (setPreferences) is served but untested; only the empty read is checked.",
+              "severity": 0.45,
+              "confidence": 0.8,
+              "quote": "handler: function (a) { return engine.setPreferences(a); },"
+            },
+            {
+              "sentence": "The testicle.rename success path is untested; only the no-such-test refusal is checked.",
+              "severity": 0.45,
+              "confidence": 0.8,
+              "quote": "'testicle.rename': verb(function (a) { return engine.testTitle(a); }),"
+            },
+            {
+              "sentence": "The spec claims subscribe and unsubscribe are served, but the script declares no such verbs.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "appServer.serve({"
+            },
+            {
+              "sentence": "The testicle.search red shortcut (reds) branch is not covered by the spec and only partially tested.",
+              "severity": 0.45,
+              "confidence": 0.7,
+              "quote": "if (a.result === 'red' && !a.text && a.script === undefined && a.suite === undefined && a.test === undefined) return engine.reds();"
+            },
+            {
+              "sentence": "The busy test accepts either a bare boolean or an object with a busy boolean, a sloppy check of the stated boolean answer, not documented.",
+              "severity": 0.35,
+              "confidence": 0.7,
+              "quote": "return (r.status === 200 && (typeof r.body === 'boolean' || (!!r.body && typeof r.body.busy === 'boolean'))) || false;"
+            },
+            {
+              "sentence": "The op refusal is only checked for status 400 on script.get, not on the other table verbs, and the spec's claim that ops are refused everywhere is not verified.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const r = await ask('script.get', { script: SCRIPT, op: 'get' });"
+            },
+            {
+              "sentence": "The testicle.hold refusal without a test checks only status 400, not the error code, so a different refusal would pass.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "const r = await ask('testicle.hold', { script: SCRIPT, suite: SUITE });"
+            },
+            {
+              "sentence": "The suite.search wait helper's result is ignored, so a timeout silently proceeds to assertions, undocumented.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "await until(function () { return ask('suite.search', { script: SCRIPT, text: '' }).then(function (a) { return itemsOf(a).some(function (i) { return i.row.suite === SUITE; }); }); }, 60000);"
+            },
+            {
+              "sentence": "Every test returns false silently when the server never came up, masking failures; the spec does not document this.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!W.up) return false;"
+            },
+            {
+              "sentence": "The publisher bootstrap stub and codes export are exposed to the server but neither is documented or tested.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "publisher: { bootstrap: function () { return []; } },"
+            },
+            {
+              "sentence": "The redVerb engine entry point is reachable through the exposed red verb yet undocumented in the spec.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return engine.redVerb();"
+            },
+            {
+              "sentence": "The hold handler forwards a caller argument, a reachable path the spec and tests never mention.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "handler: function (a, caller) { return engine.hold(a, caller); } },"
+            },
+            {
+              "sentence": "The script.set test checks only the happy path; invalid class arguments such as both browserOnly and nodeOnly true are not tested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return engine.classify(a);"
+            },
+            {
+              "sentence": "The spec says the test judges the server adds only, but the test names 'eight table verbs' while listing more verbs than eight.",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "test.run('it serves the eight table verbs, run, busy, preferences, subscribe and unsubscribe: none is refused as a verb it has not', 0.2"
+            },
+            {
+              "sentence": "The suite.set test never checks refusal of a missing suite or invalid success value.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "'suite.set': verb(function (a) { return engine.suiteSuccess(a); }),"
+            },
+            {
+              "sentence": "The testicle.result test does not verify the stored severity or the error path for a missing test.",
+              "severity": 0.25,
+              "confidence": 0.45,
+              "quote": "'testicle.result': verb(function (a) { return engine.testSet(a); }),"
+            },
+            {
+              "sentence": "The aliases anObject and verb are thin wrappers with no separate tests; the isPlain/anObject duplication is untested sloppiness.",
+              "severity": 0.15,
+              "confidence": 0.35,
+              "quote": "const anObject = function (a) { return isPlain(a); };"
+            },
+            {
+              "sentence": "The spec does not state the 404 'no-such-test' contract for testicle.rename in the script, and the script returns it only via the engine, untested beyond one case.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return engine.testTitle(a);"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

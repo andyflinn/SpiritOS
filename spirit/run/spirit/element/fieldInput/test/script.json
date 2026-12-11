@@ -1,167 +1,169 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/fieldInput/script.js",
-        "hash": "b8ddf58295a8b09ceee25d90db403b45991f3f0bd0d545362d40a53f9f11a2c6",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905879405,
-          "executionTime": 21263,
-          "tokensIn": 6126,
-          "tokensOut": 4655
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The doc states a line limit of 1024 bytes, but no test checks it",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "description 128, paragraph 2048, line\n  1024"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/fieldInput/script.js",
+          "hash": "b8ddf58295a8b09ceee25d90db403b45991f3f0bd0d545362d40a53f9f11a2c6",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905879405,
+            "executionTime": 21263,
+            "tokensIn": 6126,
+            "tokensOut": 4655
           },
-          {
-            "sentence": "The glyph check ignores isValid's return value; only a thrown exception refuses, so an invalid glyph that does not throw is accepted",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "try { T && T.isValid(v); } catch (e) { return false; }"
-          },
-          {
-            "sentence": "No test calls fits or attach with garbage arguments (null, undefined, numbers, objects as value or type)",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function fits(value, type) {\n    var v = String(value);"
-          },
-          {
-            "sentence": "For an unknown type, limitOf returns Infinity so fits accepts any length; this fail-open behaviour is neither tested nor documented",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "return T && typeof T.MAX_BYTES === 'number' ? T.MAX_BYTES : Infinity;"
-          },
-          {
-            "sentence": "The insertParagraph branch that sets added to a newline is never exercised; only insertLineBreak is tested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (kind === 'insertLineBreak' || kind === 'insertParagraph') added = '\\n';"
-          },
-          {
-            "sentence": "A failed type load is swallowed by an empty rejection handler; the failure path is neither tested nor documented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!setMax()) load(type).then(setMax, function () {});"
-          },
-          {
-            "sentence": "attach's asynchronous maxlength path (type not yet loaded) is never tested; the tests preload types through fits first, so ordering hides it",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "F.fits('', t); });\n    for (let i = 0; i < 5; i++) await new Promise(function (r) { setImmediate(r); });"
-          },
-          {
-            "sentence": "The glyph test expects 'ab' and '🙂🙂' to be refused, but this depends on isValid throwing, which the test never checks; the test is sloppy about why it passes",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "F.fits('ab', 'spirit/type/string/glyph/script.js'), F.fits('🙂🙂', 'spirit/type/string/glyph/script.js')]"
-          },
-          {
-            "sentence": "The non-input guard returning the object untouched when addEventListener is absent is untested; the test only passes null and undefined",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!input || typeof input.addEventListener !== 'function') return input;"
-          },
-          {
-            "sentence": "The fallback byte counter via unescape/encodeURIComponent is never reached, since the test window always supplies TextEncoder",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return unescape(encodeURIComponent(String(s))).length;"
-          },
-          {
-            "sentence": "fileOf's path regex and the load path rejection for non-matching types are not tested with a malformed path",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return /^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/[A-Za-z0-9\\/]+\\/script\\.js$/.test(String(type)) ? String(type) : '';"
-          },
-          {
-            "sentence": "The fallback when selectionStart/selectionEnd are not numbers is untested",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var start = typeof input.selectionStart === 'number' ? input.selectionStart : v.length;"
-          },
-          {
-            "sentence": "The dataTransfer-less, data-less insert path that defaults added to '' is untested",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "(e.dataTransfer && typeof e.dataTransfer.getData === 'function' ? e.dataTransfer.getData('text/plain') : '');"
-          },
-          {
-            "sentence": "The first test waits a fixed five setImmediate ticks, a timing assumption that makes loading fragile",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "for (let i = 0; i < 5; i++) await new Promise(function (r) { setImmediate(r); });"
-          },
-          {
-            "sentence": "The doc says line 1024 is held to its limit, but the script contains no line rule and the test never checks the type file value",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "description 128, paragraph 2048, line\n  1024"
-          },
-          {
-            "sentence": "The 'fits holds each type to its limit' test returns true even when a type yields no limit, since it filters for failures and accepts an empty list",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "return !bad.length || false;"
-          },
-          {
-            "sentence": "The paste test checks only a refusal and a success, not that the pasted data counts by bytes; a paste exceeding by one byte is not tested",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (i.type('insertFromPaste', null, paste) === true && small.type('insertFromPaste', null, paste) === false) || false;"
-          },
-          {
-            "sentence": "The shared module-level counter 'made' and 'full' couple tests; order changes results and the made===0 check depends on earlier tests",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "let F = null, required = [], made = 0;"
-          },
-          {
-            "sentence": "The doc claims limits are held by the type files, but the test never verifies the actual MAX_BYTES values loaded from them beyond the ones it hardcodes",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "['spirit/type/string/description/script.js', 128], ['spirit/type/string/paragraph/script.js', 2048]"
-          },
-          {
-            "sentence": "Several tests return false when F is missing, so a missing export is reported as a generic failure rather than an error, and each test's failure hides the root cause",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (!F) return false;"
-          },
-          {
-            "sentence": "The test 'it never says how far past' asserts an exact key list, coupling the test to the shape of the stand-in rather than to the behaviour",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "JSON.stringify(keys) === JSON.stringify(['addEventListener', 'heard', 'maxLength', 'selectionEnd', 'selectionStart', 'type', 'value'])"
-          },
-          {
-            "sentence": "The doc's claim that a refusal 'draws nothing' is checked only by a counter of createElement calls, not by any drawing or message API",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "made === 0"
-          },
-          {
-            "sentence": "fits, a function exposed through module.exports, has no test for an empty string against a type with a limit, nor for a zero-length boundary",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (String(type) === 'spirit/type/string/glyph/script.js' && v) {"
-          },
-          {
-            "sentence": "The doc says the test covers 'no input is answered untouched' but does not state that the setMax path sets nothing for a non-finite limit",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var setMax = function () { var m = limitOf(type); if (isFinite(m)) input.maxLength = m; return isFinite(m); };"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The doc states a line limit of 1024 bytes, but no test checks it",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "description 128, paragraph 2048, line\n  1024"
+            },
+            {
+              "sentence": "The glyph check ignores isValid's return value; only a thrown exception refuses, so an invalid glyph that does not throw is accepted",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "try { T && T.isValid(v); } catch (e) { return false; }"
+            },
+            {
+              "sentence": "No test calls fits or attach with garbage arguments (null, undefined, numbers, objects as value or type)",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function fits(value, type) {\n    var v = String(value);"
+            },
+            {
+              "sentence": "For an unknown type, limitOf returns Infinity so fits accepts any length; this fail-open behaviour is neither tested nor documented",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "return T && typeof T.MAX_BYTES === 'number' ? T.MAX_BYTES : Infinity;"
+            },
+            {
+              "sentence": "The insertParagraph branch that sets added to a newline is never exercised; only insertLineBreak is tested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (kind === 'insertLineBreak' || kind === 'insertParagraph') added = '\\n';"
+            },
+            {
+              "sentence": "A failed type load is swallowed by an empty rejection handler; the failure path is neither tested nor documented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!setMax()) load(type).then(setMax, function () {});"
+            },
+            {
+              "sentence": "attach's asynchronous maxlength path (type not yet loaded) is never tested; the tests preload types through fits first, so ordering hides it",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "F.fits('', t); });\n    for (let i = 0; i < 5; i++) await new Promise(function (r) { setImmediate(r); });"
+            },
+            {
+              "sentence": "The glyph test expects 'ab' and '🙂🙂' to be refused, but this depends on isValid throwing, which the test never checks; the test is sloppy about why it passes",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "F.fits('ab', 'spirit/type/string/glyph/script.js'), F.fits('🙂🙂', 'spirit/type/string/glyph/script.js')]"
+            },
+            {
+              "sentence": "The non-input guard returning the object untouched when addEventListener is absent is untested; the test only passes null and undefined",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!input || typeof input.addEventListener !== 'function') return input;"
+            },
+            {
+              "sentence": "The fallback byte counter via unescape/encodeURIComponent is never reached, since the test window always supplies TextEncoder",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return unescape(encodeURIComponent(String(s))).length;"
+            },
+            {
+              "sentence": "fileOf's path regex and the load path rejection for non-matching types are not tested with a malformed path",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return /^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/[A-Za-z0-9\\/]+\\/script\\.js$/.test(String(type)) ? String(type) : '';"
+            },
+            {
+              "sentence": "The fallback when selectionStart/selectionEnd are not numbers is untested",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var start = typeof input.selectionStart === 'number' ? input.selectionStart : v.length;"
+            },
+            {
+              "sentence": "The dataTransfer-less, data-less insert path that defaults added to '' is untested",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "(e.dataTransfer && typeof e.dataTransfer.getData === 'function' ? e.dataTransfer.getData('text/plain') : '');"
+            },
+            {
+              "sentence": "The first test waits a fixed five setImmediate ticks, a timing assumption that makes loading fragile",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "for (let i = 0; i < 5; i++) await new Promise(function (r) { setImmediate(r); });"
+            },
+            {
+              "sentence": "The doc says line 1024 is held to its limit, but the script contains no line rule and the test never checks the type file value",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "description 128, paragraph 2048, line\n  1024"
+            },
+            {
+              "sentence": "The 'fits holds each type to its limit' test returns true even when a type yields no limit, since it filters for failures and accepts an empty list",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "return !bad.length || false;"
+            },
+            {
+              "sentence": "The paste test checks only a refusal and a success, not that the pasted data counts by bytes; a paste exceeding by one byte is not tested",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (i.type('insertFromPaste', null, paste) === true && small.type('insertFromPaste', null, paste) === false) || false;"
+            },
+            {
+              "sentence": "The shared module-level counter 'made' and 'full' couple tests; order changes results and the made===0 check depends on earlier tests",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "let F = null, required = [], made = 0;"
+            },
+            {
+              "sentence": "The doc claims limits are held by the type files, but the test never verifies the actual MAX_BYTES values loaded from them beyond the ones it hardcodes",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "['spirit/type/string/description/script.js', 128], ['spirit/type/string/paragraph/script.js', 2048]"
+            },
+            {
+              "sentence": "Several tests return false when F is missing, so a missing export is reported as a generic failure rather than an error, and each test's failure hides the root cause",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (!F) return false;"
+            },
+            {
+              "sentence": "The test 'it never says how far past' asserts an exact key list, coupling the test to the shape of the stand-in rather than to the behaviour",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "JSON.stringify(keys) === JSON.stringify(['addEventListener', 'heard', 'maxLength', 'selectionEnd', 'selectionStart', 'type', 'value'])"
+            },
+            {
+              "sentence": "The doc's claim that a refusal 'draws nothing' is checked only by a counter of createElement calls, not by any drawing or message API",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "made === 0"
+            },
+            {
+              "sentence": "fits, a function exposed through module.exports, has no test for an empty string against a type with a limit, nor for a zero-length boundary",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (String(type) === 'spirit/type/string/glyph/script.js' && v) {"
+            },
+            {
+              "sentence": "The doc says the test covers 'no input is answered untouched' but does not state that the setMax path sets nothing for a non-finite limit",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var setMax = function () { var m = limitOf(type); if (isFinite(m)) input.maxLength = m; return isFinite(m); };"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

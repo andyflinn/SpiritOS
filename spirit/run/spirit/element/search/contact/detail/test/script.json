@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/contact/detail/script.js",
-        "hash": "1368636fd6a2636b9f3c6b1fd07cddb1e15f03758620f6a30d1b7b295ead1743",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907261650,
-          "executionTime": 51229,
-          "tokensIn": 61340,
-          "tokensOut": 10456
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "ndMint (inviting a name, minting a token) is reachable through the panel's Invite button, is never documented in the spec, and no test drives it.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function ndMint(button) {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/contact/detail/script.js",
+          "hash": "1368636fd6a2636b9f3c6b1fd07cddb1e15f03758620f6a30d1b7b295ead1743",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907261650,
+            "executionTime": 51229,
+            "tokensIn": 61340,
+            "tokensOut": 10456
           },
-          {
-            "sentence": "ndAllocSave (saving memory and disc limits) is reachable and undocumented, and no test presses Save.",
-            "severity": 0.55,
-            "confidence": 0.75,
-            "quote": "function ndAllocSave(button) {"
-          },
-          {
-            "sentence": "The person's label change calls ndLabelProblem, which is defined only inside the relay panel closure, so cdInstance's change handler throws a ReferenceError and a person's label edit never saves.",
-            "severity": 0.8,
-            "confidence": 0.7,
-            "quote": "var bad = typed ? ndLabelProblem(typed) : '';"
-          },
-          {
-            "sentence": "ndSetRelayLabel (renaming the relay from the panel) is reachable and undocumented; the only rename test goes through the server, not this panel button.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "function ndSetRelayLabel(button) {"
-          },
-          {
-            "sentence": "The spec's garbage-argument requirement is unmet: no test feeds ndAllocMembers or the label checks odd values such as NaN, empty or non-string input.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "function ndAllocMembers(ramMB) {"
-          },
-          {
-            "sentence": "Label validation (ndLabelProblem) is never tested with an invalid label, and the rejection message is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "function ndLabelProblem(name) {"
-          },
-          {
-            "sentence": "The invite fixture uses expiresAt, but the script reads row.expires, so the test data does not match the script and expiry display is untested against real data.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "invites: [{ label: 'saint', expiresAt: '2099-01-01T00:00:00Z', invitedBy: 'andy' }]"
-          },
-          {
-            "sentence": "No test exercises the person (non-relay) My Label change path, so the ReferenceError above goes unnoticed.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "test.run('a label typed there is sent as spirit.contact.label with the relay\\'s key and the typed words'"
-          },
-          {
-            "sentence": "The doc says the relay's 'A face name' fold is judged on boot.js's shell at /face.html, but the test navigates to '/'.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "S.chrome.send('Page.navigate', { url: S.N.base + '/' });"
-          },
-          {
-            "sentence": "The Forget sloppy-test claims to check a relay this node owns in the world, but personWorld never provides an owned relay, so 'posts nothing' passes trivially.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "its run posts nothing to any relay, the one this node owns included: no seat is removed"
-          },
-          {
-            "sentence": "The success message reads b.after.ramLimitMB without a guard, so a restart-less reply lacking 'after' throws inside the promise and the panel never reports the result.",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "'saved: ' + b.after.ramLimitMB + ' MB memory ('"
-          },
-          {
-            "sentence": "Refusal paths for Leave, Remove, Revoke and label changes are never provoked by tests, and the spec documents none of them; only contact block refusal is tested.",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "out.textContent = 'not left: ' + (said.error || 'no answer');"
-          },
-          {
-            "sentence": "ndMinted is assigned but never read: dead state, undocumented and not marked for removal.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "ndMinted = label;"
-          },
-          {
-            "sentence": "Test titles duplicate: 'For a relay, the detail marks no button as armed' repeats an earlier identical check and is not documented.",
-            "severity": 0.2,
-            "confidence": 0.6,
-            "quote": "test.run('For a relay, the detail marks no button as armed with a data attribute of its own'"
-          },
-          {
-            "sentence": "cdChanged is set but never read: dead state in the person detail, undocumented.",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "cdChanged = true;"
-          },
-          {
-            "sentence": "ndChanged is set in several places but never read, dead state undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "ndChanged = true;"
-          },
-          {
-            "sentence": "ndAllocTyped, a live input listener that updates the serves count, is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (t && t.classList && t.classList.contains('nd-alloc-ram')) ndAllocTyped(t);"
-          },
-          {
-            "sentence": "A test checks for a file named spirit/fuckingGarbage, an undocumented and oddly named requirement absent from the spec.",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "the contact detail requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell.factRow"
-          },
-          {
-            "sentence": "ndPeerPost calls spirit.peerPost without waiting on spirit.readyPromise, unlike every other verb, contrary to the spec's claim that verbs go through readyPromise.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "return spirit.peerPost(String(key), app, body, { answer: true });"
-          },
-          {
-            "sentence": "The person-detail's Forget and Block arming tests do not check that a press with no relay still reaches the element, so the 'two presses' test can pass when the drawn button is missing.",
-            "severity": 0.25,
-            "confidence": 0.4,
-            "quote": "const drawn = w2.document.getElementById('cd-block') || (armingFor(w2, 'Block') || {}).button;"
-          },
-          {
-            "sentence": "The spec names a 'forget' only for seats, but the 'forget' run for a relay goes through cdPeerAction and the relay's own remove path via ndRemove, so two undocumented forget routes exist.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "return ndPost('spirit/contact/script.js', 'forget', { publicKey: ndKey })"
-          },
-          {
-            "sentence": "Allocation display builds gb() values from undefined disc limits, showing NaN-like figures without a test for missing data.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "Math.round(Number(disc) / 1024 * 100) / 100) + ' GB'"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "ndMint (inviting a name, minting a token) is reachable through the panel's Invite button, is never documented in the spec, and no test drives it.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function ndMint(button) {"
+            },
+            {
+              "sentence": "ndAllocSave (saving memory and disc limits) is reachable and undocumented, and no test presses Save.",
+              "severity": 0.55,
+              "confidence": 0.75,
+              "quote": "function ndAllocSave(button) {"
+            },
+            {
+              "sentence": "The person's label change calls ndLabelProblem, which is defined only inside the relay panel closure, so cdInstance's change handler throws a ReferenceError and a person's label edit never saves.",
+              "severity": 0.8,
+              "confidence": 0.7,
+              "quote": "var bad = typed ? ndLabelProblem(typed) : '';"
+            },
+            {
+              "sentence": "ndSetRelayLabel (renaming the relay from the panel) is reachable and undocumented; the only rename test goes through the server, not this panel button.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "function ndSetRelayLabel(button) {"
+            },
+            {
+              "sentence": "The spec's garbage-argument requirement is unmet: no test feeds ndAllocMembers or the label checks odd values such as NaN, empty or non-string input.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "function ndAllocMembers(ramMB) {"
+            },
+            {
+              "sentence": "Label validation (ndLabelProblem) is never tested with an invalid label, and the rejection message is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "function ndLabelProblem(name) {"
+            },
+            {
+              "sentence": "The invite fixture uses expiresAt, but the script reads row.expires, so the test data does not match the script and expiry display is untested against real data.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "invites: [{ label: 'saint', expiresAt: '2099-01-01T00:00:00Z', invitedBy: 'andy' }]"
+            },
+            {
+              "sentence": "No test exercises the person (non-relay) My Label change path, so the ReferenceError above goes unnoticed.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "test.run('a label typed there is sent as spirit.contact.label with the relay\\'s key and the typed words'"
+            },
+            {
+              "sentence": "The doc says the relay's 'A face name' fold is judged on boot.js's shell at /face.html, but the test navigates to '/'.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "S.chrome.send('Page.navigate', { url: S.N.base + '/' });"
+            },
+            {
+              "sentence": "The Forget sloppy-test claims to check a relay this node owns in the world, but personWorld never provides an owned relay, so 'posts nothing' passes trivially.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "its run posts nothing to any relay, the one this node owns included: no seat is removed"
+            },
+            {
+              "sentence": "The success message reads b.after.ramLimitMB without a guard, so a restart-less reply lacking 'after' throws inside the promise and the panel never reports the result.",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "'saved: ' + b.after.ramLimitMB + ' MB memory ('"
+            },
+            {
+              "sentence": "Refusal paths for Leave, Remove, Revoke and label changes are never provoked by tests, and the spec documents none of them; only contact block refusal is tested.",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "out.textContent = 'not left: ' + (said.error || 'no answer');"
+            },
+            {
+              "sentence": "ndMinted is assigned but never read: dead state, undocumented and not marked for removal.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "ndMinted = label;"
+            },
+            {
+              "sentence": "Test titles duplicate: 'For a relay, the detail marks no button as armed' repeats an earlier identical check and is not documented.",
+              "severity": 0.2,
+              "confidence": 0.6,
+              "quote": "test.run('For a relay, the detail marks no button as armed with a data attribute of its own'"
+            },
+            {
+              "sentence": "cdChanged is set but never read: dead state in the person detail, undocumented.",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "cdChanged = true;"
+            },
+            {
+              "sentence": "ndChanged is set in several places but never read, dead state undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "ndChanged = true;"
+            },
+            {
+              "sentence": "ndAllocTyped, a live input listener that updates the serves count, is undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (t && t.classList && t.classList.contains('nd-alloc-ram')) ndAllocTyped(t);"
+            },
+            {
+              "sentence": "A test checks for a file named spirit/fuckingGarbage, an undocumented and oddly named requirement absent from the spec.",
+              "severity": 0.25,
+              "confidence": 0.5,
+              "quote": "the contact detail requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell.factRow"
+            },
+            {
+              "sentence": "ndPeerPost calls spirit.peerPost without waiting on spirit.readyPromise, unlike every other verb, contrary to the spec's claim that verbs go through readyPromise.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "return spirit.peerPost(String(key), app, body, { answer: true });"
+            },
+            {
+              "sentence": "The person-detail's Forget and Block arming tests do not check that a press with no relay still reaches the element, so the 'two presses' test can pass when the drawn button is missing.",
+              "severity": 0.25,
+              "confidence": 0.4,
+              "quote": "const drawn = w2.document.getElementById('cd-block') || (armingFor(w2, 'Block') || {}).button;"
+            },
+            {
+              "sentence": "The spec names a 'forget' only for seats, but the 'forget' run for a relay goes through cdPeerAction and the relay's own remove path via ndRemove, so two undocumented forget routes exist.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "return ndPost('spirit/contact/script.js', 'forget', { publicKey: ndKey })"
+            },
+            {
+              "sentence": "Allocation display builds gb() values from undefined disc limits, showing NaN-like figures without a test for missing data.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "Math.round(Number(disc) / 1024 * 100) / 100) + ' GB'"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,89 +1,91 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/elementHomeRules/script.js",
-        "hash": "2087d63b812d8e8f84e9b3f164977e71e72fef5445bda1e6dbb8d84054ba8c02",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796956177619,
-          "executionTime": 28023,
-          "tokensIn": 6246,
-          "tokensOut": 1154
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Only one of the per-file checks ('it names no shell/js') is tested; the other two per-file checks (spirit.elements reach, spirit.element stray reach) are neither tested nor documented",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "test.run('its code reaches no element through spirit.elements'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/elementHomeRules/script.js",
+          "hash": "2087d63b812d8e8f84e9b3f164977e71e72fef5445bda1e6dbb8d84054ba8c02",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796956177619,
+            "executionTime": 28023,
+            "tokensIn": 6246,
+            "tokensOut": 1154
           },
-          {
-            "sentence": "The whole-tree `every()` checks (no product script places elements by hand, no .elements reads, no shell/js, stray spirit.element reaches) are neither documented nor tested; the no-argument branch is never exercised",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (!arg) every();"
-          },
-          {
-            "sentence": "The doc does not document the checks' behavior: the rules about spirit.elements, spirit.element, and hand-placement are absent; only the shell/js rule is mentioned",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "it names no shell/js"
-          },
-          {
-            "sentence": "The test only plants a comment naming the old home; a code/string/non-js file naming it, the 'forbids' exemption, and the spirit.elements regex cases are not tested; the red case is sloppy",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "// it stood in"
-          },
-          {
-            "sentence": "The exported interface test only checks types; appliesTo behavior (always true) and the forbids list contents are not verified or documented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-          },
-          {
-            "sentence": "No test calls the module with garbage arguments (undefined, non-existent path, non-string, missing tools); no check on the full===''branch where nothing registers",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "else if (full) oneFile();"
-          },
-          {
-            "sentence": "Doc claims checks 'moved' from the general module and quotes goal text; this is not verified by any test. Doc's claim about the 'one general rules module' is unverifiable",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "its checks moved from the one general rules module"
-          },
-          {
-            "sentence": "The FORBIDS mechanism (unforbidden) and forbids names list, a reachable and untested feature, are not documented beyond the shape; the test passes forbids: {} so it is never exercised",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "function unforbidden(rel, text)"
-          },
-          {
-            "sentence": "The verdict helper returns null on missing title or exception, and the test treats null as false for the green case but the red case needs strict false; a thrown error would be hidden. Errors are not provoked by tests",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
-          },
-          {
-            "sentence": "Helper code in the script (gitIn, productScripts, unquoted, etc.) includes the 'floor' and `E.elementFiles` check requiring >100 files; this is undocumented and untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return E.elementFiles.length > 100 || false;"
-          },
-          {
-            "sentence": "Doc says the 'old name is built in the test', but the test also plants the keeps script and the spirit/run layout; the temp-folder cleanup and the third green test are not documented; the doc's two-requirement list omits the interface test",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "The old name is built in the test."
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Only one of the per-file checks ('it names no shell/js') is tested; the other two per-file checks (spirit.elements reach, spirit.element stray reach) are neither tested nor documented",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "test.run('its code reaches no element through spirit.elements'"
+            },
+            {
+              "sentence": "The whole-tree `every()` checks (no product script places elements by hand, no .elements reads, no shell/js, stray spirit.element reaches) are neither documented nor tested; the no-argument branch is never exercised",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "if (!arg) every();"
+            },
+            {
+              "sentence": "The doc does not document the checks' behavior: the rules about spirit.elements, spirit.element, and hand-placement are absent; only the shell/js rule is mentioned",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "it names no shell/js"
+            },
+            {
+              "sentence": "The test only plants a comment naming the old home; a code/string/non-js file naming it, the 'forbids' exemption, and the spirit.elements regex cases are not tested; the red case is sloppy",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "// it stood in"
+            },
+            {
+              "sentence": "The exported interface test only checks types; appliesTo behavior (always true) and the forbids list contents are not verified or documented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+            },
+            {
+              "sentence": "No test calls the module with garbage arguments (undefined, non-existent path, non-string, missing tools); no check on the full===''branch where nothing registers",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "else if (full) oneFile();"
+            },
+            {
+              "sentence": "Doc claims checks 'moved' from the general module and quotes goal text; this is not verified by any test. Doc's claim about the 'one general rules module' is unverifiable",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "its checks moved from the one general rules module"
+            },
+            {
+              "sentence": "The FORBIDS mechanism (unforbidden) and forbids names list, a reachable and untested feature, are not documented beyond the shape; the test passes forbids: {} so it is never exercised",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "function unforbidden(rel, text)"
+            },
+            {
+              "sentence": "The verdict helper returns null on missing title or exception, and the test treats null as false for the green case but the red case needs strict false; a thrown error would be hidden. Errors are not provoked by tests",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+            },
+            {
+              "sentence": "Helper code in the script (gitIn, productScripts, unquoted, etc.) includes the 'floor' and `E.elementFiles` check requiring >100 files; this is undocumented and untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return E.elementFiles.length > 100 || false;"
+            },
+            {
+              "sentence": "Doc says the 'old name is built in the test', but the test also plants the keeps script and the spirit/run layout; the temp-folder cleanup and the third green test are not documented; the doc's two-requirement list omits the interface test",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "The old name is built in the test."
+            }
+          ]
+        }
+      ]
+    }
   }
 }

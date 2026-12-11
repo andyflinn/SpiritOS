@@ -1,191 +1,193 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/peer/relay/key/script.js",
-        "hash": "392a214f8f004b9927b6c848db5fe2a64587f37db7592b5ec3883702dd1dac7d",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909749657,
-          "executionTime": 19370,
-          "tokensIn": 5060,
-          "tokensOut": 4519
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Most exported functions (normalizeUrl, byUrl, byKey, pinned, check, seat, unseat, setSeated, seatedUrls, seatLabel, listed, list, unlist, assertSeeds, keepFace, faceOf, acceptedKeys) have no test in the test file",
-            "severity": 0.9,
-            "confidence": 0.95,
-            "quote": "module.exports = { normalizeUrl: normalizeUrl, byUrl: byUrl, byKey: byKey, pinned: pinned, check: check,"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/peer/relay/key/script.js",
+          "hash": "392a214f8f004b9927b6c848db5fe2a64587f37db7592b5ec3883702dd1dac7d",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909749657,
+            "executionTime": 19370,
+            "tokensIn": 5060,
+            "tokensOut": 4519
           },
-          {
-            "sentence": "The spec documents only ownerSeat; the other exported functions are undocumented",
-            "severity": 0.8,
-            "confidence": 0.95,
-            "quote": "`ownerSeat(rootDir, url, label)`, what a"
-          },
-          {
-            "sentence": "Exported functions seat, unseat, listed, list, unlist, assertSeeds, keepFace, faceOf, seatLabel are reachable through the exported interface but not mentioned in the doc",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "seat: seat, unseat: unseat, setSeated: setSeated,"
-          },
-          {
-            "sentence": "No test calls any script function with garbage arguments (null, undefined, empty or non-string URL/key/label)",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "String(publicKey == null ? '' : publicKey).trim();"
-          },
-          {
-            "sentence": "Error paths are not provoked: keepFace's UNIQUE-constraint catch and rethrow, and seatLabel's catch around auth.loadIdentity, have no test",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "if (/UNIQUE/i.test(String(e && e.message))) return false; throw e;"
-          },
-          {
-            "sentence": "The label argument of ownerSeat is only checked for truthiness and never stored, yet the doc and API present it as meaningful; this is undocumented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (!String(label == null ? '' : label)) return false;"
-          },
-          {
-            "sentence": "accept silently clears the url of a previously pinned row for the same URL; this overwrite behavior is undocumented and untested",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (here && here.publicKey !== given) S.set(here.publicKey, { url: '' });"
-          },
-          {
-            "sentence": "setSeated(off) also sets faceable to false as a side effect, which is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "contactTable(rootDir).set(row.key, on ? { seated: true } : { seated: false, faceable: false });"
-          },
-          {
-            "sentence": "The ownerSeat label emptiness check is untested; no test covers an empty label returning false",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "function ownerSeat(rootDir, url, label) {"
-          },
-          {
-            "sentence": "Test 'it notes the seat' falls back to {} so a missing row silently yields a falsy result instead of a clear failure; sloppy assertion",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "W.a = nodeStore.open(W.home).contact.get(KEY_A) || {};"
-          },
-          {
-            "sentence": "seatLabel returns the node owner's identity name rather than a seat label, which is not documented and untested",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "try { return String(auth.loadIdentity(rootDir).name || ''); }"
-          },
-          {
-            "sentence": "assertSeeds writes keep and myLabel from seed data without validation, and this behavior is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "contactTable(rootDir).set(key, { keep: true, myLabel: String(s.label || '') });"
-          },
-          {
-            "sentence": "Test 'a relay row is there to report on' asserts only the return of accept and never checks a report; the redundant '|| false' masks nothing",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return relayKeys.accept(W.home, URL_A, KEY_A) === true || false;"
-          },
-          {
-            "sentence": "Test 'the report sets no star' passes vacuously when W.a is an empty object from a failed previous test, since {} is truthy and the guard does not catch it",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "if (!W.a) return false;"
-          },
-          {
-            "sentence": "Tests share mutable state (W.home, W.a, W.b) and depend on execution order; a failing earlier test cascades into later ones, undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!W.b) return false;"
-          },
-          {
-            "sentence": "seat has convoluted logic that returns the seated state of a row when setSeated returns false; no test covers it",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "function seat(rootDir, url) { return setSeated(rootDir, url, true) || !!(byUrl(rootDir, url) || {}).seated; }"
-          },
-          {
-            "sentence": "listed sorts on lastSeen and firstSeen, but accept never sets lastSeen, so the ordering tiebreaker is effectively dead and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "(a.firstSeen - b.firstSeen) || (a.lastSeen - b.lastSeen)"
-          },
-          {
-            "sentence": "list() dereferences row after accept without a null check, so a failed accept leads to a TypeError on row.myLabel, untested",
-            "severity": 0.6,
-            "confidence": 0.65,
-            "quote": "if (!row.myLabel && label && String(label) !== u) fields.myLabel = String(label);"
-          },
-          {
-            "sentence": "Test 'a report on a starred row still notes the seat' only checks seated and does not verify mine is kept, relying on the previous test's state",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return !!W.b.seated || false;"
-          },
-          {
-            "sentence": "The doc's claim 'any relay can say it' and 'a relay made mine by saying so' is not verified by a test that actually attempts to set mine via a report with differing labels or repeated reports",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "A report is the relay's own word, and any relay can say it."
-          },
-          {
-            "sentence": "The doc's 'must try to break' list is only partly exercised: no test covers a report for an unknown URL, which ownerSeat rejects via byUrl",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!row || row.seated) return false;"
-          },
-          {
-            "sentence": "ownerSeat returns false when the row is already seated, a no-op path that is neither tested nor documented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!row || row.seated) return false;"
-          },
-          {
-            "sentence": "byKey and rowFor return only relay rows, while byUrl does not, an asymmetry undocumented and untested",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return r && r.relay ? shaped(rootDir, r) : null;"
-          },
-          {
-            "sentence": "acceptedKeys and seatedUrls appear unused by this module's tests and may be dead code not marked for removal in the doc",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "function acceptedKeys(rootDir) {"
-          },
-          {
-            "sentence": "Test file defines test.after twice, one cleanup removing the temp folder and one removing W.home, with overlapping and undocumented cleanup",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "test.after(function () { try { if (W.home) nodeStore.open(W.home).close(); }"
-          },
-          {
-            "sentence": "Test silently swallows errors in cleanup with empty catch blocks, hiding failures",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "try { fs.rmSync(tempFolder.path('spirit/test/relayKeys'), { recursive: true, force: true }); } catch (e) {  }"
-          },
-          {
-            "sentence": "The spec header states the test holds one part of the module, but it does not list which exported functions remain untested or why",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "This test holds one part of it (goal/G41.30)."
-          },
-          {
-            "sentence": "Test 'a report takes no star away either' sets mine directly through nodeStore, bypassing the API, so the test does not check the real path",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "nodeStore.open(W.home).contact.set(KEY_B, { mine: true });"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Most exported functions (normalizeUrl, byUrl, byKey, pinned, check, seat, unseat, setSeated, seatedUrls, seatLabel, listed, list, unlist, assertSeeds, keepFace, faceOf, acceptedKeys) have no test in the test file",
+              "severity": 0.9,
+              "confidence": 0.95,
+              "quote": "module.exports = { normalizeUrl: normalizeUrl, byUrl: byUrl, byKey: byKey, pinned: pinned, check: check,"
+            },
+            {
+              "sentence": "The spec documents only ownerSeat; the other exported functions are undocumented",
+              "severity": 0.8,
+              "confidence": 0.95,
+              "quote": "`ownerSeat(rootDir, url, label)`, what a"
+            },
+            {
+              "sentence": "Exported functions seat, unseat, listed, list, unlist, assertSeeds, keepFace, faceOf, seatLabel are reachable through the exported interface but not mentioned in the doc",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "seat: seat, unseat: unseat, setSeated: setSeated,"
+            },
+            {
+              "sentence": "No test calls any script function with garbage arguments (null, undefined, empty or non-string URL/key/label)",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "String(publicKey == null ? '' : publicKey).trim();"
+            },
+            {
+              "sentence": "Error paths are not provoked: keepFace's UNIQUE-constraint catch and rethrow, and seatLabel's catch around auth.loadIdentity, have no test",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "if (/UNIQUE/i.test(String(e && e.message))) return false; throw e;"
+            },
+            {
+              "sentence": "The label argument of ownerSeat is only checked for truthiness and never stored, yet the doc and API present it as meaningful; this is undocumented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (!String(label == null ? '' : label)) return false;"
+            },
+            {
+              "sentence": "accept silently clears the url of a previously pinned row for the same URL; this overwrite behavior is undocumented and untested",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "if (here && here.publicKey !== given) S.set(here.publicKey, { url: '' });"
+            },
+            {
+              "sentence": "setSeated(off) also sets faceable to false as a side effect, which is undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "contactTable(rootDir).set(row.key, on ? { seated: true } : { seated: false, faceable: false });"
+            },
+            {
+              "sentence": "The ownerSeat label emptiness check is untested; no test covers an empty label returning false",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "function ownerSeat(rootDir, url, label) {"
+            },
+            {
+              "sentence": "Test 'it notes the seat' falls back to {} so a missing row silently yields a falsy result instead of a clear failure; sloppy assertion",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "W.a = nodeStore.open(W.home).contact.get(KEY_A) || {};"
+            },
+            {
+              "sentence": "seatLabel returns the node owner's identity name rather than a seat label, which is not documented and untested",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "try { return String(auth.loadIdentity(rootDir).name || ''); }"
+            },
+            {
+              "sentence": "assertSeeds writes keep and myLabel from seed data without validation, and this behavior is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "contactTable(rootDir).set(key, { keep: true, myLabel: String(s.label || '') });"
+            },
+            {
+              "sentence": "Test 'a relay row is there to report on' asserts only the return of accept and never checks a report; the redundant '|| false' masks nothing",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return relayKeys.accept(W.home, URL_A, KEY_A) === true || false;"
+            },
+            {
+              "sentence": "Test 'the report sets no star' passes vacuously when W.a is an empty object from a failed previous test, since {} is truthy and the guard does not catch it",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "if (!W.a) return false;"
+            },
+            {
+              "sentence": "Tests share mutable state (W.home, W.a, W.b) and depend on execution order; a failing earlier test cascades into later ones, undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!W.b) return false;"
+            },
+            {
+              "sentence": "seat has convoluted logic that returns the seated state of a row when setSeated returns false; no test covers it",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "function seat(rootDir, url) { return setSeated(rootDir, url, true) || !!(byUrl(rootDir, url) || {}).seated; }"
+            },
+            {
+              "sentence": "listed sorts on lastSeen and firstSeen, but accept never sets lastSeen, so the ordering tiebreaker is effectively dead and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "(a.firstSeen - b.firstSeen) || (a.lastSeen - b.lastSeen)"
+            },
+            {
+              "sentence": "list() dereferences row after accept without a null check, so a failed accept leads to a TypeError on row.myLabel, untested",
+              "severity": 0.6,
+              "confidence": 0.65,
+              "quote": "if (!row.myLabel && label && String(label) !== u) fields.myLabel = String(label);"
+            },
+            {
+              "sentence": "Test 'a report on a starred row still notes the seat' only checks seated and does not verify mine is kept, relying on the previous test's state",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return !!W.b.seated || false;"
+            },
+            {
+              "sentence": "The doc's claim 'any relay can say it' and 'a relay made mine by saying so' is not verified by a test that actually attempts to set mine via a report with differing labels or repeated reports",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "A report is the relay's own word, and any relay can say it."
+            },
+            {
+              "sentence": "The doc's 'must try to break' list is only partly exercised: no test covers a report for an unknown URL, which ownerSeat rejects via byUrl",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!row || row.seated) return false;"
+            },
+            {
+              "sentence": "ownerSeat returns false when the row is already seated, a no-op path that is neither tested nor documented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!row || row.seated) return false;"
+            },
+            {
+              "sentence": "byKey and rowFor return only relay rows, while byUrl does not, an asymmetry undocumented and untested",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return r && r.relay ? shaped(rootDir, r) : null;"
+            },
+            {
+              "sentence": "acceptedKeys and seatedUrls appear unused by this module's tests and may be dead code not marked for removal in the doc",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "function acceptedKeys(rootDir) {"
+            },
+            {
+              "sentence": "Test file defines test.after twice, one cleanup removing the temp folder and one removing W.home, with overlapping and undocumented cleanup",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "test.after(function () { try { if (W.home) nodeStore.open(W.home).close(); }"
+            },
+            {
+              "sentence": "Test silently swallows errors in cleanup with empty catch blocks, hiding failures",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "try { fs.rmSync(tempFolder.path('spirit/test/relayKeys'), { recursive: true, force: true }); } catch (e) {  }"
+            },
+            {
+              "sentence": "The spec header states the test holds one part of the module, but it does not list which exported functions remain untested or why",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "This test holds one part of it (goal/G41.30)."
+            },
+            {
+              "sentence": "Test 'a report takes no star away either' sets mine directly through nodeStore, bypassing the API, so the test does not check the real path",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "nodeStore.open(W.home).contact.set(KEY_B, { mine: true });"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

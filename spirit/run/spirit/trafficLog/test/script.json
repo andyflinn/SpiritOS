@@ -1,95 +1,97 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/trafficLog/script.js",
-        "hash": "f42d051830920d9270a257441ef3ba30ceb19847fa03f28ad3e58401579e0620",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796946742046,
-          "executionTime": 30962,
-          "tokensIn": 14143,
-          "tokensOut": 1371
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec says `at` is an ISO time, but the script and tests use a numeric millisecond timestamp (Number.isInteger(r.at)).",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "`at` an ISO time"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/trafficLog/script.js",
+          "hash": "f42d051830920d9270a257441ef3ba30ceb19847fa03f28ad3e58401579e0620",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796946742046,
+            "executionTime": 30962,
+            "tokensIn": 14143,
+            "tokensOut": 1371
           },
-          {
-            "sentence": "Spec says `since` is an ISO time and that a non-text `since` means from the start. The script accepts only a finite number and treats anything else as 0, and tests pass numbers.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "`since` (an ISO time) is a position"
-          },
-          {
-            "sentence": "No test passes garbage arguments, such as a non-object entry (string or number), arrays, or an object for `since`. Only a few limit values are tried. `since` with a non-number type is untested, although the spec claims it is handled.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "a `since` that is not text means from the start"
-          },
-          {
-            "sentence": "The script's `untaken()` applies no one-day cutoff itself. The filter is presumably inside nodeStore's tb.untaken(), so the script cannot be checked against the spec. The test covers it only indirectly.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "an arrival older than a day is left out"
-          },
-          {
-            "sentence": "Spec says anything that is not a number becomes 0 for status, ms, waitMs and attempts. The script also treats null as absent (left out), and `code` is kept only if truthy. Neither case is documented, and `code: ''` is untested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (entry.code) row.code = String(entry.code);"
-          },
-          {
-            "sentence": "The size() spec claims it counts the table and its indexes. The test only checks growth and a lower bound, so it is sloppy and the sloppiness is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "big >= 40 * 2000"
-          },
-          {
-            "sentence": "Errors in `append` (a failing store write) and in the `taken()` catch path returning 0 are never provoked by the tests. The test for a broken database never calls taken or untaken on the broken file.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "} catch (e) {\n      return 0;\n    }"
-          },
-          {
-            "sentence": "The module-level helper `historyOf` duplicates the logic of `foldTaken` and `takenSet`. `highestWritten` swallows errors. The duplication is not documented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "function historyOf(rootDir) {"
-          },
-          {
-            "sentence": "The test for the one-day cutoff in untaken only exercises one old row. The test file never shows the sloppy edge (boundary) of the one-day cutoff. The test title says arrivals show 'old,new' but the spec does not mention that arrivals ignore age.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "untaken leaves out an arrival older than a day"
-          },
-          {
-            "sentence": "`arrivals()` swallows errors from tb.byHash and tb.arrivals, and `rows.slice(0, limit)` is redundant given the limit is passed to the store. This is not documented, and the error paths are untested.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "try { rows = tb.arrivals(since, limit); } catch (e) { rows = []; }"
-          },
-          {
-            "sentence": "The statement that `taken` marks share one time later than every earlier row is only tested for a single call. The `stamp()` in `taken` is consumed even when nothing is marked, and this is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var at = stamp();\n    var marked = 0;"
-          },
-          {
-            "sentence": "Spec says a row 'a page was handed' carries takenAt, which is vague wording. `read()` re-sorts by `at`, but spec/tests do not say what happens with rows in the wrong order. The 'read in written order' test uses a clock going backwards, and the check passes only because of the stamp logic.",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "a row a page was handed carries `takenAt`"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec says `at` is an ISO time, but the script and tests use a numeric millisecond timestamp (Number.isInteger(r.at)).",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "`at` an ISO time"
+            },
+            {
+              "sentence": "Spec says `since` is an ISO time and that a non-text `since` means from the start. The script accepts only a finite number and treats anything else as 0, and tests pass numbers.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "`since` (an ISO time) is a position"
+            },
+            {
+              "sentence": "No test passes garbage arguments, such as a non-object entry (string or number), arrays, or an object for `since`. Only a few limit values are tried. `since` with a non-number type is untested, although the spec claims it is handled.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "a `since` that is not text means from the start"
+            },
+            {
+              "sentence": "The script's `untaken()` applies no one-day cutoff itself. The filter is presumably inside nodeStore's tb.untaken(), so the script cannot be checked against the spec. The test covers it only indirectly.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "an arrival older than a day is left out"
+            },
+            {
+              "sentence": "Spec says anything that is not a number becomes 0 for status, ms, waitMs and attempts. The script also treats null as absent (left out), and `code` is kept only if truthy. Neither case is documented, and `code: ''` is untested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (entry.code) row.code = String(entry.code);"
+            },
+            {
+              "sentence": "The size() spec claims it counts the table and its indexes. The test only checks growth and a lower bound, so it is sloppy and the sloppiness is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "big >= 40 * 2000"
+            },
+            {
+              "sentence": "Errors in `append` (a failing store write) and in the `taken()` catch path returning 0 are never provoked by the tests. The test for a broken database never calls taken or untaken on the broken file.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "} catch (e) {\n      return 0;\n    }"
+            },
+            {
+              "sentence": "The module-level helper `historyOf` duplicates the logic of `foldTaken` and `takenSet`. `highestWritten` swallows errors. The duplication is not documented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "function historyOf(rootDir) {"
+            },
+            {
+              "sentence": "The test for the one-day cutoff in untaken only exercises one old row. The test file never shows the sloppy edge (boundary) of the one-day cutoff. The test title says arrivals show 'old,new' but the spec does not mention that arrivals ignore age.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "untaken leaves out an arrival older than a day"
+            },
+            {
+              "sentence": "`arrivals()` swallows errors from tb.byHash and tb.arrivals, and `rows.slice(0, limit)` is redundant given the limit is passed to the store. This is not documented, and the error paths are untested.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "try { rows = tb.arrivals(since, limit); } catch (e) { rows = []; }"
+            },
+            {
+              "sentence": "The statement that `taken` marks share one time later than every earlier row is only tested for a single call. The `stamp()` in `taken` is consumed even when nothing is marked, and this is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var at = stamp();\n    var marked = 0;"
+            },
+            {
+              "sentence": "Spec says a row 'a page was handed' carries takenAt, which is vague wording. `read()` re-sorts by `at`, but spec/tests do not say what happens with rows in the wrong order. The 'read in written order' test uses a clock going backwards, and the check passes only because of the stamp logic.",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "a row a page was handed carries `takenAt`"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,179 +1,181 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/app/list/script.js",
-        "hash": "122a1545650f34a02d3814f87b8a477af12ff4940e8a59a49a4d380a2810a56a",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906721705,
-          "executionTime": 31154,
-          "tokensIn": 6821,
-          "tokensOut": 7187
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create with garbage arguments (missing or non-object opts, missing host, non-string search text).",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "var o = opts || {};"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/app/list/script.js",
+          "hash": "122a1545650f34a02d3814f87b8a477af12ff4940e8a59a49a4d380a2810a56a",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906721705,
+            "executionTime": 31154,
+            "tokensIn": 6821,
+            "tokensOut": 7187
           },
-          {
-            "sentence": "Spec says tiles are apps with element/script.js, but the script's tile filter gates on shellMount, and the test's TREE excludes runArguments instead; the documented rule matches neither the script nor the test.",
-            "severity": 0.8,
-            "confidence": 0.7,
-            "quote": "return face !== 'tiles' || !!(held && held.shellMount === true) ? 1 : 0;"
-          },
-          {
-            "sentence": "The servers filter predicate (active and nodeMount) is never verified by filtering rows; the test only counts filter buttons.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return !on || (row && row.active === true && row.nodeMount === true) ? 1 : 0;"
-          },
-          {
-            "sentence": "Watch subscription that refreshes the list on app-cache changes is neither documented in the spec nor tested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "var off = APPS().watch(function (key) { if (!key) list.refresh(); });"
-          },
-          {
-            "sentence": "Dropdown test only checks that shown keys are a subset of the tree, not that it lists every app, yet the spec says 'apps of the tree'.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "return (k.length > 1 && k.every(function (x) { return all.indexOf(x) !== -1; })) || false;"
-          },
-          {
-            "sentence": "Errors from keepAnswer are silently swallowed, hiding failed script loads.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "Tile press is wired to pick but never tested, and the spec does not mention it.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "tile: function (row, key) { return ANSWER['spirit/element/search/app/tile/script.js'].create(row, { press: function (r, k) { if (typeof o.pick === 'function') o.pick(r, k); } }); },"
-          },
-          {
-            "sentence": "The onFace option is undocumented and untested.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "onFace: function (f) { face = f; if (typeof o.onFace === 'function') o.onFace(f); },"
-          },
-          {
-            "sentence": "The placeholder text is hard-coded and neither documented nor tested.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "placeholder: 'choose an app…',"
-          },
-          {
-            "sentence": "The tiles filter is gated by a when() that always returns false, so it may never apply; this is undocumented and possibly dead code.",
-            "severity": 0.6,
-            "confidence": 0.5,
-            "quote": "{ name: 'tiles', when: function () { return false; }, test: function (row) {"
-          },
-          {
-            "sentence": "APPS() dereferences ANSWER['spirit/app/script.js'] without a guard, so create throws if that script has not loaded; no test or doc covers this.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "function APPS() { return ANSWER['spirit/app/script.js'].client; }"
-          },
-          {
-            "sentence": "A rejected s.searchApp promise is not handled in search(), so the list receives an unhandled error with no documented behavior.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "then(function (s) { return s.searchApp({ q: q }); })"
-          },
-          {
-            "sentence": "The spec claims a pane row has (de)activate buttons at its end, but the test only checks the field names, not the buttons.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "[{ field: 'active', label: '' }]"
-          },
-          {
-            "sentence": "The test's tile criterion excludes runArguments apps, a rule absent from the spec and not documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "tile: has(dir + '/element/script.js') && !(held && held.runArguments === true) };"
-          },
-          {
-            "sentence": "Redundant requireScript calls duplicate keepAnswer and have no catch, so rejections go unhandled.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "['spirit/element/search/script.js', 'spirit/element/search/app/row/script.js', 'spirit/element/search/app/tile/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
-          },
-          {
-            "sentence": "Destroy unsubscribes from the watch, but the test only checks the host is empty and never verifies the subscription is removed.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "destroy: function () { off(); list.destroy(); host.innerHTML = ''; },"
-          },
-          {
-            "sentence": "The empty-state message is neither documented nor tested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "empty: 'No app matches.',"
-          },
-          {
-            "sentence": "The search string is trimmed and coerced to String, but empty and whitespace-only input are never tested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var q = String((args && args.text) || '').trim();"
-          },
-          {
-            "sentence": "The visible option is passed through without being documented or tested.",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "visible: o.visible,"
-          },
-          {
-            "sentence": "The tile test's pass condition also passes when no app has a face, since an empty expected list still satisfies the check.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "return (!!ok && want.length < TREE.length) || false;"
-          },
-          {
-            "sentence": "Columns use the constructor option o.face, while the tiles filter uses the closure variable face updated by onFace; the two can disagree and this is untested.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "columns: [{ field: 'icon', label: '' }, { field: 'label', label: 'App', sort: 'text' }].concat(o.face === 'dropdown' ? [] : [{ field: 'active', label: '' }]),"
-          },
-          {
-            "sentence": "The search result's more flag is passed on but neither documented nor tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "more: !!(got && got.more)"
-          },
-          {
-            "sentence": "The refresh test checks only that app.search was called again after 800 ms, not that the list redraws.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "setTimeout(function () { r(window.asked.length > n); }, 800);"
-          },
-          {
-            "sentence": "The top-level requireScript call swallows all errors with an empty catch.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
-          },
-          {
-            "sentence": "The tile callback takes a key parameter that is never used.",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "tile: function (row, key) {"
-          },
-          {
-            "sentence": "The guard window.spirit && typeof requireScript is repeated before each keepAnswer call, which is redundant code.",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/app/script.js');"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create with garbage arguments (missing or non-object opts, missing host, non-string search text).",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "var o = opts || {};"
+            },
+            {
+              "sentence": "Spec says tiles are apps with element/script.js, but the script's tile filter gates on shellMount, and the test's TREE excludes runArguments instead; the documented rule matches neither the script nor the test.",
+              "severity": 0.8,
+              "confidence": 0.7,
+              "quote": "return face !== 'tiles' || !!(held && held.shellMount === true) ? 1 : 0;"
+            },
+            {
+              "sentence": "The servers filter predicate (active and nodeMount) is never verified by filtering rows; the test only counts filter buttons.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return !on || (row && row.active === true && row.nodeMount === true) ? 1 : 0;"
+            },
+            {
+              "sentence": "Watch subscription that refreshes the list on app-cache changes is neither documented in the spec nor tested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "var off = APPS().watch(function (key) { if (!key) list.refresh(); });"
+            },
+            {
+              "sentence": "Dropdown test only checks that shown keys are a subset of the tree, not that it lists every app, yet the spec says 'apps of the tree'.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "return (k.length > 1 && k.every(function (x) { return all.indexOf(x) !== -1; })) || false;"
+            },
+            {
+              "sentence": "Errors from keepAnswer are silently swallowed, hiding failed script loads.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "Tile press is wired to pick but never tested, and the spec does not mention it.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "tile: function (row, key) { return ANSWER['spirit/element/search/app/tile/script.js'].create(row, { press: function (r, k) { if (typeof o.pick === 'function') o.pick(r, k); } }); },"
+            },
+            {
+              "sentence": "The onFace option is undocumented and untested.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "onFace: function (f) { face = f; if (typeof o.onFace === 'function') o.onFace(f); },"
+            },
+            {
+              "sentence": "The placeholder text is hard-coded and neither documented nor tested.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "placeholder: 'choose an app…',"
+            },
+            {
+              "sentence": "The tiles filter is gated by a when() that always returns false, so it may never apply; this is undocumented and possibly dead code.",
+              "severity": 0.6,
+              "confidence": 0.5,
+              "quote": "{ name: 'tiles', when: function () { return false; }, test: function (row) {"
+            },
+            {
+              "sentence": "APPS() dereferences ANSWER['spirit/app/script.js'] without a guard, so create throws if that script has not loaded; no test or doc covers this.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "function APPS() { return ANSWER['spirit/app/script.js'].client; }"
+            },
+            {
+              "sentence": "A rejected s.searchApp promise is not handled in search(), so the list receives an unhandled error with no documented behavior.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "then(function (s) { return s.searchApp({ q: q }); })"
+            },
+            {
+              "sentence": "The spec claims a pane row has (de)activate buttons at its end, but the test only checks the field names, not the buttons.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "[{ field: 'active', label: '' }]"
+            },
+            {
+              "sentence": "The test's tile criterion excludes runArguments apps, a rule absent from the spec and not documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "tile: has(dir + '/element/script.js') && !(held && held.runArguments === true) };"
+            },
+            {
+              "sentence": "Redundant requireScript calls duplicate keepAnswer and have no catch, so rejections go unhandled.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "['spirit/element/search/script.js', 'spirit/element/search/app/row/script.js', 'spirit/element/search/app/tile/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+            },
+            {
+              "sentence": "Destroy unsubscribes from the watch, but the test only checks the host is empty and never verifies the subscription is removed.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "destroy: function () { off(); list.destroy(); host.innerHTML = ''; },"
+            },
+            {
+              "sentence": "The empty-state message is neither documented nor tested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "empty: 'No app matches.',"
+            },
+            {
+              "sentence": "The search string is trimmed and coerced to String, but empty and whitespace-only input are never tested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var q = String((args && args.text) || '').trim();"
+            },
+            {
+              "sentence": "The visible option is passed through without being documented or tested.",
+              "severity": 0.25,
+              "confidence": 0.5,
+              "quote": "visible: o.visible,"
+            },
+            {
+              "sentence": "The tile test's pass condition also passes when no app has a face, since an empty expected list still satisfies the check.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "return (!!ok && want.length < TREE.length) || false;"
+            },
+            {
+              "sentence": "Columns use the constructor option o.face, while the tiles filter uses the closure variable face updated by onFace; the two can disagree and this is untested.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "columns: [{ field: 'icon', label: '' }, { field: 'label', label: 'App', sort: 'text' }].concat(o.face === 'dropdown' ? [] : [{ field: 'active', label: '' }]),"
+            },
+            {
+              "sentence": "The search result's more flag is passed on but neither documented nor tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "more: !!(got && got.more)"
+            },
+            {
+              "sentence": "The refresh test checks only that app.search was called again after 800 ms, not that the list redraws.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "setTimeout(function () { r(window.asked.length > n); }, 800);"
+            },
+            {
+              "sentence": "The top-level requireScript call swallows all errors with an empty catch.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+            },
+            {
+              "sentence": "The tile callback takes a key parameter that is never used.",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "tile: function (row, key) {"
+            },
+            {
+              "sentence": "The guard window.spirit && typeof requireScript is repeated before each keepAnswer call, which is redundant code.",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/app/script.js');"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

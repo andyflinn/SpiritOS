@@ -1,191 +1,193 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/contact/ownerBadge/script.js",
-        "hash": "ed0a705d286854d191d74f3c74f2de2e609d03e5138621744ae06f0973275ccb",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796919619185,
-          "executionTime": 26861,
-          "tokensIn": 9802,
-          "tokensOut": 6208
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec says removal refuses seated relays with 409, but removeRelay only refuses owned ones and the test asserts a seated relay is removed (ok === true).",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "if (why) return { ok: false, status: 409, error: why };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/contact/ownerBadge/script.js",
+          "hash": "ed0a705d286854d191d74f3c74f2de2e609d03e5138621744ae06f0973275ccb",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796919619185,
+            "executionTime": 26861,
+            "tokensIn": 9802,
+            "tokensOut": 6208
           },
-          {
-            "sentence": "Spec says removalRefusal never removes an owned or seated relay, but removalRefusal checks only owned; seats are never consulted.",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "if (row && row.owned) return REFUSE_OWNED;"
-          },
-          {
-            "sentence": "Test title and spec contradict each other on seated relays: the test asserts seated removal succeeds while the spec says seated relays are refused (409).",
-            "severity": 0.75,
-            "confidence": 0.8,
-            "quote": "test.run('removeRelay refuses a relay this node owns, and takes one where it holds a seat off the list (goal/G49.55)'"
-          },
-          {
-            "sentence": "Dead code: the relay.refused branch is never reached (spec admits relayKeys.listed never sets refused) yet the doc does not mark it for removal.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "if (relay.refused) {\n          badge.refused = relay.refused;"
-          },
-          {
-            "sentence": "The failure path of ensureRelays (returns [] when assertSeeds throws) is not tested, and the doc does not mention it.",
-            "severity": 0.55,
-            "confidence": 0.75,
-            "quote": "try { relayKeys.assertSeeds(rootDir, SEED_RELAYS); }\n  catch (e) { return []; }"
-          },
-          {
-            "sentence": "Owned status in removeRelay is taken from caller-supplied opts, not from the relay's own state, so a caller can pass owned:false to remove an owned relay; undocumented and untested.",
-            "severity": 0.75,
-            "confidence": 0.7,
-            "quote": "row.owned = !!(opts && opts.owned);"
-          },
-          {
-            "sentence": "No test calls summarize with garbage or empty input (non-array rows, null entries).",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "function summarize(rows) {\n  var ownedUrls = rows.filter("
-          },
-          {
-            "sentence": "Spec claims probe signs nothing, but the test only counts requests and never verifies that no signing or write occurred.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "test.run('probe asks each listed relay for its card and signs nothing', 0.2, async function () {"
-          },
-          {
-            "sentence": "Spec says a count in place of the list is refused, but chooseUrl and summarize get no equivalent garbage tests; chooseUrl with non-array urls throws on indexOf.",
-            "severity": 0.6,
-            "confidence": 0.65,
-            "quote": "if (urls.indexOf(w) === -1) {"
-          },
-          {
-            "sentence": "No test calls probe with a non-function request or a request returning malformed answers, which the spec's 'garbage arguments' rule requires.",
-            "severity": 0.6,
-            "confidence": 0.65,
-            "quote": "return Promise.resolve()\n      .then(function () { return request(relay.url); })"
-          },
-          {
-            "sentence": "addRelay with an empty url (early return) is not tested nor documented.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "if (!u) return loadRelays(rootDir);"
-          },
-          {
-            "sentence": "The 'url never met, named without a key' test relies on relayKeys.list silently ignoring a missing key; addRelay has no key check and the test does not assert the mechanism, so the rule is sloppily tested.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "relayKeys.list(rootDir, u, label, relayKey);"
-          },
-          {
-            "sentence": "probe's catch swallows every error, including errors thrown while building the badge (e.g. seatLabel), and reports them as a down relay; this is not documented or tested.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": ".catch(function (err) {\n        var down = {"
-          },
-          {
-            "sentence": "Roll fields myLabel and claimedLabel from relayKeys.seatLabel are never asserted by any test.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "myLabel: relayKeys ? relayKeys.seatLabel(rootDir, relay.url) : '',"
-          },
-          {
-            "sentence": "The browser branch exports only three functions; this reachable exported interface is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "} else if (typeof window !== 'undefined') {\n  if (typeof module !== 'undefined' && module) module.exports = {\n    normalizeUrl: normalizeUrl,\n    removalRefusal: removalRefusal,\n    isPublicRelay: isPublicRelay,\n  };"
-          },
-          {
-            "sentence": "Tests share mutable state through W.home and P across test cases, so they depend on run order; this is undocumented.",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "const W = { home: null };"
-          },
-          {
-            "sentence": "loadRelays swallows all errors, so a broken relayKeys module is indistinguishable from an empty list; the doc calls it only 'cannot be read' and does not mention this.",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "function loadRelays(rootDir) {\n  try { return relayKeys.listed(rootDir); }\n  catch (e) { return []; }"
-          },
-          {
-            "sentence": "The error message 'key required' for a missing url is misleading and undocumented; the doc says 'no url (400)'.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (!u) return { ok: false, status: 400, error: 'key required' };"
-          },
-          {
-            "sentence": "Spec says a claim appends its relay under the key learned, yet addRelay never verifies the key matches the relay, and no test covers a mismatched key.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "function addRelay(rootDir, url, label, relayKey) {"
-          },
-          {
-            "sentence": "Spec says a relay's owned/seated status is checked, but the owned status used for removal never comes from the list, and the doc does not mention the opts parameter.",
-            "severity": 0.5,
-            "confidence": 0.45,
-            "quote": "function removeRelay(rootDir, url, opts) {"
-          },
-          {
-            "sentence": "hasSeat depends on relayKeys.normalizeUrl, which the script never verifies exists; a missing function would silently mark every relay down, and no test covers it.",
-            "severity": 0.5,
-            "confidence": 0.45,
-            "quote": "return !!(relayKeys && seated[relayKeys.normalizeUrl(url)]);"
-          },
-          {
-            "sentence": "removalRefusal accepts bare strings as rows, an undocumented input shape that is also untested as a row form except in one test.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "var row = relays.filter(function (r) { return normalizeUrl(String((r && r.url) || r || '')) === going; })[0] || null;"
-          },
-          {
-            "sentence": "Exported SEED_RELAYS and KEPT_RELAY are mutable objects; the doc does not warn that callers can alter the kept relay.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "KEPT_RELAY: KEPT_RELAY,\n    SEED_RELAYS: SEED_RELAYS,"
-          },
-          {
-            "sentence": "Doc line 'owned relays never removed' is untrue for removeRelay: owned status depends on the caller's opts, not the list, so the stated rule depends on an input the doc does not describe.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "'you cannot remove a relay you own'"
-          },
-          {
-            "sentence": "Test for 'the seed asserted again at the next boot' passes if ensureRelays fails silently with [] only when configuredUrls already holds it; the failure path is hidden and not distinguished.",
-            "severity": 0.35,
-            "confidence": 0.35,
-            "quote": "return (rows.length === 1 && short(B.configuredUrls(W.home)) === short([KEPT])) || false;"
-          },
-          {
-            "sentence": "Doc says a seat held makes a relay claimed, but the seat is also taken from relayKeys.seatedUrls without a test of seats in the roll; partially untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "relayKeys.seatedUrls(rootDir).forEach(function (u) { seated[u] = true; });"
-          },
-          {
-            "sentence": "The test 'a list that cannot be read' writes a file in scratch, but the doc does not mention its file-based mechanism; the test also never verifies loadRelays returns no relays for a missing home.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "fs.writeFileSync(notAHome, 'not a folder');"
-          },
-          {
-            "sentence": "Doc claims removal refuses an unknown url with 404, but the 404 check runs after the empty-url check only; ordering of the 400 check relative to row building is not documented or tested for a list that fails to load.",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "if (!u) return { ok: false, status: 400, error: 'key required' };"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec says removal refuses seated relays with 409, but removeRelay only refuses owned ones and the test asserts a seated relay is removed (ok === true).",
+              "severity": 0.9,
+              "confidence": 0.9,
+              "quote": "if (why) return { ok: false, status: 409, error: why };"
+            },
+            {
+              "sentence": "Spec says removalRefusal never removes an owned or seated relay, but removalRefusal checks only owned; seats are never consulted.",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "if (row && row.owned) return REFUSE_OWNED;"
+            },
+            {
+              "sentence": "Test title and spec contradict each other on seated relays: the test asserts seated removal succeeds while the spec says seated relays are refused (409).",
+              "severity": 0.75,
+              "confidence": 0.8,
+              "quote": "test.run('removeRelay refuses a relay this node owns, and takes one where it holds a seat off the list (goal/G49.55)'"
+            },
+            {
+              "sentence": "Dead code: the relay.refused branch is never reached (spec admits relayKeys.listed never sets refused) yet the doc does not mark it for removal.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "if (relay.refused) {\n          badge.refused = relay.refused;"
+            },
+            {
+              "sentence": "The failure path of ensureRelays (returns [] when assertSeeds throws) is not tested, and the doc does not mention it.",
+              "severity": 0.55,
+              "confidence": 0.75,
+              "quote": "try { relayKeys.assertSeeds(rootDir, SEED_RELAYS); }\n  catch (e) { return []; }"
+            },
+            {
+              "sentence": "Owned status in removeRelay is taken from caller-supplied opts, not from the relay's own state, so a caller can pass owned:false to remove an owned relay; undocumented and untested.",
+              "severity": 0.75,
+              "confidence": 0.7,
+              "quote": "row.owned = !!(opts && opts.owned);"
+            },
+            {
+              "sentence": "No test calls summarize with garbage or empty input (non-array rows, null entries).",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "function summarize(rows) {\n  var ownedUrls = rows.filter("
+            },
+            {
+              "sentence": "Spec claims probe signs nothing, but the test only counts requests and never verifies that no signing or write occurred.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "test.run('probe asks each listed relay for its card and signs nothing', 0.2, async function () {"
+            },
+            {
+              "sentence": "Spec says a count in place of the list is refused, but chooseUrl and summarize get no equivalent garbage tests; chooseUrl with non-array urls throws on indexOf.",
+              "severity": 0.6,
+              "confidence": 0.65,
+              "quote": "if (urls.indexOf(w) === -1) {"
+            },
+            {
+              "sentence": "No test calls probe with a non-function request or a request returning malformed answers, which the spec's 'garbage arguments' rule requires.",
+              "severity": 0.6,
+              "confidence": 0.65,
+              "quote": "return Promise.resolve()\n      .then(function () { return request(relay.url); })"
+            },
+            {
+              "sentence": "addRelay with an empty url (early return) is not tested nor documented.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "if (!u) return loadRelays(rootDir);"
+            },
+            {
+              "sentence": "The 'url never met, named without a key' test relies on relayKeys.list silently ignoring a missing key; addRelay has no key check and the test does not assert the mechanism, so the rule is sloppily tested.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "relayKeys.list(rootDir, u, label, relayKey);"
+            },
+            {
+              "sentence": "probe's catch swallows every error, including errors thrown while building the badge (e.g. seatLabel), and reports them as a down relay; this is not documented or tested.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": ".catch(function (err) {\n        var down = {"
+            },
+            {
+              "sentence": "Roll fields myLabel and claimedLabel from relayKeys.seatLabel are never asserted by any test.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "myLabel: relayKeys ? relayKeys.seatLabel(rootDir, relay.url) : '',"
+            },
+            {
+              "sentence": "The browser branch exports only three functions; this reachable exported interface is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "} else if (typeof window !== 'undefined') {\n  if (typeof module !== 'undefined' && module) module.exports = {\n    normalizeUrl: normalizeUrl,\n    removalRefusal: removalRefusal,\n    isPublicRelay: isPublicRelay,\n  };"
+            },
+            {
+              "sentence": "Tests share mutable state through W.home and P across test cases, so they depend on run order; this is undocumented.",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "const W = { home: null };"
+            },
+            {
+              "sentence": "loadRelays swallows all errors, so a broken relayKeys module is indistinguishable from an empty list; the doc calls it only 'cannot be read' and does not mention this.",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "function loadRelays(rootDir) {\n  try { return relayKeys.listed(rootDir); }\n  catch (e) { return []; }"
+            },
+            {
+              "sentence": "The error message 'key required' for a missing url is misleading and undocumented; the doc says 'no url (400)'.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (!u) return { ok: false, status: 400, error: 'key required' };"
+            },
+            {
+              "sentence": "Spec says a claim appends its relay under the key learned, yet addRelay never verifies the key matches the relay, and no test covers a mismatched key.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "function addRelay(rootDir, url, label, relayKey) {"
+            },
+            {
+              "sentence": "Spec says a relay's owned/seated status is checked, but the owned status used for removal never comes from the list, and the doc does not mention the opts parameter.",
+              "severity": 0.5,
+              "confidence": 0.45,
+              "quote": "function removeRelay(rootDir, url, opts) {"
+            },
+            {
+              "sentence": "hasSeat depends on relayKeys.normalizeUrl, which the script never verifies exists; a missing function would silently mark every relay down, and no test covers it.",
+              "severity": 0.5,
+              "confidence": 0.45,
+              "quote": "return !!(relayKeys && seated[relayKeys.normalizeUrl(url)]);"
+            },
+            {
+              "sentence": "removalRefusal accepts bare strings as rows, an undocumented input shape that is also untested as a row form except in one test.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "var row = relays.filter(function (r) { return normalizeUrl(String((r && r.url) || r || '')) === going; })[0] || null;"
+            },
+            {
+              "sentence": "Exported SEED_RELAYS and KEPT_RELAY are mutable objects; the doc does not warn that callers can alter the kept relay.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "KEPT_RELAY: KEPT_RELAY,\n    SEED_RELAYS: SEED_RELAYS,"
+            },
+            {
+              "sentence": "Doc line 'owned relays never removed' is untrue for removeRelay: owned status depends on the caller's opts, not the list, so the stated rule depends on an input the doc does not describe.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "'you cannot remove a relay you own'"
+            },
+            {
+              "sentence": "Test for 'the seed asserted again at the next boot' passes if ensureRelays fails silently with [] only when configuredUrls already holds it; the failure path is hidden and not distinguished.",
+              "severity": 0.35,
+              "confidence": 0.35,
+              "quote": "return (rows.length === 1 && short(B.configuredUrls(W.home)) === short([KEPT])) || false;"
+            },
+            {
+              "sentence": "Doc says a seat held makes a relay claimed, but the seat is also taken from relayKeys.seatedUrls without a test of seats in the roll; partially untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "relayKeys.seatedUrls(rootDir).forEach(function (u) { seated[u] = true; });"
+            },
+            {
+              "sentence": "The test 'a list that cannot be read' writes a file in scratch, but the doc does not mention its file-based mechanism; the test also never verifies loadRelays returns no relays for a missing home.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "fs.writeFileSync(notAHome, 'not a folder');"
+            },
+            {
+              "sentence": "Doc claims removal refuses an unknown url with 404, but the 404 check runs after the empty-url check only; ordering of the 400 check relative to row building is not documented or tested for a list that fails to load.",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "if (!u) return { ok: false, status: 400, error: 'key required' };"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

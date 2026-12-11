@@ -1,191 +1,193 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/job/client/script.js",
-        "hash": "40931f3366d2e1a6b8bdf55e7f170da720cdafc00c01377f8a11dfb7ca76a3f5",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909086166,
-          "executionTime": 23669,
-          "tokensIn": 6323,
-          "tokensOut": 5223
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "hear(fn) is exposed and reachable but no test calls it.",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "hear: hear,"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/job/client/script.js",
+          "hash": "40931f3366d2e1a6b8bdf55e7f170da720cdafc00c01377f8a11dfb7ca76a3f5",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909086166,
+            "executionTime": 23669,
+            "tokensIn": 6323,
+            "tokensOut": 5223
           },
-          {
-            "sentence": "The exposed hear(fn) reader is not listed in the doc's reads.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "hear: hear,"
-          },
-          {
-            "sentence": "hear swallows listener exceptions silently; the swallowing is neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "try { h(job); } catch (e) {  }"
-          },
-          {
-            "sentence": "hear with a non-function returns a no-op, untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "if (typeof fn !== 'function') return function () {};"
-          },
-          {
-            "sentence": "eventOf's JSON.stringify failure branch returns '' and is never provoked by any test (e.g. circular app object), and the doc does not mention it.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "try { return JSON.stringify(obj); } catch (e) { return ''; }"
-          },
-          {
-            "sentence": "The test expects a deleted job's watcher to hear undefined, a behaviour the doc never states.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "same(heard, [undefined])"
-          },
-          {
-            "sentence": "No test calls the job/events/watch/hear reads or onJob with garbage arguments such as null, numbers, objects or non-function watchers.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "watch: function (id, fn) {"
-          },
-          {
-            "sentence": "watch(id, fn) with a non-function fn silently ignores the call; untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "if (typeof fn === 'function') fn(v); });"
-          },
-          {
-            "sentence": "Doc says the test reads only through spirit.required.spirit.data.job.data, but the test reads through win.spirit.job.client and D (spirit.client).",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "The test reads through `spirit.required.spirit.data.job.data` alone."
-          },
-          {
-            "sentence": "The tests share one world and rely on earlier tests' state (j1, j2, spirit), so each test is order-dependent and sloppily isolated; the doc does not record this.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "let w = null;"
-          },
-          {
-            "sentence": "The fallback branch for a missing require (window.spirit.requireScript and client(got, OUT)) is never exercised by the test and is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-          },
-          {
-            "sentence": "Doc says another node's jobs are filed under that node, but no test checks this and the script shows no per-node filing.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "Another node's jobs are filed under that node."
-          },
-          {
-            "sentence": "hearers fire for jobs with no id, while the doc says a job with no id keeps nothing; this inconsistency is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "D.addTranslator({ onJob: function (job) { if (!job) return; hearers.slice()"
-          },
-          {
-            "sentence": "The test titled 'a job kept again without news of its own kind replaces the row' only checks status and event count, not the replaced row's data or merge behaviour.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (w.X.job('j1').status === 'done' && w.X.events('j1').length === 2) || false;"
-          },
-          {
-            "sentence": "The branch test checks only that branch is a string starting with 'spirit.job/', not that it matches the served node, so the doc claim 'under the node that served it' is unverified.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (typeof w.X.branch === 'string' && w.X.branch.indexOf(pre) === 0 && w.X.branch.length > pre.length) || false;"
-          },
-          {
-            "sentence": "The doc does not say that deletion notifies watchers; the test asserts it, and hear listeners are not notified on delete at all.",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "onDelete: function (gone) {"
-          },
-          {
-            "sentence": "The module.exports guard and the out-parameter path are untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-          },
-          {
-            "sentence": "The unused 'whole' parameter in the watch-by-function branch is sloppy dead code not marked for removal.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "return HOME.watch(JOBS, function (whole, v) { all(HOME.row(whole, JOBS), v); });"
-          },
-          {
-            "sentence": "The find test checks only a non-function argument, not garbage such as undefined or an object, and the doc does not say find returns null for garbage.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "w.X.find('not a function') === null"
-          },
-          {
-            "sentence": "events(id) with a non-string or garbage id is untested beyond '' and 'nope'.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "events: function (id) { var k = id ? HOME.get(EVENTS + '/' + id) : null;"
-          },
-          {
-            "sentence": "The doc omits that a job with a kind other than permanent and not spirit.fs takes its event from job.app, leaving that rule undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var obj = job.id === 'spirit.fs' ? (job.data && job.data.command) : job.kind === 'permanent' ? job.data : job.app;"
-          },
-          {
-            "sentence": "The test 'every job is kept as it came' checks only status, kind and fromNode, so 'as it came' is not verified for other fields.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "return (!!j && j.status === 'running' && j.kind === 'transient' && !('fromNode' in j)) || false;"
-          },
-          {
-            "sentence": "The permanent-job data merge in onJob is shallow Object.assign, which is not the doc's 'newest of each kind' for nested news; no test checks a nested overwrite.",
-            "severity": 0.5,
-            "confidence": 0.45,
-            "quote": "row.data = Object.assign({}, had.data, job.data || {});"
-          },
-          {
-            "sentence": "The unused 'whole' parameter in the watch-by-id branch is dead code not marked for removal.",
-            "severity": 0.2,
-            "confidence": 0.45,
-            "quote": "return HOME.watch(JOBS + '/' + id, function (whole, v) { if (typeof fn === 'function') fn(v); });"
-          },
-          {
-            "sentence": "The node-loading test passes if any object exists at spirit.job.client, so it does not verify the spirit/job/script.js load beyond a truthy check.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (!threw && !!X && typeof X === 'object') || false;"
-          },
-          {
-            "sentence": "The test for the window eviction does not check that the oldest kept event is the one dropped on the exact boundary with a permanent job; permanent-job event windows are untested.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "if (lines.length > EVENT_WINDOW) lines = lines.slice(lines.length - EVENT_WINDOW);"
-          },
-          {
-            "sentence": "The doc does not mention the translator call order (store translator first, hearers second) that the test implicitly depends on.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "D.addTranslator({ onJob: function (job) { if (!job) return;"
-          },
-          {
-            "sentence": "The eventWindow read is exposed as a numeric constant; no test checks its exposure as a constant and the doc does not name it as a read.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "eventWindow: EVENT_WINDOW,"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "hear(fn) is exposed and reachable but no test calls it.",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "hear: hear,"
+            },
+            {
+              "sentence": "The exposed hear(fn) reader is not listed in the doc's reads.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "hear: hear,"
+            },
+            {
+              "sentence": "hear swallows listener exceptions silently; the swallowing is neither documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "try { h(job); } catch (e) {  }"
+            },
+            {
+              "sentence": "hear with a non-function returns a no-op, untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "if (typeof fn !== 'function') return function () {};"
+            },
+            {
+              "sentence": "eventOf's JSON.stringify failure branch returns '' and is never provoked by any test (e.g. circular app object), and the doc does not mention it.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "try { return JSON.stringify(obj); } catch (e) { return ''; }"
+            },
+            {
+              "sentence": "The test expects a deleted job's watcher to hear undefined, a behaviour the doc never states.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "same(heard, [undefined])"
+            },
+            {
+              "sentence": "No test calls the job/events/watch/hear reads or onJob with garbage arguments such as null, numbers, objects or non-function watchers.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "watch: function (id, fn) {"
+            },
+            {
+              "sentence": "watch(id, fn) with a non-function fn silently ignores the call; untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "if (typeof fn === 'function') fn(v); });"
+            },
+            {
+              "sentence": "Doc says the test reads only through spirit.required.spirit.data.job.data, but the test reads through win.spirit.job.client and D (spirit.client).",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "The test reads through `spirit.required.spirit.data.job.data` alone."
+            },
+            {
+              "sentence": "The tests share one world and rely on earlier tests' state (j1, j2, spirit), so each test is order-dependent and sloppily isolated; the doc does not record this.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "let w = null;"
+            },
+            {
+              "sentence": "The fallback branch for a missing require (window.spirit.requireScript and client(got, OUT)) is never exercised by the test and is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+            },
+            {
+              "sentence": "Doc says another node's jobs are filed under that node, but no test checks this and the script shows no per-node filing.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "Another node's jobs are filed under that node."
+            },
+            {
+              "sentence": "hearers fire for jobs with no id, while the doc says a job with no id keeps nothing; this inconsistency is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "D.addTranslator({ onJob: function (job) { if (!job) return; hearers.slice()"
+            },
+            {
+              "sentence": "The test titled 'a job kept again without news of its own kind replaces the row' only checks status and event count, not the replaced row's data or merge behaviour.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (w.X.job('j1').status === 'done' && w.X.events('j1').length === 2) || false;"
+            },
+            {
+              "sentence": "The branch test checks only that branch is a string starting with 'spirit.job/', not that it matches the served node, so the doc claim 'under the node that served it' is unverified.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (typeof w.X.branch === 'string' && w.X.branch.indexOf(pre) === 0 && w.X.branch.length > pre.length) || false;"
+            },
+            {
+              "sentence": "The doc does not say that deletion notifies watchers; the test asserts it, and hear listeners are not notified on delete at all.",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "onDelete: function (gone) {"
+            },
+            {
+              "sentence": "The module.exports guard and the out-parameter path are untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+            },
+            {
+              "sentence": "The unused 'whole' parameter in the watch-by-function branch is sloppy dead code not marked for removal.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "return HOME.watch(JOBS, function (whole, v) { all(HOME.row(whole, JOBS), v); });"
+            },
+            {
+              "sentence": "The find test checks only a non-function argument, not garbage such as undefined or an object, and the doc does not say find returns null for garbage.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "w.X.find('not a function') === null"
+            },
+            {
+              "sentence": "events(id) with a non-string or garbage id is untested beyond '' and 'nope'.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "events: function (id) { var k = id ? HOME.get(EVENTS + '/' + id) : null;"
+            },
+            {
+              "sentence": "The doc omits that a job with a kind other than permanent and not spirit.fs takes its event from job.app, leaving that rule undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var obj = job.id === 'spirit.fs' ? (job.data && job.data.command) : job.kind === 'permanent' ? job.data : job.app;"
+            },
+            {
+              "sentence": "The test 'every job is kept as it came' checks only status, kind and fromNode, so 'as it came' is not verified for other fields.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "return (!!j && j.status === 'running' && j.kind === 'transient' && !('fromNode' in j)) || false;"
+            },
+            {
+              "sentence": "The permanent-job data merge in onJob is shallow Object.assign, which is not the doc's 'newest of each kind' for nested news; no test checks a nested overwrite.",
+              "severity": 0.5,
+              "confidence": 0.45,
+              "quote": "row.data = Object.assign({}, had.data, job.data || {});"
+            },
+            {
+              "sentence": "The unused 'whole' parameter in the watch-by-id branch is dead code not marked for removal.",
+              "severity": 0.2,
+              "confidence": 0.45,
+              "quote": "return HOME.watch(JOBS + '/' + id, function (whole, v) { if (typeof fn === 'function') fn(v); });"
+            },
+            {
+              "sentence": "The node-loading test passes if any object exists at spirit.job.client, so it does not verify the spirit/job/script.js load beyond a truthy check.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (!threw && !!X && typeof X === 'object') || false;"
+            },
+            {
+              "sentence": "The test for the window eviction does not check that the oldest kept event is the one dropped on the exact boundary with a permanent job; permanent-job event windows are untested.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "if (lines.length > EVENT_WINDOW) lines = lines.slice(lines.length - EVENT_WINDOW);"
+            },
+            {
+              "sentence": "The doc does not mention the translator call order (store translator first, hearers second) that the test implicitly depends on.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "D.addTranslator({ onJob: function (job) { if (!job) return;"
+            },
+            {
+              "sentence": "The eventWindow read is exposed as a numeric constant; no test checks its exposure as a constant and the doc does not name it as a read.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "eventWindow: EVENT_WINDOW,"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

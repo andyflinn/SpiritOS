@@ -1,196 +1,198 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/testReachRules/script.js",
-        "hash": "e8afba364752c667ee8f2b4cf81ced46348c21f2ab1bb151ecc376f325c2d5a5",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796973640311,
-          "executionTime": 29100,
-          "tokensIn": 5619,
-          "tokensOut": 1396
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/testReachRules/script.js",
+          "hash": "e8afba364752c667ee8f2b4cf81ced46348c21f2ab1bb151ecc376f325c2d5a5",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796973640311,
+            "executionTime": 29100,
+            "tokensIn": 5619,
+            "tokensOut": 1396
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec says each breaking call is its own check, named by file and line, quoting the box; script emits one check per file via test.over and never uses the line info (reaches computes line but only length is used)",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function (rel) { return reaches(rel).length === 0; }"
+            },
+            {
+              "sentence": "The 'never vacuous' requirement (more than 100 files scan) is not verified by any test of the rule module",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "the scan read every production module, more than a hundred files"
+            },
+            {
+              "sentence": "Spec requires a test of a path only in a comment (no load); no test plants a comment-only reference, so code() comment stripping is untested",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "A test path only in a comment, which is no load."
+            },
+            {
+              "sentence": "Spec says path.join(__dirname,'test',...) is caught; test only plants a literal path and a requireScript call, not a path.join require, and no import() case",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "A test file required through `path.join(__dirname, 'test', ...)`."
+            },
+            {
+              "sentence": "DEBUG.js exception (excepted function) is not tested and the spec exception is not exercised",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "function excepted(rel) { return rel === 'spirit/DEBUG/script.js' || rel.indexOf('spirit/DEBUG/') === 0; }"
+            },
+            {
+              "sentence": "No tests with garbage arguments (null, undefined, non-string, nonexistent file) to appliesTo/checks; missing file would throw in readSource",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8')"
+            },
+            {
+              "sentence": "Dead code: REPO, tools.spirit unused, and the early return `if (underTest(arg...)) return;` duplicates appliesTo; not marked for removal",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "const REPO = path.join(RUN, '..', '..');"
+            },
+            {
+              "sentence": "Spec says running a suite (spawn, execFile, fork) is not loading; no test for it, and the script only matches require/import/requireScript so it is implicit",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "Running a suite is not loading it"
+            },
+            {
+              "sentence": "Production-file definition (tracked, not vendored, not test folder) and git ls-files whole-tree mode untested; the test stubs only a file argument",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "files = execFileSync('git', ['ls-files', '--', '.']"
+            },
+            {
+              "sentence": "Spec says production files live under spirit/run/ and the script judges files relative to RUN; spec's description (spirit.js at spirit/script.js, old paths) is outdated vs script using tools.run and the REPO constant",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "A production file** is a tracked `.js` file under `spirit/run/`"
+            },
+            {
+              "sentence": "Test mocks tools.test.run/over so the real test harness is not exercised; the 'red' verdict test treats exceptions as false/null, sloppy; also rule test with the read-only plant uses require of fs not detected for 'test' names",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "try { v = await judge(f); } catch (e) { v = false; }"
+            },
+            {
+              "sentence": "The test and exported 'forbids' array is empty and 'own'/'resource' semantic is undocumented beyond values; argsAt limited to 400 chars and the regex handles only string pieces, undocumented limits (a variable path is missed)",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "i < open + 400"
+            },
+            {
+              "sentence": "Tests asserting a 'keeps' verdict via a planted require of './helper.js' don't verify the whole-tree vacuous guard or the relative path handling of arg",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const rel = path.relative(RUN, path.resolve("
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec says each breaking call is its own check, named by file and line, quoting the box; script emits one check per file via test.over and never uses the line info (reaches computes line but only length is used)",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "function (rel) { return reaches(rel).length === 0; }"
+        {
+          "script": "spirit/testicle/test/any/testReachRules/script.js",
+          "hash": "f807ac9b796a766db4f3347152798fcd834f70e9faabab6630af3017050038f2",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796956621064,
+            "executionTime": 30250,
+            "tokensIn": 5134,
+            "tokensOut": 1442
           },
-          {
-            "sentence": "The 'never vacuous' requirement (more than 100 files scan) is not verified by any test of the rule module",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "the scan read every production module, more than a hundred files"
-          },
-          {
-            "sentence": "Spec requires a test of a path only in a comment (no load); no test plants a comment-only reference, so code() comment stripping is untested",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "A test path only in a comment, which is no load."
-          },
-          {
-            "sentence": "Spec says path.join(__dirname,'test',...) is caught; test only plants a literal path and a requireScript call, not a path.join require, and no import() case",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "A test file required through `path.join(__dirname, 'test', ...)`."
-          },
-          {
-            "sentence": "DEBUG.js exception (excepted function) is not tested and the spec exception is not exercised",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "function excepted(rel) { return rel === 'spirit/DEBUG/script.js' || rel.indexOf('spirit/DEBUG/') === 0; }"
-          },
-          {
-            "sentence": "No tests with garbage arguments (null, undefined, non-string, nonexistent file) to appliesTo/checks; missing file would throw in readSource",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8')"
-          },
-          {
-            "sentence": "Dead code: REPO, tools.spirit unused, and the early return `if (underTest(arg...)) return;` duplicates appliesTo; not marked for removal",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "const REPO = path.join(RUN, '..', '..');"
-          },
-          {
-            "sentence": "Spec says running a suite (spawn, execFile, fork) is not loading; no test for it, and the script only matches require/import/requireScript so it is implicit",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "Running a suite is not loading it"
-          },
-          {
-            "sentence": "Production-file definition (tracked, not vendored, not test folder) and git ls-files whole-tree mode untested; the test stubs only a file argument",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "files = execFileSync('git', ['ls-files', '--', '.']"
-          },
-          {
-            "sentence": "Spec says production files live under spirit/run/ and the script judges files relative to RUN; spec's description (spirit.js at spirit/script.js, old paths) is outdated vs script using tools.run and the REPO constant",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "A production file** is a tracked `.js` file under `spirit/run/`"
-          },
-          {
-            "sentence": "Test mocks tools.test.run/over so the real test harness is not exercised; the 'red' verdict test treats exceptions as false/null, sloppy; also rule test with the read-only plant uses require of fs not detected for 'test' names",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "try { v = await judge(f); } catch (e) { v = false; }"
-          },
-          {
-            "sentence": "The test and exported 'forbids' array is empty and 'own'/'resource' semantic is undocumented beyond values; argsAt limited to 400 chars and the regex handles only string pieces, undocumented limits (a variable path is missed)",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "i < open + 400"
-          },
-          {
-            "sentence": "Tests asserting a 'keeps' verdict via a planted require of './helper.js' don't verify the whole-tree vacuous guard or the relative path handling of arg",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const rel = path.relative(RUN, path.resolve("
-          }
-        ]
-      },
-      {
-        "script": "spirit/testicle/test/any/testReachRules/script.js",
-        "hash": "f807ac9b796a766db4f3347152798fcd834f70e9faabab6630af3017050038f2",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796956621064,
-          "executionTime": 30250,
-          "tokensIn": 5134,
-          "tokensOut": 1442
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The spec's 'what its test must try to break' list (path.join(__dirname,'test'), comment-only test path) is not covered: the test plants only a sibling require and a './test/script.js' require",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "plant(BREAKS, \"'use strict';\\nconst own = require('./test/script.js');"
-          },
-          {
-            "sentence": "Spec claims import() and spirit.requireScript() are caught; the LOADS regex has no requireScript alternative, so requireScript('.../test/...') calls escape (only the bare word 'require' matches via \\b, and 'requireScript(' does not match 'require\\s*\\(')",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "const LOADS = /\\b(require|import|readFileSync|createReadStream|readFile)\\s*\\(/g;"
-          },
-          {
-            "sentence": "Spec says each breaking call is its own check named by file and line; the script emits one test.over check over files, and `line` and `call` are computed but never reported",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "out.push({ line: text.slice(0, m.index).split('\\n').length, call: m[1], path: named })"
-          },
-          {
-            "sentence": "The never-vacuous check (more than 100 files) is not tested by the test file; the test harness's T.run discards the body and it is never run",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "run: function (t, severity, body) { kept.push({ title: t, body: body }); }"
-          },
-          {
-            "sentence": "No test for the DEBUG exception (spirit/DEBUG/ excluded), nor for vendored folders or the production() filter",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function excepted(rel) { return rel === 'spirit/DEBUG/script.js' || rel.indexOf('spirit/DEBUG/') === 0; }"
-          },
-          {
-            "sentence": "No test with garbage arguments (null/undefined/non-string to appliesTo or checks; nonexistent file path)",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "RULE.appliesTo('spirit/fs/script.js') === true"
-          },
-          {
-            "sentence": "The exact path.join-style joining and comment stripping (code()) and the argsAt 400-char cutoff are untested and undocumented; the long-argument truncation is a hidden limit",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "i < open + 400"
-          },
-          {
-            "sentence": "Spec says running a suite via spawn/execFile/fork is not asked; no test, and the regex catches only listed calls, so the claim is unverified",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "Running a suite is not loading it"
-          },
-          {
-            "sentence": "The git ls-files scan path (no arg) and the file-argument path are not exercised by tests; the planted run uses only an explicit arg",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "execFileSync('git', ['ls-files', '--', '.']"
-          },
-          {
-            "sentence": "Spec says each check quotes the box; the title is a short phrase and the box text is not quoted",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "'no production module loads or requires a test file'"
-          },
-          {
-            "sentence": "The mock `over` swallows judge exceptions as false, so the red verdict can come from an error rather than a detected load; the BREAKS test is sloppy and the doc does not state this",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "try { v = await judge(f); } catch (e) { v = false; }"
-          },
-          {
-            "sentence": "Unused/dead code: the `forbids` array is empty and unused; `SPIRIT.requireScript` import and `ARGS` are redundant, with the duplicate underTest(arg) check after appliesTo",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const FORBIDS_NAMES = [];"
-          },
-          {
-            "sentence": "The spec says the doc is for 'a file under spirit/run/' but the script only judges whatever git ls-files returns relative to RUN. The 'import()' detection is unverified, and the verdict mock treats an evaluation error as null, hiding failures",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The spec's 'what its test must try to break' list (path.join(__dirname,'test'), comment-only test path) is not covered: the test plants only a sibling require and a './test/script.js' require",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "plant(BREAKS, \"'use strict';\\nconst own = require('./test/script.js');"
+            },
+            {
+              "sentence": "Spec claims import() and spirit.requireScript() are caught; the LOADS regex has no requireScript alternative, so requireScript('.../test/...') calls escape (only the bare word 'require' matches via \\b, and 'requireScript(' does not match 'require\\s*\\(')",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "const LOADS = /\\b(require|import|readFileSync|createReadStream|readFile)\\s*\\(/g;"
+            },
+            {
+              "sentence": "Spec says each breaking call is its own check named by file and line; the script emits one test.over check over files, and `line` and `call` are computed but never reported",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "out.push({ line: text.slice(0, m.index).split('\\n').length, call: m[1], path: named })"
+            },
+            {
+              "sentence": "The never-vacuous check (more than 100 files) is not tested by the test file; the test harness's T.run discards the body and it is never run",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "run: function (t, severity, body) { kept.push({ title: t, body: body }); }"
+            },
+            {
+              "sentence": "No test for the DEBUG exception (spirit/DEBUG/ excluded), nor for vendored folders or the production() filter",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function excepted(rel) { return rel === 'spirit/DEBUG/script.js' || rel.indexOf('spirit/DEBUG/') === 0; }"
+            },
+            {
+              "sentence": "No test with garbage arguments (null/undefined/non-string to appliesTo or checks; nonexistent file path)",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "RULE.appliesTo('spirit/fs/script.js') === true"
+            },
+            {
+              "sentence": "The exact path.join-style joining and comment stripping (code()) and the argsAt 400-char cutoff are untested and undocumented; the long-argument truncation is a hidden limit",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "i < open + 400"
+            },
+            {
+              "sentence": "Spec says running a suite via spawn/execFile/fork is not asked; no test, and the regex catches only listed calls, so the claim is unverified",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "Running a suite is not loading it"
+            },
+            {
+              "sentence": "The git ls-files scan path (no arg) and the file-argument path are not exercised by tests; the planted run uses only an explicit arg",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "execFileSync('git', ['ls-files', '--', '.']"
+            },
+            {
+              "sentence": "Spec says each check quotes the box; the title is a short phrase and the box text is not quoted",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "'no production module loads or requires a test file'"
+            },
+            {
+              "sentence": "The mock `over` swallows judge exceptions as false, so the red verdict can come from an error rather than a detected load; the BREAKS test is sloppy and the doc does not state this",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "try { v = await judge(f); } catch (e) { v = false; }"
+            },
+            {
+              "sentence": "Unused/dead code: the `forbids` array is empty and unused; `SPIRIT.requireScript` import and `ARGS` are redundant, with the duplicate underTest(arg) check after appliesTo",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const FORBIDS_NAMES = [];"
+            },
+            {
+              "sentence": "The spec says the doc is for 'a file under spirit/run/' but the script only judges whatever git ls-files returns relative to RUN. The 'import()' detection is unverified, and the verdict mock treats an evaluation error as null, hiding failures",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

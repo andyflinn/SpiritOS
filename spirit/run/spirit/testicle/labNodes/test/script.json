@@ -1,185 +1,187 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/labNodes/script.js",
-        "hash": "93e0ec46a7139d2e0796c6c3362206f26c28e45c8f9e0c6fa551269f502dfa45",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796910983482,
-          "executionTime": 15666,
-          "tokensIn": 9317,
-          "tokensOut": 3681
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "seatMembers is exported but has no test and is not in the spec",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "seatMembers: seatMembers"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/labNodes/script.js",
+          "hash": "93e0ec46a7139d2e0796c6c3362206f26c28e45c8f9e0c6fa551269f502dfa45",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796910983482,
+            "executionTime": 15666,
+            "tokensIn": 9317,
+            "tokensOut": 3681
           },
-          {
-            "sentence": "handOut (async) is exported but no test calls it and the spec only documents handOutSync",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "module.exports = { handOut: handOut"
-          },
-          {
-            "sentence": "snapshot is exported and untested directly; the spec does not document it",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "snapshot: snapshot"
-          },
-          {
-            "sentence": "The relay pool is exported and the spec says 'nodes and relays', but no test or spec line covers handOutSync('relay')",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "relay: ['relay1', 'relay2']"
-          },
-          {
-            "sentence": "selfStarved throw path (holding every node and asking for one more) is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "throw new Error('this test holds every lab ' + kind"
-          },
-          {
-            "sentence": "Spec says release() only removes the lock, but it also stops the node process; undocumented and untested",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "function release(name) {\n  stopNode(name);"
-          },
-          {
-            "sentence": "Garbage kind argument: handOutSync with an unknown pool name throws 'no lab pool', untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (!POOLS[kind]) throw new Error('no lab pool ' + kind);"
-          },
-          {
-            "sentence": "seatMembers is never tested with garbage rows or a missing run path",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "(rows || []).forEach(function (r) { store.members.put("
-          },
-          {
-            "sentence": "Stale lock reclaim in tryLabLock is untested and undocumented; it deletes lock files",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (pid && !alive(pid) && age > LAB_LOCK_STALE_MS) { try { fs.unlinkSync(at); }"
-          },
-          {
-            "sentence": "process exit hook releasing held nodes is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "process.on('exit', function () { Array.from(held).forEach(release); });"
-          },
-          {
-            "sentence": "The fallback loop in handOutSync that skips a node that fails to reset is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "skip.push(name); console.error('lab: ' + name + ' could not be reset"
-          },
-          {
-            "sentence": "The spec's header says the file is at repo://lab/labNodes.js, but the test and spec title place it at spirit/testicle/labNodes/script.js",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "Once `repo://lab/labNodes.js`;"
-          },
-          {
-            "sentence": "No test calls the script functions with garbage arguments",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "function handOutSync(kind) {"
-          },
-          {
-            "sentence": "Stale node lock reclaim in tryLock is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (pid && alive(pid)) return false;"
-          },
-          {
-            "sentence": "The fallback loop in async handOut is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "} catch (e) { release(name); last = e; skip.push(name);"
-          },
-          {
-            "sentence": "cleanTree deletes untracked files with rmSync fallback; destructive behavior undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "left.forEach(function (rel) { fs.rmSync(path.join(dir, rel), { recursive: true, force: true }); });"
-          },
-          {
-            "sentence": "snapshot reuses the parent commit when the tree is unchanged; untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (parent && labGit(['rev-parse', parent + '^{tree}']) === tree) return parent;"
-          },
-          {
-            "sentence": "clearGitLocks forcibly deletes git lock files in the lab repo; undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "clearGitLocks(path.join(LAB_REPO, '.git'), ['index.lock', 'HEAD.lock'"
-          },
-          {
-            "sentence": "resetTree retry loop with sleepSync and 20 attempts is undocumented and untested",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "for (let i = 0; i < 20; i++) {"
-          },
-          {
-            "sentence": "addWorktree removes and force-removes an existing worktree directory; undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "git(['-C', LAB_REPO, 'worktree', 'remove', '--force', '--force', dir]);"
-          },
-          {
-            "sentence": "The spec does not mention the .lab.lock file or the <name>.pid files that the script writes under NODES",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "function pidPath(name) { return path.join(NODES, name + '.pid'); }"
-          },
-          {
-            "sentence": "Sloppy fallback: head becomes 'unknown' silently when the checkout HEAD cannot be read",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "try { head = git(['-C', REPO, 'rev-parse', 'HEAD']); } catch (e) { head = 'unknown'; }"
-          },
-          {
-            "sentence": "NESTED detection hardcodes the parent folder name 'node'; the spec does not document this rule",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "path.basename(path.dirname(HOME)) === 'node'"
-          },
-          {
-            "sentence": "The spec does not state that noteNode and the started callback record node pids",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "started: function (pid) { noteNode(name, pid); }"
-          },
-          {
-            "sentence": "Test 'release frees the node' uses '|| false' and checks only lock absence, not the stopped node process, so the release behavior is sloppily tested",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return !fs.existsSync(H.lock) || false;"
-          },
-          {
-            "sentence": "The hand-out test does not verify that the node holds the snapshot sha it reports; the spec's sha field is untested",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "H.lab.run === path.join(H.lab.root, 'spirit', 'run') && H.held === String(process.pid)"
-          },
-          {
-            "sentence": "The spec says no lab hands out nothing with 'no lab: ...', but the no-lab test only checks the sync path; async handOut with no lab is untested",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!FOUND) throw new Error('no lab: neither '"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "seatMembers is exported but has no test and is not in the spec",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "seatMembers: seatMembers"
+            },
+            {
+              "sentence": "handOut (async) is exported but no test calls it and the spec only documents handOutSync",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "module.exports = { handOut: handOut"
+            },
+            {
+              "sentence": "snapshot is exported and untested directly; the spec does not document it",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "snapshot: snapshot"
+            },
+            {
+              "sentence": "The relay pool is exported and the spec says 'nodes and relays', but no test or spec line covers handOutSync('relay')",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "relay: ['relay1', 'relay2']"
+            },
+            {
+              "sentence": "selfStarved throw path (holding every node and asking for one more) is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "throw new Error('this test holds every lab ' + kind"
+            },
+            {
+              "sentence": "Spec says release() only removes the lock, but it also stops the node process; undocumented and untested",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "function release(name) {\n  stopNode(name);"
+            },
+            {
+              "sentence": "Garbage kind argument: handOutSync with an unknown pool name throws 'no lab pool', untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (!POOLS[kind]) throw new Error('no lab pool ' + kind);"
+            },
+            {
+              "sentence": "seatMembers is never tested with garbage rows or a missing run path",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "(rows || []).forEach(function (r) { store.members.put("
+            },
+            {
+              "sentence": "Stale lock reclaim in tryLabLock is untested and undocumented; it deletes lock files",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (pid && !alive(pid) && age > LAB_LOCK_STALE_MS) { try { fs.unlinkSync(at); }"
+            },
+            {
+              "sentence": "process exit hook releasing held nodes is undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "process.on('exit', function () { Array.from(held).forEach(release); });"
+            },
+            {
+              "sentence": "The fallback loop in handOutSync that skips a node that fails to reset is undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "skip.push(name); console.error('lab: ' + name + ' could not be reset"
+            },
+            {
+              "sentence": "The spec's header says the file is at repo://lab/labNodes.js, but the test and spec title place it at spirit/testicle/labNodes/script.js",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "Once `repo://lab/labNodes.js`;"
+            },
+            {
+              "sentence": "No test calls the script functions with garbage arguments",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "function handOutSync(kind) {"
+            },
+            {
+              "sentence": "Stale node lock reclaim in tryLock is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "if (pid && alive(pid)) return false;"
+            },
+            {
+              "sentence": "The fallback loop in async handOut is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "} catch (e) { release(name); last = e; skip.push(name);"
+            },
+            {
+              "sentence": "cleanTree deletes untracked files with rmSync fallback; destructive behavior undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "left.forEach(function (rel) { fs.rmSync(path.join(dir, rel), { recursive: true, force: true }); });"
+            },
+            {
+              "sentence": "snapshot reuses the parent commit when the tree is unchanged; untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "if (parent && labGit(['rev-parse', parent + '^{tree}']) === tree) return parent;"
+            },
+            {
+              "sentence": "clearGitLocks forcibly deletes git lock files in the lab repo; undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "clearGitLocks(path.join(LAB_REPO, '.git'), ['index.lock', 'HEAD.lock'"
+            },
+            {
+              "sentence": "resetTree retry loop with sleepSync and 20 attempts is undocumented and untested",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "for (let i = 0; i < 20; i++) {"
+            },
+            {
+              "sentence": "addWorktree removes and force-removes an existing worktree directory; undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "git(['-C', LAB_REPO, 'worktree', 'remove', '--force', '--force', dir]);"
+            },
+            {
+              "sentence": "The spec does not mention the .lab.lock file or the <name>.pid files that the script writes under NODES",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "function pidPath(name) { return path.join(NODES, name + '.pid'); }"
+            },
+            {
+              "sentence": "Sloppy fallback: head becomes 'unknown' silently when the checkout HEAD cannot be read",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "try { head = git(['-C', REPO, 'rev-parse', 'HEAD']); } catch (e) { head = 'unknown'; }"
+            },
+            {
+              "sentence": "NESTED detection hardcodes the parent folder name 'node'; the spec does not document this rule",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "path.basename(path.dirname(HOME)) === 'node'"
+            },
+            {
+              "sentence": "The spec does not state that noteNode and the started callback record node pids",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "started: function (pid) { noteNode(name, pid); }"
+            },
+            {
+              "sentence": "Test 'release frees the node' uses '|| false' and checks only lock absence, not the stopped node process, so the release behavior is sloppily tested",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return !fs.existsSync(H.lock) || false;"
+            },
+            {
+              "sentence": "The hand-out test does not verify that the node holds the snapshot sha it reports; the spec's sha field is untested",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "H.lab.run === path.join(H.lab.root, 'spirit', 'run') && H.held === String(process.pid)"
+            },
+            {
+              "sentence": "The spec says no lab hands out nothing with 'no lab: ...', but the no-lab test only checks the sync path; async handOut with no lab is untested",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!FOUND) throw new Error('no lab: neither '"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

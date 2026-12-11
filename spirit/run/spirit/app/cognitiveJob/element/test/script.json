@@ -1,316 +1,318 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/cognitiveJob/element/script.js",
-        "hash": "aadfea5d57bc5b28d448b7277e1adca1dec97fb7a31d3cfc1c90862e29fc894a",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903586122,
-          "executionTime": 17933,
-          "tokensIn": 3246,
-          "tokensOut": 3499
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/cognitiveJob/element/script.js",
+          "hash": "aadfea5d57bc5b28d448b7277e1adca1dec97fb7a31d3cfc1c90862e29fc894a",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903586122,
+            "executionTime": 17933,
+            "tokensIn": 3246,
+            "tokensOut": 3499
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create with garbage arguments (null or undefined container, non-object opts, a container not in the DOM); the doc is silent on this.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "function create(container, opts) {"
+            },
+            {
+              "sentence": "The load-failure branch of create (sets 'The job editor could not be loaded.') is reachable through the exposed create but has no test and is not documented.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "function () { if (!gone) container.textContent = 'The job editor could not be loaded.'; }"
+            },
+            {
+              "sentence": "The gone flag guard, which stops a late-loading editor from mounting after destroy, is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (!gone) made = E.create(container, opts || {});"
+            },
+            {
+              "sentence": "The doc lists 'save' as forbidden in the face, but the test checks only 'saveFile', so a save function under another name passes.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)"
+            },
+            {
+              "sentence": "The doc's 'one that does not load the element' break case is untested: the test only greps source for the path, never confirms the editor script is actually loaded at runtime.",
+              "severity": 0.8,
+              "confidence": 0.7,
+              "quote": "/spirit\\/element\\/cognitiveJobEditor\\/script\\.js/.test(c)"
+            },
+            {
+              "sentence": "The defaulting of opts with '|| {}' is never exercised by a test and is not documented.",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "E.create(container, opts || {})"
+            },
+            {
+              "sentence": "The guard 'typeof made.destroy === \"function\"' in destroy has no test covering the case where the editor lacks destroy or was never loaded, and this is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (made && typeof made.destroy === 'function') made.destroy();"
+            },
+            {
+              "sentence": "The test named 'mounted, it shows the editor's file picker, a search field' describes a search field, but the selector checks an input whose id ends in 'text'; the doc calls it a picker. The name and the check disagree.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "test.run('mounted, it shows the editor\\'s file picker, a search field'"
+            },
+            {
+              "sentence": "Destroy-before-load (made is null) is untested, though the script explicitly handles it, and the doc does not mention it.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "made = null;"
+            },
+            {
+              "sentence": "The doc's claim that the face 'holds no editor of its own' is verified only by a regex over source text, which misses an editor drawn at runtime; no test checks the mounted DOM for a foreign editor.",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "!/CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)"
+            },
+            {
+              "sentence": "The helper code() returns '' on any read error, so the face-shell tests fail silently with no reason, and this masking is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function code(f) { try { return fs.readFileSync(f, 'utf8')"
+            },
+            {
+              "sentence": "readJson swallows parse and read errors and returns null, so the manifest test reports a false result instead of the cause; undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }"
+            },
+            {
+              "sentence": "The ev helper converts any evaluation error to null, so the create and destroy tests can fail or pass without reporting the thrown error; this is not documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const ev = function (expr) { return X.page.evaluate(expr).catch(function () { return null; }); };"
+            },
+            {
+              "sentence": "The after-hook swallows all cleanup errors in empty catch blocks, so leaked Chrome or node processes go unreported; this is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }"
+            },
+            {
+              "sentence": "The doc says the test 'must try to break' an app that does not load the element, but no test loads the face with the element request blocked or failing.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "test.run('its face is a shell: it loads the editor element"
+            },
+            {
+              "sentence": "The mounted-picker test uses an unanchored selector suffix match and never verifies it is the editor's picker rather than any text input inside the container.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "document.querySelector(\"#zzJob input[id$=text]\")"
+            },
+            {
+              "sentence": "The test skips silently (returns false) when Chrome is missing or the node is not up, so the browser-dependent tests report failure without a documented skip path.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!chrome) return false;"
+            },
+            {
+              "sentence": "The doc says the face 'loads the editor element' but the script never reports or checks that the loaded module exports create; a missing create would only surface at runtime and no test covers it.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (!gone) made = E.create(container, opts || {});"
+            },
+            {
+              "sentence": "The face's dependency on window.spirit.requireScript and readyPromise is not documented and is untested for absence.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "Promise.resolve(window.spirit.requireScript(EDITOR))"
+            },
+            {
+              "sentence": "The doc says the face's create answers { destroy }, but the test checks only the presence of a destroy function, not that the returned object has no other shape or that destroy is callable twice.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return !!window.__job && typeof window.__job.destroy === \"function\";"
+            },
+            {
+              "sentence": "The doc says the test must try to break an app that draws its own editor, yet the test calls the destroy case 'quick' and does not verify that destroy removes the editor's DOM, only the container's innerHTML.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return r === '' || false;"
+            },
+            {
+              "sentence": "The doc claims the icon and label are cw's to choose, yet the test checks only non-empty strings and does not document that the content is unchecked.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "m.label.length > 0"
+            },
+            {
+              "sentence": "The container is shared by id 'zzJob' and window.__job is global; a failed earlier run leaves state that can contaminate later tests, and this is not documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "c.id = \"zzJob\";"
+            },
+            {
+              "sentence": "The wait for the editor's picker uses H.until with a fixed WAIT, and a timeout yields false without a documented failure reason.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (await H.until(function () { return ev('!!document.querySelector(\"#zzJob input[id$=text]\")').then(Boolean); }, H.WAIT)) || false;"
+            },
+            {
+              "sentence": "The module exports only create; the doc does not state that destroy is not exported at module level or that no other items are exposed.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "module.exports = { create: create };"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create with garbage arguments (null or undefined container, non-object opts, a container not in the DOM); the doc is silent on this.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "function create(container, opts) {"
+        {
+          "script": "spirit/app/cognitiveJob/element/script.js",
+          "hash": "aadfea5d57bc5b28d448b7277e1adca1dec97fb7a31d3cfc1c90862e29fc894a",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796888153755,
+            "executionTime": 16480,
+            "tokensIn": 3246,
+            "tokensOut": 3531
           },
-          {
-            "sentence": "The load-failure branch of create (sets 'The job editor could not be loaded.') is reachable through the exposed create but has no test and is not documented.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "function () { if (!gone) container.textContent = 'The job editor could not be loaded.'; }"
-          },
-          {
-            "sentence": "The gone flag guard, which stops a late-loading editor from mounting after destroy, is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (!gone) made = E.create(container, opts || {});"
-          },
-          {
-            "sentence": "The doc lists 'save' as forbidden in the face, but the test checks only 'saveFile', so a save function under another name passes.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)"
-          },
-          {
-            "sentence": "The doc's 'one that does not load the element' break case is untested: the test only greps source for the path, never confirms the editor script is actually loaded at runtime.",
-            "severity": 0.8,
-            "confidence": 0.7,
-            "quote": "/spirit\\/element\\/cognitiveJobEditor\\/script\\.js/.test(c)"
-          },
-          {
-            "sentence": "The defaulting of opts with '|| {}' is never exercised by a test and is not documented.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "E.create(container, opts || {})"
-          },
-          {
-            "sentence": "The guard 'typeof made.destroy === \"function\"' in destroy has no test covering the case where the editor lacks destroy or was never loaded, and this is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (made && typeof made.destroy === 'function') made.destroy();"
-          },
-          {
-            "sentence": "The test named 'mounted, it shows the editor's file picker, a search field' describes a search field, but the selector checks an input whose id ends in 'text'; the doc calls it a picker. The name and the check disagree.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "test.run('mounted, it shows the editor\\'s file picker, a search field'"
-          },
-          {
-            "sentence": "Destroy-before-load (made is null) is untested, though the script explicitly handles it, and the doc does not mention it.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "made = null;"
-          },
-          {
-            "sentence": "The doc's claim that the face 'holds no editor of its own' is verified only by a regex over source text, which misses an editor drawn at runtime; no test checks the mounted DOM for a foreign editor.",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "!/CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)"
-          },
-          {
-            "sentence": "The helper code() returns '' on any read error, so the face-shell tests fail silently with no reason, and this masking is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function code(f) { try { return fs.readFileSync(f, 'utf8')"
-          },
-          {
-            "sentence": "readJson swallows parse and read errors and returns null, so the manifest test reports a false result instead of the cause; undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }"
-          },
-          {
-            "sentence": "The ev helper converts any evaluation error to null, so the create and destroy tests can fail or pass without reporting the thrown error; this is not documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const ev = function (expr) { return X.page.evaluate(expr).catch(function () { return null; }); };"
-          },
-          {
-            "sentence": "The after-hook swallows all cleanup errors in empty catch blocks, so leaked Chrome or node processes go unreported; this is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }"
-          },
-          {
-            "sentence": "The doc says the test 'must try to break' an app that does not load the element, but no test loads the face with the element request blocked or failing.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "test.run('its face is a shell: it loads the editor element"
-          },
-          {
-            "sentence": "The mounted-picker test uses an unanchored selector suffix match and never verifies it is the editor's picker rather than any text input inside the container.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "document.querySelector(\"#zzJob input[id$=text]\")"
-          },
-          {
-            "sentence": "The test skips silently (returns false) when Chrome is missing or the node is not up, so the browser-dependent tests report failure without a documented skip path.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!chrome) return false;"
-          },
-          {
-            "sentence": "The doc says the face 'loads the editor element' but the script never reports or checks that the loaded module exports create; a missing create would only surface at runtime and no test covers it.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (!gone) made = E.create(container, opts || {});"
-          },
-          {
-            "sentence": "The face's dependency on window.spirit.requireScript and readyPromise is not documented and is untested for absence.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "Promise.resolve(window.spirit.requireScript(EDITOR))"
-          },
-          {
-            "sentence": "The doc says the face's create answers { destroy }, but the test checks only the presence of a destroy function, not that the returned object has no other shape or that destroy is callable twice.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return !!window.__job && typeof window.__job.destroy === \"function\";"
-          },
-          {
-            "sentence": "The doc says the test must try to break an app that draws its own editor, yet the test calls the destroy case 'quick' and does not verify that destroy removes the editor's DOM, only the container's innerHTML.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return r === '' || false;"
-          },
-          {
-            "sentence": "The doc claims the icon and label are cw's to choose, yet the test checks only non-empty strings and does not document that the content is unchecked.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "m.label.length > 0"
-          },
-          {
-            "sentence": "The container is shared by id 'zzJob' and window.__job is global; a failed earlier run leaves state that can contaminate later tests, and this is not documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "c.id = \"zzJob\";"
-          },
-          {
-            "sentence": "The wait for the editor's picker uses H.until with a fixed WAIT, and a timeout yields false without a documented failure reason.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (await H.until(function () { return ev('!!document.querySelector(\"#zzJob input[id$=text]\")').then(Boolean); }, H.WAIT)) || false;"
-          },
-          {
-            "sentence": "The module exports only create; the doc does not state that destroy is not exported at module level or that no other items are exposed.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "module.exports = { create: create };"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/cognitiveJob/element/script.js",
-        "hash": "aadfea5d57bc5b28d448b7277e1adca1dec97fb7a31d3cfc1c90862e29fc894a",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796888153755,
-          "executionTime": 16480,
-          "tokensIn": 3246,
-          "tokensOut": 3531
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create with garbage arguments (null or non-element container, non-object opts); the tests only use a valid div and {}.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "window.__job = E.create(c, {});"
-          },
-          {
-            "sentence": "Error path of create is never exercised: no test makes the requireScript promise reject, so the 'could not be loaded' message is untested and undocumented.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "function () { if (!gone) container.textContent = 'The job editor could not be loaded.'; }"
-          },
-          {
-            "sentence": "Spec says the face holds no 'save', but the test regex checks only 'saveFile', so a save implementation under another name passes the shell test.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "!/CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)"
-          },
-          {
-            "sentence": "Spec says the mounted check verifies the editor's picker is in the container; the test only checks for any input whose id ends in 'text', which is looser than a picker and does not match the 'search field' test name.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "document.querySelector(\"#zzJob input[id$=text]\")"
-          },
-          {
-            "sentence": "Spec requires the test to catch an app that does not load the element; the test only regex-matches the path string in source, never checks at runtime that requireScript was called with EDITOR.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return (/spirit\\/element\\/cognitiveJobEditor\\/script\\.js/.test(c)"
-          },
-          {
-            "sentence": "Race handling is undocumented and untested: destroy before the editor loads sets gone so E.create is skipped, but no test covers destroy-before-load.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "if (!gone) made = E.create(container, opts || {});"
-          },
-          {
-            "sentence": "The create test only checks that the returned object has a destroy function; it does not verify that the editor was actually created (made) or that E.create was invoked.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return !!window.__job && typeof window.__job.destroy === \"function\";"
-          },
-          {
-            "sentence": "If E.create throws inside the then callback, the rejection is unhandled and no error message is shown; neither the doc nor the tests mention this.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!gone) made = E.create(container, opts || {});"
-          },
-          {
-            "sentence": "The opts parameter (defaulted to {}) is exposed through create but is not documented in the spec, and no test checks its use.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "create: create"
-          },
-          {
-            "sentence": "The face-is-there test only checks that the file's stripped source is non-empty, which is a weak check that would pass for any content.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "return !!code(path.join(APP, 'element', 'script.js')) || false;"
-          },
-          {
-            "sentence": "The ev helper swallows all evaluation errors and returns null, so failing page checks are silently reported as false; this is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return X.page.evaluate(expr).catch(function () { return null; });"
-          },
-          {
-            "sentence": "Empty catch blocks in the test cleanup hide failures to kill processes and remove the profile; undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }"
-          },
-          {
-            "sentence": "destroy calls made.destroy without catching exceptions; a throwing editor destroy would stop container cleanup, and no test provokes it.",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "if (made && typeof made.destroy === 'function') made.destroy();"
-          },
-          {
-            "sentence": "The spec says the test must try to break an app that draws its own editor, but the doc does not say that the regex approach can be defeated by renaming, so this gap in the check is undocumented.",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "!/CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)"
-          },
-          {
-            "sentence": "The destroy test depends on window.__job from the create test; if create failed, destroy's result is undefined rather than a clear failure, and this coupling is not documented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "window.__job.destroy(); return document.getElementById(\"zzJob\").innerHTML;"
-          },
-          {
-            "sentence": "The code() helper strips comments with a naive regex that also mangles string literals and URLs, so the shell regex checks may give false results; this sloppiness is not documented.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
-          },
-          {
-            "sentence": "readJson and code helpers return null or empty string on any error, so a missing or unreadable file is reported as a generic test failure; undocumented.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }"
-          },
-          {
-            "sentence": "The doc does not describe the behaviour when the container is removed or when the requireScript promise resolves after destroy; these behaviours are untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "gone = true;"
-          },
-          {
-            "sentence": "The manifest test checks only that icon and label are non-empty strings, not that the icon refers to an existing file; the doc does not state this limit.",
-            "severity": 0.25,
-            "confidence": 0.4,
-            "quote": "typeof m.icon === 'string' && m.icon.length > 0"
-          },
-          {
-            "sentence": "The mounted test waits on H.until with a polling ev that returns null on error, so an unreachable page can look like a timeout; this behaviour is undocumented.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "return (await H.until(function () { return ev('!!document.querySelector(\"#zzJob input[id$=text]\")').then(Boolean); }, H.WAIT)) || false;"
-          },
-          {
-            "sentence": "The spec mentions the face must not contain 'temperature' or 'maxTokens', but the shell test performs no check that the face does not draw any other editor UI, leaving that claim only partly verified.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "its face is a shell: it loads the editor element"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create with garbage arguments (null or non-element container, non-object opts); the tests only use a valid div and {}.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "window.__job = E.create(c, {});"
+            },
+            {
+              "sentence": "Error path of create is never exercised: no test makes the requireScript promise reject, so the 'could not be loaded' message is untested and undocumented.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "function () { if (!gone) container.textContent = 'The job editor could not be loaded.'; }"
+            },
+            {
+              "sentence": "Spec says the face holds no 'save', but the test regex checks only 'saveFile', so a save implementation under another name passes the shell test.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "!/CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)"
+            },
+            {
+              "sentence": "Spec says the mounted check verifies the editor's picker is in the container; the test only checks for any input whose id ends in 'text', which is looser than a picker and does not match the 'search field' test name.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "document.querySelector(\"#zzJob input[id$=text]\")"
+            },
+            {
+              "sentence": "Spec requires the test to catch an app that does not load the element; the test only regex-matches the path string in source, never checks at runtime that requireScript was called with EDITOR.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return (/spirit\\/element\\/cognitiveJobEditor\\/script\\.js/.test(c)"
+            },
+            {
+              "sentence": "Race handling is undocumented and untested: destroy before the editor loads sets gone so E.create is skipped, but no test covers destroy-before-load.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "if (!gone) made = E.create(container, opts || {});"
+            },
+            {
+              "sentence": "The create test only checks that the returned object has a destroy function; it does not verify that the editor was actually created (made) or that E.create was invoked.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return !!window.__job && typeof window.__job.destroy === \"function\";"
+            },
+            {
+              "sentence": "If E.create throws inside the then callback, the rejection is unhandled and no error message is shown; neither the doc nor the tests mention this.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!gone) made = E.create(container, opts || {});"
+            },
+            {
+              "sentence": "The opts parameter (defaulted to {}) is exposed through create but is not documented in the spec, and no test checks its use.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "create: create"
+            },
+            {
+              "sentence": "The face-is-there test only checks that the file's stripped source is non-empty, which is a weak check that would pass for any content.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "return !!code(path.join(APP, 'element', 'script.js')) || false;"
+            },
+            {
+              "sentence": "The ev helper swallows all evaluation errors and returns null, so failing page checks are silently reported as false; this is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return X.page.evaluate(expr).catch(function () { return null; });"
+            },
+            {
+              "sentence": "Empty catch blocks in the test cleanup hide failures to kill processes and remove the profile; undocumented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }"
+            },
+            {
+              "sentence": "destroy calls made.destroy without catching exceptions; a throwing editor destroy would stop container cleanup, and no test provokes it.",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "if (made && typeof made.destroy === 'function') made.destroy();"
+            },
+            {
+              "sentence": "The spec says the test must try to break an app that draws its own editor, but the doc does not say that the regex approach can be defeated by renaming, so this gap in the check is undocumented.",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "!/CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)"
+            },
+            {
+              "sentence": "The destroy test depends on window.__job from the create test; if create failed, destroy's result is undefined rather than a clear failure, and this coupling is not documented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "window.__job.destroy(); return document.getElementById(\"zzJob\").innerHTML;"
+            },
+            {
+              "sentence": "The code() helper strips comments with a naive regex that also mangles string literals and URLs, so the shell regex checks may give false results; this sloppiness is not documented.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+            },
+            {
+              "sentence": "readJson and code helpers return null or empty string on any error, so a missing or unreadable file is reported as a generic test failure; undocumented.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }"
+            },
+            {
+              "sentence": "The doc does not describe the behaviour when the container is removed or when the requireScript promise resolves after destroy; these behaviours are untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "gone = true;"
+            },
+            {
+              "sentence": "The manifest test checks only that icon and label are non-empty strings, not that the icon refers to an existing file; the doc does not state this limit.",
+              "severity": 0.25,
+              "confidence": 0.4,
+              "quote": "typeof m.icon === 'string' && m.icon.length > 0"
+            },
+            {
+              "sentence": "The mounted test waits on H.until with a polling ev that returns null on error, so an unreachable page can look like a timeout; this behaviour is undocumented.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "return (await H.until(function () { return ev('!!document.querySelector(\"#zzJob input[id$=text]\")').then(Boolean); }, H.WAIT)) || false;"
+            },
+            {
+              "sentence": "The spec mentions the face must not contain 'temperature' or 'maxTokens', but the shell test performs no check that the face does not draw any other editor UI, leaving that claim only partly verified.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "its face is a shell: it loads the editor element"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

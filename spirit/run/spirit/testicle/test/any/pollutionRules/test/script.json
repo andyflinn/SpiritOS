@@ -1,107 +1,109 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/pollutionRules/script.js",
-        "hash": "5be85953e73bd57a85e4d4a06babb3add055656002a5c5788ab63295c2d246df",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796956422500,
-          "executionTime": 32252,
-          "tokensIn": 6612,
-          "tokensOut": 1844
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The check skips scripts for which underTest(rel) is truthy, NODE_NEVER_LOADED, vendored files and pages. This filtering is neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!mr.page && /^spirit\\/.+\\.js$/.test(rel) && !underTest(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !VENDORED_FOLDERS.holds(rel))"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/pollutionRules/script.js",
+          "hash": "5be85953e73bd57a85e4d4a06babb3add055656002a5c5788ab63295c2d246df",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796956422500,
+            "executionTime": 32252,
+            "tokensIn": 6612,
+            "tokensOut": 1844
           },
-          {
-            "sentence": "The temp check's exemptions (TEMP_DOOR scripts, vendored folders) are neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "TEMP_DOOR.indexOf(rel) === -1"
-          },
-          {
-            "sentence": "Leak detection is regex-based on source text (assignment/defineProperty). This heuristic, including comment stripping, is undocumented. Only a single `global.x =` pattern is tested, not globalThis, bracket, defineProperty or process.* leaks.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "const assigns = function (on, n) {"
-          },
-          {
-            "sentence": "The doc only lists leaks on global and process. It does not mention that the check fails when the probe cannot run (null result) or that the script failed to load, since `!!g && ...` returns false. No test provokes this failure path.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "return !!g && Array.isArray(g.leaks) && !g.leaks.length || false;"
-          },
-          {
-            "sentence": "The temp check is a regex on `tmpdir(` only. Other ways of building temp paths (os.tmpdir aliasing, process.env.TEMP, '/tmp') are not detected, and this is not documented or tested. The doc says 'no temp path of its own', which is broader.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "return !/\\btmpdir\\s*\\(/.test(src) || false;"
-          },
-          {
-            "sentence": "The module's behaviour with garbage arguments is not tested (no script path, a nonexistent file, a non-string value, a directory). `oneFile` runs only if `arg && full`, so otherwise no checks are made, and neither the doc nor the tests cover this.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (arg && full) oneFile();"
-          },
-          {
-            "sentence": "appliesTo always returns true and forbids is an empty array. The doc does not say so, and the test only checks types, not values. The `forbids` contents are unverified.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const FORBIDS_NAMES = [];"
-          },
-          {
-            "sentence": "The doc claims 'own false (its node check uses the run's one shared scratch node)'. The test only checks own===false and never verifies that the shared scratch node is used. Cleanup of the shared node is conditional, and that is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const n = await NG_LAB.scratchNode({ shared: true, start: false });"
-          },
-          {
-            "sentence": "The doc does not mention the fields of the tested process-leak check (process.*), and no test plants a process leak. The claim 'or to process' is unverified by a test.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "(r.p || []).filter(function (n) { return assigns('process', n); })"
-          },
-          {
-            "sentence": "The module copies the script into the scratch node, overwriting files, and spawns a child process with a 20 s timeout. None of this is documented, and timeouts, spawn failures and probe errors are not provoked by any test.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "fs.mkdirSync(path.dirname(there), { recursive: true }); fs.writeFileSync(there, mine);"
-          },
-          {
-            "sentence": "The test for 'a scratch tree is made of the tracked files...' is documented only implicitly, and its use of `git ls-files -- spirit/run` and git init is not described in the doc. It also runs the heavy copy of tracked files.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "a scratch tree is made of the tracked files and the planted scripts, in a git index of its own"
-          },
-          {
-            "sentence": "The doc does not mention the severity weights (0.7 and 0.4), the time limits (slow, quick), or the `why` option. The test's own-property test only checks shapes.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "test.run('loaded in a node, it adds nothing to the global object or to process but spirit', 0.7,"
-          },
-          {
-            "sentence": "The doc says the check is 'under that script' and says handing in clean.js makes both checks green. The test for ownTemp does not verify that the global check is unaffected. The tests only verify the first matching line, which makes them sloppy: a missing line returns false but cannot be distinguished from a crash.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (!found && m[1] === check) found = { red: m[2] === '❌', script: script };"
-          },
-          {
-            "sentence": "The module relies on the env variables SPIRIT_RULE_MODULES and SPIRIT_MOUNT_BASE/RUN. The doc mentions only SPIRIT_MOUNT_RUN; the temp tests do not set it.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "{ SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/pollutionRules' }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The check skips scripts for which underTest(rel) is truthy, NODE_NEVER_LOADED, vendored files and pages. This filtering is neither documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!mr.page && /^spirit\\/.+\\.js$/.test(rel) && !underTest(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !VENDORED_FOLDERS.holds(rel))"
+            },
+            {
+              "sentence": "The temp check's exemptions (TEMP_DOOR scripts, vendored folders) are neither documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "TEMP_DOOR.indexOf(rel) === -1"
+            },
+            {
+              "sentence": "Leak detection is regex-based on source text (assignment/defineProperty). This heuristic, including comment stripping, is undocumented. Only a single `global.x =` pattern is tested, not globalThis, bracket, defineProperty or process.* leaks.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "const assigns = function (on, n) {"
+            },
+            {
+              "sentence": "The doc only lists leaks on global and process. It does not mention that the check fails when the probe cannot run (null result) or that the script failed to load, since `!!g && ...` returns false. No test provokes this failure path.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "return !!g && Array.isArray(g.leaks) && !g.leaks.length || false;"
+            },
+            {
+              "sentence": "The temp check is a regex on `tmpdir(` only. Other ways of building temp paths (os.tmpdir aliasing, process.env.TEMP, '/tmp') are not detected, and this is not documented or tested. The doc says 'no temp path of its own', which is broader.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "return !/\\btmpdir\\s*\\(/.test(src) || false;"
+            },
+            {
+              "sentence": "The module's behaviour with garbage arguments is not tested (no script path, a nonexistent file, a non-string value, a directory). `oneFile` runs only if `arg && full`, so otherwise no checks are made, and neither the doc nor the tests cover this.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (arg && full) oneFile();"
+            },
+            {
+              "sentence": "appliesTo always returns true and forbids is an empty array. The doc does not say so, and the test only checks types, not values. The `forbids` contents are unverified.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const FORBIDS_NAMES = [];"
+            },
+            {
+              "sentence": "The doc claims 'own false (its node check uses the run's one shared scratch node)'. The test only checks own===false and never verifies that the shared scratch node is used. Cleanup of the shared node is conditional, and that is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const n = await NG_LAB.scratchNode({ shared: true, start: false });"
+            },
+            {
+              "sentence": "The doc does not mention the fields of the tested process-leak check (process.*), and no test plants a process leak. The claim 'or to process' is unverified by a test.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "(r.p || []).filter(function (n) { return assigns('process', n); })"
+            },
+            {
+              "sentence": "The module copies the script into the scratch node, overwriting files, and spawns a child process with a 20 s timeout. None of this is documented, and timeouts, spawn failures and probe errors are not provoked by any test.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "fs.mkdirSync(path.dirname(there), { recursive: true }); fs.writeFileSync(there, mine);"
+            },
+            {
+              "sentence": "The test for 'a scratch tree is made of the tracked files...' is documented only implicitly, and its use of `git ls-files -- spirit/run` and git init is not described in the doc. It also runs the heavy copy of tracked files.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "a scratch tree is made of the tracked files and the planted scripts, in a git index of its own"
+            },
+            {
+              "sentence": "The doc does not mention the severity weights (0.7 and 0.4), the time limits (slow, quick), or the `why` option. The test's own-property test only checks shapes.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "test.run('loaded in a node, it adds nothing to the global object or to process but spirit', 0.7,"
+            },
+            {
+              "sentence": "The doc says the check is 'under that script' and says handing in clean.js makes both checks green. The test for ownTemp does not verify that the global check is unaffected. The tests only verify the first matching line, which makes them sloppy: a missing line returns false but cannot be distinguished from a crash.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (!found && m[1] === check) found = { red: m[2] === '❌', script: script };"
+            },
+            {
+              "sentence": "The module relies on the env variables SPIRIT_RULE_MODULES and SPIRIT_MOUNT_BASE/RUN. The doc mentions only SPIRIT_MOUNT_RUN; the temp tests do not set it.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "{ SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/pollutionRules' }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

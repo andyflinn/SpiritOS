@@ -1,334 +1,336 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/agent/answer/script.js",
-        "hash": "c07cc7256b59aec7f81f1e00476d9c28ed986cf7124b1172f254ad766e900fdd",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796902936751,
-          "executionTime": 21567,
-          "tokensIn": 4733,
-          "tokensOut": 4686
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/agent/answer/script.js",
+          "hash": "c07cc7256b59aec7f81f1e00476d9c28ed986cf7124b1172f254ad766e900fdd",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796902936751,
+            "executionTime": 21567,
+            "tokensIn": 4733,
+            "tokensOut": 4686
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc lists seven exported functions but the script exports eight; usageOf is missing from the doc's list of what the test hands out and judges",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "It hands out `onNode`, `whyOf`, `within`, `loadedIn`, `saidBy`, `wordsOf` and `atTokenLimit`"
+            },
+            {
+              "sentence": "usageOf is exported and tested but has no doc line describing what it answers",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "usageOf: function (r) { try { var u = JSON.parse(r.body).usage;"
+            },
+            {
+              "sentence": "saidBy returns '[object Object]' when body.error is an object without a message field; untested and undocumented",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "var said = body && body.error ? body.error.message || body.error : body && (body.detail || body.message);"
+            },
+            {
+              "sentence": "loadedIn treats a model absent from the provider's list as loadable with size 0; no test covers an absent model and the doc does not say so",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "if (!mine || mine.loaded !== false) return { size: size };"
+            },
+            {
+              "sentence": "wordsOf 'not JSON' branch (finished true, unparsable body) is never exercised; test only hits the 'cut short' branch",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "throw new Error(r.finished ? 'the provider\\'s answer is not JSON' : 'the answer was cut short');"
+            },
+            {
+              "sentence": "No test calls any exported function with garbage arguments (null, undefined, non-object, non-string)",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "A.whyOf({ status: 0, body: null })"
+            },
+            {
+              "sentence": "wordsOf with null or undefined response throws a TypeError rather than a stated error; untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "function wordsOf(r) {\n    if (!(r.status >= 200 && r.status < 300))"
+            },
+            {
+              "sentence": "Doc's 'a model said not loaded that goes anyway' break case is not actually tested for absent models or empty lists",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "A late answer taken for one in time; a model said not loaded that goes anyway; no list taken for an empty one"
+            },
+            {
+              "sentence": "wordsOf branch where message.content is not a string (e.g. null) is untested; test only uses '{}'",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!message || typeof message.content !== 'string') throw new Error('the provider\\'s answer holds no words');"
+            },
+            {
+              "sentence": "atTokenLimit returns false silently for a null response or a body with no choices; the choices-missing and null cases are untested",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "try { return JSON.parse(r.body).choices[0].finish_reason === 'length'; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "onNode depends on a bare global 'spirit' when window is absent; this hidden dependency is undocumented and untested",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "var S = typeof window !== 'undefined' && window.spirit ? window.spirit : spirit;"
+            },
+            {
+              "sentence": "within does not handle a rejected answer or invalid ms; no test covers rejection or garbage timing arguments",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return Promise.race([answer, late]).finally(function () { clearTimeout(timer); });"
+            },
+            {
+              "sentence": "loadedIn size parsing via Number() yields 0 for non-numeric context_length; untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var size = mine ? Number(mine.context_length || mine.max_context_length) || 0 : 0;"
+            },
+            {
+              "sentence": "saidBy with null or non-string text is untested; the '|| ''' fallback is unverified",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return String(typeof said === 'string' ? said : text || '').slice(0, 300);"
+            },
+            {
+              "sentence": "onNode is not tested for a call that rejects without a status or body, nor for a synchronous throw",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "var bad = await A.onNode(Promise.resolve({}), function () { const e = new Error('no'); e.status = 404;"
+            },
+            {
+              "sentence": "usageOf accepts zero token counts as valid, but no test checks the zero boundary",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "inn >= 0 && out >= 0 ? { tokensIn: inn, tokensOut: out } : {};"
+            },
+            {
+              "sentence": "The doc's 'what its test must try to break' list omits the usageOf and garbage-argument cases the test should probe",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "A late answer taken for one in time; a model said not loaded that goes anyway; no list taken for an empty one; an answer with no words answered as empty."
+            },
+            {
+              "sentence": "Doc says the script 'asks nothing itself' yet onNode calls out through a global spirit object and callOutcome; the claim is misleading",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "It asks nothing itself."
+            },
+            {
+              "sentence": "loadedIn null-body and missing data-array branches: r.body null or data not an array is not tested beyond 'no json' and status 500",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "list = r && r.status >= 200 && r.status < 300 ? JSON.parse(r.body).data : null;"
+            },
+            {
+              "sentence": "whyOf with a body whose extra is a non-object or whose why is empty is untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return String((b.extra && b.extra.why) || b.error ||"
+            },
+            {
+              "sentence": "The test for whyOf does not verify status-only refusal with a non-empty body lacking error, so the status fallback path is only partly covered",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "A.whyOf({ status: 500, body: null }) === 'refused with 500'"
+            },
+            {
+              "sentence": "within's timeout message 'the provider did not answer in time' is hardcoded and the doc does not document the status 0 contract for callers",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "done({ status: 0, body: { error: 'the provider did not answer in time' } })"
+            },
+            {
+              "sentence": "Test for onNode uses only resolved and 404-rejected calls; the status-0 path that whyOf documents is never produced by onNode in tests",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const good = await A.onNode(Promise.resolve({ v: 7 }), function (b) { return Promise.resolve(b.v); });"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc lists seven exported functions but the script exports eight; usageOf is missing from the doc's list of what the test hands out and judges",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "It hands out `onNode`, `whyOf`, `within`, `loadedIn`, `saidBy`, `wordsOf` and `atTokenLimit`"
+        {
+          "script": "spirit/app/agent/answer/script.js",
+          "hash": "c07cc7256b59aec7f81f1e00476d9c28ed986cf7124b1172f254ad766e900fdd",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796886884255,
+            "executionTime": 21910,
+            "tokensIn": 4733,
+            "tokensOut": 4828
           },
-          {
-            "sentence": "usageOf is exported and tested but has no doc line describing what it answers",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "usageOf: function (r) { try { var u = JSON.parse(r.body).usage;"
-          },
-          {
-            "sentence": "saidBy returns '[object Object]' when body.error is an object without a message field; untested and undocumented",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "var said = body && body.error ? body.error.message || body.error : body && (body.detail || body.message);"
-          },
-          {
-            "sentence": "loadedIn treats a model absent from the provider's list as loadable with size 0; no test covers an absent model and the doc does not say so",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (!mine || mine.loaded !== false) return { size: size };"
-          },
-          {
-            "sentence": "wordsOf 'not JSON' branch (finished true, unparsable body) is never exercised; test only hits the 'cut short' branch",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "throw new Error(r.finished ? 'the provider\\'s answer is not JSON' : 'the answer was cut short');"
-          },
-          {
-            "sentence": "No test calls any exported function with garbage arguments (null, undefined, non-object, non-string)",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "A.whyOf({ status: 0, body: null })"
-          },
-          {
-            "sentence": "wordsOf with null or undefined response throws a TypeError rather than a stated error; untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "function wordsOf(r) {\n    if (!(r.status >= 200 && r.status < 300))"
-          },
-          {
-            "sentence": "Doc's 'a model said not loaded that goes anyway' break case is not actually tested for absent models or empty lists",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "A late answer taken for one in time; a model said not loaded that goes anyway; no list taken for an empty one"
-          },
-          {
-            "sentence": "wordsOf branch where message.content is not a string (e.g. null) is untested; test only uses '{}'",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!message || typeof message.content !== 'string') throw new Error('the provider\\'s answer holds no words');"
-          },
-          {
-            "sentence": "atTokenLimit returns false silently for a null response or a body with no choices; the choices-missing and null cases are untested",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "try { return JSON.parse(r.body).choices[0].finish_reason === 'length'; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "onNode depends on a bare global 'spirit' when window is absent; this hidden dependency is undocumented and untested",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "var S = typeof window !== 'undefined' && window.spirit ? window.spirit : spirit;"
-          },
-          {
-            "sentence": "within does not handle a rejected answer or invalid ms; no test covers rejection or garbage timing arguments",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return Promise.race([answer, late]).finally(function () { clearTimeout(timer); });"
-          },
-          {
-            "sentence": "loadedIn size parsing via Number() yields 0 for non-numeric context_length; untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var size = mine ? Number(mine.context_length || mine.max_context_length) || 0 : 0;"
-          },
-          {
-            "sentence": "saidBy with null or non-string text is untested; the '|| ''' fallback is unverified",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return String(typeof said === 'string' ? said : text || '').slice(0, 300);"
-          },
-          {
-            "sentence": "onNode is not tested for a call that rejects without a status or body, nor for a synchronous throw",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "var bad = await A.onNode(Promise.resolve({}), function () { const e = new Error('no'); e.status = 404;"
-          },
-          {
-            "sentence": "usageOf accepts zero token counts as valid, but no test checks the zero boundary",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "inn >= 0 && out >= 0 ? { tokensIn: inn, tokensOut: out } : {};"
-          },
-          {
-            "sentence": "The doc's 'what its test must try to break' list omits the usageOf and garbage-argument cases the test should probe",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "A late answer taken for one in time; a model said not loaded that goes anyway; no list taken for an empty one; an answer with no words answered as empty."
-          },
-          {
-            "sentence": "Doc says the script 'asks nothing itself' yet onNode calls out through a global spirit object and callOutcome; the claim is misleading",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "It asks nothing itself."
-          },
-          {
-            "sentence": "loadedIn null-body and missing data-array branches: r.body null or data not an array is not tested beyond 'no json' and status 500",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "list = r && r.status >= 200 && r.status < 300 ? JSON.parse(r.body).data : null;"
-          },
-          {
-            "sentence": "whyOf with a body whose extra is a non-object or whose why is empty is untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return String((b.extra && b.extra.why) || b.error ||"
-          },
-          {
-            "sentence": "The test for whyOf does not verify status-only refusal with a non-empty body lacking error, so the status fallback path is only partly covered",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "A.whyOf({ status: 500, body: null }) === 'refused with 500'"
-          },
-          {
-            "sentence": "within's timeout message 'the provider did not answer in time' is hardcoded and the doc does not document the status 0 contract for callers",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "done({ status: 0, body: { error: 'the provider did not answer in time' } })"
-          },
-          {
-            "sentence": "Test for onNode uses only resolved and 404-rejected calls; the status-0 path that whyOf documents is never produced by onNode in tests",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const good = await A.onNode(Promise.resolve({ v: 7 }), function (b) { return Promise.resolve(b.v); });"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/agent/answer/script.js",
-        "hash": "c07cc7256b59aec7f81f1e00476d9c28ed986cf7124b1172f254ad766e900fdd",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796886884255,
-          "executionTime": 21910,
-          "tokensIn": 4733,
-          "tokensOut": 4828
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The spec's 'What its test judges' lists seven functions and omits usageOf, though the script exports and the test checks eight.",
-            "severity": 0.5,
-            "confidence": 0.9,
-            "quote": "It hands out `onNode`, `whyOf`, `within`, `loadedIn`, `saidBy`, `wordsOf` and `atTokenLimit`"
-          },
-          {
-            "sentence": "No test passes garbage arguments to any function: onNode(undefined), whyOf(undefined), wordsOf(undefined) throw TypeErrors, and no test checks them.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "function wordsOf(r) {\n    if (!(r.status >= 200 && r.status < 300))"
-          },
-          {
-            "sentence": "The spec says the test must try to break 'an answer with no words answered as empty', but wordsOf throws an Error and never answers empty; the test only checks the throw.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (!message || typeof message.content !== 'string') throw new Error('the provider\\'s answer holds no words');"
-          },
-          {
-            "sentence": "The branch of loadedIn that lists several held models with 'are loaded' is never exercised; the test only covers the single-model 'is loaded' wording.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "held.length ? held.join(', ') + (held.length > 1 ? ' are' : ' is') + ' loaded'"
-          },
-          {
-            "sentence": "The 'not JSON' error branch of wordsOf (finished true, unparsable body) is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "throw new Error(r.finished ? 'the provider\\'s answer is not JSON' : 'the answer was cut short');"
-          },
-          {
-            "sentence": "The spec's claim that the test breaks 'no list taken for an empty one' is not verified: an empty data array is never tested, and it returns {size:0} rather than null.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!mine || mine.loaded !== false) return { size: size };"
-          },
-          {
-            "sentence": "A model absent from the provider's list is not tested; loadedIn returns {size:0} for it, undocumented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "var size = mine ? Number(mine.context_length || mine.max_context_length) || 0 : 0;"
-          },
-          {
-            "sentence": "The max_context_length fallback for size is never tested.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "Number(mine.context_length || mine.max_context_length)"
-          },
-          {
-            "sentence": "atTokenLimit with a body whose choices array is empty or missing is not tested; the catch silently returns false.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "try { return JSON.parse(r.body).choices[0].finish_reason === 'length'; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "onNode's window.spirit branch is never exercised by the test and is undocumented; in Node the global spirit is referenced without any declaration in the script.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "var S = typeof window !== 'undefined' && window.spirit ? window.spirit : spirit;"
-          },
-          {
-            "sentence": "onNode's behaviour for a refused call without status or body (plain Error) is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "const bad = await A.onNode(Promise.resolve({}), function () { const e = new Error('no'); e.status = 404;"
-          },
-          {
-            "sentence": "The saidBy branch reading body.message or body.detail as fallback to error is only partly tested (detail tested, message not), and a non-string error object yielding '[object Object]' is untested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var said = body && body.error ? body.error.message || body.error : body && (body.detail || body.message);"
-          },
-          {
-            "sentence": "whyOf(undefined) and whyOf(null) are not tested; the r && guards suggest intent that the tests never verify.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var b = (r && r.body) || {};"
-          },
-          {
-            "sentence": "onNode depends on the external S.callOutcome, which the test never mocks or documents, so its status mapping is tested only through an unstated dependency.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return S.callOutcome(Promise.resolve(branch).then(function (b) { return call(b); }));"
-          },
-          {
-            "sentence": "within's rejection path (answer promise rejects) is untested; the finally just passes the rejection through, undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return Promise.race([answer, late]).finally(function () { clearTimeout(timer); });"
-          },
-          {
-            "sentence": "within is tested with real 20ms and 300ms timers, making the late-answer test timing-sensitive and sloppy, not documented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const late = await A.within(20, new Promise(function (r) { setTimeout(function () { r({ status: 200 }); }, 300); }));"
-          },
-          {
-            "sentence": "The spec does not mention that a model whose loaded field is absent is treated as loaded, and the test does not check that case explicitly.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (!mine || mine.loaded !== false) return { size: size };"
-          },
-          {
-            "sentence": "saidBy with a non-string error message or non-string detail (e.g. numbers) falls back to raw text; untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return String(typeof said === 'string' ? said : text || '').slice(0, 300);"
-          },
-          {
-            "sentence": "wordsOf with a non-2xx status and a body that is not JSON (saidBy falls back to raw text) is untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "throw new Error('the provider answered ' + r.status + (saidBy(r.body) ? ': ' + saidBy(r.body) : ''));"
-          },
-          {
-            "sentence": "usageOf's Number.isInteger check with a missing usage object is covered, but a non-object body such as null JSON is not; the catch-all silently answers {}, undocumented.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "} catch (e) { return {}; }"
-          },
-          {
-            "sentence": "wordsOf's non-2xx path with no words in body (status alone) is untested; the message omits the detail silently.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "(saidBy(r.body) ? ': ' + saidBy(r.body) : '')"
-          },
-          {
-            "sentence": "The spec's 'What its test must try to break' does not list the usageOf and atTokenLimit failure cases, although the test checks them.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "What its test must try to break"
-          },
-          {
-            "sentence": "The onNode status-0 path (no status on a failed call) is undocumented; the spec's 'status 200' claim omits that other statuses are passed through.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return S.callOutcome(Promise.resolve(branch)"
-          },
-          {
-            "sentence": "The spec says the test asks nothing itself and the module only calls the global S, but the script's own spirit dependency is not documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "var S = typeof window !== 'undefined' && window.spirit ? window.spirit : spirit;"
-          },
-          {
-            "sentence": "The spec says the test breaks 'a model said not loaded that goes anyway', but the test only checks the wait message, never that a model with loaded:false and a size is also answered.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const none = A.loadedIn(list([{ id: 'a', loaded: false }]), 'a');"
-          },
-          {
-            "sentence": "The test's 'it hands out' check relies on Object.keys sorting and typeof checks but does not verify that no extra exports are reachable beyond these eight, as the spec implies.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "Object.keys(A).every(function (k) { return typeof A[k] === 'function'; })"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The spec's 'What its test judges' lists seven functions and omits usageOf, though the script exports and the test checks eight.",
+              "severity": 0.5,
+              "confidence": 0.9,
+              "quote": "It hands out `onNode`, `whyOf`, `within`, `loadedIn`, `saidBy`, `wordsOf` and `atTokenLimit`"
+            },
+            {
+              "sentence": "No test passes garbage arguments to any function: onNode(undefined), whyOf(undefined), wordsOf(undefined) throw TypeErrors, and no test checks them.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "function wordsOf(r) {\n    if (!(r.status >= 200 && r.status < 300))"
+            },
+            {
+              "sentence": "The spec says the test must try to break 'an answer with no words answered as empty', but wordsOf throws an Error and never answers empty; the test only checks the throw.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (!message || typeof message.content !== 'string') throw new Error('the provider\\'s answer holds no words');"
+            },
+            {
+              "sentence": "The branch of loadedIn that lists several held models with 'are loaded' is never exercised; the test only covers the single-model 'is loaded' wording.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "held.length ? held.join(', ') + (held.length > 1 ? ' are' : ' is') + ' loaded'"
+            },
+            {
+              "sentence": "The 'not JSON' error branch of wordsOf (finished true, unparsable body) is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "throw new Error(r.finished ? 'the provider\\'s answer is not JSON' : 'the answer was cut short');"
+            },
+            {
+              "sentence": "The spec's claim that the test breaks 'no list taken for an empty one' is not verified: an empty data array is never tested, and it returns {size:0} rather than null.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!mine || mine.loaded !== false) return { size: size };"
+            },
+            {
+              "sentence": "A model absent from the provider's list is not tested; loadedIn returns {size:0} for it, undocumented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "var size = mine ? Number(mine.context_length || mine.max_context_length) || 0 : 0;"
+            },
+            {
+              "sentence": "The max_context_length fallback for size is never tested.",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "Number(mine.context_length || mine.max_context_length)"
+            },
+            {
+              "sentence": "atTokenLimit with a body whose choices array is empty or missing is not tested; the catch silently returns false.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "try { return JSON.parse(r.body).choices[0].finish_reason === 'length'; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "onNode's window.spirit branch is never exercised by the test and is undocumented; in Node the global spirit is referenced without any declaration in the script.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "var S = typeof window !== 'undefined' && window.spirit ? window.spirit : spirit;"
+            },
+            {
+              "sentence": "onNode's behaviour for a refused call without status or body (plain Error) is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "const bad = await A.onNode(Promise.resolve({}), function () { const e = new Error('no'); e.status = 404;"
+            },
+            {
+              "sentence": "The saidBy branch reading body.message or body.detail as fallback to error is only partly tested (detail tested, message not), and a non-string error object yielding '[object Object]' is untested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var said = body && body.error ? body.error.message || body.error : body && (body.detail || body.message);"
+            },
+            {
+              "sentence": "whyOf(undefined) and whyOf(null) are not tested; the r && guards suggest intent that the tests never verify.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var b = (r && r.body) || {};"
+            },
+            {
+              "sentence": "onNode depends on the external S.callOutcome, which the test never mocks or documents, so its status mapping is tested only through an unstated dependency.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return S.callOutcome(Promise.resolve(branch).then(function (b) { return call(b); }));"
+            },
+            {
+              "sentence": "within's rejection path (answer promise rejects) is untested; the finally just passes the rejection through, undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return Promise.race([answer, late]).finally(function () { clearTimeout(timer); });"
+            },
+            {
+              "sentence": "within is tested with real 20ms and 300ms timers, making the late-answer test timing-sensitive and sloppy, not documented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const late = await A.within(20, new Promise(function (r) { setTimeout(function () { r({ status: 200 }); }, 300); }));"
+            },
+            {
+              "sentence": "The spec does not mention that a model whose loaded field is absent is treated as loaded, and the test does not check that case explicitly.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (!mine || mine.loaded !== false) return { size: size };"
+            },
+            {
+              "sentence": "saidBy with a non-string error message or non-string detail (e.g. numbers) falls back to raw text; untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return String(typeof said === 'string' ? said : text || '').slice(0, 300);"
+            },
+            {
+              "sentence": "wordsOf with a non-2xx status and a body that is not JSON (saidBy falls back to raw text) is untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "throw new Error('the provider answered ' + r.status + (saidBy(r.body) ? ': ' + saidBy(r.body) : ''));"
+            },
+            {
+              "sentence": "usageOf's Number.isInteger check with a missing usage object is covered, but a non-object body such as null JSON is not; the catch-all silently answers {}, undocumented.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "} catch (e) { return {}; }"
+            },
+            {
+              "sentence": "wordsOf's non-2xx path with no words in body (status alone) is untested; the message omits the detail silently.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "(saidBy(r.body) ? ': ' + saidBy(r.body) : '')"
+            },
+            {
+              "sentence": "The spec's 'What its test must try to break' does not list the usageOf and atTokenLimit failure cases, although the test checks them.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "What its test must try to break"
+            },
+            {
+              "sentence": "The onNode status-0 path (no status on a failed call) is undocumented; the spec's 'status 200' claim omits that other statuses are passed through.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return S.callOutcome(Promise.resolve(branch)"
+            },
+            {
+              "sentence": "The spec says the test asks nothing itself and the module only calls the global S, but the script's own spirit dependency is not documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "var S = typeof window !== 'undefined' && window.spirit ? window.spirit : spirit;"
+            },
+            {
+              "sentence": "The spec says the test breaks 'a model said not loaded that goes anyway', but the test only checks the wait message, never that a model with loaded:false and a size is also answered.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const none = A.loadedIn(list([{ id: 'a', loaded: false }]), 'a');"
+            },
+            {
+              "sentence": "The test's 'it hands out' check relies on Object.keys sorting and typeof checks but does not verify that no extra exports are reachable beyond these eight, as the spec implies.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "Object.keys(A).every(function (k) { return typeof A[k] === 'function'; })"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,185 +1,187 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/icons/element/script.js",
-        "hash": "1bf3ee795ce0ef696d7526d7ba96e7646676e318e360873b72d424cfdff4ccee",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796904233056,
-          "executionTime": 27554,
-          "tokensIn": 12504,
-          "tokensOut": 6217
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec names the mount API as spirit.required.spirit.app.icons.icons.create, but the script exports create via module.exports and the test mounts through spirit.app.icons.element.create.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "spec: spirit.required.spirit.app.icons.icons.create(container); test: spirit.app.icons.element.create; script: module.exports = { create: create };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/icons/element/script.js",
+          "hash": "1bf3ee795ce0ef696d7526d7ba96e7646676e318e360873b72d424cfdff4ccee",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796904233056,
+            "executionTime": 27554,
+            "tokensIn": 12504,
+            "tokensOut": 6217
           },
-          {
-            "sentence": "The too-many-keywords rejection branch is not documented in the spec and no test provokes it.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "if (!ANSWER['spirit/element/fieldInput/script.js'].fits(kw.join(', '), ...)) { say('too many keywords'); return; }"
-          },
-          {
-            "sentence": "The not-added error path of add is undocumented and no test provokes a failing icon.add.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "}, function (e) { say('not added: ' + ((e && e.message) || e)); });"
-          },
-          {
-            "sentence": "The not-saved error path on keyword change is undocumented and untested.",
-            "severity": 0.45,
-            "confidence": 0.8,
-            "quote": "said.textContent = 'not saved: ' + ((e && e.message) || e);"
-          },
-          {
-            "sentence": "The not-removed error paths of Remove are undocumented and untested.",
-            "severity": 0.45,
-            "confidence": 0.8,
-            "quote": "said.textContent = 'not removed: ' + ((e && e.message) || e);"
-          },
-          {
-            "sentence": "No test calls the script with garbage arguments, such as a null container, non-string glyphs, or malformed keywords JSON.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "function create(container, options) {"
-          },
-          {
-            "sentence": "The fs-branch check passes trivially when no POST was captured, because an empty array is truthy and passes the guard.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "if (!W.p1) return false; return !W.p1.some(function (p) { return (/\"call\"\\s*:\\s*\"fs\\./).test(p); }) || false;"
-          },
-          {
-            "sentence": "The 'nothing written' test passes whenever the set file does not exist, rather than checking that no add was written.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "return !fs.existsSync(W.SET) || false;"
-          },
-          {
-            "sentence": "spirit/element/icon/script.js is loaded in parts but never used; it is dead code not marked as such in the spec.",
-            "severity": 0.35,
-            "confidence": 0.7,
-            "quote": "'spirit/element/icon/script.js', 'spirit/element/panel/script.js'"
-          },
-          {
-            "sentence": "keptRows returns null when the branch is not loaded, and openIcon and search dereference it without a guard, a crash path undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "var row = keptRows('spirit/app/icons/script.js').row(glyph) || ..."
-          },
-          {
-            "sentence": "spirit/app/icons/script.js is requireScript-ed twice in a row, redundant code undocumented.",
-            "severity": 0.25,
-            "confidence": 0.65,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/icons/script.js')).catch(function () {});"
-          },
-          {
-            "sentence": "Redundant fallback in the new-keywords attach; part() already finds it, so the query is dead code.",
-            "severity": 0.15,
-            "confidence": 0.6,
-            "quote": "part('new-keywords') || container.querySelector('[data-icons=\"new-keywords\"]')"
-          },
-          {
-            "sentence": "The search data source dereferences keptRows(...).handle without a null check, an undocumented failure mode.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "data: keptRows('spirit/app/icons/script.js').handle('icons'),"
-          },
-          {
-            "sentence": "ANSWER entries are filled asynchronously by keepAnswer, yet are used synchronously; a missing or pending component throws, and no test covers it.",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }"
-          },
-          {
-            "sentence": "The 'asked nothing of fs' test only inspects fetch bodies to /spirit or /face/api, so fs calls on other routes go unseen; the claim is not truly verified.",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "if (/\\/spirit$|\\/face\\/api$/.test(String(u)) && o && o.body) window.__posts.push(...)"
-          },
-          {
-            "sentence": "The watch handler closes the dialog when the icon disappears elsewhere, but no test checks the dialog closing on the second page's external delete.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "if (!v) { close(); return; }"
-          },
-          {
-            "sentence": "The duplicate-add message 'is in the set already: opened it' is undocumented wording, and the test checks only the dialog, not the message.",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "say(r.known + ' is in the set already: opened it');"
-          },
-          {
-            "sentence": "The 'the first press of Remove removes nothing' and similar checks use 'in' on a JSON read that returns {} on error, so a read failure passes as absence.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return W.fresh[0] in inSet() || false;"
-          },
-          {
-            "sentence": "The module is unusable when window or window.spirit is absent, yet no test or doc covers that environment.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function')"
-          },
-          {
-            "sentence": "The openOver fallback returns null and leaves no stack when no open option is given, a reachable path the spec does not mention.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "var openOver = typeof o.open === 'function' ? o.open : function (k, spec) { return stack ? stack.open(k, spec) : Promise.resolve(null); };"
-          },
-          {
-            "sentence": "The fetch capture slices bodies to 200 characters, so the regex checks for the call name can miss matches in longer bodies.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "window.__posts.push(String(o.body).slice(0, 200))"
-          },
-          {
-            "sentence": "The test for the second-page external delete checks only the list rows, not that the removed icon's dialog closes, leaving that behavior unverified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return await until(function () { return rows(other).then(function (t) { return t.indexOf(W.fresh[1]) === -1; }); }, 10000) ? true : false;"
-          },
-          {
-            "sentence": "The spec says the icon's dialog closes on Remove, but the close is only checked through a button absence test, not through the layer; the layer may stay open while the button is gone.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "return await until(function () { return W.chrome.evaluate('!' + REMOVE); }, 5000)"
-          },
-          {
-            "sentence": "Destroy does not explicitly drop the keyword watcher or the layer; the watch cleanup depends on the stack destroy path, which is undocumented.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "if (stack) { stack.destroy(); stack = null; }"
-          },
-          {
-            "sentence": "Test 'a second page' and later checks depend on W.fresh[1] and W.sys without fallback; a missing glyph makes the test pass vacuously via indexOf on undefined or fail silently.",
-            "severity": 0.25,
-            "confidence": 0.3,
-            "quote": "t.indexOf(W.fresh[1]) !== -1"
-          },
-          {
-            "sentence": "Spec says the test file is ./browserIcons.js, but the provided test is a different file and the spec's claims about its coverage cannot be matched.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "Its test is `./browserIcons.js`."
-          },
-          {
-            "sentence": "The spec's 'a press on the icon's row opens it' and the list judgment rely on text matching, and the duplicate-dialog test accepts any element containing the glyph text, a weak check.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "String(l.textContent).indexOf(' + JSON.stringify(W.fresh[0]) + ') === -1"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec names the mount API as spirit.required.spirit.app.icons.icons.create, but the script exports create via module.exports and the test mounts through spirit.app.icons.element.create.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "spec: spirit.required.spirit.app.icons.icons.create(container); test: spirit.app.icons.element.create; script: module.exports = { create: create };"
+            },
+            {
+              "sentence": "The too-many-keywords rejection branch is not documented in the spec and no test provokes it.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "if (!ANSWER['spirit/element/fieldInput/script.js'].fits(kw.join(', '), ...)) { say('too many keywords'); return; }"
+            },
+            {
+              "sentence": "The not-added error path of add is undocumented and no test provokes a failing icon.add.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "}, function (e) { say('not added: ' + ((e && e.message) || e)); });"
+            },
+            {
+              "sentence": "The not-saved error path on keyword change is undocumented and untested.",
+              "severity": 0.45,
+              "confidence": 0.8,
+              "quote": "said.textContent = 'not saved: ' + ((e && e.message) || e);"
+            },
+            {
+              "sentence": "The not-removed error paths of Remove are undocumented and untested.",
+              "severity": 0.45,
+              "confidence": 0.8,
+              "quote": "said.textContent = 'not removed: ' + ((e && e.message) || e);"
+            },
+            {
+              "sentence": "No test calls the script with garbage arguments, such as a null container, non-string glyphs, or malformed keywords JSON.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "function create(container, options) {"
+            },
+            {
+              "sentence": "The fs-branch check passes trivially when no POST was captured, because an empty array is truthy and passes the guard.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "if (!W.p1) return false; return !W.p1.some(function (p) { return (/\"call\"\\s*:\\s*\"fs\\./).test(p); }) || false;"
+            },
+            {
+              "sentence": "The 'nothing written' test passes whenever the set file does not exist, rather than checking that no add was written.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "return !fs.existsSync(W.SET) || false;"
+            },
+            {
+              "sentence": "spirit/element/icon/script.js is loaded in parts but never used; it is dead code not marked as such in the spec.",
+              "severity": 0.35,
+              "confidence": 0.7,
+              "quote": "'spirit/element/icon/script.js', 'spirit/element/panel/script.js'"
+            },
+            {
+              "sentence": "keptRows returns null when the branch is not loaded, and openIcon and search dereference it without a guard, a crash path undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "var row = keptRows('spirit/app/icons/script.js').row(glyph) || ..."
+            },
+            {
+              "sentence": "spirit/app/icons/script.js is requireScript-ed twice in a row, redundant code undocumented.",
+              "severity": 0.25,
+              "confidence": 0.65,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/icons/script.js')).catch(function () {});"
+            },
+            {
+              "sentence": "Redundant fallback in the new-keywords attach; part() already finds it, so the query is dead code.",
+              "severity": 0.15,
+              "confidence": 0.6,
+              "quote": "part('new-keywords') || container.querySelector('[data-icons=\"new-keywords\"]')"
+            },
+            {
+              "sentence": "The search data source dereferences keptRows(...).handle without a null check, an undocumented failure mode.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "data: keptRows('spirit/app/icons/script.js').handle('icons'),"
+            },
+            {
+              "sentence": "ANSWER entries are filled asynchronously by keepAnswer, yet are used synchronously; a missing or pending component throws, and no test covers it.",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }"
+            },
+            {
+              "sentence": "The 'asked nothing of fs' test only inspects fetch bodies to /spirit or /face/api, so fs calls on other routes go unseen; the claim is not truly verified.",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "if (/\\/spirit$|\\/face\\/api$/.test(String(u)) && o && o.body) window.__posts.push(...)"
+            },
+            {
+              "sentence": "The watch handler closes the dialog when the icon disappears elsewhere, but no test checks the dialog closing on the second page's external delete.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "if (!v) { close(); return; }"
+            },
+            {
+              "sentence": "The duplicate-add message 'is in the set already: opened it' is undocumented wording, and the test checks only the dialog, not the message.",
+              "severity": 0.25,
+              "confidence": 0.5,
+              "quote": "say(r.known + ' is in the set already: opened it');"
+            },
+            {
+              "sentence": "The 'the first press of Remove removes nothing' and similar checks use 'in' on a JSON read that returns {} on error, so a read failure passes as absence.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "return W.fresh[0] in inSet() || false;"
+            },
+            {
+              "sentence": "The module is unusable when window or window.spirit is absent, yet no test or doc covers that environment.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function')"
+            },
+            {
+              "sentence": "The openOver fallback returns null and leaves no stack when no open option is given, a reachable path the spec does not mention.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "var openOver = typeof o.open === 'function' ? o.open : function (k, spec) { return stack ? stack.open(k, spec) : Promise.resolve(null); };"
+            },
+            {
+              "sentence": "The fetch capture slices bodies to 200 characters, so the regex checks for the call name can miss matches in longer bodies.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "window.__posts.push(String(o.body).slice(0, 200))"
+            },
+            {
+              "sentence": "The test for the second-page external delete checks only the list rows, not that the removed icon's dialog closes, leaving that behavior unverified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return await until(function () { return rows(other).then(function (t) { return t.indexOf(W.fresh[1]) === -1; }); }, 10000) ? true : false;"
+            },
+            {
+              "sentence": "The spec says the icon's dialog closes on Remove, but the close is only checked through a button absence test, not through the layer; the layer may stay open while the button is gone.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "return await until(function () { return W.chrome.evaluate('!' + REMOVE); }, 5000)"
+            },
+            {
+              "sentence": "Destroy does not explicitly drop the keyword watcher or the layer; the watch cleanup depends on the stack destroy path, which is undocumented.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "if (stack) { stack.destroy(); stack = null; }"
+            },
+            {
+              "sentence": "Test 'a second page' and later checks depend on W.fresh[1] and W.sys without fallback; a missing glyph makes the test pass vacuously via indexOf on undefined or fail silently.",
+              "severity": 0.25,
+              "confidence": 0.3,
+              "quote": "t.indexOf(W.fresh[1]) !== -1"
+            },
+            {
+              "sentence": "Spec says the test file is ./browserIcons.js, but the provided test is a different file and the spec's claims about its coverage cannot be matched.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "Its test is `./browserIcons.js`."
+            },
+            {
+              "sentence": "The spec's 'a press on the icon's row opens it' and the list judgment rely on text matching, and the duplicate-dialog test accepts any element containing the glyph text, a weak check.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "String(l.textContent).indexOf(' + JSON.stringify(W.fresh[0]) + ') === -1"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

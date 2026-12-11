@@ -1,149 +1,151 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/grant/auth/script.js",
-        "hash": "8bc3182d55b0c086fc86d906aae2a17669260521ecf6d3f856e8ee8a08f75169",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908964260,
-          "executionTime": 36805,
-          "tokensIn": 30384,
-          "tokensOut": 8212
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The not-a-path refusal is emitted by the entry add but is not in the spec's refusal list and no test provokes it",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!PATH.test(a.path)) return Promise.resolve(refuse('not-a-path'));"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/grant/auth/script.js",
+          "hash": "8bc3182d55b0c086fc86d906aae2a17669260521ecf6d3f856e8ee8a08f75169",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908964260,
+            "executionTime": 36805,
+            "tokensIn": 30384,
+            "tokensOut": 8212
           },
-          {
-            "sentence": "labelOf is an exposed function with no test and no spec mention",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "labelOf: function (key) { return store().label(key); },"
-          },
-          {
-            "sentence": "query is an exposed function with no test and no spec mention",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "query: function (a) {"
-          },
-          {
-            "sentence": "The top-level search (grant search) is an exposed function with no test and no spec mention",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "search: function (a) {"
-          },
-          {
-            "sentence": "Entries whose branch vanished are never dropped at boot, only no-such-verb ones; the doc says nothing and no test covers it",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (pathWhy(tree, e.path) !== 'no-such-verb') return;"
-          },
-          {
-            "sentence": "Exposed query, search, labelOf and pathsOf are not given garbage arguments; undefined args throw, untested",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!text(a.key) || !text(a.path)) return refuse('bad-request');"
-          },
-          {
-            "sentence": "Unused requires of fs and path in the script are dead code not marked for removal",
-            "severity": 0.2,
-            "confidence": 0.6,
-            "quote": "const fs = require('fs');"
-          },
-          {
-            "sentence": "The test 'a bundle search naming an owner' depends on state left by earlier tests, so it is not isolated",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "owned.length === 1 && owned[0] && owned[0].label === 'For the agent, in the table'"
-          },
-          {
-            "sentence": "The test 'an empty owner narrows nothing' compares against a count from an earlier test, so it is not isolated",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "((((await call(auth, 'bundle', { op: 'search', text: '', owner: '' })).items) || []).length === every2.length)"
-          },
-          {
-            "sentence": "A bundle search with an invalid owner is silently mapped to node and answers node's bundles, undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const of = typeof a.owner === 'string' && a.owner ? ownerOf(a.owner) : '';"
-          },
-          {
-            "sentence": "The non-string text refusal of entry search is not exercised by any test",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (a.text !== undefined && typeof a.text !== 'string') return Promise.resolve(refuse('bad-request'));"
-          },
-          {
-            "sentence": "The non-string text refusal of bundle search is not exercised by any test",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (a.text !== undefined && typeof a.text !== 'string') return refuse('bad-request');"
-          },
-          {
-            "sentence": "A 60-second one-shot re-run timer of the boot pass is undocumented and untested",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const later = setTimeout(startPass, 60000);"
-          },
-          {
-            "sentence": "Listener exceptions are swallowed silently; the doc does not mention it and no test checks that a throwing listener does not stop the others",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "listeners.forEach(function (fn) { try { fn(change); } catch (e) {  } });"
-          },
-          {
-            "sentence": "Entry search applies the same invalid-owner-to-node mapping as bundle search, untested",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "(!a.owner || e.owner === ownerOf(a.owner))"
-          },
-          {
-            "sentence": "Errors from the contacts lookup are swallowed to an empty label, undocumented and untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "try { row = contacts.byPublicKey(rootDir, key); } catch (e) { row = null; }"
-          },
-          {
-            "sentence": "PATH is exported but the spec and test never mention or exercise it",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "module.exports = { createApiAuth: createApiAuth, PATH: PATH };"
-          },
-          {
-            "sentence": "Some verbs answer synchronously and others return Promises, an inconsistency the doc does not record",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return Promise.resolve(refuse('bad-request'));"
-          },
-          {
-            "sentence": "The best-first ranking of search is claimed in the spec but tested only with one matching item at index 0",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "hit.items[0].key === 'node\\nDeskhand'"
-          },
-          {
-            "sentence": "Non-string owner in bundle search is silently ignored, and the spec does not say so; untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const of = typeof a.owner === 'string' && a.owner ? ownerOf(a.owner) : '';"
-          },
-          {
-            "sentence": "The spec says no-such-branch only when no branch holds the path, but pathWhy returns no-such-branch for 'spirit' and no-such-verb otherwise; the spirit case is untested",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return b === 'spirit' ? 'no-such-branch' : 'no-such-verb';"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The not-a-path refusal is emitted by the entry add but is not in the spec's refusal list and no test provokes it",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!PATH.test(a.path)) return Promise.resolve(refuse('not-a-path'));"
+            },
+            {
+              "sentence": "labelOf is an exposed function with no test and no spec mention",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "labelOf: function (key) { return store().label(key); },"
+            },
+            {
+              "sentence": "query is an exposed function with no test and no spec mention",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "query: function (a) {"
+            },
+            {
+              "sentence": "The top-level search (grant search) is an exposed function with no test and no spec mention",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "search: function (a) {"
+            },
+            {
+              "sentence": "Entries whose branch vanished are never dropped at boot, only no-such-verb ones; the doc says nothing and no test covers it",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (pathWhy(tree, e.path) !== 'no-such-verb') return;"
+            },
+            {
+              "sentence": "Exposed query, search, labelOf and pathsOf are not given garbage arguments; undefined args throw, untested",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!text(a.key) || !text(a.path)) return refuse('bad-request');"
+            },
+            {
+              "sentence": "Unused requires of fs and path in the script are dead code not marked for removal",
+              "severity": 0.2,
+              "confidence": 0.6,
+              "quote": "const fs = require('fs');"
+            },
+            {
+              "sentence": "The test 'a bundle search naming an owner' depends on state left by earlier tests, so it is not isolated",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "owned.length === 1 && owned[0] && owned[0].label === 'For the agent, in the table'"
+            },
+            {
+              "sentence": "The test 'an empty owner narrows nothing' compares against a count from an earlier test, so it is not isolated",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "((((await call(auth, 'bundle', { op: 'search', text: '', owner: '' })).items) || []).length === every2.length)"
+            },
+            {
+              "sentence": "A bundle search with an invalid owner is silently mapped to node and answers node's bundles, undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const of = typeof a.owner === 'string' && a.owner ? ownerOf(a.owner) : '';"
+            },
+            {
+              "sentence": "The non-string text refusal of entry search is not exercised by any test",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (a.text !== undefined && typeof a.text !== 'string') return Promise.resolve(refuse('bad-request'));"
+            },
+            {
+              "sentence": "The non-string text refusal of bundle search is not exercised by any test",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (a.text !== undefined && typeof a.text !== 'string') return refuse('bad-request');"
+            },
+            {
+              "sentence": "A 60-second one-shot re-run timer of the boot pass is undocumented and untested",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const later = setTimeout(startPass, 60000);"
+            },
+            {
+              "sentence": "Listener exceptions are swallowed silently; the doc does not mention it and no test checks that a throwing listener does not stop the others",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "listeners.forEach(function (fn) { try { fn(change); } catch (e) {  } });"
+            },
+            {
+              "sentence": "Entry search applies the same invalid-owner-to-node mapping as bundle search, untested",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "(!a.owner || e.owner === ownerOf(a.owner))"
+            },
+            {
+              "sentence": "Errors from the contacts lookup are swallowed to an empty label, undocumented and untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "try { row = contacts.byPublicKey(rootDir, key); } catch (e) { row = null; }"
+            },
+            {
+              "sentence": "PATH is exported but the spec and test never mention or exercise it",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "module.exports = { createApiAuth: createApiAuth, PATH: PATH };"
+            },
+            {
+              "sentence": "Some verbs answer synchronously and others return Promises, an inconsistency the doc does not record",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return Promise.resolve(refuse('bad-request'));"
+            },
+            {
+              "sentence": "The best-first ranking of search is claimed in the spec but tested only with one matching item at index 0",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "hit.items[0].key === 'node\\nDeskhand'"
+            },
+            {
+              "sentence": "Non-string owner in bundle search is silently ignored, and the spec does not say so; untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const of = typeof a.owner === 'string' && a.owner ? ownerOf(a.owner) : '';"
+            },
+            {
+              "sentence": "The spec says no-such-branch only when no branch holds the path, but pathWhy returns no-such-branch for 'spirit' and no-such-verb otherwise; the spirit case is untested",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return b === 'spirit' ? 'no-such-branch' : 'no-such-verb';"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

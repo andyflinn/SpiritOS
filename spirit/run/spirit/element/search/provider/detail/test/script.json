@@ -1,197 +1,199 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/provider/detail/script.js",
-        "hash": "12f5b463381d835518d94fdb22bb2a7a372e6b3ca43a40d9e3de736a91641c99",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907840739,
-          "executionTime": 21715,
-          "tokensIn": 10045,
-          "tokensOut": 4842
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create() with garbage arguments (missing or non-element host, empty or non-string id, null options) and the doc does not mention it.",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "function create(host, options) { var gone = false;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/provider/detail/script.js",
+          "hash": "12f5b463381d835518d94fdb22bb2a7a372e6b3ca43a40d9e3de736a91641c99",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907840739,
+            "executionTime": 21715,
+            "tokensIn": 10045,
+            "tokensOut": 4842
           },
-          {
-            "sentence": "The doc says a field left with another text is saved, but only the label field is tested; the url field save path is never exercised.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "input.addEventListener('change', function () { var change = {}; change[name] = input.value; save(change); });"
-          },
-          {
-            "sentence": "The icon picker is a settable field whose change saves the icon, but neither the doc nor any test covers editing the icon.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });"
-          },
-          {
-            "sentence": "The doc says the plugin list is ordered by name, but the script takes search results in the order returned and never sorts them, and no test checks order.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "((r && r.items) || []).forEach(function (it) {"
-          },
-          {
-            "sentence": "The doc lists an 'open' option but never says what it does; the test never passes it, so it is unverified.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "var pairings = ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { face: 'pane', provider: id, open: o.open });"
-          },
-          {
-            "sentence": "The watch-driven close path (a provider removed elsewhere calls close) is not tested; only the local Delete button path is.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (v) show(v); else if (typeof o.close === 'function') o.close();"
-          },
-          {
-            "sentence": "The save-refusal path (a refused field change sets the note via why) is untested; only the delete refusal is tested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return S.set(Object.assign({ id: id }, change)).then(read, function (e) { said.textContent = why(e); });"
-          },
-          {
-            "sentence": "The plugin list search failure is silently swallowed with an empty handler; neither the doc nor the test mentions this.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "}, function () {  });\n    var key = document.createElement('input');"
-          },
-          {
-            "sentence": "The 'unusable' state text is shown but neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "state.textContent = r.unusable ? '⚠️ unusable: it last failed' : 'ok';"
-          },
-          {
-            "sentence": "The Remove key button is disabled when no key is set; this behavior is neither documented nor tested.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "remove.disabled = !set;"
-          },
-          {
-            "sentence": "The destroy test only checks that the host is emptied; it does not verify that the watch subscription, icon picker and pairings are released.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return { destroy: function () { if (off) off(); icon.destroy(); pairings.destroy(); host.innerHTML = ''; } };"
-          },
-          {
-            "sentence": "A failed read (S.get rejecting) is not tested and not documented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function read() { return S.get({ id: id }).then(show, function (e) { said.textContent = why(e); }); }"
-          },
-          {
-            "sentence": "Typing an empty key is silently ignored; this path is untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "if (!key.value) return;"
-          },
-          {
-            "sentence": "Unknown held plugin is appended to the dropdown as an extra option; this is neither documented nor tested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (held.plugin && !Array.prototype.some.call(plugin.options, function (op) { return op.value === held.plugin; })) plugin.appendChild(new Option(held.plugin, held.plugin));"
-          },
-          {
-            "sentence": "The glyph, wordSelect and fileContent type scripts are required at load but glyph and wordSelect are never used by this script; this dead dependency is not marked in the doc.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js');"
-          },
-          {
-            "sentence": "The parts promise has no rejection handler, so a failed dependency load silently leaves the element never mounted; this is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "parts.then(function () { if (!gone) made = mount(host, options || {}); });"
-          },
-          {
-            "sentence": "The test for the plugin dropdown checks only anthropic; no test verifies that folders are listed by name from spirit/provider/plugin, as the doc claims.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var m = /^spirit\\/provider\\/plugin\\/([A-Za-z0-9._-]+)\\/effort\\.json$/.exec(String(it.key || ''));"
-          },
-          {
-            "sentence": "The top-level require is duplicated: BRANCH is requested both at load and again via keepAnswer; the redundant call is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/script.js'].forEach"
-          },
-          {
-            "sentence": "The doc says the host is emptied but mount overwrites host.innerHTML on creation, an undocumented side effect on the caller's host content.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "host.innerHTML = '<div data-provider=\"detail\" class=\"fill\" style=\"height:100%;overflow:auto\"></div>';"
-          },
-          {
-            "sentence": "The reason() helper's fallbacks (e.message, e.refusal, 'not done') are only partly exercised; the default 'not done' and the non-extra error paths are untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done');"
-          },
-          {
-            "sentence": "The doc does not describe the pairings pane (offer list embedded in the detail), which is rendered and destroyed by this script.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var pairings = ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { face: 'pane', provider: id, open: o.open });"
-          },
-          {
-            "sentence": "The test for close on delete only checks closed > 0, not that the row is actually gone from the node, so a deleted row left open would pass.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (!!(await soon(function () { return page('T.mounts.b.closed > 0'); }))) || false;"
-          },
-          {
-            "sentence": "The doc says create shows the row's url, yet the url field is only checked by value in one test and its save is never checked.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "i.some(function (x) { return x[1] === 'http://127.0.0.1:8881/v1'; })"
-          },
-          {
-            "sentence": "The doc's claim that create shows the row is untrue for failures: when ANSWER is missing a dependency, mount throws and the error is not caught or documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(field('label', 'Label', 30), 'spirit/type/string/label/script.js');"
-          },
-          {
-            "sentence": "The doc says the delete refusal message appears, but the test asserts a node-specific phrase, which makes the test brittle and sloppy about the actual error contract.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const said = await says('a', 'a pairing row names this provider');"
-          },
-          {
-            "sentence": "The test for the one-request tick does not check the saved value persists after reading back, only that the checkbox state matches; partially sloppy and undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "one.addEventListener('change', function () { save({ refuseMultipleRequests: !!one.checked }); });"
-          },
-          {
-            "sentence": "The doc mentions the key is write only but the test does not verify the key value is absent after a secret is typed beyond checking the html once; the field after save is only checked for placeholder.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "String(html).indexOf('zsecretkey123') === -1"
-          },
-          {
-            "sentence": "The test for the key removal relies on a sleep and an armed-button query, with no check that the first press alone does not remove the key before the second press.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "await press('a', 'Remove key');\n  await sleep(500);"
-          },
-          {
-            "sentence": "The test for the scratch node asserts only that IDs are non-empty; no test verifies the node behaviour (e.g. unusable state) and this sloppiness is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return (W.alpha !== '' && W.beta !== '' && W.pair !== '') || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create() with garbage arguments (missing or non-element host, empty or non-string id, null options) and the doc does not mention it.",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "function create(host, options) { var gone = false;"
+            },
+            {
+              "sentence": "The doc says a field left with another text is saved, but only the label field is tested; the url field save path is never exercised.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "input.addEventListener('change', function () { var change = {}; change[name] = input.value; save(change); });"
+            },
+            {
+              "sentence": "The icon picker is a settable field whose change saves the icon, but neither the doc nor any test covers editing the icon.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });"
+            },
+            {
+              "sentence": "The doc says the plugin list is ordered by name, but the script takes search results in the order returned and never sorts them, and no test checks order.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "((r && r.items) || []).forEach(function (it) {"
+            },
+            {
+              "sentence": "The doc lists an 'open' option but never says what it does; the test never passes it, so it is unverified.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "var pairings = ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { face: 'pane', provider: id, open: o.open });"
+            },
+            {
+              "sentence": "The watch-driven close path (a provider removed elsewhere calls close) is not tested; only the local Delete button path is.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (v) show(v); else if (typeof o.close === 'function') o.close();"
+            },
+            {
+              "sentence": "The save-refusal path (a refused field change sets the note via why) is untested; only the delete refusal is tested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return S.set(Object.assign({ id: id }, change)).then(read, function (e) { said.textContent = why(e); });"
+            },
+            {
+              "sentence": "The plugin list search failure is silently swallowed with an empty handler; neither the doc nor the test mentions this.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "}, function () {  });\n    var key = document.createElement('input');"
+            },
+            {
+              "sentence": "The 'unusable' state text is shown but neither documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "state.textContent = r.unusable ? '⚠️ unusable: it last failed' : 'ok';"
+            },
+            {
+              "sentence": "The Remove key button is disabled when no key is set; this behavior is neither documented nor tested.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "remove.disabled = !set;"
+            },
+            {
+              "sentence": "The destroy test only checks that the host is emptied; it does not verify that the watch subscription, icon picker and pairings are released.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return { destroy: function () { if (off) off(); icon.destroy(); pairings.destroy(); host.innerHTML = ''; } };"
+            },
+            {
+              "sentence": "A failed read (S.get rejecting) is not tested and not documented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "function read() { return S.get({ id: id }).then(show, function (e) { said.textContent = why(e); }); }"
+            },
+            {
+              "sentence": "Typing an empty key is silently ignored; this path is untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "if (!key.value) return;"
+            },
+            {
+              "sentence": "Unknown held plugin is appended to the dropdown as an extra option; this is neither documented nor tested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (held.plugin && !Array.prototype.some.call(plugin.options, function (op) { return op.value === held.plugin; })) plugin.appendChild(new Option(held.plugin, held.plugin));"
+            },
+            {
+              "sentence": "The glyph, wordSelect and fileContent type scripts are required at load but glyph and wordSelect are never used by this script; this dead dependency is not marked in the doc.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js');"
+            },
+            {
+              "sentence": "The parts promise has no rejection handler, so a failed dependency load silently leaves the element never mounted; this is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "parts.then(function () { if (!gone) made = mount(host, options || {}); });"
+            },
+            {
+              "sentence": "The test for the plugin dropdown checks only anthropic; no test verifies that folders are listed by name from spirit/provider/plugin, as the doc claims.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "var m = /^spirit\\/provider\\/plugin\\/([A-Za-z0-9._-]+)\\/effort\\.json$/.exec(String(it.key || ''));"
+            },
+            {
+              "sentence": "The top-level require is duplicated: BRANCH is requested both at load and again via keepAnswer; the redundant call is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/script.js'].forEach"
+            },
+            {
+              "sentence": "The doc says the host is emptied but mount overwrites host.innerHTML on creation, an undocumented side effect on the caller's host content.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "host.innerHTML = '<div data-provider=\"detail\" class=\"fill\" style=\"height:100%;overflow:auto\"></div>';"
+            },
+            {
+              "sentence": "The reason() helper's fallbacks (e.message, e.refusal, 'not done') are only partly exercised; the default 'not done' and the non-extra error paths are untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done');"
+            },
+            {
+              "sentence": "The doc does not describe the pairings pane (offer list embedded in the detail), which is rendered and destroyed by this script.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var pairings = ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { face: 'pane', provider: id, open: o.open });"
+            },
+            {
+              "sentence": "The test for close on delete only checks closed > 0, not that the row is actually gone from the node, so a deleted row left open would pass.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (!!(await soon(function () { return page('T.mounts.b.closed > 0'); }))) || false;"
+            },
+            {
+              "sentence": "The doc says create shows the row's url, yet the url field is only checked by value in one test and its save is never checked.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "i.some(function (x) { return x[1] === 'http://127.0.0.1:8881/v1'; })"
+            },
+            {
+              "sentence": "The doc's claim that create shows the row is untrue for failures: when ANSWER is missing a dependency, mount throws and the error is not caught or documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(field('label', 'Label', 30), 'spirit/type/string/label/script.js');"
+            },
+            {
+              "sentence": "The doc says the delete refusal message appears, but the test asserts a node-specific phrase, which makes the test brittle and sloppy about the actual error contract.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const said = await says('a', 'a pairing row names this provider');"
+            },
+            {
+              "sentence": "The test for the one-request tick does not check the saved value persists after reading back, only that the checkbox state matches; partially sloppy and undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "one.addEventListener('change', function () { save({ refuseMultipleRequests: !!one.checked }); });"
+            },
+            {
+              "sentence": "The doc mentions the key is write only but the test does not verify the key value is absent after a secret is typed beyond checking the html once; the field after save is only checked for placeholder.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "String(html).indexOf('zsecretkey123') === -1"
+            },
+            {
+              "sentence": "The test for the key removal relies on a sleep and an armed-button query, with no check that the first press alone does not remove the key before the second press.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "await press('a', 'Remove key');\n  await sleep(500);"
+            },
+            {
+              "sentence": "The test for the scratch node asserts only that IDs are non-empty; no test verifies the node behaviour (e.g. unusable state) and this sloppiness is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return (W.alpha !== '' && W.beta !== '' && W.pair !== '') || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

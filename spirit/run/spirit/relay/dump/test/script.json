@@ -1,191 +1,193 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/relay/dump/script.js",
-        "hash": "ec6cc81ce52cd05f6a1c3c40d122e19ddbfde8f8540cb3d2cc68860c8f792190",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796910049035,
-          "executionTime": 27152,
-          "tokensIn": 5171,
-          "tokensOut": 6133
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec requires the label verb to show at most 10 holders with a '(first 10 shown)' line, but the script prints every row with no cap",
-            "severity": 1,
-            "confidence": 0.9,
-            "quote": "rows.forEach(function (m) { out((m.publicKey === ownerKey ? 'owner  ' : 'member ') + m.label + '  ' + m.publicKey); });"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/relay/dump/script.js",
+          "hash": "ec6cc81ce52cd05f6a1c3c40d122e19ddbfde8f8540cb3d2cc68860c8f792190",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796910049035,
+            "executionTime": 27152,
+            "tokensIn": 5171,
+            "tokensOut": 6133
           },
-          {
-            "sentence": "The label test asserts the opposite of the spec: it requires more than 10 rows and no '(first 10 shown)' line, so it enshrines the whole-roll print the spec forbids",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "return (r.code === 0 && rows.length > 10 && r.lines.indexOf('(first 10 shown)') === -1) || false;"
-          },
-          {
-            "sentence": "No test calls run with garbage arguments: undefined args, non-array args, non-string or empty publicKey/label values",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "const verb = args[0];"
-          },
-          {
-            "sentence": "The doc says the dump is read-only, but the script opens the database read-write with no readOnly option",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "const db = new sqlite.DatabaseSync(file);"
-          },
-          {
-            "sentence": "The token-leak test is trivially true: the dump never reads the invites table except for a count, and the 'ann' label query targets contact rows, so no invite data is ever in play",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "const all = [said(W.root, []), said(W.root, ['label', 'ann']), said(W.root, ['key', 'secret-token-1'])]"
-          },
-          {
-            "sentence": "The doc says the relay's node.db is made with this tree's relayStore.js, but the test builds it with spirit/nodeStore/script.js",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "A relay's node.db is made on a scratch root with this tree's relayStore.js"
-          },
-          {
-            "sentence": "The nodeStore.available() false branch (node:sqlite missing) is never exercised by any test, and the doc does not mention it",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "out('node:sqlite is not available in Node ' + process.version + ' (22.13 or later)');"
-          },
-          {
-            "sentence": "The label test checks only rows.length > 10 rather than the exact 12 crowd holders, so a partial or wrong listing would pass",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "rows.length > 10"
-          },
-          {
-            "sentence": "The key verb prints the email field and emailVerified, which the spec never mentions and no test checks; personal data is exposed over SSH undocumented",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "return { publicKey: r.publicKey, label: r.label, claimedAt: r.claimedAt, card: r.card, face: r.face, email: r.email, emailVerified: !!r.emailVerified };"
-          },
-          {
-            "sentence": "The test cites goal/G49.61 in its title, a reference absent from the spec, which cites goal/G47.1",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "(goal/G49.61: fill the list)"
-          },
-          {
-            "sentence": "The owner-from-owner.json path has no error test: if owner.json is missing or malformed, loadOwner's failure escapes run uncaught and undocumented",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "const ownerKey = ownerKeyOf(rootDir);"
-          },
-          {
-            "sentence": "Label matching trims the argument and the column, but no test checks whitespace-padded or case-variant labels; the trim behaviour is undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "WHERE trim(label) = ? AND member = 1').all(String(args[1]).trim())"
-          },
-          {
-            "sentence": "Read-only test compares only node.db bytes; SQLite sidecar files (-wal, -journal) and any created state files are not checked, so 'creates none' and 'writes nothing' are only partly verified",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "return Buffer.compare(before, fs.readFileSync(f)) === 0 || false;"
-          },
-          {
-            "sentence": "The CLI entry point (require.main branch setting process.exitCode) is reachable but untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "process.exitCode = run(path.join(__dirname, '..', '..', '..'), process.argv.slice(2), console.log);"
-          },
-          {
-            "sentence": "The key verb's member=1 filter is untested for a non-member contact; the lookup of a non-member key is not checked",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "SELECT * FROM contact WHERE publicKey = ? AND member = 1"
-          },
-          {
-            "sentence": "The no-node.db test checks only that node.db is absent, not that the state directory or other files were not created",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (r.code === 1 && r.lines.length === 1 && !fs.existsSync(DB(W.empty))) || false;"
-          },
-          {
-            "sentence": "The test for the owner marking asserts line count 2 but does not check that the owner row is absent from members without the owner.json key, so a row-based owner mark would not be caught in the no-owner case",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (r.code === 0 && own.length === 1 && mem.length === 1 && r.lines.length === 2) || false;"
-          },
-          {
-            "sentence": "The members-count test's setup description omits the m-andy member that makes the count 15, so the setup claim in the test title is inaccurate",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "the relay\\'s node.db holds 12 members with the label \"crowd\", one \"solo\" and the owner, and two invites"
-          },
-          {
-            "sentence": "The key test parses JSON then checks only publicKey and label, so the JSON content of other fields (claimedAt, card, face) is not verified",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return (r.code === 0 && m && m.publicKey === key('solo') && m.label === 'solo') || false;"
-          },
-          {
-            "sentence": "The doc does not state that the dump exits 2 when node:sqlite is unavailable, though the script returns 2",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return 2;"
-          },
-          {
-            "sentence": "The ownerKeyOf wrapper is an undocumented indirection over auth.loadOwner, not mentioned in the doc",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "function ownerKeyOf(rootDir) { return auth.loadOwner(rootDir); }"
-          },
-          {
-            "sentence": "The key verb's output and the invite-token rule are not tested for a key that is an invite token string in the key position beyond one case; unknown-verb tests skip 'key' with extra arguments",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (verb === 'key' && args[1]) {"
-          },
-          {
-            "sentence": "The usage branch is tested only for three inputs; extra trailing arguments are silently ignored and that behaviour is undocumented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "out('usage: node spirit/relay/dump/script.js [key <publicKey> | label <label>]');"
-          },
-          {
-            "sentence": "The 'scratch roots removed' test is not a dump test and depends on the earlier tests' state; the spec does not mention cleanup, so its role is undocumented",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "[W.root, W.empty].forEach(function (d) { if (d) fs.rmSync(d, { recursive: true, force: true }); });"
-          },
-          {
-            "sentence": "Spec's counts requirement does not say how members are counted (member=1 including the owner), leaving the 15 total undocumented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "out('members   ' + db.prepare('SELECT COUNT(*) AS n FROM contact WHERE member = 1').get().n);"
-          },
-          {
-            "sentence": "The invites count is untested for expired invites; the count includes all rows regardless of expiresAt, which the doc does not state",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "out('invites   ' + db.prepare('SELECT COUNT(*) AS n FROM invites').get().n);"
-          },
-          {
-            "sentence": "The members-count test compares strings truncated to 300 characters, a sloppy equality that could mask extra output lines beyond the cut",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }"
-          },
-          {
-            "sentence": "The dump output for a missing node.db names the state path, which the doc does not mention and no test asserts the message content",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "out('no node.db under ' + path.join(rootDir, 'spirit', 'state'));"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec requires the label verb to show at most 10 holders with a '(first 10 shown)' line, but the script prints every row with no cap",
+              "severity": 1,
+              "confidence": 0.9,
+              "quote": "rows.forEach(function (m) { out((m.publicKey === ownerKey ? 'owner  ' : 'member ') + m.label + '  ' + m.publicKey); });"
+            },
+            {
+              "sentence": "The label test asserts the opposite of the spec: it requires more than 10 rows and no '(first 10 shown)' line, so it enshrines the whole-roll print the spec forbids",
+              "severity": 0.9,
+              "confidence": 0.9,
+              "quote": "return (r.code === 0 && rows.length > 10 && r.lines.indexOf('(first 10 shown)') === -1) || false;"
+            },
+            {
+              "sentence": "No test calls run with garbage arguments: undefined args, non-array args, non-string or empty publicKey/label values",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "const verb = args[0];"
+            },
+            {
+              "sentence": "The doc says the dump is read-only, but the script opens the database read-write with no readOnly option",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "const db = new sqlite.DatabaseSync(file);"
+            },
+            {
+              "sentence": "The token-leak test is trivially true: the dump never reads the invites table except for a count, and the 'ann' label query targets contact rows, so no invite data is ever in play",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "const all = [said(W.root, []), said(W.root, ['label', 'ann']), said(W.root, ['key', 'secret-token-1'])]"
+            },
+            {
+              "sentence": "The doc says the relay's node.db is made with this tree's relayStore.js, but the test builds it with spirit/nodeStore/script.js",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "A relay's node.db is made on a scratch root with this tree's relayStore.js"
+            },
+            {
+              "sentence": "The nodeStore.available() false branch (node:sqlite missing) is never exercised by any test, and the doc does not mention it",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "out('node:sqlite is not available in Node ' + process.version + ' (22.13 or later)');"
+            },
+            {
+              "sentence": "The label test checks only rows.length > 10 rather than the exact 12 crowd holders, so a partial or wrong listing would pass",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "rows.length > 10"
+            },
+            {
+              "sentence": "The key verb prints the email field and emailVerified, which the spec never mentions and no test checks; personal data is exposed over SSH undocumented",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "return { publicKey: r.publicKey, label: r.label, claimedAt: r.claimedAt, card: r.card, face: r.face, email: r.email, emailVerified: !!r.emailVerified };"
+            },
+            {
+              "sentence": "The test cites goal/G49.61 in its title, a reference absent from the spec, which cites goal/G47.1",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "(goal/G49.61: fill the list)"
+            },
+            {
+              "sentence": "The owner-from-owner.json path has no error test: if owner.json is missing or malformed, loadOwner's failure escapes run uncaught and undocumented",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "const ownerKey = ownerKeyOf(rootDir);"
+            },
+            {
+              "sentence": "Label matching trims the argument and the column, but no test checks whitespace-padded or case-variant labels; the trim behaviour is undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "WHERE trim(label) = ? AND member = 1').all(String(args[1]).trim())"
+            },
+            {
+              "sentence": "Read-only test compares only node.db bytes; SQLite sidecar files (-wal, -journal) and any created state files are not checked, so 'creates none' and 'writes nothing' are only partly verified",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "return Buffer.compare(before, fs.readFileSync(f)) === 0 || false;"
+            },
+            {
+              "sentence": "The CLI entry point (require.main branch setting process.exitCode) is reachable but untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "process.exitCode = run(path.join(__dirname, '..', '..', '..'), process.argv.slice(2), console.log);"
+            },
+            {
+              "sentence": "The key verb's member=1 filter is untested for a non-member contact; the lookup of a non-member key is not checked",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "SELECT * FROM contact WHERE publicKey = ? AND member = 1"
+            },
+            {
+              "sentence": "The no-node.db test checks only that node.db is absent, not that the state directory or other files were not created",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (r.code === 1 && r.lines.length === 1 && !fs.existsSync(DB(W.empty))) || false;"
+            },
+            {
+              "sentence": "The test for the owner marking asserts line count 2 but does not check that the owner row is absent from members without the owner.json key, so a row-based owner mark would not be caught in the no-owner case",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (r.code === 0 && own.length === 1 && mem.length === 1 && r.lines.length === 2) || false;"
+            },
+            {
+              "sentence": "The members-count test's setup description omits the m-andy member that makes the count 15, so the setup claim in the test title is inaccurate",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "the relay\\'s node.db holds 12 members with the label \"crowd\", one \"solo\" and the owner, and two invites"
+            },
+            {
+              "sentence": "The key test parses JSON then checks only publicKey and label, so the JSON content of other fields (claimedAt, card, face) is not verified",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return (r.code === 0 && m && m.publicKey === key('solo') && m.label === 'solo') || false;"
+            },
+            {
+              "sentence": "The doc does not state that the dump exits 2 when node:sqlite is unavailable, though the script returns 2",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return 2;"
+            },
+            {
+              "sentence": "The ownerKeyOf wrapper is an undocumented indirection over auth.loadOwner, not mentioned in the doc",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "function ownerKeyOf(rootDir) { return auth.loadOwner(rootDir); }"
+            },
+            {
+              "sentence": "The key verb's output and the invite-token rule are not tested for a key that is an invite token string in the key position beyond one case; unknown-verb tests skip 'key' with extra arguments",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (verb === 'key' && args[1]) {"
+            },
+            {
+              "sentence": "The usage branch is tested only for three inputs; extra trailing arguments are silently ignored and that behaviour is undocumented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "out('usage: node spirit/relay/dump/script.js [key <publicKey> | label <label>]');"
+            },
+            {
+              "sentence": "The 'scratch roots removed' test is not a dump test and depends on the earlier tests' state; the spec does not mention cleanup, so its role is undocumented",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "[W.root, W.empty].forEach(function (d) { if (d) fs.rmSync(d, { recursive: true, force: true }); });"
+            },
+            {
+              "sentence": "Spec's counts requirement does not say how members are counted (member=1 including the owner), leaving the 15 total undocumented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "out('members   ' + db.prepare('SELECT COUNT(*) AS n FROM contact WHERE member = 1').get().n);"
+            },
+            {
+              "sentence": "The invites count is untested for expired invites; the count includes all rows regardless of expiresAt, which the doc does not state",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "out('invites   ' + db.prepare('SELECT COUNT(*) AS n FROM invites').get().n);"
+            },
+            {
+              "sentence": "The members-count test compares strings truncated to 300 characters, a sloppy equality that could mask extra output lines beyond the cut",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }"
+            },
+            {
+              "sentence": "The dump output for a missing node.db names the state path, which the doc does not mention and no test asserts the message content",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "out('no node.db under ' + path.join(rootDir, 'spirit', 'state'));"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

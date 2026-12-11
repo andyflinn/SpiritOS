@@ -1,197 +1,199 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/peer/post/script.js",
-        "hash": "488d77fd46734e775f4132117bde65e403bcb177471871a817a1551ef659adcf",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909709466,
-          "executionTime": 39562,
-          "tokensIn": 25360,
-          "tokensOut": 9389
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "self.claim is exported and reachable but has no test and no doc line",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "claim: claim,"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/peer/post/script.js",
+          "hash": "488d77fd46734e775f4132117bde65e403bcb177471871a817a1551ef659adcf",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909709466,
+            "executionTime": 39562,
+            "tokensIn": 25360,
+            "tokensOut": 9389
           },
-          {
-            "sentence": "self.join is exported and reachable but has no test and no doc line",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "join: join,"
-          },
-          {
-            "sentence": "self.onReply is exported and reachable, and its signature check and too-late path are untested and undocumented",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "onReply: onReply,"
-          },
-          {
-            "sentence": "Garbage arguments are never tested: post, onRequest, onReply and claim are not called with empty, non-string or malformed input",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "if (!toKey) return Promise.resolve({ ok: false, status: 400, error: 'to required' });"
-          },
-          {
-            "sentence": "holdStreams and startStreams are exported, untested and undocumented",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "holdStreams: function (presenceOpts) {"
-          },
-          {
-            "sentence": "heard, relaysNaming, relaysHeld, relayStatus and handOverCardEverywhere are exported with no test and no doc",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "relayStatus: function () { return presence ? presence.relayStatus() : {}; },"
-          },
-          {
-            "sentence": "servicesOf, labelOf, ownerLabelOf and ownerKeyOf are exported but never tested or documented",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "servicesOf: servicesOf,"
-          },
-          {
-            "sentence": "The hints test passes hints as a fourth argument that post() never reads, so the test does not exercise hints and the doc claim is not really verified",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "pp.post('https://relay.example', auth.generateIdentity('peer').publicKey, 'hello', ['https://heard.example'])"
-          },
-          {
-            "sentence": "The doc claims services and payloadMax are kept beside the card, but no test checks them",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "services: services,"
-          },
-          {
-            "sentence": "The 'claim needs to know whether this relay is pinned' rejection is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "'first-contact' for a relay never met, or { relayPublicKey, relaySealKey }"
-          },
-          {
-            "sentence": "The 413 too-big-to-tunnel error is never provoked by any test and is not documented",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "error: 'too big to tunnel — this packet would not fit if carried to a partner',"
-          },
-          {
-            "sentence": "arrived and outstanding are exported with no test and no doc",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "outstanding: function () { return Object.keys(waiting); },"
-          },
-          {
-            "sentence": "The forged-card test is vacuous: an empty disc read also yields '' when no row or no card exists, so it does not prove the card was rejected",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "return sealKeyOnDisc(w.home, relay.publicKey) === '' || false;"
-          },
-          {
-            "sentence": "The unsealed-post refusal (400) is never provoked by a test and is not documented",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "'unsealed posts are refused — seal to this node\\'s cipher key (cycle 10)'"
-          },
-          {
-            "sentence": "The replayed (409) verdicts again, ahead and older are never provoked by a test",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "verdict === 'again' ? 'this message has already been delivered here'"
-          },
-          {
-            "sentence": "The 403 not-a-sender refusal path (refusedAnswer, rejectedBy) is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "code: 'not-a-sender', refusedMs: refusal.at,"
-          },
-          {
-            "sentence": "The persistence restore path from store (backoff, queue, replay) is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "store.backoff.all(now).forEach(function (b) {"
-          },
-          {
-            "sentence": "The unknown-sender rate floor (withinFloor) is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (mine.length >= UNKNOWN_PER_MIN) return false;"
-          },
-          {
-            "sentence": "The drop verdict path, which skips arrived.push, is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (verdict !== 'drop') arrived.push(item);"
-          },
-          {
-            "sentence": "Many errors are silently swallowed by empty catch blocks, and this is not documented or tested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "try { traffic.note(entry); } catch (e) {  }"
-          },
-          {
-            "sentence": "The many createPeerPost options (setTimeoutImpl, door, remember, answer, onStatus, keepCard, sealKeyFor) are reachable but not documented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "var setT = opts.setTimeoutImpl || setTimeout;"
-          },
-          {
-            "sentence": "The 429/503 public-post retry loop (retryAfterMs, patience cutoff) is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (banned && Date.now() - started + said.retryAfterMs < PUBLIC_PATIENCE_MS) {"
-          },
-          {
-            "sentence": "The onArrival callback path is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (verdict === 'known' && onArrival) {"
-          },
-          {
-            "sentence": "The holdStreams connectImpl wrapper that calls rejectedBy on status 400+ is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (u && detail && detail.status >= 400) rejectedBy(u, detail.status, detail);"
-          },
-          {
-            "sentence": "onRequest declares var verdict twice, once for the replay check and again for judge, which is sloppy and undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var verdict = store.replay.seen(hash, opened.at);"
-          },
-          {
-            "sentence": "The 'no hints' checks pass trivially because the script never builds a hints field, so they cannot fail",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return posted.hints === undefined || false;"
-          },
-          {
-            "sentence": "The admit check greps only 'admit', while the script still carries hold-related code (heldJobs, holdStreams) that the removal box targets; the sloppiness is undocumented",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "var heldJobs = null;"
-          },
-          {
-            "sentence": "fetchCard's var waitMs shadows the outer waitMs option, which is sloppy and undocumented",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var waitMs = answer && answer.busy ? Math.max(Number(answer.retryAfterMs) || 0, 50) : -1;"
-          },
-          {
-            "sentence": "The RN tests share state through RN.w set by an earlier test, so the cipher-key test depends on test order and this is undocumented",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (!RN.w) return false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "self.claim is exported and reachable but has no test and no doc line",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "claim: claim,"
+            },
+            {
+              "sentence": "self.join is exported and reachable but has no test and no doc line",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "join: join,"
+            },
+            {
+              "sentence": "self.onReply is exported and reachable, and its signature check and too-late path are untested and undocumented",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "onReply: onReply,"
+            },
+            {
+              "sentence": "Garbage arguments are never tested: post, onRequest, onReply and claim are not called with empty, non-string or malformed input",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "if (!toKey) return Promise.resolve({ ok: false, status: 400, error: 'to required' });"
+            },
+            {
+              "sentence": "holdStreams and startStreams are exported, untested and undocumented",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "holdStreams: function (presenceOpts) {"
+            },
+            {
+              "sentence": "heard, relaysNaming, relaysHeld, relayStatus and handOverCardEverywhere are exported with no test and no doc",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "relayStatus: function () { return presence ? presence.relayStatus() : {}; },"
+            },
+            {
+              "sentence": "servicesOf, labelOf, ownerLabelOf and ownerKeyOf are exported but never tested or documented",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "servicesOf: servicesOf,"
+            },
+            {
+              "sentence": "The hints test passes hints as a fourth argument that post() never reads, so the test does not exercise hints and the doc claim is not really verified",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "pp.post('https://relay.example', auth.generateIdentity('peer').publicKey, 'hello', ['https://heard.example'])"
+            },
+            {
+              "sentence": "The doc claims services and payloadMax are kept beside the card, but no test checks them",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "services: services,"
+            },
+            {
+              "sentence": "The 'claim needs to know whether this relay is pinned' rejection is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "'first-contact' for a relay never met, or { relayPublicKey, relaySealKey }"
+            },
+            {
+              "sentence": "The 413 too-big-to-tunnel error is never provoked by any test and is not documented",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "error: 'too big to tunnel — this packet would not fit if carried to a partner',"
+            },
+            {
+              "sentence": "arrived and outstanding are exported with no test and no doc",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "outstanding: function () { return Object.keys(waiting); },"
+            },
+            {
+              "sentence": "The forged-card test is vacuous: an empty disc read also yields '' when no row or no card exists, so it does not prove the card was rejected",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "return sealKeyOnDisc(w.home, relay.publicKey) === '' || false;"
+            },
+            {
+              "sentence": "The unsealed-post refusal (400) is never provoked by a test and is not documented",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "'unsealed posts are refused — seal to this node\\'s cipher key (cycle 10)'"
+            },
+            {
+              "sentence": "The replayed (409) verdicts again, ahead and older are never provoked by a test",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "verdict === 'again' ? 'this message has already been delivered here'"
+            },
+            {
+              "sentence": "The 403 not-a-sender refusal path (refusedAnswer, rejectedBy) is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "code: 'not-a-sender', refusedMs: refusal.at,"
+            },
+            {
+              "sentence": "The persistence restore path from store (backoff, queue, replay) is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "store.backoff.all(now).forEach(function (b) {"
+            },
+            {
+              "sentence": "The unknown-sender rate floor (withinFloor) is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "if (mine.length >= UNKNOWN_PER_MIN) return false;"
+            },
+            {
+              "sentence": "The drop verdict path, which skips arrived.push, is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (verdict !== 'drop') arrived.push(item);"
+            },
+            {
+              "sentence": "Many errors are silently swallowed by empty catch blocks, and this is not documented or tested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "try { traffic.note(entry); } catch (e) {  }"
+            },
+            {
+              "sentence": "The many createPeerPost options (setTimeoutImpl, door, remember, answer, onStatus, keepCard, sealKeyFor) are reachable but not documented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "var setT = opts.setTimeoutImpl || setTimeout;"
+            },
+            {
+              "sentence": "The 429/503 public-post retry loop (retryAfterMs, patience cutoff) is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (banned && Date.now() - started + said.retryAfterMs < PUBLIC_PATIENCE_MS) {"
+            },
+            {
+              "sentence": "The onArrival callback path is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (verdict === 'known' && onArrival) {"
+            },
+            {
+              "sentence": "The holdStreams connectImpl wrapper that calls rejectedBy on status 400+ is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (u && detail && detail.status >= 400) rejectedBy(u, detail.status, detail);"
+            },
+            {
+              "sentence": "onRequest declares var verdict twice, once for the replay check and again for judge, which is sloppy and undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var verdict = store.replay.seen(hash, opened.at);"
+            },
+            {
+              "sentence": "The 'no hints' checks pass trivially because the script never builds a hints field, so they cannot fail",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return posted.hints === undefined || false;"
+            },
+            {
+              "sentence": "The admit check greps only 'admit', while the script still carries hold-related code (heldJobs, holdStreams) that the removal box targets; the sloppiness is undocumented",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "var heldJobs = null;"
+            },
+            {
+              "sentence": "fetchCard's var waitMs shadows the outer waitMs option, which is sloppy and undocumented",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var waitMs = answer && answer.busy ? Math.max(Number(answer.retryAfterMs) || 0, 50) : -1;"
+            },
+            {
+              "sentence": "The RN tests share state through RN.w set by an earlier test, so the cipher-key test depends on test order and this is undocumented",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (!RN.w) return false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

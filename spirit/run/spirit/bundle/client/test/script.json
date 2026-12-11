@@ -1,179 +1,181 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/bundle/client/script.js",
-        "hash": "6d67aa5c3087d0a057c639388dac26bbae3e4417c93a9a129a748e3f27962cc4",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905141390,
-          "executionTime": 21219,
-          "tokensIn": 4180,
-          "tokensOut": 4957
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says each row is kept by its id as { id, label, owner }, but the script stores only { owner, label } and keys rows by owner+label, never by id.",
-            "severity": 0.9,
-            "confidence": 0.95,
-            "quote": "V.set(b, { owner: String(r.owner), label: String(r.label) });"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/bundle/client/script.js",
+          "hash": "6d67aa5c3087d0a057c639388dac26bbae3e4417c93a9a129a748e3f27962cc4",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905141390,
+            "executionTime": 21219,
+            "tokensIn": 4180,
+            "tokensOut": 4957
           },
-          {
-            "sentence": "Doc requires that another node's rows are filed under that node and never mixed with the page's node; the script has no node handling at all and the test never checks it.",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "var V = HOME;"
-          },
-          {
-            "sentence": "No test calls the exposed functions with garbage arguments: no undefined or number key for row, no non-function for watch, no null or malformed job for takeJob.",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "w.job(job({ row: { label: 'no owner' } }));"
-          },
-          {
-            "sentence": "Doc says row(id) looks rows up by id, but the script's row(key) takes an owner+label key; the id is never used.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; }"
-          },
-          {
-            "sentence": "Doc says a row with no id keeps nothing; the script checks owner and label, never id, so an id-less row with owner and label is kept.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "if (!d || !d.row || !d.row.owner || !d.row.label) return;"
-          },
-          {
-            "sentence": "Doc says the test must try to break two nodes mixed; the test only uses one sender and never checks a second node.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';"
-          },
-          {
-            "sentence": "Doc says label is a string, empty when not named; the script drops any row without a label, so an empty label is never kept.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "!d.row.label) return;"
-          },
-          {
-            "sentence": "The sender of the job (the from argument) is ignored, so a job from any node is accepted and filed without an owner check.",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "d.row.owner || !d.row.label) return;"
-          },
-          {
-            "sentence": "The test expects the kept row to equal exactly { owner, label }, which contradicts the doc claim that id is kept.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "same(w.X.row(K('node', 'friends')), { owner: 'node', label: 'friends' })"
-          },
-          {
-            "sentence": "Doc says branch is under the node that served it; the test name says no node is in it, and the test only checks a string prefix.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "typeof w.X.branch === 'string' && w.X.branch.indexOf(pre) === 0"
-          },
-          {
-            "sentence": "The test for a row naming no owner depends on state left by earlier tests (the 'friends' row), so it is order-dependent and sloppy.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "return same(Object.keys(w.X.rows()), [K('node', 'friends')]) || false;"
-          },
-          {
-            "sentence": "The browser path (given argument, window.spirit.requireScript then) is reachable but untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-          },
-          {
-            "sentence": "The row-of-no-key test covers null, empty string and a missing key only; undefined, numbers and objects are untested.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return (w.X.row(null) === null && w.X.row('') === null && w.X.row(K('node', 'never')) === null) || false;"
-          },
-          {
-            "sentence": "The 'run beside' test only checks that functions exist; it never reads a row or checks behaviour, and it swallows the error with return false.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "try { w = world(false); } catch (e) { w = null; return false; }"
-          },
-          {
-            "sentence": "Errors are swallowed: the first test and the 'run beside' test return false on any thrown exception, and the doc does not document which errors are provoked.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "try { await Promise.resolve(S.requireScript('spirit/bundle/script.js')); } catch (e) { threw = e; }"
-          },
-          {
-            "sentence": "The watch wrapper silently ignores a non-function argument; no test covers it and the doc does not mention it.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
-          },
-          {
-            "sentence": "Doc claims spirit/bundle/script.js is the one script that requires this script; no test checks it.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "const S = globalThis.spirit;"
-          },
-          {
-            "sentence": "keyOf joins owner and label with a newline without escaping, so distinct owner/label pairs can collide.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function keyOf(r) { return String(r.owner) + '\\n' + String(r.label); }"
-          },
-          {
-            "sentence": "The module.exports path is reachable through the exported interface but neither tested nor documented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-          },
-          {
-            "sentence": "The doc claims the test reads through its reads alone, but the test feeds rows through D.takeJob, an internal entry point.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "job: function (job, from) { D.takeJob(job, from || SENDER); }"
-          },
-          {
-            "sentence": "Doc says owner is kept as the node said it; the script coerces owner with String(), which the doc does not mention.",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "V.set(b, { owner: String(r.owner), label: String(r.label) });"
-          },
-          {
-            "sentence": "keyOf is exported and reachable through the interface, but the doc does not describe its collision behaviour.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "keyOf: keyOf,"
-          },
-          {
-            "sentence": "Doc says a row that names no owner keeps none; the test checks this only for a row without owner but never verifies the stored data for an owner-less row with a label.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "w.job(job({ row: { owner: 'node' } }));"
-          },
-          {
-            "sentence": "The watch test checks only the heard list for one row; it does not cover multiple rows or the release of a watch with several listeners.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "const off = w.X.watch(function (key, r) { heard.push([key, r ? r.label : r]); });"
-          },
-          {
-            "sentence": "Doc says a row with no owner keeps none, but the owner check is a truthiness test, so an owner of 0 or empty string is silently dropped without being documented.",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "if (!d || !d.row || !d.row.owner || !d.row.label) return;"
-          },
-          {
-            "sentence": "The row update replaces the whole kept object with no check that the previous row was the same row, which the doc does not describe and no test covers.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "else V.set(b, { owner: String(r.owner), label: String(r.label) });"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says each row is kept by its id as { id, label, owner }, but the script stores only { owner, label } and keys rows by owner+label, never by id.",
+              "severity": 0.9,
+              "confidence": 0.95,
+              "quote": "V.set(b, { owner: String(r.owner), label: String(r.label) });"
+            },
+            {
+              "sentence": "Doc requires that another node's rows are filed under that node and never mixed with the page's node; the script has no node handling at all and the test never checks it.",
+              "severity": 0.9,
+              "confidence": 0.9,
+              "quote": "var V = HOME;"
+            },
+            {
+              "sentence": "No test calls the exposed functions with garbage arguments: no undefined or number key for row, no non-function for watch, no null or malformed job for takeJob.",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "w.job(job({ row: { label: 'no owner' } }));"
+            },
+            {
+              "sentence": "Doc says row(id) looks rows up by id, but the script's row(key) takes an owner+label key; the id is never used.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; }"
+            },
+            {
+              "sentence": "Doc says a row with no id keeps nothing; the script checks owner and label, never id, so an id-less row with owner and label is kept.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "if (!d || !d.row || !d.row.owner || !d.row.label) return;"
+            },
+            {
+              "sentence": "Doc says the test must try to break two nodes mixed; the test only uses one sender and never checks a second node.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "const SENDER = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';"
+            },
+            {
+              "sentence": "Doc says label is a string, empty when not named; the script drops any row without a label, so an empty label is never kept.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "!d.row.label) return;"
+            },
+            {
+              "sentence": "The sender of the job (the from argument) is ignored, so a job from any node is accepted and filed without an owner check.",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "d.row.owner || !d.row.label) return;"
+            },
+            {
+              "sentence": "The test expects the kept row to equal exactly { owner, label }, which contradicts the doc claim that id is kept.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "same(w.X.row(K('node', 'friends')), { owner: 'node', label: 'friends' })"
+            },
+            {
+              "sentence": "Doc says branch is under the node that served it; the test name says no node is in it, and the test only checks a string prefix.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "typeof w.X.branch === 'string' && w.X.branch.indexOf(pre) === 0"
+            },
+            {
+              "sentence": "The test for a row naming no owner depends on state left by earlier tests (the 'friends' row), so it is order-dependent and sloppy.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "return same(Object.keys(w.X.rows()), [K('node', 'friends')]) || false;"
+            },
+            {
+              "sentence": "The browser path (given argument, window.spirit.requireScript then) is reachable but untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+            },
+            {
+              "sentence": "The row-of-no-key test covers null, empty string and a missing key only; undefined, numbers and objects are untested.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return (w.X.row(null) === null && w.X.row('') === null && w.X.row(K('node', 'never')) === null) || false;"
+            },
+            {
+              "sentence": "The 'run beside' test only checks that functions exist; it never reads a row or checks behaviour, and it swallows the error with return false.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "try { w = world(false); } catch (e) { w = null; return false; }"
+            },
+            {
+              "sentence": "Errors are swallowed: the first test and the 'run beside' test return false on any thrown exception, and the doc does not document which errors are provoked.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "try { await Promise.resolve(S.requireScript('spirit/bundle/script.js')); } catch (e) { threw = e; }"
+            },
+            {
+              "sentence": "The watch wrapper silently ignores a non-function argument; no test covers it and the doc does not mention it.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+            },
+            {
+              "sentence": "Doc claims spirit/bundle/script.js is the one script that requires this script; no test checks it.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "const S = globalThis.spirit;"
+            },
+            {
+              "sentence": "keyOf joins owner and label with a newline without escaping, so distinct owner/label pairs can collide.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function keyOf(r) { return String(r.owner) + '\\n' + String(r.label); }"
+            },
+            {
+              "sentence": "The module.exports path is reachable through the exported interface but neither tested nor documented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+            },
+            {
+              "sentence": "The doc claims the test reads through its reads alone, but the test feeds rows through D.takeJob, an internal entry point.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "job: function (job, from) { D.takeJob(job, from || SENDER); }"
+            },
+            {
+              "sentence": "Doc says owner is kept as the node said it; the script coerces owner with String(), which the doc does not mention.",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "V.set(b, { owner: String(r.owner), label: String(r.label) });"
+            },
+            {
+              "sentence": "keyOf is exported and reachable through the interface, but the doc does not describe its collision behaviour.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "keyOf: keyOf,"
+            },
+            {
+              "sentence": "Doc says a row that names no owner keeps none; the test checks this only for a row without owner but never verifies the stored data for an owner-less row with a label.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "w.job(job({ row: { owner: 'node' } }));"
+            },
+            {
+              "sentence": "The watch test checks only the heard list for one row; it does not cover multiple rows or the release of a watch with several listeners.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "const off = w.X.watch(function (key, r) { heard.push([key, r ? r.label : r]); });"
+            },
+            {
+              "sentence": "Doc says a row with no owner keeps none, but the owner check is a truthiness test, so an owner of 0 or empty string is silently dropped without being documented.",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "if (!d || !d.row || !d.row.owner || !d.row.label) return;"
+            },
+            {
+              "sentence": "The row update replaces the whole kept object with no check that the previous row was the same row, which the doc does not describe and no test covers.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "else V.set(b, { owner: String(r.owner), label: String(r.label) });"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/file/script.js",
-        "hash": "be7390f9011e770ee307f8c1f672f8c55a92501d132db0ec64299fca925c3513",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907511641,
-          "executionTime": 15372,
-          "tokensIn": 2811,
-          "tokensOut": 3415
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the list is at ./file/list.js, but the script requires spirit/element/search/file/list/script.js, so the doc misstates the list path.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "keepAnswer('spirit/element/search/file/list/script.js');"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/file/script.js",
+          "hash": "be7390f9011e770ee307f8c1f672f8c55a92501d132db0ec64299fca925c3513",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907511641,
+            "executionTime": 15372,
+            "tokensIn": 2811,
+            "tokensOut": 3415
           },
-          {
-            "sentence": "Doc says the selector places spirit.required.spirit.element.search.file.create, but the script never places anything at that path, and the test checks spirit.element.search.file instead.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "it places its create on the spirit object, by its path, spirit.element.search.file"
-          },
-          {
-            "sentence": "Test never calls create with garbage arguments (undefined container, undefined or non-object options), so the doc's untested behaviour under bad input is unverified.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const host = { id: 'the box' };\n  const opts = { face: 'pane', zz: 1 };"
-          },
-          {
-            "sentence": "The rejection handler of the list require is an empty function, so a failed list load is silently swallowed; the doc does not mention this and no test provokes it.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "create dereferences ANSWER[list path] without checking it exists; if the list has not loaded or failed to load, it throws a TypeError. This is neither tested nor documented.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return ANSWER['spirit/element/search/file/list/script.js'].create(container, options);"
-          },
-          {
-            "sentence": "The synchronous branch of keepAnswer (non-thenable answer) is never exercised, since the test always supplies a Promise.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The test's first guard returns false silently when the FILE does not exist, so a missing file yields a failed-but-unexplained result rather than a clear error.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!fs.existsSync(FILE)) return false;"
-          },
-          {
-            "sentence": "The test overwrites global.window and global.spirit and never restores them, leaking state into other tests; undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "global.window = { spirit: { element: {}, requireScript: function (p) {"
-          },
-          {
-            "sentence": "Test relies on a fixed 20 setImmediate settle loop to wait for async loading, a timing-dependent and undocumented sloppy approach.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const settle = async function () { for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); }); };"
-          },
-          {
-            "sentence": "The 'placed anywhere but at its path' failure mode from the doc's break list is not tested; the test only checks the positive placement, not absence at other paths.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return !!S && typeof S.create === 'function' ? true : false;"
-          },
-          {
-            "sentence": "Calling create before the list has been required (ANSWER empty) is not tested or documented as an error case.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return ANSWER['spirit/element/search/file/list/script.js'].create(container, options);"
-          },
-          {
-            "sentence": "The 'requires its own list first' test only checks required[0]; it does not check that the list is required exactly once or that no other requires occur.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return W.required[0] === LIST ? true : false;"
-          },
-          {
-            "sentence": "The placedAnswer helper contains fallback logic (Promise.reject stand-in, path walking) that the tests only partly use, leaving dead or untested branches in the test file.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const no = Promise.reject(new Error('no stand-in for ' + p));"
-          },
-          {
-            "sentence": "The ANSWER map is internal state keyed by path, not mentioned in the doc; the doc omits how the stored list answer is kept and reused.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var ANSWER = {};"
-          },
-          {
-            "sentence": "Test does not check that the selector returns a value without throwing when the list stand-in's create throws; error propagation through create is untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "W.made.push({ host: host, opts: opts }); return W.ANSWER;"
-          },
-          {
-            "sentence": "Doc says the list is judged by ../list/test/script.js, a cross-reference this test cannot verify; the claim is unverified here.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "What the list does is judged by `../list/test/script.js`."
-          },
-          {
-            "sentence": "The exported interface module.exports = { create } is not stated precisely in the doc, which only describes create behaviour.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "module.exports = { create: create };"
-          },
-          {
-            "sentence": "Doc says the test runs the browser file in node on a window of its own, but the test's window is a hand-built stub, not a real window; this is a misleading claim.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "global.window = { spirit: { element: {}, requireScript: function (p) {"
-          },
-          {
-            "sentence": "Doc's 'a list drawn in another box, or with options changed' is only checked by identity of host and opts; a copied or altered options object would be caught, but no test checks options are unchanged in value, nor that the list is drawn only once.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return W.made.length === 1 && W.made[0].host === host && W.made[0].opts === opts ? true : false;"
-          },
-          {
-            "sentence": "keepAnswer's return value is never used by the caller, which is dead-ish code not marked for removal in the doc.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return a;"
-          },
-          {
-            "sentence": "The test's requirement list check uses a sync listStand while the script's keepAnswer handles both sync and async, so the async branch is the only one exercised for the list while sync is untested.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (p === LIST) return Promise.resolve(listStand);"
-          },
-          {
-            "sentence": "Doc says it requires its own list 'as it runs', but the test does not verify that the list is required before create is callable, only that it appears first.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (!W.ran) return false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the list is at ./file/list.js, but the script requires spirit/element/search/file/list/script.js, so the doc misstates the list path.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "keepAnswer('spirit/element/search/file/list/script.js');"
+            },
+            {
+              "sentence": "Doc says the selector places spirit.required.spirit.element.search.file.create, but the script never places anything at that path, and the test checks spirit.element.search.file instead.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "it places its create on the spirit object, by its path, spirit.element.search.file"
+            },
+            {
+              "sentence": "Test never calls create with garbage arguments (undefined container, undefined or non-object options), so the doc's untested behaviour under bad input is unverified.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "const host = { id: 'the box' };\n  const opts = { face: 'pane', zz: 1 };"
+            },
+            {
+              "sentence": "The rejection handler of the list require is an empty function, so a failed list load is silently swallowed; the doc does not mention this and no test provokes it.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "create dereferences ANSWER[list path] without checking it exists; if the list has not loaded or failed to load, it throws a TypeError. This is neither tested nor documented.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return ANSWER['spirit/element/search/file/list/script.js'].create(container, options);"
+            },
+            {
+              "sentence": "The synchronous branch of keepAnswer (non-thenable answer) is never exercised, since the test always supplies a Promise.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The test's first guard returns false silently when the FILE does not exist, so a missing file yields a failed-but-unexplained result rather than a clear error.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!fs.existsSync(FILE)) return false;"
+            },
+            {
+              "sentence": "The test overwrites global.window and global.spirit and never restores them, leaking state into other tests; undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "global.window = { spirit: { element: {}, requireScript: function (p) {"
+            },
+            {
+              "sentence": "Test relies on a fixed 20 setImmediate settle loop to wait for async loading, a timing-dependent and undocumented sloppy approach.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const settle = async function () { for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); }); };"
+            },
+            {
+              "sentence": "The 'placed anywhere but at its path' failure mode from the doc's break list is not tested; the test only checks the positive placement, not absence at other paths.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return !!S && typeof S.create === 'function' ? true : false;"
+            },
+            {
+              "sentence": "Calling create before the list has been required (ANSWER empty) is not tested or documented as an error case.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return ANSWER['spirit/element/search/file/list/script.js'].create(container, options);"
+            },
+            {
+              "sentence": "The 'requires its own list first' test only checks required[0]; it does not check that the list is required exactly once or that no other requires occur.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return W.required[0] === LIST ? true : false;"
+            },
+            {
+              "sentence": "The placedAnswer helper contains fallback logic (Promise.reject stand-in, path walking) that the tests only partly use, leaving dead or untested branches in the test file.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const no = Promise.reject(new Error('no stand-in for ' + p));"
+            },
+            {
+              "sentence": "The ANSWER map is internal state keyed by path, not mentioned in the doc; the doc omits how the stored list answer is kept and reused.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var ANSWER = {};"
+            },
+            {
+              "sentence": "Test does not check that the selector returns a value without throwing when the list stand-in's create throws; error propagation through create is untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "W.made.push({ host: host, opts: opts }); return W.ANSWER;"
+            },
+            {
+              "sentence": "Doc says the list is judged by ../list/test/script.js, a cross-reference this test cannot verify; the claim is unverified here.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "What the list does is judged by `../list/test/script.js`."
+            },
+            {
+              "sentence": "The exported interface module.exports = { create } is not stated precisely in the doc, which only describes create behaviour.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "module.exports = { create: create };"
+            },
+            {
+              "sentence": "Doc says the test runs the browser file in node on a window of its own, but the test's window is a hand-built stub, not a real window; this is a misleading claim.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "global.window = { spirit: { element: {}, requireScript: function (p) {"
+            },
+            {
+              "sentence": "Doc's 'a list drawn in another box, or with options changed' is only checked by identity of host and opts; a copied or altered options object would be caught, but no test checks options are unchanged in value, nor that the list is drawn only once.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return W.made.length === 1 && W.made[0].host === host && W.made[0].opts === opts ? true : false;"
+            },
+            {
+              "sentence": "keepAnswer's return value is never used by the caller, which is dead-ish code not marked for removal in the doc.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return a;"
+            },
+            {
+              "sentence": "The test's requirement list check uses a sync listStand while the script's keepAnswer handles both sync and async, so the async branch is the only one exercised for the list while sync is untested.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (p === LIST) return Promise.resolve(listStand);"
+            },
+            {
+              "sentence": "Doc says it requires its own list 'as it runs', but the test does not verify that the list is required before create is callable, only that it appears first.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (!W.ran) return false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

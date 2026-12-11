@@ -1,113 +1,115 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/type/string/ID/script.js",
-        "hash": "4a705c306a7469ff87f64a5e3dda28d06d318e07a2e7d6bce08cbf0220bc65d4",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796947628182,
-          "executionTime": 28009,
-          "tokensIn": 4783,
-          "tokensOut": 1548
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says isValid answers true for a fixed literal key; the test instead validates the node's own default key, not that literal",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "isValid answers true for 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ='"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/type/string/ID/script.js",
+          "hash": "4a705c306a7469ff87f64a5e3dda28d06d318e07a2e7d6bce08cbf0220bc65d4",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796947628182,
+            "executionTime": 28009,
+            "tokensIn": 4783,
+            "tokensOut": 1548
           },
-          {
-            "sentence": "Doc says contact.get takes the own key and refuses a stranger naming key; the tests use contact.label with publicKey, and contact.get on a stranger is expected to answer 404, not 400 refusal",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "`contact.get`, whose key is a `spirit.type.string.ID`, takes the node's own key past its argument check, and refuses a well-formed key nobody there has seen, naming `key`"
-          },
-          {
-            "sentence": "Test asserts contact.get answers 404 for a stranger; doc says it refuses the key. This is untrue/contradictory about the test",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "spirit.contact.get takes that stranger\\'s key and answers 404, not known"
-          },
-          {
-            "sentence": "The test for contact.label (own key and stranger) is undocumented in the doc",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "spirit.contact.label takes the node\\'s own key past its argument check"
-          },
-          {
-            "sentence": "Test for defaultValue returning the node's own key via nodeFacts is undocumented; the doc defers defaultValue to typeRules",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "its default is the node\\'s own public key, once the node is known"
-          },
-          {
-            "sentence": "Doc does not mention the scratch node startup test",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "a scratch node comes up and answers its card"
-          },
-          {
-            "sentence": "The own-key test is sloppy: it only checks the call is not refused for publicKey, not that it succeeds; undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (r.status !== 0 && !typeRefused(r, 'publicKey')) || false;"
-          },
-          {
-            "sentence": "Script's fallback to onPage (browser contact lookup via spirit.requireScript) is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "function onPage() {"
-          },
-          {
-            "sentence": "Node knowledge check reads state/node.db and identity.json and the grants table; shadow roll lookup via grants and fail-open on DB error (return true) are untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "try { return !!q.get(k) || !!g.get(k); } catch (e) { return true; }"
-          },
-          {
-            "sentence": "Exposed MAX_BYTES and FORM are undocumented and untested (MAX_BYTES 60 unused, effectively dead)",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "MAX_BYTES: MAX_BYTES,\n    FORM: KEY,"
-          },
-          {
-            "sentence": "Doc does not mention that when no node.db exists, any well-formed key is accepted (no known check); untested in unit",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "if (!fs.existsSync(dbFile)) return knows;"
-          },
-          {
-            "sentence": "ruleDescription is not tested here and its text is undocumented",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "ruleDescription: function () { return 'an ID: a public key"
-          },
-          {
-            "sentence": "Doc claims IDNew is for adding someone new; not verified by any test here",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "Adding someone new takes `spirit.type.string.IDNew` instead."
-          },
-          {
-            "sentence": "Garbage argument tests are limited: no undefined, objects, arrays, or non-base64 chars of correct length; the 'cut short at either end' claim checks only one end (a short key, not a key with missing prefix)",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "['goal/G48', '', 'MCowBQYDK2VwAyEA', 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lz', 5, null]"
-          },
-          {
-            "sentence": "Test for the unknown-key error message in isValid is not directly provoked at unit level; the typeRules claim is unverified here",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "an ID is a key this node knows: its own, or one in its shadow roll"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says isValid answers true for a fixed literal key; the test instead validates the node's own default key, not that literal",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "isValid answers true for 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ='"
+            },
+            {
+              "sentence": "Doc says contact.get takes the own key and refuses a stranger naming key; the tests use contact.label with publicKey, and contact.get on a stranger is expected to answer 404, not 400 refusal",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "`contact.get`, whose key is a `spirit.type.string.ID`, takes the node's own key past its argument check, and refuses a well-formed key nobody there has seen, naming `key`"
+            },
+            {
+              "sentence": "Test asserts contact.get answers 404 for a stranger; doc says it refuses the key. This is untrue/contradictory about the test",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "spirit.contact.get takes that stranger\\'s key and answers 404, not known"
+            },
+            {
+              "sentence": "The test for contact.label (own key and stranger) is undocumented in the doc",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "spirit.contact.label takes the node\\'s own key past its argument check"
+            },
+            {
+              "sentence": "Test for defaultValue returning the node's own key via nodeFacts is undocumented; the doc defers defaultValue to typeRules",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "its default is the node\\'s own public key, once the node is known"
+            },
+            {
+              "sentence": "Doc does not mention the scratch node startup test",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "a scratch node comes up and answers its card"
+            },
+            {
+              "sentence": "The own-key test is sloppy: it only checks the call is not refused for publicKey, not that it succeeds; undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (r.status !== 0 && !typeRefused(r, 'publicKey')) || false;"
+            },
+            {
+              "sentence": "Script's fallback to onPage (browser contact lookup via spirit.requireScript) is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "function onPage() {"
+            },
+            {
+              "sentence": "Node knowledge check reads state/node.db and identity.json and the grants table; shadow roll lookup via grants and fail-open on DB error (return true) are untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "try { return !!q.get(k) || !!g.get(k); } catch (e) { return true; }"
+            },
+            {
+              "sentence": "Exposed MAX_BYTES and FORM are undocumented and untested (MAX_BYTES 60 unused, effectively dead)",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "MAX_BYTES: MAX_BYTES,\n    FORM: KEY,"
+            },
+            {
+              "sentence": "Doc does not mention that when no node.db exists, any well-formed key is accepted (no known check); untested in unit",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "if (!fs.existsSync(dbFile)) return knows;"
+            },
+            {
+              "sentence": "ruleDescription is not tested here and its text is undocumented",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "ruleDescription: function () { return 'an ID: a public key"
+            },
+            {
+              "sentence": "Doc claims IDNew is for adding someone new; not verified by any test here",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "Adding someone new takes `spirit.type.string.IDNew` instead."
+            },
+            {
+              "sentence": "Garbage argument tests are limited: no undefined, objects, arrays, or non-base64 chars of correct length; the 'cut short at either end' claim checks only one end (a short key, not a key with missing prefix)",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "['goal/G48', '', 'MCowBQYDK2VwAyEA', 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lz', 5, null]"
+            },
+            {
+              "sentence": "Test for the unknown-key error message in isValid is not directly provoked at unit level; the typeRules claim is unverified here",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "an ID is a key this node knows: its own, or one in its shadow roll"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

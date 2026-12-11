@@ -1,316 +1,318 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/agent/model/script.js",
-        "hash": "e225eda84f543850033a54c869cca402b18acac1e95bab6131fc431ee029ce75",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903036085,
-          "executionTime": 34665,
-          "tokensIn": 13247,
-          "tokensOut": 7632
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/agent/model/script.js",
+          "hash": "e225eda84f543850033a54c869cca402b18acac1e95bab6131fc431ee029ce75",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903036085,
+            "executionTime": 34665,
+            "tokensIn": 13247,
+            "tokensOut": 7632
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls get, set, delete, search or fill with garbage arguments (missing id, non-object, wrong types), so refusal of bad input is unverified for most verbs.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "table.verbs[action].handler = function (a) { return readIcons().then(function () { return act(a); }); };"
+            },
+            {
+              "sentence": "The offerIcon shown for a paired model is never tested as non-empty; the only stream and get checks use a model with no pairing.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "shows: function (row) { return { offerIcon: icons[row.offer] || '' }; },"
+            },
+            {
+              "sentence": "The providerId refusal test accepts any refusal and never checks its code, so a different failure would pass.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "return !!call(X.t.verbs.add, { label: 'Old', providerId: gone }).refusal || false;"
+            },
+            {
+              "sentence": "fill passes a provider value of any type straight into the offer search; a non-string or object provider is untested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const ask = providerId ? { text: '', api: API, provider: providerId } : { text: '', api: API };"
+            },
+            {
+              "sentence": "Row-changing verbs in update() are called without checking their results, so a refused add or set is still counted as success.",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "own.add({ offer: offerId, label: name, task: task });\n      counted.added += 1;"
+            },
+            {
+              "sentence": "capabilities refusal is only tested through add; set is not tested for it, though the check applies to both.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return a.capabilities !== undefined && !listOfWords(a.capabilities) ? 'capabilities is a list of words in JSON, such as [\"text\",\"tools\"]' : '';"
+            },
+            {
+              "sentence": "A refused delete in update() is ignored and still counted as removed.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "own.delete({ id: r.id });\n      counted.removed += 1;"
+            },
+            {
+              "sentence": "The core of fill (update, dropGone, offer pairing, and the provider list) has no test in this file; only the argument refusal is tested.",
+              "severity": 0.6,
+              "confidence": 0.5,
+              "quote": "async function fill(providerId) {"
+            },
+            {
+              "sentence": "get and search now call the provider pairing lookup on every request, a side effect the doc never mentions.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "table.verbs[action].handler = function (a) { return readIcons().then(function () { return act(a); }); };"
+            },
+            {
+              "sentence": "The editor-field test only checks that useProbability is not output, not that it is edited, so a picker or input would pass.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "return !!r && !!rate && rate.kind !== 'output' && JSON.stringify("
+            },
+            {
+              "sentence": "Refusal when every provider fails is never tested, although the doc claims filling errors are properly provoked.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "if (offers.length && done.failed.length === offers.length) throw refuse('provider-failed', done.failed.join('; '));"
+            },
+            {
+              "sentence": "Refusal when the named provider serves no chat api is undocumented and untested.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "if (!offers.length && providerId) throw refuse('provider-failed', 'that provider serves no chat api');"
+            },
+            {
+              "sentence": "The doc says the answer is { verbs, has, ... }, but the script exports only { table }, which holds the table.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "module.exports = { table: table };"
+            },
+            {
+              "sentence": "The 8000 ms list wait and its timeout behavior are undocumented, and the doc defers filling to another test folder.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const LIST_WAIT_MS = 8000;"
+            },
+            {
+              "sentence": "An empty capabilities list ([]) is a valid edge case that no test covers.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "return Array.isArray(v) && v.every(function (w) { return typeof w === 'string'; });"
+            },
+            {
+              "sentence": "The fill verb borrows get's accepts schema, so the advertised arguments may not list provider as the doc requires.",
+              "severity": 0.4,
+              "confidence": 0.35,
+              "quote": "accepts: table.verbs.get.accepts,"
+            },
+            {
+              "sentence": "The useProbability type spirit.type.number.probability is claimed in the doc, but no test checks that this type is applied.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "useProbability: 'spirit/type/number/probability/script.js?'"
+            },
+            {
+              "sentence": "A pairing lookup that fails for another reason keeps old icons silently; this path is untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (p.there === true) icons[id] = p.icon; else if (p.there === false) delete icons[id];"
+            },
+            {
+              "sentence": "The no-pairing offerIcon test passes only if the lookup returns empty; it depends on the offer service and does not check a real result.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return got && got.offerIcon === '' ? true : false;"
+            },
+            {
+              "sentence": "The rated-first test checks positions only against the rated count within the returned page, a weak check of the full ordering.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const head = rates.filter(function (v) { return v > 0; }).length;"
+            },
+            {
+              "sentence": "The icons cache is never cleared for removed offers outside pairing results, so stale icons can persist; this is untested.",
+              "severity": 0.25,
+              "confidence": 0.25,
+              "quote": "const icons = {};"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls get, set, delete, search or fill with garbage arguments (missing id, non-object, wrong types), so refusal of bad input is unverified for most verbs.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "table.verbs[action].handler = function (a) { return readIcons().then(function () { return act(a); }); };"
+        {
+          "script": "spirit/app/agent/model/script.js",
+          "hash": "e225eda84f543850033a54c869cca402b18acac1e95bab6131fc431ee029ce75",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796887004767,
+            "executionTime": 35696,
+            "tokensIn": 13247,
+            "tokensOut": 8231
           },
-          {
-            "sentence": "The offerIcon shown for a paired model is never tested as non-empty; the only stream and get checks use a model with no pairing.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "shows: function (row) { return { offerIcon: icons[row.offer] || '' }; },"
-          },
-          {
-            "sentence": "The providerId refusal test accepts any refusal and never checks its code, so a different failure would pass.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "return !!call(X.t.verbs.add, { label: 'Old', providerId: gone }).refusal || false;"
-          },
-          {
-            "sentence": "fill passes a provider value of any type straight into the offer search; a non-string or object provider is untested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const ask = providerId ? { text: '', api: API, provider: providerId } : { text: '', api: API };"
-          },
-          {
-            "sentence": "Row-changing verbs in update() are called without checking their results, so a refused add or set is still counted as success.",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "own.add({ offer: offerId, label: name, task: task });\n      counted.added += 1;"
-          },
-          {
-            "sentence": "capabilities refusal is only tested through add; set is not tested for it, though the check applies to both.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return a.capabilities !== undefined && !listOfWords(a.capabilities) ? 'capabilities is a list of words in JSON, such as [\"text\",\"tools\"]' : '';"
-          },
-          {
-            "sentence": "A refused delete in update() is ignored and still counted as removed.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "own.delete({ id: r.id });\n      counted.removed += 1;"
-          },
-          {
-            "sentence": "The core of fill (update, dropGone, offer pairing, and the provider list) has no test in this file; only the argument refusal is tested.",
-            "severity": 0.6,
-            "confidence": 0.5,
-            "quote": "async function fill(providerId) {"
-          },
-          {
-            "sentence": "get and search now call the provider pairing lookup on every request, a side effect the doc never mentions.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "table.verbs[action].handler = function (a) { return readIcons().then(function () { return act(a); }); };"
-          },
-          {
-            "sentence": "The editor-field test only checks that useProbability is not output, not that it is edited, so a picker or input would pass.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return !!r && !!rate && rate.kind !== 'output' && JSON.stringify("
-          },
-          {
-            "sentence": "Refusal when every provider fails is never tested, although the doc claims filling errors are properly provoked.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "if (offers.length && done.failed.length === offers.length) throw refuse('provider-failed', done.failed.join('; '));"
-          },
-          {
-            "sentence": "Refusal when the named provider serves no chat api is undocumented and untested.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "if (!offers.length && providerId) throw refuse('provider-failed', 'that provider serves no chat api');"
-          },
-          {
-            "sentence": "The doc says the answer is { verbs, has, ... }, but the script exports only { table }, which holds the table.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "module.exports = { table: table };"
-          },
-          {
-            "sentence": "The 8000 ms list wait and its timeout behavior are undocumented, and the doc defers filling to another test folder.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const LIST_WAIT_MS = 8000;"
-          },
-          {
-            "sentence": "An empty capabilities list ([]) is a valid edge case that no test covers.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "return Array.isArray(v) && v.every(function (w) { return typeof w === 'string'; });"
-          },
-          {
-            "sentence": "The fill verb borrows get's accepts schema, so the advertised arguments may not list provider as the doc requires.",
-            "severity": 0.4,
-            "confidence": 0.35,
-            "quote": "accepts: table.verbs.get.accepts,"
-          },
-          {
-            "sentence": "The useProbability type spirit.type.number.probability is claimed in the doc, but no test checks that this type is applied.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "useProbability: 'spirit/type/number/probability/script.js?'"
-          },
-          {
-            "sentence": "A pairing lookup that fails for another reason keeps old icons silently; this path is untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (p.there === true) icons[id] = p.icon; else if (p.there === false) delete icons[id];"
-          },
-          {
-            "sentence": "The no-pairing offerIcon test passes only if the lookup returns empty; it depends on the offer service and does not check a real result.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return got && got.offerIcon === '' ? true : false;"
-          },
-          {
-            "sentence": "The rated-first test checks positions only against the rated count within the returned page, a weak check of the full ordering.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const head = rates.filter(function (v) { return v > 0; }).length;"
-          },
-          {
-            "sentence": "The icons cache is never cleared for removed offers outside pairing results, so stale icons can persist; this is untested.",
-            "severity": 0.25,
-            "confidence": 0.25,
-            "quote": "const icons = {};"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/agent/model/script.js",
-        "hash": "e225eda84f543850033a54c869cca402b18acac1e95bab6131fc431ee029ce75",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796887004767,
-          "executionTime": 35696,
-          "tokensIn": 13247,
-          "tokensOut": 8231
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The delete verb is exposed and reachable but no test calls it, and the doc does not mention it being untested.",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "delete: table.verbs.delete.handler"
-          },
-          {
-            "sentence": "The test named 'it has server.js' actually checks script.js, so the test name misdescribes what is verified.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "test.run('it has server.js, and list.js and row.js in the app\\'s element folder'"
-          },
-          {
-            "sentence": "The fill refusal when the provider serves no chat api is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!offers.length && providerId) throw refuse('provider-failed', 'that provider serves no chat api');"
-          },
-          {
-            "sentence": "The fill refusal test only checks that some refusal occurs, not the 'no-such-argument' code the script assigns.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return !!call(X.t.verbs.fill, { provider: X.added.id, id: X.added.id }).refusal || false;"
-          },
-          {
-            "sentence": "The fill success path (update, dropGone, atOnce, added and removed counts) is never exercised in this test file; the doc defers filling to ../../test/ without verification here.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "return fill(a.provider || '');"
-          },
-          {
-            "sentence": "The fill verb's accepts is copied from get, so it advertises the get argument shape while the handler takes only provider; this mismatch is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "accepts: table.verbs.get.accepts,"
-          },
-          {
-            "sentence": "Unparsable provider labels throw an uncaught JSON error from fill; no test feeds garbage provider data and the doc does not describe it.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "Object.assign({ id: String(i.key) }, JSON.parse(i.label))"
-          },
-          {
-            "sentence": "The task string is silently truncated to 64 characters; the truncation is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "m.task.slice(0, 64)"
-          },
-          {
-            "sentence": "An unreadable pairing returns an empty object, so its models are silently kept; the doc does not describe this and no test covers it.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return r.body && r.body.code === 'no-such-offer' ? { there: false } : {};"
-          },
-          {
-            "sentence": "The providerId refusal test passes on any refusal; the script has no providerId check, so the doc claim is not verified in script.js.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return !!call(X.t.verbs.add, { label: 'Old', providerId: gone }).refusal || false;"
-          },
-          {
-            "sentence": "Capabilities null is refused by listOfWords while undefined is allowed, but the doc says anything but a list is refused and the test only tries an object.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return a.capabilities !== undefined && !listOfWords(a.capabilities)"
-          },
-          {
-            "sentence": "No test passes unknown or garbage ids to get, set or delete; the garbage-argument gap is not documented.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const got = X.added.id ? await call(X.t.verbs.get, { id: X.added.id }) : null;"
-          },
-          {
-            "sentence": "The ROLLBACK path of atOnce, which handles errors during a write, is never triggered by a test and is not documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "ctx.db.exec('ROLLBACK'); throw e;"
-          },
-          {
-            "sentence": "dropGone deletes all models of a gone pairing on every fill, a side effect that is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (p.there === false) removed += atOnce(function () { return removeAll(id); });"
-          },
-          {
-            "sentence": "Partial fill failures are collected silently into done.failed; the doc does not describe this reporting and no test checks it.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "done.failed.push(a.who + ': ' + a.got.why);"
-          },
-          {
-            "sentence": "The 8-second listing timeout is an undocumented behaviour and no test exercises the timeout branch.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const LIST_WAIT_MS = 8000;"
-          },
-          {
-            "sentence": "Several tests depend on state left by earlier tests (X.added, X.r), so they fail in cascade and this order dependence is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (!X.added || !X.added.id) return false;"
-          },
-          {
-            "sentence": "The look test reads X.r set by an earlier test, so it is order-dependent and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const r = X.r;"
-          },
-          {
-            "sentence": "The pairing check treats a provider whose api differs from API as gone, so fill's dropGone deletes its models; this behaviour is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.4,
-            "quote": "return r.body.api === API ? { there: true, icon: String(r.body.icon || '') } : { there: false };"
-          },
-          {
-            "sentence": "The doc says the model table answers { verbs, has, ... }, but the script only exports table and the has function is not visibly produced by the script.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "module.exports = { table: table };"
-          },
-          {
-            "sentence": "The refusal code mapping for checkArgs errors (no-such-argument versus bad-request) is untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request'"
-          },
-          {
-            "sentence": "The offerIcon stream test checks only the first published row, so the doc's claim that every published row carries offerIcon is not verified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const pub = X.published.filter(function (x) { return x.agent && x.agent.table === 'model' && x.agent.row; })[0];"
-          },
-          {
-            "sentence": "Cleanup swallows errors with empty catch blocks, hiding failures in the test environment.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "try { if (X.scratch) fs.rmSync(X.scratch, { recursive: true, force: true }); } catch (e) {  }"
-          },
-          {
-            "sentence": "The non-leak test asserts only that the table is unchanged and does not confirm the writes went elsewhere, so it is sloppy.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return JSON.stringify(tableAt(DATA, X.BRANCH)) === before ? true : false;"
-          },
-          {
-            "sentence": "Icon cache writes race across concurrent fill calls, and this is undocumented and untested.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "icons[offer.id] = String(offer.icon || '');"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The delete verb is exposed and reachable but no test calls it, and the doc does not mention it being untested.",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "delete: table.verbs.delete.handler"
+            },
+            {
+              "sentence": "The test named 'it has server.js' actually checks script.js, so the test name misdescribes what is verified.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "test.run('it has server.js, and list.js and row.js in the app\\'s element folder'"
+            },
+            {
+              "sentence": "The fill refusal when the provider serves no chat api is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!offers.length && providerId) throw refuse('provider-failed', 'that provider serves no chat api');"
+            },
+            {
+              "sentence": "The fill refusal test only checks that some refusal occurs, not the 'no-such-argument' code the script assigns.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return !!call(X.t.verbs.fill, { provider: X.added.id, id: X.added.id }).refusal || false;"
+            },
+            {
+              "sentence": "The fill success path (update, dropGone, atOnce, added and removed counts) is never exercised in this test file; the doc defers filling to ../../test/ without verification here.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "return fill(a.provider || '');"
+            },
+            {
+              "sentence": "The fill verb's accepts is copied from get, so it advertises the get argument shape while the handler takes only provider; this mismatch is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "accepts: table.verbs.get.accepts,"
+            },
+            {
+              "sentence": "Unparsable provider labels throw an uncaught JSON error from fill; no test feeds garbage provider data and the doc does not describe it.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "Object.assign({ id: String(i.key) }, JSON.parse(i.label))"
+            },
+            {
+              "sentence": "The task string is silently truncated to 64 characters; the truncation is undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "m.task.slice(0, 64)"
+            },
+            {
+              "sentence": "An unreadable pairing returns an empty object, so its models are silently kept; the doc does not describe this and no test covers it.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return r.body && r.body.code === 'no-such-offer' ? { there: false } : {};"
+            },
+            {
+              "sentence": "The providerId refusal test passes on any refusal; the script has no providerId check, so the doc claim is not verified in script.js.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return !!call(X.t.verbs.add, { label: 'Old', providerId: gone }).refusal || false;"
+            },
+            {
+              "sentence": "Capabilities null is refused by listOfWords while undefined is allowed, but the doc says anything but a list is refused and the test only tries an object.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return a.capabilities !== undefined && !listOfWords(a.capabilities)"
+            },
+            {
+              "sentence": "No test passes unknown or garbage ids to get, set or delete; the garbage-argument gap is not documented.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const got = X.added.id ? await call(X.t.verbs.get, { id: X.added.id }) : null;"
+            },
+            {
+              "sentence": "The ROLLBACK path of atOnce, which handles errors during a write, is never triggered by a test and is not documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "ctx.db.exec('ROLLBACK'); throw e;"
+            },
+            {
+              "sentence": "dropGone deletes all models of a gone pairing on every fill, a side effect that is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (p.there === false) removed += atOnce(function () { return removeAll(id); });"
+            },
+            {
+              "sentence": "Partial fill failures are collected silently into done.failed; the doc does not describe this reporting and no test checks it.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "done.failed.push(a.who + ': ' + a.got.why);"
+            },
+            {
+              "sentence": "The 8-second listing timeout is an undocumented behaviour and no test exercises the timeout branch.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const LIST_WAIT_MS = 8000;"
+            },
+            {
+              "sentence": "Several tests depend on state left by earlier tests (X.added, X.r), so they fail in cascade and this order dependence is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (!X.added || !X.added.id) return false;"
+            },
+            {
+              "sentence": "The look test reads X.r set by an earlier test, so it is order-dependent and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const r = X.r;"
+            },
+            {
+              "sentence": "The pairing check treats a provider whose api differs from API as gone, so fill's dropGone deletes its models; this behaviour is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.4,
+              "quote": "return r.body.api === API ? { there: true, icon: String(r.body.icon || '') } : { there: false };"
+            },
+            {
+              "sentence": "The doc says the model table answers { verbs, has, ... }, but the script only exports table and the has function is not visibly produced by the script.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "module.exports = { table: table };"
+            },
+            {
+              "sentence": "The refusal code mapping for checkArgs errors (no-such-argument versus bad-request) is untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request'"
+            },
+            {
+              "sentence": "The offerIcon stream test checks only the first published row, so the doc's claim that every published row carries offerIcon is not verified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const pub = X.published.filter(function (x) { return x.agent && x.agent.table === 'model' && x.agent.row; })[0];"
+            },
+            {
+              "sentence": "Cleanup swallows errors with empty catch blocks, hiding failures in the test environment.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "try { if (X.scratch) fs.rmSync(X.scratch, { recursive: true, force: true }); } catch (e) {  }"
+            },
+            {
+              "sentence": "The non-leak test asserts only that the table is unchanged and does not confirm the writes went elsewhere, so it is sloppy.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return JSON.stringify(tableAt(DATA, X.BRANCH)) === before ? true : false;"
+            },
+            {
+              "sentence": "Icon cache writes race across concurrent fill calls, and this is undocumented and untested.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "icons[offer.id] = String(offer.icon || '');"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

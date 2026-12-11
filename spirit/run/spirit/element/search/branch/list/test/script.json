@@ -1,209 +1,211 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/branch/list/script.js",
-        "hash": "28a9221cad93cb19077be2d3ff52aec072d2865d29e2de22f5951d13ff082b61",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906907926,
-          "executionTime": 28512,
-          "tokensIn": 7680,
-          "tokensOut": 5507
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says without options.tree/load fn the list lists this node's own tree via spirit.readyPromise then tree(); the script never calls readyPromise or tree, so the fallback does not exist.",
-            "severity": 0.9,
-            "confidence": 0.85,
-            "quote": "root.load(options.tree, options.party);"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/branch/list/script.js",
+          "hash": "28a9221cad93cb19077be2d3ff52aec072d2865d29e2de22f5951d13ff082b61",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906907926,
+            "executionTime": 28512,
+            "tokensIn": 7680,
+            "tokensOut": 5507
           },
-          {
-            "sentence": "No test calls create or load with garbage arguments (null options, non-function tree, non-object tree, non-array answer).",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "function createBranchList(options) {\n    options = options || {};"
-          },
-          {
-            "sentence": "Test asserts the node is never asked for its api tree, which contradicts the spec's requirement to read this node's own tree when no tree is given.",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "return !w.treeAsked || false;"
-          },
-          {
-            "sentence": "Sorting is claimed in the spec and test title, but the test's names() helper sorts its own output, so the script's ordering is never checked.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": ".map(function (r) { return typeof l.opts.name === 'function' ? l.opts.name(r) : (r.name != null ? r.name : r.key); }).sort();"
-          },
-          {
-            "sentence": "Spec says a pressed row in a pane opens the detail element; the pane branch (details, detailBox, clearDetail) is never exercised by any test.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "details: isPane ? function (row, key) {"
-          },
-          {
-            "sentence": "Errors from the fn passed to load are silently swallowed by an empty rejection handler; this is undocumented and no test provokes it.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "}, function () {  });"
-          },
-          {
-            "sentence": "root.destroy is an exposed function with no test and no doc line.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "root.destroy = function () { clearDetail(); if (root.parentNode) root.parentNode.removeChild(root);"
-          },
-          {
-            "sentence": "Spec says root.load(fn) on a selector made for this node is deferred with introSpector and red; the script has no such deferral or red state and no test covers it.",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "root.load = function (fn, p) {"
-          },
-          {
-            "sentence": "Spec lists a refusal ({ ok: false }) naming no branch as required behavior; the test's broken branch is never loaded or asserted.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "broken: { ok: false }"
-          },
-          {
-            "sentence": "The face 'pane' rendering path (pane class, detailBox, fill host) is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "if (isPane) { detailBox = document.createElement('div'); root.appendChild(detailBox); }"
-          },
-          {
-            "sentence": "Spec says create takes { face, placeholder, all, tree } but the script also takes party, a placeholder default and an empty message; these are undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "root.party = typeof options.tree === 'function' ? partyOf(options.party) : '';"
-          },
-          {
-            "sentence": "Spec's file references point to '../../row/test/script.js' and '../../detail/test/script.js', but the script requires row/script.js and detail/script.js.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "ANSWER['spirit/element/search/branch/row/script.js'].create("
-          },
-          {
-            "sentence": "Spec says load clears the choice; the test never checks that root.value is reset to '' after load.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "root.load = function (fn, p) {\n      root.value = '';"
-          },
-          {
-            "sentence": "The 'tree' event fired on load is an exposed event not mentioned in the spec and not tested.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "root.dispatchEvent(new Event('tree', { bubbles: false }));"
-          },
-          {
-            "sentence": "fsReads() can return null before the fs script loads, so handle() on null throws; the path is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.65,
-            "quote": "data: fsReads().handle('files'),"
-          },
-          {
-            "sentence": "Spec says the node-own case uses readyPromise then tree(); the test's mock exposes apiTree(), not tree(), so the documented contract is untested and mismatched.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "readyPromise: Promise.resolve({ apiTree: function () {"
-          },
-          {
-            "sentence": "Spec says root.tree is the tree it was drawn from; for a node-own selector with no fn, root.tree stays null.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "root.tree = null;"
-          },
-          {
-            "sentence": "The party option is an exposed input not mentioned in the spec's create signature.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var party = typeof fn === 'function' ? partyOf(p) : '';"
-          },
-          {
-            "sentence": "Spec's filter rules do not mention that app folders not switched on are excluded (callable), a rule only in script and partly tested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function callable(row) { return row.app !== true || row.live === true; }"
-          },
-          {
-            "sentence": "Errors from requireScript for the search, row or detail parts are swallowed; keepAnswer ignores rejection and Promise.all has no catch.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The unanswered-branch case from the spec ('a branch that did not answer listed') is not tested directly; no test loads an answer that omits spirit.fs and checks it is absent.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return short(names(now)) === short(['spirit.fs']) ? true : false;"
-          },
-          {
-            "sentence": "Party filter counts only answered folders with kind 'folder', ignoring the branch flag; the spec says branch listing for party answers is governed by the answer, which the test's relay case only partly covers and does not document.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (root.party) return row && row.kind === 'folder' && answered && answered[nameOf(row, row.key || row.path)] ? 1 : 0;"
-          },
-          {
-            "sentence": "The 'branch' filter 'when' always returns false, making that part of the filter dead code not marked for removal in the doc.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "filters: [{ name: 'branch', when: function () { return false; }, test:"
-          },
-          {
-            "sentence": "Test 'list.js names no shellCreateListSearch' only greps the source text, so the runtime use of the old factory is checked only indirectly.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return !/shellCreateListSearch/.test(SERVER_SRC) || false;"
-          },
-          {
-            "sentence": "Spec's 'introSpector deferral' and 'network-scope design' claims are not a fact the script or tests can verify, yet the doc states them as current behavior.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "is deferred with introSpector and still red"
-          },
-          {
-            "sentence": "The doc says the selector is a dropdown built on probabilitySearch, but the script's pane face is also built on it; the doc does not describe the pane face at all.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "face: isPane ? 'pane' : 'dropdown',"
-          },
-          {
-            "sentence": "Test for create checks box.kids but not that create returns the root element as the spec states.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return box.kids.length === 1 && box.kids[0] === servers ? true : false;"
-          },
-          {
-            "sentence": "Spec says a relay not marked as a branch appears because the party names it; the test's early return if relay already appears can pass trivially, leaving the case weakly verified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (names(sl).indexOf('spirit.relay') !== -1) return false;"
-          },
-          {
-            "sentence": "Test for the pick path only checks the dropdown; the pane-face pick and details handler are not checked, so the change/bubbling claim is only partly tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "root.dispatchEvent(new Event('change', { bubbles: true }));"
-          },
-          {
-            "sentence": "Undocumented 'empty' message and default placeholder are visible behavior with no test or doc line.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "empty: 'No server matches.',"
-          },
-          {
-            "sentence": "Spec's 'box v23' and 'goal/G' references are unverifiable from the given files and the doc asserts them without test support.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "(box v23: *\"every element gets a container and appends itself\"*)"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says without options.tree/load fn the list lists this node's own tree via spirit.readyPromise then tree(); the script never calls readyPromise or tree, so the fallback does not exist.",
+              "severity": 0.9,
+              "confidence": 0.85,
+              "quote": "root.load(options.tree, options.party);"
+            },
+            {
+              "sentence": "No test calls create or load with garbage arguments (null options, non-function tree, non-object tree, non-array answer).",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "function createBranchList(options) {\n    options = options || {};"
+            },
+            {
+              "sentence": "Test asserts the node is never asked for its api tree, which contradicts the spec's requirement to read this node's own tree when no tree is given.",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "return !w.treeAsked || false;"
+            },
+            {
+              "sentence": "Sorting is claimed in the spec and test title, but the test's names() helper sorts its own output, so the script's ordering is never checked.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": ".map(function (r) { return typeof l.opts.name === 'function' ? l.opts.name(r) : (r.name != null ? r.name : r.key); }).sort();"
+            },
+            {
+              "sentence": "Spec says a pressed row in a pane opens the detail element; the pane branch (details, detailBox, clearDetail) is never exercised by any test.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "details: isPane ? function (row, key) {"
+            },
+            {
+              "sentence": "Errors from the fn passed to load are silently swallowed by an empty rejection handler; this is undocumented and no test provokes it.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "}, function () {  });"
+            },
+            {
+              "sentence": "root.destroy is an exposed function with no test and no doc line.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "root.destroy = function () { clearDetail(); if (root.parentNode) root.parentNode.removeChild(root);"
+            },
+            {
+              "sentence": "Spec says root.load(fn) on a selector made for this node is deferred with introSpector and red; the script has no such deferral or red state and no test covers it.",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "root.load = function (fn, p) {"
+            },
+            {
+              "sentence": "Spec lists a refusal ({ ok: false }) naming no branch as required behavior; the test's broken branch is never loaded or asserted.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "broken: { ok: false }"
+            },
+            {
+              "sentence": "The face 'pane' rendering path (pane class, detailBox, fill host) is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "if (isPane) { detailBox = document.createElement('div'); root.appendChild(detailBox); }"
+            },
+            {
+              "sentence": "Spec says create takes { face, placeholder, all, tree } but the script also takes party, a placeholder default and an empty message; these are undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "root.party = typeof options.tree === 'function' ? partyOf(options.party) : '';"
+            },
+            {
+              "sentence": "Spec's file references point to '../../row/test/script.js' and '../../detail/test/script.js', but the script requires row/script.js and detail/script.js.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "ANSWER['spirit/element/search/branch/row/script.js'].create("
+            },
+            {
+              "sentence": "Spec says load clears the choice; the test never checks that root.value is reset to '' after load.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "root.load = function (fn, p) {\n      root.value = '';"
+            },
+            {
+              "sentence": "The 'tree' event fired on load is an exposed event not mentioned in the spec and not tested.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "root.dispatchEvent(new Event('tree', { bubbles: false }));"
+            },
+            {
+              "sentence": "fsReads() can return null before the fs script loads, so handle() on null throws; the path is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.65,
+              "quote": "data: fsReads().handle('files'),"
+            },
+            {
+              "sentence": "Spec says the node-own case uses readyPromise then tree(); the test's mock exposes apiTree(), not tree(), so the documented contract is untested and mismatched.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "readyPromise: Promise.resolve({ apiTree: function () {"
+            },
+            {
+              "sentence": "Spec says root.tree is the tree it was drawn from; for a node-own selector with no fn, root.tree stays null.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "root.tree = null;"
+            },
+            {
+              "sentence": "The party option is an exposed input not mentioned in the spec's create signature.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var party = typeof fn === 'function' ? partyOf(p) : '';"
+            },
+            {
+              "sentence": "Spec's filter rules do not mention that app folders not switched on are excluded (callable), a rule only in script and partly tested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "function callable(row) { return row.app !== true || row.live === true; }"
+            },
+            {
+              "sentence": "Errors from requireScript for the search, row or detail parts are swallowed; keepAnswer ignores rejection and Promise.all has no catch.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The unanswered-branch case from the spec ('a branch that did not answer listed') is not tested directly; no test loads an answer that omits spirit.fs and checks it is absent.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return short(names(now)) === short(['spirit.fs']) ? true : false;"
+            },
+            {
+              "sentence": "Party filter counts only answered folders with kind 'folder', ignoring the branch flag; the spec says branch listing for party answers is governed by the answer, which the test's relay case only partly covers and does not document.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (root.party) return row && row.kind === 'folder' && answered && answered[nameOf(row, row.key || row.path)] ? 1 : 0;"
+            },
+            {
+              "sentence": "The 'branch' filter 'when' always returns false, making that part of the filter dead code not marked for removal in the doc.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "filters: [{ name: 'branch', when: function () { return false; }, test:"
+            },
+            {
+              "sentence": "Test 'list.js names no shellCreateListSearch' only greps the source text, so the runtime use of the old factory is checked only indirectly.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return !/shellCreateListSearch/.test(SERVER_SRC) || false;"
+            },
+            {
+              "sentence": "Spec's 'introSpector deferral' and 'network-scope design' claims are not a fact the script or tests can verify, yet the doc states them as current behavior.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "is deferred with introSpector and still red"
+            },
+            {
+              "sentence": "The doc says the selector is a dropdown built on probabilitySearch, but the script's pane face is also built on it; the doc does not describe the pane face at all.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "face: isPane ? 'pane' : 'dropdown',"
+            },
+            {
+              "sentence": "Test for create checks box.kids but not that create returns the root element as the spec states.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return box.kids.length === 1 && box.kids[0] === servers ? true : false;"
+            },
+            {
+              "sentence": "Spec says a relay not marked as a branch appears because the party names it; the test's early return if relay already appears can pass trivially, leaving the case weakly verified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (names(sl).indexOf('spirit.relay') !== -1) return false;"
+            },
+            {
+              "sentence": "Test for the pick path only checks the dropdown; the pane-face pick and details handler are not checked, so the change/bubbling claim is only partly tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "root.dispatchEvent(new Event('change', { bubbles: true }));"
+            },
+            {
+              "sentence": "Undocumented 'empty' message and default placeholder are visible behavior with no test or doc line.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "empty: 'No server matches.',"
+            },
+            {
+              "sentence": "Spec's 'box v23' and 'goal/G' references are unverifiable from the given files and the doc asserts them without test support.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "(box v23: *\"every element gets a container and appends itself\"*)"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

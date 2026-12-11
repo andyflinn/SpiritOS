@@ -1,179 +1,181 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/bundle/row/script.js",
-        "hash": "5ce69f9c0ab5a6108f8a51b28924e270e769752b6af51814f1577ca435aaf580",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907207631,
-          "executionTime": 23994,
-          "tokensIn": 7688,
-          "tokensOut": 5350
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create() with garbage arguments (no argument, null, a number, or an object lacking owner/label)",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "var r = row || {};"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/bundle/row/script.js",
+          "hash": "5ce69f9c0ab5a6108f8a51b28924e270e769752b6af51814f1577ca435aaf580",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907207631,
+            "executionTime": 23994,
+            "tokensIn": 7688,
+            "tokensOut": 5350
           },
-          {
-            "sentence": "Doc requires the label shown mounted 'with the old editable option or without it', but the test only mounts with { editable: true }; the no-option case is untested",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "ed = E.search.bundle.row.create({ owner: 'node', label: 'Read <files>' }, { editable: true });"
-          },
-          {
-            "sentence": "The label-escaped test accepts unescaped output via the alternation, so it does not prove the label is escaped",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "return (/Read &lt;files>|Read <files>/).test(labelText())"
-          },
-          {
-            "sentence": "create() defaults a missing owner to 'node' and a missing label to '', inventing a bundle identity; the doc never mentions this and no test covers it",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "var owner = String(r.owner || 'node');"
-          },
-          {
-            "sentence": "Failure of spirit.requireScript for the row or bundle script is silently swallowed; no test provokes or documents this error path",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The 'another bundle's row changes nothing here' test passes vacuously when DATA.viewAt returns no view, since V.set silently does nothing",
-            "severity": 0.7,
-            "confidence": 0.65,
-            "quote": "var view = DATA.viewAt('spirit.bundle'); if (view) view.set(p, v);"
-          },
-          {
-            "sentence": "The label-no-input test's name says 'whether it was made editable or not' yet only the editable case is exercised",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "test.run('once mounted, its label cell holds no input, whether it was made editable or not'"
-          },
-          {
-            "sentence": "The dispatch/apply path is only tested negatively; no test shows a mounted row updating when its own key is published or gone",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "el.apply({ label: String(v.label || ''), owner: String(v.owner || 'node') });"
-          },
-          {
-            "sentence": "The esc() fallback branch (used when spirit.escapeHtml is absent) is never exercised, since the test always supplies escapeHtml",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;')"
-          },
-          {
-            "sentence": "create() dereferences ANSWER['spirit/element/row/script.js'] unguarded; calling create before the row script resolves throws, an undocumented and untested error",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "return ANSWER['spirit/element/row/script.js'].create({"
-          },
-          {
-            "sentence": "The test suite overwrites global.window, global.document, global.Event and global.spirit without restoring them, leaking state; undocumented",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "global.document = { createElement: function (t) { return node(t); }, addEventListener: function () {}, removeEventListener: function () {} };"
-          },
-          {
-            "sentence": "The unmounted label-escaping test only checks '&lt;' without requiring '&gt;' or the full escape, a weak check undocumented as such",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (/Read &lt;files>/).test(cells.label || '') && !/<files>/.test(cells.label || '')"
-          },
-          {
-            "sentence": "dispatch ignores gone (null value) so a gone row never reaches mounted rows; this behavior is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (!key || !v) return;"
-          },
-          {
-            "sentence": "The top-level bundle requireScript call is guarded, but keepAnswer on the bundle script is not; a missing spirit.requireScript throws, untested",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "var authReady = Promise.all([keepAnswer('spirit/bundle/script.js'), storeReady])"
-          },
-          {
-            "sentence": "The 'armed' array is collected but never asserted, so the 'no arming button' requirement is only checked by the required-list, leaving the stand-in unverified",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "'spirit/element/armingButton/script.js': function () { return { attach: function (b, o) { armed.push({ button: b, o: o }); return b; } }; },"
-          },
-          {
-            "sentence": "The fallback escaper does not escape double quotes, unlike the test stand-in, so owner/label output differs by environment; undocumented",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": ".replace(/>/g, '&gt;');"
-          },
-          {
-            "sentence": "index() dereferences the row script answer without a guard; if it is not yet loaded index() throws, untested",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "bundles = bundles || ANSWER['spirit/element/row/script.js'].index(dispatch);"
-          },
-          {
-            "sentence": "The 'opened' detail stand-in is recorded but never asserted, so no test checks the row does not open or draw Delete",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "'spirit/element/search/bundle/detail/script.js': function () { return { open: function (o) { opened.push(o); return {}; } }; },"
-          },
-          {
-            "sentence": "Tests share mutable state set by the first test (asked, A, DATA, ed, el); a failing setup cascades false failures, undocumented",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "let recording = true;\nlet asked, required, loaded, armed, opened, DATA, V, E, A, el, cells, ed, hosts;"
-          },
-          {
-            "sentence": "No test covers a gone job row with no owner or label, nor a row with an empty-string owner or label",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node' } } });"
-          },
-          {
-            "sentence": "authReady promise rejection is not handled; a failing store or bundle load produces an unhandled rejection, untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "var authReady = Promise.all([keepAnswer('spirit/bundle/script.js'), storeReady]).then(function () { return bundleReads(); });"
-          },
-          {
-            "sentence": "The 'never asks the node for a set' test only inspects bundle-branch calls recorded in asked, not all node traffic",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "return asked.every(function (a) { return a.op !== 'set' && a.call !== 'set'; }) ? true : false;"
-          },
-          {
-            "sentence": "Doc says the owner is 'drawn escaped, as the bundle names it' but the owner paint only escapes and never validates; the owner's default 'node' substitution contradicts 'as the bundle names it'",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "{ name: 'owner', paint: function (v) { return esc(v.owner); } },"
-          },
-          {
-            "sentence": "Doc does not mention the defaults or the fallback escaper, so the documented behavior is incomplete relative to the script",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "function esc(s) {"
-          },
-          {
-            "sentence": "The row publish path is exercised only through DATA.takeJob; no test covers the client's own handling of the watch key format or a row with a newline in its label",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "key: owner + '\\n' + label,"
-          },
-          {
-            "sentence": "Possible dead code: the escapeHtml fallback in esc() may be unreachable in the page where spirit.escapeHtml is always provided, and the doc does not mark it for removal",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "var f = window.spirit && spirit.escapeHtml;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create() with garbage arguments (no argument, null, a number, or an object lacking owner/label)",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "var r = row || {};"
+            },
+            {
+              "sentence": "Doc requires the label shown mounted 'with the old editable option or without it', but the test only mounts with { editable: true }; the no-option case is untested",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "ed = E.search.bundle.row.create({ owner: 'node', label: 'Read <files>' }, { editable: true });"
+            },
+            {
+              "sentence": "The label-escaped test accepts unescaped output via the alternation, so it does not prove the label is escaped",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "return (/Read &lt;files>|Read <files>/).test(labelText())"
+            },
+            {
+              "sentence": "create() defaults a missing owner to 'node' and a missing label to '', inventing a bundle identity; the doc never mentions this and no test covers it",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "var owner = String(r.owner || 'node');"
+            },
+            {
+              "sentence": "Failure of spirit.requireScript for the row or bundle script is silently swallowed; no test provokes or documents this error path",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The 'another bundle's row changes nothing here' test passes vacuously when DATA.viewAt returns no view, since V.set silently does nothing",
+              "severity": 0.7,
+              "confidence": 0.65,
+              "quote": "var view = DATA.viewAt('spirit.bundle'); if (view) view.set(p, v);"
+            },
+            {
+              "sentence": "The label-no-input test's name says 'whether it was made editable or not' yet only the editable case is exercised",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "test.run('once mounted, its label cell holds no input, whether it was made editable or not'"
+            },
+            {
+              "sentence": "The dispatch/apply path is only tested negatively; no test shows a mounted row updating when its own key is published or gone",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "el.apply({ label: String(v.label || ''), owner: String(v.owner || 'node') });"
+            },
+            {
+              "sentence": "The esc() fallback branch (used when spirit.escapeHtml is absent) is never exercised, since the test always supplies escapeHtml",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;')"
+            },
+            {
+              "sentence": "create() dereferences ANSWER['spirit/element/row/script.js'] unguarded; calling create before the row script resolves throws, an undocumented and untested error",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "return ANSWER['spirit/element/row/script.js'].create({"
+            },
+            {
+              "sentence": "The test suite overwrites global.window, global.document, global.Event and global.spirit without restoring them, leaking state; undocumented",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "global.document = { createElement: function (t) { return node(t); }, addEventListener: function () {}, removeEventListener: function () {} };"
+            },
+            {
+              "sentence": "The unmounted label-escaping test only checks '&lt;' without requiring '&gt;' or the full escape, a weak check undocumented as such",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (/Read &lt;files>/).test(cells.label || '') && !/<files>/.test(cells.label || '')"
+            },
+            {
+              "sentence": "dispatch ignores gone (null value) so a gone row never reaches mounted rows; this behavior is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (!key || !v) return;"
+            },
+            {
+              "sentence": "The top-level bundle requireScript call is guarded, but keepAnswer on the bundle script is not; a missing spirit.requireScript throws, untested",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "var authReady = Promise.all([keepAnswer('spirit/bundle/script.js'), storeReady])"
+            },
+            {
+              "sentence": "The 'armed' array is collected but never asserted, so the 'no arming button' requirement is only checked by the required-list, leaving the stand-in unverified",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "'spirit/element/armingButton/script.js': function () { return { attach: function (b, o) { armed.push({ button: b, o: o }); return b; } }; },"
+            },
+            {
+              "sentence": "The fallback escaper does not escape double quotes, unlike the test stand-in, so owner/label output differs by environment; undocumented",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": ".replace(/>/g, '&gt;');"
+            },
+            {
+              "sentence": "index() dereferences the row script answer without a guard; if it is not yet loaded index() throws, untested",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "bundles = bundles || ANSWER['spirit/element/row/script.js'].index(dispatch);"
+            },
+            {
+              "sentence": "The 'opened' detail stand-in is recorded but never asserted, so no test checks the row does not open or draw Delete",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "'spirit/element/search/bundle/detail/script.js': function () { return { open: function (o) { opened.push(o); return {}; } }; },"
+            },
+            {
+              "sentence": "Tests share mutable state set by the first test (asked, A, DATA, ed, el); a failing setup cascades false failures, undocumented",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "let recording = true;\nlet asked, required, loaded, armed, opened, DATA, V, E, A, el, cells, ed, hosts;"
+            },
+            {
+              "sentence": "No test covers a gone job row with no owner or label, nor a row with an empty-string owner or label",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node' } } });"
+            },
+            {
+              "sentence": "authReady promise rejection is not handled; a failing store or bundle load produces an unhandled rejection, untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "var authReady = Promise.all([keepAnswer('spirit/bundle/script.js'), storeReady]).then(function () { return bundleReads(); });"
+            },
+            {
+              "sentence": "The 'never asks the node for a set' test only inspects bundle-branch calls recorded in asked, not all node traffic",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "return asked.every(function (a) { return a.op !== 'set' && a.call !== 'set'; }) ? true : false;"
+            },
+            {
+              "sentence": "Doc says the owner is 'drawn escaped, as the bundle names it' but the owner paint only escapes and never validates; the owner's default 'node' substitution contradicts 'as the bundle names it'",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "{ name: 'owner', paint: function (v) { return esc(v.owner); } },"
+            },
+            {
+              "sentence": "Doc does not mention the defaults or the fallback escaper, so the documented behavior is incomplete relative to the script",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "function esc(s) {"
+            },
+            {
+              "sentence": "The row publish path is exercised only through DATA.takeJob; no test covers the client's own handling of the watch key format or a row with a newline in its label",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "key: owner + '\\n' + label,"
+            },
+            {
+              "sentence": "Possible dead code: the escapeHtml fallback in esc() may be unreachable in the page where spirit.escapeHtml is always provided, and the doc does not mark it for removal",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "var f = window.spirit && spirit.escapeHtml;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

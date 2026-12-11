@@ -1,370 +1,372 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/chat/client/script.js",
-        "hash": "592da7147d8ebe65f545146ee97d11f6089bf7875034089e4c1ce4b06777d8d8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903273055,
-          "executionTime": 20085,
-          "tokensIn": 5754,
-          "tokensOut": 4782
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/chat/client/script.js",
+          "hash": "592da7147d8ebe65f545146ee97d11f6089bf7875034089e4c1ce4b06777d8d8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903273055,
+            "executionTime": 20085,
+            "tokensIn": 5754,
+            "tokensOut": 4782
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "watch(fn) is exposed on the client but no test exercises it",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "watch: function (fn) { return HOME.watch(LINES, ..."
+            },
+            {
+              "sentence": "forgot(fn) is exposed on the client but no test exercises it and the spec does not mention it",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "forgot: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v === undefined ..."
+            },
+            {
+              "sentence": "keep(peer, lines) is exposed but never tested directly and undocumented in the spec",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "keep: function (peer, lines) { (lines || []).forEach(function (l) { put(HOME, peer, l); }); }"
+            },
+            {
+              "sentence": "keyOf is exposed on the client but untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.85,
+              "quote": "keyOf: keyOf,"
+            },
+            {
+              "sentence": "the browser fallback path when D is missing (window.spirit.requireScript promise) is reachable but never tested",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+            },
+            {
+              "sentence": "the spec claims its reads sit at spirit.app.chat.client path, but the first test only checks that lines is a function",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return !!w.C && typeof w.C.lines === 'function' ? true : false;"
+            },
+            {
+              "sentence": "keepChats with no answer or a missing items array is not tested (garbage arguments)",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "((answer && answer.items) || []).forEach(function (it) {"
+            },
+            {
+              "sentence": "listener exceptions are silently swallowed in onJob; the swallowing is neither tested nor documented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "try { fn(kept.peer, kept, fresh); } catch (e) {  }"
+            },
+            {
+              "sentence": "published(non-function) returns a no-op unsubscribe; untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "if (typeof fn !== 'function') return function () {};"
+            },
+            {
+              "sentence": "the spec omits watch, forgot, keep, keyOf and the branch getter from the requirements",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "## Requirements"
+            },
+            {
+              "sentence": "the test for no peer is sloppy: lines('') checks the prefix '\\n' which never matches, so it passes trivially",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "return w.C.lines('').length === 0 ? true : false;"
+            },
+            {
+              "sentence": "the spec's 'one row per peer' claim is not tested for keepChats duplicates or overwrite",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "HOME.set(CHATS + '/' + it.key, row);"
+            },
+            {
+              "sentence": "put ignores lines missing seq or sent; no test sends such a line",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!peer || !l || l.seq === undefined || l.sent === undefined) return;"
+            },
+            {
+              "sentence": "line(peer, sent, seq) with garbage arguments (undefined peer or NaN) is not tested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "line: function (peer, sent, seq) { return HOME.get(LINES + '/' + keyOf(peer, sent, seq)) || null; },"
+            },
+            {
+              "sentence": "the test suite has no garbage-argument test calling the script functions as a whole, which the spec's break list only partly covers",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "## What its test must try to break"
+            },
+            {
+              "sentence": "the forgot path comparing String(whole) to the branch path is reachable and untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "String(whole) === String(HOME.path(LINES))"
+            },
+            {
+              "sentence": "lines() comparator tie-break on seq when created is equal is untested",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "a.created > b.created ? 1 : a.seq - b.seq; });"
+            },
+            {
+              "sentence": "the branch getter is exposed but the spec does not list it as part of the interface",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "get branch() { return HOME.path(LINES); },"
+            },
+            {
+              "sentence": "the spec claims goal/G49.33 path move from data.js to client/script.js, which no test verifies",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');"
+            },
+            {
+              "sentence": "keepChats silently skips items with no key; untested",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (it && it.key && row && typeof row === 'object')"
+            },
+            {
+              "sentence": "lineOf turns missing created into 0 and garbage sent/seq into NaN silently; untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "created: Number(l.created || 0), text: String(l.text || '')"
+            },
+            {
+              "sentence": "chat(peer) with undefined or empty peer is not tested for garbage handling beyond a single case",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "chat: function (peer) { return peer ? HOME.get(CHATS + '/' + peer) || null : null; },"
+            },
+            {
+              "sentence": "the 'not chat' test passes even if the line was dropped for another reason, so it does not prove the job-module filter",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return !w.C.line(PEER, 1, 9) ? true : false;"
+            },
+            {
+              "sentence": "keepChats accepts a JSON array label as a row since typeof array is 'object'; untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "if (it && it.key && row && typeof row === 'object') HOME.set"
+            },
+            {
+              "sentence": "the 'a line with no peer' test uses a job where peer is '' yet the dropping check is weak, and the peer-filter early return is not isolated",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!l || !l.peer) return;"
+            },
+            {
+              "sentence": "the spec claims the box cache is spirit.required.spirit.data.chat, which the script never references",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "chatClerver goes everywhere: the cache is spirit.required.spirit.data.chat"
+            },
+            {
+              "sentence": "the spec says 'chats.search's answer', but the script has no reference to chats.search and the test feeds keepChats by hand",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "**chats.search's answer** is kept by `keepChats`"
+            },
+            {
+              "sentence": "the test title 'it makes no chatClerver branch' checks absence only on objects the test itself builds, a weak check",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "return !(X.w.D && X.w.D.chatClerver) && !((X.w.win.spirit || {}).app || {}).chatClerver ? true : false;"
+            },
+            {
+              "sentence": "the 'fresh' test only checks the first told entry, not that a repeat is told not fresh for every reader",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return X.told.length === 2 && X.told[0].fresh === true ? true : false;"
+            },
+            {
+              "sentence": "the oldest-first claim is tested only with created ordering, not with seq ordering across identical timestamps",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return kept.length === 2 && kept[0].text === 'zz one' && kept[1].text === 'zz an answer' ? true : false;"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "watch(fn) is exposed on the client but no test exercises it",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "watch: function (fn) { return HOME.watch(LINES, ..."
+        {
+          "script": "spirit/app/chat/client/script.js",
+          "hash": "592da7147d8ebe65f545146ee97d11f6089bf7875034089e4c1ce4b06777d8d8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796887254031,
+            "executionTime": 17778,
+            "tokensIn": 5754,
+            "tokensOut": 4065
           },
-          {
-            "sentence": "forgot(fn) is exposed on the client but no test exercises it and the spec does not mention it",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "forgot: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v === undefined ..."
-          },
-          {
-            "sentence": "keep(peer, lines) is exposed but never tested directly and undocumented in the spec",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "keep: function (peer, lines) { (lines || []).forEach(function (l) { put(HOME, peer, l); }); }"
-          },
-          {
-            "sentence": "keyOf is exposed on the client but untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.85,
-            "quote": "keyOf: keyOf,"
-          },
-          {
-            "sentence": "the browser fallback path when D is missing (window.spirit.requireScript promise) is reachable but never tested",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-          },
-          {
-            "sentence": "the spec claims its reads sit at spirit.app.chat.client path, but the first test only checks that lines is a function",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return !!w.C && typeof w.C.lines === 'function' ? true : false;"
-          },
-          {
-            "sentence": "keepChats with no answer or a missing items array is not tested (garbage arguments)",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "((answer && answer.items) || []).forEach(function (it) {"
-          },
-          {
-            "sentence": "listener exceptions are silently swallowed in onJob; the swallowing is neither tested nor documented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "try { fn(kept.peer, kept, fresh); } catch (e) {  }"
-          },
-          {
-            "sentence": "published(non-function) returns a no-op unsubscribe; untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "if (typeof fn !== 'function') return function () {};"
-          },
-          {
-            "sentence": "the spec omits watch, forgot, keep, keyOf and the branch getter from the requirements",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "## Requirements"
-          },
-          {
-            "sentence": "the test for no peer is sloppy: lines('') checks the prefix '\\n' which never matches, so it passes trivially",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "return w.C.lines('').length === 0 ? true : false;"
-          },
-          {
-            "sentence": "the spec's 'one row per peer' claim is not tested for keepChats duplicates or overwrite",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "HOME.set(CHATS + '/' + it.key, row);"
-          },
-          {
-            "sentence": "put ignores lines missing seq or sent; no test sends such a line",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!peer || !l || l.seq === undefined || l.sent === undefined) return;"
-          },
-          {
-            "sentence": "line(peer, sent, seq) with garbage arguments (undefined peer or NaN) is not tested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "line: function (peer, sent, seq) { return HOME.get(LINES + '/' + keyOf(peer, sent, seq)) || null; },"
-          },
-          {
-            "sentence": "the test suite has no garbage-argument test calling the script functions as a whole, which the spec's break list only partly covers",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "## What its test must try to break"
-          },
-          {
-            "sentence": "the forgot path comparing String(whole) to the branch path is reachable and untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "String(whole) === String(HOME.path(LINES))"
-          },
-          {
-            "sentence": "lines() comparator tie-break on seq when created is equal is untested",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "a.created > b.created ? 1 : a.seq - b.seq; });"
-          },
-          {
-            "sentence": "the branch getter is exposed but the spec does not list it as part of the interface",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "get branch() { return HOME.path(LINES); },"
-          },
-          {
-            "sentence": "the spec claims goal/G49.33 path move from data.js to client/script.js, which no test verifies",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');"
-          },
-          {
-            "sentence": "keepChats silently skips items with no key; untested",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (it && it.key && row && typeof row === 'object')"
-          },
-          {
-            "sentence": "lineOf turns missing created into 0 and garbage sent/seq into NaN silently; untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "created: Number(l.created || 0), text: String(l.text || '')"
-          },
-          {
-            "sentence": "chat(peer) with undefined or empty peer is not tested for garbage handling beyond a single case",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "chat: function (peer) { return peer ? HOME.get(CHATS + '/' + peer) || null : null; },"
-          },
-          {
-            "sentence": "the 'not chat' test passes even if the line was dropped for another reason, so it does not prove the job-module filter",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return !w.C.line(PEER, 1, 9) ? true : false;"
-          },
-          {
-            "sentence": "keepChats accepts a JSON array label as a row since typeof array is 'object'; untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "if (it && it.key && row && typeof row === 'object') HOME.set"
-          },
-          {
-            "sentence": "the 'a line with no peer' test uses a job where peer is '' yet the dropping check is weak, and the peer-filter early return is not isolated",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!l || !l.peer) return;"
-          },
-          {
-            "sentence": "the spec claims the box cache is spirit.required.spirit.data.chat, which the script never references",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "chatClerver goes everywhere: the cache is spirit.required.spirit.data.chat"
-          },
-          {
-            "sentence": "the spec says 'chats.search's answer', but the script has no reference to chats.search and the test feeds keepChats by hand",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "**chats.search's answer** is kept by `keepChats`"
-          },
-          {
-            "sentence": "the test title 'it makes no chatClerver branch' checks absence only on objects the test itself builds, a weak check",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "return !(X.w.D && X.w.D.chatClerver) && !((X.w.win.spirit || {}).app || {}).chatClerver ? true : false;"
-          },
-          {
-            "sentence": "the 'fresh' test only checks the first told entry, not that a repeat is told not fresh for every reader",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return X.told.length === 2 && X.told[0].fresh === true ? true : false;"
-          },
-          {
-            "sentence": "the oldest-first claim is tested only with created ordering, not with seq ordering across identical timestamps",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return kept.length === 2 && kept[0].text === 'zz one' && kept[1].text === 'zz an answer' ? true : false;"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/chat/client/script.js",
-        "hash": "592da7147d8ebe65f545146ee97d11f6089bf7875034089e4c1ce4b06777d8d8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796887254031,
-          "executionTime": 17778,
-          "tokensIn": 5754,
-          "tokensOut": 4065
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "watch(fn) is exposed on the client interface but no test calls it and the spec never mentions it",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "watch: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v && typeof fn === 'function') fn(v.peer, v); }); },"
-          },
-          {
-            "sentence": "forgot(fn) is exposed but no test exercises it and the spec does not document it",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "forgot: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v === undefined && String(whole) === String(HOME.path(LINES)) && typeof fn === 'function') fn(); }); },"
-          },
-          {
-            "sentence": "keep(peer, lines) is exposed but neither tested nor documented",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "keep: function (peer, lines) { (lines || []).forEach(function (l) { put(HOME, peer, l); }); },"
-          },
-          {
-            "sentence": "keyOf is exported on the interface with no test and no doc line",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "keyOf: keyOf,"
-          },
-          {
-            "sentence": "Listener exceptions are silently swallowed by an empty catch; this is not documented and no test provokes a throwing reader",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "try { fn(kept.peer, kept, fresh); } catch (e) {  }"
-          },
-          {
-            "sentence": "Test claims the reads sit at spirit.app.chat.client path but only checks that lines is a function; the path is never asserted",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "return !!w.C && typeof w.C.lines === 'function' ? true : false;"
-          },
-          {
-            "sentence": "Test for 'oldest first' inserts lines already in created order, so the created-based sort is never proven against out-of-order arrival",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": ".sort(function (a, b) { return a.created < b.created ? -1 : a.created > b.created ? 1 : a.seq - b.seq; });"
-          },
-          {
-            "sentence": "onJob with a null job or missing app is not tested with garbage arguments",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "var l = job && job.module === 'spirit.app.chat' && job.app && job.app.line;"
-          },
-          {
-            "sentence": "Spec says the row whose label is no record is not kept, but the test only covers non-JSON labels; a JSON label such as 'null' or a number is untested",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "try { row = JSON.parse(it.label || '{}'); } catch (e) { row = null; }"
-          },
-          {
-            "sentence": "put() guard for missing seq or sent is untested and undocumented, so lines lacking seq or sent are silently dropped",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "if (!peer || !l || l.seq === undefined || l.sent === undefined) return;"
-          },
-          {
-            "sentence": "No test calls the script functions with garbage arguments (undefined, null, numbers, objects) across keep, line, chat, lines and keepChats",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "chat: function (peer) { return peer ? HOME.get(CHATS + '/' + peer) || null : null; },"
-          },
-          {
-            "sentence": "The spec claims one row per peer for keepChats, but no test checks it; the test only checks one row is found",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return !!w.C.chat(PEER) && w.C.chat(PEER).seq === 2 ? true : false;"
-          },
-          {
-            "sentence": "The seq tiebreak in lines() sort is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "a.created < b.created ? -1 : a.created > b.created ? 1 : a.seq - b.seq"
-          },
-          {
-            "sentence": "keepChats with a missing or non-array answer is untested",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "((answer && answer.items) || []).forEach(function (it) {"
-          },
-          {
-            "sentence": "The fallback path when require is absent and D comes from window.spirit is never tested, and it is undocumented",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-          },
-          {
-            "sentence": "keepChats skips items with no key or non-object rows, but this guard is undocumented and untested for items with missing key",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "if (it && it.key && row && typeof row === 'object') HOME.set(CHATS + '/' + it.key, row);"
-          },
-          {
-            "sentence": "Test for 'a line with no peer is not kept' checks lines('') rather than the store, so the missing-peer case is weakly verified",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return w.C.lines('').length === 0 ? true : false;"
-          },
-          {
-            "sentence": "The watch callback signature (peer, v) is documented nowhere and untested",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "fn(v.peer, v);"
-          },
-          {
-            "sentence": "The published-reader test does not check that readers are told after the line is kept (ordering), only the count and fresh flag",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "return X.told.length === 2 && X.told[0].fresh === true ? true : false;"
-          },
-          {
-            "sentence": "The unsubscribe function returned by published reassigns heard, yet no test checks unsubscribe of a second reader leaves the first reader in place",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return function () { heard = heard.filter(function (x) { return x !== fn; }); };"
-          },
-          {
-            "sentence": "Spec says a line in another job's publish is never kept, but the test does not check that spirit.app.desk lines are not told to readers",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "w.job(line(PEER, 1, 9, '2026-11-09T11:00:00.000Z', 'zz not chat'), 'spirit.app.desk');"
-          },
-          {
-            "sentence": "The line() reader does not guard against NaN keys from non-numeric sent or seq, and no test covers it",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "function keyOf(peer, sent, seq) { return String(peer) + '\\n' + Number(sent) + ':' + Number(seq); }"
-          },
-          {
-            "sentence": "The browser-only branch that sets module.exports is untested and undocumented",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-          },
-          {
-            "sentence": "Test for the branch name checks only a regex on the path string, not that the store branch is spirit.app.chat as the spec requires",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (/(^|\\/)spirit\\.app\\.chat(\\/|$)/).test(String(w.C.branch)) && !/chatClerver/.test(String(w.C.branch)) ? true : false;"
-          },
-          {
-            "sentence": "Doc claims the chatClerver name goes everywhere but the script still exposes no chatClerver handling and the doc does not mark the dead legacy name for removal",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var CHATS = 'chats';"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "watch(fn) is exposed on the client interface but no test calls it and the spec never mentions it",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "watch: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v && typeof fn === 'function') fn(v.peer, v); }); },"
+            },
+            {
+              "sentence": "forgot(fn) is exposed but no test exercises it and the spec does not document it",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "forgot: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v === undefined && String(whole) === String(HOME.path(LINES)) && typeof fn === 'function') fn(); }); },"
+            },
+            {
+              "sentence": "keep(peer, lines) is exposed but neither tested nor documented",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "keep: function (peer, lines) { (lines || []).forEach(function (l) { put(HOME, peer, l); }); },"
+            },
+            {
+              "sentence": "keyOf is exported on the interface with no test and no doc line",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "keyOf: keyOf,"
+            },
+            {
+              "sentence": "Listener exceptions are silently swallowed by an empty catch; this is not documented and no test provokes a throwing reader",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "try { fn(kept.peer, kept, fresh); } catch (e) {  }"
+            },
+            {
+              "sentence": "Test claims the reads sit at spirit.app.chat.client path but only checks that lines is a function; the path is never asserted",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "return !!w.C && typeof w.C.lines === 'function' ? true : false;"
+            },
+            {
+              "sentence": "Test for 'oldest first' inserts lines already in created order, so the created-based sort is never proven against out-of-order arrival",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": ".sort(function (a, b) { return a.created < b.created ? -1 : a.created > b.created ? 1 : a.seq - b.seq; });"
+            },
+            {
+              "sentence": "onJob with a null job or missing app is not tested with garbage arguments",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "var l = job && job.module === 'spirit.app.chat' && job.app && job.app.line;"
+            },
+            {
+              "sentence": "Spec says the row whose label is no record is not kept, but the test only covers non-JSON labels; a JSON label such as 'null' or a number is untested",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "try { row = JSON.parse(it.label || '{}'); } catch (e) { row = null; }"
+            },
+            {
+              "sentence": "put() guard for missing seq or sent is untested and undocumented, so lines lacking seq or sent are silently dropped",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "if (!peer || !l || l.seq === undefined || l.sent === undefined) return;"
+            },
+            {
+              "sentence": "No test calls the script functions with garbage arguments (undefined, null, numbers, objects) across keep, line, chat, lines and keepChats",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "chat: function (peer) { return peer ? HOME.get(CHATS + '/' + peer) || null : null; },"
+            },
+            {
+              "sentence": "The spec claims one row per peer for keepChats, but no test checks it; the test only checks one row is found",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return !!w.C.chat(PEER) && w.C.chat(PEER).seq === 2 ? true : false;"
+            },
+            {
+              "sentence": "The seq tiebreak in lines() sort is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "a.created < b.created ? -1 : a.created > b.created ? 1 : a.seq - b.seq"
+            },
+            {
+              "sentence": "keepChats with a missing or non-array answer is untested",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "((answer && answer.items) || []).forEach(function (it) {"
+            },
+            {
+              "sentence": "The fallback path when require is absent and D comes from window.spirit is never tested, and it is undocumented",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+            },
+            {
+              "sentence": "keepChats skips items with no key or non-object rows, but this guard is undocumented and untested for items with missing key",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "if (it && it.key && row && typeof row === 'object') HOME.set(CHATS + '/' + it.key, row);"
+            },
+            {
+              "sentence": "Test for 'a line with no peer is not kept' checks lines('') rather than the store, so the missing-peer case is weakly verified",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return w.C.lines('').length === 0 ? true : false;"
+            },
+            {
+              "sentence": "The watch callback signature (peer, v) is documented nowhere and untested",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "fn(v.peer, v);"
+            },
+            {
+              "sentence": "The published-reader test does not check that readers are told after the line is kept (ordering), only the count and fresh flag",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "return X.told.length === 2 && X.told[0].fresh === true ? true : false;"
+            },
+            {
+              "sentence": "The unsubscribe function returned by published reassigns heard, yet no test checks unsubscribe of a second reader leaves the first reader in place",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return function () { heard = heard.filter(function (x) { return x !== fn; }); };"
+            },
+            {
+              "sentence": "Spec says a line in another job's publish is never kept, but the test does not check that spirit.app.desk lines are not told to readers",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "w.job(line(PEER, 1, 9, '2026-11-09T11:00:00.000Z', 'zz not chat'), 'spirit.app.desk');"
+            },
+            {
+              "sentence": "The line() reader does not guard against NaN keys from non-numeric sent or seq, and no test covers it",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "function keyOf(peer, sent, seq) { return String(peer) + '\\n' + Number(sent) + ':' + Number(seq); }"
+            },
+            {
+              "sentence": "The browser-only branch that sets module.exports is untested and undocumented",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+            },
+            {
+              "sentence": "Test for the branch name checks only a regex on the path string, not that the store branch is spirit.app.chat as the spec requires",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (/(^|\\/)spirit\\.app\\.chat(\\/|$)/).test(String(w.C.branch)) && !/chatClerver/.test(String(w.C.branch)) ? true : false;"
+            },
+            {
+              "sentence": "Doc claims the chatClerver name goes everywhere but the script still exposes no chatClerver handling and the doc does not mark the dead legacy name for removal",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var CHATS = 'chats';"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

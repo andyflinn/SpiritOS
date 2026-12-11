@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/grant/grantsPanel/script.js",
-        "hash": "cdaea3d82d1daa619ab83ab12c204e083838978c34de877305d706054e6a5b08",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907569260,
-          "executionTime": 27687,
-          "tokensIn": 30333,
-          "tokensOut": 5937
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says Grant grants each entry of the chosen bundle, but bundlePaths drops the answer's 'more' flag after one page, so entries beyond the first page are silently never granted; the doc and the test never cover this truncation.",
-            "severity": 0.9,
-            "confidence": 0.8,
-            "quote": "if (a.body && a.body.more) say('more entries than fit one answer: only the first are granted');"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/grant/grantsPanel/script.js",
+          "hash": "cdaea3d82d1daa619ab83ab12c204e083838978c34de877305d706054e6a5b08",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907569260,
+            "executionTime": 27687,
+            "tokensIn": 30333,
+            "tokensOut": 5937
           },
-          {
-            "sentence": "Garbage arguments are never tested: no test passes null host, a non-string verb, or null args to create, search, grant, or revoke, so the owner[...] access in ask on a missing branch goes unchecked.",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "return owner[at[at.length - 1]](args || {});"
-          },
-          {
-            "sentence": "The test named 'it makes ... two api selectors' describes api selectors, but the script makes branch pickers (search/branch), so the test title is untrue about the code and the doc.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "test.run('it makes one bundle selector, three ID selectors (form, filter, delete row) and two api selectors (filter, delete row)'"
-          },
-          {
-            "sentence": "Truncated bundle reads are said in the UI but this message is not in the doc, and no test sends more:true from spirit.bundle.entry.search.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "say('more entries than fit one answer: only the first are granted');"
-          },
-          {
-            "sentence": "The 'runs on a bare window' test only checks that the source is non-empty and that the panel loaded; it never runs create on a window lacking requireScript, so the unguarded requireScript call is untested.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "test.run('the grants panel runs on a bare window', 0.2, async function () {\n  if (!SRC) return false;"
-          },
-          {
-            "sentence": "The delete loop repeats only while revokes succeed, and a refused revoke (ok false) silently stops it; the doc says 'asks again until none is left' and never mentions this, and no test refuses a revoke during delete.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "return done > before ? round() : null;"
-          },
-          {
-            "sentence": "The error branch of deleteChosen when the search is refused ('the search for the grants to delete was refused') is not documented and not tested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "}, function () { say('the search for the grants to delete was refused', true); });"
-          },
-          {
-            "sentence": "The bundle read failure path ('the bundle could not be read') and the throw on a non-200 answer in bundlePaths are neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (a.status !== 200) throw new Error(refusal(a.body));"
-          },
-          {
-            "sentence": "The unconfigured-panel test computes 'threw' as (e && e.message) !== null, which is true for any thrown value with undefined message, so it is sloppy and can pass a wrong result.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "try { made = GP.create(host, Object.assign({}, c[0])); } catch (e) { threw = (e && e.message) !== null; }"
-          },
-          {
-            "sentence": "The parts Promise.all calls window.spirit.requireScript('spirit/grant/script.js') and the entry script unguarded, although every other call is guarded by a typeof check; on a bare window this throws at module load.",
-            "severity": 0.7,
-            "confidence": 0.55,
-            "quote": ".concat([window.spirit.requireScript('spirit/grant/script.js'), window.spirit.requireScript('spirit/bundle/entry/script.js'),"
-          },
-          {
-            "sentence": "nodeGrants.search, grant, revoke reject outright when ask fails (callOutcome error path), but the doc only describes refusals as {ok:false} and the tests never reject the grants table.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "return ask('spirit/grant/script.js', 'search', { text: String(text || '') }).then(function (a) {"
-          },
-          {
-            "sentence": "The doc says 'No branch carries an FS set (goal/G43.20)', but no test in this file checks that; the claim is unverified here.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "No branch carries an FS set (goal/G43.20)."
-          },
-          {
-            "sentence": "Destroy before the async parts resolve (the gone flag race) is neither documented nor tested.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "parts.then(function () {\n      if (gone) return;"
-          },
-          {
-            "sentence": "The doc says a panel made without configuration 'never falls back to one caller's setting', but no test checks that the unconfigured panel ignores other config.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "It never falls back to one caller's setting."
-          },
-          {
-            "sentence": "The 'empties' check calls made.destroy() inside a comma expression during the assertion, a hidden side effect that makes the test sloppy and not isolated.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "empties: !!made && typeof made.destroy === 'function' && (made.destroy(), host.innerHTML === '')"
-          },
-          {
-            "sentence": "The tests for the watch of nodeGrants and the release of the watch check heard.length only, not that a released watch stops hearing grants of the grant client.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "return typeof off === 'function' && heard.length === 2 ? true : false;"
-          },
-          {
-            "sentence": "The doc never mentions the nodeGrants.branch getter throwing when the grant script is not answered, and no test covers it.",
-            "severity": 0.35,
-            "confidence": 0.35,
-            "quote": "get branch() { return GRANTS().handle('rows'); },"
-          },
-          {
-            "sentence": "The test 'Grant reads no <verb>.warning.txt' only checks for FS.loadFile calls with a path, not any warning read, so it is a weak check for the doc claim.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "return read1.length === 0 ? true : false;"
-          },
-          {
-            "sentence": "The 'grant' word and Grant button checks read box.innerHTML, but the Grant button belongs to the rowForm stub, so the 'draws no Grant button of its own' assertion does not test the real rowForm wiring.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return !/\\bgrant\\b/i.test(text) && !/<button[^>]*>\\s*Grant\\s*<\\/button>/.test(box.innerHTML) ? true : false;"
-          },
-          {
-            "sentence": "The doc says the grant and watch arrival is said as arrived, but the watch handler ignores grants of paths not in waiting.want and no test checks a stray grant is ignored.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (!waiting.want[k]) return;"
-          },
-          {
-            "sentence": "The doc describes the grant as sending the grant and reading no grant again, but grantBundle's alternate error path for an undefined answer (refusal 'refused') is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "refused.push(p + ': ' + refusal(a));"
-          },
-          {
-            "sentence": "The doc requires the panel to fill no box above the list, but the test counts only the fill class and not the form's rowForm children.",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "const fills = box.nodes.filter(function (n) { return /\\bfill\\b/.test(n.className || ''); }).length"
-          },
-          {
-            "sentence": "The 'ask' helper reads spirit.requireScript and requires the api every call, yet the doc says each branch's verb is called on the branch requireScript binds; no test checks the verb runs when requireScript is called again.",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return S.requireScript(api); })"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says Grant grants each entry of the chosen bundle, but bundlePaths drops the answer's 'more' flag after one page, so entries beyond the first page are silently never granted; the doc and the test never cover this truncation.",
+              "severity": 0.9,
+              "confidence": 0.8,
+              "quote": "if (a.body && a.body.more) say('more entries than fit one answer: only the first are granted');"
+            },
+            {
+              "sentence": "Garbage arguments are never tested: no test passes null host, a non-string verb, or null args to create, search, grant, or revoke, so the owner[...] access in ask on a missing branch goes unchecked.",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "return owner[at[at.length - 1]](args || {});"
+            },
+            {
+              "sentence": "The test named 'it makes ... two api selectors' describes api selectors, but the script makes branch pickers (search/branch), so the test title is untrue about the code and the doc.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "test.run('it makes one bundle selector, three ID selectors (form, filter, delete row) and two api selectors (filter, delete row)'"
+            },
+            {
+              "sentence": "Truncated bundle reads are said in the UI but this message is not in the doc, and no test sends more:true from spirit.bundle.entry.search.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "say('more entries than fit one answer: only the first are granted');"
+            },
+            {
+              "sentence": "The 'runs on a bare window' test only checks that the source is non-empty and that the panel loaded; it never runs create on a window lacking requireScript, so the unguarded requireScript call is untested.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "test.run('the grants panel runs on a bare window', 0.2, async function () {\n  if (!SRC) return false;"
+            },
+            {
+              "sentence": "The delete loop repeats only while revokes succeed, and a refused revoke (ok false) silently stops it; the doc says 'asks again until none is left' and never mentions this, and no test refuses a revoke during delete.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "return done > before ? round() : null;"
+            },
+            {
+              "sentence": "The error branch of deleteChosen when the search is refused ('the search for the grants to delete was refused') is not documented and not tested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "}, function () { say('the search for the grants to delete was refused', true); });"
+            },
+            {
+              "sentence": "The bundle read failure path ('the bundle could not be read') and the throw on a non-200 answer in bundlePaths are neither documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (a.status !== 200) throw new Error(refusal(a.body));"
+            },
+            {
+              "sentence": "The unconfigured-panel test computes 'threw' as (e && e.message) !== null, which is true for any thrown value with undefined message, so it is sloppy and can pass a wrong result.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "try { made = GP.create(host, Object.assign({}, c[0])); } catch (e) { threw = (e && e.message) !== null; }"
+            },
+            {
+              "sentence": "The parts Promise.all calls window.spirit.requireScript('spirit/grant/script.js') and the entry script unguarded, although every other call is guarded by a typeof check; on a bare window this throws at module load.",
+              "severity": 0.7,
+              "confidence": 0.55,
+              "quote": ".concat([window.spirit.requireScript('spirit/grant/script.js'), window.spirit.requireScript('spirit/bundle/entry/script.js'),"
+            },
+            {
+              "sentence": "nodeGrants.search, grant, revoke reject outright when ask fails (callOutcome error path), but the doc only describes refusals as {ok:false} and the tests never reject the grants table.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "return ask('spirit/grant/script.js', 'search', { text: String(text || '') }).then(function (a) {"
+            },
+            {
+              "sentence": "The doc says 'No branch carries an FS set (goal/G43.20)', but no test in this file checks that; the claim is unverified here.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "No branch carries an FS set (goal/G43.20)."
+            },
+            {
+              "sentence": "Destroy before the async parts resolve (the gone flag race) is neither documented nor tested.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "parts.then(function () {\n      if (gone) return;"
+            },
+            {
+              "sentence": "The doc says a panel made without configuration 'never falls back to one caller's setting', but no test checks that the unconfigured panel ignores other config.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "It never falls back to one caller's setting."
+            },
+            {
+              "sentence": "The 'empties' check calls made.destroy() inside a comma expression during the assertion, a hidden side effect that makes the test sloppy and not isolated.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "empties: !!made && typeof made.destroy === 'function' && (made.destroy(), host.innerHTML === '')"
+            },
+            {
+              "sentence": "The tests for the watch of nodeGrants and the release of the watch check heard.length only, not that a released watch stops hearing grants of the grant client.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "return typeof off === 'function' && heard.length === 2 ? true : false;"
+            },
+            {
+              "sentence": "The doc never mentions the nodeGrants.branch getter throwing when the grant script is not answered, and no test covers it.",
+              "severity": 0.35,
+              "confidence": 0.35,
+              "quote": "get branch() { return GRANTS().handle('rows'); },"
+            },
+            {
+              "sentence": "The test 'Grant reads no <verb>.warning.txt' only checks for FS.loadFile calls with a path, not any warning read, so it is a weak check for the doc claim.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "return read1.length === 0 ? true : false;"
+            },
+            {
+              "sentence": "The 'grant' word and Grant button checks read box.innerHTML, but the Grant button belongs to the rowForm stub, so the 'draws no Grant button of its own' assertion does not test the real rowForm wiring.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return !/\\bgrant\\b/i.test(text) && !/<button[^>]*>\\s*Grant\\s*<\\/button>/.test(box.innerHTML) ? true : false;"
+            },
+            {
+              "sentence": "The doc says the grant and watch arrival is said as arrived, but the watch handler ignores grants of paths not in waiting.want and no test checks a stray grant is ignored.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (!waiting.want[k]) return;"
+            },
+            {
+              "sentence": "The doc describes the grant as sending the grant and reading no grant again, but grantBundle's alternate error path for an undefined answer (refusal 'refused') is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "refused.push(p + ': ' + refusal(a));"
+            },
+            {
+              "sentence": "The doc requires the panel to fill no box above the list, but the test counts only the fill class and not the form's rowForm children.",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "const fills = box.nodes.filter(function (n) { return /\\bfill\\b/.test(n.className || ''); }).length"
+            },
+            {
+              "sentence": "The 'ask' helper reads spirit.requireScript and requires the api every call, yet the doc says each branch's verb is called on the branch requireScript binds; no test checks the verb runs when requireScript is called again.",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return S.requireScript(api); })"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

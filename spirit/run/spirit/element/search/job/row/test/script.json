@@ -1,179 +1,181 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/job/row/script.js",
-        "hash": "48b31d46eabe7e1208fefa40e8d12ae65bdea856e107119929f63d8a3caa777c",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907794541,
-          "executionTime": 26029,
-          "tokensIn": 7049,
-          "tokensOut": 5832
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "There is no test calling create, actionOf, kindOf or mark with garbage arguments (null, undefined, non-object jobs), though the script has 'job || {}' guards that are neither tested nor documented.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "var j = job || {};"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/job/row/script.js",
+          "hash": "48b31d46eabe7e1208fefa40e8d12ae65bdea856e107119929f63d8a3caa777c",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907794541,
+            "executionTime": 26029,
+            "tokensIn": 7049,
+            "tokensOut": 5832
           },
-          {
-            "sentence": "The doc says rows are keyed by the job's id, but create prefers job.key over job.id, so a job with a key is keyed differently from the documented rule.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "key: String(job.key || job.id || ''),"
-          },
-          {
-            "sentence": "The 'start' progress state branch (bar(0, 0, name)) is never exercised by any test, though the doc describes the bar for an open job.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (c.state === 'start') return bar(0, 0, String(c.name || ''));"
-          },
-          {
-            "sentence": "mark() toggles each row's dot instead of setting it from latest(), so a row whose dot is out of step gets the wrong value; the doc says the dot follows latest(), read when painted.",
-            "severity": 0.8,
-            "confidence": 0.7,
-            "quote": "el.apply({ latest: !el.row.latest });"
-          },
-          {
-            "sentence": "actionOf returns 'cancel' for any non-terminal process (pending, error, etc.), while the doc and test only specify a running process; the pending case is undocumented and untested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return j.kind === 'process' || (j.kind === 'server' && j.data && j.data.operated === 'user') ? 'cancel' : '';"
-          },
-          {
-            "sentence": "The icon path in glyphOf is never tested: the test stand-in for the icon element is absent (Promise.resolve({})), so the status glyph test passes through the esc fallback and the icon element is never exercised.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "if (!I || typeof I.create !== 'function') return esc(glyph);"
-          },
-          {
-            "sentence": "The doc claims 'what it paints is escaped', but progressOf passes job-supplied text (c.name, c.text) to the bar without escaping, and the test checks only the name field with a stand-in escaper that only replaces '<'.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (c.state === 'progress') return bar(Number(c.done) || 0, Number(c.total) || 0, String(c.text || ''));"
-          },
-          {
-            "sentence": "Only STATUS_ICON.failed and the running glyph are checked; pending, completed, cancelled, stopped and error glyphs are untested, so the 'its glyph and its word' claim is sloppily verified.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "pending: '⏳',"
-          },
-          {
-            "sentence": "mark() silently does nothing before any create() call, because index is only set inside create; this behaviour is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!index || !id) return;"
-          },
-          {
-            "sentence": "The module loads its dependencies twice: keepAnswer already calls requireScript for the row, icon and progress bar, and the forEach calls requireScript for them again; the redundancy is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/progressBar/script.js'].forEach(function (p) { S.requireScript(p); });"
-          },
-          {
-            "sentence": "The escape test uses a stand-in escaper that only replaces '<', so it cannot detect unescaped '&', quotes or other injected markup; the sloppiness is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return String(s).replace(/</g, '&lt;');"
-          },
-          {
-            "sentence": "The doc says the row places itself at spirit.required.spirit.element.search.job.row, but the script never assigns itself anywhere; placement comes from the page loader, and the doc path is malformed.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "var S = window.spirit = window.spirit || {};"
-          },
-          {
-            "sentence": "The latest-dot test mutates the shared global 'latest' and relies on test order, so it is sloppily isolated and its result depends on previous tests.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "latest = 'b';"
-          },
-          {
-            "sentence": "The doc says kind is 'transient' for a run, but kindOf maps every unrecognised kind to 'transient', and this catch-all is not documented or tested for unknown kinds.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return job.kind === 'permanent' ? 'node' : job.kind === 'server' ? 'server' : 'transient';"
-          },
-          {
-            "sentence": "The doc does not mention that the test for actionOf checks only six cases, leaving user-operated terminal servers (delete) and process-with-no-status untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "[{ kind: 'server', status: 'stopped' }, 'delete'],"
-          },
-          {
-            "sentence": "The doc says 'a row the dot left' is repainted, but mark's 'no id, nothing' test only checks mark(''), not undefined or null ids, so the no-id rule is sloppily tested.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "R.mark('');"
-          },
-          {
-            "sentence": "The index is created with a no-op callback, which is a meaningless argument; the code is sloppy and undocumented.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "index = index || R.index(function () {});"
-          },
-          {
-            "sentence": "The ANSWER cache is filled asynchronously, so create() may read an empty ANSWER['spirit/element/row/script.js'] and throw, a race that no test or doc covers.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "var R = ANSWER['spirit/element/row/script.js'];"
-          },
-          {
-            "sentence": "The status, kind, updated and progress fields are never tested for escaping of hostile values, though the doc requires all cell text to be escaped.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "{ name: 'kind', paint: function (j) { return esc(kindOf(j)); } },"
-          },
-          {
-            "sentence": "The updated field returns '' when the time element is missing, and this fallback is not documented or tested.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "return j.updatedAt ? esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(j.updatedAt)) : '') : '';"
-          },
-          {
-            "sentence": "The test for 'the row runs on a bare window' replaces global.window and global.document and never restores them, leaking state into later tests.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "global.window = { spirit: { escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); }, readyPromise: Promise.resolve({}), element: {} } };"
-          },
-          {
-            "sentence": "The doc does not describe the glyph fallback to escaped text when the icon element is absent, so the behaviour of glyphOf is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "if (!I || typeof I.create !== 'function') return esc(glyph);"
-          },
-          {
-            "sentence": "Test 'it hands kindOf' checks only one kind value, so the node and transient mappings through the exported kindOf are not tested directly.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "return typeof R.kindOf === 'function' && R.kindOf({ kind: 'server' }) === 'server' ? true : false;"
-          },
-          {
-            "sentence": "The latest-dot paint falls back to the empty string when latest() is absent, and the default and its behaviour are undocumented and untested.",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "var latest = typeof o.latest === 'function' ? o.latest : function () { return ''; };"
-          },
-          {
-            "sentence": "The doc says the progress bar appears 'while it is open', but the script shows it for any non-terminal job with a start or progress app cycle; the wording is untrue or ambiguous.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "if (!c || typeof c !== 'object' || TERMINAL.indexOf(job.status) !== -1 || typeof bar !== 'function') return '';"
-          },
-          {
-            "sentence": "STATUS_ICON is exported as a mutable object, so the list's filter and detail can alter it; this exposure is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "module.exports = { create: create, kindOf: kindOf, STATUS_ICON: STATUS_ICON, mark: mark, actionOf: actionOf };"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "There is no test calling create, actionOf, kindOf or mark with garbage arguments (null, undefined, non-object jobs), though the script has 'job || {}' guards that are neither tested nor documented.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "var j = job || {};"
+            },
+            {
+              "sentence": "The doc says rows are keyed by the job's id, but create prefers job.key over job.id, so a job with a key is keyed differently from the documented rule.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "key: String(job.key || job.id || ''),"
+            },
+            {
+              "sentence": "The 'start' progress state branch (bar(0, 0, name)) is never exercised by any test, though the doc describes the bar for an open job.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "if (c.state === 'start') return bar(0, 0, String(c.name || ''));"
+            },
+            {
+              "sentence": "mark() toggles each row's dot instead of setting it from latest(), so a row whose dot is out of step gets the wrong value; the doc says the dot follows latest(), read when painted.",
+              "severity": 0.8,
+              "confidence": 0.7,
+              "quote": "el.apply({ latest: !el.row.latest });"
+            },
+            {
+              "sentence": "actionOf returns 'cancel' for any non-terminal process (pending, error, etc.), while the doc and test only specify a running process; the pending case is undocumented and untested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return j.kind === 'process' || (j.kind === 'server' && j.data && j.data.operated === 'user') ? 'cancel' : '';"
+            },
+            {
+              "sentence": "The icon path in glyphOf is never tested: the test stand-in for the icon element is absent (Promise.resolve({})), so the status glyph test passes through the esc fallback and the icon element is never exercised.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "if (!I || typeof I.create !== 'function') return esc(glyph);"
+            },
+            {
+              "sentence": "The doc claims 'what it paints is escaped', but progressOf passes job-supplied text (c.name, c.text) to the bar without escaping, and the test checks only the name field with a stand-in escaper that only replaces '<'.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (c.state === 'progress') return bar(Number(c.done) || 0, Number(c.total) || 0, String(c.text || ''));"
+            },
+            {
+              "sentence": "Only STATUS_ICON.failed and the running glyph are checked; pending, completed, cancelled, stopped and error glyphs are untested, so the 'its glyph and its word' claim is sloppily verified.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "pending: '⏳',"
+            },
+            {
+              "sentence": "mark() silently does nothing before any create() call, because index is only set inside create; this behaviour is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!index || !id) return;"
+            },
+            {
+              "sentence": "The module loads its dependencies twice: keepAnswer already calls requireScript for the row, icon and progress bar, and the forEach calls requireScript for them again; the redundancy is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/progressBar/script.js'].forEach(function (p) { S.requireScript(p); });"
+            },
+            {
+              "sentence": "The escape test uses a stand-in escaper that only replaces '<', so it cannot detect unescaped '&', quotes or other injected markup; the sloppiness is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return String(s).replace(/</g, '&lt;');"
+            },
+            {
+              "sentence": "The doc says the row places itself at spirit.required.spirit.element.search.job.row, but the script never assigns itself anywhere; placement comes from the page loader, and the doc path is malformed.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "var S = window.spirit = window.spirit || {};"
+            },
+            {
+              "sentence": "The latest-dot test mutates the shared global 'latest' and relies on test order, so it is sloppily isolated and its result depends on previous tests.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "latest = 'b';"
+            },
+            {
+              "sentence": "The doc says kind is 'transient' for a run, but kindOf maps every unrecognised kind to 'transient', and this catch-all is not documented or tested for unknown kinds.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return job.kind === 'permanent' ? 'node' : job.kind === 'server' ? 'server' : 'transient';"
+            },
+            {
+              "sentence": "The doc does not mention that the test for actionOf checks only six cases, leaving user-operated terminal servers (delete) and process-with-no-status untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "[{ kind: 'server', status: 'stopped' }, 'delete'],"
+            },
+            {
+              "sentence": "The doc says 'a row the dot left' is repainted, but mark's 'no id, nothing' test only checks mark(''), not undefined or null ids, so the no-id rule is sloppily tested.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "R.mark('');"
+            },
+            {
+              "sentence": "The index is created with a no-op callback, which is a meaningless argument; the code is sloppy and undocumented.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "index = index || R.index(function () {});"
+            },
+            {
+              "sentence": "The ANSWER cache is filled asynchronously, so create() may read an empty ANSWER['spirit/element/row/script.js'] and throw, a race that no test or doc covers.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "var R = ANSWER['spirit/element/row/script.js'];"
+            },
+            {
+              "sentence": "The status, kind, updated and progress fields are never tested for escaping of hostile values, though the doc requires all cell text to be escaped.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "{ name: 'kind', paint: function (j) { return esc(kindOf(j)); } },"
+            },
+            {
+              "sentence": "The updated field returns '' when the time element is missing, and this fallback is not documented or tested.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "return j.updatedAt ? esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(j.updatedAt)) : '') : '';"
+            },
+            {
+              "sentence": "The test for 'the row runs on a bare window' replaces global.window and global.document and never restores them, leaking state into later tests.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "global.window = { spirit: { escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); }, readyPromise: Promise.resolve({}), element: {} } };"
+            },
+            {
+              "sentence": "The doc does not describe the glyph fallback to escaped text when the icon element is absent, so the behaviour of glyphOf is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "if (!I || typeof I.create !== 'function') return esc(glyph);"
+            },
+            {
+              "sentence": "Test 'it hands kindOf' checks only one kind value, so the node and transient mappings through the exported kindOf are not tested directly.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "return typeof R.kindOf === 'function' && R.kindOf({ kind: 'server' }) === 'server' ? true : false;"
+            },
+            {
+              "sentence": "The latest-dot paint falls back to the empty string when latest() is absent, and the default and its behaviour are undocumented and untested.",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "var latest = typeof o.latest === 'function' ? o.latest : function () { return ''; };"
+            },
+            {
+              "sentence": "The doc says the progress bar appears 'while it is open', but the script shows it for any non-terminal job with a start or progress app cycle; the wording is untrue or ambiguous.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "if (!c || typeof c !== 'object' || TERMINAL.indexOf(job.status) !== -1 || typeof bar !== 'function') return '';"
+            },
+            {
+              "sentence": "STATUS_ICON is exported as a mutable object, so the list's filter and detail can alter it; this exposure is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "module.exports = { create: create, kindOf: kindOf, STATUS_ICON: STATUS_ICON, mark: mark, actionOf: actionOf };"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

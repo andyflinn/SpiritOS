@@ -1,203 +1,205 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/eventEngine/script.js",
-        "hash": "934160f3ba49263c1d618c18e40c422d165a51cd8486d2a36034c2883c4bc967",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908649577,
-          "executionTime": 21907,
-          "tokensIn": 8398,
-          "tokensOut": 5038
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "handlePublish is exported and reachable through the interface but no test exercises it, and the spec never mentions it",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "function handlePublish(req, res) {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/eventEngine/script.js",
+          "hash": "934160f3ba49263c1d618c18e40c422d165a51cd8486d2a36034c2883c4bc967",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908649577,
+            "executionTime": 21907,
+            "tokensIn": 8398,
+            "tokensOut": 5038
           },
-          {
-            "sentence": "The 413 app-request-too-large branch is never provoked by any test",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' });"
-          },
-          {
-            "sentence": "Spec claims the stream hears every event, but tests only check job-updated events reach the stream",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "const heardIt = await until(function () { return W.live.heard.join('').indexOf('\"id\":\"one\"') !== -1; }, 2000);"
-          },
-          {
-            "sentence": "The peerStatus subscription is never exercised: the test world never provides o.peerStatus, and held() does not count it",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "const offPeerStatus = o.peerStatus ? o.peerStatus.subscribe(tell('spirit.peer')) : function () {};"
-          },
-          {
-            "sentence": "The fs-job redaction in hidden() and pageJob() for non-servable paths is untested and undocumented",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "return !asServer && !!c && !!c.path && !fileServable(String(c.path));"
-          },
-          {
-            "sentence": "The fsJob replay of dataset commands and treeComplete is never tested, since the test world's jobs has no getJob and no dataset commands are checked",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "spirit.requireScript('spirit/fs/dataset/script.js').commands().forEach(function (command) { write('job-updated', Object.assign({}, fsJob, { data: { command: command } })); });"
-          },
-          {
-            "sentence": "Garbage arguments are never passed: no test sends malformed JSON, non-object bodies, or bogus opts/headers to subscribe, handleSubscribe or handlePublish",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "const id = String((whole && whole.id) || '');"
-          },
-          {
-            "sentence": "The 404 Not found branch of handlePublish is never provoked by any test",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });"
-          },
-          {
-            "sentence": "The catch path of handlePublish calling o.bodyRefused is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "}).catch(function (e) { o.bodyRefused(req, res, e); });"
-          },
-          {
-            "sentence": "relay-event, contact.rename and spirit.peer forwarding are never checked as heard by the stream",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const offRelayEvent = o.relayEvents.subscribe(tell('relay-event'));"
-          },
-          {
-            "sentence": "The snapshot redaction of spirit.fs jobs via pageJob is never checked by a test",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (kind === 'snapshot' && data && Array.isArray(data.jobs)) data = Object.assign({}, data, { jobs: data.jobs.map(pageJob) });"
-          },
-          {
-            "sentence": "Errors thrown by subscribers are silently swallowed by empty catch blocks; this is never tested or documented",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "const tell = function (kind) { return function (data) { try { fn(kind, data); } catch (e) {  } }; };"
-          },
-          {
-            "sentence": "Request errors trigger teardown via req.on('error') and res.on('error') but no test provokes these error paths",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "req.on('error', teardown);"
-          },
-          {
-            "sentence": "The PAYLOAD_MAX limit from the limits script is used but its value and the byte check are neither documented nor tested",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (appBytes > limits.PAYLOAD_MAX) {"
-          },
-          {
-            "sentence": "The self-subscribe test returns false silently when the node never comes up, instead of reporting the failure, so the result is sloppy",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!up) return false;"
-          },
-          {
-            "sentence": "The spec names the subscribe call as event.subscribe, but the script and tests use spirit.subscribe",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const req = http.request({ port: W.port, host: '127.0.0.1', method: 'POST', path: '/' }"
-          },
-          {
-            "sentence": "The newsOf fallback branch is an untested alternative; the test world's jobs lacks newsOf, so one of the two branches is dead in tests and undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "(typeof o.jobs.newsOf === 'function' ? o.jobs.newsOf(j) : [j]).forEach(function (one) { write('job-updated', one); });"
-          },
-          {
-            "sentence": "The pageConnected call swallows exceptions silently; its behaviour and the connect reaching the app server are not covered by any test assertion of errors",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!asServer && typeof o.pageConnected === 'function') { try { o.pageConnected(); } catch (e) {  } }"
-          },
-          {
-            "sentence": "The after-hook and open() ignore failures; the twenty-stream test destroys each stream without confirming it was established, so the check may pass vacuously",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "for (let i = 0; i < 20; i++) { const s = await open(W.port, { 'x-spirit-reader': 'server' }); s.req.destroy(); }"
-          },
-          {
-            "sentence": "The packets-witness test only checks the count of listeners; it never confirms witnessed packets are delivered without the envelope",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "delete plain.envelope;"
-          },
-          {
-            "sentence": "The quiet-stream test checks only the worst gap; the spec's claim of a beat each second is not verified as a beat count",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return worst <= 1500 || false;"
-          },
-          {
-            "sentence": "The spec does not document the fileSystem.fileServable reachability or the redaction behaviour for non-server readers",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const fileServable = fileSystem.fileServable;"
-          },
-          {
-            "sentence": "The module's exported interface exposes subscribe, but the spec's requirement list never mentions the subscribe options or unsubscribe idempotence, and the 'off' guard is untested",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (off) return;"
-          },
-          {
-            "sentence": "The packets option defaults to 'none' and that path is never tested; the 'take' path is only covered through the server witness test",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const offArrival = packets === 'take' ? o.arrivals.subscribe(onPacket) : packets === 'witness' ? o.arrivals.witness(onPacket) : function () {};"
-          },
-          {
-            "sentence": "The spec claims the stream is the one every peerPost opens, a claim with no test verifying peerPost usage",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "A server's stream (`X-Spirit-Reader: server`, the one every peerPost opens) ends the same way."
-          },
-          {
-            "sentence": "The test file's unused variable taken/witnessed sources and fsTreeCommands in the world are dead fixtures, unmarked in the doc",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "const jobs = { events: new EventEmitter(), listJobs: function () { return []; }, fsTreeCommands: function () { return []; } };"
-          },
-          {
-            "sentence": "The heartbeat's BEAT_MS/4 polling and wroteAt logic are not documented, and the 0.25 s polling interval is never tested directly",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const heartbeat = setInterval(function () { if (Date.now() - wroteAt >= BEAT_MS) { wroteAt = Date.now(); res.write(':\\n\\n'); } }, BEAT_MS / 4);"
-          },
-          {
-            "sentence": "The handleSubscribe snapshot is sent before the subscription is attached, with no test for events arriving in that window; the race is undocumented",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "write('snapshot', { jobs: o.jobs.listJobs() });"
-          },
-          {
-            "sentence": "The test's held() metric does not include relay events or renames unsubscription on a second call, so idempotent unsubscribe is untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "let off = false;"
-          },
-          {
-            "sentence": "The doc says the stream is 'out of pageStreams' yet the teardown deletes res from pageStreams only via the close handler; the non-close teardown path is untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "o.pageStreams.delete(res);"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "handlePublish is exported and reachable through the interface but no test exercises it, and the spec never mentions it",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "function handlePublish(req, res) {"
+            },
+            {
+              "sentence": "The 413 app-request-too-large branch is never provoked by any test",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8' });"
+            },
+            {
+              "sentence": "Spec claims the stream hears every event, but tests only check job-updated events reach the stream",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "const heardIt = await until(function () { return W.live.heard.join('').indexOf('\"id\":\"one\"') !== -1; }, 2000);"
+            },
+            {
+              "sentence": "The peerStatus subscription is never exercised: the test world never provides o.peerStatus, and held() does not count it",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "const offPeerStatus = o.peerStatus ? o.peerStatus.subscribe(tell('spirit.peer')) : function () {};"
+            },
+            {
+              "sentence": "The fs-job redaction in hidden() and pageJob() for non-servable paths is untested and undocumented",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "return !asServer && !!c && !!c.path && !fileServable(String(c.path));"
+            },
+            {
+              "sentence": "The fsJob replay of dataset commands and treeComplete is never tested, since the test world's jobs has no getJob and no dataset commands are checked",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "spirit.requireScript('spirit/fs/dataset/script.js').commands().forEach(function (command) { write('job-updated', Object.assign({}, fsJob, { data: { command: command } })); });"
+            },
+            {
+              "sentence": "Garbage arguments are never passed: no test sends malformed JSON, non-object bodies, or bogus opts/headers to subscribe, handleSubscribe or handlePublish",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "const id = String((whole && whole.id) || '');"
+            },
+            {
+              "sentence": "The 404 Not found branch of handlePublish is never provoked by any test",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });"
+            },
+            {
+              "sentence": "The catch path of handlePublish calling o.bodyRefused is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "}).catch(function (e) { o.bodyRefused(req, res, e); });"
+            },
+            {
+              "sentence": "relay-event, contact.rename and spirit.peer forwarding are never checked as heard by the stream",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "const offRelayEvent = o.relayEvents.subscribe(tell('relay-event'));"
+            },
+            {
+              "sentence": "The snapshot redaction of spirit.fs jobs via pageJob is never checked by a test",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (kind === 'snapshot' && data && Array.isArray(data.jobs)) data = Object.assign({}, data, { jobs: data.jobs.map(pageJob) });"
+            },
+            {
+              "sentence": "Errors thrown by subscribers are silently swallowed by empty catch blocks; this is never tested or documented",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "const tell = function (kind) { return function (data) { try { fn(kind, data); } catch (e) {  } }; };"
+            },
+            {
+              "sentence": "Request errors trigger teardown via req.on('error') and res.on('error') but no test provokes these error paths",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "req.on('error', teardown);"
+            },
+            {
+              "sentence": "The PAYLOAD_MAX limit from the limits script is used but its value and the byte check are neither documented nor tested",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "if (appBytes > limits.PAYLOAD_MAX) {"
+            },
+            {
+              "sentence": "The self-subscribe test returns false silently when the node never comes up, instead of reporting the failure, so the result is sloppy",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!up) return false;"
+            },
+            {
+              "sentence": "The spec names the subscribe call as event.subscribe, but the script and tests use spirit.subscribe",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const req = http.request({ port: W.port, host: '127.0.0.1', method: 'POST', path: '/' }"
+            },
+            {
+              "sentence": "The newsOf fallback branch is an untested alternative; the test world's jobs lacks newsOf, so one of the two branches is dead in tests and undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "(typeof o.jobs.newsOf === 'function' ? o.jobs.newsOf(j) : [j]).forEach(function (one) { write('job-updated', one); });"
+            },
+            {
+              "sentence": "The pageConnected call swallows exceptions silently; its behaviour and the connect reaching the app server are not covered by any test assertion of errors",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!asServer && typeof o.pageConnected === 'function') { try { o.pageConnected(); } catch (e) {  } }"
+            },
+            {
+              "sentence": "The after-hook and open() ignore failures; the twenty-stream test destroys each stream without confirming it was established, so the check may pass vacuously",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "for (let i = 0; i < 20; i++) { const s = await open(W.port, { 'x-spirit-reader': 'server' }); s.req.destroy(); }"
+            },
+            {
+              "sentence": "The packets-witness test only checks the count of listeners; it never confirms witnessed packets are delivered without the envelope",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "delete plain.envelope;"
+            },
+            {
+              "sentence": "The quiet-stream test checks only the worst gap; the spec's claim of a beat each second is not verified as a beat count",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return worst <= 1500 || false;"
+            },
+            {
+              "sentence": "The spec does not document the fileSystem.fileServable reachability or the redaction behaviour for non-server readers",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const fileServable = fileSystem.fileServable;"
+            },
+            {
+              "sentence": "The module's exported interface exposes subscribe, but the spec's requirement list never mentions the subscribe options or unsubscribe idempotence, and the 'off' guard is untested",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (off) return;"
+            },
+            {
+              "sentence": "The packets option defaults to 'none' and that path is never tested; the 'take' path is only covered through the server witness test",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const offArrival = packets === 'take' ? o.arrivals.subscribe(onPacket) : packets === 'witness' ? o.arrivals.witness(onPacket) : function () {};"
+            },
+            {
+              "sentence": "The spec claims the stream is the one every peerPost opens, a claim with no test verifying peerPost usage",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "A server's stream (`X-Spirit-Reader: server`, the one every peerPost opens) ends the same way."
+            },
+            {
+              "sentence": "The test file's unused variable taken/witnessed sources and fsTreeCommands in the world are dead fixtures, unmarked in the doc",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "const jobs = { events: new EventEmitter(), listJobs: function () { return []; }, fsTreeCommands: function () { return []; } };"
+            },
+            {
+              "sentence": "The heartbeat's BEAT_MS/4 polling and wroteAt logic are not documented, and the 0.25 s polling interval is never tested directly",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const heartbeat = setInterval(function () { if (Date.now() - wroteAt >= BEAT_MS) { wroteAt = Date.now(); res.write(':\\n\\n'); } }, BEAT_MS / 4);"
+            },
+            {
+              "sentence": "The handleSubscribe snapshot is sent before the subscription is attached, with no test for events arriving in that window; the race is undocumented",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "write('snapshot', { jobs: o.jobs.listJobs() });"
+            },
+            {
+              "sentence": "The test's held() metric does not include relay events or renames unsubscription on a second call, so idempotent unsubscribe is untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "let off = false;"
+            },
+            {
+              "sentence": "The doc says the stream is 'out of pageStreams' yet the teardown deletes res from pageStreams only via the close handler; the non-close teardown path is untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "o.pageStreams.delete(res);"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

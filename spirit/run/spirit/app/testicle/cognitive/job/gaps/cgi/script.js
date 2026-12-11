@@ -23,7 +23,7 @@ const KEPT_RUNS = 4;
 function stateFile(script) { return path.join(RUN, path.dirname(script), STATE); }
 
 function runsOf(value) {
-  const said = value && typeof value === 'object' ? value[FIELD] : null;
+  const said = value && typeof value === 'object' && value.gaps && typeof value.gaps === 'object' ? value.gaps[FIELD] : null;
   return said && typeof said === 'object' && !Array.isArray(said) && Array.isArray(said.runs) ? said.runs : [];
 }
 
@@ -91,7 +91,7 @@ function arrived(script, since) {
   try {
     const value = fileObject(script).value;
     const runs = runsOf(value);
-    const attempt = value.documentationAttempt;
+    const attempt = value.gaps.documentationAttempt;
     return !!(runs.length && runs[0] && runs[0].head && runs[0].head.startTime >= since) || !!(attempt && typeof attempt.at === 'number' && attempt.at >= since);
   } catch (e) { return false; }
 }
@@ -177,13 +177,22 @@ async function judge(list, sum) {
   return true;
 }
 
+function under(value) {
+  const gaps = value.gaps && typeof value.gaps === 'object' && !Array.isArray(value.gaps) ? value.gaps : {};
+  ['documentationJudged', 'documentationAttempt'].forEach(function (key) {
+    if (key in value) { if (!(key in gaps)) gaps[key] = value[key]; delete value[key]; }
+  });
+  value.gaps = gaps;
+  return value;
+}
+
 function fileObject(script) {
   const file = stateFile(script);
   let text = null;
-  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e && e.code === 'ENOENT') return { file: file, value: {} }; throw e; }
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e && e.code === 'ENOENT') return { file: file, value: { gaps: {} } }; throw e; }
   const value = JSON.parse(text);
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('script.json is no object');
-  return { file: file, value: value };
+  return { file: file, value: under(value) };
 }
 
 function modelOf(head) {
@@ -200,7 +209,7 @@ function modelOf(head) {
 function note(script, entry) {
   try {
     const here = fileObject(script);
-    if (entry) here.value.documentationAttempt = Object.assign({ script: script, at: Date.now() }, entry); else delete here.value.documentationAttempt;
+    if (entry) here.value.gaps.documentationAttempt = Object.assign({ script: script, at: Date.now() }, entry); else delete here.value.gaps.documentationAttempt;
     fs.mkdirSync(path.dirname(here.file), { recursive: true });
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
   } catch (e) { tell('progress', script + ': the attempt could not be noted: ' + why(e)); }
@@ -246,8 +255,8 @@ function complained(args) {
     const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
     const run = { script: args.script, hash: hashOf(args.script), head: answer.head, prompt: promptOf(), gaps: gaps };
-    here.value[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
-    delete here.value.documentationAttempt;
+    here.value.gaps[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
+    delete here.value.gaps.documentationAttempt;
     fs.mkdirSync(path.dirname(here.file), { recursive: true });
     fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
     const head = answer.head || {};

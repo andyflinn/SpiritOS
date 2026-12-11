@@ -1,143 +1,145 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/run/node/script.js",
-        "hash": "2eeb3e7c7e044724b3d9c245f93b9e64868cc858cb26743a65ed05a19ee1e924",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796911022144,
-          "executionTime": 16631,
-          "tokensIn": 3809,
-          "tokensOut": 3880
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The script's argv filter (NONE.givenOf(argv), passed to NONE.needed/runModules) is never exercised; every test calls NODE.main([]), so the documented [<script or folder> ...] selection is unverified.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "const given = NONE.givenOf(argv);"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/run/node/script.js",
+          "hash": "2eeb3e7c7e044724b3d9c245f93b9e64868cc858cb26743a65ed05a19ee1e924",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796911022144,
+            "executionTime": 16631,
+            "tokensIn": 3809,
+            "tokensOut": 3880
           },
-          {
-            "sentence": "There is no test that calls main with garbage arguments (non-array argv, bad opts, a missing or throwing scratch, a test object lacking methods).",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "async function main(argv, opts) {"
-          },
-          {
-            "sentence": "letGo silently swallows release errors; no test provokes a failing release, and this error handling is not documented.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "try { await n.release(); } catch (e) {  }"
-          },
-          {
-            "sentence": "The doc says the node is started only when a sharing module applies, but no test covers the case where no module needs a node, so the NONE.needed gate is unverified.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "if (NONE.needed('node', list, given, false)) {"
-          },
-          {
-            "sentence": "The doc claim that 'each script handed is judged by every module it fits before the next script (its success goes out once)' is not verified: appliesTo is always true in the test and no multi-script or success-once case is tested.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "await NONE.runModules('node', list, given, tools, 'script');"
-          },
-          {
-            "sentence": "The doc says the node is let go 'unless a module let it go first', but no test has a module call letGo or release first, so the n.letGo guard is unverified.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "if (!n || n.letGo || typeof n.release !== 'function') return;"
-          },
-          {
-            "sentence": "The exported functions bootNode and letGo are not tested directly, and the doc never documents them as part of the exposed interface.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "module.exports = { main: main, bootNode: bootNode, letGo: letGo };"
-          },
-          {
-            "sentence": "bootNode's failure path (scratch returning null, undefined, or a node without 'up') is never tested directly; no garbage-argument test exists for bootNode or letGo.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "return !!(ONE.node && ONE.node.up);"
-          },
-          {
-            "sentence": "The tools.forbids value (NONE.forbidsOf(list)) passed to modules is never tested, and the doc does not mention forbids.",
-            "severity": 0.45,
-            "confidence": 0.65,
-            "quote": "forbids: NONE.forbidsOf(list) };"
-          },
-          {
-            "sentence": "The doc says the node testicle's SPIRIT_MOUNT_BASE is taken in place of its own scratch node, but the script never references SPIRIT_MOUNT_BASE and the test only injects a stand-in scratch function.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "ONE.node = await (scratch || H.scratchNode)({ shared: true });"
-          },
-          {
-            "sentence": "The doc says setup is 'its own timed step with its own limit', but the test only checks the step's name and result; test.limit.slow usage and the timing are never verified (a timed-out node is not tested).",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "const up = await NONE.timed(function () { return bootNode(ONE, o.scratch); }, test.limit.slow);"
-          },
-          {
-            "sentence": "The doc says every other module shares one node, but the test covers only a single sharing module and a single own module; multiple sharing modules sharing the same node are untested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const shared = r.calls.filter(function (c) { return c.name === 'zzShared'; })[0];"
-          },
-          {
-            "sentence": "The doc says the test is './script.js', but the test actually lives in run/node/test/script.js (ROUTE 'spirit/testicle/run/node/test/script').",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "Its test is `./script.js`."
-          },
-          {
-            "sentence": "The real H.scratchNode path (integration with a headless Chrome node) is never exercised; all tests inject a stand-in node, so the 'comes up' claim is untested end to end.",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');"
-          },
-          {
-            "sentence": "The doc says the script runs when invoked from the command line, but the CLI entry point is never tested.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "if (require.main === module) main(process.argv.slice(2));"
-          },
-          {
-            "sentence": "The doc's claim that a node 'that does not come up is red as that, by name' is only verified with the stand-in returning up:false; a scratch that rejects with an error is not tested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "test.run('the shared scratch node comes up', 0.2, function () { return up || false; }, test.limit.quick);"
-          },
-          {
-            "sentence": "The test's verdict helper treats a missing or duplicated setup step as null/false without asserting exactly one step exists, so a duplicated or missing 'comes up' step is not reported distinctly.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "return k.length === 1 ? (await k[0].body()) === true : null;"
-          },
-          {
-            "sentence": "The test's keeper ignores the severity argument, so the 0.2 severity of the setup step is never verified against the doc.",
-            "severity": 0.25,
-            "confidence": 0.4,
-            "quote": "run: function (title, severity, body) { kept.push({ title: title, body: body }); },"
-          },
-          {
-            "sentence": "Test 'it runs the node modules and no module of another resource' asserts call names only; it does not verify the modules received the correct path argument, so module checks are sloppily tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const names = r.calls.map(function (c) { return c.name; }).sort();"
-          },
-          {
-            "sentence": "Test 'its node not coming up... and the modules still run' requires exactly two calls with a hardcoded count, which does not verify that the modules received the node as down; the own holder and shared holder status are not checked in that case.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "((await verdict(r, 'the shared scratch node comes up')) === false && r.calls.length === 2) || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The script's argv filter (NONE.givenOf(argv), passed to NONE.needed/runModules) is never exercised; every test calls NODE.main([]), so the documented [<script or folder> ...] selection is unverified.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "const given = NONE.givenOf(argv);"
+            },
+            {
+              "sentence": "There is no test that calls main with garbage arguments (non-array argv, bad opts, a missing or throwing scratch, a test object lacking methods).",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "async function main(argv, opts) {"
+            },
+            {
+              "sentence": "letGo silently swallows release errors; no test provokes a failing release, and this error handling is not documented.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "try { await n.release(); } catch (e) {  }"
+            },
+            {
+              "sentence": "The doc says the node is started only when a sharing module applies, but no test covers the case where no module needs a node, so the NONE.needed gate is unverified.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "if (NONE.needed('node', list, given, false)) {"
+            },
+            {
+              "sentence": "The doc claim that 'each script handed is judged by every module it fits before the next script (its success goes out once)' is not verified: appliesTo is always true in the test and no multi-script or success-once case is tested.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "await NONE.runModules('node', list, given, tools, 'script');"
+            },
+            {
+              "sentence": "The doc says the node is let go 'unless a module let it go first', but no test has a module call letGo or release first, so the n.letGo guard is unverified.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "if (!n || n.letGo || typeof n.release !== 'function') return;"
+            },
+            {
+              "sentence": "The exported functions bootNode and letGo are not tested directly, and the doc never documents them as part of the exposed interface.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "module.exports = { main: main, bootNode: bootNode, letGo: letGo };"
+            },
+            {
+              "sentence": "bootNode's failure path (scratch returning null, undefined, or a node without 'up') is never tested directly; no garbage-argument test exists for bootNode or letGo.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "return !!(ONE.node && ONE.node.up);"
+            },
+            {
+              "sentence": "The tools.forbids value (NONE.forbidsOf(list)) passed to modules is never tested, and the doc does not mention forbids.",
+              "severity": 0.45,
+              "confidence": 0.65,
+              "quote": "forbids: NONE.forbidsOf(list) };"
+            },
+            {
+              "sentence": "The doc says the node testicle's SPIRIT_MOUNT_BASE is taken in place of its own scratch node, but the script never references SPIRIT_MOUNT_BASE and the test only injects a stand-in scratch function.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "ONE.node = await (scratch || H.scratchNode)({ shared: true });"
+            },
+            {
+              "sentence": "The doc says setup is 'its own timed step with its own limit', but the test only checks the step's name and result; test.limit.slow usage and the timing are never verified (a timed-out node is not tested).",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "const up = await NONE.timed(function () { return bootNode(ONE, o.scratch); }, test.limit.slow);"
+            },
+            {
+              "sentence": "The doc says every other module shares one node, but the test covers only a single sharing module and a single own module; multiple sharing modules sharing the same node are untested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const shared = r.calls.filter(function (c) { return c.name === 'zzShared'; })[0];"
+            },
+            {
+              "sentence": "The doc says the test is './script.js', but the test actually lives in run/node/test/script.js (ROUTE 'spirit/testicle/run/node/test/script').",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "Its test is `./script.js`."
+            },
+            {
+              "sentence": "The real H.scratchNode path (integration with a headless Chrome node) is never exercised; all tests inject a stand-in node, so the 'comes up' claim is untested end to end.",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');"
+            },
+            {
+              "sentence": "The doc says the script runs when invoked from the command line, but the CLI entry point is never tested.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "if (require.main === module) main(process.argv.slice(2));"
+            },
+            {
+              "sentence": "The doc's claim that a node 'that does not come up is red as that, by name' is only verified with the stand-in returning up:false; a scratch that rejects with an error is not tested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "test.run('the shared scratch node comes up', 0.2, function () { return up || false; }, test.limit.quick);"
+            },
+            {
+              "sentence": "The test's verdict helper treats a missing or duplicated setup step as null/false without asserting exactly one step exists, so a duplicated or missing 'comes up' step is not reported distinctly.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "return k.length === 1 ? (await k[0].body()) === true : null;"
+            },
+            {
+              "sentence": "The test's keeper ignores the severity argument, so the 0.2 severity of the setup step is never verified against the doc.",
+              "severity": 0.25,
+              "confidence": 0.4,
+              "quote": "run: function (title, severity, body) { kept.push({ title: title, body: body }); },"
+            },
+            {
+              "sentence": "Test 'it runs the node modules and no module of another resource' asserts call names only; it does not verify the modules received the correct path argument, so module checks are sloppily tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const names = r.calls.map(function (c) { return c.name; }).sort();"
+            },
+            {
+              "sentence": "Test 'its node not coming up... and the modules still run' requires exactly two calls with a hardcoded count, which does not verify that the modules received the node as down; the own holder and shared holder status are not checked in that case.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "((await verdict(r, 'the shared scratch node comes up')) === false && r.calls.length === 2) || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

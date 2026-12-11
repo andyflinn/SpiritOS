@@ -1,191 +1,193 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/nodeCard/script.js",
-        "hash": "06797a5b50f1e09925109896ca1b0874c959cc4d544025ce7ebe83e33ae149d6",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909406586,
-          "executionTime": 24599,
-          "tokensIn": 7056,
-          "tokensOut": 5477
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls any exposed function with garbage arguments (null, undefined, non-string, missing home); the spec's 'must try to break' list is not exercised for read, setName, setDescription or rotate.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "test.run('read answers name, description, publicKey and the description cap from fieldRules'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/nodeCard/script.js",
+          "hash": "06797a5b50f1e09925109896ca1b0874c959cc4d544025ce7ebe83e33ae149d6",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909406586,
+            "executionTime": 24599,
+            "tokensIn": 7056,
+            "tokensOut": 5477
           },
-          {
-            "sentence": "setName's 500 'could not write identity.json' path is never provoked by any test.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "catch (e) { return { ok: false, status: 500, error: 'could not write identity.json' }; }"
-          },
-          {
-            "sentence": "rotate's 500 path with code 'rotate-not-saved' is never provoked by a test, and the code is not documented in the spec.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return { ok: false, status: 500, code: 'rotate-not-saved', error: 'the new cipher key could not be saved' };"
-          },
-          {
-            "sentence": "advance swallows saveIdentity errors silently, so the counter can advance in memory without persisting; the sloppiness is neither documented nor tested.",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "try { auth.saveIdentity(rootDir, id); } catch (e) {  }"
-          },
-          {
-            "sentence": "setDescription has no try/catch around auth.setDescription, unlike setName; a save failure escapes as an exception, undocumented and untested.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "const saved = auth.setDescription(rootDir, spirit.normalizeString(text));"
-          },
-          {
-            "sentence": "describe returns an empty string when there is no private key; this path is neither documented in the spec nor tested through describe (only cardFrom is tested).",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!id || !id.privateKey) return '';"
-          },
-          {
-            "sentence": "The spec says verify returns null for a card with no signature, but the test's no-signature case also lacks at and owner, so the missing-signature check is not isolated.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "C.verify(JSON.stringify({ v: 1, body: { publicKey: b.publicKey } }))"
-          },
-          {
-            "sentence": "The 'changed in flight' test omits publicKey and sig tampering, although the spec says any field outside the signature must be refused and the signature is the core guarantee.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "{ name: 'eve' }, { description: 'pwned' }, { sealKey: 'other' }, { at: b.at + 1 }, { owner: OWNER }"
-          },
-          {
-            "sentence": "read has no guard: loadIdentity may return null and id.name then throws; the throw is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "const id = auth.loadIdentity(rootDir);\n  return {\n    name: String(id.name || ''),"
-          },
-          {
-            "sentence": "rotate returns ok:true with at 0 when the rotated card fails verification (e.g. no private key); the test asserts at>=2 so it would not notice, and this is undocumented.",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "return { ok: true, at: fields ? fields.at : 0 };"
-          },
-          {
-            "sentence": "verify defaults missing name, description and sealKey to '' via String(x||''), so a card lacking those fields is accepted if signed over empties; the defaulting is neither tested nor documented.",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "name: String(body.name || ''),\n    description: String(body.description || ''),\n    publicKey: String(body.publicKey || ''),\n    sealKey: String(body.sealKey || ''),"
-          },
-          {
-            "sentence": "cardFields defaults a missing cardAt to 1, so cardFrom on an identity without a counter signs at=1; this default is neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "at: Number(id.cardAt || 1),"
-          },
-          {
-            "sentence": "asks accepts any truthy body.card (e.g. 'yes', 1), while the spec and test only define card:true; the looseness is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return !!(body && body.card);"
-          },
-          {
-            "sentence": "asks is never called with garbage such as null, undefined or a non-string; envelopeOf errors are not provoked by the tests.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const info = arrivals.envelopeOf(text);\n  if (!info || info.app) return false;"
-          },
-          {
-            "sentence": "The description cap is documented as a byte limit in the code (MAX_BYTES), but the test only uses ASCII 129 characters, so the byte versus character behavior is untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const long = C.setDescription(A, 'y'.repeat(129));"
-          },
-          {
-            "sentence": "ownerOf passes an empty callback to auth.loadOwner, silently swallowing any error; this is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const owner = auth.loadOwner(String(rootDir || ''), function () {});"
-          },
-          {
-            "sentence": "verify does not type-check body.sig; a non-string sig is passed to auth.verify, which may throw; garbage-argument behavior is untested.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (!auth.verify(fields.publicKey, signable(fields), body.sig)) return null;"
-          },
-          {
-            "sentence": "The read test hardcodes 128 instead of checking against DESCRIPTION.MAX_BYTES, so the claim that the cap comes from fieldRules is not verified.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "r.descriptionMax === 128"
-          },
-          {
-            "sentence": "The invisible-character test uses only one bidi control; other invisible characters and the setName length boundary are not checked, so the 'invisible' and 'too long' refusals are sloppily tested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "['  ', 'ab', 'x'.repeat(65)]"
-          },
-          {
-            "sentence": "The owner test only checks an owner naming this node or a valid owner; an owner.json that is not a valid key or is malformed is not tested or documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "auth.writeOwner(A, OWNER);"
-          },
-          {
-            "sentence": "The spec says owner is never saved into identity.json, but describe saves identity via advance on the id object; the test checks only one write path, so the no-owner-persisted claim is weakly verified.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "kept.owner === undefined"
-          },
-          {
-            "sentence": "The rotate test does not verify that the old seal private key is removed from disk, only that the in-memory identity object differs.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "after.sealPrivateKey !== before.sealPrivateKey"
-          },
-          {
-            "sentence": "The spec lists 'a rotated card no newer than the last' as something to break, yet the test only checks the never-counted home; the case of a previously rotated, already counted node is not tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const R = home('rotor2');"
-          },
-          {
-            "sentence": "The spec says 'the stored one kept, never cut' for setDescription, but the test does not check the stored value survives a too-long input with multibyte text; cut behavior is untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "C.read(A).description === 'said twice'"
-          },
-          {
-            "sentence": "The counter-on-change test does not cover a changed name, which the spec implies moves the counter through the same advance path; only description is tested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "C.setDescription(A, 'a node of mine');"
-          },
-          {
-            "sentence": "Exported and reachable helpers (cardFields, cardContents, advance) are internal but advance mutates the identity object passed in; the mutation side effect is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "id.cardAt = Number(id.cardAt || 0) + 1;"
-          },
-          {
-            "sentence": "The spec describes rotate's identity-key retention but does not document that rotate writes identity.json before verifying, so a failed verify leaves a rotated identity behind.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "try { auth.saveIdentity(rootDir, id); }\n  catch (e) { return { ok: false, status: 500, code: 'rotate-not-saved'"
-          },
-          {
-            "sentence": "The test file hardcodes the test name strings as spec claims, and the spec's 'setName ... invisible' refusal is not distinctly asserted from the length refusal, so the three 400 causes are not separated.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "test.run('setName refuses, 400, an empty name, an invisible character, one too long; the name stays'"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls any exposed function with garbage arguments (null, undefined, non-string, missing home); the spec's 'must try to break' list is not exercised for read, setName, setDescription or rotate.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "test.run('read answers name, description, publicKey and the description cap from fieldRules'"
+            },
+            {
+              "sentence": "setName's 500 'could not write identity.json' path is never provoked by any test.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "catch (e) { return { ok: false, status: 500, error: 'could not write identity.json' }; }"
+            },
+            {
+              "sentence": "rotate's 500 path with code 'rotate-not-saved' is never provoked by a test, and the code is not documented in the spec.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return { ok: false, status: 500, code: 'rotate-not-saved', error: 'the new cipher key could not be saved' };"
+            },
+            {
+              "sentence": "advance swallows saveIdentity errors silently, so the counter can advance in memory without persisting; the sloppiness is neither documented nor tested.",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "try { auth.saveIdentity(rootDir, id); } catch (e) {  }"
+            },
+            {
+              "sentence": "setDescription has no try/catch around auth.setDescription, unlike setName; a save failure escapes as an exception, undocumented and untested.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "const saved = auth.setDescription(rootDir, spirit.normalizeString(text));"
+            },
+            {
+              "sentence": "describe returns an empty string when there is no private key; this path is neither documented in the spec nor tested through describe (only cardFrom is tested).",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!id || !id.privateKey) return '';"
+            },
+            {
+              "sentence": "The spec says verify returns null for a card with no signature, but the test's no-signature case also lacks at and owner, so the missing-signature check is not isolated.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "C.verify(JSON.stringify({ v: 1, body: { publicKey: b.publicKey } }))"
+            },
+            {
+              "sentence": "The 'changed in flight' test omits publicKey and sig tampering, although the spec says any field outside the signature must be refused and the signature is the core guarantee.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "{ name: 'eve' }, { description: 'pwned' }, { sealKey: 'other' }, { at: b.at + 1 }, { owner: OWNER }"
+            },
+            {
+              "sentence": "read has no guard: loadIdentity may return null and id.name then throws; the throw is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "const id = auth.loadIdentity(rootDir);\n  return {\n    name: String(id.name || ''),"
+            },
+            {
+              "sentence": "rotate returns ok:true with at 0 when the rotated card fails verification (e.g. no private key); the test asserts at>=2 so it would not notice, and this is undocumented.",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "return { ok: true, at: fields ? fields.at : 0 };"
+            },
+            {
+              "sentence": "verify defaults missing name, description and sealKey to '' via String(x||''), so a card lacking those fields is accepted if signed over empties; the defaulting is neither tested nor documented.",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "name: String(body.name || ''),\n    description: String(body.description || ''),\n    publicKey: String(body.publicKey || ''),\n    sealKey: String(body.sealKey || ''),"
+            },
+            {
+              "sentence": "cardFields defaults a missing cardAt to 1, so cardFrom on an identity without a counter signs at=1; this default is neither documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "at: Number(id.cardAt || 1),"
+            },
+            {
+              "sentence": "asks accepts any truthy body.card (e.g. 'yes', 1), while the spec and test only define card:true; the looseness is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return !!(body && body.card);"
+            },
+            {
+              "sentence": "asks is never called with garbage such as null, undefined or a non-string; envelopeOf errors are not provoked by the tests.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const info = arrivals.envelopeOf(text);\n  if (!info || info.app) return false;"
+            },
+            {
+              "sentence": "The description cap is documented as a byte limit in the code (MAX_BYTES), but the test only uses ASCII 129 characters, so the byte versus character behavior is untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const long = C.setDescription(A, 'y'.repeat(129));"
+            },
+            {
+              "sentence": "ownerOf passes an empty callback to auth.loadOwner, silently swallowing any error; this is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const owner = auth.loadOwner(String(rootDir || ''), function () {});"
+            },
+            {
+              "sentence": "verify does not type-check body.sig; a non-string sig is passed to auth.verify, which may throw; garbage-argument behavior is untested.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (!auth.verify(fields.publicKey, signable(fields), body.sig)) return null;"
+            },
+            {
+              "sentence": "The read test hardcodes 128 instead of checking against DESCRIPTION.MAX_BYTES, so the claim that the cap comes from fieldRules is not verified.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "r.descriptionMax === 128"
+            },
+            {
+              "sentence": "The invisible-character test uses only one bidi control; other invisible characters and the setName length boundary are not checked, so the 'invisible' and 'too long' refusals are sloppily tested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "['  ', 'ab', 'x'.repeat(65)]"
+            },
+            {
+              "sentence": "The owner test only checks an owner naming this node or a valid owner; an owner.json that is not a valid key or is malformed is not tested or documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "auth.writeOwner(A, OWNER);"
+            },
+            {
+              "sentence": "The spec says owner is never saved into identity.json, but describe saves identity via advance on the id object; the test checks only one write path, so the no-owner-persisted claim is weakly verified.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "kept.owner === undefined"
+            },
+            {
+              "sentence": "The rotate test does not verify that the old seal private key is removed from disk, only that the in-memory identity object differs.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "after.sealPrivateKey !== before.sealPrivateKey"
+            },
+            {
+              "sentence": "The spec lists 'a rotated card no newer than the last' as something to break, yet the test only checks the never-counted home; the case of a previously rotated, already counted node is not tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const R = home('rotor2');"
+            },
+            {
+              "sentence": "The spec says 'the stored one kept, never cut' for setDescription, but the test does not check the stored value survives a too-long input with multibyte text; cut behavior is untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "C.read(A).description === 'said twice'"
+            },
+            {
+              "sentence": "The counter-on-change test does not cover a changed name, which the spec implies moves the counter through the same advance path; only description is tested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "C.setDescription(A, 'a node of mine');"
+            },
+            {
+              "sentence": "Exported and reachable helpers (cardFields, cardContents, advance) are internal but advance mutates the identity object passed in; the mutation side effect is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "id.cardAt = Number(id.cardAt || 0) + 1;"
+            },
+            {
+              "sentence": "The spec describes rotate's identity-key retention but does not document that rotate writes identity.json before verifying, so a failed verify leaves a rotated identity behind.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "try { auth.saveIdentity(rootDir, id); }\n  catch (e) { return { ok: false, status: 500, code: 'rotate-not-saved'"
+            },
+            {
+              "sentence": "The test file hardcodes the test name strings as spec claims, and the spec's 'setName ... invisible' refusal is not distinctly asserted from the length refusal, so the three 400 causes are not separated.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "test.run('setName refuses, 400, an empty name, an invisible character, one too long; the name stays'"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

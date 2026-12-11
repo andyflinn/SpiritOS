@@ -1,179 +1,181 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/peer/packet/script.js",
-        "hash": "8e2c8fbe2a3e4f7873645afa980f927193fd0c103864ce51e92b9c32dc71e814",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909652843,
-          "executionTime": 29168,
-          "tokensIn": 9287,
-          "tokensOut": 5351
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Dead code: PACKET_MAX_TEXT is assigned from limits.PLAINTEXT_MAX but never used; the doc does not mark it for removal.",
-            "severity": 0.5,
-            "confidence": 0.9,
-            "quote": "var PACKET_MAX_TEXT = limits.PLAINTEXT_MAX;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/peer/packet/script.js",
+          "hash": "8e2c8fbe2a3e4f7873645afa980f927193fd0c103864ce51e92b9c32dc71e814",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909652843,
+            "executionTime": 29168,
+            "tokensIn": 9287,
+            "tokensOut": 5351
           },
-          {
-            "sentence": "The test titled 'newlines and quotes count twice' only tests newlines; quotes are never exercised, so the title overclaims.",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "const lines = P.encode('chat', '\\n'.repeat(chars), { id: 'I' });"
-          },
-          {
-            "sentence": "The 'no secure randomness available' error path is never provoked by any test, and the doc does not mention it.",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "return { ok: false, error: 'no secure randomness available for a packet id' };"
-          },
-          {
-            "sentence": "The throw for missing limits (naming the missing script) is never tested; the spec lists it as something the test must break.",
-            "severity": 0.55,
-            "confidence": 0.8,
-            "quote": "'packet.js needs js/limits.js loaded first — ' +"
-          },
-          {
-            "sentence": "packetSecureHex swallows errors and returns '' on failure; this fallback is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "catch (e) { return ''; }"
-          },
-          {
-            "sentence": "A nested function inside an object body is silently dropped by JSON.stringify; encode only checks the top-level body, so it returns ok with a text missing that field. Untested and undocumented.",
-            "severity": 0.65,
-            "confidence": 0.75,
-            "quote": "if (typeof JSON.stringify(body) !== 'string') return { ok: false, error: 'body is not serialisable' };"
-          },
-          {
-            "sentence": "Dead code: the typeof text !== 'string' check cannot fire, since JSON.stringify of an object either returns a string or throws; not marked for removal.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "if (typeof text !== 'string') return { ok: false, error: 'body is not serialisable' };"
-          },
-          {
-            "sentence": "isEnvelope accepts an envelope with no id; the spec and tests cover missing body but never missing id, and the doc does not say id is optional.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "if (!Object.prototype.hasOwnProperty.call(parsed, 'body')) return false;"
-          },
-          {
-            "sentence": "Garbage argument: app given as a non-string (e.g. 7) is coerced with String and written into the envelope; no test or doc covers it.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "var appId = String(app || '').trim();"
-          },
-          {
-            "sentence": "No test calls any exposed function with garbage arguments (null options, non-object decorate input, non-string app), though the spec's breakage list calls for it.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "var options = opts || {};"
-          },
-          {
-            "sentence": "Garbage argument: re given as a non-string (e.g. 5 or an object) is coerced with String into the envelope; untested and undocumented.",
-            "severity": 0.45,
-            "confidence": 0.65,
-            "quote": "var re = options.re === undefined || options.re === null ? '' : String(options.re);"
-          },
-          {
-            "sentence": "The byteLength fallback loop (no TextEncoder, no Buffer, surrogate handling) is unreachable in node and untested; the doc does not mark it.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i += 1; }"
-          },
-          {
-            "sentence": "Spec claims window.spirit.required.spirit.client.packet, but the script only copies to pageOut and never sets window.spirit.required; the claim is untrue of the script.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "Object.keys(packetApi).forEach(function (k) { pageOut[k] = packetApi[k]; });"
-          },
-          {
-            "sentence": "Garbage argument: an id that is falsy or non-string (0, '', 5) is accepted or replaced silently; no test provokes it.",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "var newId = options.id || packetRandomId(options.random);"
-          },
-          {
-            "sentence": "Garbage argument: a non-function random seam (e.g. a string) silently falls back to secure randomness; untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "if (typeof random === 'function') {"
-          },
-          {
-            "sentence": "decode returns id undefined for an envelope without id, while decorate turns it into null; this inconsistency is untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.55,
-            "quote": "id: parsed.id,"
-          },
-          {
-            "sentence": "The async page test resolves limits via a timer; a rejected spirit.requireScript promise (load failure) is not handled or tested in the script.",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "else window.spirit.requireScript('spirit/limits/script.js').then(function (got) { limits = got || null; definePacket(); });"
-          },
-          {
-            "sentence": "The browser branch of packetSecureHex (globalThis.crypto.getRandomValues) is never exercised by any test, because the page tests run with a node webcrypto but the node branch is taken in node.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "var webcrypto = (typeof globalThis !== 'undefined' && globalThis.crypto) || null;"
-          },
-          {
-            "sentence": "The page-load test asserts only the packet api is returned, not the window.spirit.required path claimed in the spec.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (asked.join() === 'spirit/limits/script.js' && p.MAX_TEXT === limits.SEALED_MAX && r.ok === true"
-          },
-          {
-            "sentence": "decorate is called with undefined message internally handled via message || {}, which is untested; output then has packet only, undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "Object.keys(message || {}).forEach(function (key) { out[key] = message[key]; });"
-          },
-          {
-            "sentence": "Test 'randomId with the test seam' uses only a constant 0.5 seam; out-of-range or zero seam values, which the slice logic handles, are untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const a = P.randomId(function () { return 0.5; });"
-          },
-          {
-            "sentence": "The async branch in the script is not handled for a missing window.spirit, which throws a ReferenceError; untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "else window.spirit.requireScript('spirit/limits/script.js')"
-          },
-          {
-            "sentence": "The spec says the secure id is 128 bits, but the test only checks shape and uniqueness of three ids; the bit width and the 64-bit breaker are not really tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (hex && ids[0] !== ids[1] && ids[1] !== ids[2]) || false;"
-          },
-          {
-            "sentence": "Spec says a non-envelope decodes as legacy, but a JSON envelope missing app is not covered; decode of a non-string text is covered only with undefined, not with other garbage.",
-            "severity": 0.25,
-            "confidence": 0.4,
-            "quote": "body: typeof text === 'string' ? text : '' };"
-          },
-          {
-            "sentence": "The page test title says 'the page load' while the test never checks the missing-limits error message the spec names; the spec's 'page load dying on undefined.PAYLOAD_MAX' is not tested.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "if (!limits || typeof limits.PAYLOAD_MAX !== 'number') {"
-          },
-          {
-            "sentence": "PAYLOAD_MAX is checked for presence but never used or documented; the doc does not explain its role.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "if (!limits || typeof limits.PAYLOAD_MAX !== 'number') {"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Dead code: PACKET_MAX_TEXT is assigned from limits.PLAINTEXT_MAX but never used; the doc does not mark it for removal.",
+              "severity": 0.5,
+              "confidence": 0.9,
+              "quote": "var PACKET_MAX_TEXT = limits.PLAINTEXT_MAX;"
+            },
+            {
+              "sentence": "The test titled 'newlines and quotes count twice' only tests newlines; quotes are never exercised, so the title overclaims.",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "const lines = P.encode('chat', '\\n'.repeat(chars), { id: 'I' });"
+            },
+            {
+              "sentence": "The 'no secure randomness available' error path is never provoked by any test, and the doc does not mention it.",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "return { ok: false, error: 'no secure randomness available for a packet id' };"
+            },
+            {
+              "sentence": "The throw for missing limits (naming the missing script) is never tested; the spec lists it as something the test must break.",
+              "severity": 0.55,
+              "confidence": 0.8,
+              "quote": "'packet.js needs js/limits.js loaded first — ' +"
+            },
+            {
+              "sentence": "packetSecureHex swallows errors and returns '' on failure; this fallback is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.75,
+              "quote": "catch (e) { return ''; }"
+            },
+            {
+              "sentence": "A nested function inside an object body is silently dropped by JSON.stringify; encode only checks the top-level body, so it returns ok with a text missing that field. Untested and undocumented.",
+              "severity": 0.65,
+              "confidence": 0.75,
+              "quote": "if (typeof JSON.stringify(body) !== 'string') return { ok: false, error: 'body is not serialisable' };"
+            },
+            {
+              "sentence": "Dead code: the typeof text !== 'string' check cannot fire, since JSON.stringify of an object either returns a string or throws; not marked for removal.",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "if (typeof text !== 'string') return { ok: false, error: 'body is not serialisable' };"
+            },
+            {
+              "sentence": "isEnvelope accepts an envelope with no id; the spec and tests cover missing body but never missing id, and the doc does not say id is optional.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "if (!Object.prototype.hasOwnProperty.call(parsed, 'body')) return false;"
+            },
+            {
+              "sentence": "Garbage argument: app given as a non-string (e.g. 7) is coerced with String and written into the envelope; no test or doc covers it.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "var appId = String(app || '').trim();"
+            },
+            {
+              "sentence": "No test calls any exposed function with garbage arguments (null options, non-object decorate input, non-string app), though the spec's breakage list calls for it.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "var options = opts || {};"
+            },
+            {
+              "sentence": "Garbage argument: re given as a non-string (e.g. 5 or an object) is coerced with String into the envelope; untested and undocumented.",
+              "severity": 0.45,
+              "confidence": 0.65,
+              "quote": "var re = options.re === undefined || options.re === null ? '' : String(options.re);"
+            },
+            {
+              "sentence": "The byteLength fallback loop (no TextEncoder, no Buffer, surrogate handling) is unreachable in node and untested; the doc does not mark it.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i += 1; }"
+            },
+            {
+              "sentence": "Spec claims window.spirit.required.spirit.client.packet, but the script only copies to pageOut and never sets window.spirit.required; the claim is untrue of the script.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "Object.keys(packetApi).forEach(function (k) { pageOut[k] = packetApi[k]; });"
+            },
+            {
+              "sentence": "Garbage argument: an id that is falsy or non-string (0, '', 5) is accepted or replaced silently; no test provokes it.",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "var newId = options.id || packetRandomId(options.random);"
+            },
+            {
+              "sentence": "Garbage argument: a non-function random seam (e.g. a string) silently falls back to secure randomness; untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "if (typeof random === 'function') {"
+            },
+            {
+              "sentence": "decode returns id undefined for an envelope without id, while decorate turns it into null; this inconsistency is untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.55,
+              "quote": "id: parsed.id,"
+            },
+            {
+              "sentence": "The async page test resolves limits via a timer; a rejected spirit.requireScript promise (load failure) is not handled or tested in the script.",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "else window.spirit.requireScript('spirit/limits/script.js').then(function (got) { limits = got || null; definePacket(); });"
+            },
+            {
+              "sentence": "The browser branch of packetSecureHex (globalThis.crypto.getRandomValues) is never exercised by any test, because the page tests run with a node webcrypto but the node branch is taken in node.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "var webcrypto = (typeof globalThis !== 'undefined' && globalThis.crypto) || null;"
+            },
+            {
+              "sentence": "The page-load test asserts only the packet api is returned, not the window.spirit.required path claimed in the spec.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (asked.join() === 'spirit/limits/script.js' && p.MAX_TEXT === limits.SEALED_MAX && r.ok === true"
+            },
+            {
+              "sentence": "decorate is called with undefined message internally handled via message || {}, which is untested; output then has packet only, undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "Object.keys(message || {}).forEach(function (key) { out[key] = message[key]; });"
+            },
+            {
+              "sentence": "Test 'randomId with the test seam' uses only a constant 0.5 seam; out-of-range or zero seam values, which the slice logic handles, are untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const a = P.randomId(function () { return 0.5; });"
+            },
+            {
+              "sentence": "The async branch in the script is not handled for a missing window.spirit, which throws a ReferenceError; untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "else window.spirit.requireScript('spirit/limits/script.js')"
+            },
+            {
+              "sentence": "The spec says the secure id is 128 bits, but the test only checks shape and uniqueness of three ids; the bit width and the 64-bit breaker are not really tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (hex && ids[0] !== ids[1] && ids[1] !== ids[2]) || false;"
+            },
+            {
+              "sentence": "Spec says a non-envelope decodes as legacy, but a JSON envelope missing app is not covered; decode of a non-string text is covered only with undefined, not with other garbage.",
+              "severity": 0.25,
+              "confidence": 0.4,
+              "quote": "body: typeof text === 'string' ? text : '' };"
+            },
+            {
+              "sentence": "The page test title says 'the page load' while the test never checks the missing-limits error message the spec names; the spec's 'page load dying on undefined.PAYLOAD_MAX' is not tested.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "if (!limits || typeof limits.PAYLOAD_MAX !== 'number') {"
+            },
+            {
+              "sentence": "PAYLOAD_MAX is checked for presence but never used or documented; the doc does not explain its role.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "if (!limits || typeof limits.PAYLOAD_MAX !== 'number') {"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

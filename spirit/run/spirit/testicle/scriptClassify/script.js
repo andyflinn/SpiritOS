@@ -175,6 +175,15 @@ function tell(row) {
   return Promise.resolve(testicle).then(function (f) { return f['script.set'](Object.assign({}, row)); });
 }
 
+function recordFact(rel, told, exposed) {
+  try {
+    let size = 0;
+    try { size = fs.statSync(path.join(RUN, rel)).size; } catch (e) {  }
+    const record = spirit.requireScript('spirit/app/testicle/job/publishData/scriptRecord/script.js');
+    record.writeRecord(RUN, rel, { fact: { scriptFile: { name: rel, hash: String((told && told.hash) || ''), size: size }, exposed: exposed } });
+  } catch (e) {  }
+}
+
 function compiles(rel) {
   let src = '';
   try { src = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return true; }
@@ -198,7 +207,9 @@ function classify(rel, broken) {
       }
     } catch (e) { k = null; }
     if (!k) return false;
-    try { await tell(Object.assign({ script: rel }, k, (node && Array.isArray(node.requires)) ? { requires: JSON.stringify(node.requires) } : {})); } catch (e) { return false; }
+    let told = null;
+    try { told = await tell(Object.assign({ script: rel }, k, (node && Array.isArray(node.requires)) ? { requires: JSON.stringify(node.requires) } : {})); } catch (e) { return false; }
+    if (node && !node.err && Array.isArray(node.exposed)) recordFact(rel, told, node.exposed);
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
 }

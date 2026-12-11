@@ -1,143 +1,145 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/net/script.js",
-        "hash": "71171c477f082df98a4432bfcf6d191bc1a4095de1581307feb5a277873a53c2",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909362251,
-          "executionTime": 19471,
-          "tokensIn": 5040,
-          "tokensOut": 4199
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls the verb with garbage arguments (null, arrays, numbers, undefined, extra keys) to check refusal.",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "test.run('fetch takes an http or https address, and nothing else', ... refusedAs('fetch', {}) === 'bad-request'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/net/script.js",
+          "hash": "71171c477f082df98a4432bfcf6d191bc1a4095de1581307feb5a277873a53c2",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909362251,
+            "executionTime": 19471,
+            "tokensIn": 5040,
+            "tokensOut": 4199
           },
-          {
-            "sentence": "Doc says method, body, headers and timeoutMs must be of their kind; the test checks only timeoutMs and headers wrong kinds, never method or body.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "refusedAs('fetch', { url: 'https://example.com', headers: [] }) === 'bad-request'"
-          },
-          {
-            "sentence": "Doc requires that url not be loosened to text; the test only refuses file:/// and a missing url, not schemeless or javascript: text.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "refusedAs('fetch', { url: 'file:///etc/passwd' }) === 'bad-request'"
-          },
-          {
-            "sentence": "Doc says every argument's rule is one of spirit.js's standard rules, but the test also accepts any spirit/type/.../script.js path, a looser set than documented.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "!/^spirit\\/type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule)"
-          },
-          {
-            "sentence": "Doc asks that a handler reading an argument not declared, or a declared argument never read, be caught; no test compares the handler's reads with the declared arguments.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "return W.names.every(function (v) { const e = work[v]; return isPlain(e) && typeof e.handler === 'function' && !('request' in e) && !('reply' in e); })"
-          },
-          {
-            "sentence": "Doc claims the script is the only one requiring its companion data.js, but no test verifies this claim.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "it asks for its companion data.js, spirit/net/client/script.js, and for nothing else"
-          },
-          {
-            "sentence": "The script's node branch (typeof require === 'function') is never exercised; the test only runs the window.spirit branch.",
-            "severity": 0.55,
-            "confidence": 0.6,
-            "quote": "if (typeof require === 'function') require('../script.js').requireScript('spirit/net/client/script.js'); else window.spirit.requireScript(...)"
-          },
-          {
-            "sentence": "Test constants KEY and NOT_KEY are declared but never used: dead test code not documented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "const KEY = 'MCowBQYDK2VwAyEA' + 'netApiTest'.padEnd(43, 'A') + '=';"
-          },
-          {
-            "sentence": "Doc says it must not see a require or global the loader does not hand it; no test checks for unexpected globals or require use.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "new Function('module', 'exports', 'window', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: { requireScript: ... } })"
-          },
-          {
-            "sentence": "Tests share state through W and silently fail when an earlier test did not set W.verbs or W.api; the order dependency is not documented.",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "const passes = function (verb, args) { return !!W.verbs[verb] && call(verb, args) === null; };"
-          },
-          {
-            "sentence": "The api.js load test swallows every error and returns false with no detail, so a broken load is not diagnosed; this is not documented.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "} catch (e) { return false; }"
-          },
-          {
-            "sentence": "The mounted-branch helper returns null silently when the BOOT regex does not match the server text, so a changed server makes the test fail without a reason; undocumented.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "if (!BOOT.test(fs.readFileSync(SERVER, 'utf8'))) return null;"
-          },
-          {
-            "sentence": "The fake node Proxy returns a no-op function for any unknown key, a stub behaviour the doc does not mention.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "return typeof k !== 'string' || k === 'then' ? undefined : (k in o ? o[k] : function () { return null; });"
-          },
-          {
-            "sentence": "Doc does not mention the 'bad-request' refusal code the test asserts, leaving the error contract undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "refusedAs('fetch', {}) === 'bad-request'"
-          },
-          {
-            "sentence": "Doc says fetch takes http or https only, but the test only checks one https and one http URL, not the boundary cases such as uppercase scheme or missing host.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "passes('fetch', { url: 'http://example.com' })"
-          },
-          {
-            "sentence": "Doc's 'what its test must try to break' lists a verb mounted and not declared; the test checks sorted name equality but no mismatch case is exercised beyond the real server.",
-            "severity": 0.4,
-            "confidence": 0.35,
-            "quote": "return JSON.stringify(node) === JSON.stringify(here) || false;"
-          },
-          {
-            "sentence": "Doc claims the script runs with nothing but module and exports, yet the script calls window.spirit.requireScript or require, which the doc itself describes as the loader's grant; the wording is inaccurate.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "It runs with nothing but `module` and `exports`"
-          },
-          {
-            "sentence": "The fetch handler is said to be handed by the node, but no verb-level test exercises an actual fetch or timeout behaviour, so the reachable runtime behaviour is untested.",
-            "severity": 0.45,
-            "confidence": 0.35,
-            "quote": "const all = { url: 'https://example.com', method: 'POST', headers: { a: 'b' }, body: 'x', timeoutMs: 5000 };"
-          },
-          {
-            "sentence": "Doc says the rule check covers every argument; the test only checks rule names and skips verbs whose arguments are non-plain, so a verb with no argument object is marked bad but a verb with zero arguments passes silently.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "Object.keys(W.verbs[v]).forEach(function (arg) {"
-          },
-          {
-            "sentence": "The test for the verb list does not verify that the verb set is exported exactly as the list, only that sorted keys match, and the test 'exports its verbs and nothing else' checks only the key join.",
-            "severity": 0.25,
-            "confidence": 0.25,
-            "quote": "return Object.keys(W.api).join() === 'verbs' || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls the verb with garbage arguments (null, arrays, numbers, undefined, extra keys) to check refusal.",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "test.run('fetch takes an http or https address, and nothing else', ... refusedAs('fetch', {}) === 'bad-request'"
+            },
+            {
+              "sentence": "Doc says method, body, headers and timeoutMs must be of their kind; the test checks only timeoutMs and headers wrong kinds, never method or body.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "refusedAs('fetch', { url: 'https://example.com', headers: [] }) === 'bad-request'"
+            },
+            {
+              "sentence": "Doc requires that url not be loosened to text; the test only refuses file:/// and a missing url, not schemeless or javascript: text.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "refusedAs('fetch', { url: 'file:///etc/passwd' }) === 'bad-request'"
+            },
+            {
+              "sentence": "Doc says every argument's rule is one of spirit.js's standard rules, but the test also accepts any spirit/type/.../script.js path, a looser set than documented.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "!/^spirit\\/type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule)"
+            },
+            {
+              "sentence": "Doc asks that a handler reading an argument not declared, or a declared argument never read, be caught; no test compares the handler's reads with the declared arguments.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "return W.names.every(function (v) { const e = work[v]; return isPlain(e) && typeof e.handler === 'function' && !('request' in e) && !('reply' in e); })"
+            },
+            {
+              "sentence": "Doc claims the script is the only one requiring its companion data.js, but no test verifies this claim.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "it asks for its companion data.js, spirit/net/client/script.js, and for nothing else"
+            },
+            {
+              "sentence": "The script's node branch (typeof require === 'function') is never exercised; the test only runs the window.spirit branch.",
+              "severity": 0.55,
+              "confidence": 0.6,
+              "quote": "if (typeof require === 'function') require('../script.js').requireScript('spirit/net/client/script.js'); else window.spirit.requireScript(...)"
+            },
+            {
+              "sentence": "Test constants KEY and NOT_KEY are declared but never used: dead test code not documented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "const KEY = 'MCowBQYDK2VwAyEA' + 'netApiTest'.padEnd(43, 'A') + '=';"
+            },
+            {
+              "sentence": "Doc says it must not see a require or global the loader does not hand it; no test checks for unexpected globals or require use.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "new Function('module', 'exports', 'window', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: { requireScript: ... } })"
+            },
+            {
+              "sentence": "Tests share state through W and silently fail when an earlier test did not set W.verbs or W.api; the order dependency is not documented.",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "const passes = function (verb, args) { return !!W.verbs[verb] && call(verb, args) === null; };"
+            },
+            {
+              "sentence": "The api.js load test swallows every error and returns false with no detail, so a broken load is not diagnosed; this is not documented.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "} catch (e) { return false; }"
+            },
+            {
+              "sentence": "The mounted-branch helper returns null silently when the BOOT regex does not match the server text, so a changed server makes the test fail without a reason; undocumented.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "if (!BOOT.test(fs.readFileSync(SERVER, 'utf8'))) return null;"
+            },
+            {
+              "sentence": "The fake node Proxy returns a no-op function for any unknown key, a stub behaviour the doc does not mention.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "return typeof k !== 'string' || k === 'then' ? undefined : (k in o ? o[k] : function () { return null; });"
+            },
+            {
+              "sentence": "Doc does not mention the 'bad-request' refusal code the test asserts, leaving the error contract undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "refusedAs('fetch', {}) === 'bad-request'"
+            },
+            {
+              "sentence": "Doc says fetch takes http or https only, but the test only checks one https and one http URL, not the boundary cases such as uppercase scheme or missing host.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "passes('fetch', { url: 'http://example.com' })"
+            },
+            {
+              "sentence": "Doc's 'what its test must try to break' lists a verb mounted and not declared; the test checks sorted name equality but no mismatch case is exercised beyond the real server.",
+              "severity": 0.4,
+              "confidence": 0.35,
+              "quote": "return JSON.stringify(node) === JSON.stringify(here) || false;"
+            },
+            {
+              "sentence": "Doc claims the script runs with nothing but module and exports, yet the script calls window.spirit.requireScript or require, which the doc itself describes as the loader's grant; the wording is inaccurate.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "It runs with nothing but `module` and `exports`"
+            },
+            {
+              "sentence": "The fetch handler is said to be handed by the node, but no verb-level test exercises an actual fetch or timeout behaviour, so the reachable runtime behaviour is untested.",
+              "severity": 0.45,
+              "confidence": 0.35,
+              "quote": "const all = { url: 'https://example.com', method: 'POST', headers: { a: 'b' }, body: 'x', timeoutMs: 5000 };"
+            },
+            {
+              "sentence": "Doc says the rule check covers every argument; the test only checks rule names and skips verbs whose arguments are non-plain, so a verb with no argument object is marked bad but a verb with zero arguments passes silently.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "Object.keys(W.verbs[v]).forEach(function (arg) {"
+            },
+            {
+              "sentence": "The test for the verb list does not verify that the verb set is exported exactly as the list, only that sorted keys match, and the test 'exports its verbs and nothing else' checks only the key join.",
+              "severity": 0.25,
+              "confidence": 0.25,
+              "quote": "return Object.keys(W.api).join() === 'verbs' || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

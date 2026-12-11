@@ -1,316 +1,318 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/testicle/cognitive/job/gaps/client/script.js",
-        "hash": "eda3764acfc8650cdcb891b8424e4b86ca4bc5e051a815e3826debfcdec083f5",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903502337,
-          "executionTime": 14779,
-          "tokensIn": 2458,
-          "tokensOut": 3086
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/testicle/cognitive/job/gaps/client/script.js",
+          "hash": "eda3764acfc8650cdcb891b8424e4b86ca4bc5e051a815e3826debfcdec083f5",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903502337,
+            "executionTime": 14779,
+            "tokensIn": 2458,
+            "tokensOut": 3086
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The browser fallback branch that loads the script via window.spirit.requireScript and then re-invokes client is never exercised by any test.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
+            },
+            {
+              "sentence": "The client function is exposed and reachable, yet no test calls it with garbage arguments (undefined, null, non-object given or out).",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "(function client(given, out) {"
+            },
+            {
+              "sentence": "The module.exports branch (exporting OUT when no out is given under CommonJS) is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+            },
+            {
+              "sentence": "The doc claims the client translates nothing and sends runs out on the app's job, but no test checks the job output or the absence of translation.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "what its runs did goes out on the app's job"
+            },
+            {
+              "sentence": "The first test swallows every exception in world() and returns false, so errors in loading are not distinctly reported or documented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
+            },
+            {
+              "sentence": "The second test depends on W.B set by the first test (ordering coupling), and it returns false silently when that dependency is absent; this is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!W.B) return false;"
+            },
+            {
+              "sentence": "The early return when the dependency D is missing is never tested, and the doc does not mention it.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (!D) { ... return; }"
+            },
+            {
+              "sentence": "The 'given' parameter path (D taken from the caller instead of require) is never exercised by the test.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var D = typeof require === 'function' ? ... : given;"
+            },
+            {
+              "sentence": "The doc does not mention the default-to-empty-object behaviour of the store initializer, which is the only data the client creates.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "D.makeStore(OUT, 'spirit.app.testicle.cognitive.job.gaps', function () { return {}; });"
+            },
+            {
+              "sentence": "The test helper rowsHeld returns -1 when no store exists, and the assertion 'rowsHeld(w.B) === 0 || false' passes only on exact zero, so a missing store is reported as a failure without a distinct check, leaving the store-absence claim sloppily tested.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "return T ? Object.keys(T).reduce(...) : -1;"
+            },
+            {
+              "sentence": "The test uses a fixed HOME_KEY and a takeJob call with a hand-made job object; no test checks that a malformed job or a wrong key is rejected, and the doc does not mention this.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.cognitive.job.gaps', data: {}, app: { job: { state: 'done', text: 'asked 1 of 1' } } }, HOME_KEY);"
+            },
+            {
+              "sentence": "The doc claim that the client is placed where the loader puts an app's client script is not verified by any test of the loader placement.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "where the loader puts an app's client/script.js"
+            },
+            {
+              "sentence": "The second test builds a fresh world w but then asserts on w.B while the first test's W is ignored, so the claim about the client's store is checked on a different instance than the one the first test verified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const w = world();"
+            },
+            {
+              "sentence": "The doc says the store holds no row, but the test only counts rows across tables and never checks that the store itself exists or that the table set is empty.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return rowsHeld(w.B) === 0 || false;"
+            },
+            {
+              "sentence": "The doc does not describe the window-world construction (sandboxed globals list, runAsPage, pageSpirit), so the isolation claim 'in a window of its own' is unverified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const win = { JSON: JSON, Object: Object, ... encodeURIComponent: encodeURIComponent };"
+            },
+            {
+              "sentence": "Test 1 accepts any non-null object at the path (B && typeof B === 'object'), so a client exposing wrong content still passes; the doc's 'stands at its path' claim is only weakly verified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return !!W.B || false;"
+            },
+            {
+              "sentence": "The doc cites goal/G49.58 step 5 and rule G47.1 box v72 as justification; these references are not verified by any test and the doc gives no link to them.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "(goal/G49.58, step 5)"
+            },
+            {
+              "sentence": "The test's quick time limit and 0.2 weight values are not explained anywhere in the doc.",
+              "severity": 0.1,
+              "confidence": 0.3,
+              "quote": "test.limit.quick);"
+            },
+            {
+              "sentence": "The doc says the client is reachable at spirit.app.testicle.cognitive.job.gaps.client, but the test does not check that no other path or extra property exists on the exposed object.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "const B = ((((((win.spirit || {}).app || {}).cognitive || {}).job || {}).identifyDocStaleness || {}).client);"
+            },
+            {
+              "sentence": "Test 2 returns false when B is missing but does not record a distinct failure, so a broken client and a passing empty store are indistinguishable in reports.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (!W.B) return false;"
+            },
+            {
+              "sentence": "The test's cwd-independent RUN path built with seven '..' segments is fragile and undocumented.",
+              "severity": 0.1,
+              "confidence": 0.2,
+              "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The browser fallback branch that loads the script via window.spirit.requireScript and then re-invokes client is never exercised by any test.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
+        {
+          "script": "spirit/app/testicle/cognitive/job/gaps/client/script.js",
+          "hash": "eda3764acfc8650cdcb891b8424e4b86ca4bc5e051a815e3826debfcdec083f5",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796887473904,
+            "executionTime": 19250,
+            "tokensIn": 2458,
+            "tokensOut": 4157
           },
-          {
-            "sentence": "The client function is exposed and reachable, yet no test calls it with garbage arguments (undefined, null, non-object given or out).",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "(function client(given, out) {"
-          },
-          {
-            "sentence": "The module.exports branch (exporting OUT when no out is given under CommonJS) is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-          },
-          {
-            "sentence": "The doc claims the client translates nothing and sends runs out on the app's job, but no test checks the job output or the absence of translation.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "what its runs did goes out on the app's job"
-          },
-          {
-            "sentence": "The first test swallows every exception in world() and returns false, so errors in loading are not distinctly reported or documented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
-          },
-          {
-            "sentence": "The second test depends on W.B set by the first test (ordering coupling), and it returns false silently when that dependency is absent; this is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!W.B) return false;"
-          },
-          {
-            "sentence": "The early return when the dependency D is missing is never tested, and the doc does not mention it.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (!D) { ... return; }"
-          },
-          {
-            "sentence": "The 'given' parameter path (D taken from the caller instead of require) is never exercised by the test.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var D = typeof require === 'function' ? ... : given;"
-          },
-          {
-            "sentence": "The doc does not mention the default-to-empty-object behaviour of the store initializer, which is the only data the client creates.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "D.makeStore(OUT, 'spirit.app.testicle.cognitive.job.gaps', function () { return {}; });"
-          },
-          {
-            "sentence": "The test helper rowsHeld returns -1 when no store exists, and the assertion 'rowsHeld(w.B) === 0 || false' passes only on exact zero, so a missing store is reported as a failure without a distinct check, leaving the store-absence claim sloppily tested.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "return T ? Object.keys(T).reduce(...) : -1;"
-          },
-          {
-            "sentence": "The test uses a fixed HOME_KEY and a takeJob call with a hand-made job object; no test checks that a malformed job or a wrong key is rejected, and the doc does not mention this.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.cognitive.job.gaps', data: {}, app: { job: { state: 'done', text: 'asked 1 of 1' } } }, HOME_KEY);"
-          },
-          {
-            "sentence": "The doc claim that the client is placed where the loader puts an app's client script is not verified by any test of the loader placement.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "where the loader puts an app's client/script.js"
-          },
-          {
-            "sentence": "The second test builds a fresh world w but then asserts on w.B while the first test's W is ignored, so the claim about the client's store is checked on a different instance than the one the first test verified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const w = world();"
-          },
-          {
-            "sentence": "The doc says the store holds no row, but the test only counts rows across tables and never checks that the store itself exists or that the table set is empty.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return rowsHeld(w.B) === 0 || false;"
-          },
-          {
-            "sentence": "The doc does not describe the window-world construction (sandboxed globals list, runAsPage, pageSpirit), so the isolation claim 'in a window of its own' is unverified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const win = { JSON: JSON, Object: Object, ... encodeURIComponent: encodeURIComponent };"
-          },
-          {
-            "sentence": "Test 1 accepts any non-null object at the path (B && typeof B === 'object'), so a client exposing wrong content still passes; the doc's 'stands at its path' claim is only weakly verified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return !!W.B || false;"
-          },
-          {
-            "sentence": "The doc cites goal/G49.58 step 5 and rule G47.1 box v72 as justification; these references are not verified by any test and the doc gives no link to them.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "(goal/G49.58, step 5)"
-          },
-          {
-            "sentence": "The test's quick time limit and 0.2 weight values are not explained anywhere in the doc.",
-            "severity": 0.1,
-            "confidence": 0.3,
-            "quote": "test.limit.quick);"
-          },
-          {
-            "sentence": "The doc says the client is reachable at spirit.app.testicle.cognitive.job.gaps.client, but the test does not check that no other path or extra property exists on the exposed object.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "const B = ((((((win.spirit || {}).app || {}).cognitive || {}).job || {}).identifyDocStaleness || {}).client);"
-          },
-          {
-            "sentence": "Test 2 returns false when B is missing but does not record a distinct failure, so a broken client and a passing empty store are indistinguishable in reports.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (!W.B) return false;"
-          },
-          {
-            "sentence": "The test's cwd-independent RUN path built with seven '..' segments is fragile and undocumented.",
-            "severity": 0.1,
-            "confidence": 0.2,
-            "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/testicle/cognitive/job/gaps/client/script.js",
-        "hash": "eda3764acfc8650cdcb891b8424e4b86ca4bc5e051a815e3826debfcdec083f5",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796887473904,
-          "executionTime": 19250,
-          "tokensIn": 2458,
-          "tokensOut": 4157
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The fallback branch that loads the client through window.spirit.requireScript when no D is given is neither tested nor documented.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-          },
-          {
-            "sentence": "No test calls the script with garbage arguments (undefined, null, non-object given or out values).",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function client(given, out) {"
-          },
-          {
-            "sentence": "The module.exports branch (taken only when no out is given and module exists) is not tested and not documented, although it is the exported interface.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-          },
-          {
-            "sentence": "The first test swallows every exception with try/catch returning false, so a failing load is indistinguishable from a wrong path; errors are not provoked or documented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
-          },
-          {
-            "sentence": "The second test returns false silently when W.B is missing, making it depend on the first test's side effect instead of testing independently; this cascade is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!W.B) return false;"
-          },
-          {
-            "sentence": "The second test never confirms that takeJob actually delivered the job to the client; a no-op takeJob would still pass, so the test can pass vacuously.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.cognitive.job.gaps', data: {}, app: { job: { state: 'done', text: 'asked 1 of 1' } } }, HOME_KEY);"
-          },
-          {
-            "sentence": "The else-path where requireScript resolves to a falsy value is never exercised, so the 'if (got)' guard is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (got) client(got, OUT);"
-          },
-          {
-            "sentence": "The doc says the client 'translates nothing', but no test checks translation or any output beyond the store.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "it keeps no rows and translates nothing"
-          },
-          {
-            "sentence": "The job-on-stream case is only exercised with one job state ('done'); other states such as running or failed are untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "state: 'done', text: 'asked 1 of 1'"
-          },
-          {
-            "sentence": "The doc's 'What its test must try to break' list does not cover the fallback, export, or garbage-argument paths the script contains, so the stated scope is incomplete.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "A client that keeps a job's rows; a client at no path."
-          },
-          {
-            "sentence": "The doc does not describe the parameters 'given' and 'out' or their accepted shapes.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "(function client(given, out) {"
-          },
-          {
-            "sentence": "The makeStore default factory returning an empty object is neither tested nor documented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "function () { return {}; }"
-          },
-          {
-            "sentence": "The first test's final expression 'return !!W.B || false' is sloppy: the '|| false' is redundant and the check accepts any truthy object at the path, not specifically the client.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return !!W.B || false;"
-          },
-          {
-            "sentence": "The rowsHeld helper counts only table rows, so the test does not verify the store holds nothing at all (other store keys remain unchecked), contrary to the doc's broader 'holds nothing'.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1;"
-          },
-          {
-            "sentence": "The test uses a HOME_KEY constant that the doc never mentions, so the key requirement for takeJob is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';"
-          },
-          {
-            "sentence": "The doc states the job's rows are what the runs did and goes out on the app's job, but no test verifies that output is sent on the job.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "what its runs did goes out on the app's job"
-          },
-          {
-            "sentence": "In a Node context without window, the fallback branch would throw a ReferenceError; no test provokes this error path and the doc does not mention it.",
-            "severity": 0.5,
-            "confidence": 0.4,
-            "quote": "window.spirit.requireScript('spirit/client/script.js')"
-          },
-          {
-            "sentence": "The store identity string passed to makeStore is not verified by any test beyond the path test; the test never checks the store is registered under that module name.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "D.makeStore(OUT, 'spirit.app.testicle.cognitive.job.gaps', function () { return {}; });"
-          },
-          {
-            "sentence": "The second test trailing '|| false' hides the -1 sentinel semantics of rowsHeld; a missing _store silently becomes a failure without a distinct check.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return rowsHeld(w.B) === 0 || false;"
-          },
-          {
-            "sentence": "The doc claims the client is run 'beside the real spirit/client/script.js' but the test's world also injects a custom pageSpirit mapping, which the doc does not describe.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });"
-          },
-          {
-            "sentence": "The try/catch-free world() builder in the test can throw from PAGE_LOAD calls, and the second test does not guard against this, leaving an unprovoked error path.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const w = world();"
-          },
-          {
-            "sentence": "The doc cites the rule and goal numbers but the test does not verify the 'every production script has its own test' rule, which is a claim not verified by a test.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "Owed by the rule *\"every production script has its own test\"* (goal/G47.1, box v72)."
-          },
-          {
-            "sentence": "The recursive call client(got, OUT) has no guard against repeated or looping resolution, and this is untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (got) client(got, OUT);"
-          },
-          {
-            "sentence": "The doc says the client stands at its path where the loader puts it, but the script itself never sets any path; the path depends entirely on the loader, which the doc does not reference.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "D.makeStore(OUT, 'spirit.app.testicle.cognitive.job.gaps', function () { return {}; });"
-          },
-          {
-            "sentence": "The test file has an unused-looking constant pattern (SPIRIT_DATA path via RUN with seven '..' segments) that is brittle and undocumented.",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The fallback branch that loads the client through window.spirit.requireScript when no D is given is neither tested nor documented.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+            },
+            {
+              "sentence": "No test calls the script with garbage arguments (undefined, null, non-object given or out values).",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function client(given, out) {"
+            },
+            {
+              "sentence": "The module.exports branch (taken only when no out is given and module exists) is not tested and not documented, although it is the exported interface.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+            },
+            {
+              "sentence": "The first test swallows every exception with try/catch returning false, so a failing load is indistinguishable from a wrong path; errors are not provoked or documented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
+            },
+            {
+              "sentence": "The second test returns false silently when W.B is missing, making it depend on the first test's side effect instead of testing independently; this cascade is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!W.B) return false;"
+            },
+            {
+              "sentence": "The second test never confirms that takeJob actually delivered the job to the client; a no-op takeJob would still pass, so the test can pass vacuously.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.cognitive.job.gaps', data: {}, app: { job: { state: 'done', text: 'asked 1 of 1' } } }, HOME_KEY);"
+            },
+            {
+              "sentence": "The else-path where requireScript resolves to a falsy value is never exercised, so the 'if (got)' guard is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (got) client(got, OUT);"
+            },
+            {
+              "sentence": "The doc says the client 'translates nothing', but no test checks translation or any output beyond the store.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "it keeps no rows and translates nothing"
+            },
+            {
+              "sentence": "The job-on-stream case is only exercised with one job state ('done'); other states such as running or failed are untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "state: 'done', text: 'asked 1 of 1'"
+            },
+            {
+              "sentence": "The doc's 'What its test must try to break' list does not cover the fallback, export, or garbage-argument paths the script contains, so the stated scope is incomplete.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "A client that keeps a job's rows; a client at no path."
+            },
+            {
+              "sentence": "The doc does not describe the parameters 'given' and 'out' or their accepted shapes.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "(function client(given, out) {"
+            },
+            {
+              "sentence": "The makeStore default factory returning an empty object is neither tested nor documented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "function () { return {}; }"
+            },
+            {
+              "sentence": "The first test's final expression 'return !!W.B || false' is sloppy: the '|| false' is redundant and the check accepts any truthy object at the path, not specifically the client.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return !!W.B || false;"
+            },
+            {
+              "sentence": "The rowsHeld helper counts only table rows, so the test does not verify the store holds nothing at all (other store keys remain unchecked), contrary to the doc's broader 'holds nothing'.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1;"
+            },
+            {
+              "sentence": "The test uses a HOME_KEY constant that the doc never mentions, so the key requirement for takeJob is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const HOME_KEY = 'Ab+c/DeF0123456789abcdefghijklmnopqrstuvwxy=';"
+            },
+            {
+              "sentence": "The doc states the job's rows are what the runs did and goes out on the app's job, but no test verifies that output is sent on the job.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "what its runs did goes out on the app's job"
+            },
+            {
+              "sentence": "In a Node context without window, the fallback branch would throw a ReferenceError; no test provokes this error path and the doc does not mention it.",
+              "severity": 0.5,
+              "confidence": 0.4,
+              "quote": "window.spirit.requireScript('spirit/client/script.js')"
+            },
+            {
+              "sentence": "The store identity string passed to makeStore is not verified by any test beyond the path test; the test never checks the store is registered under that module name.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "D.makeStore(OUT, 'spirit.app.testicle.cognitive.job.gaps', function () { return {}; });"
+            },
+            {
+              "sentence": "The second test trailing '|| false' hides the -1 sentinel semantics of rowsHeld; a missing _store silently becomes a failure without a distinct check.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return rowsHeld(w.B) === 0 || false;"
+            },
+            {
+              "sentence": "The doc claims the client is run 'beside the real spirit/client/script.js' but the test's world also injects a custom pageSpirit mapping, which the doc does not describe.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "PAGE_LOAD.pageSpirit(win.spirit, { 'spirit/client/script.js': D });"
+            },
+            {
+              "sentence": "The try/catch-free world() builder in the test can throw from PAGE_LOAD calls, and the second test does not guard against this, leaving an unprovoked error path.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const w = world();"
+            },
+            {
+              "sentence": "The doc cites the rule and goal numbers but the test does not verify the 'every production script has its own test' rule, which is a claim not verified by a test.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "Owed by the rule *\"every production script has its own test\"* (goal/G47.1, box v72)."
+            },
+            {
+              "sentence": "The recursive call client(got, OUT) has no guard against repeated or looping resolution, and this is untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (got) client(got, OUT);"
+            },
+            {
+              "sentence": "The doc says the client stands at its path where the loader puts it, but the script itself never sets any path; the path depends entirely on the loader, which the doc does not reference.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "D.makeStore(OUT, 'spirit.app.testicle.cognitive.job.gaps', function () { return {}; });"
+            },
+            {
+              "sentence": "The test file has an unused-looking constant pattern (SPIRIT_DATA path via RUN with seven '..' segments) that is brittle and undocumented.",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

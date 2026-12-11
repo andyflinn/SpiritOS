@@ -106,7 +106,7 @@
   function newestRun(text) {
     var value = null;
     try { value = JSON.parse(text); } catch (e) { return null; }
-    var said = value && typeof value === 'object' ? value[FIELD] : null;
+    var said = value && typeof value === 'object' && value.gaps && typeof value.gaps === 'object' ? value.gaps[FIELD] : null;
     var runs = said && typeof said === 'object' && Array.isArray(said.runs) ? said.runs : [];
     return runs[0] && typeof runs[0] === 'object' ? runs[0] : null;
   }

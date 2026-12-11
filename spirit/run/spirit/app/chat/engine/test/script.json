@@ -1,543 +1,545 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/chat/engine/script.js",
-        "hash": "b5e6f24e923be4a08912f471709a11b11f6604a679ae604ba38b08aec1a270d3",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-opus-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796986437050,
-          "executionTime": 52219,
-          "tokensIn": 12137,
-          "tokensOut": 2039
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/chat/engine/script.js",
+          "hash": "b5e6f24e923be4a08912f471709a11b11f6604a679ae604ba38b08aec1a270d3",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-opus-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796986437050,
+            "executionTime": 52219,
+            "tokensIn": 12137,
+            "tokensOut": 2039
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "line.receive (the p2p inbound verb) is exposed but never tested: no test of not-granted, bad seq, bad created, duplicate seq, missing re, publish; the spec does not mention it",
+              "severity": 0.9,
+              "confidence": 0.9,
+              "quote": "'line.receive': {"
+            },
+            {
+              "sentence": "The spec says a too-large line is refused line-too-large; the test only checks for any code that is not handler-failed",
+              "severity": 0.5,
+              "confidence": 0.9,
+              "quote": "big.body.code !== 'handler-failed'"
+            },
+            {
+              "sentence": "The chat.read before/after paging test is not in the spec",
+              "severity": 0.4,
+              "confidence": 0.9,
+              "quote": "chat.read before a line's UTC time answers the line before it"
+            },
+            {
+              "sentence": "The thousand-line chat.search cap test (MAX_SCANNED_LINES, more:true) is not in the spec",
+              "severity": 0.5,
+              "confidence": 0.9,
+              "quote": "past a thousand lines, chat.search finds the newest needle"
+            },
+            {
+              "sentence": "The not-owner refusal (ownerOnly) is never provoked and not documented",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "function ownerOnly(caller) { if (!caller || caller.owner !== true) throw refused('not-owner'); }"
+            },
+            {
+              "sentence": "The peer-blocked refusal and its 409 code are never tested or documented",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "if (person.blocked === true) throw refused('peer-blocked');"
+            },
+            {
+              "sentence": "The spec says an auth.query confirms the grant; the test calls spirit.grant.get",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "after it, `auth.query` says the key may `chat.line.receive`"
+            },
+            {
+              "sentence": "Blocked peers being skipped by chats.search is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (person && person.blocked === true) return offerRow(i + 1);"
+            },
+            {
+              "sentence": "The store-unavailable and no-answer refusals from grant/contact failures are never provoked or documented",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "if (g.status !== 200 && !already) throw refused('store-unavailable');"
+            },
+            {
+              "sentence": "There is no garbage-argument test: chat.read and chat.search with a missing peer, a non-numeric before/after, or a who that is not me/them",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "const before = a.before ? Number(a.before) : 0;"
+            },
+            {
+              "sentence": "The no --state exit path is untested and undocumented",
+              "severity": 0.3,
+              "confidence": 0.8,
+              "quote": "console.error('chat: no --state; the node that starts this names its state folder');"
+            },
+            {
+              "sentence": "The delete and update triggers ('a line written is a line kept') are undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "RAISE(ABORT, 'a line written is a line kept')"
+            },
+            {
+              "sentence": "Delivery (post/round, sent/refused outcome marking, retry queue order, stopping at the first refusal) is untested and undocumented",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "if (o !== 'sent') return outcome;"
+            },
+            {
+              "sentence": "The unanswered count in chats.search rows is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "unanswered: Number(unanswered)"
+            },
+            {
+              "sentence": "The re (reply) handling in line.write is never exercised: always writer '' and seq 0; the missing-re publish is undocumented",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "publishLine(peer, 0, seq, ans === undefined ? { missing: re } : null);"
+            },
+            {
+              "sentence": "The chats.search answer-room truncation (more) is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "more: res.more || Buffer.byteLength(JSON.stringify(offered), 'utf8') > ANSWER_ROOM"
+            },
+            {
+              "sentence": "In line.write, String(a.to) turns a missing to into 'undefined', so no refusal; there is no test with to absent",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const to = String(a.to);"
+            },
+            {
+              "sentence": "The chat.search empty-text path (probability 1) and the who filter with no text are untested",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "const p = words ? Number(probabilityStringObjectMatch(words, JSON.parse(pair.label))) || 0 : 1;"
+            },
+            {
+              "sentence": "The spec names the verb chat.chats.search and chat.line.receive; the test and script use spirit.app.chat.chats.search",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "it answers `chat.chats.search`"
+            },
+            {
+              "sentence": "The 10 s pending race in line.write is sloppily tested, since refused|pending accepts either outcome; this is undocumented",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "/^(refused|pending)$/.test(String(w1.body.outcome))"
+            },
+            {
+              "sentence": "The 'old chatClerver data is not rescued' claim is not verified by any test",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "*\"No old chat data is rescued\"*"
+            },
+            {
+              "sentence": "The spec claims 'its verbs as api.js lists them'; no test compares the verbs against api.js",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "its verbs as api.js lists them"
+            },
+            {
+              "sentence": "The contact 404 path (unknown key accepted) is relied on but not documented as a behaviour",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "if (r.status === 404) return null;"
+            },
+            {
+              "sentence": "The test that K may never call chatClerver.line.receive is weighted 0.8, out of line with the rest; this is undocumented",
+              "severity": 0.1,
+              "confidence": 0.4,
+              "quote": "'K may never call spirit.app.chatClerver.line.receive', 0.8"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "line.receive (the p2p inbound verb) is exposed but never tested: no test of not-granted, bad seq, bad created, duplicate seq, missing re, publish; the spec does not mention it",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "'line.receive': {"
+        {
+          "script": "spirit/app/chat/engine/script.js",
+          "hash": "883e65c8611999f0c7ca77bce0ce23497a043e638de6b7417385a7cbef2412b8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903344490,
+            "executionTime": 24075,
+            "tokensIn": 12142,
+            "tokensOut": 5551
           },
-          {
-            "sentence": "The spec says a too-large line is refused line-too-large; the test only checks for any code that is not handler-failed",
-            "severity": 0.5,
-            "confidence": 0.9,
-            "quote": "big.body.code !== 'handler-failed'"
-          },
-          {
-            "sentence": "The chat.read before/after paging test is not in the spec",
-            "severity": 0.4,
-            "confidence": 0.9,
-            "quote": "chat.read before a line's UTC time answers the line before it"
-          },
-          {
-            "sentence": "The thousand-line chat.search cap test (MAX_SCANNED_LINES, more:true) is not in the spec",
-            "severity": 0.5,
-            "confidence": 0.9,
-            "quote": "past a thousand lines, chat.search finds the newest needle"
-          },
-          {
-            "sentence": "The not-owner refusal (ownerOnly) is never provoked and not documented",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "function ownerOnly(caller) { if (!caller || caller.owner !== true) throw refused('not-owner'); }"
-          },
-          {
-            "sentence": "The peer-blocked refusal and its 409 code are never tested or documented",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "if (person.blocked === true) throw refused('peer-blocked');"
-          },
-          {
-            "sentence": "The spec says an auth.query confirms the grant; the test calls spirit.grant.get",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "after it, `auth.query` says the key may `chat.line.receive`"
-          },
-          {
-            "sentence": "Blocked peers being skipped by chats.search is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (person && person.blocked === true) return offerRow(i + 1);"
-          },
-          {
-            "sentence": "The store-unavailable and no-answer refusals from grant/contact failures are never provoked or documented",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "if (g.status !== 200 && !already) throw refused('store-unavailable');"
-          },
-          {
-            "sentence": "There is no garbage-argument test: chat.read and chat.search with a missing peer, a non-numeric before/after, or a who that is not me/them",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const before = a.before ? Number(a.before) : 0;"
-          },
-          {
-            "sentence": "The no --state exit path is untested and undocumented",
-            "severity": 0.3,
-            "confidence": 0.8,
-            "quote": "console.error('chat: no --state; the node that starts this names its state folder');"
-          },
-          {
-            "sentence": "The delete and update triggers ('a line written is a line kept') are undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "RAISE(ABORT, 'a line written is a line kept')"
-          },
-          {
-            "sentence": "Delivery (post/round, sent/refused outcome marking, retry queue order, stopping at the first refusal) is untested and undocumented",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (o !== 'sent') return outcome;"
-          },
-          {
-            "sentence": "The unanswered count in chats.search rows is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "unanswered: Number(unanswered)"
-          },
-          {
-            "sentence": "The re (reply) handling in line.write is never exercised: always writer '' and seq 0; the missing-re publish is undocumented",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "publishLine(peer, 0, seq, ans === undefined ? { missing: re } : null);"
-          },
-          {
-            "sentence": "The chats.search answer-room truncation (more) is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "more: res.more || Buffer.byteLength(JSON.stringify(offered), 'utf8') > ANSWER_ROOM"
-          },
-          {
-            "sentence": "In line.write, String(a.to) turns a missing to into 'undefined', so no refusal; there is no test with to absent",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const to = String(a.to);"
-          },
-          {
-            "sentence": "The chat.search empty-text path (probability 1) and the who filter with no text are untested",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "const p = words ? Number(probabilityStringObjectMatch(words, JSON.parse(pair.label))) || 0 : 1;"
-          },
-          {
-            "sentence": "The spec names the verb chat.chats.search and chat.line.receive; the test and script use spirit.app.chat.chats.search",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "it answers `chat.chats.search`"
-          },
-          {
-            "sentence": "The 10 s pending race in line.write is sloppily tested, since refused|pending accepts either outcome; this is undocumented",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "/^(refused|pending)$/.test(String(w1.body.outcome))"
-          },
-          {
-            "sentence": "The 'old chatClerver data is not rescued' claim is not verified by any test",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "*\"No old chat data is rescued\"*"
-          },
-          {
-            "sentence": "The spec claims 'its verbs as api.js lists them'; no test compares the verbs against api.js",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "its verbs as api.js lists them"
-          },
-          {
-            "sentence": "The contact 404 path (unknown key accepted) is relied on but not documented as a behaviour",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "if (r.status === 404) return null;"
-          },
-          {
-            "sentence": "The test that K may never call chatClerver.line.receive is weighted 0.8, out of line with the rest; this is undocumented",
-            "severity": 0.1,
-            "confidence": 0.4,
-            "quote": "'K may never call spirit.app.chatClerver.line.receive', 0.8"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/chat/engine/script.js",
-        "hash": "883e65c8611999f0c7ca77bce0ce23497a043e638de6b7417385a7cbef2412b8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903344490,
-          "executionTime": 24075,
-          "tokensIn": 12142,
-          "tokensOut": 5551
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The line.receive handler is never exercised by any test: no test calls spirit.app.chat.line.receive with a valid or invalid body, so the received-line path is untested.",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "'line.receive': {"
+            },
+            {
+              "sentence": "The doc never describes the lines_kept and lines_unchanged triggers that refuse DELETE and UPDATE on lines, and no test checks them.",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "CREATE TRIGGER IF NOT EXISTS lines_kept BEFORE DELETE ON lines"
+            },
+            {
+              "sentence": "The peer-blocked error code and the blocked-peer branches in line.write and chats.search are never provoked by any test, and the doc does not mention them.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (person.blocked === true) throw refused('peer-blocked');"
+            },
+            {
+              "sentence": "No test calls any verb with garbage arguments such as non-numeric before/after, missing peer, unknown who, or non-string text.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "const before = a.before ? Number(a.before) : 0;"
+            },
+            {
+              "sentence": "The test named 'K may never call chatClerver.line.receive' only reads spirit.grant.get; it never attempts the call, and the doc asks for auth.query, which the test does not use.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "const oldGrant = await X.call('spirit.grant.get', { key: X.K, path: 'spirit.app.chatClerver.line.receive' });"
+            },
+            {
+              "sentence": "Garbage arguments are not tested: a missing a.to becomes the string 'undefined' via String(), so the bad-request check never fires for it.",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "const to = String(a.to);"
+            },
+            {
+              "sentence": "The doc says auth.query shows the grant, but the test queries spirit.grant.get instead.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "after it, `auth.query` says the key may `chat.line.receive`"
+            },
+            {
+              "sentence": "The chats.search branch that skips blocked peers is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (person && person.blocked === true) return offerRow(i + 1);"
+            },
+            {
+              "sentence": "line.receive stores the peer row before validating created, so a refused line still leaves a peer behind; this is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (!getPeer.get(peer)) addPeer.run(peer, received);"
+            },
+            {
+              "sentence": "If contact.get returns 404, line.write proceeds to grant the key anyway; this behaviour is neither documented nor tested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (r.status === 404) return null;"
+            },
+            {
+              "sentence": "The doc does not mention the MAX_SCANNED_LINES cap of 1000 lines, the 10 second ANSWER_BY_MS pending answer, or the 60 second PATIENCE_MS.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const ANSWER_BY_MS = 10000;"
+            },
+            {
+              "sentence": "Error codes such as not-owner, bad-request, not-granted, no-answer, store-unavailable and line-too-large are raised but not listed in the doc; only the 4xx test for missing to and the line-too-large test cover some of them.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "throw refused('store-unavailable');"
+            },
+            {
+              "sentence": "line.write coerces text with String(), so a missing text is stored as the literal 'undefined'; the doc and test do not mention this.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "const text = String(a.text);"
+            },
+            {
+              "sentence": "The test for line-too-large checks only that the code is not handler-failed, not that it is exactly line-too-large as the doc requires.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "big.body.code !== 'handler-failed'"
+            },
+            {
+              "sentence": "The test's 'by them' search expects nothing because nothing was received, but no received line is ever created, so the them branch of chat.search is not really tested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (who === 'them' && Number(r.sent) !== 0) continue;"
+            },
+            {
+              "sentence": "line.receive's created validation and seq validation are never tested with bad values.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (typeof a.created !== 'number' || !isFinite(a.created) || Math.floor(a.created) !== a.created)"
+            },
+            {
+              "sentence": "When the peer post throws, round rejects and line.write fails with a handler error; no test provokes this path and the doc does not describe it.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return spirit.peerPost(to, 'call', bodyOf(l), { patienceMs: PATIENCE_MS }).then(function (got) {"
+            },
+            {
+              "sentence": "chat.read ignores 'before' when 'after' is set, a behaviour that is neither documented nor tested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "? (function* () { for (const r of chatLinesAfter.iterate(String(a.peer), after)) yield linePair(r); })()"
+            },
+            {
+              "sentence": "The doc does not describe chat.read, chat.search, or chats.search request and reply shapes, nor the before/after semantics, though all three are reachable.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const chatLinesAfter = db.prepare('SELECT sent, seq, created, text, received, reWriter, reSeq, refused FROM lines WHERE peer = ? AND created > ? ORDER BY created ASC, seq ASC');"
+            },
+            {
+              "sentence": "The doc's requirement that the too-large line is refused with line-too-large is not checked; the test only checks for a string code.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "typeof big.body.code === 'string'"
+            },
+            {
+              "sentence": "The no-answer error from contact.get for statuses other than 200/404/4xx is untested.",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "if (r.status !== 200 && r.status !== 404) throw refused('no-answer');"
+            },
+            {
+              "sentence": "The before-time test assumes the two lines have distinct created times; if they share the same millisecond the test is flaky, and it does not say so.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const before = labels((await X.call(ID + '.chat.read', { peer: X.K, before: newer.created, after: 0 })).body);"
+            },
+            {
+              "sentence": "The 'more' flag of chat.search depends on MAX_SCANNED_LINES, and the scan cap is only checked indirectly; the test does not check the line count scanned.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (i >= MAX_SCANNED_LINES) { stopped = true; break; }"
+            },
+            {
+              "sentence": "The doc does not describe the pending outcome of line.write when the answer exceeds ANSWER_BY_MS, though the test accepts it.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const late = new Promise(function (resolve) { timer = setTimeout(function () { resolve({ seq: seq, outcome: 'pending' }); }, ANSWER_BY_MS); });"
+            },
+            {
+              "sentence": "The chats.search 'more' result depends on offered size compared to ANSWER_ROOM, which is untested with many peers.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return { items: res.items, more: res.more || Buffer.byteLength(JSON.stringify(offered), 'utf8') > ANSWER_ROOM };"
+            },
+            {
+              "sentence": "The static check for the engine's code uses only the literal 'line.write' and does not verify that the other verbs are present.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "return (/'line\\.write'/).test(X.src) ? true : false;"
+            },
+            {
+              "sentence": "The static code checks (no held, no contact.accept) use a regex after stripping comments, which can misjudge code containing // inside strings; the doc does not mention this limitation.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return !/\\bheld\\b/.test(X.src) ? true : false;"
+            },
+            {
+              "sentence": "newestOf breaks ties by sent ASC, a tie-break that no test covers and the doc does not describe.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "ORDER BY created DESC, sent ASC LIMIT 1"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The line.receive handler is never exercised by any test: no test calls spirit.app.chat.line.receive with a valid or invalid body, so the received-line path is untested.",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "'line.receive': {"
+        {
+          "script": "spirit/app/chat/engine/script.js",
+          "hash": "883e65c8611999f0c7ca77bce0ce23497a043e638de6b7417385a7cbef2412b8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796887338737,
+            "executionTime": 23853,
+            "tokensIn": 12142,
+            "tokensOut": 5326
           },
-          {
-            "sentence": "The doc never describes the lines_kept and lines_unchanged triggers that refuse DELETE and UPDATE on lines, and no test checks them.",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "CREATE TRIGGER IF NOT EXISTS lines_kept BEFORE DELETE ON lines"
-          },
-          {
-            "sentence": "The peer-blocked error code and the blocked-peer branches in line.write and chats.search are never provoked by any test, and the doc does not mention them.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (person.blocked === true) throw refused('peer-blocked');"
-          },
-          {
-            "sentence": "No test calls any verb with garbage arguments such as non-numeric before/after, missing peer, unknown who, or non-string text.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "const before = a.before ? Number(a.before) : 0;"
-          },
-          {
-            "sentence": "The test named 'K may never call chatClerver.line.receive' only reads spirit.grant.get; it never attempts the call, and the doc asks for auth.query, which the test does not use.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "const oldGrant = await X.call('spirit.grant.get', { key: X.K, path: 'spirit.app.chatClerver.line.receive' });"
-          },
-          {
-            "sentence": "Garbage arguments are not tested: a missing a.to becomes the string 'undefined' via String(), so the bad-request check never fires for it.",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "const to = String(a.to);"
-          },
-          {
-            "sentence": "The doc says auth.query shows the grant, but the test queries spirit.grant.get instead.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "after it, `auth.query` says the key may `chat.line.receive`"
-          },
-          {
-            "sentence": "The chats.search branch that skips blocked peers is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (person && person.blocked === true) return offerRow(i + 1);"
-          },
-          {
-            "sentence": "line.receive stores the peer row before validating created, so a refused line still leaves a peer behind; this is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (!getPeer.get(peer)) addPeer.run(peer, received);"
-          },
-          {
-            "sentence": "If contact.get returns 404, line.write proceeds to grant the key anyway; this behaviour is neither documented nor tested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (r.status === 404) return null;"
-          },
-          {
-            "sentence": "The doc does not mention the MAX_SCANNED_LINES cap of 1000 lines, the 10 second ANSWER_BY_MS pending answer, or the 60 second PATIENCE_MS.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const ANSWER_BY_MS = 10000;"
-          },
-          {
-            "sentence": "Error codes such as not-owner, bad-request, not-granted, no-answer, store-unavailable and line-too-large are raised but not listed in the doc; only the 4xx test for missing to and the line-too-large test cover some of them.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "throw refused('store-unavailable');"
-          },
-          {
-            "sentence": "line.write coerces text with String(), so a missing text is stored as the literal 'undefined'; the doc and test do not mention this.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "const text = String(a.text);"
-          },
-          {
-            "sentence": "The test for line-too-large checks only that the code is not handler-failed, not that it is exactly line-too-large as the doc requires.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "big.body.code !== 'handler-failed'"
-          },
-          {
-            "sentence": "The test's 'by them' search expects nothing because nothing was received, but no received line is ever created, so the them branch of chat.search is not really tested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (who === 'them' && Number(r.sent) !== 0) continue;"
-          },
-          {
-            "sentence": "line.receive's created validation and seq validation are never tested with bad values.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (typeof a.created !== 'number' || !isFinite(a.created) || Math.floor(a.created) !== a.created)"
-          },
-          {
-            "sentence": "When the peer post throws, round rejects and line.write fails with a handler error; no test provokes this path and the doc does not describe it.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return spirit.peerPost(to, 'call', bodyOf(l), { patienceMs: PATIENCE_MS }).then(function (got) {"
-          },
-          {
-            "sentence": "chat.read ignores 'before' when 'after' is set, a behaviour that is neither documented nor tested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "? (function* () { for (const r of chatLinesAfter.iterate(String(a.peer), after)) yield linePair(r); })()"
-          },
-          {
-            "sentence": "The doc does not describe chat.read, chat.search, or chats.search request and reply shapes, nor the before/after semantics, though all three are reachable.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const chatLinesAfter = db.prepare('SELECT sent, seq, created, text, received, reWriter, reSeq, refused FROM lines WHERE peer = ? AND created > ? ORDER BY created ASC, seq ASC');"
-          },
-          {
-            "sentence": "The doc's requirement that the too-large line is refused with line-too-large is not checked; the test only checks for a string code.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "typeof big.body.code === 'string'"
-          },
-          {
-            "sentence": "The no-answer error from contact.get for statuses other than 200/404/4xx is untested.",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "if (r.status !== 200 && r.status !== 404) throw refused('no-answer');"
-          },
-          {
-            "sentence": "The before-time test assumes the two lines have distinct created times; if they share the same millisecond the test is flaky, and it does not say so.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const before = labels((await X.call(ID + '.chat.read', { peer: X.K, before: newer.created, after: 0 })).body);"
-          },
-          {
-            "sentence": "The 'more' flag of chat.search depends on MAX_SCANNED_LINES, and the scan cap is only checked indirectly; the test does not check the line count scanned.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (i >= MAX_SCANNED_LINES) { stopped = true; break; }"
-          },
-          {
-            "sentence": "The doc does not describe the pending outcome of line.write when the answer exceeds ANSWER_BY_MS, though the test accepts it.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const late = new Promise(function (resolve) { timer = setTimeout(function () { resolve({ seq: seq, outcome: 'pending' }); }, ANSWER_BY_MS); });"
-          },
-          {
-            "sentence": "The chats.search 'more' result depends on offered size compared to ANSWER_ROOM, which is untested with many peers.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return { items: res.items, more: res.more || Buffer.byteLength(JSON.stringify(offered), 'utf8') > ANSWER_ROOM };"
-          },
-          {
-            "sentence": "The static check for the engine's code uses only the literal 'line.write' and does not verify that the other verbs are present.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "return (/'line\\.write'/).test(X.src) ? true : false;"
-          },
-          {
-            "sentence": "The static code checks (no held, no contact.accept) use a regex after stripping comments, which can misjudge code containing // inside strings; the doc does not mention this limitation.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return !/\\bheld\\b/.test(X.src) ? true : false;"
-          },
-          {
-            "sentence": "newestOf breaks ties by sent ASC, a tie-break that no test covers and the doc does not describe.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "ORDER BY created DESC, sent ASC LIMIT 1"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/chat/engine/script.js",
-        "hash": "883e65c8611999f0c7ca77bce0ce23497a043e638de6b7417385a7cbef2412b8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796887338737,
-          "executionTime": 23853,
-          "tokensIn": 12142,
-          "tokensOut": 5326
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The 'too large' test only checks that the code is a string other than 'handler-failed', so it does not verify the 'line-too-large' refusal the spec requires.",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "typeof big.body.code === 'string' && big.body.code !== 'handler-failed'"
-          },
-          {
-            "sentence": "The line.receive verb is exposed but never called with garbage or invalid arguments in the tests (seq 0, NaN, non-integer created).",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (!(seq > 0)) throw refused('bad-request', 'a line needs its seq, a number above 0');"
-          },
-          {
-            "sentence": "The spec says a line is granted by auth.query, but the test checks spirit.grant.get instead, so the doc misdescribes the test.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "after it, `auth.query` says the key may `chat.line.receive`"
-          },
-          {
-            "sentence": "line.write does not validate text or re; String(undefined) and NaN seq are accepted silently, and no test covers garbage arguments to line.write.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "const text = String(a.text);"
-          },
-          {
-            "sentence": "The peer-blocked refusal with status 409 is declared in codes but no test provokes it, and the doc does not mention it.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "'peer-blocked': { status: 409, text: 'that peer is blocked on this node' }"
-          },
-          {
-            "sentence": "The created-time validation in line.receive runs after addPeer, so a rejected line still creates a peer row; this side effect is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (!getPeer.get(peer)) addPeer.run(peer, received);"
-          },
-          {
-            "sentence": "The 'bad-request' refusal from contact.get 4xx is not tested beyond the empty to case, and the 'no-answer' and 'store-unavailable' refusals are never provoked.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!person) throw refused('no-answer');"
-          },
-          {
-            "sentence": "The database triggers lines_kept and lines_unchanged enforce the 'a line written is kept' rule, but no test checks DELETE or UPDATE is refused and the doc does not mention them.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "CREATE TRIGGER IF NOT EXISTS lines_kept BEFORE DELETE ON lines"
-          },
-          {
-            "sentence": "The test for past-a-thousand-lines covers chat.search cap and more flag, but the MAX_SCANNED_LINES limit of 1000 is not in the spec.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const MAX_SCANNED_LINES = 1000;"
-          },
-          {
-            "sentence": "The chat.search 'more' flag and the chats.search truncation (ANSWER_ROOM) are not tested for chats.search at all.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (Buffer.byteLength(JSON.stringify(offered), 'utf8') > ANSWER_ROOM) return null;"
-          },
-          {
-            "sentence": "chats.search filtering of blocked peers via offerRow is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (person && person.blocked === true) return offerRow(i + 1);"
-          },
-          {
-            "sentence": "The answered() reply linking (writer equals SELF_KEY or peer) and the missing-reply path are untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const sent = re.writer === SELF_KEY ? 1 : re.writer === peer ? 0 : -1;"
-          },
-          {
-            "sentence": "The 'chat.db started empty' requirement is only checked for file existence, never that the database is empty of lines or peers.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return fs.existsSync(path.join(X.state, 'chat.db')) ? true : false;"
-          },
-          {
-            "sentence": "The doc's 'No old chat data is rescued' claim is not verified by any test.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "\"No old chat data is rescued\""
-          },
-          {
-            "sentence": "The store-unavailable branch of line.write is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (g.status !== 200 && !already) throw refused('store-unavailable');"
-          },
-          {
-            "sentence": "The chat.read before/after test name is not in the spec requirements, and the 'before' plus 'after' precedence is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "? (function* () { for (const r of chatLinesAfter.iterate(String(a.peer), after))"
-          },
-          {
-            "sentence": "The 'pending' outcome after the 10s ANSWER_BY_MS race is accepted without distinguishing it from refused, so the test is sloppy about the timing path.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "/^(refused|pending)$/.test(String(w1.body.outcome))"
-          },
-          {
-            "sentence": "The spirit.eventStream publishing of lines is an exported behaviour of the script but is not documented in the doc.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "spirit.eventStream.publish(Object.assign({ line: lineOf(r) }, extra || {}));"
-          },
-          {
-            "sentence": "The chat.read and chat.search verbs and the line.receive verb are reachable through the exposed interface but the doc's requirements list does not describe their contracts.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "'chat.read': {"
-          },
-          {
-            "sentence": "The peers table and peerRows unanswered counting are undocumented and untested for correctness.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const unanswered = last ? unansweredSince.get(p.peer, last).n : allReceived.get(p.peer).n;"
-          },
-          {
-            "sentence": "The 'no chatClerver verb' test only checks chatClerver.chats.search, not chatClerver.line.receive, so the verb removal claim is partially verified.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const old = await X.call('chatClerver.chats.search', {});"
-          },
-          {
-            "sentence": "The round() queue stops at the first non-sent outcome, so later unsent lines remain unsent; this behaviour is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (o !== 'sent') return outcome;"
-          },
-          {
-            "sentence": "The chat.read before test depends on created timestamps being distinct and tie-breaks by seq, so it can be flaky with equal timestamps.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "ORDER BY created DESC, seq DESC"
-          },
-          {
-            "sentence": "The chat marked unsent check accepts any non-empty refused value, not the specific expected state.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "&& !!lines[0].refused ? true : false;"
-          },
-          {
-            "sentence": "The WAL journal mode and busy_timeout pragmas are undocumented in the doc.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "db.exec('PRAGMA journal_mode=WAL');"
-          },
-          {
-            "sentence": "The no-held and no-contact.accept tests scan the source with regexes after stripping comments, which is a weak check that a held path does not exist at runtime.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return !/\\bheld\\b/.test(X.src) ? true : false;"
-          },
-          {
-            "sentence": "The chats.search test checks only zero and one chat, not ordering by newest line as the newestFirst function implies.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return rows.length === 1 && rows[0].peer === X.K"
-          },
-          {
-            "sentence": "The chat.search who filter with a value other than me or them is silently treated as both, and that is untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (who === 'me' && Number(r.sent) !== 1) continue;"
-          },
-          {
-            "sentence": "The newestFirst helper's stopped and room logic is not exercised with a bounded probability result in tests beyond a single case.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (bytes > room) { stopped = true; break; }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The 'too large' test only checks that the code is a string other than 'handler-failed', so it does not verify the 'line-too-large' refusal the spec requires.",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "typeof big.body.code === 'string' && big.body.code !== 'handler-failed'"
+            },
+            {
+              "sentence": "The line.receive verb is exposed but never called with garbage or invalid arguments in the tests (seq 0, NaN, non-integer created).",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "if (!(seq > 0)) throw refused('bad-request', 'a line needs its seq, a number above 0');"
+            },
+            {
+              "sentence": "The spec says a line is granted by auth.query, but the test checks spirit.grant.get instead, so the doc misdescribes the test.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "after it, `auth.query` says the key may `chat.line.receive`"
+            },
+            {
+              "sentence": "line.write does not validate text or re; String(undefined) and NaN seq are accepted silently, and no test covers garbage arguments to line.write.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "const text = String(a.text);"
+            },
+            {
+              "sentence": "The peer-blocked refusal with status 409 is declared in codes but no test provokes it, and the doc does not mention it.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "'peer-blocked': { status: 409, text: 'that peer is blocked on this node' }"
+            },
+            {
+              "sentence": "The created-time validation in line.receive runs after addPeer, so a rejected line still creates a peer row; this side effect is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (!getPeer.get(peer)) addPeer.run(peer, received);"
+            },
+            {
+              "sentence": "The 'bad-request' refusal from contact.get 4xx is not tested beyond the empty to case, and the 'no-answer' and 'store-unavailable' refusals are never provoked.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!person) throw refused('no-answer');"
+            },
+            {
+              "sentence": "The database triggers lines_kept and lines_unchanged enforce the 'a line written is kept' rule, but no test checks DELETE or UPDATE is refused and the doc does not mention them.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "CREATE TRIGGER IF NOT EXISTS lines_kept BEFORE DELETE ON lines"
+            },
+            {
+              "sentence": "The test for past-a-thousand-lines covers chat.search cap and more flag, but the MAX_SCANNED_LINES limit of 1000 is not in the spec.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const MAX_SCANNED_LINES = 1000;"
+            },
+            {
+              "sentence": "The chat.search 'more' flag and the chats.search truncation (ANSWER_ROOM) are not tested for chats.search at all.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (Buffer.byteLength(JSON.stringify(offered), 'utf8') > ANSWER_ROOM) return null;"
+            },
+            {
+              "sentence": "chats.search filtering of blocked peers via offerRow is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (person && person.blocked === true) return offerRow(i + 1);"
+            },
+            {
+              "sentence": "The answered() reply linking (writer equals SELF_KEY or peer) and the missing-reply path are untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const sent = re.writer === SELF_KEY ? 1 : re.writer === peer ? 0 : -1;"
+            },
+            {
+              "sentence": "The 'chat.db started empty' requirement is only checked for file existence, never that the database is empty of lines or peers.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return fs.existsSync(path.join(X.state, 'chat.db')) ? true : false;"
+            },
+            {
+              "sentence": "The doc's 'No old chat data is rescued' claim is not verified by any test.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "\"No old chat data is rescued\""
+            },
+            {
+              "sentence": "The store-unavailable branch of line.write is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (g.status !== 200 && !already) throw refused('store-unavailable');"
+            },
+            {
+              "sentence": "The chat.read before/after test name is not in the spec requirements, and the 'before' plus 'after' precedence is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "? (function* () { for (const r of chatLinesAfter.iterate(String(a.peer), after))"
+            },
+            {
+              "sentence": "The 'pending' outcome after the 10s ANSWER_BY_MS race is accepted without distinguishing it from refused, so the test is sloppy about the timing path.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "/^(refused|pending)$/.test(String(w1.body.outcome))"
+            },
+            {
+              "sentence": "The spirit.eventStream publishing of lines is an exported behaviour of the script but is not documented in the doc.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "spirit.eventStream.publish(Object.assign({ line: lineOf(r) }, extra || {}));"
+            },
+            {
+              "sentence": "The chat.read and chat.search verbs and the line.receive verb are reachable through the exposed interface but the doc's requirements list does not describe their contracts.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "'chat.read': {"
+            },
+            {
+              "sentence": "The peers table and peerRows unanswered counting are undocumented and untested for correctness.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const unanswered = last ? unansweredSince.get(p.peer, last).n : allReceived.get(p.peer).n;"
+            },
+            {
+              "sentence": "The 'no chatClerver verb' test only checks chatClerver.chats.search, not chatClerver.line.receive, so the verb removal claim is partially verified.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const old = await X.call('chatClerver.chats.search', {});"
+            },
+            {
+              "sentence": "The round() queue stops at the first non-sent outcome, so later unsent lines remain unsent; this behaviour is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (o !== 'sent') return outcome;"
+            },
+            {
+              "sentence": "The chat.read before test depends on created timestamps being distinct and tie-breaks by seq, so it can be flaky with equal timestamps.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "ORDER BY created DESC, seq DESC"
+            },
+            {
+              "sentence": "The chat marked unsent check accepts any non-empty refused value, not the specific expected state.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "&& !!lines[0].refused ? true : false;"
+            },
+            {
+              "sentence": "The WAL journal mode and busy_timeout pragmas are undocumented in the doc.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "db.exec('PRAGMA journal_mode=WAL');"
+            },
+            {
+              "sentence": "The no-held and no-contact.accept tests scan the source with regexes after stripping comments, which is a weak check that a held path does not exist at runtime.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return !/\\bheld\\b/.test(X.src) ? true : false;"
+            },
+            {
+              "sentence": "The chats.search test checks only zero and one chat, not ordering by newest line as the newestFirst function implies.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return rows.length === 1 && rows[0].peer === X.K"
+            },
+            {
+              "sentence": "The chat.search who filter with a value other than me or them is silently treated as both, and that is untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (who === 'me' && Number(r.sent) !== 1) continue;"
+            },
+            {
+              "sentence": "The newestFirst helper's stopped and room logic is not exercised with a bounded probability result in tests beyond a single case.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (bytes > room) { stopped = true; break; }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

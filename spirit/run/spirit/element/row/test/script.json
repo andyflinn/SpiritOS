@@ -1,131 +1,133 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/row/script.js",
-        "hash": "2f2924874f6d922f507125dd4a97dcd03e2db283f92a67ab25b1cfb41ab5e21a",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906538607,
-          "executionTime": 27976,
-          "tokensIn": 8044,
-          "tokensOut": 6106
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create or apply with garbage arguments such as a string or a number; only undefined and null are tried",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "var p = parts || {};"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/row/script.js",
+          "hash": "2f2924874f6d922f507125dd4a97dcd03e2db283f92a67ab25b1cfb41ab5e21a",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906538607,
+            "executionTime": 27976,
+            "tokensIn": 8044,
+            "tokensOut": 6106
           },
-          {
-            "sentence": "The release path (last element leaves, release is called, next add re-subscribes) is never exercised, and the doc's goal/G41.27 claim is unverified",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "if (typeof release === 'function') release();"
-          },
-          {
-            "sentence": "The 'apply after destroy changes nothing and paints nothing' test mounts a host on g1, but g1 has no fields, so no paint could ever happen; the paint claim is not really tested",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "return (g1.row.name === undefined && hg.writes === before) ? true : false;"
-          },
-          {
-            "sentence": "The doc says a throwing paint 'nothing else is lost', but the test only checks the throwing cell and not that the other cells keep their html",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return (cells[4].html === '') ? true : false;"
-          },
-          {
-            "sentence": "The row is described as a copy, but only a shallow Object.assign is made; nested objects are shared with the caller and untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "row: Object.assign({}, p.row || {}),"
-          },
-          {
-            "sentence": "apply with a non-object (e.g. a string) enumerates its indices and writes them into row; untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "Object.keys(changes).forEach(function (k) {"
-          },
-          {
-            "sentence": "The doc's claim that after destroy mount hosts are dropped is never tested, since the test writes no field to the host",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "hosts = null;"
-          },
-          {
-            "sentence": "apply uses identity comparison, so object or NaN values always repaint, contradicting the doc's 'equal value repaints nothing' rule; untested",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (el.row[k] !== changes[k]) {"
-          },
-          {
-            "sentence": "A synchronous throw from expand propagates out of expandInfo and leaves expanded null, so it retries; this error path is neither tested nor documented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "expanded = Promise.resolve(typeof p.expand === 'function' ? p.expand(el) : null);"
-          },
-          {
-            "sentence": "The 'index without subscribe still adds' test only checks that nothing throws and never verifies the element was registered",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "try { const plain = R.index(); plain.add('k', {}); } catch (err) { threw = err; }"
-          },
-          {
-            "sentence": "A synchronous throw from an action's run escapes act instead of becoming a rejection; untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "return Promise.resolve(a.run(el, ctx || {}));"
-          },
-          {
-            "sentence": "key is coerced with String(p.key || ''), so a key of 0 becomes an empty string; untested and contrary to the plain 'key is text' claim",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "key: String(p.key || ''),"
-          },
-          {
-            "sentence": "Tests depend on shared state from earlier tests (d, x1, x2, v, seen), so they fail or pass depending on order and are sloppily isolated",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (x1 === x2 && v.long === 'e!') ? true : false;"
-          },
-          {
-            "sentence": "If subscribe throws on the first add, subscribed stays true and the throw escapes add; untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "if (!subscribed && typeof subscribe === 'function') { subscribed = true; release = subscribe(idx); }"
-          },
-          {
-            "sentence": "The 'missing ctx' test relies on seen set by a previous test rather than its own call setup",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "return (seen[1] && typeof seen[1] === 'object' && Object.keys(seen[1]).length === 0) ? true : false;"
-          },
-          {
-            "sentence": "mount called with no hosts argument (hosts reset to null) is untested",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "hosts = h || null;"
-          },
-          {
-            "sentence": "paint receives the live el.row, so a paint can mutate the stored row; undocumented",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "f.paint(el.row)"
-          },
-          {
-            "sentence": "Duplicate action names silently resolve to the first match; untested and undocumented",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var a = actions.filter(function (x) { return x.name === name; })[0];"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create or apply with garbage arguments such as a string or a number; only undefined and null are tried",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "var p = parts || {};"
+            },
+            {
+              "sentence": "The release path (last element leaves, release is called, next add re-subscribes) is never exercised, and the doc's goal/G41.27 claim is unverified",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "if (typeof release === 'function') release();"
+            },
+            {
+              "sentence": "The 'apply after destroy changes nothing and paints nothing' test mounts a host on g1, but g1 has no fields, so no paint could ever happen; the paint claim is not really tested",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "return (g1.row.name === undefined && hg.writes === before) ? true : false;"
+            },
+            {
+              "sentence": "The doc says a throwing paint 'nothing else is lost', but the test only checks the throwing cell and not that the other cells keep their html",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return (cells[4].html === '') ? true : false;"
+            },
+            {
+              "sentence": "The row is described as a copy, but only a shallow Object.assign is made; nested objects are shared with the caller and untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "row: Object.assign({}, p.row || {}),"
+            },
+            {
+              "sentence": "apply with a non-object (e.g. a string) enumerates its indices and writes them into row; untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "Object.keys(changes).forEach(function (k) {"
+            },
+            {
+              "sentence": "The doc's claim that after destroy mount hosts are dropped is never tested, since the test writes no field to the host",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "hosts = null;"
+            },
+            {
+              "sentence": "apply uses identity comparison, so object or NaN values always repaint, contradicting the doc's 'equal value repaints nothing' rule; untested",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (el.row[k] !== changes[k]) {"
+            },
+            {
+              "sentence": "A synchronous throw from expand propagates out of expandInfo and leaves expanded null, so it retries; this error path is neither tested nor documented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "expanded = Promise.resolve(typeof p.expand === 'function' ? p.expand(el) : null);"
+            },
+            {
+              "sentence": "The 'index without subscribe still adds' test only checks that nothing throws and never verifies the element was registered",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "try { const plain = R.index(); plain.add('k', {}); } catch (err) { threw = err; }"
+            },
+            {
+              "sentence": "A synchronous throw from an action's run escapes act instead of becoming a rejection; untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "return Promise.resolve(a.run(el, ctx || {}));"
+            },
+            {
+              "sentence": "key is coerced with String(p.key || ''), so a key of 0 becomes an empty string; untested and contrary to the plain 'key is text' claim",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "key: String(p.key || ''),"
+            },
+            {
+              "sentence": "Tests depend on shared state from earlier tests (d, x1, x2, v, seen), so they fail or pass depending on order and are sloppily isolated",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (x1 === x2 && v.long === 'e!') ? true : false;"
+            },
+            {
+              "sentence": "If subscribe throws on the first add, subscribed stays true and the throw escapes add; untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "if (!subscribed && typeof subscribe === 'function') { subscribed = true; release = subscribe(idx); }"
+            },
+            {
+              "sentence": "The 'missing ctx' test relies on seen set by a previous test rather than its own call setup",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "return (seen[1] && typeof seen[1] === 'object' && Object.keys(seen[1]).length === 0) ? true : false;"
+            },
+            {
+              "sentence": "mount called with no hosts argument (hosts reset to null) is untested",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "hosts = h || null;"
+            },
+            {
+              "sentence": "paint receives the live el.row, so a paint can mutate the stored row; undocumented",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "f.paint(el.row)"
+            },
+            {
+              "sentence": "Duplicate action names silently resolve to the first match; untested and undocumented",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var a = actions.filter(function (x) { return x.name === name; })[0];"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

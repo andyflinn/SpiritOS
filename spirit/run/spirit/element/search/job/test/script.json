@@ -1,155 +1,157 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/job/script.js",
-        "hash": "96736af29c94d3323862c04c58d30983288eee81abff4f5c2a999fca3ee4d4be",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907822613,
-          "executionTime": 17334,
-          "tokensIn": 3573,
-          "tokensOut": 3821
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create with a missing or non-element container; script will throw on container.appendChild.",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "module.exports = { create: function (container, options) { var root = createJobSelector(options); container.appendChild(root); return root; } };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/job/script.js",
+          "hash": "96736af29c94d3323862c04c58d30983288eee81abff4f5c2a999fca3ee4d4be",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907822613,
+            "executionTime": 17334,
+            "tokensIn": 3573,
+            "tokensOut": 3821
           },
-          {
-            "sentence": "Options face, placeholder and pick are forwarded to the list but no test checks they arrive, and the doc never mentions them.",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "made = ANSWER['spirit/element/search/job/list/script.js'].create(root, { open: o.open, face: o.face, placeholder: o.placeholder, pick: o.pick });"
-          },
-          {
-            "sentence": "Doc says the selector places itself at spirit.required.spirit.element.search.job, but the script never touches that path and the test checks spirit.element.search.job.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "`spirit.required.spirit.element.search.job`, with a create."
-          },
-          {
-            "sentence": "No test passes undefined or non-object options, or a null options object, to create.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "var o = options || {};"
-          },
-          {
-            "sentence": "If the list module fails to load, the promise chain rejects unhandled; no test provokes or documents this error path.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "Promise.resolve(keepAnswer('spirit/element/search/job/list/script.js')).then(function () {"
-          },
-          {
-            "sentence": "Tests share global state (lists, required, made, box, list) and later tests return false or pass on stale values from earlier tests, a sloppiness the doc does not record.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "if (!lists) return false;"
-          },
-          {
-            "sentence": "Doc claims the list is judged in its own folder (../job/test/), but the test file never references that folder or any list test.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "the list is judged in its own folder (`../job/test/`)."
-          },
-          {
-            "sentence": "keepAnswer swallows the load rejection silently, so a missing list fails with an unhandled TypeError on ANSWER[...].create, undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "Calling root.destroy() twice is not tested; the second call's removeChild and made handling are unverified.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "if (root.parentNode) root.parentNode.removeChild(root);"
-          },
-          {
-            "sentence": "The first test returns true whenever the file exists and never asserts that the selector actually loaded, so it passes without checking anything.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "PAGE_LOAD.runAsPage(FILE, null, SRC);\n  await settle();"
-          },
-          {
-            "sentence": "Tests replace global.window and global.document and never restore them, leaking state into other test files.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "global.document = { createElement: element };"
-          },
-          {
-            "sentence": "Test 'a selector destroyed before its list is here' depends on list already existing from the prior test, so it is order-dependent and not independent.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "test.run('a selector destroyed before its list is here draws no list', 0.2, async function () {\n  if (!list) return false;"
-          },
-          {
-            "sentence": "No test checks that a single selector creates exactly one list before the destroy-early case; the 'second list' break in the doc is only indirectly covered.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "return lists.length === 1 ? true : false;"
-          },
-          {
-            "sentence": "The root's className and overflow style are set by the script but are not documented or tested.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "root.className = 'job-selector fill';\n    root.style.overflow = 'hidden';"
-          },
-          {
-            "sentence": "The test for drawing into the root checks only host identity and open, not that the list is the only child drawn into root.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return !!list && list.host === root && list.o.open === open ? true : false;"
-          },
-          {
-            "sentence": "Each create call re-requires the list module; repeated creates and their shared ANSWER reuse are untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "made = ANSWER['spirit/element/search/job/list/script.js'].create("
-          },
-          {
-            "sentence": "Doc lists breaking attempts but the test never checks that a second create does not replace or double-draw the list, leaving the 'second list' break unverified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "A selector that is a second list, or draws its list anywhere but its root."
-          },
-          {
-            "sentence": "The gone flag path is tested only for the early destroy case; a destroy occurring after the list resolves but before the then callback runs is untested.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "if (gone) return;"
-          },
-          {
-            "sentence": "The doc's 'requires its own list' requirement is checked only as indexOf presence, not that it is required exactly once.",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "return required.indexOf('spirit/element/search/job/list/script.js') !== -1 ? true : false;"
-          },
-          {
-            "sentence": "The root.destroy override is an exposed item on the returned root; the doc mentions destroy but not that it replaces any existing destroy.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "root.destroy = function () {"
-          },
-          {
-            "sentence": "Doc says the selector draws its list only into its root, but the test does not verify that the root has no other children besides the list.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "its list is drawn into its root, the mounter's open handed on, where a job's detail opens"
-          },
-          {
-            "sentence": "The early-destroy test's late selector is never checked for a stray root in its own container, so cleanup of its container is unverified.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const late = made.create(element('div'), {});"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create with a missing or non-element container; script will throw on container.appendChild.",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "module.exports = { create: function (container, options) { var root = createJobSelector(options); container.appendChild(root); return root; } };"
+            },
+            {
+              "sentence": "Options face, placeholder and pick are forwarded to the list but no test checks they arrive, and the doc never mentions them.",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "made = ANSWER['spirit/element/search/job/list/script.js'].create(root, { open: o.open, face: o.face, placeholder: o.placeholder, pick: o.pick });"
+            },
+            {
+              "sentence": "Doc says the selector places itself at spirit.required.spirit.element.search.job, but the script never touches that path and the test checks spirit.element.search.job.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "`spirit.required.spirit.element.search.job`, with a create."
+            },
+            {
+              "sentence": "No test passes undefined or non-object options, or a null options object, to create.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "var o = options || {};"
+            },
+            {
+              "sentence": "If the list module fails to load, the promise chain rejects unhandled; no test provokes or documents this error path.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "Promise.resolve(keepAnswer('spirit/element/search/job/list/script.js')).then(function () {"
+            },
+            {
+              "sentence": "Tests share global state (lists, required, made, box, list) and later tests return false or pass on stale values from earlier tests, a sloppiness the doc does not record.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "if (!lists) return false;"
+            },
+            {
+              "sentence": "Doc claims the list is judged in its own folder (../job/test/), but the test file never references that folder or any list test.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "the list is judged in its own folder (`../job/test/`)."
+            },
+            {
+              "sentence": "keepAnswer swallows the load rejection silently, so a missing list fails with an unhandled TypeError on ANSWER[...].create, undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "Calling root.destroy() twice is not tested; the second call's removeChild and made handling are unverified.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "if (root.parentNode) root.parentNode.removeChild(root);"
+            },
+            {
+              "sentence": "The first test returns true whenever the file exists and never asserts that the selector actually loaded, so it passes without checking anything.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "PAGE_LOAD.runAsPage(FILE, null, SRC);\n  await settle();"
+            },
+            {
+              "sentence": "Tests replace global.window and global.document and never restore them, leaking state into other test files.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "global.document = { createElement: element };"
+            },
+            {
+              "sentence": "Test 'a selector destroyed before its list is here' depends on list already existing from the prior test, so it is order-dependent and not independent.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "test.run('a selector destroyed before its list is here draws no list', 0.2, async function () {\n  if (!list) return false;"
+            },
+            {
+              "sentence": "No test checks that a single selector creates exactly one list before the destroy-early case; the 'second list' break in the doc is only indirectly covered.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "return lists.length === 1 ? true : false;"
+            },
+            {
+              "sentence": "The root's className and overflow style are set by the script but are not documented or tested.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "root.className = 'job-selector fill';\n    root.style.overflow = 'hidden';"
+            },
+            {
+              "sentence": "The test for drawing into the root checks only host identity and open, not that the list is the only child drawn into root.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return !!list && list.host === root && list.o.open === open ? true : false;"
+            },
+            {
+              "sentence": "Each create call re-requires the list module; repeated creates and their shared ANSWER reuse are untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "made = ANSWER['spirit/element/search/job/list/script.js'].create("
+            },
+            {
+              "sentence": "Doc lists breaking attempts but the test never checks that a second create does not replace or double-draw the list, leaving the 'second list' break unverified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "A selector that is a second list, or draws its list anywhere but its root."
+            },
+            {
+              "sentence": "The gone flag path is tested only for the early destroy case; a destroy occurring after the list resolves but before the then callback runs is untested.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "if (gone) return;"
+            },
+            {
+              "sentence": "The doc's 'requires its own list' requirement is checked only as indexOf presence, not that it is required exactly once.",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "return required.indexOf('spirit/element/search/job/list/script.js') !== -1 ? true : false;"
+            },
+            {
+              "sentence": "The root.destroy override is an exposed item on the returned root; the doc mentions destroy but not that it replaces any existing destroy.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "root.destroy = function () {"
+            },
+            {
+              "sentence": "Doc says the selector draws its list only into its root, but the test does not verify that the root has no other children besides the list.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "its list is drawn into its root, the mounter's open handed on, where a job's detail opens"
+            },
+            {
+              "sentence": "The early-destroy test's late selector is never checked for a stray root in its own container, so cleanup of its container is unverified.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const late = made.create(element('div'), {});"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

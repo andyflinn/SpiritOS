@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/fs/filter/live/script.js",
-        "hash": "07c4a197e17a862ca3304c4fd2b0de6e3ed385d477da82e1b756210c92151621",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908818122,
-          "executionTime": 18417,
-          "tokensIn": 2622,
-          "tokensOut": 4081
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls live with garbage dir arguments (undefined, null, number, empty string), so the String(dir || '') guard is unverified.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "if (!/^spirit\\/app\\/[^/]+$/.test(String(dir || ''))) return false;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/fs/filter/live/script.js",
+          "hash": "07c4a197e17a862ca3304c4fd2b0de6e3ed385d477da82e1b756210c92151621",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908818122,
+            "executionTime": 18417,
+            "tokensIn": 2622,
+            "tokensOut": 4081
           },
-          {
-            "sentence": "The doc says the state file is spirit/state/<app>/node.json, but the script reads spirit/state/app/<name>/node.json via statePath, which the tests confirm.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "const text = read(spirit.statePath(String(dir)) + '/node.json');"
-          },
-          {
-            "sentence": "Path traversal is not rejected or tested: 'spirit/app/..' matches the regex and makes read resolve to spirit/state/node.json.",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "if (!/^spirit\\/app\\/[^/]+$/.test(String(dir || ''))) return false;"
-          },
-          {
-            "sentence": "The script depends on the global spirit object (spirit.statePath) without requiring it, and the doc does not mention this dependency.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const text = read(spirit.statePath(String(dir)) + '/node.json');"
-          },
-          {
-            "sentence": "The doc claims the function is 'a function of the shape the fs cache's writer asks it with', but no test exercises the writer or its calling shape.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "The checks: it is a function of the shape the fs cache's writer asks it with"
-          },
-          {
-            "sentence": "Read errors are not tested: if read throws, live propagates the exception, and no test checks that.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const text = read(spirit.statePath(String(dir)) + '/node.json');"
-          },
-          {
-            "sentence": "Only the strict boolean true makes an app live; values like \"true\", 1, or nested objects are not tested, and the doc does not say so.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return JSON.parse(String(text)).active === true;"
-          },
-          {
-            "sentence": "The first test spawns a child process with a 20 second timeout, an undocumented and slow approach that makes the test fragile.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const r = require('child_process').spawnSync(process.execPath, ['-e',"
-          },
-          {
-            "sentence": "A trailing slash or extra path segment is handled by the regex, but no test covers 'spirit/app/zz/' or 'spirit/app/zz/x'.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "[^/]+$/"
-          },
-          {
-            "sentence": "JSON parse errors are silently swallowed; the doc does not mention the catch that returns false for any parse failure.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "try { return JSON.parse(String(text)).active === true; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "The doc says 'the owner switched on' but nothing in the script or tests checks ownership; the claim is unverified.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "whether it is an app the owner switched on"
-          },
-          {
-            "sentence": "The doc does not describe the exported interface: module.exports is an object with a live key, which the first test checks, but the doc never states it.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "module.exports = { live: live };"
-          },
-          {
-            "sentence": "The first test has an unused loop variable and a repository-root search that may not terminate correctly, and the sloppiness is not documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);"
-          },
-          {
-            "sentence": "The 'it holds its function' test only checks typeof F.live and never checks the return value, so it is weakly tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "test.run('it holds its function, live(dir, read)', 0.2, function () { return typeof (F && F.live) === 'function' || false; }"
-          },
-          {
-            "sentence": "The ask helper turns exceptions into the string 'threw', and tests compare against true/false, so a thrown error is reported only as a failed comparison, not as an error case.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "try { return F.live(dir, function (p) { return Object.prototype.hasOwnProperty.call(files, p) ? files[p] : null; }); } catch (e) { return 'threw'; }"
-          },
-          {
-            "sentence": "Empty string and falsy dir inputs are covered by the guard but no test checks them, leaving the String(dir || '') branch unexercised.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "String(dir || '')"
-          },
-          {
-            "sentence": "The test file's header comment and doc do not state that a spirit/state/app/<name> layout is the contract, so the doc's path description is inconsistent with the test.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "spirit/state/app/zz/node.json"
-          },
-          {
-            "sentence": "Read returning undefined (not null) is untested, though the guard only checks null with ==.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (text == null) return false;"
-          },
-          {
-            "sentence": "The first test hardcodes the key list ['live'], so it would not detect extra exported keys beyond the expected one-key shape check.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "k: ['live'].map(function (k) { return m ? typeof m[k] : ''; })"
-          },
-          {
-            "sentence": "No test checks the path passed to read for the app folder, only the lookup result, so a wrong state path could still pass some tests.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return Object.prototype.hasOwnProperty.call(files, p) ? files[p] : null;"
-          },
-          {
-            "sentence": "Test 'an app\\'s node.json at the old place' uses a computed key, which is only one of the possible wrong paths, so the old-location claim is partially tested.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "{ ['spirit/state/' + 'zz/node.json']: '{\"active\":true}' }"
-          },
-          {
-            "sentence": "The doc says 'only an app folder can be' live, but the non-app test covers only spirit/zz, not other non-app depths such as spirit/app/zz/sub.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "test.run('a folder that is no app folder is not live, its own state saying active true'"
-          },
-          {
-            "sentence": "The doc does not mention the test-only behaviour of the global spirit in the spawned child process, which must already be loaded.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/fs/filter/live/script.js'); }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls live with garbage dir arguments (undefined, null, number, empty string), so the String(dir || '') guard is unverified.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "if (!/^spirit\\/app\\/[^/]+$/.test(String(dir || ''))) return false;"
+            },
+            {
+              "sentence": "The doc says the state file is spirit/state/<app>/node.json, but the script reads spirit/state/app/<name>/node.json via statePath, which the tests confirm.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "const text = read(spirit.statePath(String(dir)) + '/node.json');"
+            },
+            {
+              "sentence": "Path traversal is not rejected or tested: 'spirit/app/..' matches the regex and makes read resolve to spirit/state/node.json.",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "if (!/^spirit\\/app\\/[^/]+$/.test(String(dir || ''))) return false;"
+            },
+            {
+              "sentence": "The script depends on the global spirit object (spirit.statePath) without requiring it, and the doc does not mention this dependency.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const text = read(spirit.statePath(String(dir)) + '/node.json');"
+            },
+            {
+              "sentence": "The doc claims the function is 'a function of the shape the fs cache's writer asks it with', but no test exercises the writer or its calling shape.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "The checks: it is a function of the shape the fs cache's writer asks it with"
+            },
+            {
+              "sentence": "Read errors are not tested: if read throws, live propagates the exception, and no test checks that.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const text = read(spirit.statePath(String(dir)) + '/node.json');"
+            },
+            {
+              "sentence": "Only the strict boolean true makes an app live; values like \"true\", 1, or nested objects are not tested, and the doc does not say so.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return JSON.parse(String(text)).active === true;"
+            },
+            {
+              "sentence": "The first test spawns a child process with a 20 second timeout, an undocumented and slow approach that makes the test fragile.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const r = require('child_process').spawnSync(process.execPath, ['-e',"
+            },
+            {
+              "sentence": "A trailing slash or extra path segment is handled by the regex, but no test covers 'spirit/app/zz/' or 'spirit/app/zz/x'.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "[^/]+$/"
+            },
+            {
+              "sentence": "JSON parse errors are silently swallowed; the doc does not mention the catch that returns false for any parse failure.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "try { return JSON.parse(String(text)).active === true; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "The doc says 'the owner switched on' but nothing in the script or tests checks ownership; the claim is unverified.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "whether it is an app the owner switched on"
+            },
+            {
+              "sentence": "The doc does not describe the exported interface: module.exports is an object with a live key, which the first test checks, but the doc never states it.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "module.exports = { live: live };"
+            },
+            {
+              "sentence": "The first test has an unused loop variable and a repository-root search that may not terminate correctly, and the sloppiness is not documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);"
+            },
+            {
+              "sentence": "The 'it holds its function' test only checks typeof F.live and never checks the return value, so it is weakly tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "test.run('it holds its function, live(dir, read)', 0.2, function () { return typeof (F && F.live) === 'function' || false; }"
+            },
+            {
+              "sentence": "The ask helper turns exceptions into the string 'threw', and tests compare against true/false, so a thrown error is reported only as a failed comparison, not as an error case.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "try { return F.live(dir, function (p) { return Object.prototype.hasOwnProperty.call(files, p) ? files[p] : null; }); } catch (e) { return 'threw'; }"
+            },
+            {
+              "sentence": "Empty string and falsy dir inputs are covered by the guard but no test checks them, leaving the String(dir || '') branch unexercised.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "String(dir || '')"
+            },
+            {
+              "sentence": "The test file's header comment and doc do not state that a spirit/state/app/<name> layout is the contract, so the doc's path description is inconsistent with the test.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "spirit/state/app/zz/node.json"
+            },
+            {
+              "sentence": "Read returning undefined (not null) is untested, though the guard only checks null with ==.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (text == null) return false;"
+            },
+            {
+              "sentence": "The first test hardcodes the key list ['live'], so it would not detect extra exported keys beyond the expected one-key shape check.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "k: ['live'].map(function (k) { return m ? typeof m[k] : ''; })"
+            },
+            {
+              "sentence": "No test checks the path passed to read for the app folder, only the lookup result, so a wrong state path could still pass some tests.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return Object.prototype.hasOwnProperty.call(files, p) ? files[p] : null;"
+            },
+            {
+              "sentence": "Test 'an app\\'s node.json at the old place' uses a computed key, which is only one of the possible wrong paths, so the old-location claim is partially tested.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "{ ['spirit/state/' + 'zz/node.json']: '{\"active\":true}' }"
+            },
+            {
+              "sentence": "The doc says 'only an app folder can be' live, but the non-app test covers only spirit/zz, not other non-app depths such as spirit/app/zz/sub.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "test.run('a folder that is no app folder is not live, its own state saying active true'"
+            },
+            {
+              "sentence": "The doc does not mention the test-only behaviour of the global spirit in the spawned child process, which must already be loaded.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/fs/filter/live/script.js'); }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

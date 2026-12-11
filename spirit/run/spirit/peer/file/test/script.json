@@ -1,131 +1,133 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/peer/file/script.js",
-        "hash": "f8d8d8c59f64569012308ab4d2e33d9901f649e16143ef13fcc6b57bd39e8351",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909611561,
-          "executionTime": 40097,
-          "tokensIn": 4835,
-          "tokensOut": 9144
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "keyFromName accepts a non-canonical long form such as 'ff0041' (decodes to 'A'), so a foreign name decodes to a key, and 'A' has two names. The spec says a name it did not write is no key.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (byte === 0xff) {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/peer/file/script.js",
+          "hash": "f8d8d8c59f64569012308ab4d2e33d9901f649e16143ef13fcc6b57bd39e8351",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909611561,
+            "executionTime": 40097,
+            "tokensIn": 4835,
+            "tokensOut": 9144
           },
-          {
-            "sentence": "The test titled 'a 44-char key' uses a 46-character literal, so the title and the spec's '44-char key' are wrong.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "const k = 'MCowBQYDK2VwAyEAabcdefghijklmnopqrstuvwxyz012=';"
-          },
-          {
-            "sentence": "fileName's extension is not checked, so a separator or '..' passes through, contradicting the doc's 'never a separator' claim.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "var ext = extension === undefined ? '.json' : String(extension || '');"
-          },
-          {
-            "sentence": "The doc quotes 'the module's own words' ('a caller passing something else must still round-trip rather than silently truncate'), but the script contains no such text.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "*\"a\n caller passing something else must still round-trip rather than silently truncate\"*"
-          },
-          {
-            "sentence": "The 'one path segment' test only uses the default extension, so the separator-in-extension case is never exercised.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "test.run('another extension, or none, is honoured', 0.2, function () {"
-          },
-          {
-            "sentence": "keyFromName trims whitespace before decoding, so padded foreign names such as ' 61 ' are accepted as keys. This is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var n = String(name == null ? '' : name).trim().toLowerCase();"
-          },
-          {
-            "sentence": "The browser export branch is reachable but has no test and no doc line.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "} else if (typeof window !== 'undefined') {"
-          },
-          {
-            "sentence": "No test calls the functions with garbage arguments such as numbers, objects, or non-string extensions. Only null and undefined are tried.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "const got = [P.nameFromKey(''), P.nameFromKey(null), P.fileName(''), P.fileName(undefined)];"
-          },
-          {
-            "sentence": "A truncated valid name, an even-length prefix of a real name, decodes to a partial key. The doc's 'a name from part of the key' attack is not tested.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "out += String.fromCharCode(byte);"
-          },
-          {
-            "sentence": "keyFromFileName strips the prefix case-insensitively, but the doc says only that the prefix is optional and says nothing about case.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (f.slice(0, PEER_FILE_PREFIX.length).toLowerCase() === PEER_FILE_PREFIX) {"
-          },
-          {
-            "sentence": "The claim that the one .gitignore line **/peerfile-*.json is kept in step is not verified by any test. The test only checks the PREFIX constant.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "PREFIX === 'peerfile-'"
-          },
-          {
-            "sentence": "Numeric or other non-string keys are silently coerced by String(), e.g. nameFromKey(5) gives '35'. This is neither documented nor tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "var key = String(publicKey == null ? '' : publicKey);"
-          },
-          {
-            "sentence": "The 'one path segment' assertion is trivially true because hex output never contains separators or extra dots. It does not test the claim it is titled for, and the doc does not say so.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (f.indexOf('/') === -1 && f.indexOf('\\') === -1 && f.split('.').length === 2) || false;"
-          },
-          {
-            "sentence": "keyFromFileName with a mismatched extension (a .json name checked against '.log') is not tested, so it is untested that it yields no key.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (ext && f.slice(-ext.length).toLowerCase() === ext.toLowerCase()) {"
-          },
-          {
-            "sentence": "The claim that 'base64 keys never hold' the char 0xff is stated as fact but no test verifies it.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "Base64 keys never hold it."
-          },
-          {
-            "sentence": "keyFromName accepts a lone surrogate from a split wide char (e.g. 'ffd800') and returns it as a key without validation. This is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "out += String.fromCharCode(parseInt(n.substr(i + 2, 4), 16));"
-          },
-          {
-            "sentence": "The injectivity test only compares two keys that differ at their last characters. It does not test keys of different lengths that share a prefix, so the 'sharing a prefix' claim is weakly checked.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "test.run('the name is injective: two keys sharing a prefix, or differing only in case, name two files, even with case folded as on NTFS', 0.2, function () {"
-          },
-          {
-            "sentence": "The check if (!n) in peerFileKeyFromName is redundant with the regex that follows, so it is effectively dead code the doc does not mark for removal.",
-            "severity": 0.1,
-            "confidence": 0.3,
-            "quote": "if (!n) return '';"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "keyFromName accepts a non-canonical long form such as 'ff0041' (decodes to 'A'), so a foreign name decodes to a key, and 'A' has two names. The spec says a name it did not write is no key.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "if (byte === 0xff) {"
+            },
+            {
+              "sentence": "The test titled 'a 44-char key' uses a 46-character literal, so the title and the spec's '44-char key' are wrong.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "const k = 'MCowBQYDK2VwAyEAabcdefghijklmnopqrstuvwxyz012=';"
+            },
+            {
+              "sentence": "fileName's extension is not checked, so a separator or '..' passes through, contradicting the doc's 'never a separator' claim.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "var ext = extension === undefined ? '.json' : String(extension || '');"
+            },
+            {
+              "sentence": "The doc quotes 'the module's own words' ('a caller passing something else must still round-trip rather than silently truncate'), but the script contains no such text.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "*\"a\n caller passing something else must still round-trip rather than silently truncate\"*"
+            },
+            {
+              "sentence": "The 'one path segment' test only uses the default extension, so the separator-in-extension case is never exercised.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "test.run('another extension, or none, is honoured', 0.2, function () {"
+            },
+            {
+              "sentence": "keyFromName trims whitespace before decoding, so padded foreign names such as ' 61 ' are accepted as keys. This is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var n = String(name == null ? '' : name).trim().toLowerCase();"
+            },
+            {
+              "sentence": "The browser export branch is reachable but has no test and no doc line.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "} else if (typeof window !== 'undefined') {"
+            },
+            {
+              "sentence": "No test calls the functions with garbage arguments such as numbers, objects, or non-string extensions. Only null and undefined are tried.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "const got = [P.nameFromKey(''), P.nameFromKey(null), P.fileName(''), P.fileName(undefined)];"
+            },
+            {
+              "sentence": "A truncated valid name, an even-length prefix of a real name, decodes to a partial key. The doc's 'a name from part of the key' attack is not tested.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "out += String.fromCharCode(byte);"
+            },
+            {
+              "sentence": "keyFromFileName strips the prefix case-insensitively, but the doc says only that the prefix is optional and says nothing about case.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (f.slice(0, PEER_FILE_PREFIX.length).toLowerCase() === PEER_FILE_PREFIX) {"
+            },
+            {
+              "sentence": "The claim that the one .gitignore line **/peerfile-*.json is kept in step is not verified by any test. The test only checks the PREFIX constant.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "PREFIX === 'peerfile-'"
+            },
+            {
+              "sentence": "Numeric or other non-string keys are silently coerced by String(), e.g. nameFromKey(5) gives '35'. This is neither documented nor tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "var key = String(publicKey == null ? '' : publicKey);"
+            },
+            {
+              "sentence": "The 'one path segment' assertion is trivially true because hex output never contains separators or extra dots. It does not test the claim it is titled for, and the doc does not say so.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (f.indexOf('/') === -1 && f.indexOf('\\') === -1 && f.split('.').length === 2) || false;"
+            },
+            {
+              "sentence": "keyFromFileName with a mismatched extension (a .json name checked against '.log') is not tested, so it is untested that it yields no key.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (ext && f.slice(-ext.length).toLowerCase() === ext.toLowerCase()) {"
+            },
+            {
+              "sentence": "The claim that 'base64 keys never hold' the char 0xff is stated as fact but no test verifies it.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "Base64 keys never hold it."
+            },
+            {
+              "sentence": "keyFromName accepts a lone surrogate from a split wide char (e.g. 'ffd800') and returns it as a key without validation. This is undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "out += String.fromCharCode(parseInt(n.substr(i + 2, 4), 16));"
+            },
+            {
+              "sentence": "The injectivity test only compares two keys that differ at their last characters. It does not test keys of different lengths that share a prefix, so the 'sharing a prefix' claim is weakly checked.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "test.run('the name is injective: two keys sharing a prefix, or differing only in case, name two files, even with case folded as on NTFS', 0.2, function () {"
+            },
+            {
+              "sentence": "The check if (!n) in peerFileKeyFromName is redundant with the regex that follows, so it is effectively dead code the doc does not mark for removal.",
+              "severity": 0.1,
+              "confidence": 0.3,
+              "quote": "if (!n) return '';"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

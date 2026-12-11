@@ -1,173 +1,175 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/rowForm/script.js",
-        "hash": "bebb1db7758e65389d2fa8be413cbf5dcf958b485b21aed9d6cd81546f4c9518",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906567877,
-          "executionTime": 18986,
-          "tokensIn": 7816,
-          "tokensOut": 4328
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc API names window.spirit.required.rowForm, but the test expects window.spirit.element.rowForm and the script never registers itself on window.spirit at all.",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "module.exports = { create: create };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/rowForm/script.js",
+          "hash": "bebb1db7758e65389d2fa8be413cbf5dcf958b485b21aed9d6cd81546f4c9518",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906567877,
+            "executionTime": 18986,
+            "tokensIn": 7816,
+            "tokensOut": 4328
           },
-          {
-            "sentence": "No test calls create with garbage arguments (missing container, non-object options, non-function press, non-string icon/button).",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "function create(container, options) {\n    var o = options || {};"
-          },
-          {
-            "sentence": "Doc says the API is window.spirit.required.rowForm.create, which conflicts with the test's window.spirit.element.rowForm.create.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "`window.spirit.required.rowForm.create(container, { icon, button, press })`"
-          },
-          {
-            "sentence": "keepAnswer silently swallows a rejected requireScript promise; ANSWER stays unset and create later throws a TypeError, undocumented and untested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "If window.spirit or its requireScript is missing, ANSWER lacks the icon/busyButton entries and create throws on undefined; this error path is neither documented nor tested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "ANSWER['spirit/element/icon/script.js'].create(root,"
-          },
-          {
-            "sentence": "Doc 'What its test must try to break' omits garbage-argument and error-path cases, and the test never provokes them.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "## What its test must try to break"
-          },
-          {
-            "sentence": "The script sets no margin; the claimed 1em upper spacing must come from shell.css, which the doc does not mention and the test does not check directly.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "root.className = 'shell-bubble shell-row-form';"
-          },
-          {
-            "sentence": "The span-between-icon-and-button test only checks a flag (spanInRoot && order) and never measures placement, so it is sloppily tested with the sloppiness undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return (one.spanInRoot && one.order) ? true : false;"
-          },
-          {
-            "sentence": "The 'no copy of its own style' test strips comments and only greps for 'background: transparent', a sloppy check that would miss other copies of the style; undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return (!/background\\s*:\\s*transparent/i.test(ps)) ? true : false;"
-          },
-          {
-            "sentence": "Press behaviour is untested for a press that throws or rejects; the busy button's error handling is neither tested nor documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "ANSWER['spirit/element/busyButton/script.js'].attach(button, { run: function () { return typeof o.press === 'function' ? o.press() : undefined; } });"
-          },
-          {
-            "sentence": "Test 'it adds rowForm.create ... to window.spirit.element' checks a registration the script does not perform; the wiring is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "test.run('it adds rowForm.create, taking a container, an icon and a button, to window.spirit.element'"
-          },
-          {
-            "sentence": "Icon and button are coerced via String() with null-to-empty handling; this coercion of non-string arguments is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "glyph: o.icon == null ? '' : String(o.icon)"
-          },
-          {
-            "sentence": "Doc says the root 'keeps what it holds inside (overflow clip)', but no test checks computed overflow; it is only indirectly covered by the 'nothing stands past' test.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "root.style.overflow = 'clip';"
-          },
-          {
-            "sentence": "The shared-style test only checks that some matching shell.css rule mentions currentColor and transparent; it does not verify the bubble actually uses that class beyond name overlap, and this is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "return (!!rule) ? true : false;"
-          },
-          {
-            "sentence": "The no-press test checks only a pressQuiet flag from the page and does not verify that the form is unchanged, which the doc requires; sloppiness undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (one.pressQuiet && wr.pressQuiet) ? true : false;"
-          },
-          {
-            "sentence": "Doc requirement that a press-result line sits below the bubble, as the mounter's job, is not verified by any rowForm test.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "a line saying what a press did (a refusal, a result) is the mounter's, below the bubble, not in it."
-          },
-          {
-            "sentence": "Doc claims a mounter may wire the button itself (armingButton), but no test covers that path and the script offers no such hook.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "A mounter may still wire the button itself (an\narmingButton)."
-          },
-          {
-            "sentence": "Test 'with room...' uses a hardcoded 300px threshold for input width, not the spare-space claim in the doc, a sloppy check undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "f.input.width > 300"
-          },
-          {
-            "sentence": "Test 'create answers its root, span and button' only checks answered and appended flags, not that the returned span and button are the elements placed in the root.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (one.answered && one.appended) ? true : false;"
-          },
-          {
-            "sentence": "The doc claims the bubble-root test checks 1em margin via its own margin, but the test measures computed margin from CSS, not the script, so the claimed own-margin mechanism is unverified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "var shown = { margin: parseFloat(getComputedStyle(a.root).marginTop)"
-          },
-          {
-            "sentence": "The rowForm-laid.html page that the layout tests depend on is referenced but not provided in the reviewed files, so the layout claims are unverifiable here.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "const ADDRESS = '/DEBUG/spirit/element/rowForm/test/rowForm-laid.html';"
-          },
-          {
-            "sentence": "The wrap test requires only that tops differ and the bubble grows, not that the icon stays top-left and the button bottom-right in the wrapped case for all rows; partial coverage undocumented.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return (t2.length === 4 && t2.some(function (t) { return !near(t, t2[0]); }) && wr.root.h > one.root.h) ? true : false;"
-          },
-          {
-            "sentence": "Test 'the icon stands at the top left' tolerates 4px vertical slack, a looser tolerance than the doc's top-left claim, undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "near(one.icon.top, one.inner.top, 4)"
-          },
-          {
-            "sentence": "Unused code: keepAnswer's return value and the module-level ANSWER map are retained without use or a removal note in the doc.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return a;\n  }"
-          },
-          {
-            "sentence": "The doc's 'nothing stands past the bubble' claim is tested only for the wrapped form, not for the one-row form.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "test.run('nothing stands past the bubble or the container'"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc API names window.spirit.required.rowForm, but the test expects window.spirit.element.rowForm and the script never registers itself on window.spirit at all.",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "module.exports = { create: create };"
+            },
+            {
+              "sentence": "No test calls create with garbage arguments (missing container, non-object options, non-function press, non-string icon/button).",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "function create(container, options) {\n    var o = options || {};"
+            },
+            {
+              "sentence": "Doc says the API is window.spirit.required.rowForm.create, which conflicts with the test's window.spirit.element.rowForm.create.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "`window.spirit.required.rowForm.create(container, { icon, button, press })`"
+            },
+            {
+              "sentence": "keepAnswer silently swallows a rejected requireScript promise; ANSWER stays unset and create later throws a TypeError, undocumented and untested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "If window.spirit or its requireScript is missing, ANSWER lacks the icon/busyButton entries and create throws on undefined; this error path is neither documented nor tested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "ANSWER['spirit/element/icon/script.js'].create(root,"
+            },
+            {
+              "sentence": "Doc 'What its test must try to break' omits garbage-argument and error-path cases, and the test never provokes them.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "## What its test must try to break"
+            },
+            {
+              "sentence": "The script sets no margin; the claimed 1em upper spacing must come from shell.css, which the doc does not mention and the test does not check directly.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "root.className = 'shell-bubble shell-row-form';"
+            },
+            {
+              "sentence": "The span-between-icon-and-button test only checks a flag (spanInRoot && order) and never measures placement, so it is sloppily tested with the sloppiness undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return (one.spanInRoot && one.order) ? true : false;"
+            },
+            {
+              "sentence": "The 'no copy of its own style' test strips comments and only greps for 'background: transparent', a sloppy check that would miss other copies of the style; undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return (!/background\\s*:\\s*transparent/i.test(ps)) ? true : false;"
+            },
+            {
+              "sentence": "Press behaviour is untested for a press that throws or rejects; the busy button's error handling is neither tested nor documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "ANSWER['spirit/element/busyButton/script.js'].attach(button, { run: function () { return typeof o.press === 'function' ? o.press() : undefined; } });"
+            },
+            {
+              "sentence": "Test 'it adds rowForm.create ... to window.spirit.element' checks a registration the script does not perform; the wiring is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "test.run('it adds rowForm.create, taking a container, an icon and a button, to window.spirit.element'"
+            },
+            {
+              "sentence": "Icon and button are coerced via String() with null-to-empty handling; this coercion of non-string arguments is undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "glyph: o.icon == null ? '' : String(o.icon)"
+            },
+            {
+              "sentence": "Doc says the root 'keeps what it holds inside (overflow clip)', but no test checks computed overflow; it is only indirectly covered by the 'nothing stands past' test.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "root.style.overflow = 'clip';"
+            },
+            {
+              "sentence": "The shared-style test only checks that some matching shell.css rule mentions currentColor and transparent; it does not verify the bubble actually uses that class beyond name overlap, and this is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "return (!!rule) ? true : false;"
+            },
+            {
+              "sentence": "The no-press test checks only a pressQuiet flag from the page and does not verify that the form is unchanged, which the doc requires; sloppiness undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (one.pressQuiet && wr.pressQuiet) ? true : false;"
+            },
+            {
+              "sentence": "Doc requirement that a press-result line sits below the bubble, as the mounter's job, is not verified by any rowForm test.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "a line saying what a press did (a refusal, a result) is the mounter's, below the bubble, not in it."
+            },
+            {
+              "sentence": "Doc claims a mounter may wire the button itself (armingButton), but no test covers that path and the script offers no such hook.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "A mounter may still wire the button itself (an\narmingButton)."
+            },
+            {
+              "sentence": "Test 'with room...' uses a hardcoded 300px threshold for input width, not the spare-space claim in the doc, a sloppy check undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "f.input.width > 300"
+            },
+            {
+              "sentence": "Test 'create answers its root, span and button' only checks answered and appended flags, not that the returned span and button are the elements placed in the root.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (one.answered && one.appended) ? true : false;"
+            },
+            {
+              "sentence": "The doc claims the bubble-root test checks 1em margin via its own margin, but the test measures computed margin from CSS, not the script, so the claimed own-margin mechanism is unverified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "var shown = { margin: parseFloat(getComputedStyle(a.root).marginTop)"
+            },
+            {
+              "sentence": "The rowForm-laid.html page that the layout tests depend on is referenced but not provided in the reviewed files, so the layout claims are unverifiable here.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "const ADDRESS = '/DEBUG/spirit/element/rowForm/test/rowForm-laid.html';"
+            },
+            {
+              "sentence": "The wrap test requires only that tops differ and the bubble grows, not that the icon stays top-left and the button bottom-right in the wrapped case for all rows; partial coverage undocumented.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return (t2.length === 4 && t2.some(function (t) { return !near(t, t2[0]); }) && wr.root.h > one.root.h) ? true : false;"
+            },
+            {
+              "sentence": "Test 'the icon stands at the top left' tolerates 4px vertical slack, a looser tolerance than the doc's top-left claim, undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "near(one.icon.top, one.inner.top, 4)"
+            },
+            {
+              "sentence": "Unused code: keepAnswer's return value and the module-level ANSWER map are retained without use or a removal note in the doc.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return a;\n  }"
+            },
+            {
+              "sentence": "The doc's 'nothing stands past the bubble' claim is tested only for the wrapped form, not for the one-row form.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "test.run('nothing stands past the bubble or the container'"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

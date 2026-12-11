@@ -1,375 +1,377 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/statusBox/script.js",
-        "hash": "978dcdf9aa7b8cc011c329a84ff37a383eccef4e440d049e73aaa6afdab55159",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796958083965,
-          "executionTime": 31635,
-          "tokensIn": 17683,
-          "tokensOut": 1652
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/statusBox/script.js",
+          "hash": "978dcdf9aa7b8cc011c329a84ff37a383eccef4e440d049e73aaa6afdab55159",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796958083965,
+            "executionTime": 31635,
+            "tokensIn": 17683,
+            "tokensOut": 1652
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The alarm feature (alarm text in row 2, red outline on the busy icon) is exposed by the script but is not documented in the spec",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (m && typeof m.alarm === 'string' && m.alarm) words[1] = ['', m.alarm];"
+            },
+            {
+              "sentence": "Alarm tests exist but the spec does not mention them",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "an alarm in the stream is told in the second row, and the run icon takes a red outline"
+            },
+            {
+              "sentence": "Spec says the box loads spirit/client/script.js, api.js and data.js, but the script requires the icon, testicle app and testicleWords scripts; testicleWords is not mentioned in the spec's list of parts",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "keepAnswer('spirit/element/testicleWords/script.js')"
+            },
+            {
+              "sentence": "No test passes garbage to create (null container, no container); no garbage stream values such as malformed running JSON or non-numeric reds are tested; the spec is silent on this",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function create(container) {"
+            },
+            {
+              "sentence": "Malformed or invalid running JSON is swallowed by try/catch in runningOf, but there is no test and no doc",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "try { var r = m && m.running ? JSON.parse(m.running) : null;"
+            },
+            {
+              "sentence": "Error paths are never provoked: the failure of requireScript or preferences, which are swallowed silently, and a failing monitor are neither tested nor documented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "parts.catch(function () {});"
+            },
+            {
+              "sentence": "The spec says destroy() stops its watches; the test only checks that innerHTML is empty and never checks that the watches are released, or that a second destroy is safe",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "[release, releaseMode].forEach(function (r) { if (typeof r === 'function') r(); });"
+            },
+            {
+              "sentence": "The spec does not document the tooltips on the rows, the red and blue boxes (title attributes), nor the busy icon's alarm title text",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "redBox.title = reds + ' red';"
+            },
+            {
+              "sentence": "The spec says the busy icon title says idle or working and the mode title says interactive or auto; no test checks the titles",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "mode.title = p.interactive ? 'interactive' : 'auto';"
+            },
+            {
+              "sentence": "The spec claims that the mode is asked once from preferences and then followed; the test checks only a stream mode change, not that preferences({}) is called once",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({}))"
+            },
+            {
+              "sentence": "The classifier row 2 fallback ('' when run.script is absent) is untested and undocumented; the same goes for the owed fallback to 0",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "run.script ? W().classified(Number(run.classified) || 0, Number(run.total) || 0, run.script) : ['', '']"
+            },
+            {
+              "sentence": "Sloppy tests: several tests are weak, using a precondition-false return, `|| false`, or `some` over history, and the 'each row one line' judgement is not documented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return (W.okRows || []).some(function (p) { return names(p[0], OKS); }) || false;"
+            },
+            {
+              "sentence": "The spec says the whole path is shown and 'only testicle's columns shorten', but the test NUM_NAME regexp and the leaders test accept the file name alone (fileOf), so the full-name claim is not verified for leaders rows",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "holds(r[1], 2, [fileOf(BAD), BAD])"
+            },
+            {
+              "sentence": "The spec says the blue box sits just left of the red one, but the script does not enforce placement and the title 'with cognitive gaps' is undocumented; the test title says 'beside the red box'",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "blueBox.title = blues + ' with cognitive gaps';"
+            },
+            {
+              "sentence": "The spec says the stream sends owed once on connect and classifications owed; it is not tested here and is deferred; the claim 'no doing text' is not verified in this test",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "no doing text."
+            },
+            {
+              "sentence": "The spec says the test publishes a table row with verdicts; the scenario is only used as a rows noise source, and the test does not verify that the row is ignored apart from the title",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "table: 'testicle', change: 'updated'"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The alarm feature (alarm text in row 2, red outline on the busy icon) is exposed by the script but is not documented in the spec",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (m && typeof m.alarm === 'string' && m.alarm) words[1] = ['', m.alarm];"
+        {
+          "script": "spirit/element/statusBox/script.js",
+          "hash": "b452418c13d82c8c6be72cb6ff7103307d03880bc74d24907637e988f310dbef",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796955691902,
+            "executionTime": 32176,
+            "tokensIn": 17649,
+            "tokensOut": 1909
           },
-          {
-            "sentence": "Alarm tests exist but the spec does not mention them",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "an alarm in the stream is told in the second row, and the run icon takes a red outline"
-          },
-          {
-            "sentence": "Spec says the box loads spirit/client/script.js, api.js and data.js, but the script requires the icon, testicle app and testicleWords scripts; testicleWords is not mentioned in the spec's list of parts",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "keepAnswer('spirit/element/testicleWords/script.js')"
-          },
-          {
-            "sentence": "No test passes garbage to create (null container, no container); no garbage stream values such as malformed running JSON or non-numeric reds are tested; the spec is silent on this",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function create(container) {"
-          },
-          {
-            "sentence": "Malformed or invalid running JSON is swallowed by try/catch in runningOf, but there is no test and no doc",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "try { var r = m && m.running ? JSON.parse(m.running) : null;"
-          },
-          {
-            "sentence": "Error paths are never provoked: the failure of requireScript or preferences, which are swallowed silently, and a failing monitor are neither tested nor documented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "parts.catch(function () {});"
-          },
-          {
-            "sentence": "The spec says destroy() stops its watches; the test only checks that innerHTML is empty and never checks that the watches are released, or that a second destroy is safe",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "[release, releaseMode].forEach(function (r) { if (typeof r === 'function') r(); });"
-          },
-          {
-            "sentence": "The spec does not document the tooltips on the rows, the red and blue boxes (title attributes), nor the busy icon's alarm title text",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "redBox.title = reds + ' red';"
-          },
-          {
-            "sentence": "The spec says the busy icon title says idle or working and the mode title says interactive or auto; no test checks the titles",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "mode.title = p.interactive ? 'interactive' : 'auto';"
-          },
-          {
-            "sentence": "The spec claims that the mode is asked once from preferences and then followed; the test checks only a stream mode change, not that preferences({}) is called once",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({}))"
-          },
-          {
-            "sentence": "The classifier row 2 fallback ('' when run.script is absent) is untested and undocumented; the same goes for the owed fallback to 0",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "run.script ? W().classified(Number(run.classified) || 0, Number(run.total) || 0, run.script) : ['', '']"
-          },
-          {
-            "sentence": "Sloppy tests: several tests are weak, using a precondition-false return, `|| false`, or `some` over history, and the 'each row one line' judgement is not documented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return (W.okRows || []).some(function (p) { return names(p[0], OKS); }) || false;"
-          },
-          {
-            "sentence": "The spec says the whole path is shown and 'only testicle's columns shorten', but the test NUM_NAME regexp and the leaders test accept the file name alone (fileOf), so the full-name claim is not verified for leaders rows",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "holds(r[1], 2, [fileOf(BAD), BAD])"
-          },
-          {
-            "sentence": "The spec says the blue box sits just left of the red one, but the script does not enforce placement and the title 'with cognitive gaps' is undocumented; the test title says 'beside the red box'",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "blueBox.title = blues + ' with cognitive gaps';"
-          },
-          {
-            "sentence": "The spec says the stream sends owed once on connect and classifications owed; it is not tested here and is deferred; the claim 'no doing text' is not verified in this test",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "no doing text."
-          },
-          {
-            "sentence": "The spec says the test publishes a table row with verdicts; the scenario is only used as a rows noise source, and the test does not verify that the row is ignored apart from the title",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "table: 'testicle', change: 'updated'"
-          }
-        ]
-      },
-      {
-        "script": "spirit/element/statusBox/script.js",
-        "hash": "b452418c13d82c8c6be72cb6ff7103307d03880bc74d24907637e988f310dbef",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796955691902,
-          "executionTime": 32176,
-          "tokensIn": 17649,
-          "tokensOut": 1909
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The alarm feature (row 2 replaced by the alarm text, red outline on the busy icon, title with the alarm) is exposed by the script and tested, but the doc never describes it.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (m && typeof m.alarm === 'string' && m.alarm) words[1] = ['', m.alarm];"
+            },
+            {
+              "sentence": "The alarm tests are not described in the doc's list of what the test judges.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "an alarm in the stream is told in the second row, and the run icon takes a red outline"
+            },
+            {
+              "sentence": "No test passes garbage to create() (null container, a non-JSON running string, a non-boolean interactive, a non-numeric reds). The script's defensive branches (try/catch in runningOf, typeof checks) are untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "try { var r = m && m.running ? JSON.parse(m.running) : null; return r && typeof r === 'object' && (r.suite || r.classifier) ? r : null; } catch (e) { return null; }"
+            },
+            {
+              "sentence": "The doc says the box loads the client script, api.js and data.js. The script only requires icon, testicle app and testicleWords, and never requires spirit/client/script.js directly.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "Promise.all([keepAnswer('spirit/element/icon/script.js'), keepAnswer('spirit/app/testicle/script.js'), keepAnswer('spirit/element/testicleWords/script.js')])"
+            },
+            {
+              "sentence": "The doc says the red box sits at the bar's right edge, but the test only checks that it is right of the rows. The red box is also never described in the 'What it does' section.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "the red box stands right of the two rows"
+            },
+            {
+              "sentence": "The red and blue boxes with their titles ('N red', 'N with cognitive gaps') and the visibility toggle are not described in 'What it does'. Only the test section mentions them, and the blue box only in a trailing paragraph.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "blueBox.title = blues + ' with cognitive gaps';"
+            },
+            {
+              "sentence": "The doc says the mode is asked once from testicle's preferences, but the script also calls preferences({}) and keeps the result. The failure of that call is silently swallowed and not tested or documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { if (!gone) D.preferences.keep(p); }, function () {})"
+            },
+            {
+              "sentence": "Failure paths are never provoked: rejection of the parts promise, a missing icon, a rejected preferences call. All of them are swallowed silently and none of this is documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "parts.catch(function () {});"
+            },
+            {
+              "sentence": "Row 1 in the idle state (leaders) is described only in the test section. The 'What it does' section omits the leaders display (leadTest/leadScript).",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return [t ? W().leadTest(t.n, t.test, t.suite) : ['', ''], s ? W().leadScript(s.n, s.script) : ['', '']];"
+            },
+            {
+              "sentence": "The doc claims a stream with owed counts is sent on change and on connect, and that no doing text is sent. These are claims about testicle's server, not this script, and the doc admits no test here verifies them.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "sent when either changes and once to a page as it connects"
+            },
+            {
+              "sentence": "The doc says the stream is the test's source, but the busy-icon title and the mode title ('interactive'/'auto') are never tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "mode.title = p.interactive ? 'interactive' : 'auto';"
+            },
+            {
+              "sentence": "The doc claims full names are shown 'as given', but the script delegates to testicleWords, which shortens names. The test only matches the name by regexp, so the claim is verified loosely.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "names = function (row, file) { const m = NUM_NAME.exec(row); return !!m && m[2] === fullName(file); }"
+            },
+            {
+              "sentence": "The doc says the number width is 4em and 'invisible when zero', but the script hides the number with a regex, /^0\\D*$/, that also hides values like '0 of 30'. The test checks zero only loosely, via the collected snapshots.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "num.style.visibility = /^0\\D*$/.test(w[0]) ? 'hidden' : '';"
+            },
+            {
+              "sentence": "The classifier row 2 fallback (when run.script is empty it returns ['','']) and the classifier row 1 are not specifically tested for edge cases. The 'running' branch with NaN numbers (Number(...)||0) is untested.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "run.script ? W().classified(Number(run.classified) || 0, Number(run.total) || 0, run.script) : ['', '']"
+            },
+            {
+              "sentence": "The test titled 'mode and busy icons ... drawn at 2em' is documented only loosely. The 'sloppy' conditional guards (return false if W.ok is unset) make many tests dependent on earlier ones, and this dependence is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "if (!W.ok) return false;"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The alarm feature (row 2 replaced by the alarm text, red outline on the busy icon, title with the alarm) is exposed by the script and tested, but the doc never describes it.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (m && typeof m.alarm === 'string' && m.alarm) words[1] = ['', m.alarm];"
+        {
+          "script": "spirit/element/statusBox/script.js",
+          "hash": "78bd8d9c21302fece1415c4227ae745ee0719c886e9effd4938a7bf1d06e41e5",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908359781,
+            "executionTime": 19445,
+            "tokensIn": 16254,
+            "tokensOut": 4236
           },
-          {
-            "sentence": "The alarm tests are not described in the doc's list of what the test judges.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "an alarm in the stream is told in the second row, and the run icon takes a red outline"
-          },
-          {
-            "sentence": "No test passes garbage to create() (null container, a non-JSON running string, a non-boolean interactive, a non-numeric reds). The script's defensive branches (try/catch in runningOf, typeof checks) are untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "try { var r = m && m.running ? JSON.parse(m.running) : null; return r && typeof r === 'object' && (r.suite || r.classifier) ? r : null; } catch (e) { return null; }"
-          },
-          {
-            "sentence": "The doc says the box loads the client script, api.js and data.js. The script only requires icon, testicle app and testicleWords, and never requires spirit/client/script.js directly.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "Promise.all([keepAnswer('spirit/element/icon/script.js'), keepAnswer('spirit/app/testicle/script.js'), keepAnswer('spirit/element/testicleWords/script.js')])"
-          },
-          {
-            "sentence": "The doc says the red box sits at the bar's right edge, but the test only checks that it is right of the rows. The red box is also never described in the 'What it does' section.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "the red box stands right of the two rows"
-          },
-          {
-            "sentence": "The red and blue boxes with their titles ('N red', 'N with cognitive gaps') and the visibility toggle are not described in 'What it does'. Only the test section mentions them, and the blue box only in a trailing paragraph.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "blueBox.title = blues + ' with cognitive gaps';"
-          },
-          {
-            "sentence": "The doc says the mode is asked once from testicle's preferences, but the script also calls preferences({}) and keeps the result. The failure of that call is silently swallowed and not tested or documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { if (!gone) D.preferences.keep(p); }, function () {})"
-          },
-          {
-            "sentence": "Failure paths are never provoked: rejection of the parts promise, a missing icon, a rejected preferences call. All of them are swallowed silently and none of this is documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "parts.catch(function () {});"
-          },
-          {
-            "sentence": "Row 1 in the idle state (leaders) is described only in the test section. The 'What it does' section omits the leaders display (leadTest/leadScript).",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return [t ? W().leadTest(t.n, t.test, t.suite) : ['', ''], s ? W().leadScript(s.n, s.script) : ['', '']];"
-          },
-          {
-            "sentence": "The doc claims a stream with owed counts is sent on change and on connect, and that no doing text is sent. These are claims about testicle's server, not this script, and the doc admits no test here verifies them.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "sent when either changes and once to a page as it connects"
-          },
-          {
-            "sentence": "The doc says the stream is the test's source, but the busy-icon title and the mode title ('interactive'/'auto') are never tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "mode.title = p.interactive ? 'interactive' : 'auto';"
-          },
-          {
-            "sentence": "The doc claims full names are shown 'as given', but the script delegates to testicleWords, which shortens names. The test only matches the name by regexp, so the claim is verified loosely.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "names = function (row, file) { const m = NUM_NAME.exec(row); return !!m && m[2] === fullName(file); }"
-          },
-          {
-            "sentence": "The doc says the number width is 4em and 'invisible when zero', but the script hides the number with a regex, /^0\\D*$/, that also hides values like '0 of 30'. The test checks zero only loosely, via the collected snapshots.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "num.style.visibility = /^0\\D*$/.test(w[0]) ? 'hidden' : '';"
-          },
-          {
-            "sentence": "The classifier row 2 fallback (when run.script is empty it returns ['','']) and the classifier row 1 are not specifically tested for edge cases. The 'running' branch with NaN numbers (Number(...)||0) is untested.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "run.script ? W().classified(Number(run.classified) || 0, Number(run.total) || 0, run.script) : ['', '']"
-          },
-          {
-            "sentence": "The test titled 'mode and busy icons ... drawn at 2em' is documented only loosely. The 'sloppy' conditional guards (return false if W.ok is unset) make many tests dependent on earlier ones, and this dependence is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "if (!W.ok) return false;"
-          }
-        ]
-      },
-      {
-        "script": "spirit/element/statusBox/script.js",
-        "hash": "78bd8d9c21302fece1415c4227ae745ee0719c886e9effd4938a7bf1d06e41e5",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908359781,
-          "executionTime": 19445,
-          "tokensIn": 16254,
-          "tokensOut": 4236
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "destroy() is documented to stop its watches, but the test only checks that the container's innerHTML is empty, so the watch release is never verified",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "test.run('once the box is destroyed, its container is empty'"
-          },
-          {
-            "sentence": "No test calls create() with garbage arguments such as a null or non-element container",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "function create(container) {"
-          },
-          {
-            "sentence": "Doc claims row 2 counts up as the running suite reports, but the test only publishes tested: 1 and never checks counting beyond one",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "tested: 1, script: script"
-          },
-          {
-            "sentence": "No test feeds malformed running JSON, which runningOf catches and returns null for; this error path is unprovoked and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "try { var r = m && m.running ? JSON.parse(m.running) : null; return r && typeof r === 'object' && (r.suite || r.classifier) ? r : null; } catch (e) { return null; }"
-          },
-          {
-            "sentence": "icon.title is assigned twice in draw(); the first assignment is dead, overwritten on the next line, and not marked for removal",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "icon.title = busy ? 'working' : 'idle';\n      var reds"
-          },
-          {
-            "sentence": "Doc claims suites owed are counted once per suite and that suites needing a run count in or out of the current run; no test checks the once-counting or the in/out distinction",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var owed = m.owed && typeof m.owed.suites === 'number' ? m.owed.suites : 0;"
-          },
-          {
-            "sentence": "Doc states the preferences are asked once and then followed; the initial preferences({}) call and its error swallowing are not tested or documented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { if (!gone) D.preferences.keep(p); }, function () {});"
-          },
-          {
-            "sentence": "Many tests return false silently when W.ok is false, so a failed mount hides the failure of every dependent test, and this is not documented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "test.run('when mounted, it puts one box into its container with the mode and the busy icon', 0.2, async function () {\n  if (!W.ok) return false;"
-          },
-          {
-            "sentence": "Non-string alarm and non-boolean interactive values are silently ignored, and no test provokes them",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (gone || !p || typeof p.interactive !== 'boolean') return;"
-          },
-          {
-            "sentence": "keepAnswer swallows promise rejections with an empty handler and parts.catch is empty, so a failed requireScript is silently lost and undocumented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "draw() dereferences the testicle answer and its client without a guard; if testicle's script is absent it throws, an error path not provoked or documented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "var m = ANSWER['spirit/app/testicle/script.js'].client.monitor.get();"
-          },
-          {
-            "sentence": "The rowsOf branch for classifying with no run.script returns an empty row 2, which no test exercises",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "run.script ? W().classified(Number(run.classified) || 0, Number(run.total) || 0, run.script) : ['', '']"
-          },
-          {
-            "sentence": "Doc says row 1 shows suites owed with a default of zero when owed is missing or malformed; the default path is untested",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "var owed = m.owed && typeof m.owed.suites === 'number' ? m.owed.suites : 0;"
-          },
-          {
-            "sentence": "The alarm outline test accepts any rgb(2xx, 0, 0), a loose check that is not documented as a tolerance",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "/rgb\\(2\\d\\d, 0, 0\\)|rgb\\(208, 0, 0\\)/"
-          },
-          {
-            "sentence": "The zero-number test passes when a zero is not seen if its text is empty, a loose condition that is not documented",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "zero.every(function (s) { return !s.seen || s.txt === ''; })"
-          },
-          {
-            "sentence": "Doc says the status icons sit in an inline block, but the script uses inline-flex for the icon and row containers, and the test checks neither",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "'<span class=\"testicle-icons\" style=\"display:inline-flex;align-items:center;flex:none;font-size:2em;line-height:1;align-self:stretch\">"
-          },
-          {
-            "sentence": "Doc says the box stays free of doing text, but the script has no doing-text handling and the test defers this to testicle's own tests, leaving the claim unverified here",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Left to testicle's own tests (they judged testicle, not the box): that classifying planted scripts streams a running classifier;"
-          },
-          {
-            "sentence": "Doc claims the mode is followed from the stream's branch, but the test checks only the 🖖 and 🤖 glyphs, never the title attribute the script sets",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "mode.title = p.interactive ? 'interactive' : 'auto';"
-          },
-          {
-            "sentence": "Doc claims the box never shows test titles or results, but the title attribute of each row (rows[i].title) carries the full row text and no test checks it",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "rows[i].title = w[0] + w[1];"
-          },
-          {
-            "sentence": "The names() helper uses a regex that rejects file names with spaces, so the full-name checks could pass or fail for the wrong reason",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const NUM_NAME = /^(\\d*):? ?(\\S+)$/;"
-          },
-          {
-            "sentence": "The test for the leaders checks only that row 1 contains the count and a name; no test checks the case where the leaders are null, though the doc describes it as the idle default",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var t = l && l.test, s = l && l.script;"
-          },
-          {
-            "sentence": "Doc says the red box is unseen at zero, and the test checks x.none, but the script hides it with visibility, which the test's RED_BOX logic never checks for the computed visibility of the number element",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "redBox.style.visibility = reds ? '' : 'hidden';"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "destroy() is documented to stop its watches, but the test only checks that the container's innerHTML is empty, so the watch release is never verified",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "test.run('once the box is destroyed, its container is empty'"
+            },
+            {
+              "sentence": "No test calls create() with garbage arguments such as a null or non-element container",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "function create(container) {"
+            },
+            {
+              "sentence": "Doc claims row 2 counts up as the running suite reports, but the test only publishes tested: 1 and never checks counting beyond one",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "tested: 1, script: script"
+            },
+            {
+              "sentence": "No test feeds malformed running JSON, which runningOf catches and returns null for; this error path is unprovoked and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "try { var r = m && m.running ? JSON.parse(m.running) : null; return r && typeof r === 'object' && (r.suite || r.classifier) ? r : null; } catch (e) { return null; }"
+            },
+            {
+              "sentence": "icon.title is assigned twice in draw(); the first assignment is dead, overwritten on the next line, and not marked for removal",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "icon.title = busy ? 'working' : 'idle';\n      var reds"
+            },
+            {
+              "sentence": "Doc claims suites owed are counted once per suite and that suites needing a run count in or out of the current run; no test checks the once-counting or the in/out distinction",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var owed = m.owed && typeof m.owed.suites === 'number' ? m.owed.suites : 0;"
+            },
+            {
+              "sentence": "Doc states the preferences are asked once and then followed; the initial preferences({}) call and its error swallowing are not tested or documented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { if (!gone) D.preferences.keep(p); }, function () {});"
+            },
+            {
+              "sentence": "Many tests return false silently when W.ok is false, so a failed mount hides the failure of every dependent test, and this is not documented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "test.run('when mounted, it puts one box into its container with the mode and the busy icon', 0.2, async function () {\n  if (!W.ok) return false;"
+            },
+            {
+              "sentence": "Non-string alarm and non-boolean interactive values are silently ignored, and no test provokes them",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (gone || !p || typeof p.interactive !== 'boolean') return;"
+            },
+            {
+              "sentence": "keepAnswer swallows promise rejections with an empty handler and parts.catch is empty, so a failed requireScript is silently lost and undocumented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "draw() dereferences the testicle answer and its client without a guard; if testicle's script is absent it throws, an error path not provoked or documented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "var m = ANSWER['spirit/app/testicle/script.js'].client.monitor.get();"
+            },
+            {
+              "sentence": "The rowsOf branch for classifying with no run.script returns an empty row 2, which no test exercises",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "run.script ? W().classified(Number(run.classified) || 0, Number(run.total) || 0, run.script) : ['', '']"
+            },
+            {
+              "sentence": "Doc says row 1 shows suites owed with a default of zero when owed is missing or malformed; the default path is untested",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "var owed = m.owed && typeof m.owed.suites === 'number' ? m.owed.suites : 0;"
+            },
+            {
+              "sentence": "The alarm outline test accepts any rgb(2xx, 0, 0), a loose check that is not documented as a tolerance",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "/rgb\\(2\\d\\d, 0, 0\\)|rgb\\(208, 0, 0\\)/"
+            },
+            {
+              "sentence": "The zero-number test passes when a zero is not seen if its text is empty, a loose condition that is not documented",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "zero.every(function (s) { return !s.seen || s.txt === ''; })"
+            },
+            {
+              "sentence": "Doc says the status icons sit in an inline block, but the script uses inline-flex for the icon and row containers, and the test checks neither",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "'<span class=\"testicle-icons\" style=\"display:inline-flex;align-items:center;flex:none;font-size:2em;line-height:1;align-self:stretch\">"
+            },
+            {
+              "sentence": "Doc says the box stays free of doing text, but the script has no doing-text handling and the test defers this to testicle's own tests, leaving the claim unverified here",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "Left to testicle's own tests (they judged testicle, not the box): that classifying planted scripts streams a running classifier;"
+            },
+            {
+              "sentence": "Doc claims the mode is followed from the stream's branch, but the test checks only the 🖖 and 🤖 glyphs, never the title attribute the script sets",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "mode.title = p.interactive ? 'interactive' : 'auto';"
+            },
+            {
+              "sentence": "Doc claims the box never shows test titles or results, but the title attribute of each row (rows[i].title) carries the full row text and no test checks it",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "rows[i].title = w[0] + w[1];"
+            },
+            {
+              "sentence": "The names() helper uses a regex that rejects file names with spaces, so the full-name checks could pass or fail for the wrong reason",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const NUM_NAME = /^(\\d*):? ?(\\S+)$/;"
+            },
+            {
+              "sentence": "The test for the leaders checks only that row 1 contains the count and a name; no test checks the case where the leaders are null, though the doc describes it as the idle default",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var t = l && l.test, s = l && l.script;"
+            },
+            {
+              "sentence": "Doc says the red box is unseen at zero, and the test checks x.none, but the script hides it with visibility, which the test's RED_BOX logic never checks for the computed visibility of the number element",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "redBox.style.visibility = reds ? '' : 'hidden';"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/monitor/job/connections/script.js",
-        "hash": "5278ae5ac3b04ceed81b31d3d214e80f49904e6623c8d718f3b7dd3c5c553d4a",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906110546,
-          "executionTime": 19159,
-          "tokensIn": 4593,
-          "tokensOut": 4066
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc requires the value to be the streams open to the node, but the script shows '–' when sseConnections is null or undefined; this placeholder behaviour is neither documented nor tested.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function valueOf(d) { return String(d.sseConnections == null ? '–' : d.sseConnections); }"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/monitor/job/connections/script.js",
+          "hash": "5278ae5ac3b04ceed81b31d3d214e80f49904e6623c8d718f3b7dd3c5c553d4a",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906110546,
+            "executionTime": 19159,
+            "tokensIn": 4593,
+            "tokensOut": 4066
           },
-          {
-            "sentence": "The mode option is documented as handed on to the value tile, but no test passes a mode; the test only checks the default mode 'tile' with no options given.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "tile = ANSWER['spirit/element/monitor/value/script.js'].create(container, { icon: '🔌', label: 'Connections', mode: o.mode });"
-          },
-          {
-            "sentence": "No test calls create with garbage arguments (null container, non-object options, missing container), though the requirement set and the lack of guards make this a clear gap.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function create(container, options) {\n    var o = options || {};"
-          },
-          {
-            "sentence": "The variable S is assigned to window.spirit but never used, which is dead code not marked in the doc for removal.",
-            "severity": 0.3,
-            "confidence": 0.8,
-            "quote": "var S = window.spirit = window.spirit || {};"
-          },
-          {
-            "sentence": "Doc claims the tile writes its value again 'its stats unchanged', but the test only writes a label change to the row and never checks that stats stay unchanged.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "D.setPath(at, Object.assign({}, before, { label: \"zzprobe\" }));"
-          },
-          {
-            "sentence": "The redraw test counts any DOM mutation in the container, not specifically a rewrite of the value, so it can pass on unrelated mutations and is sloppily tested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "var mo = new MutationObserver(function (l) { n += l.length; });"
-          },
-          {
-            "sentence": "Promise rejections from requireScript are silently swallowed by empty handlers; the error path is not documented and no test provokes a failing require.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "The top-level preload swallows every error with an empty catch, hiding load failures; not documented and not tested.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
-          },
-          {
-            "sentence": "The test's read() helper catches all errors and returns {}, so failing DOM reads look like absent tiles; this sloppiness is not documented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "try { return JSON.parse(await js(READ)); } catch (e) { return {}; }"
-          },
-          {
-            "sentence": "Doc says the script places itself at spirit.required.spirit.element.monitor.job.connections, but the script only does module.exports and never assigns a placement; the test checks window.spirit.element.monitor.job.connections instead, so the documented path and the tested path disagree.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "module.exports = { create: create };"
-          },
-          {
-            "sentence": "The test expects String(d.sseConnections) and a digits-only SHAPE, so a null sseConnections (the script's '–' branch) makes the test fail or be silently skipped; the fallback path is never exercised.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const SHAPE = /^\\d+$/;"
-          },
-          {
-            "sentence": "paint() dereferences jobs() without a guard; if the jobs interface is missing, jobs().job throws inside a watch callback. This error path is neither handled, tested nor documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var job = jobs().job('spirit');"
-          },
-          {
-            "sentence": "The destroy test checks only that innerHTML is empty after a change; it never confirms the row subscription was removed beyond the container being empty, so the 'draws nothing' claim is weakly verified.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return window.__box.innerHTML;"
-          },
-          {
-            "sentence": "The destroy test does not verify that the watch unsubscribe (off) was invoked, so a leak of the jobs watcher would go undetected.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (off) off();"
-          },
-          {
-            "sentence": "jobs().watch is called without checking it exists or that jobs() is non-null, so a missing or failed jobs branch throws during mount, undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "off = jobs().watch('spirit', paint);"
-          },
-          {
-            "sentence": "Top-level preloading duplicates the requests made by keepAnswer inside the IIFE, leaving redundant code undocumented.",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach("
-          },
-          {
-            "sentence": "Doc says the value is worked out from the stats on the spirit job's row, but the script reads job.data.stats directly without documenting the expected data shape; a missing stats object silently yields '–'.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "var d = job && job.data && job.data.stats;"
-          },
-          {
-            "sentence": "The first test returns false silently when the script file is missing, so an absent file yields a failure without explanation; this skip path is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (!fs.existsSync(FILE)) return false;"
-          },
-          {
-            "sentence": "A destroy before the parts promise resolves is handled by a gone flag, but no test covers destroy-before-mount, so this race path is untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (gone) return;\n      tile = ANSWER"
-          },
-          {
-            "sentence": "Doc says the folder holds six variants and that each requires the jobs branch interface, but the test and script never verify the sibling variants or the six-variant claim.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "spirit/element/monitor/job/ holds six variants of the value tile"
-          },
-          {
-            "sentence": "Test asserts only via a regex on the value and a loose equality, leaving the icon being drawn by the icon element (shell-icon) only checked as a boolean presence.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "icon: !!t.querySelector(\".shell-icon\")"
-          },
-          {
-            "sentence": "The mounted test's conditions are chained with && and ternary returning booleans, and the until polling result is discarded, so a timeout before the icon appears is not reported as a failure.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "W.made = !!(await until(function () { return read().then(function (r) { return r.icon; }); }, 8000));"
-          },
-          {
-            "sentence": "Doc says the test is a real Chrome on the face page with the node's real stream, but the value test waits on a polling loop with no documented timeout behaviour, leaving slow-stream failures unexplained.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (!(await until(function () { return js('!!((window.spirit.job.client.job(\"spirit\") || {}).data || {}).stats'); }, 20000))) return false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc requires the value to be the streams open to the node, but the script shows '–' when sseConnections is null or undefined; this placeholder behaviour is neither documented nor tested.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function valueOf(d) { return String(d.sseConnections == null ? '–' : d.sseConnections); }"
+            },
+            {
+              "sentence": "The mode option is documented as handed on to the value tile, but no test passes a mode; the test only checks the default mode 'tile' with no options given.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "tile = ANSWER['spirit/element/monitor/value/script.js'].create(container, { icon: '🔌', label: 'Connections', mode: o.mode });"
+            },
+            {
+              "sentence": "No test calls create with garbage arguments (null container, non-object options, missing container), though the requirement set and the lack of guards make this a clear gap.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function create(container, options) {\n    var o = options || {};"
+            },
+            {
+              "sentence": "The variable S is assigned to window.spirit but never used, which is dead code not marked in the doc for removal.",
+              "severity": 0.3,
+              "confidence": 0.8,
+              "quote": "var S = window.spirit = window.spirit || {};"
+            },
+            {
+              "sentence": "Doc claims the tile writes its value again 'its stats unchanged', but the test only writes a label change to the row and never checks that stats stay unchanged.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "D.setPath(at, Object.assign({}, before, { label: \"zzprobe\" }));"
+            },
+            {
+              "sentence": "The redraw test counts any DOM mutation in the container, not specifically a rewrite of the value, so it can pass on unrelated mutations and is sloppily tested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "var mo = new MutationObserver(function (l) { n += l.length; });"
+            },
+            {
+              "sentence": "Promise rejections from requireScript are silently swallowed by empty handlers; the error path is not documented and no test provokes a failing require.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "The top-level preload swallows every error with an empty catch, hiding load failures; not documented and not tested.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+            },
+            {
+              "sentence": "The test's read() helper catches all errors and returns {}, so failing DOM reads look like absent tiles; this sloppiness is not documented.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "try { return JSON.parse(await js(READ)); } catch (e) { return {}; }"
+            },
+            {
+              "sentence": "Doc says the script places itself at spirit.required.spirit.element.monitor.job.connections, but the script only does module.exports and never assigns a placement; the test checks window.spirit.element.monitor.job.connections instead, so the documented path and the tested path disagree.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "module.exports = { create: create };"
+            },
+            {
+              "sentence": "The test expects String(d.sseConnections) and a digits-only SHAPE, so a null sseConnections (the script's '–' branch) makes the test fail or be silently skipped; the fallback path is never exercised.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const SHAPE = /^\\d+$/;"
+            },
+            {
+              "sentence": "paint() dereferences jobs() without a guard; if the jobs interface is missing, jobs().job throws inside a watch callback. This error path is neither handled, tested nor documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "var job = jobs().job('spirit');"
+            },
+            {
+              "sentence": "The destroy test checks only that innerHTML is empty after a change; it never confirms the row subscription was removed beyond the container being empty, so the 'draws nothing' claim is weakly verified.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return window.__box.innerHTML;"
+            },
+            {
+              "sentence": "The destroy test does not verify that the watch unsubscribe (off) was invoked, so a leak of the jobs watcher would go undetected.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (off) off();"
+            },
+            {
+              "sentence": "jobs().watch is called without checking it exists or that jobs() is non-null, so a missing or failed jobs branch throws during mount, undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "off = jobs().watch('spirit', paint);"
+            },
+            {
+              "sentence": "Top-level preloading duplicates the requests made by keepAnswer inside the IIFE, leaving redundant code undocumented.",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach("
+            },
+            {
+              "sentence": "Doc says the value is worked out from the stats on the spirit job's row, but the script reads job.data.stats directly without documenting the expected data shape; a missing stats object silently yields '–'.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "var d = job && job.data && job.data.stats;"
+            },
+            {
+              "sentence": "The first test returns false silently when the script file is missing, so an absent file yields a failure without explanation; this skip path is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (!fs.existsSync(FILE)) return false;"
+            },
+            {
+              "sentence": "A destroy before the parts promise resolves is handled by a gone flag, but no test covers destroy-before-mount, so this race path is untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "if (gone) return;\n      tile = ANSWER"
+            },
+            {
+              "sentence": "Doc says the folder holds six variants and that each requires the jobs branch interface, but the test and script never verify the sibling variants or the six-variant claim.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "spirit/element/monitor/job/ holds six variants of the value tile"
+            },
+            {
+              "sentence": "Test asserts only via a regex on the value and a loose equality, leaving the icon being drawn by the icon element (shell-icon) only checked as a boolean presence.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "icon: !!t.querySelector(\".shell-icon\")"
+            },
+            {
+              "sentence": "The mounted test's conditions are chained with && and ternary returning booleans, and the until polling result is discarded, so a timeout before the icon appears is not reported as a failure.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "W.made = !!(await until(function () { return read().then(function (r) { return r.icon; }); }, 8000));"
+            },
+            {
+              "sentence": "Doc says the test is a real Chrome on the face page with the node's real stream, but the value test waits on a polling loop with no documented timeout behaviour, leaving slow-stream failures unexplained.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (!(await until(function () { return js('!!((window.spirit.job.client.job(\"spirit\") || {}).data || {}).stats'); }, 20000))) return false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

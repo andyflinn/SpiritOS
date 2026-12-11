@@ -1,113 +1,115 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/desk/type/string/replyMode/script.js",
-        "hash": "958c2f71485eb1be8c82425f1bd74b552b61a2710d0c5d6298632e94cb90f93b",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796904064005,
-          "executionTime": 13916,
-          "tokensIn": 2015,
-          "tokensOut": 2914
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The test file never calls defaultValue or ruleDescription, so these exposed functions have no test in this file, and the doc does not record that they go untested here.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "T.defaultValue / T.ruleDescription (script) vs. only tests at lines 'exists and loads', 'isValid answers true', 'isValid throws'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/desk/type/string/replyMode/script.js",
+          "hash": "958c2f71485eb1be8c82425f1bd74b552b61a2710d0c5d6298632e94cb90f93b",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796904064005,
+            "executionTime": 13916,
+            "tokensIn": 2015,
+            "tokensOut": 2914
           },
-          {
-            "sentence": "No test passes garbage arguments such as undefined, null, booleans, objects or arrays to isValid; only 'finished', '' and 5 are tried.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "['finished', '', 5].every(throws)"
-          },
-          {
-            "sentence": "The doc says the error cases are judged, but the test never checks the error messages, so the two distinct messages ('a mode is a string' and 'a mode is answered, cut short or not answered') are unverified and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "no('a mode is a string'); ... no('a mode is answered, cut short or not answered');"
-          },
-          {
-            "sentence": "The unused parameter 'root' and its IIFE wiring are dead code; the doc does not mark them for removal.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "(function (root) { ... }(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The test titled 'throws an error' only checks instanceof Error, not which error is raised for non-string versus invalid-string input, so the branch distinction is sloppily tested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return e instanceof Error;"
-          },
-          {
-            "sentence": "Tests 2 and 3 depend on the shared mutable variable T being set by test 1; this order dependency is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "let T = null; ... if (!T) return false;"
-          },
-          {
-            "sentence": "The 'exists and loads' test re-requires the loader and swallows all errors with a bare catch, so a load failure only shows as a generic false; this sloppiness is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "The doc claims the isValid contract but does not state that isValid throws rather than returning false for invalid input.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "isValid throws an error for \"finished\", \"\", 5."
-          },
-          {
-            "sentence": "The doc does not state that isValid is case-sensitive, and no test checks values such as 'Answered' or 'ANSWERED' with surrounding spaces.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "['answered', 'cut short', 'not answered'].indexOf(v) === -1"
-          },
-          {
-            "sentence": "The script calls module.exports unguarded, so loading it in a browser context (window defined, no module) would throw a ReferenceError; the doc claims it is a loadable object without noting this.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "module.exports = T;"
-          },
-          {
-            "sentence": "The doc claims every type file's defaultValue, isValid and ruleDescription are judged by a shared typeRules test, a reference that cannot be verified from this file alone.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
-          },
-          {
-            "sentence": "The doc does not mention that defaultValue returns 'answered', the first valid mode, nor that it is reachable through the exposed interface.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "defaultValue: function () { return 'answered'; },"
-          },
-          {
-            "sentence": "The ruleDescription text duplicates the valid-mode list in the error message and is not kept in sync by any test, leaving the duplicated literal unchecked.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "ruleDescription: function () { return 'a mode: answered, cut short or not answered'; }"
-          },
-          {
-            "sentence": "The doc cites a goal reference (goal/G49.51) that the test and script do not verify.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "(goal/G49.51)"
-          },
-          {
-            "sentence": "The test 'isValid answers true' uses '|| false' after every, which is redundant and hides nothing, showing the assertion is not tight on the return value type.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return ['answered', 'cut short', 'not answered'].every(function (v) { return T.isValid(v) === true; }) || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The test file never calls defaultValue or ruleDescription, so these exposed functions have no test in this file, and the doc does not record that they go untested here.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "T.defaultValue / T.ruleDescription (script) vs. only tests at lines 'exists and loads', 'isValid answers true', 'isValid throws'"
+            },
+            {
+              "sentence": "No test passes garbage arguments such as undefined, null, booleans, objects or arrays to isValid; only 'finished', '' and 5 are tried.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "['finished', '', 5].every(throws)"
+            },
+            {
+              "sentence": "The doc says the error cases are judged, but the test never checks the error messages, so the two distinct messages ('a mode is a string' and 'a mode is answered, cut short or not answered') are unverified and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "no('a mode is a string'); ... no('a mode is answered, cut short or not answered');"
+            },
+            {
+              "sentence": "The unused parameter 'root' and its IIFE wiring are dead code; the doc does not mark them for removal.",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "(function (root) { ... }(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The test titled 'throws an error' only checks instanceof Error, not which error is raised for non-string versus invalid-string input, so the branch distinction is sloppily tested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return e instanceof Error;"
+            },
+            {
+              "sentence": "Tests 2 and 3 depend on the shared mutable variable T being set by test 1; this order dependency is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "let T = null; ... if (!T) return false;"
+            },
+            {
+              "sentence": "The 'exists and loads' test re-requires the loader and swallows all errors with a bare catch, so a load failure only shows as a generic false; this sloppiness is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "The doc claims the isValid contract but does not state that isValid throws rather than returning false for invalid input.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "isValid throws an error for \"finished\", \"\", 5."
+            },
+            {
+              "sentence": "The doc does not state that isValid is case-sensitive, and no test checks values such as 'Answered' or 'ANSWERED' with surrounding spaces.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "['answered', 'cut short', 'not answered'].indexOf(v) === -1"
+            },
+            {
+              "sentence": "The script calls module.exports unguarded, so loading it in a browser context (window defined, no module) would throw a ReferenceError; the doc claims it is a loadable object without noting this.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "module.exports = T;"
+            },
+            {
+              "sentence": "The doc claims every type file's defaultValue, isValid and ruleDescription are judged by a shared typeRules test, a reference that cannot be verified from this file alone.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
+            },
+            {
+              "sentence": "The doc does not mention that defaultValue returns 'answered', the first valid mode, nor that it is reachable through the exposed interface.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "defaultValue: function () { return 'answered'; },"
+            },
+            {
+              "sentence": "The ruleDescription text duplicates the valid-mode list in the error message and is not kept in sync by any test, leaving the duplicated literal unchecked.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "ruleDescription: function () { return 'a mode: answered, cut short or not answered'; }"
+            },
+            {
+              "sentence": "The doc cites a goal reference (goal/G49.51) that the test and script do not verify.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "(goal/G49.51)"
+            },
+            {
+              "sentence": "The test 'isValid answers true' uses '|| false' after every, which is redundant and hides nothing, showing the assertion is not tight on the return value type.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return ['answered', 'cut short', 'not answered'].every(function (v) { return T.isValid(v) === true; }) || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

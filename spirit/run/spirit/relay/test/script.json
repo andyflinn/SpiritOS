@@ -1,149 +1,151 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/relay/script.js",
-        "hash": "a73670dbf5a5dddc6ba4427615cb83878c806eaef10a94ee8cfccb7c94e6becc",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796910235748,
-          "executionTime": 22820,
-          "tokensIn": 4857,
-          "tokensOut": 4780
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The script exports verbs as a bare array of strings, but the test reads verbs as an object mapping each verb to its argument rules (Object.keys(verbs[v]), verbs[v][a]), so the argument-rule check runs over characters of verb names and fails.",
-            "severity": 0.9,
-            "confidence": 0.85,
-            "quote": "verbs: ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceCall', 'faceEvents', 'faceState', 'faceLogin', 'faceLogout', 'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'],"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/relay/script.js",
+          "hash": "a73670dbf5a5dddc6ba4427615cb83878c806eaef10a94ee8cfccb7c94e6becc",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796910235748,
+            "executionTime": 22820,
+            "tokensIn": 4857,
+            "tokensOut": 4780
           },
-          {
-            "sentence": "The spec says each verb's arguments with their rules are read from the script, but the script declares no arguments or rules at all.",
-            "severity": 0.85,
-            "confidence": 0.8,
-            "quote": "verbs: ['post', 'reply', 'stream', ...]"
-          },
-          {
-            "sentence": "No test calls any verb with garbage arguments (wrong types, unknown keys, malformed values); only the no-argument case is exercised.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "return judged.every(function (v) {"
-          },
-          {
-            "sentence": "The test expects the branch to carry its client as W.branch.client, but the script's exports never include a client property.",
-            "severity": 0.75,
-            "confidence": 0.75,
-            "quote": "module.exports = {"
-          },
-          {
-            "sentence": "The doc claims the node serves the branch as no branch, but no test checks that spirit.relay is not marked as a branch on a node; the node test only probes verb responses.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "test.run('on a node no verb it declares is served: each is no such verb at the node\\'s door', 0.2, async function () {"
-          },
-          {
-            "sentence": "The relay 'undeclared verb' check tries only one fabricated name, not the mounted-but-undeclared verbs the spec says the test must try to break.",
-            "severity": 0.65,
-            "confidence": 0.7,
-            "quote": "return noVerb(await ask(W.relay.base, 'spirit.relay.zzNoSuchVerb', {})) || false;"
-          },
-          {
-            "sentence": "The doc does not enumerate the 24 exported verbs; they are only referred to generically as 'every verb the relay mounts'.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "verbs: ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceCall', 'faceEvents', 'faceState', 'faceLogin', 'faceLogout', 'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'],"
-          },
-          {
-            "sentence": "The 'requires no argument' test only checks that the body lacks an argument field, so any unrelated 400 refusal would pass; the claim 'never refused for an argument' is weakly verified.",
-            "severity": 0.55,
-            "confidence": 0.6,
-            "quote": "return judged.every(function (v) { const r = W.at[v]; return !!r && !!r.status && !(r.body && r.body.argument); }) || false;"
-          },
-          {
-            "sentence": "Errors from the relay door are not all provoked: no test sends malformed JSON, a wrong content-type, or an upload with a missing X-Spirit-Call header, and this gap is not documented.",
-            "severity": 0.55,
-            "confidence": 0.6,
-            "quote": "headers: { 'content-type': 'application/octet-stream', 'X-Spirit-Call': call }, body: 'x' });"
-          },
-          {
-            "sentence": "The node test checks the 'no such verb' message via body.error text, while the relay tests use body.code 'no-such-verb'; the node test also never tries the upload path, so an upload-served verb would be wrongly failed or missed.",
-            "severity": 0.45,
-            "confidence": 0.55,
-            "quote": "if (!(r.status === 400 && r.body && /no such verb/.test(String(r.body.error || '')))) return false;"
-          },
-          {
-            "sentence": "The 'every argument is a spirit.type rule' test checks only the regex and isValid/defaultValue presence, not whether the check actually asks for each argument or whether optional '?' markers are honoured.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (!/^spirit\\/type\\/.+\\/script\\.js$/.test(r)) return false;"
-          },
-          {
-            "sentence": "The spec says the test must catch a branch served on a node, but no assertion checks that requireScript of the branch on a node does not return a branch.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "test.run('spirit.requireScript of its path hands back the branch, its verbs table among it', 0.2, async function () {"
-          },
-          {
-            "sentence": "The fetch helper swallows exceptions into status 0 and null bodies, so network or parse failures are indistinguishable from refusals in the verb checks.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "} catch (e) { return { status: 0, body: null }; }"
-          },
-          {
-            "sentence": "The doc's relay test description says a verb is served 'as a call or as an upload', but the test accepts any non-no-such-verb status, including a 500, as success.",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "if (!r.status || noVerb(r)) return false;"
-          },
-          {
-            "sentence": "The 'it declares exactly the verbs' test mounts the server through a permissive Proxy stub and toggles spirit.IS_RELAY globally, so the verb list depends on mocked behaviour rather than the real server.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "const hand = new Proxy({}, { get: function () { return function () { return function () {}; }; } });"
-          },
-          {
-            "sentence": "The test for the required-arguments refusal returns false when no verb has required args, and passes vacuously otherwise; the doc does not mark this as a limitation.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "if (!judged.length) return false;"
-          },
-          {
-            "sentence": "The doc says the branch is verified against the relay's node work, but the test only compares key sets, not that each mounted verb's behaviour matches its declaration.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "return (!!mounted && declared.length > 0 && same(Object.keys(mounted).sort(), declared)) || false;"
-          },
-          {
-            "sentence": "The after-hook releases the node but never nulls W.node, and the relay and node release paths differ, so cleanup is inconsistent and undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "try { if (W.node) await W.node.release(); } catch (e) {  }"
-          },
-          {
-            "sentence": "The doc quotes goal and box identifiers (G49.25, v25, G47.1, v72) that the test and script do not reference, so the traceability claim is unverified.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "The spirit.relay branch (goal/G49.25, box v25:"
-          },
-          {
-            "sentence": "The spec says the verb list must match the node work exactly, but the script's verbs array has no mechanism tying its entries to server mounts beyond the test, and the doc does not mention it.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "module.exports = {"
-          },
-          {
-            "sentence": "The test titles say the required-argument refusal names one of the arguments declared required, yet the test does not check the spec's rule that the refusal is bad-request for each verb on its own; it checks the shared stored response W.at, which may be from a different call.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "const r = W.at[v];"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The script exports verbs as a bare array of strings, but the test reads verbs as an object mapping each verb to its argument rules (Object.keys(verbs[v]), verbs[v][a]), so the argument-rule check runs over characters of verb names and fails.",
+              "severity": 0.9,
+              "confidence": 0.85,
+              "quote": "verbs: ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceCall', 'faceEvents', 'faceState', 'faceLogin', 'faceLogout', 'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'],"
+            },
+            {
+              "sentence": "The spec says each verb's arguments with their rules are read from the script, but the script declares no arguments or rules at all.",
+              "severity": 0.85,
+              "confidence": 0.8,
+              "quote": "verbs: ['post', 'reply', 'stream', ...]"
+            },
+            {
+              "sentence": "No test calls any verb with garbage arguments (wrong types, unknown keys, malformed values); only the no-argument case is exercised.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "return judged.every(function (v) {"
+            },
+            {
+              "sentence": "The test expects the branch to carry its client as W.branch.client, but the script's exports never include a client property.",
+              "severity": 0.75,
+              "confidence": 0.75,
+              "quote": "module.exports = {"
+            },
+            {
+              "sentence": "The doc claims the node serves the branch as no branch, but no test checks that spirit.relay is not marked as a branch on a node; the node test only probes verb responses.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "test.run('on a node no verb it declares is served: each is no such verb at the node\\'s door', 0.2, async function () {"
+            },
+            {
+              "sentence": "The relay 'undeclared verb' check tries only one fabricated name, not the mounted-but-undeclared verbs the spec says the test must try to break.",
+              "severity": 0.65,
+              "confidence": 0.7,
+              "quote": "return noVerb(await ask(W.relay.base, 'spirit.relay.zzNoSuchVerb', {})) || false;"
+            },
+            {
+              "sentence": "The doc does not enumerate the 24 exported verbs; they are only referred to generically as 'every verb the relay mounts'.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "verbs: ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceCall', 'faceEvents', 'faceState', 'faceLogin', 'faceLogout', 'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'],"
+            },
+            {
+              "sentence": "The 'requires no argument' test only checks that the body lacks an argument field, so any unrelated 400 refusal would pass; the claim 'never refused for an argument' is weakly verified.",
+              "severity": 0.55,
+              "confidence": 0.6,
+              "quote": "return judged.every(function (v) { const r = W.at[v]; return !!r && !!r.status && !(r.body && r.body.argument); }) || false;"
+            },
+            {
+              "sentence": "Errors from the relay door are not all provoked: no test sends malformed JSON, a wrong content-type, or an upload with a missing X-Spirit-Call header, and this gap is not documented.",
+              "severity": 0.55,
+              "confidence": 0.6,
+              "quote": "headers: { 'content-type': 'application/octet-stream', 'X-Spirit-Call': call }, body: 'x' });"
+            },
+            {
+              "sentence": "The node test checks the 'no such verb' message via body.error text, while the relay tests use body.code 'no-such-verb'; the node test also never tries the upload path, so an upload-served verb would be wrongly failed or missed.",
+              "severity": 0.45,
+              "confidence": 0.55,
+              "quote": "if (!(r.status === 400 && r.body && /no such verb/.test(String(r.body.error || '')))) return false;"
+            },
+            {
+              "sentence": "The 'every argument is a spirit.type rule' test checks only the regex and isValid/defaultValue presence, not whether the check actually asks for each argument or whether optional '?' markers are honoured.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (!/^spirit\\/type\\/.+\\/script\\.js$/.test(r)) return false;"
+            },
+            {
+              "sentence": "The spec says the test must catch a branch served on a node, but no assertion checks that requireScript of the branch on a node does not return a branch.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "test.run('spirit.requireScript of its path hands back the branch, its verbs table among it', 0.2, async function () {"
+            },
+            {
+              "sentence": "The fetch helper swallows exceptions into status 0 and null bodies, so network or parse failures are indistinguishable from refusals in the verb checks.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "} catch (e) { return { status: 0, body: null }; }"
+            },
+            {
+              "sentence": "The doc's relay test description says a verb is served 'as a call or as an upload', but the test accepts any non-no-such-verb status, including a 500, as success.",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "if (!r.status || noVerb(r)) return false;"
+            },
+            {
+              "sentence": "The 'it declares exactly the verbs' test mounts the server through a permissive Proxy stub and toggles spirit.IS_RELAY globally, so the verb list depends on mocked behaviour rather than the real server.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "const hand = new Proxy({}, { get: function () { return function () { return function () {}; }; } });"
+            },
+            {
+              "sentence": "The test for the required-arguments refusal returns false when no verb has required args, and passes vacuously otherwise; the doc does not mark this as a limitation.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "if (!judged.length) return false;"
+            },
+            {
+              "sentence": "The doc says the branch is verified against the relay's node work, but the test only compares key sets, not that each mounted verb's behaviour matches its declaration.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "return (!!mounted && declared.length > 0 && same(Object.keys(mounted).sort(), declared)) || false;"
+            },
+            {
+              "sentence": "The after-hook releases the node but never nulls W.node, and the relay and node release paths differ, so cleanup is inconsistent and undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "try { if (W.node) await W.node.release(); } catch (e) {  }"
+            },
+            {
+              "sentence": "The doc quotes goal and box identifiers (G49.25, v25, G47.1, v72) that the test and script do not reference, so the traceability claim is unverified.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "The spirit.relay branch (goal/G49.25, box v25:"
+            },
+            {
+              "sentence": "The spec says the verb list must match the node work exactly, but the script's verbs array has no mechanism tying its entries to server mounts beyond the test, and the doc does not mention it.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "module.exports = {"
+            },
+            {
+              "sentence": "The test titles say the required-argument refusal names one of the arguments declared required, yet the test does not check the spec's rule that the refusal is bad-request for each verb on its own; it checks the shared stored response W.at, which may be from a different call.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "const r = W.at[v];"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

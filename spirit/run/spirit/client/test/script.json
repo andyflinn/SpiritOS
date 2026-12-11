@@ -1,393 +1,395 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/client/script.js",
-        "hash": "4e91ba9054022d684f5aeb3ccf4e644620e11212710bb7fe15641d57e00352ce",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796998058782,
-          "executionTime": 38998,
-          "tokensIn": 26832,
-          "tokensOut": 1630
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/client/script.js",
+          "hash": "4e91ba9054022d684f5aeb3ccf4e644620e11212710bb7fe15641d57e00352ce",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796998058782,
+            "executionTime": 38998,
+            "tokensIn": 26832,
+            "tokensOut": 1630
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The script exposes many functions that the spec never mentions and no test calls: recordPaths, nodeId, storeView, clearStore, followStream, whenReconnected, takeRename and card (keep/get/watch). They are undocumented and untested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "recordPaths: recording, nodeId: nodeId, viewAt: at, storeView: storeView, clearStore: clearStore"
+            },
+            {
+              "sentence": "The store's handle(), watchRemote and watchList (reached through makeStore) are not in the spec and not tested; the remote watcher and list watcher paths (remoteOf watchers, listsOf) are never exercised.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "Object.defineProperty(o, 'watchRemote'"
+            },
+            {
+              "sentence": "The spec says a rename is handed to translators only when it names a key, but nothing in the spec covers onRelay, onReconnect, or onDelete (onGone) handling. These stream paths are untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function relayEvent(ev) { each('onRelay', ev, ''); }"
+            },
+            {
+              "sentence": "The spec does not document that the cap function is ignored on a page, nor that a non-positive or garbage argument falls back to the default. The test never checks garbage arguments.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
+            },
+            {
+              "sentence": "The tests never call the API with garbage arguments such as non-string paths, non-object fields, or a non-object job type. Only a few null or odd inputs are tried, and none for merge, del, or ready.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "V.set('files', 1); V.set('files/', 2); V.set('', 3); D.setPath(null, 4);"
+            },
+            {
+              "sentence": "Several tests lean on the ordering of earlier tests (shared state). For example 'every merge tells the watchers once' checks other.calls.length === 4 without setup, and the delete test depends on a count of 5. This fragility is not documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return other.calls.length === 4 ? true : false;"
+            },
+            {
+              "sentence": "Many of the spec's 'one code' claims are checked by regexes over source text and git ls-files rather than by behaviour. This weak checking is not documented, and the same goes for 'no file names a replaced way'.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "/\\.require(?:Script)?\\(\\s*['\"]spirit\\/client\\/script\\.js['\"]\\s*\\)/.test(C.appServer)"
+            },
+            {
+              "sentence": "The cap test for a process is sloppy: it only checks that some rows are kept and the oldest is gone. The probability-weighted shedding and the rebuild path in seatEntry (the 'again' branch) are untested in node, and the weighing code is not documented.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "if (gone.length && !again && S.seated > S.last.size) {"
+            },
+            {
+              "sentence": "The spec says the Chrome check only covers helpers with a capital and the spirit reads, but the script's 'card' reads and the Chrome test of 'helpers' are loose, since they only check that some key is a function. The spec says 'every helper has a capital' but the test checks a different thing.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return Object.keys(F.got.keys).some(function (k) { return F.got.keys[k] === 'function'; }) ? true : false;"
+            },
+            {
+              "sentence": "The spec says the store hands out one maker, makeStore. The test only filters keys that start with 'make', so other kinds of maker would pass unnoticed. The seatedJobs/bareSaid dedupe on a page for jobs without a held client is not documented in detail.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var makers = Object.keys(D || {}).filter(function (k) { return /^make/.test(k)"
+            },
+            {
+              "sentence": "The spec says translators are handed the job 'with the store', but the test only checks that the api is passed. The spec also never documents the root-level api methods getPath, setPath, mergePath and delPath, apart from the setPath(null) call in the tests.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "jobs[0][1] === D"
+            },
+            {
+              "sentence": "Dead or redundant code: the module-level getter 'get' and the 'branch' fallback for key-less paths, and the duplicate seat/merge code in the store versus the view, are not marked for removal. The unused 'rows'/'seat' globals duplicate the view code.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "function seat(type, items) {"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The script exposes many functions that the spec never mentions and no test calls: recordPaths, nodeId, storeView, clearStore, followStream, whenReconnected, takeRename and card (keep/get/watch). They are undocumented and untested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "recordPaths: recording, nodeId: nodeId, viewAt: at, storeView: storeView, clearStore: clearStore"
+        {
+          "script": "spirit/client/script.js",
+          "hash": "a4e1384bb4648ae594faeaaca5d4a0504b59f05afc7e659a9f0b24121c0b9ae9",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796996615377,
+            "executionTime": 34684,
+            "tokensIn": 26468,
+            "tokensOut": 1803
           },
-          {
-            "sentence": "The store's handle(), watchRemote and watchList (reached through makeStore) are not in the spec and not tested; the remote watcher and list watcher paths (remoteOf watchers, listsOf) are never exercised.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "Object.defineProperty(o, 'watchRemote'"
-          },
-          {
-            "sentence": "The spec says a rename is handed to translators only when it names a key, but nothing in the spec covers onRelay, onReconnect, or onDelete (onGone) handling. These stream paths are untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function relayEvent(ev) { each('onRelay', ev, ''); }"
-          },
-          {
-            "sentence": "The spec does not document that the cap function is ignored on a page, nor that a non-positive or garbage argument falls back to the default. The test never checks garbage arguments.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
-          },
-          {
-            "sentence": "The tests never call the API with garbage arguments such as non-string paths, non-object fields, or a non-object job type. Only a few null or odd inputs are tried, and none for merge, del, or ready.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "V.set('files', 1); V.set('files/', 2); V.set('', 3); D.setPath(null, 4);"
-          },
-          {
-            "sentence": "Several tests lean on the ordering of earlier tests (shared state). For example 'every merge tells the watchers once' checks other.calls.length === 4 without setup, and the delete test depends on a count of 5. This fragility is not documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return other.calls.length === 4 ? true : false;"
-          },
-          {
-            "sentence": "Many of the spec's 'one code' claims are checked by regexes over source text and git ls-files rather than by behaviour. This weak checking is not documented, and the same goes for 'no file names a replaced way'.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "/\\.require(?:Script)?\\(\\s*['\"]spirit\\/client\\/script\\.js['\"]\\s*\\)/.test(C.appServer)"
-          },
-          {
-            "sentence": "The cap test for a process is sloppy: it only checks that some rows are kept and the oldest is gone. The probability-weighted shedding and the rebuild path in seatEntry (the 'again' branch) are untested in node, and the weighing code is not documented.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "if (gone.length && !again && S.seated > S.last.size) {"
-          },
-          {
-            "sentence": "The spec says the Chrome check only covers helpers with a capital and the spirit reads, but the script's 'card' reads and the Chrome test of 'helpers' are loose, since they only check that some key is a function. The spec says 'every helper has a capital' but the test checks a different thing.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return Object.keys(F.got.keys).some(function (k) { return F.got.keys[k] === 'function'; }) ? true : false;"
-          },
-          {
-            "sentence": "The spec says the store hands out one maker, makeStore. The test only filters keys that start with 'make', so other kinds of maker would pass unnoticed. The seatedJobs/bareSaid dedupe on a page for jobs without a held client is not documented in detail.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var makers = Object.keys(D || {}).filter(function (k) { return /^make/.test(k)"
-          },
-          {
-            "sentence": "The spec says translators are handed the job 'with the store', but the test only checks that the api is passed. The spec also never documents the root-level api methods getPath, setPath, mergePath and delPath, apart from the setPath(null) call in the tests.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "jobs[0][1] === D"
-          },
-          {
-            "sentence": "Dead or redundant code: the module-level getter 'get' and the 'branch' fallback for key-less paths, and the duplicate seat/merge code in the store versus the view, are not marked for removal. The unused 'rows'/'seat' globals duplicate the view code.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "function seat(type, items) {"
-          }
-        ]
-      },
-      {
-        "script": "spirit/client/script.js",
-        "hash": "a4e1384bb4648ae594faeaaca5d4a0504b59f05afc7e659a9f0b24121c0b9ae9",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796996615377,
-          "executionTime": 34684,
-          "tokensIn": 26468,
-          "tokensOut": 1803
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Script exports many functions (recordPaths, nodeId, byteCap args, storeView, clearStore, followStream, whenReconnected, card keep/get/watch, handle, watchRemote, watchList, mergePath, delPath, watchPath, rowsOf, seatRows) with no test and no doc line",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "recordPaths: recording, nodeId: nodeId, viewAt: at, storeView: storeView, clearStore: clearStore"
+            },
+            {
+              "sentence": "The spec never mentions list watchers (watchList / listsOf) or watchRemote; neither is tested",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function listsOf(job) {"
+            },
+            {
+              "sentence": "The spirit node card (card.keep/get/watch) is exposed but neither documented nor tested",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "card: {\n        keep: function (fields) {"
+            },
+            {
+              "sentence": "The handle() helper returned by makeStore is neither documented nor tested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "Object.defineProperty(o, 'handle'"
+            },
+            {
+              "sentence": "Reconnect/relay/connection mechanisms (whenReconnected, onRelay, followStream/onConnection) are not documented or tested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "function relayEvent(ev) { each('onRelay', ev, ''); }"
+            },
+            {
+              "sentence": "No tests with garbage arguments for most functions (makeStore with non-object, byteCap with garbage, viewAt of unknown name, takeJob with non-object)",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function makeStore(out, name, make) {"
+            },
+            {
+              "sentence": "Absolute-path getters/setters (getPath, setPath, mergePath, delPath) are only touched via setPath(null); the spec talks only about the view",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "D.setPath(null, 4);"
+            },
+            {
+              "sentence": "Spec says the cache is a listLimiter bucket with probability weighting; the probability error fallbacks (throwing or out-of-range weigher) are untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "try { p = Number(weigh(JOB)); } catch (e) { p = 1; } if (!(p >= 0 && p <= 1)) p = 1;"
+            },
+            {
+              "sentence": "byteCap setting is ignored on a page and with non-positive values; undocumented, and setting is only tested in node",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
+            },
+            {
+              "sentence": "Tests are sloppy: many tests depend on state left by earlier tests (e.g. other.calls.length === 4/5 counts), and use `? true : false` weak checks; coupling undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return other.calls.length === 4 ? true : false;"
+            },
+            {
+              "sentence": "remote row: the ordering/regex validation of module id and non-object remote rejection is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!/^[A-Za-z]\\w*(\\.[A-Za-z]\\w*)+$/.test(id)) return;"
+            },
+            {
+              "sentence": "Rename and delete handling (onGone/onDelete, seenRenames, deleteDirectory pruning) is not documented; deleteDirectory path untested",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (cmd.op === 'deleteDirectory') Array.from(seenJobs.keys())"
+            },
+            {
+              "sentence": "The spec says 'every job taken' reaches every translator with the store; the test asserts only the first and drops 'every translator' (only one receiving translator checked); throwing translator only checked as no throw",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return jobs.length === 2 && jobs[0][0].type === 'x'"
+            },
+            {
+              "sentence": "Spec's 'Gone' says clean removal of searchAll/forgetAll, but clearStore exists and is undocumented; some tests check source text by regex/git (grep tests) not behaviour",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "function clearStore(client) {"
+            },
+            {
+              "sentence": "Spec claims the tests verify a page keeps a seated search row on reconnect, but the test only checks the row is not undefined, which cannot fail when the page never wipes",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return P.get('contacts/K') !== undefined || false;"
+            },
+            {
+              "sentence": "Chrome tests depend on a scratch node and can silently return false; page-only claims are not verified without Chrome; sloppy test with a malformed APP_ROWS expression",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "Object.keys(D.getPath(whole) || {}).length > 0; }); })()')"
+            },
+            {
+              "sentence": "Rebuild-of-bucket path in seatEntry (seated count drift) is reachable but undocumented and untested",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (gone.length && !again && S.seated > S.last.size) {"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Script exports many functions (recordPaths, nodeId, byteCap args, storeView, clearStore, followStream, whenReconnected, card keep/get/watch, handle, watchRemote, watchList, mergePath, delPath, watchPath, rowsOf, seatRows) with no test and no doc line",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "recordPaths: recording, nodeId: nodeId, viewAt: at, storeView: storeView, clearStore: clearStore"
+        {
+          "script": "spirit/client/script.js",
+          "hash": "c45e8e567968f9563369bb2a68b087ddebc1ca446cf121bc44f4e5d557963ee1",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905252713,
+            "executionTime": 22688,
+            "tokensIn": 25428,
+            "tokensOut": 4827
           },
-          {
-            "sentence": "The spec never mentions list watchers (watchList / listsOf) or watchRemote; neither is tested",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "function listsOf(job) {"
-          },
-          {
-            "sentence": "The spirit node card (card.keep/get/watch) is exposed but neither documented nor tested",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "card: {\n        keep: function (fields) {"
-          },
-          {
-            "sentence": "The handle() helper returned by makeStore is neither documented nor tested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "Object.defineProperty(o, 'handle'"
-          },
-          {
-            "sentence": "Reconnect/relay/connection mechanisms (whenReconnected, onRelay, followStream/onConnection) are not documented or tested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "function relayEvent(ev) { each('onRelay', ev, ''); }"
-          },
-          {
-            "sentence": "No tests with garbage arguments for most functions (makeStore with non-object, byteCap with garbage, viewAt of unknown name, takeJob with non-object)",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function makeStore(out, name, make) {"
-          },
-          {
-            "sentence": "Absolute-path getters/setters (getPath, setPath, mergePath, delPath) are only touched via setPath(null); the spec talks only about the view",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "D.setPath(null, 4);"
-          },
-          {
-            "sentence": "Spec says the cache is a listLimiter bucket with probability weighting; the probability error fallbacks (throwing or out-of-range weigher) are untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "try { p = Number(weigh(JOB)); } catch (e) { p = 1; } if (!(p >= 0 && p <= 1)) p = 1;"
-          },
-          {
-            "sentence": "byteCap setting is ignored on a page and with non-positive values; undocumented, and setting is only tested in node",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
-          },
-          {
-            "sentence": "Tests are sloppy: many tests depend on state left by earlier tests (e.g. other.calls.length === 4/5 counts), and use `? true : false` weak checks; coupling undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return other.calls.length === 4 ? true : false;"
-          },
-          {
-            "sentence": "remote row: the ordering/regex validation of module id and non-object remote rejection is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!/^[A-Za-z]\\w*(\\.[A-Za-z]\\w*)+$/.test(id)) return;"
-          },
-          {
-            "sentence": "Rename and delete handling (onGone/onDelete, seenRenames, deleteDirectory pruning) is not documented; deleteDirectory path untested",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (cmd.op === 'deleteDirectory') Array.from(seenJobs.keys())"
-          },
-          {
-            "sentence": "The spec says 'every job taken' reaches every translator with the store; the test asserts only the first and drops 'every translator' (only one receiving translator checked); throwing translator only checked as no throw",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return jobs.length === 2 && jobs[0][0].type === 'x'"
-          },
-          {
-            "sentence": "Spec's 'Gone' says clean removal of searchAll/forgetAll, but clearStore exists and is undocumented; some tests check source text by regex/git (grep tests) not behaviour",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "function clearStore(client) {"
-          },
-          {
-            "sentence": "Spec claims the tests verify a page keeps a seated search row on reconnect, but the test only checks the row is not undefined, which cannot fail when the page never wipes",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return P.get('contacts/K') !== undefined || false;"
-          },
-          {
-            "sentence": "Chrome tests depend on a scratch node and can silently return false; page-only claims are not verified without Chrome; sloppy test with a malformed APP_ROWS expression",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "Object.keys(D.getPath(whole) || {}).length > 0; }); })()')"
-          },
-          {
-            "sentence": "Rebuild-of-bucket path in seatEntry (seated count drift) is reachable but undocumented and untested",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (gone.length && !again && S.seated > S.last.size) {"
-          }
-        ]
-      },
-      {
-        "script": "spirit/client/script.js",
-        "hash": "c45e8e567968f9563369bb2a68b087ddebc1ca446cf121bc44f4e5d557963ee1",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905252713,
-          "executionTime": 22688,
-          "tokensIn": 25428,
-          "tokensOut": 4827
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "nodeId is exposed on the api and reachable through spirit.client but no test calls it and the spec never mentions it",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "nodeId: nodeId"
-          },
-          {
-            "sentence": "storeView is exposed on the api but no test calls it and the spec never mentions it",
-            "severity": 0.45,
-            "confidence": 0.75,
-            "quote": "storeView: storeView"
-          },
-          {
-            "sentence": "clearStore is exposed on the api but no test calls it and the spec never mentions it",
-            "severity": 0.55,
-            "confidence": 0.75,
-            "quote": "clearStore: clearStore"
-          },
-          {
-            "sentence": "recordPaths is exposed but never exercised by any test and undocumented",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "recordPaths: recording"
-          },
-          {
-            "sentence": "followStream is exposed but no test covers the onConnection path or the following guard",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "api.followStream = follow;"
-          },
-          {
-            "sentence": "onDelete handling (onGone) is never exercised by the tests, so delete-by-stream is untested",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "function onGone(id) {"
-          },
-          {
-            "sentence": "the store's card.keep/get/watch helpers are reachable on spirit.client and undocumented and untested",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "card: {\n        keep: function (fields) {"
-          },
-          {
-            "sentence": "store handle() and watchRemote() are exposed on every store and neither is tested nor documented",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "Object.defineProperty(o, 'watchRemote'"
-          },
-          {
-            "sentence": "deleteDirectory pruning of seenJobs is untested; only deleteFile is exercised",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (cmd.op === 'deleteDirectory') Array.from(seenJobs.keys())"
-          },
-          {
-            "sentence": "byteCap is called with garbage arguments (strings, zero, negatives) in no test",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
-          },
-          {
-            "sentence": "relayEvent (onRelayEvent) is wired to translators but no test or doc line covers it",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "function relayEvent(ev) { each('onRelay', ev, ''); }"
-          },
-          {
-            "sentence": "remoteOf silently rejects module ids not matching the regex; invalid ids are never tested",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "if (!/^[A-Za-z]\\w*(\\.[A-Za-z]\\w*)+$/.test(id)) return;"
-          },
-          {
-            "sentence": "storeOf is fed non-spirit or malformed names in no test; garbage-argument coverage is absent for paths",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (segs[0] !== 'spirit') return null;"
-          },
-          {
-            "sentence": "seenJobs and seenRenames keep job rows beside the store, a second keeper of rows that the doc's claim 'the store keeps no rows of its own' contradicts and no test checks",
-            "severity": 0.8,
-            "confidence": 0.6,
-            "quote": "var seenJobs = new Map();"
-          },
-          {
-            "sentence": "the test 'on a page the cache has the 1 MB cap' depends on CAP.was set by a previous test, so it is not independent and fails silently when run alone",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "P.whole.byteCap() === CAP.was"
-          },
-          {
-            "sentence": "the NODE_RANK/PAGE_RANK dependency on spirit/limits and listLimiter, which sets the cap, is undocumented",
-            "severity": 0.45,
-            "confidence": 0.55,
-            "quote": "var NODE_RANK = null;"
-          },
-          {
-            "sentence": "the 'the app rows stand' test contains a broken expression: the await H.until call is malformed and the chained then and catch do not match, so the check is sloppy and the bug is undocumented",
-            "severity": 0.7,
-            "confidence": 0.55,
-            "quote": "await H.until(function () { return F.page.evaluate(APP_ROWS + 'return whole.indexOf(\"spirit.app/\") === 0"
-          },
-          {
-            "sentence": "many checks return false when a prior fixture F.got is missing, so failures cascade and mask the real cause, undocumented",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "if (!F.got || !spiritReads().length) return false;"
-          },
-          {
-            "sentence": "the whenReconnected reconnect hook is exported but no test calls it directly and the doc lists no such export",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "api.whenReconnected = whenReconnected;"
-          },
-          {
-            "sentence": "seatEntry's rebuild-on-eviction recursion path is only indirectly reached and its seatFor false branch is never checked",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "S.seated -= out === false ? 1 : out.length;"
-          },
-          {
-            "sentence": "the 'every merge tells the watchers once' test counts calls cumulatively across earlier tests, so it depends on test order and is sloppy",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return other.calls.length === 4 ? true : false;"
-          },
-          {
-            "sentence": "the spec's 'what its test must try to break' item 'a second keeper of rows beside a client's store' is never tested",
-            "severity": 0.55,
-            "confidence": 0.5,
-            "quote": "A write that tells the wrong watcher; a row kept past the cap; a page and a process capping differently; a second keeper of"
-          },
-          {
-            "sentence": "the 'a path without a key' test asserts only that byType got one call and checks an unrelated '' key on D, a weak assertion",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "return byType.calls.length === 1 && !('' in T().files) && !('' in D) ? true"
-          },
-          {
-            "sentence": "the 'no file in the repo names a replaced way' test uses regexes over all git files, a heuristic check that the doc does not document",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "const OLD = [/\\buncached\\b/i, /['\"]deskItems?\\//"
-          },
-          {
-            "sentence": "the ready(now=false) branch and the quiet reset are only exercised with true, the false path is untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "readyOf[type] = !!now;"
-          },
-          {
-            "sentence": "makeStore on an already-stored object returns early without reinitialising, a path no test covers",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "if (o[STORE]) return o;"
-          },
-          {
-            "sentence": "merge over a non-object existing value is untested and undefined by the spec",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "function merge(path, fields) { set(path, Object.assign({}, get(path) || {}, fields || {})); }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "nodeId is exposed on the api and reachable through spirit.client but no test calls it and the spec never mentions it",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "nodeId: nodeId"
+            },
+            {
+              "sentence": "storeView is exposed on the api but no test calls it and the spec never mentions it",
+              "severity": 0.45,
+              "confidence": 0.75,
+              "quote": "storeView: storeView"
+            },
+            {
+              "sentence": "clearStore is exposed on the api but no test calls it and the spec never mentions it",
+              "severity": 0.55,
+              "confidence": 0.75,
+              "quote": "clearStore: clearStore"
+            },
+            {
+              "sentence": "recordPaths is exposed but never exercised by any test and undocumented",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "recordPaths: recording"
+            },
+            {
+              "sentence": "followStream is exposed but no test covers the onConnection path or the following guard",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "api.followStream = follow;"
+            },
+            {
+              "sentence": "onDelete handling (onGone) is never exercised by the tests, so delete-by-stream is untested",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function onGone(id) {"
+            },
+            {
+              "sentence": "the store's card.keep/get/watch helpers are reachable on spirit.client and undocumented and untested",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "card: {\n        keep: function (fields) {"
+            },
+            {
+              "sentence": "store handle() and watchRemote() are exposed on every store and neither is tested nor documented",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "Object.defineProperty(o, 'watchRemote'"
+            },
+            {
+              "sentence": "deleteDirectory pruning of seenJobs is untested; only deleteFile is exercised",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (cmd.op === 'deleteDirectory') Array.from(seenJobs.keys())"
+            },
+            {
+              "sentence": "byteCap is called with garbage arguments (strings, zero, negatives) in no test",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
+            },
+            {
+              "sentence": "relayEvent (onRelayEvent) is wired to translators but no test or doc line covers it",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "function relayEvent(ev) { each('onRelay', ev, ''); }"
+            },
+            {
+              "sentence": "remoteOf silently rejects module ids not matching the regex; invalid ids are never tested",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "if (!/^[A-Za-z]\\w*(\\.[A-Za-z]\\w*)+$/.test(id)) return;"
+            },
+            {
+              "sentence": "storeOf is fed non-spirit or malformed names in no test; garbage-argument coverage is absent for paths",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (segs[0] !== 'spirit') return null;"
+            },
+            {
+              "sentence": "seenJobs and seenRenames keep job rows beside the store, a second keeper of rows that the doc's claim 'the store keeps no rows of its own' contradicts and no test checks",
+              "severity": 0.8,
+              "confidence": 0.6,
+              "quote": "var seenJobs = new Map();"
+            },
+            {
+              "sentence": "the test 'on a page the cache has the 1 MB cap' depends on CAP.was set by a previous test, so it is not independent and fails silently when run alone",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "P.whole.byteCap() === CAP.was"
+            },
+            {
+              "sentence": "the NODE_RANK/PAGE_RANK dependency on spirit/limits and listLimiter, which sets the cap, is undocumented",
+              "severity": 0.45,
+              "confidence": 0.55,
+              "quote": "var NODE_RANK = null;"
+            },
+            {
+              "sentence": "the 'the app rows stand' test contains a broken expression: the await H.until call is malformed and the chained then and catch do not match, so the check is sloppy and the bug is undocumented",
+              "severity": 0.7,
+              "confidence": 0.55,
+              "quote": "await H.until(function () { return F.page.evaluate(APP_ROWS + 'return whole.indexOf(\"spirit.app/\") === 0"
+            },
+            {
+              "sentence": "many checks return false when a prior fixture F.got is missing, so failures cascade and mask the real cause, undocumented",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "if (!F.got || !spiritReads().length) return false;"
+            },
+            {
+              "sentence": "the whenReconnected reconnect hook is exported but no test calls it directly and the doc lists no such export",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "api.whenReconnected = whenReconnected;"
+            },
+            {
+              "sentence": "seatEntry's rebuild-on-eviction recursion path is only indirectly reached and its seatFor false branch is never checked",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "S.seated -= out === false ? 1 : out.length;"
+            },
+            {
+              "sentence": "the 'every merge tells the watchers once' test counts calls cumulatively across earlier tests, so it depends on test order and is sloppy",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return other.calls.length === 4 ? true : false;"
+            },
+            {
+              "sentence": "the spec's 'what its test must try to break' item 'a second keeper of rows beside a client's store' is never tested",
+              "severity": 0.55,
+              "confidence": 0.5,
+              "quote": "A write that tells the wrong watcher; a row kept past the cap; a page and a process capping differently; a second keeper of"
+            },
+            {
+              "sentence": "the 'a path without a key' test asserts only that byType got one call and checks an unrelated '' key on D, a weak assertion",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "return byType.calls.length === 1 && !('' in T().files) && !('' in D) ? true"
+            },
+            {
+              "sentence": "the 'no file in the repo names a replaced way' test uses regexes over all git files, a heuristic check that the doc does not document",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "const OLD = [/\\buncached\\b/i, /['\"]deskItems?\\//"
+            },
+            {
+              "sentence": "the ready(now=false) branch and the quiet reset are only exercised with true, the false path is untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "readyOf[type] = !!now;"
+            },
+            {
+              "sentence": "makeStore on an already-stored object returns early without reinitialising, a path no test covers",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "if (o[STORE]) return o;"
+            },
+            {
+              "sentence": "merge over a non-object existing value is untested and undefined by the spec",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "function merge(path, fields) { set(path, Object.assign({}, get(path) || {}, fields || {})); }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

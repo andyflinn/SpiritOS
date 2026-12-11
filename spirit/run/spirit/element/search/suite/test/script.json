@@ -1,185 +1,187 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/suite/script.js",
-        "hash": "10c21253427c7c014e88e6313389e3f3bae71f6b98b31b555c3be2acc2fbeee4",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908206949,
-          "executionTime": 21835,
-          "tokensIn": 6934,
-          "tokensOut": 4775
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The same testicle requireScript preload line is duplicated verbatim, dead redundant code the doc does not mark for removal.",
-            "severity": 0.3,
-            "confidence": 0.9,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/suite/script.js",
+          "hash": "10c21253427c7c014e88e6313389e3f3bae71f6b98b31b555c3be2acc2fbeee4",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908206949,
+            "executionTime": 21835,
+            "tokensIn": 6934,
+            "tokensOut": 4775
           },
-          {
-            "sentence": "At load the script requires spirit/app/testicle/script.js, an unrelated module with a side effect the doc never mentions.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
-          },
-          {
-            "sentence": "No test calls create or destroy with garbage arguments (no options, null container, non-object options); the doc does not record this gap.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "module.exports = { create: function (container, options) { var root = createSuiteSelector(options); container.appendChild(root); return root; } };"
-          },
-          {
-            "sentence": "The doc says the list lives at ./suite/list.js, but the script loads spirit/element/search/suite/list/script.js; the doc is untrue about the script.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "a thin element over its own list, `./suite/list.js`, which it loads"
-          },
-          {
-            "sentence": "The doc says the tests are set through testicle.testicle.set, but the test calls testicle.testicle.result; the doc is untrue about the test file.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "tests set through `testicle.testicle.set`"
-          },
-          {
-            "sentence": "The list-load rejection handler is empty, so a failed load of the list is silently swallowed and the selector never mounts, undocumented and untested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The test 'destroy lets its list go' only asserts innerHTML is empty before and after; the empty-before check is satisfied by the previous destroy, so it does not prove the list was released (sloppy test, not documented).",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "return (before === '' && after === '') || false;"
-          },
-          {
-            "sentence": "Promise chain for the list has no rejection handler; if the list fails to load, the selector is left with no list and an unhandled rejection.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "Promise.resolve(keepAnswer('spirit/element/search/suite/list/script.js')).then(function () {"
-          },
-          {
-            "sentence": "container.appendChild fails with a TypeError for a null or non-DOM container; this error path is never provoked by a test and not documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "container.appendChild(root); return root;"
-          },
-          {
-            "sentence": "destroy called twice or before the list has loaded is not tested; the gone/made handling is therefore unverified and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "gone = true;\n      if (made) made.destroy();"
-          },
-          {
-            "sentence": "The 'loads its own list' test only checks that the list module exposes create, not that the selector itself requested it, so the doc claim 'it loads its own list itself' is unverified.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "return !!ok || false;\n}, test.limit.slow, { why: 'it waits for its list to load' });"
-          },
-          {
-            "sentence": "The face option is handed on only as 'dropdown'; non-dropdown faces and an invalid face value are never tested, though the doc claims face is handed on.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "`face`, `placeholder`, `all` and `pick` are handed on"
-          },
-          {
-            "sentence": "If ANSWER lacks the list module (e.g. requireScript returned without create), create() throws inside the then-callback; no check exists.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "made = ANSWER['spirit/element/search/suite/list/script.js'].create(root, {"
-          },
-          {
-            "sentence": "The guard that loads the list is skipped silently when window.spirit or requireScript is absent, so the selector leaves its list unloaded without any error, the exact failure the doc says the test must catch.",
-            "severity": 0.6,
-            "confidence": 0.5,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js'))"
-          },
-          {
-            "sentence": "The 'destroy takes its root out' test accepts an empty container, which passes even when the root was never appended, so it does not prove removal.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "return after === '' || false;"
-          },
-          {
-            "sentence": "The 'all words' test reuses the same placeholder, so it cannot show that all replaces the placeholder in the field; the field check is ambiguous.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "mount('zzAll', { script: A, face: 'dropdown', placeholder: 'pick a suite', all: 'every suite there is' })"
-          },
-          {
-            "sentence": "The pick test uses a fixed 300 ms sleep and a fixed-length wait, making it timing-dependent; the flakiness is not documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "await sleep(300);"
-          },
-          {
-            "sentence": "The 'destroy lets its list go' test relies on a fixed 1.5 s sleep, a timing sloppiness not documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "await sleep(1500);"
-          },
-          {
-            "sentence": "The 'shows the suites of the given script and no other' test passes if the rows contain only A-prefixed keys, but it never checks that rows for script B are absent when B has suites; the check is weak and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "return (!!ok && k.every(function (x) { return x.indexOf(A + '|') === 0; })) || false;"
-          },
-          {
-            "sentence": "The destroy-related 'root left in container' failure described in the doc's 'must try to break' list has no dedicated test for the list root residue after destroy, and this gap is not documented.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "if (root.parentNode) root.parentNode.removeChild(root);"
-          },
-          {
-            "sentence": "Test cleanup kills c.kid, a property the test never sets as a Chrome child, and swallows errors; the teardown weakness is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "try { if (c && c.kid) c.kid.kill(); } catch (e) {  }"
-          },
-          {
-            "sentence": "The test file's stubbing of general suites through a regex-filtered git ls-files and generalFor is undocumented in the doc, which only states the world in general terms.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "filter(function (f) { return /(^|\\/)test\\/[^/]*-(sibling|child)-[^/]*\\.js$/.test(f); })"
-          },
-          {
-            "sentence": "Every mount-dependent test returns false when earlier steps fail through notMounted(), masking the real failure; the doc does not record this cascading-failure design.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const notMounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };"
-          },
-          {
-            "sentence": "The 'pick' test checks only that the key was pushed to window.__picked; it does not verify that pick received the row's key as its argument with the correct shape, nor that pick is called once.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "o.pick = function (row, key) { window.__picked.push(key); };"
-          },
-          {
-            "sentence": "The ANSWER cache is written but never read except through the list lookup; its role and the duplicate keepAnswer calls are undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The doc claims the test covers 'a root left in the container after destroy' yet the destroy test runs only once; repeated create/destroy cycles leaking nodes are not tested or documented.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "root.destroy = function () {"
-          },
-          {
-            "sentence": "The 'face page has its spirit' test passes on a readyPromise truthy check only, not confirming the spirit element was actually loaded; the claim is weakly verified.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return !!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The same testicle requireScript preload line is duplicated verbatim, dead redundant code the doc does not mark for removal.",
+              "severity": 0.3,
+              "confidence": 0.9,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+            },
+            {
+              "sentence": "At load the script requires spirit/app/testicle/script.js, an unrelated module with a side effect the doc never mentions.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+            },
+            {
+              "sentence": "No test calls create or destroy with garbage arguments (no options, null container, non-object options); the doc does not record this gap.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "module.exports = { create: function (container, options) { var root = createSuiteSelector(options); container.appendChild(root); return root; } };"
+            },
+            {
+              "sentence": "The doc says the list lives at ./suite/list.js, but the script loads spirit/element/search/suite/list/script.js; the doc is untrue about the script.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "a thin element over its own list, `./suite/list.js`, which it loads"
+            },
+            {
+              "sentence": "The doc says the tests are set through testicle.testicle.set, but the test calls testicle.testicle.result; the doc is untrue about the test file.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "tests set through `testicle.testicle.set`"
+            },
+            {
+              "sentence": "The list-load rejection handler is empty, so a failed load of the list is silently swallowed and the selector never mounts, undocumented and untested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The test 'destroy lets its list go' only asserts innerHTML is empty before and after; the empty-before check is satisfied by the previous destroy, so it does not prove the list was released (sloppy test, not documented).",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "return (before === '' && after === '') || false;"
+            },
+            {
+              "sentence": "Promise chain for the list has no rejection handler; if the list fails to load, the selector is left with no list and an unhandled rejection.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "Promise.resolve(keepAnswer('spirit/element/search/suite/list/script.js')).then(function () {"
+            },
+            {
+              "sentence": "container.appendChild fails with a TypeError for a null or non-DOM container; this error path is never provoked by a test and not documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "container.appendChild(root); return root;"
+            },
+            {
+              "sentence": "destroy called twice or before the list has loaded is not tested; the gone/made handling is therefore unverified and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "gone = true;\n      if (made) made.destroy();"
+            },
+            {
+              "sentence": "The 'loads its own list' test only checks that the list module exposes create, not that the selector itself requested it, so the doc claim 'it loads its own list itself' is unverified.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "return !!ok || false;\n}, test.limit.slow, { why: 'it waits for its list to load' });"
+            },
+            {
+              "sentence": "The face option is handed on only as 'dropdown'; non-dropdown faces and an invalid face value are never tested, though the doc claims face is handed on.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "`face`, `placeholder`, `all` and `pick` are handed on"
+            },
+            {
+              "sentence": "If ANSWER lacks the list module (e.g. requireScript returned without create), create() throws inside the then-callback; no check exists.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "made = ANSWER['spirit/element/search/suite/list/script.js'].create(root, {"
+            },
+            {
+              "sentence": "The guard that loads the list is skipped silently when window.spirit or requireScript is absent, so the selector leaves its list unloaded without any error, the exact failure the doc says the test must catch.",
+              "severity": 0.6,
+              "confidence": 0.5,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js'))"
+            },
+            {
+              "sentence": "The 'destroy takes its root out' test accepts an empty container, which passes even when the root was never appended, so it does not prove removal.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "return after === '' || false;"
+            },
+            {
+              "sentence": "The 'all words' test reuses the same placeholder, so it cannot show that all replaces the placeholder in the field; the field check is ambiguous.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "mount('zzAll', { script: A, face: 'dropdown', placeholder: 'pick a suite', all: 'every suite there is' })"
+            },
+            {
+              "sentence": "The pick test uses a fixed 300 ms sleep and a fixed-length wait, making it timing-dependent; the flakiness is not documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "await sleep(300);"
+            },
+            {
+              "sentence": "The 'destroy lets its list go' test relies on a fixed 1.5 s sleep, a timing sloppiness not documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "await sleep(1500);"
+            },
+            {
+              "sentence": "The 'shows the suites of the given script and no other' test passes if the rows contain only A-prefixed keys, but it never checks that rows for script B are absent when B has suites; the check is weak and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "return (!!ok && k.every(function (x) { return x.indexOf(A + '|') === 0; })) || false;"
+            },
+            {
+              "sentence": "The destroy-related 'root left in container' failure described in the doc's 'must try to break' list has no dedicated test for the list root residue after destroy, and this gap is not documented.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "if (root.parentNode) root.parentNode.removeChild(root);"
+            },
+            {
+              "sentence": "Test cleanup kills c.kid, a property the test never sets as a Chrome child, and swallows errors; the teardown weakness is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "try { if (c && c.kid) c.kid.kill(); } catch (e) {  }"
+            },
+            {
+              "sentence": "The test file's stubbing of general suites through a regex-filtered git ls-files and generalFor is undocumented in the doc, which only states the world in general terms.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "filter(function (f) { return /(^|\\/)test\\/[^/]*-(sibling|child)-[^/]*\\.js$/.test(f); })"
+            },
+            {
+              "sentence": "Every mount-dependent test returns false when earlier steps fail through notMounted(), masking the real failure; the doc does not record this cascading-failure design.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const notMounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };"
+            },
+            {
+              "sentence": "The 'pick' test checks only that the key was pushed to window.__picked; it does not verify that pick received the row's key as its argument with the correct shape, nor that pick is called once.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "o.pick = function (row, key) { window.__picked.push(key); };"
+            },
+            {
+              "sentence": "The ANSWER cache is written but never read except through the list lookup; its role and the duplicate keepAnswer calls are undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The doc claims the test covers 'a root left in the container after destroy' yet the destroy test runs only once; repeated create/destroy cycles leaking nodes are not tested or documented.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "root.destroy = function () {"
+            },
+            {
+              "sentence": "The 'face page has its spirit' test passes on a readyPromise truthy check only, not confirming the spirit element was actually loaded; the claim is weakly verified.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return !!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

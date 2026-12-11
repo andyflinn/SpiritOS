@@ -1,173 +1,175 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/provider/offer/server/script.js",
-        "hash": "7b509edb2e9f597d4083c925a4404730502ae9a263bfebb9d42308a085887622",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909895070,
-          "executionTime": 17922,
-          "tokensIn": 4706,
-          "tokensOut": 3978
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "get's refusal 'no-such-offer' is never tested; no test calls get with an unknown id",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "'get': { handler: node.authVerb(function (a) { const r = rows().get(a.id); return r ? shown(r) : none(a.id); }) }"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/provider/offer/server/script.js",
+          "hash": "7b509edb2e9f597d4083c925a4404730502ae9a263bfebb9d42308a085887622",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909895070,
+            "executionTime": 17922,
+            "tokensIn": 4706,
+            "tokensOut": 3978
           },
-          {
-            "sentence": "set and delete with an unknown id, refused as no-such-offer, are never tested",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "if (!was) return none(a.id);"
-          },
-          {
-            "sentence": "No test passes garbage arguments (malformed api, non-object settings, bad ids) to any verb",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "const ask = function (verb, a) { return W.v[verb].handler(a || {}); };"
-          },
-          {
-            "sentence": "settings validation via spirit.checkArgs is never exercised with settings that fail the api's schema",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "const bad = spirit.checkArgs('settings', types, settings);"
-          },
-          {
-            "sentence": "Api name regex rejecting malformed names (e.g. path traversal) is untested",
-            "severity": 0.65,
-            "confidence": 0.8,
-            "quote": "if (!/^spirit\\/api\\/[A-Za-z0-9_-]+$/.test(api)) return null;"
-          },
-          {
-            "sentence": "Doc says 'two defaults, or none' must be tried, but add with default:true on an api that has a default is never tested",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "const mark = first || a['default'] === true;"
-          },
-          {
-            "sentence": "set refusal 'default-needed' when moving a default row to another api is never tested",
-            "severity": 0.65,
-            "confidence": 0.75,
-            "quote": "if (moved && was['default'] && others(was.api, a.id).length) return NEEDED;"
-          },
-          {
-            "sentence": "Doc says each changed row is told on the branch job, but told on add, set and unmark is never tested; only delete is",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "t.told(shown(rows().get(a.id)));"
-          },
-          {
-            "sentence": "Doc says a provider that is not there is refused, but an omitted provider (undefined) skips the check and is accepted; undocumented and untested",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (a.provider !== undefined && !store().providers.get(a.provider))"
-          },
-          {
-            "sentence": "set updating settings or provider fields is never exercised; the settings JSON storage path is untested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "settings: a.settings === undefined ? undefined : JSON.stringify(a.settings)"
-          },
-          {
-            "sentence": "Undocumented side effect: the told wrapper calls provider.changed() on every change, untested and not in doc",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const t = Object.assign({}, own, { told: function (row, gone) { provider.changed(); own.told(row, gone); } });"
-          },
-          {
-            "sentence": "Test for shown's settings fallback is folded into the delete told test, so shown's invalid-JSON and array handling is sloppily tested and not documented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "JSON.stringify(O.shown({ id: 'i', api: 'a', provider: 'p', icon: 'x', label: 'l', default: 1, settings: 'no json' }))"
-          },
-          {
-            "sentence": "Forced first-row default ignores a.default === false on add; undocumented and untested",
-            "severity": 0.55,
-            "confidence": 0.65,
-            "quote": "const mark = first || a['default'] === true;"
-          },
-          {
-            "sentence": "Doc says an api that is 'no folder' is refused, but code refuses any api lacking a readable proxy/settings.json, and the test only covers a missing folder",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "try { return JSON.parse(fs.readFileSync(path.join(node.rootDir, api, 'proxy', 'settings.json'), 'utf8')); } catch (e) { return null; }"
-          },
-          {
-            "sentence": "set changing api to one with no rows (first becomes default) is untested",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const first = others(api, a.id).length === 0;"
-          },
-          {
-            "sentence": "set changing api to a non-existent api is refused via why but never tested",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const api = a.api !== undefined ? a.api : was.api;"
-          },
-          {
-            "sentence": "The search text filter (a.text) passed to t.search is never tested",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return t.search(held.map(shown), a.text);"
-          },
-          {
-            "sentence": "Doc does not mention the get and search verbs' behaviours beyond names, and the refusal vocabulary (bad-request, no-such-branch, no-such-offer) is undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const NEEDED = { refusal: 'default-needed', why: 'an api with rows keeps one default: mark another row first' };"
-          },
-          {
-            "sentence": "Exported shown is reachable through module.exports but not documented in the spec",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "module.exports = { verbs: verbs, shown: shown, JOB: JOB };"
-          },
-          {
-            "sentence": "Tests share mutable state (W.one, W.two, W.provider) and depend on run order; undocumented fragility",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "const W = { root: '', news: [], v: null, provider: '', one: '', two: '' };"
-          },
-          {
-            "sentence": "Doc's 'what its test must try to break' is not fulfilled: no test attempts to produce zero defaults on an api",
-            "severity": 0.6,
-            "confidence": 0.55,
-            "quote": "if (mark) unmark(api, a.id);"
-          },
-          {
-            "sentence": "set with default:false on a non-default row whose api is first-of-kind (moved) path is untested",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "if (a['default'] === false && (moved ? first : was['default'])) return NEEDED;"
-          },
-          {
-            "sentence": "Doc claims 'none' of defaults is tested, but no test deletes or unmarks the only row of an api to check the none-default state",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (was['default'] && others(was.api, a.id).length) return NEEDED;"
-          },
-          {
-            "sentence": "Test 'search is narrowed' asserts items.length but no test checks items content or the shown format returned by search",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "return (ask('search', { api: API, provider: W.provider }).items.length === 2"
-          },
-          {
-            "sentence": "Test 'the default row is not unmarked' does not verify the second-row check against an api with no other rows, so the refusal branch's edge is unverified",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "return (ask('set', { id: W.two, default: false }).refusal === 'default-needed' && isDefault(W.two) === true) || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "get's refusal 'no-such-offer' is never tested; no test calls get with an unknown id",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "'get': { handler: node.authVerb(function (a) { const r = rows().get(a.id); return r ? shown(r) : none(a.id); }) }"
+            },
+            {
+              "sentence": "set and delete with an unknown id, refused as no-such-offer, are never tested",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "if (!was) return none(a.id);"
+            },
+            {
+              "sentence": "No test passes garbage arguments (malformed api, non-object settings, bad ids) to any verb",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "const ask = function (verb, a) { return W.v[verb].handler(a || {}); };"
+            },
+            {
+              "sentence": "settings validation via spirit.checkArgs is never exercised with settings that fail the api's schema",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "const bad = spirit.checkArgs('settings', types, settings);"
+            },
+            {
+              "sentence": "Api name regex rejecting malformed names (e.g. path traversal) is untested",
+              "severity": 0.65,
+              "confidence": 0.8,
+              "quote": "if (!/^spirit\\/api\\/[A-Za-z0-9_-]+$/.test(api)) return null;"
+            },
+            {
+              "sentence": "Doc says 'two defaults, or none' must be tried, but add with default:true on an api that has a default is never tested",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "const mark = first || a['default'] === true;"
+            },
+            {
+              "sentence": "set refusal 'default-needed' when moving a default row to another api is never tested",
+              "severity": 0.65,
+              "confidence": 0.75,
+              "quote": "if (moved && was['default'] && others(was.api, a.id).length) return NEEDED;"
+            },
+            {
+              "sentence": "Doc says each changed row is told on the branch job, but told on add, set and unmark is never tested; only delete is",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "t.told(shown(rows().get(a.id)));"
+            },
+            {
+              "sentence": "Doc says a provider that is not there is refused, but an omitted provider (undefined) skips the check and is accepted; undocumented and untested",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (a.provider !== undefined && !store().providers.get(a.provider))"
+            },
+            {
+              "sentence": "set updating settings or provider fields is never exercised; the settings JSON storage path is untested",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "settings: a.settings === undefined ? undefined : JSON.stringify(a.settings)"
+            },
+            {
+              "sentence": "Undocumented side effect: the told wrapper calls provider.changed() on every change, untested and not in doc",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const t = Object.assign({}, own, { told: function (row, gone) { provider.changed(); own.told(row, gone); } });"
+            },
+            {
+              "sentence": "Test for shown's settings fallback is folded into the delete told test, so shown's invalid-JSON and array handling is sloppily tested and not documented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "JSON.stringify(O.shown({ id: 'i', api: 'a', provider: 'p', icon: 'x', label: 'l', default: 1, settings: 'no json' }))"
+            },
+            {
+              "sentence": "Forced first-row default ignores a.default === false on add; undocumented and untested",
+              "severity": 0.55,
+              "confidence": 0.65,
+              "quote": "const mark = first || a['default'] === true;"
+            },
+            {
+              "sentence": "Doc says an api that is 'no folder' is refused, but code refuses any api lacking a readable proxy/settings.json, and the test only covers a missing folder",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "try { return JSON.parse(fs.readFileSync(path.join(node.rootDir, api, 'proxy', 'settings.json'), 'utf8')); } catch (e) { return null; }"
+            },
+            {
+              "sentence": "set changing api to one with no rows (first becomes default) is untested",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const first = others(api, a.id).length === 0;"
+            },
+            {
+              "sentence": "set changing api to a non-existent api is refused via why but never tested",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const api = a.api !== undefined ? a.api : was.api;"
+            },
+            {
+              "sentence": "The search text filter (a.text) passed to t.search is never tested",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return t.search(held.map(shown), a.text);"
+            },
+            {
+              "sentence": "Doc does not mention the get and search verbs' behaviours beyond names, and the refusal vocabulary (bad-request, no-such-branch, no-such-offer) is undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const NEEDED = { refusal: 'default-needed', why: 'an api with rows keeps one default: mark another row first' };"
+            },
+            {
+              "sentence": "Exported shown is reachable through module.exports but not documented in the spec",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "module.exports = { verbs: verbs, shown: shown, JOB: JOB };"
+            },
+            {
+              "sentence": "Tests share mutable state (W.one, W.two, W.provider) and depend on run order; undocumented fragility",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "const W = { root: '', news: [], v: null, provider: '', one: '', two: '' };"
+            },
+            {
+              "sentence": "Doc's 'what its test must try to break' is not fulfilled: no test attempts to produce zero defaults on an api",
+              "severity": 0.6,
+              "confidence": 0.55,
+              "quote": "if (mark) unmark(api, a.id);"
+            },
+            {
+              "sentence": "set with default:false on a non-default row whose api is first-of-kind (moved) path is untested",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "if (a['default'] === false && (moved ? first : was['default'])) return NEEDED;"
+            },
+            {
+              "sentence": "Doc claims 'none' of defaults is tested, but no test deletes or unmarks the only row of an api to check the none-default state",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (was['default'] && others(was.api, a.id).length) return NEEDED;"
+            },
+            {
+              "sentence": "Test 'search is narrowed' asserts items.length but no test checks items content or the shown format returned by search",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "return (ask('search', { api: API, provider: W.provider }).items.length === 2"
+            },
+            {
+              "sentence": "Test 'the default row is not unmarked' does not verify the second-row check against an api with no other rows, so the refusal branch's edge is unverified",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "return (ask('set', { id: W.two, default: false }).refusal === 'default-needed' && isDefault(W.two) === true) || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

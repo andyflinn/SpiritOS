@@ -1,149 +1,151 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/sendMail/mailgun/script.js",
-        "hash": "94db6d3f3e04c911d8c79660d1cbef80acf1735f55f69d28de52aba088d3cad6",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796910609331,
-          "executionTime": 21355,
-          "tokensIn": 4483,
-          "tokensOut": 4194
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "A synchronous throw from the fetch implementation escapes send instead of answering 502, contradicting 'never a throw'; only a rejected promise is caught.",
-            "severity": 0.8,
-            "confidence": 0.75,
-            "quote": "return Promise.resolve(doFetch(url + '/v3/' + domain + '/messages', {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/sendMail/mailgun/script.js",
+          "hash": "94db6d3f3e04c911d8c79660d1cbef80acf1735f55f69d28de52aba088d3cad6",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796910609331,
+            "executionTime": 21355,
+            "tokensIn": 4483,
+            "tokensOut": 4194
           },
-          {
-            "sentence": "The 'no net' check is vacuous: no test calls send without a planted fetch, so the platform fetch wrapper is never reached and netFetched is always empty.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return (netFetched.length === 0 && A !== null) || false;"
-          },
-          {
-            "sentence": "The fallback to the global fetch when fetchImpl is not a function is reachable through the exported create but is neither documented nor tested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "const doFetch = typeof fetchImpl === 'function' ? fetchImpl : fetch;"
-          },
-          {
-            "sentence": "No test makes the planted fetch throw synchronously, so the synchronous-throw path is never exercised.",
-            "severity": 0.6,
-            "confidence": 0.65,
-            "quote": "const p = planted(function () { return Promise.reject(new Error('ECONNREFUSED ' + KEY)); });"
-          },
-          {
-            "sentence": "The https check only tests the prefix, so 'https://' alone is accepted as a valid url, which the spec does not mention and no test covers.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!/^https:\\/\\//.test(url) || !domain || !key) return null;"
-          },
-          {
-            "sentence": "The key-leak test inspects the sender object, which only holds a function and so cannot leak the key; the check on the sender is vacuous.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const s = G.create(SETTINGS, planted(Promise.resolve({ ok: true })).fetch);"
-          },
-          {
-            "sentence": "Garbage arguments are not tested for send: a non-object mail such as a string or number is never passed, and create is never given a non-object settings value like a string or array.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function send(m) {"
-          },
-          {
-            "sentence": "The domain is not validated, so characters such as slashes, '?' or '#' are interpolated into the request url, which the doc does not disclose and no test tries.",
-            "severity": 0.6,
-            "confidence": 0.55,
-            "quote": "const domain = String(v.domain || '').trim().toLowerCase();"
-          },
-          {
-            "sentence": "The 'refusal with no status is 502' test passes a null answer rather than an ok:false response without status, so the status fallback is not really tested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const r = await G.create(SETTINGS, planted(Promise.resolve(null)).fetch).send({ to: 'a@b.c' });"
-          },
-          {
-            "sentence": "The test for 'one mail is sent' relies on a shared mutable variable A set by an earlier test, so the test order matters and the dependent tests (posting, auth, form, ok answer) can silently pass or fail based on order.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "let A = null;"
-          },
-          {
-            "sentence": "No test covers a url with more than one trailing slash or surrounding whitespace, though the code strips them with a regex and trim, so the documented 'trailing slash gone' claim is only checked for one slash.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "const url = String(v.url || '').trim().replace(/\\/+$/, '');"
-          },
-          {
-            "sentence": "Fields passed as non-string values such as numbers or arrays are coerced to strings silently; this coercion is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "form.set('to', String((m && m.to) || ''));"
-          },
-          {
-            "sentence": "The planted fetch in the test may return a non-promise value, but no send test exercises a plain-object return from the fetch, so Promise.resolve wrapping of plain answers is untested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return typeof answer === 'function' ? answer() : answer;"
-          },
-          {
-            "sentence": "The spec says the platform fetch refuses anything past loopback, but the test wrapper actually forwards loopback requests to the real platform fetch, which the doc does not describe.",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "if (/^http:\\/\\/(127\\.0\\.0\\.1|localhost)(:\\d+)?\\//.test(String(url))) return platformFetch(url, init);"
-          },
-          {
-            "sentence": "The spec claims 'each empty when not given' and that the form carries the trimmed key, but the test does not verify that the from field stays postmaster@<domain> when the domain is replaced by unusual values.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "form.set('from', 'postmaster@' + domain);"
-          },
-          {
-            "sentence": "Mailgun answers with a non-ok status of 0 are turned into 502 silently; this edge is undocumented and untested.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return r && r.ok ? { ok: true } : { ok: false, status: (r && r.status) || 502, error: 'the mail service refused the mail' };"
-          },
-          {
-            "sentence": "The module-level require of the loader script is unexplained and has no effect on the exported create, so it is dead code the doc does not mark.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "require('../../script.js');"
-          },
-          {
-            "sentence": "Test 'create refuses' is weakened by using a fetch that always answers ok and by 'made.every(...) || false', so a create returning a truthy non-null value for one bad setting would only fail on the every check, and the test does not name which setting is accepted.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return made.every(function (x) { return x === null; }) || false;"
-          },
-          {
-            "sentence": "The doc says the key never leaves the module, but the test only checks the Basic-header value and the raw key; it does not check the key in the url or the form body, which the doc does not claim but the send path builds.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return leaked.length === 0 || false;"
-          },
-          {
-            "sentence": "The doc does not mention that send resolves through a Promise even when the fetch returns a plain value, so the async contract is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "return Promise.resolve(doFetch(url + '/v3/' + domain + '/messages', {"
-          },
-          {
-            "sentence": "The test for the form fields checks the Content-Type header but the doc only claims the form; the header and the sent key scope are not verified in the 'no fields' test, which only checks empty strings.",
-            "severity": 0.1,
-            "confidence": 0.2,
-            "quote": "return (!!f && f.get('to') === '' && f.get('subject') === '' && f.get('text') === '') || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "A synchronous throw from the fetch implementation escapes send instead of answering 502, contradicting 'never a throw'; only a rejected promise is caught.",
+              "severity": 0.8,
+              "confidence": 0.75,
+              "quote": "return Promise.resolve(doFetch(url + '/v3/' + domain + '/messages', {"
+            },
+            {
+              "sentence": "The 'no net' check is vacuous: no test calls send without a planted fetch, so the platform fetch wrapper is never reached and netFetched is always empty.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return (netFetched.length === 0 && A !== null) || false;"
+            },
+            {
+              "sentence": "The fallback to the global fetch when fetchImpl is not a function is reachable through the exported create but is neither documented nor tested.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "const doFetch = typeof fetchImpl === 'function' ? fetchImpl : fetch;"
+            },
+            {
+              "sentence": "No test makes the planted fetch throw synchronously, so the synchronous-throw path is never exercised.",
+              "severity": 0.6,
+              "confidence": 0.65,
+              "quote": "const p = planted(function () { return Promise.reject(new Error('ECONNREFUSED ' + KEY)); });"
+            },
+            {
+              "sentence": "The https check only tests the prefix, so 'https://' alone is accepted as a valid url, which the spec does not mention and no test covers.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!/^https:\\/\\//.test(url) || !domain || !key) return null;"
+            },
+            {
+              "sentence": "The key-leak test inspects the sender object, which only holds a function and so cannot leak the key; the check on the sender is vacuous.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const s = G.create(SETTINGS, planted(Promise.resolve({ ok: true })).fetch);"
+            },
+            {
+              "sentence": "Garbage arguments are not tested for send: a non-object mail such as a string or number is never passed, and create is never given a non-object settings value like a string or array.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function send(m) {"
+            },
+            {
+              "sentence": "The domain is not validated, so characters such as slashes, '?' or '#' are interpolated into the request url, which the doc does not disclose and no test tries.",
+              "severity": 0.6,
+              "confidence": 0.55,
+              "quote": "const domain = String(v.domain || '').trim().toLowerCase();"
+            },
+            {
+              "sentence": "The 'refusal with no status is 502' test passes a null answer rather than an ok:false response without status, so the status fallback is not really tested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const r = await G.create(SETTINGS, planted(Promise.resolve(null)).fetch).send({ to: 'a@b.c' });"
+            },
+            {
+              "sentence": "The test for 'one mail is sent' relies on a shared mutable variable A set by an earlier test, so the test order matters and the dependent tests (posting, auth, form, ok answer) can silently pass or fail based on order.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "let A = null;"
+            },
+            {
+              "sentence": "No test covers a url with more than one trailing slash or surrounding whitespace, though the code strips them with a regex and trim, so the documented 'trailing slash gone' claim is only checked for one slash.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "const url = String(v.url || '').trim().replace(/\\/+$/, '');"
+            },
+            {
+              "sentence": "Fields passed as non-string values such as numbers or arrays are coerced to strings silently; this coercion is undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "form.set('to', String((m && m.to) || ''));"
+            },
+            {
+              "sentence": "The planted fetch in the test may return a non-promise value, but no send test exercises a plain-object return from the fetch, so Promise.resolve wrapping of plain answers is untested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return typeof answer === 'function' ? answer() : answer;"
+            },
+            {
+              "sentence": "The spec says the platform fetch refuses anything past loopback, but the test wrapper actually forwards loopback requests to the real platform fetch, which the doc does not describe.",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "if (/^http:\\/\\/(127\\.0\\.0\\.1|localhost)(:\\d+)?\\//.test(String(url))) return platformFetch(url, init);"
+            },
+            {
+              "sentence": "The spec claims 'each empty when not given' and that the form carries the trimmed key, but the test does not verify that the from field stays postmaster@<domain> when the domain is replaced by unusual values.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "form.set('from', 'postmaster@' + domain);"
+            },
+            {
+              "sentence": "Mailgun answers with a non-ok status of 0 are turned into 502 silently; this edge is undocumented and untested.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return r && r.ok ? { ok: true } : { ok: false, status: (r && r.status) || 502, error: 'the mail service refused the mail' };"
+            },
+            {
+              "sentence": "The module-level require of the loader script is unexplained and has no effect on the exported create, so it is dead code the doc does not mark.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "require('../../script.js');"
+            },
+            {
+              "sentence": "Test 'create refuses' is weakened by using a fetch that always answers ok and by 'made.every(...) || false', so a create returning a truthy non-null value for one bad setting would only fail on the every check, and the test does not name which setting is accepted.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return made.every(function (x) { return x === null; }) || false;"
+            },
+            {
+              "sentence": "The doc says the key never leaves the module, but the test only checks the Basic-header value and the raw key; it does not check the key in the url or the form body, which the doc does not claim but the send path builds.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return leaked.length === 0 || false;"
+            },
+            {
+              "sentence": "The doc does not mention that send resolves through a Promise even when the fetch returns a plain value, so the async contract is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "return Promise.resolve(doFetch(url + '/v3/' + domain + '/messages', {"
+            },
+            {
+              "sentence": "The test for the form fields checks the Content-Type header but the doc only claims the form; the header and the sent key scope are not verified in the 'no fields' test, which only checks empty strings.",
+              "severity": 0.1,
+              "confidence": 0.2,
+              "quote": "return (!!f && f.get('to') === '' && f.get('subject') === '' && f.get('text') === '') || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

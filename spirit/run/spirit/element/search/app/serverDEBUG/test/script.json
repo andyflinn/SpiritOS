@@ -1,167 +1,169 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/app/serverDEBUG/script.js",
-        "hash": "5db2a6cf029b9ec3cae6589e057b374b8835fc169e4f7a321de84fd0d1e0458e",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796906840029,
-          "executionTime": 32165,
-          "tokensIn": 10548,
-          "tokensOut": 7406
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The spec says a press sends `<name>.DEBUG {}`, but the script sends `{ on: want }`.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "return Promise.resolve(bound()).then(function (fam) { return fam.DEBUG({ on: want }); })"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/app/serverDEBUG/script.js",
+          "hash": "5db2a6cf029b9ec3cae6589e057b374b8835fc169e4f7a321de84fd0d1e0458e",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796906840029,
+            "executionTime": 32165,
+            "tokensIn": 10548,
+            "tokensOut": 7406
           },
-          {
-            "sentence": "No test calls create with garbage arguments (missing host, missing options, missing or non-string key).",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "var key = String((options && options.key) || '');"
-          },
-          {
-            "sentence": "The exported destroy function is neither documented in the spec nor exercised by the test.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "return { destroy: function () { gone = true; offJobs(); offRow(); t.destroy(); } };"
-          },
-          {
-            "sentence": "The spec places the detail's loading of changeAppIcon.js and changeAppLabel.js under serverDEBUG, but serverDEBUG's script never loads them.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "The detail loads `changeAppIcon.js` and `changeAppLabel.js`, as it uses them."
-          },
-          {
-            "sentence": "The test accepts a 1px tolerance, but the spec says the gap between two rows is exactly 1em.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "gaps.gaps.every(function (g) { return Math.abs(g - gaps.em) <= 1; })"
-          },
-          {
-            "sentence": "Press failures are silently swallowed, which is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return Promise.resolve(bound()).then(function (fam) { return fam.DEBUG({ on: want }); }).then(null, function () {  });"
-          },
-          {
-            "sentence": "The spec places the detail's row order and 1em spacing under serverDEBUG, but those concern the detail, not this script.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "The DEBUG row comes right after the Deactivate row."
-          },
-          {
-            "sentence": "The preamble requires spirit/fs/script.js, which this script never uses; the load is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "['spirit/fs/script.js','spirit/app/script.js','spirit/job/script.js'].forEach"
-          },
-          {
-            "sentence": "The label fallback to the key when the row or label is missing is untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "return (r && r.label) || key;"
-          },
-          {
-            "sentence": "The spec requires the button to be busy from press until the server answers, but the script has no busy handling and no test checks it.",
-            "severity": 0.6,
-            "confidence": 0.5,
-            "quote": "var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host, { on: false, words: '', press: press });"
-          },
-          {
-            "sentence": "The preamble's fire-and-forget requires with errors swallowed are an undocumented side effect with no test.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
-          },
-          {
-            "sentence": "If the app or job answer is missing, create throws a TypeError synchronously at watch; this failure is undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "var offRow = readsOf('spirit/app/script.js').watch(key, function () { paint(); readServes(); });"
-          },
-          {
-            "sentence": "Failures of the initial DEBUG query in readServes are silently swallowed, which is undocumented and untested.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "}).then(function (got) { if (!job()) asked = !!(got && got.debug === true); paint(); }, function () {  });"
-          },
-          {
-            "sentence": "Rejected requireScript answers in keepAnswer are silently ignored, with no documentation or test.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "The test ignores the result of the until that waits for the job to stop, so the 'switched off' check may run before the job is gone.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "await until(function () { return jobOf(N.base, ID).then(function (j) { return !j; }); }, 15000);"
-          },
-          {
-            "sentence": "The test never checks the press request's arguments, so the `{}` versus `{on}` mismatch goes undetected.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "pressIn(ID);"
-          },
-          {
-            "sentence": "The spec says a server that is not running shows nothing, but paint shows the row when asked is non-null even with no live job.",
-            "severity": 0.6,
-            "confidence": 0.4,
-            "quote": "if (!serves || (!job() && asked === null)) { shown(false); return; }"
-          },
-          {
-            "sentence": "The spec says an app with node.mount false shows nothing, but the Contacts test never checks nodeMount; it only checks the rendered result.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "await make('spirit.app.contact');"
-          },
-          {
-            "sentence": "The spec says the node writes debug to node.json, but this script never writes it, so the claim is not verified by the script.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Switched, the node writes `debug` into `spirit/state/<name>/node.json`."
-          },
-          {
-            "sentence": "The test ignores the result of the until that waits for the killed server to die, so the restart test may run against a live process.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "await until(function () { return Promise.resolve(!alive(pid)); }, 5000);"
-          },
-          {
-            "sentence": "Fixed sleeps of 2000 ms are used in place of waiting for the row state, which makes the tests sloppy.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "await sleep(2000);"
-          },
-          {
-            "sentence": "keepAnswer('spirit/job/script.js') is called twice, a redundant load that is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "Promise.resolve(keepAnswer('spirit/job/script.js')).then(function () {"
-          },
-          {
-            "sentence": "The script depends on the rowFormToggle API (create, set, root, destroy) and on appParts and slashedPath, none of which the spec documents.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "var file = S.appParts(S.slashedPath(key)).script;"
-          },
-          {
-            "sentence": "The app's record of whether a server is served depends on the nodeMount flag, but the spec only says mount false, so the mount-true path is undocumented.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "serves = !!(r && r.nodeMount === true);"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The spec says a press sends `<name>.DEBUG {}`, but the script sends `{ on: want }`.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "return Promise.resolve(bound()).then(function (fam) { return fam.DEBUG({ on: want }); })"
+            },
+            {
+              "sentence": "No test calls create with garbage arguments (missing host, missing options, missing or non-string key).",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "var key = String((options && options.key) || '');"
+            },
+            {
+              "sentence": "The exported destroy function is neither documented in the spec nor exercised by the test.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "return { destroy: function () { gone = true; offJobs(); offRow(); t.destroy(); } };"
+            },
+            {
+              "sentence": "The spec places the detail's loading of changeAppIcon.js and changeAppLabel.js under serverDEBUG, but serverDEBUG's script never loads them.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "The detail loads `changeAppIcon.js` and `changeAppLabel.js`, as it uses them."
+            },
+            {
+              "sentence": "The test accepts a 1px tolerance, but the spec says the gap between two rows is exactly 1em.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "gaps.gaps.every(function (g) { return Math.abs(g - gaps.em) <= 1; })"
+            },
+            {
+              "sentence": "Press failures are silently swallowed, which is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return Promise.resolve(bound()).then(function (fam) { return fam.DEBUG({ on: want }); }).then(null, function () {  });"
+            },
+            {
+              "sentence": "The spec places the detail's row order and 1em spacing under serverDEBUG, but those concern the detail, not this script.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "The DEBUG row comes right after the Deactivate row."
+            },
+            {
+              "sentence": "The preamble requires spirit/fs/script.js, which this script never uses; the load is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "['spirit/fs/script.js','spirit/app/script.js','spirit/job/script.js'].forEach"
+            },
+            {
+              "sentence": "The label fallback to the key when the row or label is missing is untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "return (r && r.label) || key;"
+            },
+            {
+              "sentence": "The spec requires the button to be busy from press until the server answers, but the script has no busy handling and no test checks it.",
+              "severity": 0.6,
+              "confidence": 0.5,
+              "quote": "var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host, { on: false, words: '', press: press });"
+            },
+            {
+              "sentence": "The preamble's fire-and-forget requires with errors swallowed are an undocumented side effect with no test.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+            },
+            {
+              "sentence": "If the app or job answer is missing, create throws a TypeError synchronously at watch; this failure is undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "var offRow = readsOf('spirit/app/script.js').watch(key, function () { paint(); readServes(); });"
+            },
+            {
+              "sentence": "Failures of the initial DEBUG query in readServes are silently swallowed, which is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "}).then(function (got) { if (!job()) asked = !!(got && got.debug === true); paint(); }, function () {  });"
+            },
+            {
+              "sentence": "Rejected requireScript answers in keepAnswer are silently ignored, with no documentation or test.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "The test ignores the result of the until that waits for the job to stop, so the 'switched off' check may run before the job is gone.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "await until(function () { return jobOf(N.base, ID).then(function (j) { return !j; }); }, 15000);"
+            },
+            {
+              "sentence": "The test never checks the press request's arguments, so the `{}` versus `{on}` mismatch goes undetected.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "pressIn(ID);"
+            },
+            {
+              "sentence": "The spec says a server that is not running shows nothing, but paint shows the row when asked is non-null even with no live job.",
+              "severity": 0.6,
+              "confidence": 0.4,
+              "quote": "if (!serves || (!job() && asked === null)) { shown(false); return; }"
+            },
+            {
+              "sentence": "The spec says an app with node.mount false shows nothing, but the Contacts test never checks nodeMount; it only checks the rendered result.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "await make('spirit.app.contact');"
+            },
+            {
+              "sentence": "The spec says the node writes debug to node.json, but this script never writes it, so the claim is not verified by the script.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "Switched, the node writes `debug` into `spirit/state/<name>/node.json`."
+            },
+            {
+              "sentence": "The test ignores the result of the until that waits for the killed server to die, so the restart test may run against a live process.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "await until(function () { return Promise.resolve(!alive(pid)); }, 5000);"
+            },
+            {
+              "sentence": "Fixed sleeps of 2000 ms are used in place of waiting for the row state, which makes the tests sloppy.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "await sleep(2000);"
+            },
+            {
+              "sentence": "keepAnswer('spirit/job/script.js') is called twice, a redundant load that is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "Promise.resolve(keepAnswer('spirit/job/script.js')).then(function () {"
+            },
+            {
+              "sentence": "The script depends on the rowFormToggle API (create, set, root, destroy) and on appParts and slashedPath, none of which the spec documents.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "var file = S.appParts(S.slashedPath(key)).script;"
+            },
+            {
+              "sentence": "The app's record of whether a server is served depends on the nodeMount flag, but the spec only says mount false, so the mount-true path is undocumented.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "serves = !!(r && r.nodeMount === true);"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

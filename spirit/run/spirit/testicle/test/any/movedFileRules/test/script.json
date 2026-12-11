@@ -1,107 +1,109 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/movedFileRules/script.js",
-        "hash": "f2ac8fa9971f9c7e1b9c8d3f05c49a662c50c06801893842859aedf413aeefbd",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796956327840,
-          "executionTime": 28284,
-          "tokensIn": 6954,
-          "tokensOut": 1448
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec covers only one of ~70 checks the script registers; the rest (existence/gone checks, contact verbs, app/job interface, processJob requires) have no test and no doc line",
-            "severity": 0.8,
-            "confidence": 0.8,
-            "quote": "test.run('spirit/job/engine/script.js is there', 0.2, function () { return inTree('spirit/job/engine/script.js') || false; }"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/movedFileRules/script.js",
+          "hash": "f2ac8fa9971f9c7e1b9c8d3f05c49a662c50c06801893842859aedf413aeefbd",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796956327840,
+            "executionTime": 28284,
+            "tokensIn": 6954,
+            "tokensOut": 1448
           },
-          {
-            "sentence": "The 'gone' checks (api.js, data.js, branch, boxes, apiAuth, etc.) are neither tested nor documented; a rule that passes everything would not be detected",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "test.run('spirit/job/api.js is gone', 0.2, function () { return !inTree('spirit/job/api.js') || false; }"
-          },
-          {
-            "sentence": "Interface checks for spirit/app/script.js and spirit/job/script.js (verbs, no createApp/installJobs) have no test and no doc",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "spirit/app/script.js is the interface: it names the verbs search, active, label and icon, and holds no createApp"
-          },
-          {
-            "sentence": "The contact interface thirteen-verbs check is untested and undocumented",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "the same thirteen verbs as before"
-          },
-          {
-            "sentence": "The installJobs engine check is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "it holds installJobs"
-          },
-          {
-            "sentence": "The processJob requirement checks for five files are untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "requires spirit/job/processJob/script.js by its path"
-          },
-          {
-            "sentence": "The 'is there' existence checks are neither tested nor documented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "spirit/peer/packet/script.js is there"
-          },
-          {
-            "sentence": "Exported forbids value ['spirit/client/packet.js'] is not documented or its content tested (only Array.isArray)",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const FORBIDS_NAMES = ['spirit/client/packet.js'];"
-          },
-          {
-            "sentence": "The test 'it hands out appliesTo...' is checked only for types; appliesTo behaviour (always true) is not tested or documented; scriptPath unused",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "function appliesTo(scriptPath) {\n  return true;"
-          },
-          {
-            "sentence": "The branch where a script path is given (checks do nothing) is untested and undocumented; the spec says only 'Given no file'",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!String(ARGS[0] || '')) {"
-          },
-          {
-            "sentence": "No tests with garbage arguments (null tools, non-string scriptPath, missing run dir); the verdict helper swallows errors and returns null, masking failures",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
-          },
-          {
-            "sentence": "The codeText helper (comment stripping, unreadable file returns empty) is untested and undocumented; the createApp test is sloppy: it matches only the function declaration regex, a commented createApp case is not tested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1');"
-          },
-          {
-            "sentence": "The doc claims modules must plant a script breaking a rule so a module that passes everything is red, but the test does so for only one check; the missing manager file case is not tested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "so a module that passes everything is red"
-          },
-          {
-            "sentence": "Duplicate/overlapping check: 'spirit/client/script.js is there' and the forbids/'packet.js is gone' overlap; the unused 'spirit' tools and the severity 0.2 weights are undocumented. Doc claims about goal G49.27 and 191 checks are not verified",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "the 191 checks of today's general file are split by topic"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec covers only one of ~70 checks the script registers; the rest (existence/gone checks, contact verbs, app/job interface, processJob requires) have no test and no doc line",
+              "severity": 0.8,
+              "confidence": 0.8,
+              "quote": "test.run('spirit/job/engine/script.js is there', 0.2, function () { return inTree('spirit/job/engine/script.js') || false; }"
+            },
+            {
+              "sentence": "The 'gone' checks (api.js, data.js, branch, boxes, apiAuth, etc.) are neither tested nor documented; a rule that passes everything would not be detected",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "test.run('spirit/job/api.js is gone', 0.2, function () { return !inTree('spirit/job/api.js') || false; }"
+            },
+            {
+              "sentence": "Interface checks for spirit/app/script.js and spirit/job/script.js (verbs, no createApp/installJobs) have no test and no doc",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "spirit/app/script.js is the interface: it names the verbs search, active, label and icon, and holds no createApp"
+            },
+            {
+              "sentence": "The contact interface thirteen-verbs check is untested and undocumented",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "the same thirteen verbs as before"
+            },
+            {
+              "sentence": "The installJobs engine check is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "it holds installJobs"
+            },
+            {
+              "sentence": "The processJob requirement checks for five files are untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "requires spirit/job/processJob/script.js by its path"
+            },
+            {
+              "sentence": "The 'is there' existence checks are neither tested nor documented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "spirit/peer/packet/script.js is there"
+            },
+            {
+              "sentence": "Exported forbids value ['spirit/client/packet.js'] is not documented or its content tested (only Array.isArray)",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const FORBIDS_NAMES = ['spirit/client/packet.js'];"
+            },
+            {
+              "sentence": "The test 'it hands out appliesTo...' is checked only for types; appliesTo behaviour (always true) is not tested or documented; scriptPath unused",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "function appliesTo(scriptPath) {\n  return true;"
+            },
+            {
+              "sentence": "The branch where a script path is given (checks do nothing) is untested and undocumented; the spec says only 'Given no file'",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!String(ARGS[0] || '')) {"
+            },
+            {
+              "sentence": "No tests with garbage arguments (null tools, non-string scriptPath, missing run dir); the verdict helper swallows errors and returns null, masking failures",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+            },
+            {
+              "sentence": "The codeText helper (comment stripping, unreadable file returns empty) is untested and undocumented; the createApp test is sloppy: it matches only the function declaration regex, a commented createApp case is not tested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1');"
+            },
+            {
+              "sentence": "The doc claims modules must plant a script breaking a rule so a module that passes everything is red, but the test does so for only one check; the missing manager file case is not tested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "so a module that passes everything is red"
+            },
+            {
+              "sentence": "Duplicate/overlapping check: 'spirit/client/script.js is there' and the forbids/'packet.js is gone' overlap; the unused 'spirit' tools and the severity 0.2 weights are undocumented. Doc claims about goal G49.27 and 191 checks are not verified",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "the 191 checks of today's general file are split by topic"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

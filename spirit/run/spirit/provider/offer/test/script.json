@@ -1,137 +1,139 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/provider/offer/script.js",
-        "hash": "88d68274d968992ed8de9e8521135f48ed7e88aa23a5b922dcfc4320aadad765",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796909877963,
-          "executionTime": 16378,
-          "tokensIn": 3827,
-          "tokensOut": 3605
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls the offer verbs with garbage arguments (missing id, non-string id, unknown api, malformed args), so the refusal and error paths are not exercised.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "const ask = function (verb, args) { return call('spirit.provider.offer.' + verb, args); };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/provider/offer/script.js",
+          "hash": "88d68274d968992ed8de9e8521135f48ed7e88aa23a5b922dcfc4320aadad765",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796909877963,
+            "executionTime": 16378,
+            "tokensIn": 3827,
+            "tokensOut": 3605
           },
-          {
-            "sentence": "The openaiChat no-model/no-price test returns true whenever the add is refused, so it passes without checking that model and price are dropped.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (refused(r)) return !!W.first || false;"
-          },
-          {
-            "sentence": "The 'add naming a provider row that is not there is refused' test passes W.first, which is a pairing id and not a provider row, so it never checks a truly missing provider.",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "return (!!W.first && refused(await ask('add', full(W.first)))) || false;"
-          },
-          {
-            "sentence": "The final test only checks that the provider delete answers ok; it never confirms the provider row is actually gone.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const r = await call('spirit.provider.delete', { id: W.one });\n  return (!!W.second && ok(r)) || false;"
-          },
-          {
-            "sentence": "The 'get' verb is exercised by tests and exposed by the script, yet the spec never documents its request or answer shape.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "verbs: ['search', 'get', 'add', 'set', 'delete'],"
-          },
-          {
-            "sentence": "The 'set' verb is exposed and tested, but the spec's requirements never document it.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "const r = await ask('set', { id: W.second, default: true });"
-          },
-          {
-            "sentence": "The spec requires that setting default on one takes it from the other, but no test covers add with default:true taking the default from an existing row.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "W.first = idOf(await ask('add', full(W.one, { default: true })));"
-          },
-          {
-            "sentence": "The 'delete' answers-id test checks absence by substring search in the raw response text rather than by a structured check, so it is sloppy and could match unrelated text.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "ok(s) && s.text.indexOf(W.first) === -1 && s.text.indexOf(W.second) !== -1"
-          },
-          {
-            "sentence": "The spec says search answers {items, more}, but no test checks more=true or any pagination behaviour; only typeof more is checked.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "typeof yes.body.more === 'boolean'"
-          },
-          {
-            "sentence": "The refused() helper accepts any 4xx status, so the tests do not verify which error is provoked; the error kinds are not documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/.test(String(r.body.code || ''));"
-          },
-          {
-            "sentence": "The search tests hard-code expected counts of 2 and 0 that depend on accumulated state from earlier tests, making them fragile and not documented as such.",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "yes.body.items.length === 2 && Array.isArray(no.body.items) && no.body.items.length === 0"
-          },
-          {
-            "sentence": "When the node is not up, call() returns status 0 silently, so tests fail vacuously rather than reporting the cause; this sloppiness is not documented.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "if (!W.node || !W.node.up) return { status: 0, body: null, text: '' };"
-          },
-          {
-            "sentence": "The add test checks only the returned id; it does not verify that icon, label and provider were stored on add, only on get.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "W.first = idOf(await ask('add', full(W.one, { default: true })));"
-          },
-          {
-            "sentence": "The no-cost test checks only settings.model and settings.priceIn/priceOut, not top-level model or price fields, so a model kept elsewhere would pass.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "return (!!g && !('model' in s) && !('priceIn' in s) && !('priceOut' in s)) || false;"
-          },
-          {
-            "sentence": "The spec's 'must try to break' list includes a pairing left naming a gone provider, but the test only tests the refusal of provider delete, not the state after a forced removal.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "const r = await call('spirit.provider.delete', { id: W.one });"
-          },
-          {
-            "sentence": "The script's exported surface is only a verbs list; the browser/Node loader branch and the verb routing are not documented or tested.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "if (typeof require === 'function') require('../../script.js').requireScript('spirit/provider/offer/client/script.js'); else window.spirit.requireScript('spirit/provider/offer/client/script.js');"
-          },
-          {
-            "sentence": "The scratch provider rows W.one and W.two are never deleted in cleanup; test.after only releases the node, and the doc does not mention this.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });"
-          },
-          {
-            "sentence": "The spec's 'The names are the item's box's' sentence is unclear and does not define the names used, leaving the doc partially unverifiable.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "The names are the item's box's."
-          },
-          {
-            "sentence": "The spec states that a pairing takes no model and no price, but the doc does not state that the icon and label fields are required or validated.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const full = function (provider, more) { return Object.assign({ api: API, provider: provider, icon: '💬', label: 'chat' }, more || {}); };"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls the offer verbs with garbage arguments (missing id, non-string id, unknown api, malformed args), so the refusal and error paths are not exercised.",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "const ask = function (verb, args) { return call('spirit.provider.offer.' + verb, args); };"
+            },
+            {
+              "sentence": "The openaiChat no-model/no-price test returns true whenever the add is refused, so it passes without checking that model and price are dropped.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "if (refused(r)) return !!W.first || false;"
+            },
+            {
+              "sentence": "The 'add naming a provider row that is not there is refused' test passes W.first, which is a pairing id and not a provider row, so it never checks a truly missing provider.",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "return (!!W.first && refused(await ask('add', full(W.first)))) || false;"
+            },
+            {
+              "sentence": "The final test only checks that the provider delete answers ok; it never confirms the provider row is actually gone.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const r = await call('spirit.provider.delete', { id: W.one });\n  return (!!W.second && ok(r)) || false;"
+            },
+            {
+              "sentence": "The 'get' verb is exercised by tests and exposed by the script, yet the spec never documents its request or answer shape.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "verbs: ['search', 'get', 'add', 'set', 'delete'],"
+            },
+            {
+              "sentence": "The 'set' verb is exposed and tested, but the spec's requirements never document it.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "const r = await ask('set', { id: W.second, default: true });"
+            },
+            {
+              "sentence": "The spec requires that setting default on one takes it from the other, but no test covers add with default:true taking the default from an existing row.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "W.first = idOf(await ask('add', full(W.one, { default: true })));"
+            },
+            {
+              "sentence": "The 'delete' answers-id test checks absence by substring search in the raw response text rather than by a structured check, so it is sloppy and could match unrelated text.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "ok(s) && s.text.indexOf(W.first) === -1 && s.text.indexOf(W.second) !== -1"
+            },
+            {
+              "sentence": "The spec says search answers {items, more}, but no test checks more=true or any pagination behaviour; only typeof more is checked.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "typeof yes.body.more === 'boolean'"
+            },
+            {
+              "sentence": "The refused() helper accepts any 4xx status, so the tests do not verify which error is provoked; the error kinds are not documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/.test(String(r.body.code || ''));"
+            },
+            {
+              "sentence": "The search tests hard-code expected counts of 2 and 0 that depend on accumulated state from earlier tests, making them fragile and not documented as such.",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "yes.body.items.length === 2 && Array.isArray(no.body.items) && no.body.items.length === 0"
+            },
+            {
+              "sentence": "When the node is not up, call() returns status 0 silently, so tests fail vacuously rather than reporting the cause; this sloppiness is not documented.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "if (!W.node || !W.node.up) return { status: 0, body: null, text: '' };"
+            },
+            {
+              "sentence": "The add test checks only the returned id; it does not verify that icon, label and provider were stored on add, only on get.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "W.first = idOf(await ask('add', full(W.one, { default: true })));"
+            },
+            {
+              "sentence": "The no-cost test checks only settings.model and settings.priceIn/priceOut, not top-level model or price fields, so a model kept elsewhere would pass.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "return (!!g && !('model' in s) && !('priceIn' in s) && !('priceOut' in s)) || false;"
+            },
+            {
+              "sentence": "The spec's 'must try to break' list includes a pairing left naming a gone provider, but the test only tests the refusal of provider delete, not the state after a forced removal.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "const r = await call('spirit.provider.delete', { id: W.one });"
+            },
+            {
+              "sentence": "The script's exported surface is only a verbs list; the browser/Node loader branch and the verb routing are not documented or tested.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "if (typeof require === 'function') require('../../script.js').requireScript('spirit/provider/offer/client/script.js'); else window.spirit.requireScript('spirit/provider/offer/client/script.js');"
+            },
+            {
+              "sentence": "The scratch provider rows W.one and W.two are never deleted in cleanup; test.after only releases the node, and the doc does not mention this.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });"
+            },
+            {
+              "sentence": "The spec's 'The names are the item's box's' sentence is unclear and does not define the names used, leaving the doc partially unverifiable.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "The names are the item's box's."
+            },
+            {
+              "sentence": "The spec states that a pairing takes no model and no price, but the doc does not state that the icon and label fields are required or validated.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const full = function (provider, more) { return Object.assign({ api: API, provider: provider, icon: '💬', label: 'chat' }, more || {}); };"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

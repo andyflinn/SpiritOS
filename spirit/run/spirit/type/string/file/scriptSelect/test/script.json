@@ -1,310 +1,312 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/type/string/file/scriptSelect/script.js",
-        "hash": "13e18c53cf04366c328eab3684e8a52465d90aaf3149f5b7d1afb2369a88b181",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796950948264,
-          "executionTime": 15555,
-          "tokensIn": 2624,
-          "tokensOut": 3387
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/type/string/file/scriptSelect/script.js",
+          "hash": "13e18c53cf04366c328eab3684e8a52465d90aaf3149f5b7d1afb2369a88b181",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796950948264,
+            "executionTime": 15555,
+            "tokensIn": 2624,
+            "tokensOut": 3387
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "defaultValue is exposed on T but no test calls it and the doc never mentions it",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "defaultValue: function () { return ''; },"
+            },
+            {
+              "sentence": "The not-loaded path throws 'a script select needs spirit.type.string.file.script' when the sibling is unavailable, and no test exercises it",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (!X) no('a script select needs spirit.type.string.file.script, not loaded yet');"
+            },
+            {
+              "sentence": "No test calls isValid with garbage arguments such as undefined, null, booleans or arrays; only 5 and {} are tried",
+              "severity": 0.55,
+              "confidence": 0.8,
+              "quote": "return ['spirit/app/desk/item.get.json', '../up.js', 'a' + String.fromCharCode(92) + 'b.js', 5, {}].every(throws) || false;"
+            },
+            {
+              "sentence": "The async requireScript branch (then/reject handling, SCRIPT assigned later) is untested and the doc does not describe it",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "if (askedSCRIPT && typeof askedSCRIPT.then === 'function') askedSCRIPT.then(function (m) { SCRIPT = m; }, function () {  });"
+            },
+            {
+              "sentence": "ruleDescription's fallback 'a script' when the sibling is not loaded is untested and undocumented",
+              "severity": 0.45,
+              "confidence": 0.7,
+              "quote": "return 'empty for all, else ' + (X ? X.ruleDescription() : 'a script');"
+            },
+            {
+              "sentence": "A rejected load is silently swallowed with an empty handler, an undocumented sloppy error path",
+              "severity": 0.45,
+              "confidence": 0.7,
+              "quote": "function () {  }); else SCRIPT = askedSCRIPT;"
+            },
+            {
+              "sentence": "throws helper accepts any Error and never checks the error message, so the 'not loaded' and validation errors are not distinguished",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+            },
+            {
+              "sentence": "Tests depend on the shared variable T set by an earlier test; running them in isolation or out of order fails, and the doc does not say so",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "if (!T) return false;"
+            },
+            {
+              "sentence": "isValid of a non-empty value with an unavailable sibling is not tested, so the 'not loaded yet' throw path is unverified",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "if (!X) no('a script select needs spirit.type.string.file.script, not loaded yet');"
+            },
+            {
+              "sentence": "Script's ruleDescription and defaultValue functions are reachable through the exported T but the doc lists only the test scenarios, not the script's exported surface",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+            },
+            {
+              "sentence": "Test 'isValid answers true' swallows exceptions and returns false, masking real errors as failures without documentation",
+              "severity": 0.35,
+              "confidence": 0.55,
+              "quote": "try { return ['', 'spirit/app/desk/script.js'].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "Doc does not document the script's exported interface (isValid, ruleDescription, defaultValue, face)",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "# spirit/type/string/file/scriptSelect/test/script.js"
+            },
+            {
+              "sentence": "Doc does not mention that garbage-argument coverage is incomplete",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "- isValid throws for a json file, a path leaving the run folder, a backslash path, a number and an object."
+            },
+            {
+              "sentence": "The 'exists and loads' test accepts any object, so it does not verify that T exposes isValid, ruleDescription or face",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return (!!T && typeof T === 'object') || false;"
+            },
+            {
+              "sentence": "Script's isValid with undefined or null input reaches the sibling without a test or documentation",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "if (v === '') return true;"
+            },
+            {
+              "sentence": "Doc does not mention that the error messages are untested",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "isValid throws for a json file, a path leaving the run folder, a backslash path, a number and an object."
+            },
+            {
+              "sentence": "isValid with a non-existent but well-formed script name (delegation to sibling rejecting) is not tested",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "return X.isValid(v);"
+            },
+            {
+              "sentence": "Face test hard-codes the literal 'spirit/element/search/script/script.js' instead of checking a real element, a brittle assertion",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "T.face === 'spirit/element/search/script/script.js') || false;"
+            },
+            {
+              "sentence": "Doc says its face is 'the script selector that exists' but never verifies that the face file exists",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "face: 'spirit/element/search/script/script.js',"
+            },
+            {
+              "sentence": "Doc claims isValid answers true for a production script, but the test only checks one hard-coded production path",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "['', 'spirit/app/desk/script.js'].every"
+            },
+            {
+              "sentence": "Doc does not mention the test for the '' short-circuit independently of the sibling, which is the key requirement of the goal",
+              "severity": 0.25,
+              "confidence": 0.3,
+              "quote": "if (v === '') return true;"
+            },
+            {
+              "sentence": "The test for isValid with the empty string and the production script does not check the value is exactly the boolean true for the throw cases, leaving a reachable path with non-Error throws undocumented",
+              "severity": 0.25,
+              "confidence": 0.3,
+              "quote": "return e instanceof Error;"
+            },
+            {
+              "sentence": "The script's top-level require of script.js on module load is an untested side effect not documented",
+              "severity": 0.25,
+              "confidence": 0.3,
+              "quote": "if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../../script.js');"
+            },
+            {
+              "sentence": "Doc claims tests verify the sibling relation, but the sibling's own tests are not referenced",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "its sibling, the script selector that exists"
+            },
+            {
+              "sentence": "Test file does not test that the script is undefined-safe when window is absent (globalThis root), an untested reachable branch",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "defaultValue is exposed on T but no test calls it and the doc never mentions it",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "defaultValue: function () { return ''; },"
+        {
+          "script": "spirit/type/string/scriptSelect/script.js",
+          "hash": "f5a67828704d51435831035860ed62a03dc1ea6855b28a3301c988b5a8235be5",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796948635775,
+            "executionTime": 16680,
+            "tokensIn": 2632,
+            "tokensOut": 3421
           },
-          {
-            "sentence": "The not-loaded path throws 'a script select needs spirit.type.string.file.script' when the sibling is unavailable, and no test exercises it",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (!X) no('a script select needs spirit.type.string.file.script, not loaded yet');"
-          },
-          {
-            "sentence": "No test calls isValid with garbage arguments such as undefined, null, booleans or arrays; only 5 and {} are tried",
-            "severity": 0.55,
-            "confidence": 0.8,
-            "quote": "return ['spirit/app/desk/item.get.json', '../up.js', 'a' + String.fromCharCode(92) + 'b.js', 5, {}].every(throws) || false;"
-          },
-          {
-            "sentence": "The async requireScript branch (then/reject handling, SCRIPT assigned later) is untested and the doc does not describe it",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (askedSCRIPT && typeof askedSCRIPT.then === 'function') askedSCRIPT.then(function (m) { SCRIPT = m; }, function () {  });"
-          },
-          {
-            "sentence": "ruleDescription's fallback 'a script' when the sibling is not loaded is untested and undocumented",
-            "severity": 0.45,
-            "confidence": 0.7,
-            "quote": "return 'empty for all, else ' + (X ? X.ruleDescription() : 'a script');"
-          },
-          {
-            "sentence": "A rejected load is silently swallowed with an empty handler, an undocumented sloppy error path",
-            "severity": 0.45,
-            "confidence": 0.7,
-            "quote": "function () {  }); else SCRIPT = askedSCRIPT;"
-          },
-          {
-            "sentence": "throws helper accepts any Error and never checks the error message, so the 'not loaded' and validation errors are not distinguished",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
-          },
-          {
-            "sentence": "Tests depend on the shared variable T set by an earlier test; running them in isolation or out of order fails, and the doc does not say so",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "if (!T) return false;"
-          },
-          {
-            "sentence": "isValid of a non-empty value with an unavailable sibling is not tested, so the 'not loaded yet' throw path is unverified",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "if (!X) no('a script select needs spirit.type.string.file.script, not loaded yet');"
-          },
-          {
-            "sentence": "Script's ruleDescription and defaultValue functions are reachable through the exported T but the doc lists only the test scenarios, not the script's exported surface",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
-          },
-          {
-            "sentence": "Test 'isValid answers true' swallows exceptions and returns false, masking real errors as failures without documentation",
-            "severity": 0.35,
-            "confidence": 0.55,
-            "quote": "try { return ['', 'spirit/app/desk/script.js'].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "Doc does not document the script's exported interface (isValid, ruleDescription, defaultValue, face)",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "# spirit/type/string/file/scriptSelect/test/script.js"
-          },
-          {
-            "sentence": "Doc does not mention that garbage-argument coverage is incomplete",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "- isValid throws for a json file, a path leaving the run folder, a backslash path, a number and an object."
-          },
-          {
-            "sentence": "The 'exists and loads' test accepts any object, so it does not verify that T exposes isValid, ruleDescription or face",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return (!!T && typeof T === 'object') || false;"
-          },
-          {
-            "sentence": "Script's isValid with undefined or null input reaches the sibling without a test or documentation",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "if (v === '') return true;"
-          },
-          {
-            "sentence": "Doc does not mention that the error messages are untested",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "isValid throws for a json file, a path leaving the run folder, a backslash path, a number and an object."
-          },
-          {
-            "sentence": "isValid with a non-existent but well-formed script name (delegation to sibling rejecting) is not tested",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "return X.isValid(v);"
-          },
-          {
-            "sentence": "Face test hard-codes the literal 'spirit/element/search/script/script.js' instead of checking a real element, a brittle assertion",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "T.face === 'spirit/element/search/script/script.js') || false;"
-          },
-          {
-            "sentence": "Doc says its face is 'the script selector that exists' but never verifies that the face file exists",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "face: 'spirit/element/search/script/script.js',"
-          },
-          {
-            "sentence": "Doc claims isValid answers true for a production script, but the test only checks one hard-coded production path",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "['', 'spirit/app/desk/script.js'].every"
-          },
-          {
-            "sentence": "Doc does not mention the test for the '' short-circuit independently of the sibling, which is the key requirement of the goal",
-            "severity": 0.25,
-            "confidence": 0.3,
-            "quote": "if (v === '') return true;"
-          },
-          {
-            "sentence": "The test for isValid with the empty string and the production script does not check the value is exactly the boolean true for the throw cases, leaving a reachable path with non-Error throws undocumented",
-            "severity": 0.25,
-            "confidence": 0.3,
-            "quote": "return e instanceof Error;"
-          },
-          {
-            "sentence": "The script's top-level require of script.js on module load is an untested side effect not documented",
-            "severity": 0.25,
-            "confidence": 0.3,
-            "quote": "if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../../script.js');"
-          },
-          {
-            "sentence": "Doc claims tests verify the sibling relation, but the sibling's own tests are not referenced",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "its sibling, the script selector that exists"
-          },
-          {
-            "sentence": "Test file does not test that the script is undefined-safe when window is absent (globalThis root), an untested reachable branch",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          }
-        ]
-      },
-      {
-        "script": "spirit/type/string/scriptSelect/script.js",
-        "hash": "f5a67828704d51435831035860ed62a03dc1ea6855b28a3301c988b5a8235be5",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796948635775,
-          "executionTime": 16680,
-          "tokensIn": 2632,
-          "tokensOut": 3421
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "defaultValue is exposed on the exported object but no test calls it and the doc never mentions it",
-            "severity": 0.5,
-            "confidence": 0.9,
-            "quote": "defaultValue: function () { return ''; }"
-          },
-          {
-            "sentence": "The not-loaded error path in isValid is never provoked by any test and is not documented",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "if (!X) no('a script select needs spirit.type.string.script, not loaded yet');"
-          },
-          {
-            "sentence": "The defaultValue function has no test and no doc line, so its return of empty string is unverified",
-            "severity": 0.45,
-            "confidence": 0.85,
-            "quote": "defaultValue: function () { return ''; },"
-          },
-          {
-            "sentence": "The fallback branch of ruleDescription when the sibling script is not loaded is untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "return 'empty for all, else ' + (X ? X.ruleDescription() : 'a script');"
-          },
-          {
-            "sentence": "Garbage arguments null, undefined, arrays, NaN and functions are never passed to isValid",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return ['spirit/app/desk/item.get.json', 'spirit/app/desk/test/script.js', '../up.js', 'a' + String.fromCharCode(92) + 'b.js', 5, {}].every(throws) || false;"
-          },
-          {
-            "sentence": "The doc claims the face points to an existing script selector, but no test checks that the file at the face path exists",
-            "severity": 0.45,
-            "confidence": 0.75,
-            "quote": "T.face === 'spirit/element/search/script/script.js'"
-          },
-          {
-            "sentence": "The claim that isValid checks for empty string FIRST is not verified when the sibling script is not loaded, since no test covers the short-circuit",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "if (v === '') return true;"
-          },
-          {
-            "sentence": "The throws helper accepts any Error without checking its message or origin, so the error provenance is not verified",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
-          },
-          {
-            "sentence": "The async loading branch of the requireScript promise is not tested and not documented; SCRIPT may stay null",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (askedSCRIPT && typeof askedSCRIPT.then === 'function') askedSCRIPT.then(function (m) { SCRIPT = m; }, function () {  });"
-          },
-          {
-            "sentence": "The rejection handler of the promise silently swallows errors, which is sloppy and undocumented",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "function () {  }"
-          },
-          {
-            "sentence": "The doc says the production script 'spirit/app/desk/script.js' is verified, but the test never checks that it exists, only that isValid returns true",
-            "severity": 0.35,
-            "confidence": 0.55,
-            "quote": "['', 'spirit/app/desk/script.js'].every(function (v) { return T.isValid(v) === true; })"
-          },
-          {
-            "sentence": "The test file depends on the sibling file script and its face, but the doc does not state this dependency",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "const sib = LOADER.requireScript('spirit/type/string/file/script/script.js');"
-          },
-          {
-            "sentence": "The redundant '|| false' fallbacks in the tests are sloppy and the doc does not mention them",
-            "severity": 0.2,
-            "confidence": 0.45,
-            "quote": "return T.ruleDescription() === 'empty for all, else ' + sib.ruleDescription() || false;"
-          },
-          {
-            "sentence": "The first test returns false on any loader exception only as a boolean and never checks the subject's loaded export shape beyond typeof object",
-            "severity": 0.25,
-            "confidence": 0.45,
-            "quote": "return (!!T && typeof T === 'object') || false;"
-          },
-          {
-            "sentence": "The exported object's isValid method is not checked for proper delegation to the script selector for valid non-empty values beyond one production path",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "return X.isValid(v);"
-          },
-          {
-            "sentence": "The doc says isValid answers true for '' but the test does not check that isValid with whitespace-only strings is delegated to the sibling",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (v === '') return true;"
-          },
-          {
-            "sentence": "The doc does not mention the module export guard or the window/globalThis root resolution, which is reachable behavior",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The script's own selector 'face' equals sibling face is tested but the sibling test itself is not verified, so the doc claim is partly circular",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "T.face === sib.face"
-          },
-          {
-            "sentence": "The test for file existence uses fs.existsSync and returns false silently, so a missing file gives an unhelpful failure with no error provoked",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "if (!fs.existsSync(FILE)) return false;"
-          },
-          {
-            "sentence": "The doc header cites goal/G49.58 and Andy's quote, which cannot be verified by any test in the file",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "(goal/G49.58, step 5; Andy: \"<type>Select.js requires <type>.js"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "defaultValue is exposed on the exported object but no test calls it and the doc never mentions it",
+              "severity": 0.5,
+              "confidence": 0.9,
+              "quote": "defaultValue: function () { return ''; }"
+            },
+            {
+              "sentence": "The not-loaded error path in isValid is never provoked by any test and is not documented",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "if (!X) no('a script select needs spirit.type.string.script, not loaded yet');"
+            },
+            {
+              "sentence": "The defaultValue function has no test and no doc line, so its return of empty string is unverified",
+              "severity": 0.45,
+              "confidence": 0.85,
+              "quote": "defaultValue: function () { return ''; },"
+            },
+            {
+              "sentence": "The fallback branch of ruleDescription when the sibling script is not loaded is untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "return 'empty for all, else ' + (X ? X.ruleDescription() : 'a script');"
+            },
+            {
+              "sentence": "Garbage arguments null, undefined, arrays, NaN and functions are never passed to isValid",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return ['spirit/app/desk/item.get.json', 'spirit/app/desk/test/script.js', '../up.js', 'a' + String.fromCharCode(92) + 'b.js', 5, {}].every(throws) || false;"
+            },
+            {
+              "sentence": "The doc claims the face points to an existing script selector, but no test checks that the file at the face path exists",
+              "severity": 0.45,
+              "confidence": 0.75,
+              "quote": "T.face === 'spirit/element/search/script/script.js'"
+            },
+            {
+              "sentence": "The claim that isValid checks for empty string FIRST is not verified when the sibling script is not loaded, since no test covers the short-circuit",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "if (v === '') return true;"
+            },
+            {
+              "sentence": "The throws helper accepts any Error without checking its message or origin, so the error provenance is not verified",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+            },
+            {
+              "sentence": "The async loading branch of the requireScript promise is not tested and not documented; SCRIPT may stay null",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (askedSCRIPT && typeof askedSCRIPT.then === 'function') askedSCRIPT.then(function (m) { SCRIPT = m; }, function () {  });"
+            },
+            {
+              "sentence": "The rejection handler of the promise silently swallows errors, which is sloppy and undocumented",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "function () {  }"
+            },
+            {
+              "sentence": "The doc says the production script 'spirit/app/desk/script.js' is verified, but the test never checks that it exists, only that isValid returns true",
+              "severity": 0.35,
+              "confidence": 0.55,
+              "quote": "['', 'spirit/app/desk/script.js'].every(function (v) { return T.isValid(v) === true; })"
+            },
+            {
+              "sentence": "The test file depends on the sibling file script and its face, but the doc does not state this dependency",
+              "severity": 0.25,
+              "confidence": 0.5,
+              "quote": "const sib = LOADER.requireScript('spirit/type/string/file/script/script.js');"
+            },
+            {
+              "sentence": "The redundant '|| false' fallbacks in the tests are sloppy and the doc does not mention them",
+              "severity": 0.2,
+              "confidence": 0.45,
+              "quote": "return T.ruleDescription() === 'empty for all, else ' + sib.ruleDescription() || false;"
+            },
+            {
+              "sentence": "The first test returns false on any loader exception only as a boolean and never checks the subject's loaded export shape beyond typeof object",
+              "severity": 0.25,
+              "confidence": 0.45,
+              "quote": "return (!!T && typeof T === 'object') || false;"
+            },
+            {
+              "sentence": "The exported object's isValid method is not checked for proper delegation to the script selector for valid non-empty values beyond one production path",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "return X.isValid(v);"
+            },
+            {
+              "sentence": "The doc says isValid answers true for '' but the test does not check that isValid with whitespace-only strings is delegated to the sibling",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (v === '') return true;"
+            },
+            {
+              "sentence": "The doc does not mention the module export guard or the window/globalThis root resolution, which is reachable behavior",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The script's own selector 'face' equals sibling face is tested but the sibling test itself is not verified, so the doc claim is partly circular",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "T.face === sib.face"
+            },
+            {
+              "sentence": "The test for file existence uses fs.existsSync and returns false silently, so a missing file gives an unhelpful failure with no error provoked",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "if (!fs.existsSync(FILE)) return false;"
+            },
+            {
+              "sentence": "The doc header cites goal/G49.58 and Andy's quote, which cannot be verified by any test in the file",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "(goal/G49.58, step 5; Andy: \"<type>Select.js requires <type>.js"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

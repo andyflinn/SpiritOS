@@ -1,149 +1,151 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/workBench/script.js",
-        "hash": "23773131402bea2cd0ab9a48df11b8f63fc8cee24ab0d8eed32105bc131a23a5",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908594234,
-          "executionTime": 24544,
-          "tokensIn": 14762,
-          "tokensOut": 5508
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the element loads on window.spirit.required.workBench, but the script never assigns that; it only sets root.spirit and exports via module.exports.",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "root.spirit = root.spirit || {};"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/workBench/script.js",
+          "hash": "23773131402bea2cd0ab9a48df11b8f63fc8cee24ab0d8eed32105bc131a23a5",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908594234,
+            "executionTime": 24544,
+            "tokensIn": 14762,
+            "tokensOut": 5508
           },
-          {
-            "sentence": "The load test checks window.spirit.element.workBench, which contradicts the doc's window.spirit.required.workBench, and the script never assigns either path.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "W = window.spirit.element.workBench;"
-          },
-          {
-            "sentence": "No test calls create or press with garbage arguments (null container, non-array tools, missing mount, non-function changed), though the script silently coerces them.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "var sides = { left: Array.isArray(o.left) ? o.left : [], right: Array.isArray(o.right) ? o.right : [] };"
-          },
-          {
-            "sentence": "When the icon element is unavailable, the tool glyph is painted as plain text, the exact break the spec says the test must catch; this fallback is undocumented and untested in stub mode.",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "else if (!b.textContent) b.textContent = String(t.icon == null ? '' : t.icon);"
-          },
-          {
-            "sentence": "No test fires a click on the container after destroy; the spec's 'a click after destroy does nothing' is only checked via press().",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "test.run('a press after destroy does nothing and throws nothing'"
-          },
-          {
-            "sentence": "A throwing mount(box) is swallowed by an empty catch, leaving the box marked as mounted; the swallowed error is neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "try { t.mount(box); } catch (e) {  }"
-          },
-          {
-            "sentence": "A throwing changed callback is silently swallowed; the doc does not mention this and no test covers it.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "try { o.changed(side, name); } catch (e) {  }"
-          },
-          {
-            "sentence": "The button-content test matches /Ia/ and /Ix/ loosely, so it would pass on any markup containing those substrings; it does not verify the icon sits in the matching button.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (/Ia/.test(c1.innerHTML) && /title=\"Ta\"/.test(c1.innerHTML) && /Ix/.test(c1.innerHTML))"
-          },
-          {
-            "sentence": "No test verifies the mount box lies inside its side's pane, as the spec requires ('a box of its own inside its side's pane'); the test only checks it is an object.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (mountsA.length === 1 && mountsA[0].box && typeof mountsA[0].box === 'object') ? true : false;"
-          },
-          {
-            "sentence": "The 'two workbenches never share a prefix' test only compares the first id, which is weak, and does not check the prefixes of all parts.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return (c1b.order()[0] !== ids[0]) ? true : false;"
-          },
-          {
-            "sentence": "The after-destroy press test does not check that shown() or the pane state is unchanged, so it passes even if press silently alters state.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "try { wb.press('left', 'a'); } catch (e) { threw = e; }"
-          },
-          {
-            "sentence": "The doc claims Desk's item panel draws its left panels from the changed callback; no test or script reference verifies this.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "Desk's item panel draws its left panels from it."
-          },
-          {
-            "sentence": "keepAnswer swallows promise rejection with an empty handler, so a failed icon load is silent and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The teardown requires a path built from __dirname with '../../../testicle' that differs from the RUN-based path used elsewhere, and calls freeTree on an export that is not checked; this is fragile and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "require(require('path').join(__dirname, \"../../../testicle/headLessChrome/script.js\")).freeTree(CH.node)"
-          },
-          {
-            "sentence": "Dead or unreachable fallback: when window.spirit is absent, iconReady resolves empty and paintIcons never gets the icon element, a path no test exercises.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "var iconReady = window.spirit && typeof window.spirit.requireScript === 'function'"
-          },
-          {
-            "sentence": "The iconReady rejection handler is empty, hiding icon element load failures; no test or doc covers this.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "Promise.resolve(keepAnswer('spirit/element/icon/script.js')).then(null, function () {  })"
-          },
-          {
-            "sentence": "The drag handler ignores pointerId, so a second pointer during a drag moves the pane; the doc and tests do not mention multi-pointer behaviour.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "var moved = Number(e.clientX) - drag.x;"
-          },
-          {
-            "sentence": "The after-destroy listener removal is tested only via innerHTML and listenerCount, not the document pointer listeners that onUp removes.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return (c1.innerHTML === '' && c1.listenerCount() === 0) ? true : false;"
-          },
-          {
-            "sentence": "Test 'a press naming a tool of the other side changes nothing' passes the right side with a left tool name, but the script never checks name ownership beyond toolOf; the doc does not note this rejection path.",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "wb.press('right', 'b');"
-          },
-          {
-            "sentence": "The drag minimum test uses a computed clientX that depends on w0, so it does not isolate the 120px clamp from the width start value.",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "docFire('pointermove', { clientX: 300 - w0 - 500, preventDefault: function () {} });"
-          },
-          {
-            "sentence": "The script exposes its width and shown queries but the doc does not mention that width is clamped only on drag, so widths set via create options are not possible; undocumented behaviour.",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "var widths = { left: START_WIDTH, right: START_WIDTH };"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the element loads on window.spirit.required.workBench, but the script never assigns that; it only sets root.spirit and exports via module.exports.",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "root.spirit = root.spirit || {};"
+            },
+            {
+              "sentence": "The load test checks window.spirit.element.workBench, which contradicts the doc's window.spirit.required.workBench, and the script never assigns either path.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "W = window.spirit.element.workBench;"
+            },
+            {
+              "sentence": "No test calls create or press with garbage arguments (null container, non-array tools, missing mount, non-function changed), though the script silently coerces them.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "var sides = { left: Array.isArray(o.left) ? o.left : [], right: Array.isArray(o.right) ? o.right : [] };"
+            },
+            {
+              "sentence": "When the icon element is unavailable, the tool glyph is painted as plain text, the exact break the spec says the test must catch; this fallback is undocumented and untested in stub mode.",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "else if (!b.textContent) b.textContent = String(t.icon == null ? '' : t.icon);"
+            },
+            {
+              "sentence": "No test fires a click on the container after destroy; the spec's 'a click after destroy does nothing' is only checked via press().",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "test.run('a press after destroy does nothing and throws nothing'"
+            },
+            {
+              "sentence": "A throwing mount(box) is swallowed by an empty catch, leaving the box marked as mounted; the swallowed error is neither documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "try { t.mount(box); } catch (e) {  }"
+            },
+            {
+              "sentence": "A throwing changed callback is silently swallowed; the doc does not mention this and no test covers it.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "try { o.changed(side, name); } catch (e) {  }"
+            },
+            {
+              "sentence": "The button-content test matches /Ia/ and /Ix/ loosely, so it would pass on any markup containing those substrings; it does not verify the icon sits in the matching button.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (/Ia/.test(c1.innerHTML) && /title=\"Ta\"/.test(c1.innerHTML) && /Ix/.test(c1.innerHTML))"
+            },
+            {
+              "sentence": "No test verifies the mount box lies inside its side's pane, as the spec requires ('a box of its own inside its side's pane'); the test only checks it is an object.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (mountsA.length === 1 && mountsA[0].box && typeof mountsA[0].box === 'object') ? true : false;"
+            },
+            {
+              "sentence": "The 'two workbenches never share a prefix' test only compares the first id, which is weak, and does not check the prefixes of all parts.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return (c1b.order()[0] !== ids[0]) ? true : false;"
+            },
+            {
+              "sentence": "The after-destroy press test does not check that shown() or the pane state is unchanged, so it passes even if press silently alters state.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "try { wb.press('left', 'a'); } catch (e) { threw = e; }"
+            },
+            {
+              "sentence": "The doc claims Desk's item panel draws its left panels from the changed callback; no test or script reference verifies this.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "Desk's item panel draws its left panels from it."
+            },
+            {
+              "sentence": "keepAnswer swallows promise rejection with an empty handler, so a failed icon load is silent and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The teardown requires a path built from __dirname with '../../../testicle' that differs from the RUN-based path used elsewhere, and calls freeTree on an export that is not checked; this is fragile and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "require(require('path').join(__dirname, \"../../../testicle/headLessChrome/script.js\")).freeTree(CH.node)"
+            },
+            {
+              "sentence": "Dead or unreachable fallback: when window.spirit is absent, iconReady resolves empty and paintIcons never gets the icon element, a path no test exercises.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "var iconReady = window.spirit && typeof window.spirit.requireScript === 'function'"
+            },
+            {
+              "sentence": "The iconReady rejection handler is empty, hiding icon element load failures; no test or doc covers this.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "Promise.resolve(keepAnswer('spirit/element/icon/script.js')).then(null, function () {  })"
+            },
+            {
+              "sentence": "The drag handler ignores pointerId, so a second pointer during a drag moves the pane; the doc and tests do not mention multi-pointer behaviour.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "var moved = Number(e.clientX) - drag.x;"
+            },
+            {
+              "sentence": "The after-destroy listener removal is tested only via innerHTML and listenerCount, not the document pointer listeners that onUp removes.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return (c1.innerHTML === '' && c1.listenerCount() === 0) ? true : false;"
+            },
+            {
+              "sentence": "Test 'a press naming a tool of the other side changes nothing' passes the right side with a left tool name, but the script never checks name ownership beyond toolOf; the doc does not note this rejection path.",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "wb.press('right', 'b');"
+            },
+            {
+              "sentence": "The drag minimum test uses a computed clientX that depends on w0, so it does not isolate the 120px clamp from the width start value.",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "docFire('pointermove', { clientX: 300 - w0 - 500, preventDefault: function () {} });"
+            },
+            {
+              "sentence": "The script exposes its width and shown queries but the doc does not mention that width is clamped only on drag, so widths set via create options are not possible; undocumented behaviour.",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "var widths = { left: START_WIDTH, right: START_WIDTH };"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

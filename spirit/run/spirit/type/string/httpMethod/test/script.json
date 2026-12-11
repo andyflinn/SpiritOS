@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/type/string/httpMethod/script.js",
-        "hash": "0cb625e8ad4a35c48fb4b5b7254db2128ae4556d3f7dfb32508bd5fe816f5849",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796948468123,
-          "executionTime": 14384,
-          "tokensIn": 2509,
-          "tokensOut": 3258
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "defaultValue() is exposed on the exported object but no test exercises it",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "defaultValue: function () { return OPTIONS[0]; },"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/type/string/httpMethod/script.js",
+          "hash": "0cb625e8ad4a35c48fb4b5b7254db2128ae4556d3f7dfb32508bd5fe816f5849",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796948468123,
+            "executionTime": 14384,
+            "tokensIn": 2509,
+            "tokensOut": 3258
           },
-          {
-            "sentence": "ruleDescription() is exposed on the exported object but no test exercises it",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
-          },
-          {
-            "sentence": "defaultValue() is exposed but not mentioned in the doc",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "defaultValue: function () { return OPTIONS[0]; },"
-          },
-          {
-            "sentence": "ruleDescription() is exposed but not mentioned in the doc",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
-          },
-          {
-            "sentence": "Garbage arguments undefined and null are never passed to isValid",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return [5, true, T.OPTIONS.slice()].every(throws) || false;"
-          },
-          {
-            "sentence": "OPTIONS is a mutable exported array; mutating it changes isValid and is not guarded, undocumented and untested",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "OPTIONS: OPTIONS,"
-          },
-          {
-            "sentence": "The doc says the test judges the typeRules file, but the test never references or runs typeRules",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "Its test: `./script.js`; what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`."
-          },
-          {
-            "sentence": "Garbage arguments such as NaN, objects, and numbers-as-strings are not tested, and the doc does not record this gap",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "[5, true, T.OPTIONS.slice()].every(throws)"
-          },
-          {
-            "sentence": "The load test swallows all errors into T = null, hiding the real failure cause",
-            "severity": 0.45,
-            "confidence": 0.7,
-            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "The doc claims an error for anything else, but the test never checks the error message content",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return e instanceof Error;"
-          },
-          {
-            "sentence": "Whitespace-padded or prefixed choices like 'GET ' are not tested for rejection",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "const outside = ['zz-none-of-them', ''].concat("
-          },
-          {
-            "sentence": "The isValid-true test wraps calls in try/catch returning false, masking exceptions as plain failures",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "try { return T.OPTIONS.every(function (o) { return T.isValid(o) === true; }) || false; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "The doc does not mention the default value behaviour (GET) that defaultValue exposes",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "defaultValue: function () { return OPTIONS[0]; },"
-          },
-          {
-            "sentence": "The throw test checks only that the error is an Error instance, not that the message names the choices as the doc implies",
-            "severity": 0.35,
-            "confidence": 0.55,
-            "quote": "return e instanceof Error;"
-          },
-          {
-            "sentence": "The test never checks the exact OPTIONS contents or their order, though the default depends on order",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (T.OPTIONS.every(function (o) { return typeof o === 'string' && o.length > 0; })"
-          },
-          {
-            "sentence": "The doc does not mention the rule description text that ruleDescription exposes",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
-          },
-          {
-            "sentence": "The test for a choice in other case only tests the first option, not every option's case variant",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "const first = T.OPTIONS[0];"
-          },
-          {
-            "sentence": "The doc claim citing goal/G48.4 and the box quote cannot be verified by any test",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "(goal/G48.4, the box: *\"options for a multiple-choice will be held in a separate script file"
-          },
-          {
-            "sentence": "The browser branch of the module wrapper (window / globalThis) is never exercised by any test",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The exists test redundantly requires the loader a second time, a sloppy and undocumented check",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); }"
-          },
-          {
-            "sentence": "The test depends on the external loader and testReport infrastructure, a dependency the doc does not mention",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "const test = LOADER.requireScript('spirit/testicle/testReport/script.js');"
-          },
-          {
-            "sentence": "The no() helper thrown message is built per call and the doc does not describe the error type or message contract",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "function no(why) { throw new Error(why); }"
-          },
-          {
-            "sentence": "The doc says the test covers an empty string but the empty string case is only one of the outside values, and the doc does not note that the test is limited to a single flipped option",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "const flipped = first === first.toUpperCase() ? first.toLowerCase() : first.toUpperCase();"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "defaultValue() is exposed on the exported object but no test exercises it",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "defaultValue: function () { return OPTIONS[0]; },"
+            },
+            {
+              "sentence": "ruleDescription() is exposed on the exported object but no test exercises it",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+            },
+            {
+              "sentence": "defaultValue() is exposed but not mentioned in the doc",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "defaultValue: function () { return OPTIONS[0]; },"
+            },
+            {
+              "sentence": "ruleDescription() is exposed but not mentioned in the doc",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+            },
+            {
+              "sentence": "Garbage arguments undefined and null are never passed to isValid",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return [5, true, T.OPTIONS.slice()].every(throws) || false;"
+            },
+            {
+              "sentence": "OPTIONS is a mutable exported array; mutating it changes isValid and is not guarded, undocumented and untested",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "OPTIONS: OPTIONS,"
+            },
+            {
+              "sentence": "The doc says the test judges the typeRules file, but the test never references or runs typeRules",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "Its test: `./script.js`; what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`."
+            },
+            {
+              "sentence": "Garbage arguments such as NaN, objects, and numbers-as-strings are not tested, and the doc does not record this gap",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "[5, true, T.OPTIONS.slice()].every(throws)"
+            },
+            {
+              "sentence": "The load test swallows all errors into T = null, hiding the real failure cause",
+              "severity": 0.45,
+              "confidence": 0.7,
+              "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "The doc claims an error for anything else, but the test never checks the error message content",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return e instanceof Error;"
+            },
+            {
+              "sentence": "Whitespace-padded or prefixed choices like 'GET ' are not tested for rejection",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "const outside = ['zz-none-of-them', ''].concat("
+            },
+            {
+              "sentence": "The isValid-true test wraps calls in try/catch returning false, masking exceptions as plain failures",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "try { return T.OPTIONS.every(function (o) { return T.isValid(o) === true; }) || false; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "The doc does not mention the default value behaviour (GET) that defaultValue exposes",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "defaultValue: function () { return OPTIONS[0]; },"
+            },
+            {
+              "sentence": "The throw test checks only that the error is an Error instance, not that the message names the choices as the doc implies",
+              "severity": 0.35,
+              "confidence": 0.55,
+              "quote": "return e instanceof Error;"
+            },
+            {
+              "sentence": "The test never checks the exact OPTIONS contents or their order, though the default depends on order",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (T.OPTIONS.every(function (o) { return typeof o === 'string' && o.length > 0; })"
+            },
+            {
+              "sentence": "The doc does not mention the rule description text that ruleDescription exposes",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+            },
+            {
+              "sentence": "The test for a choice in other case only tests the first option, not every option's case variant",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "const first = T.OPTIONS[0];"
+            },
+            {
+              "sentence": "The doc claim citing goal/G48.4 and the box quote cannot be verified by any test",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "(goal/G48.4, the box: *\"options for a multiple-choice will be held in a separate script file"
+            },
+            {
+              "sentence": "The browser branch of the module wrapper (window / globalThis) is never exercised by any test",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The exists test redundantly requires the loader a second time, a sloppy and undocumented check",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); }"
+            },
+            {
+              "sentence": "The test depends on the external loader and testReport infrastructure, a dependency the doc does not mention",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "const test = LOADER.requireScript('spirit/testicle/testReport/script.js');"
+            },
+            {
+              "sentence": "The no() helper thrown message is built per call and the doc does not describe the error type or message contract",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "function no(why) { throw new Error(why); }"
+            },
+            {
+              "sentence": "The doc says the test covers an empty string but the empty string case is only one of the outside values, and the doc does not note that the test is limited to a single flipped option",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const flipped = first === first.toUpperCase() ? first.toLowerCase() : first.toUpperCase();"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

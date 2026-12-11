@@ -1,185 +1,187 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/changeMyDescription/script.js",
-        "hash": "cd5879b93d2a9de7fe52a91bbc024add8a530029700273d475be401662c3598a",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905672278,
-          "executionTime": 24823,
-          "tokensIn": 8580,
-          "tokensOut": 5833
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec says the element adds changeMyDescription.create to window.spirit.required; the script only does module.exports = { create: create }",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "module.exports = { create: create };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/changeMyDescription/script.js",
+          "hash": "cd5879b93d2a9de7fe52a91bbc024add8a530029700273d475be401662c3598a",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905672278,
+            "executionTime": 24823,
+            "tokensIn": 8580,
+            "tokensOut": 5833
           },
-          {
-            "sentence": "Test checks that create is added to window.spirit.element, but the script never assigns to window.spirit.element",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "it adds changeMyDescription.create to window.spirit.element"
-          },
-          {
-            "sentence": "destroy() is untested although it is part of the returned interface",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "destroy: function () { gone = true; if (stop) stop(); stop = null; host.innerHTML = ''; },"
-          },
-          {
-            "sentence": "Spec says the field is drawn from spirit.required.spirit.data.node.data.card.watch; the script uses the client card from ANSWER",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "stop = card().watch(show);"
-          },
-          {
-            "sentence": "create is called with garbage host or opts in no test, and the script never checks host",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function create(host, opts) {"
-          },
-          {
-            "sentence": "set(value) is tested only with a clean string; null, numbers and objects are never passed",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "set: function (value) { input.value = String(value == null ? '' : value); },"
-          },
-          {
-            "sentence": "Dead code: opts is normalised into o but o is never used",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "var o = opts || {};"
-          },
-          {
-            "sentence": "Spec says the value is refused when isValid says no, but the script only catches thrown errors; a false return from isValid lets the save go to the wire",
-            "severity": 0.7,
-            "confidence": 0.7,
-            "quote": "if (D) { try { D.isValid(input.value); } catch (e) { bad = (e && e.message) || 'not a description'; } }"
-          },
-          {
-            "sentence": "Spec says the limit is set via fieldInput.attach(input, 'spirit.type.string.description'); the script passes a script path instead",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(input, 'spirit/type/string/description/script.js');"
-          },
-          {
-            "sentence": "No test calls the element with garbage arguments as the required test set demands",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return {\n      set: function (value)"
-          },
-          {
-            "sentence": "The gone guard after destroy is never exercised by a test",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (gone) return Promise.resolve();"
-          },
-          {
-            "sentence": "The rejection branch of the callOutcome save is untested and its behaviour is undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function (e) { say((e && e.message) || 'could not save', true); });"
-          },
-          {
-            "sentence": "The esc fallback to unescaped String(s) is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function esc(s) { return root.spirit.escapeHtml ? root.spirit.escapeHtml(s) : String(s); }"
-          },
-          {
-            "sentence": "Redundant second requireScript of the description script, duplicating the parts load, undocumented",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); }"
-          },
-          {
-            "sentence": "The top-level loader silently ignores failures of spirit/script.js, an undocumented side effect",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
-          },
-          {
-            "sentence": "card() throws when the node branch has not answered, and this is neither guarded nor documented",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "function card() { return ANSWER['spirit/script.js'].client.card; }"
-          },
-          {
-            "sentence": "keepAnswer silently swallows load rejections, so failures are invisible and undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "Test exists only checks the file exists, a tautological test",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "return (fs.existsSync(FILE)) ? true : false;"
-          },
-          {
-            "sentence": "Test for the message position only checks that said is not inside the rowForm, a weak check of the bubble claim",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return (!!rf && !!said && under(rf.root).indexOf(said) === -1) ? true : false;"
-          },
-          {
-            "sentence": "Doc claims the input is held at its byte limit; the test only checks the attach call, not the limit",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (w.attached.some(function (a) { return a.input === input && a.rule === 'spirit/type/string/description/script.js'; })) ? true : false;"
-          },
-          {
-            "sentence": "Spec says a refusal is said beside the field; the fallback text for a refusal without an error is untested",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "if (!body.ok) { say(body.error || 'could not save', true); return; }"
-          },
-          {
-            "sentence": "The Enter fallback to save() when button.click is not a function is untested",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "if (typeof form.button.click === 'function') form.button.click(); else save();"
-          },
-          {
-            "sentence": "The no-counter-outside-form test filters with a convoluted condition and can pass vacuously",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const outside = under(host).filter(function (k) { return under(rf.root).indexOf(k) === -1 && k !== rf.root && /^<div/.test(k.tag) && k.getAttribute && k.getAttribute('data-description'); });"
-          },
-          {
-            "sentence": "The past-limit test relies on an undocumented 129-character limit and on isValid throwing",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "input.value = 'x'.repeat(129);"
-          },
-          {
-            "sentence": "Enter test depends on call count left by earlier tests, a fragile sequence dependency",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "return (w.calls.length === 2 && w.calls[1].args.description === 'Carl') ? true : false;"
-          },
-          {
-            "sentence": "The show function ignores a falsy card without any test or documentation",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "if (gone || !card) return;"
-          },
-          {
-            "sentence": "The press test returns false early instead of failing clearly when the rowForm is missing, and checks timing loosely",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (!rf || typeof rf.opts.press !== 'function') return false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Spec says the element adds changeMyDescription.create to window.spirit.required; the script only does module.exports = { create: create }",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "module.exports = { create: create };"
+            },
+            {
+              "sentence": "Test checks that create is added to window.spirit.element, but the script never assigns to window.spirit.element",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "it adds changeMyDescription.create to window.spirit.element"
+            },
+            {
+              "sentence": "destroy() is untested although it is part of the returned interface",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "destroy: function () { gone = true; if (stop) stop(); stop = null; host.innerHTML = ''; },"
+            },
+            {
+              "sentence": "Spec says the field is drawn from spirit.required.spirit.data.node.data.card.watch; the script uses the client card from ANSWER",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "stop = card().watch(show);"
+            },
+            {
+              "sentence": "create is called with garbage host or opts in no test, and the script never checks host",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function create(host, opts) {"
+            },
+            {
+              "sentence": "set(value) is tested only with a clean string; null, numbers and objects are never passed",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "set: function (value) { input.value = String(value == null ? '' : value); },"
+            },
+            {
+              "sentence": "Dead code: opts is normalised into o but o is never used",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "var o = opts || {};"
+            },
+            {
+              "sentence": "Spec says the value is refused when isValid says no, but the script only catches thrown errors; a false return from isValid lets the save go to the wire",
+              "severity": 0.7,
+              "confidence": 0.7,
+              "quote": "if (D) { try { D.isValid(input.value); } catch (e) { bad = (e && e.message) || 'not a description'; } }"
+            },
+            {
+              "sentence": "Spec says the limit is set via fieldInput.attach(input, 'spirit.type.string.description'); the script passes a script path instead",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(input, 'spirit/type/string/description/script.js');"
+            },
+            {
+              "sentence": "No test calls the element with garbage arguments as the required test set demands",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return {\n      set: function (value)"
+            },
+            {
+              "sentence": "The gone guard after destroy is never exercised by a test",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (gone) return Promise.resolve();"
+            },
+            {
+              "sentence": "The rejection branch of the callOutcome save is untested and its behaviour is undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "function (e) { say((e && e.message) || 'could not save', true); });"
+            },
+            {
+              "sentence": "The esc fallback to unescaped String(s) is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function esc(s) { return root.spirit.escapeHtml ? root.spirit.escapeHtml(s) : String(s); }"
+            },
+            {
+              "sentence": "Redundant second requireScript of the description script, duplicating the parts load, undocumented",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); }"
+            },
+            {
+              "sentence": "The top-level loader silently ignores failures of spirit/script.js, an undocumented side effect",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+            },
+            {
+              "sentence": "card() throws when the node branch has not answered, and this is neither guarded nor documented",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "function card() { return ANSWER['spirit/script.js'].client.card; }"
+            },
+            {
+              "sentence": "keepAnswer silently swallows load rejections, so failures are invisible and undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "Test exists only checks the file exists, a tautological test",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "return (fs.existsSync(FILE)) ? true : false;"
+            },
+            {
+              "sentence": "Test for the message position only checks that said is not inside the rowForm, a weak check of the bubble claim",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return (!!rf && !!said && under(rf.root).indexOf(said) === -1) ? true : false;"
+            },
+            {
+              "sentence": "Doc claims the input is held at its byte limit; the test only checks the attach call, not the limit",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (w.attached.some(function (a) { return a.input === input && a.rule === 'spirit/type/string/description/script.js'; })) ? true : false;"
+            },
+            {
+              "sentence": "Spec says a refusal is said beside the field; the fallback text for a refusal without an error is untested",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "if (!body.ok) { say(body.error || 'could not save', true); return; }"
+            },
+            {
+              "sentence": "The Enter fallback to save() when button.click is not a function is untested",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "if (typeof form.button.click === 'function') form.button.click(); else save();"
+            },
+            {
+              "sentence": "The no-counter-outside-form test filters with a convoluted condition and can pass vacuously",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const outside = under(host).filter(function (k) { return under(rf.root).indexOf(k) === -1 && k !== rf.root && /^<div/.test(k.tag) && k.getAttribute && k.getAttribute('data-description'); });"
+            },
+            {
+              "sentence": "The past-limit test relies on an undocumented 129-character limit and on isValid throwing",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "input.value = 'x'.repeat(129);"
+            },
+            {
+              "sentence": "Enter test depends on call count left by earlier tests, a fragile sequence dependency",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "return (w.calls.length === 2 && w.calls[1].args.description === 'Carl') ? true : false;"
+            },
+            {
+              "sentence": "The show function ignores a falsy card without any test or documentation",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "if (gone || !card) return;"
+            },
+            {
+              "sentence": "The press test returns false early instead of failing clearly when the rowForm is missing, and checks timing loosely",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (!rf || typeof rf.opts.press !== 'function') return false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

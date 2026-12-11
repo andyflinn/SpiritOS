@@ -1,179 +1,181 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/contact/faceHome/script.js",
-        "hash": "e6ec36a295cca40bbc0f1a21cae5012d594762afd9d3598878fe4af9974d3fc8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905390172,
-          "executionTime": 46767,
-          "tokensIn": 35805,
-          "tokensOut": 10781
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The upload verb, a write channel from the face to saveFrom, is reachable and has no test, and the spec never describes it.",
-            "severity": 0.9,
-            "confidence": 0.85,
-            "quote": "if (r.upload && typeof r.upload === 'object') { uploadPart(r.upload, res); return; }"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/contact/faceHome/script.js",
+          "hash": "e6ec36a295cca40bbc0f1a21cae5012d594762afd9d3598878fe4af9974d3fc8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905390172,
+            "executionTime": 46767,
+            "tokensIn": 35805,
+            "tokensOut": 10781
           },
-          {
-            "sentence": "No test calls the face with garbage: non-call objects, arrays, missing or extra keys, or non-string requests.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "if (!isCall(r)) { json(res, 400, { ok: false, code: 'bad-request'"
-          },
-          {
-            "sentence": "Upload parts are never exercised: no test covers the bad-part, too-big, not-saved, forbidden or 200 outcomes of uploadPart.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "json(res, out && out.reason === 'forbidden' ? 403 : 500, { ok: false, code: (out && out.reason) || 'error'"
-          },
-          {
-            "sentence": "The piece reassembly path (piece, its 400, 413 and 202 answers) has no test in the test file.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (r && r.piece) {\n      r = piece(r.piece, res);"
-          },
-          {
-            "sentence": "Several error codes are never provoked by any test, and the doc does not say which errors are covered.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "code: 'too-large', error: 'a request in pieces may hold '"
-          },
-          {
-            "sentence": "A request with no id is silently dropped without any answer; this is untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!id) return;"
-          },
-          {
-            "sentence": "The sealed face stream (encode with a key) is never tested; every open call in the tests passes an empty key.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const encode = key ? function (line) { return JSON.stringify(seal.seal(key, me.publicKey, key, line)); } : null;"
-          },
-          {
-            "sentence": "The presence diffing path, taken when a job carries data.presence, has no test.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "presenceChanged(job.data && job.data.presence).forEach"
-          },
-          {
-            "sentence": "The spirit.peer event forwarding is reachable and neither tested nor mentioned in the doc.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "else if (kind === 'spirit.peer') toFaces(FACE_PRIORITY.app, { event: kind, data: data });"
-          },
-          {
-            "sentence": "The upload sweeper and its 60-minute idle expiry are untested, and the exported sweepUploads has no test.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "const sweeper = setInterval(sweepUploads, 60 * 1000);"
-          },
-          {
-            "sentence": "Test 'when starred, a first contact appears at home' claims a first contact but only calls spirit.contact.block and checks a status; nothing reaches the face.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "test.run('when starred, a first contact appears at home', 0.2, async function () {"
-          },
-          {
-            "sentence": "The non-servable file filter in onJob is untested, since the file tree test sends a command with no path.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "if (c && c.path && !fileSystem.fileServable(String(c.path))) return;"
-          },
-          {
-            "sentence": "The get path passes the face's path to serveFile after stripping only leading slashes; no test sends '../' traversal, and the doc never mentions it.",
-            "severity": 0.9,
-            "confidence": 0.6,
-            "quote": "if (typeof r.get === 'string') { o.serveFile(r.get.replace(/^\\/+/, ''), res); return; }"
-          },
-          {
-            "sentence": "The loose substring check hears('\"join\":') accepts any line containing that text, so the join steps are not verified precisely.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "await until(function () { return hears('\"join\":'); }, 5000);"
-          },
-          {
-            "sentence": "Test 'the node says its key' does far more than its title says: it starts a node, plants a cgi app and activates it.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "test.run('the node says its key', 0.2, async function () {"
-          },
-          {
-            "sentence": "The exported createFaceQueue and FACE_PIECE are not mentioned in the doc, and createFaceQueue is tested only indirectly.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "createFaceHome: createFaceHome, createFaceQueue: createFaceQueue, faceRefuses: faceRefuses, FACE_PRIORITY: FACE_PRIORITY, FACE_PIECE: FACE_PIECE,"
-          },
-          {
-            "sentence": "A synchronous throw from o.call escapes request() unanswered; no test or doc covers this.",
-            "severity": 0.6,
-            "confidence": 0.5,
-            "quote": "Promise.resolve(o.call(verb, args)).then(function (a) {"
-          },
-          {
-            "sentence": "The saveFrom-missing fallback to reason 'error' is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "try { out = typeof o.saveFrom === 'function' ? o.saveFrom(u.file, u.path) : { ok: false, reason: 'error' }; }"
-          },
-          {
-            "sentence": "The doc says the home answers a face 'one check', but the script runs two checks (faceSet, then faceOwned).",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!faceIsHere(url)) { json(res, 403, { ok: false, code: 'no-face-here'"
-          },
-          {
-            "sentence": "Several stand-in tests share state through W[key] and depend on earlier tests having run; wasRefused reads a value that may be unset.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "function wasRefused(key) {\n  return function () { const a = W[key]; if (!a) return false; return refused(a) || false; };"
-          },
-          {
-            "sentence": "The bundle check uses a loose substring match on 'zzAfter', which any line mentioning the label would satisfy.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "await until(function () { return hears('zzAfter'); }, 5000);"
-          },
-          {
-            "sentence": "A removed presence entry is pushed without an 'at' field, a shape the doc never describes and no test checks.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Object.keys(presence).forEach(function (key) { if (!(key in next)) changed.push({ key: key, present: false }); });"
-          },
-          {
-            "sentence": "The stats priority for a spirit job with data.stats is never exercised by any test.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (job.id === 'spirit' && job.data && job.data.stats) return FACE_PRIORITY.stats;"
-          },
-          {
-            "sentence": "Reopening a stream closes the existing one first; no test covers reopening and the doc does not describe it.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "function open(url, k) {\n    close(url);"
-          },
-          {
-            "sentence": "Duplicate pieces are silently ignored, and this behaviour is neither tested nor documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (got.parts[n] === undefined) { got.parts[n] = p.text; got.seen += 1; got.bytes += p.text.length; }"
-          },
-          {
-            "sentence": "Failures in answerInto's error handler and in dropUpload are swallowed silently, and no test checks the error messages.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (req && typeof req.on === 'function') req.on('error', function (e) { say('face: the answer to ' + id + ' could not be sent: ' + e.message); });"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The upload verb, a write channel from the face to saveFrom, is reachable and has no test, and the spec never describes it.",
+              "severity": 0.9,
+              "confidence": 0.85,
+              "quote": "if (r.upload && typeof r.upload === 'object') { uploadPart(r.upload, res); return; }"
+            },
+            {
+              "sentence": "No test calls the face with garbage: non-call objects, arrays, missing or extra keys, or non-string requests.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "if (!isCall(r)) { json(res, 400, { ok: false, code: 'bad-request'"
+            },
+            {
+              "sentence": "Upload parts are never exercised: no test covers the bad-part, too-big, not-saved, forbidden or 200 outcomes of uploadPart.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "json(res, out && out.reason === 'forbidden' ? 403 : 500, { ok: false, code: (out && out.reason) || 'error'"
+            },
+            {
+              "sentence": "The piece reassembly path (piece, its 400, 413 and 202 answers) has no test in the test file.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (r && r.piece) {\n      r = piece(r.piece, res);"
+            },
+            {
+              "sentence": "Several error codes are never provoked by any test, and the doc does not say which errors are covered.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "code: 'too-large', error: 'a request in pieces may hold '"
+            },
+            {
+              "sentence": "A request with no id is silently dropped without any answer; this is untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!id) return;"
+            },
+            {
+              "sentence": "The sealed face stream (encode with a key) is never tested; every open call in the tests passes an empty key.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const encode = key ? function (line) { return JSON.stringify(seal.seal(key, me.publicKey, key, line)); } : null;"
+            },
+            {
+              "sentence": "The presence diffing path, taken when a job carries data.presence, has no test.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "presenceChanged(job.data && job.data.presence).forEach"
+            },
+            {
+              "sentence": "The spirit.peer event forwarding is reachable and neither tested nor mentioned in the doc.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "else if (kind === 'spirit.peer') toFaces(FACE_PRIORITY.app, { event: kind, data: data });"
+            },
+            {
+              "sentence": "The upload sweeper and its 60-minute idle expiry are untested, and the exported sweepUploads has no test.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "const sweeper = setInterval(sweepUploads, 60 * 1000);"
+            },
+            {
+              "sentence": "Test 'when starred, a first contact appears at home' claims a first contact but only calls spirit.contact.block and checks a status; nothing reaches the face.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "test.run('when starred, a first contact appears at home', 0.2, async function () {"
+            },
+            {
+              "sentence": "The non-servable file filter in onJob is untested, since the file tree test sends a command with no path.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "if (c && c.path && !fileSystem.fileServable(String(c.path))) return;"
+            },
+            {
+              "sentence": "The get path passes the face's path to serveFile after stripping only leading slashes; no test sends '../' traversal, and the doc never mentions it.",
+              "severity": 0.9,
+              "confidence": 0.6,
+              "quote": "if (typeof r.get === 'string') { o.serveFile(r.get.replace(/^\\/+/, ''), res); return; }"
+            },
+            {
+              "sentence": "The loose substring check hears('\"join\":') accepts any line containing that text, so the join steps are not verified precisely.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "await until(function () { return hears('\"join\":'); }, 5000);"
+            },
+            {
+              "sentence": "Test 'the node says its key' does far more than its title says: it starts a node, plants a cgi app and activates it.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "test.run('the node says its key', 0.2, async function () {"
+            },
+            {
+              "sentence": "The exported createFaceQueue and FACE_PIECE are not mentioned in the doc, and createFaceQueue is tested only indirectly.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "createFaceHome: createFaceHome, createFaceQueue: createFaceQueue, faceRefuses: faceRefuses, FACE_PRIORITY: FACE_PRIORITY, FACE_PIECE: FACE_PIECE,"
+            },
+            {
+              "sentence": "A synchronous throw from o.call escapes request() unanswered; no test or doc covers this.",
+              "severity": 0.6,
+              "confidence": 0.5,
+              "quote": "Promise.resolve(o.call(verb, args)).then(function (a) {"
+            },
+            {
+              "sentence": "The saveFrom-missing fallback to reason 'error' is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "try { out = typeof o.saveFrom === 'function' ? o.saveFrom(u.file, u.path) : { ok: false, reason: 'error' }; }"
+            },
+            {
+              "sentence": "The doc says the home answers a face 'one check', but the script runs two checks (faceSet, then faceOwned).",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!faceIsHere(url)) { json(res, 403, { ok: false, code: 'no-face-here'"
+            },
+            {
+              "sentence": "Several stand-in tests share state through W[key] and depend on earlier tests having run; wasRefused reads a value that may be unset.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "function wasRefused(key) {\n  return function () { const a = W[key]; if (!a) return false; return refused(a) || false; };"
+            },
+            {
+              "sentence": "The bundle check uses a loose substring match on 'zzAfter', which any line mentioning the label would satisfy.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "await until(function () { return hears('zzAfter'); }, 5000);"
+            },
+            {
+              "sentence": "A removed presence entry is pushed without an 'at' field, a shape the doc never describes and no test checks.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "Object.keys(presence).forEach(function (key) { if (!(key in next)) changed.push({ key: key, present: false }); });"
+            },
+            {
+              "sentence": "The stats priority for a spirit job with data.stats is never exercised by any test.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (job.id === 'spirit' && job.data && job.data.stats) return FACE_PRIORITY.stats;"
+            },
+            {
+              "sentence": "Reopening a stream closes the existing one first; no test covers reopening and the doc does not describe it.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "function open(url, k) {\n    close(url);"
+            },
+            {
+              "sentence": "Duplicate pieces are silently ignored, and this behaviour is neither tested nor documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (got.parts[n] === undefined) { got.parts[n] = p.text; got.seen += 1; got.bytes += p.text.length; }"
+            },
+            {
+              "sentence": "Failures in answerInto's error handler and in dropUpload are swallowed silently, and no test checks the error messages.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (req && typeof req.on === 'function') req.on('error', function (e) { say('face: the answer to ' + id + ' could not be sent: ' + e.message); });"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

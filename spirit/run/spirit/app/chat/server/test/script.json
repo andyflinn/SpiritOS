@@ -1,322 +1,324 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/chat/server/script.js",
-        "hash": "43dc3f320c14ec0cd08a17f909c7b9297f15c7cb3d3b102fd612ffd3300bd57b",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903389941,
-          "executionTime": 24622,
-          "tokensIn": 5247,
-          "tokensOut": 5618
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/chat/server/script.js",
+          "hash": "43dc3f320c14ec0cd08a17f909c7b9297f15c7cb3d3b102fd612ffd3300bd57b",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903389941,
+            "executionTime": 24622,
+            "tokensIn": 5247,
+            "tokensOut": 5618
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc describes chat.js, chat/server/server.js and element.js, but the script loads spirit/app/chat/engine/script.js and the tests check server/script.js and element/script.js",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "In node it requires chat/server/server.js. On a page it brings element.js and draws it."
+            },
+            {
+              "sentence": "The check that server/script.js does not load the page face uses /element\\.js/, which does not match the path element/script.js, so it passes even if the server loads it",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "!/element\\.js/.test(X.src)"
+            },
+            {
+              "sentence": "No test calls chats.search or the node interface with garbage or malformed arguments",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "X.call('spirit.app.chat.chats.search', {})"
+            },
+            {
+              "sentence": "Doc quotes Andy wanting shell:mount and node:mount in the manifest, but the requirements and test say no shell or node key may exist",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "!('shell' in X.own)"
+            },
+            {
+              "sentence": "Doc says the icon is today 💬, but the test only checks that icon is a non-empty string",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "typeof X.id.icon === 'string' && X.id.icon.trim() !== ''"
+            },
+            {
+              "sentence": "The engine-load test only regex-matches the source text and does not prove the engine is loaded or runs",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "(/spirit\\/app\\/chat\\/engine\\/script\\.js/).test(X.src)"
+            },
+            {
+              "sentence": "No test provokes an error path on the server, and the doc does not document that gap",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return up ? true : false;"
+            },
+            {
+              "sentence": "The 'draws nothing' check is a weak regex on two identifiers, not a real test that the server draws nothing",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "!/innerHTML|activateApp/.test(X.src)"
+            },
+            {
+              "sentence": "Non-Linux branch only checks that the job JSON contains the path, a weaker test than the Linux process check; the platform split is undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "(/spirit(\\/|\\\\\\\\)app(\\/|\\\\\\\\)chat(\\/|\\\\\\\\)server(\\/|\\\\\\\\)script\\.js/).test(JSON.stringify(job))"
+            },
+            {
+              "sentence": "The page error listener is attached after the page is ready, so errors during load are missed while the doc says the page throws nothing",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "window.addEventListener(\"error\", function (e) { window.pageErrors.push(true); });"
+            },
+            {
+              "sentence": "The input placeholder text 'Enter sends' is a contract the doc never states",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "/Enter sends/.test(t.getAttribute(\"placeholder\") || \"\")"
+            },
+            {
+              "sentence": "The server script's engine dependency and its exposed interface are not documented or tested beyond a path string",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "spirit.requireScript('spirit/app/chat/engine/script.js');"
+            },
+            {
+              "sentence": "Test named 'switched on' never checks the app's switched-on state, only that a tile exists",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "Chat has a tile, switched on"
+            },
+            {
+              "sentence": "Doc says the tile is opened 'as a user opens it', but the test uses a scripted element.click()",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (t) t.click(); return !!t;"
+            },
+            {
+              "sentence": "Doc says the server answers chats.search, but the test only checks status 200 and never inspects the body",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return r.status === 200;"
+            },
+            {
+              "sentence": "Silent empty catch blocks in the after hook and file readers hide failures, undocumented",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "catch (e) {  }"
+            },
+            {
+              "sentence": "Functions the engine exposes through the node interface are reachable but not mentioned in the doc",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "spirit.app.chat.chats.search"
+            },
+            {
+              "sentence": "If Chrome is not found the tile test returns false (a failure) rather than skipping, and the doc does not say so",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (!chrome) return false;"
+            },
+            {
+              "sentence": "The server test returns early without tearing down the scratch node it just started, a leak the doc does not mention",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (!node.up || !node.root) return false;"
+            },
+            {
+              "sentence": "Result of spirit.app.active is ignored, so activation failure is not caught by any test",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "await X.call('spirit.app.active', { key: 'spirit.app.chat', active: true });"
+            },
+            {
+              "sentence": "The face test only checks that element/script.js exists, not that the shell actually mounts it as the doc requires",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "isPart(PARTS.face)"
+            },
+            {
+              "sentence": "Tile selection matches any text containing 'Chat', so it could select a wrong tile and the doc does not state the selector rule",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "String(t.textContent).indexOf(\"Chat\") !== -1"
+            },
+            {
+              "sentence": "Doc says the server script draws nothing, but the engine it loads is not checked for drawing",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "'draws nothing itself'"
+            },
+            {
+              "sentence": "Doc says the icon remains 💬 as Andy requested, but the test never verifies which icon and the doc admits it is untested",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "app icon remains the same"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc describes chat.js, chat/server/server.js and element.js, but the script loads spirit/app/chat/engine/script.js and the tests check server/script.js and element/script.js",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "In node it requires chat/server/server.js. On a page it brings element.js and draws it."
+        {
+          "script": "spirit/app/chat/server/script.js",
+          "hash": "43dc3f320c14ec0cd08a17f909c7b9297f15c7cb3d3b102fd612ffd3300bd57b",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796887381147,
+            "executionTime": 19953,
+            "tokensIn": 5247,
+            "tokensOut": 4431
           },
-          {
-            "sentence": "The check that server/script.js does not load the page face uses /element\\.js/, which does not match the path element/script.js, so it passes even if the server loads it",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "!/element\\.js/.test(X.src)"
-          },
-          {
-            "sentence": "No test calls chats.search or the node interface with garbage or malformed arguments",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "X.call('spirit.app.chat.chats.search', {})"
-          },
-          {
-            "sentence": "Doc quotes Andy wanting shell:mount and node:mount in the manifest, but the requirements and test say no shell or node key may exist",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "!('shell' in X.own)"
-          },
-          {
-            "sentence": "Doc says the icon is today 💬, but the test only checks that icon is a non-empty string",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "typeof X.id.icon === 'string' && X.id.icon.trim() !== ''"
-          },
-          {
-            "sentence": "The engine-load test only regex-matches the source text and does not prove the engine is loaded or runs",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "(/spirit\\/app\\/chat\\/engine\\/script\\.js/).test(X.src)"
-          },
-          {
-            "sentence": "No test provokes an error path on the server, and the doc does not document that gap",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return up ? true : false;"
-          },
-          {
-            "sentence": "The 'draws nothing' check is a weak regex on two identifiers, not a real test that the server draws nothing",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "!/innerHTML|activateApp/.test(X.src)"
-          },
-          {
-            "sentence": "Non-Linux branch only checks that the job JSON contains the path, a weaker test than the Linux process check; the platform split is undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "(/spirit(\\/|\\\\\\\\)app(\\/|\\\\\\\\)chat(\\/|\\\\\\\\)server(\\/|\\\\\\\\)script\\.js/).test(JSON.stringify(job))"
-          },
-          {
-            "sentence": "The page error listener is attached after the page is ready, so errors during load are missed while the doc says the page throws nothing",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "window.addEventListener(\"error\", function (e) { window.pageErrors.push(true); });"
-          },
-          {
-            "sentence": "The input placeholder text 'Enter sends' is a contract the doc never states",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "/Enter sends/.test(t.getAttribute(\"placeholder\") || \"\")"
-          },
-          {
-            "sentence": "The server script's engine dependency and its exposed interface are not documented or tested beyond a path string",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "spirit.requireScript('spirit/app/chat/engine/script.js');"
-          },
-          {
-            "sentence": "Test named 'switched on' never checks the app's switched-on state, only that a tile exists",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "Chat has a tile, switched on"
-          },
-          {
-            "sentence": "Doc says the tile is opened 'as a user opens it', but the test uses a scripted element.click()",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (t) t.click(); return !!t;"
-          },
-          {
-            "sentence": "Doc says the server answers chats.search, but the test only checks status 200 and never inspects the body",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return r.status === 200;"
-          },
-          {
-            "sentence": "Silent empty catch blocks in the after hook and file readers hide failures, undocumented",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "catch (e) {  }"
-          },
-          {
-            "sentence": "Functions the engine exposes through the node interface are reachable but not mentioned in the doc",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "spirit.app.chat.chats.search"
-          },
-          {
-            "sentence": "If Chrome is not found the tile test returns false (a failure) rather than skipping, and the doc does not say so",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (!chrome) return false;"
-          },
-          {
-            "sentence": "The server test returns early without tearing down the scratch node it just started, a leak the doc does not mention",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (!node.up || !node.root) return false;"
-          },
-          {
-            "sentence": "Result of spirit.app.active is ignored, so activation failure is not caught by any test",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "await X.call('spirit.app.active', { key: 'spirit.app.chat', active: true });"
-          },
-          {
-            "sentence": "The face test only checks that element/script.js exists, not that the shell actually mounts it as the doc requires",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "isPart(PARTS.face)"
-          },
-          {
-            "sentence": "Tile selection matches any text containing 'Chat', so it could select a wrong tile and the doc does not state the selector rule",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "String(t.textContent).indexOf(\"Chat\") !== -1"
-          },
-          {
-            "sentence": "Doc says the server script draws nothing, but the engine it loads is not checked for drawing",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "'draws nothing itself'"
-          },
-          {
-            "sentence": "Doc says the icon remains 💬 as Andy requested, but the test never verifies which icon and the doc admits it is untested",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "app icon remains the same"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/chat/server/script.js",
-        "hash": "43dc3f320c14ec0cd08a17f909c7b9297f15c7cb3d3b102fd612ffd3300bd57b",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796887381147,
-          "executionTime": 19953,
-          "tokensIn": 5247,
-          "tokensOut": 4431
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says the server requires chat/server/server.js, but the script actually requires engine/script.js and never loads server.js",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "spirit.requireScript('spirit/app/chat/engine/script.js');"
-          },
-          {
-            "sentence": "No test calls chats.search or any server function with garbage or malformed arguments; X.call always sends args {} or valid input",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "await X.call('spirit.app.chat.chats.search', {}).then(function (r) { return r.status === 200; })"
-          },
-          {
-            "sentence": "Spec's goal box says the manifest has shell.mount and node.mount true, while the Requirements say no shell or node key; the doc contradicts itself",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "shell.mount true, with a tile; node.mount true, because the server runs on the node"
-          },
-          {
-            "sentence": "Test 'server/script.js draws nothing itself' only greps for innerHTML|activateApp, so any other DOM drawing (document., createElement, appendChild) passes unnoticed",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "return X.src !== '' && !/innerHTML|activateApp/.test(X.src) ? true : false;"
-          },
-          {
-            "sentence": "Doc says 'On a page it brings element.js and draws it', but the server script has no page-side code and does not reference element.js or any drawing",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "spirit.requireScript('spirit/app/chat/engine/script.js');"
-          },
-          {
-            "sentence": "The engine file that does the real work (engine/script.js) is not mentioned anywhere in the spec, though the server loads it and it is reachable through the node",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "spirit.requireScript('spirit/app/chat/engine/script.js');"
-          },
-          {
-            "sentence": "Test 'element/script.js stands for a page, and server/script.js does not load it' uses /element\\.js/ which never matches 'element/script.js', so the negative check is vacuous",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return fs.existsSync(path.join(APP, 'element', 'script.js')) && !/element\\.js/.test(X.src) ? true : false;"
-          },
-          {
-            "sentence": "Server-answers test passes on any HTTP 200 and never checks the response body, so a broken or empty answer passes",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "return r.status === 200; }); }, 40000);"
-          },
-          {
-            "sentence": "Non-Linux process check only regex-matches JSON.stringify(job), a weaker check than the /proc cmdline check; this platform difference is undocumented",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "return (/spirit(\\/|\\\\)app(\\/|\\\\)chat(\\/|\\\\)server(\\/|\\\\)script\\.js/).test(JSON.stringify(job)) ? true : false;"
-          },
-          {
-            "sentence": "Page-error listener is attached after navigation and readiness, so errors thrown during page load are missed by 'the page threw nothing'",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "window.pageErrors = []; window.addEventListener(\"error\", function (e) { window.pageErrors.push(true); });"
-          },
-          {
-            "sentence": "Test 'element/script.js stands for a page' only checks the file exists; it never verifies it is a page face",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return fs.existsSync(path.join(APP, 'element', 'script.js'))"
-          },
-          {
-            "sentence": "Missing Chrome makes the tile test return false without a skip or documented reason, so the UI check fails silently on machines without Chrome",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (!chrome) return false;"
-          },
-          {
-            "sentence": "Activation call 'spirit.app.active' response is ignored; if activation fails the later checks depend on it silently",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "await X.call('spirit.app.active', { key: 'spirit.app.chat', active: true });"
-          },
-          {
-            "sentence": "Linux process test returns false silently when the job has no pid, an error path not provoked or documented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "const pid = Number((job.data && job.data.pid) || job.pid || 0);"
-          },
-          {
-            "sentence": "Error listener pushes only 'true' and does not record the error, and unhandled promise rejections are not captured, so the 'threw nothing' claim is weakly verified",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "window.pageErrors.push(true);"
-          },
-          {
-            "sentence": "The icon test only checks for a non-empty string; the manifest icon is never checked to be 💬 as the spec's requirement states",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return typeof X.id.icon === 'string' && X.id.icon.trim() !== '' ? true : false;"
-          },
-          {
-            "sentence": "Test 'server/script.js loads engine' only regex-matches the path string, not an actual require call, so a comment or string literal would pass",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (/spirit\\/app\\/chat\\/engine\\/script\\.js/).test(X.src) ? true : false;"
-          },
-          {
-            "sentence": "The tile test checks for 💬 in the DOM text but never ties it to the manifest icon, so a mismatch passes unnoticed",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "return !!t && t.textContent.indexOf(\"💬\") !== -1;"
-          },
-          {
-            "sentence": "Spec does not document the non-Linux fallback branch or the chrome-missing and job-missing failure paths",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "} else {"
-          },
-          {
-            "sentence": "Functions reachable through the exposed spirit.app.chat interface beyond chats.search are not mentioned in the doc",
-            "severity": 0.5,
-            "confidence": 0.4,
-            "quote": "its server answers spirit.app.chat.chats.search"
-          },
-          {
-            "sentence": "Manifest test checks only 'not intrinsic' by absence of the flag, not the explicit value, and passes if the field is missing or false alike",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "return !!X.own && X.id.intrinsic !== true ? true : false;"
-          },
-          {
-            "sentence": "The shell/node absence check uses 'in' on the manifest but the doc's goal box claims shell and node keys exist; the test does not verify the claimed shell.mount value",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "!('shell' in X.own) ? true : false;"
-          },
-          {
-            "sentence": "Page-error check relies on shared window state from the previous test; if the tile test fails early, X.page is set to a kid-only object and the cleanup path is unclear and undocumented",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (!page || page.error) { X.page = page && page.kid ? page : null; return false; }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc says the server requires chat/server/server.js, but the script actually requires engine/script.js and never loads server.js",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "spirit.requireScript('spirit/app/chat/engine/script.js');"
+            },
+            {
+              "sentence": "No test calls chats.search or any server function with garbage or malformed arguments; X.call always sends args {} or valid input",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "await X.call('spirit.app.chat.chats.search', {}).then(function (r) { return r.status === 200; })"
+            },
+            {
+              "sentence": "Spec's goal box says the manifest has shell.mount and node.mount true, while the Requirements say no shell or node key; the doc contradicts itself",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "shell.mount true, with a tile; node.mount true, because the server runs on the node"
+            },
+            {
+              "sentence": "Test 'server/script.js draws nothing itself' only greps for innerHTML|activateApp, so any other DOM drawing (document., createElement, appendChild) passes unnoticed",
+              "severity": 0.6,
+              "confidence": 0.85,
+              "quote": "return X.src !== '' && !/innerHTML|activateApp/.test(X.src) ? true : false;"
+            },
+            {
+              "sentence": "Doc says 'On a page it brings element.js and draws it', but the server script has no page-side code and does not reference element.js or any drawing",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "spirit.requireScript('spirit/app/chat/engine/script.js');"
+            },
+            {
+              "sentence": "The engine file that does the real work (engine/script.js) is not mentioned anywhere in the spec, though the server loads it and it is reachable through the node",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "spirit.requireScript('spirit/app/chat/engine/script.js');"
+            },
+            {
+              "sentence": "Test 'element/script.js stands for a page, and server/script.js does not load it' uses /element\\.js/ which never matches 'element/script.js', so the negative check is vacuous",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return fs.existsSync(path.join(APP, 'element', 'script.js')) && !/element\\.js/.test(X.src) ? true : false;"
+            },
+            {
+              "sentence": "Server-answers test passes on any HTTP 200 and never checks the response body, so a broken or empty answer passes",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "return r.status === 200; }); }, 40000);"
+            },
+            {
+              "sentence": "Non-Linux process check only regex-matches JSON.stringify(job), a weaker check than the /proc cmdline check; this platform difference is undocumented",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "return (/spirit(\\/|\\\\)app(\\/|\\\\)chat(\\/|\\\\)server(\\/|\\\\)script\\.js/).test(JSON.stringify(job)) ? true : false;"
+            },
+            {
+              "sentence": "Page-error listener is attached after navigation and readiness, so errors thrown during page load are missed by 'the page threw nothing'",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "window.pageErrors = []; window.addEventListener(\"error\", function (e) { window.pageErrors.push(true); });"
+            },
+            {
+              "sentence": "Test 'element/script.js stands for a page' only checks the file exists; it never verifies it is a page face",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return fs.existsSync(path.join(APP, 'element', 'script.js'))"
+            },
+            {
+              "sentence": "Missing Chrome makes the tile test return false without a skip or documented reason, so the UI check fails silently on machines without Chrome",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (!chrome) return false;"
+            },
+            {
+              "sentence": "Activation call 'spirit.app.active' response is ignored; if activation fails the later checks depend on it silently",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "await X.call('spirit.app.active', { key: 'spirit.app.chat', active: true });"
+            },
+            {
+              "sentence": "Linux process test returns false silently when the job has no pid, an error path not provoked or documented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "const pid = Number((job.data && job.data.pid) || job.pid || 0);"
+            },
+            {
+              "sentence": "Error listener pushes only 'true' and does not record the error, and unhandled promise rejections are not captured, so the 'threw nothing' claim is weakly verified",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "window.pageErrors.push(true);"
+            },
+            {
+              "sentence": "The icon test only checks for a non-empty string; the manifest icon is never checked to be 💬 as the spec's requirement states",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return typeof X.id.icon === 'string' && X.id.icon.trim() !== '' ? true : false;"
+            },
+            {
+              "sentence": "Test 'server/script.js loads engine' only regex-matches the path string, not an actual require call, so a comment or string literal would pass",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (/spirit\\/app\\/chat\\/engine\\/script\\.js/).test(X.src) ? true : false;"
+            },
+            {
+              "sentence": "The tile test checks for 💬 in the DOM text but never ties it to the manifest icon, so a mismatch passes unnoticed",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "return !!t && t.textContent.indexOf(\"💬\") !== -1;"
+            },
+            {
+              "sentence": "Spec does not document the non-Linux fallback branch or the chrome-missing and job-missing failure paths",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "} else {"
+            },
+            {
+              "sentence": "Functions reachable through the exposed spirit.app.chat interface beyond chats.search are not mentioned in the doc",
+              "severity": 0.5,
+              "confidence": 0.4,
+              "quote": "its server answers spirit.app.chat.chats.search"
+            },
+            {
+              "sentence": "Manifest test checks only 'not intrinsic' by absence of the flag, not the explicit value, and passes if the field is missing or false alike",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "return !!X.own && X.id.intrinsic !== true ? true : false;"
+            },
+            {
+              "sentence": "The shell/node absence check uses 'in' on the manifest but the doc's goal box claims shell and node keys exist; the test does not verify the claimed shell.mount value",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "!('shell' in X.own) ? true : false;"
+            },
+            {
+              "sentence": "Page-error check relies on shared window state from the previous test; if the tile test fails early, X.page is set to a kid-only object and the cleanup path is unclear and undocumented",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (!page || page.error) { X.page = page && page.kid ? page : null; return false; }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,125 +1,127 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/testicle/test/any/branchWordRules/script.js",
-        "hash": "9d531fa8fb6a331d7a914235514b045497069f830069907f7ad2bfcb5514f1b5",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-sonnet-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796955787881,
-          "executionTime": 33938,
-          "tokensIn": 6927,
-          "tokensOut": 1771
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc claims files git keeps or hasn't been told to ignore are read; the script silently swallows git failures (listed = []) and read errors (fileHolds returns false), so the rule passes green when git fails; no test or doc for this fallback",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "} catch (e) { listed = []; }"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/testicle/test/any/branchWordRules/script.js",
+          "hash": "9d531fa8fb6a331d7a914235514b045497069f830069907f7ad2bfcb5514f1b5",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-sonnet-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796955787881,
+            "executionTime": 33938,
+            "tokensIn": 6927,
+            "tokensOut": 1771
           },
-          {
-            "sentence": "Single-file mode: when the asked file is not found the script silently returns without any check, and vendored/node_modules asked files are skipped; undocumented, untested",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (!abs) return;"
-          },
-          {
-            "sentence": "No test passes garbage arguments (undefined, null, numbers, nonexistent paths) to appliesTo or checks",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-          },
-          {
-            "sentence": "Spec doesn't document exported items resource 'none', own false, forbids names; the test checks only their types and that forbids is non-empty, not the values",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "resource: 'none', own: false, forbids: FORBIDS_NAMES"
-          },
-          {
-            "sentence": "Unreadable files return false (treated as clean) and rootOf falls back to RUN/../.. when git fails; undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "try { return holdsOldWord(fs.readFileSync(abs, 'utf8')); } catch (e) { return false; }"
-          },
-          {
-            "sentence": "Spec says an asked-about file is judged alone, but tests only cover two cases, not a missing file, a vendored file, an ignored file or a spared file",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (spared(repoRel)) return;"
-          },
-          {
-            "sentence": "The test for the exports is sloppy: forbids only checked as non-empty array, not its content (both names)",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "Array.isArray(RULE.forbids) && RULE.forbids.length > 0"
-          },
-          {
-            "sentence": "The binary spare is implemented as a NUL character check anywhere in the file, which is not documented, and one NUL hides a text word in the same file; the test only covers a trivial blob",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (t.indexOf('\\u0000') !== -1) return false;"
-          },
-          {
-            "sentence": "The SocketAddress regex is narrow (single-line, no nested braces, only 'ipv6' string with either quote); variants such as ipv4, a multi-line options object, or a nested brace are untested and undocumented; the double-quote variant is untested too",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "SocketAddress\\\\(\\\\{[^}]*?)"
-          },
-          {
-            "sentence": "appliesTo ignores its argument; the doc doesn't describe it (only the test does)",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "function appliesTo(scriptPath) {"
-          },
-          {
-            "sentence": "Spec says the inline-style CSS and CSSOM spares apply 'in a stylesheet, an inline style or CSSOM', but the script spares the property in every file type with no restriction to CSS; the test only checks one sample each",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "const CSS_PROPERTY = new RegExp('font-' + HALF + 'ily|font'"
-          },
-          {
-            "sentence": "The test for the whole-run check uses a fake test harness, and its tests never check that the real registered titles, thresholds or limits (slow, 'why') are right",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "test.limit.slow, { why: 'it reads every file of the repository' }"
-          },
-          {
-            "sentence": "The test 'the planted repository is a git tree' only checks that git init worked, not any script claim; if git is absent the other tests degrade silently",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "the planted repository is a git tree with spirit/run inside it"
-          },
-          {
-            "sentence": "The outside check returns true vacuously when RUN_PREFIX is empty (run at repo root): it then checks nothing; undocumented, untested",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "return all().filter(function (f) { return RUN_PREFIX && f.indexOf(RUN_PREFIX) !== 0; })"
-          },
-          {
-            "sentence": "The over-check returns null when no files exist, skipping silently; undocumented and untested",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return list.length ? list : null;"
-          },
-          {
-            "sentence": "Spec says the vendored spare comes from VENDORED_FOLDERS; the test checks only one vendored path (codeMirror), and doesn't test the VENDORED import itself",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "spirit/element/codeMirror/zzVendored.js"
-          },
-          {
-            "sentence": "The spec cites the test 'what it must try to break' includes a plural, but the test plants a plural in only one form (-ies), with no mixed-case or CSS-adjacent plural tests",
-            "severity": 0.2,
-            "confidence": 0.2,
-            "quote": "kind: W.slice(0, -1) + 'ies'"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Doc claims files git keeps or hasn't been told to ignore are read; the script silently swallows git failures (listed = []) and read errors (fileHolds returns false), so the rule passes green when git fails; no test or doc for this fallback",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "} catch (e) { listed = []; }"
+            },
+            {
+              "sentence": "Single-file mode: when the asked file is not found the script silently returns without any check, and vendored/node_modules asked files are skipped; undocumented, untested",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (!abs) return;"
+            },
+            {
+              "sentence": "No test passes garbage arguments (undefined, null, numbers, nonexistent paths) to appliesTo or checks",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+            },
+            {
+              "sentence": "Spec doesn't document exported items resource 'none', own false, forbids names; the test checks only their types and that forbids is non-empty, not the values",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "resource: 'none', own: false, forbids: FORBIDS_NAMES"
+            },
+            {
+              "sentence": "Unreadable files return false (treated as clean) and rootOf falls back to RUN/../.. when git fails; undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "try { return holdsOldWord(fs.readFileSync(abs, 'utf8')); } catch (e) { return false; }"
+            },
+            {
+              "sentence": "Spec says an asked-about file is judged alone, but tests only cover two cases, not a missing file, a vendored file, an ignored file or a spared file",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (spared(repoRel)) return;"
+            },
+            {
+              "sentence": "The test for the exports is sloppy: forbids only checked as non-empty array, not its content (both names)",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "Array.isArray(RULE.forbids) && RULE.forbids.length > 0"
+            },
+            {
+              "sentence": "The binary spare is implemented as a NUL character check anywhere in the file, which is not documented, and one NUL hides a text word in the same file; the test only covers a trivial blob",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (t.indexOf('\\u0000') !== -1) return false;"
+            },
+            {
+              "sentence": "The SocketAddress regex is narrow (single-line, no nested braces, only 'ipv6' string with either quote); variants such as ipv4, a multi-line options object, or a nested brace are untested and undocumented; the double-quote variant is untested too",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "SocketAddress\\\\(\\\\{[^}]*?)"
+            },
+            {
+              "sentence": "appliesTo ignores its argument; the doc doesn't describe it (only the test does)",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "function appliesTo(scriptPath) {"
+            },
+            {
+              "sentence": "Spec says the inline-style CSS and CSSOM spares apply 'in a stylesheet, an inline style or CSSOM', but the script spares the property in every file type with no restriction to CSS; the test only checks one sample each",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "const CSS_PROPERTY = new RegExp('font-' + HALF + 'ily|font'"
+            },
+            {
+              "sentence": "The test for the whole-run check uses a fake test harness, and its tests never check that the real registered titles, thresholds or limits (slow, 'why') are right",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "test.limit.slow, { why: 'it reads every file of the repository' }"
+            },
+            {
+              "sentence": "The test 'the planted repository is a git tree' only checks that git init worked, not any script claim; if git is absent the other tests degrade silently",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "the planted repository is a git tree with spirit/run inside it"
+            },
+            {
+              "sentence": "The outside check returns true vacuously when RUN_PREFIX is empty (run at repo root): it then checks nothing; undocumented, untested",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "return all().filter(function (f) { return RUN_PREFIX && f.indexOf(RUN_PREFIX) !== 0; })"
+            },
+            {
+              "sentence": "The over-check returns null when no files exist, skipping silently; undocumented and untested",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return list.length ? list : null;"
+            },
+            {
+              "sentence": "Spec says the vendored spare comes from VENDORED_FOLDERS; the test checks only one vendored path (codeMirror), and doesn't test the VENDORED import itself",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "spirit/element/codeMirror/zzVendored.js"
+            },
+            {
+              "sentence": "The spec cites the test 'what it must try to break' includes a plural, but the test plants a plural in only one form (-ies), with no mixed-case or CSS-adjacent plural tests",
+              "severity": 0.2,
+              "confidence": 0.2,
+              "quote": "kind: W.slice(0, -1) + 'ies'"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,197 +1,199 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/router/script.js",
-        "hash": "9287d8e89a05128c99b9699b19b36fdb41d65101ee3c890c12fd1f0441358825",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796910404023,
-          "executionTime": 29999,
-          "tokensIn": 8139,
-          "tokensOut": 6329
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Router-level ttlMs of 0 is silently replaced by the 5000 default, though the doc says zero is refused (tooLittleTime); no test covers it",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "var ttlMs = opts.ttlMs || DEFAULT_TTL_MS;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/router/script.js",
+          "hash": "9287d8e89a05128c99b9699b19b36fdb41d65101ee3c890c12fd1f0441358825",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796910404023,
+            "executionTime": 29999,
+            "tokensIn": 8139,
+            "tokensOut": 6329
           },
-          {
-            "sentence": "MIN_USEFUL_MS is exported but never used by the script, is untested, undocumented and not marked for removal",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "MIN_USEFUL_MS: MIN_USEFUL_MS,"
-          },
-          {
-            "sentence": "reset() is exposed but no test calls it and the doc does not mention it",
-            "severity": 0.45,
-            "confidence": 0.8,
-            "quote": "function reset() { pending = Object.create(null); }"
-          },
-          {
-            "sentence": "No test calls the script with garbage arguments: non-object opts, non-string or numeric hash, non-function deliver, NaN or string ttlMs",
-            "severity": 0.55,
-            "confidence": 0.8,
-            "quote": "const wantTtl = null;"
-          },
-          {
-            "sentence": "DEFAULT_MAX is exported but no test or doc checks its value or the max-of-table default",
-            "severity": 0.3,
-            "confidence": 0.75,
-            "quote": "DEFAULT_MAX: DEFAULT_MAX,"
-          },
-          {
-            "sentence": "DEFAULT_PER_TARGET is exported but neither tested nor documented",
-            "severity": 0.3,
-            "confidence": 0.75,
-            "quote": "DEFAULT_PER_TARGET: DEFAULT_PER_TARGET,"
-          },
-          {
-            "sentence": "DEFAULT_PER_REQUESTER alias is exported without any test or doc line",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "DEFAULT_PER_REQUESTER: DEFAULT_PER_REQUESTER,"
-          },
-          {
-            "sentence": "Router option max of 0 silently becomes DEFAULT_MAX; untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "var max = opts.max || DEFAULT_MAX;"
-          },
-          {
-            "sentence": "Router option maxPerTarget of 0 silently becomes 1; untested and undocumented",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "var perTarget = opts.maxPerTarget || DEFAULT_PER_TARGET;"
-          },
-          {
-            "sentence": "countFor is exposed and its kind filter and sweep are not tested directly nor documented",
-            "severity": 0.35,
-            "confidence": 0.7,
-            "quote": "countFor: countFor,"
-          },
-          {
-            "sentence": "countForTarget is exposed and its requester filter is not tested directly nor documented",
-            "severity": 0.35,
-            "confidence": 0.7,
-            "quote": "countForTarget: countForTarget,"
-          },
-          {
-            "sentence": "msUntilFreeFor is exposed and only reached indirectly through retryAfterMs; it is not documented as public",
-            "severity": 0.35,
-            "confidence": 0.7,
-            "quote": "msUntilFreeFor: msUntilFreeFor,"
-          },
-          {
-            "sentence": "A negative requested ttlMs yields a negative live time and is refused with a negative wouldHave; no test or doc covers negative or non-finite budgets",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var live = wantTtl === null ? ttlMs : Math.min(wantTtl, ttlMs);"
-          },
-          {
-            "sentence": "KINDS is exported as a mutable array that open() consults, so external code can change which requester classes are accepted; this is undocumented and untested",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "KINDS: KINDS,"
-          },
-          {
-            "sentence": "Router options now, ttlMs, max, maxPerTarget and selfKey are accepted but the doc never lists them",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var selfKey = typeof opts.selfKey === 'string' ? opts.selfKey : '';"
-          },
-          {
-            "sentence": "The caps object is exposed and mutable, and open() reads caps[cls] at call time, so callers can change limits; undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "caps: caps,"
-          },
-          {
-            "sentence": "An object maxPerRequester lacking a member or with a non-number value falls back silently to default; untested",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "(given && typeof given[k] === 'number' ? given[k] : DEFAULT_PER_MEMBER);"
-          },
-          {
-            "sentence": "The doc cites router.js for the FIVE SECONDS comment, but the file under test is script.js",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "router.js: *\"FIVE SECONDS, and it replaced\n  20000\"*"
-          },
-          {
-            "sentence": "selfKey given as a non-string is silently ignored; untested and undocumented",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "var selfKey = typeof opts.selfKey === 'string' ? opts.selfKey : '';"
-          },
-          {
-            "sentence": "cancel on an unknown hash returning false is not tested on its own",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "if (!entry || entry.requester !== requester) return false;"
-          },
-          {
-            "sentence": "release on an unknown identity returning an empty list is untested; the carry and kind fields of released routes are never checked",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "carry: e.carry, kind: e.kind,"
-          },
-          {
-            "sentence": "Error path tooLittleTime's wouldHave field is exposed but neither tested nor documented",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "tooLittleTime: true, wouldHave: live,"
-          },
-          {
-            "sentence": "The test for the 'an object sets them apart' claim only checks the member key; the per-class separation the doc promises is never exercised",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "b = router({ maxPerRequester: { member: 2 } });"
-          },
-          {
-            "sentence": "A ttlMs given as non-finite or string is treated as default silently; the doc does not state this and no test covers it",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "wantTtl = (typeof kind.ttlMs === 'number' && isFinite(kind.ttlMs)) ? kind.ttlMs : null;"
-          },
-          {
-            "sentence": "The doc lists no error or behaviour for non-function delivery other than missing; a string or number deliver takes the 500 path untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (typeof deliver !== 'function') {"
-          },
-          {
-            "sentence": "The exemption from the target slot is tested only for the positive case; no test shows a non-self target still hitting its slot with selfKey set",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (!(selfKey && target === selfKey) && countForTarget(target, requester) >= perTarget) {"
-          },
-          {
-            "sentence": "The ageOut fallback to the router ttlMs is effectively dead since every stored entry carries ttlMs, and it is undocumented",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "function ageOut(entry) { return entry.ttlMs || ttlMs; }"
-          },
-          {
-            "sentence": "has() deletes expired routes as a side effect, which the doc does not mention",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "delete pending[hash];\n      return false;"
-          },
-          {
-            "sentence": "The 'when both caps are over' test only checks the status, not the kind field that identifies the requester cap",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "return a.status === 429 || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Router-level ttlMs of 0 is silently replaced by the 5000 default, though the doc says zero is refused (tooLittleTime); no test covers it",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "var ttlMs = opts.ttlMs || DEFAULT_TTL_MS;"
+            },
+            {
+              "sentence": "MIN_USEFUL_MS is exported but never used by the script, is untested, undocumented and not marked for removal",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "MIN_USEFUL_MS: MIN_USEFUL_MS,"
+            },
+            {
+              "sentence": "reset() is exposed but no test calls it and the doc does not mention it",
+              "severity": 0.45,
+              "confidence": 0.8,
+              "quote": "function reset() { pending = Object.create(null); }"
+            },
+            {
+              "sentence": "No test calls the script with garbage arguments: non-object opts, non-string or numeric hash, non-function deliver, NaN or string ttlMs",
+              "severity": 0.55,
+              "confidence": 0.8,
+              "quote": "const wantTtl = null;"
+            },
+            {
+              "sentence": "DEFAULT_MAX is exported but no test or doc checks its value or the max-of-table default",
+              "severity": 0.3,
+              "confidence": 0.75,
+              "quote": "DEFAULT_MAX: DEFAULT_MAX,"
+            },
+            {
+              "sentence": "DEFAULT_PER_TARGET is exported but neither tested nor documented",
+              "severity": 0.3,
+              "confidence": 0.75,
+              "quote": "DEFAULT_PER_TARGET: DEFAULT_PER_TARGET,"
+            },
+            {
+              "sentence": "DEFAULT_PER_REQUESTER alias is exported without any test or doc line",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "DEFAULT_PER_REQUESTER: DEFAULT_PER_REQUESTER,"
+            },
+            {
+              "sentence": "Router option max of 0 silently becomes DEFAULT_MAX; untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "var max = opts.max || DEFAULT_MAX;"
+            },
+            {
+              "sentence": "Router option maxPerTarget of 0 silently becomes 1; untested and undocumented",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "var perTarget = opts.maxPerTarget || DEFAULT_PER_TARGET;"
+            },
+            {
+              "sentence": "countFor is exposed and its kind filter and sweep are not tested directly nor documented",
+              "severity": 0.35,
+              "confidence": 0.7,
+              "quote": "countFor: countFor,"
+            },
+            {
+              "sentence": "countForTarget is exposed and its requester filter is not tested directly nor documented",
+              "severity": 0.35,
+              "confidence": 0.7,
+              "quote": "countForTarget: countForTarget,"
+            },
+            {
+              "sentence": "msUntilFreeFor is exposed and only reached indirectly through retryAfterMs; it is not documented as public",
+              "severity": 0.35,
+              "confidence": 0.7,
+              "quote": "msUntilFreeFor: msUntilFreeFor,"
+            },
+            {
+              "sentence": "A negative requested ttlMs yields a negative live time and is refused with a negative wouldHave; no test or doc covers negative or non-finite budgets",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "var live = wantTtl === null ? ttlMs : Math.min(wantTtl, ttlMs);"
+            },
+            {
+              "sentence": "KINDS is exported as a mutable array that open() consults, so external code can change which requester classes are accepted; this is undocumented and untested",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "KINDS: KINDS,"
+            },
+            {
+              "sentence": "Router options now, ttlMs, max, maxPerTarget and selfKey are accepted but the doc never lists them",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var selfKey = typeof opts.selfKey === 'string' ? opts.selfKey : '';"
+            },
+            {
+              "sentence": "The caps object is exposed and mutable, and open() reads caps[cls] at call time, so callers can change limits; undocumented and untested",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "caps: caps,"
+            },
+            {
+              "sentence": "An object maxPerRequester lacking a member or with a non-number value falls back silently to default; untested",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "(given && typeof given[k] === 'number' ? given[k] : DEFAULT_PER_MEMBER);"
+            },
+            {
+              "sentence": "The doc cites router.js for the FIVE SECONDS comment, but the file under test is script.js",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "router.js: *\"FIVE SECONDS, and it replaced\n  20000\"*"
+            },
+            {
+              "sentence": "selfKey given as a non-string is silently ignored; untested and undocumented",
+              "severity": 0.25,
+              "confidence": 0.5,
+              "quote": "var selfKey = typeof opts.selfKey === 'string' ? opts.selfKey : '';"
+            },
+            {
+              "sentence": "cancel on an unknown hash returning false is not tested on its own",
+              "severity": 0.25,
+              "confidence": 0.5,
+              "quote": "if (!entry || entry.requester !== requester) return false;"
+            },
+            {
+              "sentence": "release on an unknown identity returning an empty list is untested; the carry and kind fields of released routes are never checked",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "carry: e.carry, kind: e.kind,"
+            },
+            {
+              "sentence": "Error path tooLittleTime's wouldHave field is exposed but neither tested nor documented",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "tooLittleTime: true, wouldHave: live,"
+            },
+            {
+              "sentence": "The test for the 'an object sets them apart' claim only checks the member key; the per-class separation the doc promises is never exercised",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "b = router({ maxPerRequester: { member: 2 } });"
+            },
+            {
+              "sentence": "A ttlMs given as non-finite or string is treated as default silently; the doc does not state this and no test covers it",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "wantTtl = (typeof kind.ttlMs === 'number' && isFinite(kind.ttlMs)) ? kind.ttlMs : null;"
+            },
+            {
+              "sentence": "The doc lists no error or behaviour for non-function delivery other than missing; a string or number deliver takes the 500 path untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (typeof deliver !== 'function') {"
+            },
+            {
+              "sentence": "The exemption from the target slot is tested only for the positive case; no test shows a non-self target still hitting its slot with selfKey set",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (!(selfKey && target === selfKey) && countForTarget(target, requester) >= perTarget) {"
+            },
+            {
+              "sentence": "The ageOut fallback to the router ttlMs is effectively dead since every stored entry carries ttlMs, and it is undocumented",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "function ageOut(entry) { return entry.ttlMs || ttlMs; }"
+            },
+            {
+              "sentence": "has() deletes expired routes as a side effect, which the doc does not mention",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "delete pending[hash];\n      return false;"
+            },
+            {
+              "sentence": "The 'when both caps are over' test only checks the status, not the kind field that identifies the requester cap",
+              "severity": 0.2,
+              "confidence": 0.35,
+              "quote": "return a.status === 429 || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

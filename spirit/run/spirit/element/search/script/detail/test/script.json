@@ -1,209 +1,211 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/script/detail/script.js",
-        "hash": "2eca9128c40e1ea266ff8619299ece6a98e281f5ebb4ae0a4be272d2e9b1736f",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796908084166,
-          "executionTime": 26248,
-          "tokensIn": 8269,
-          "tokensOut": 6234
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The exported `view` function is undocumented in the spec, which describes only `create`.",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "module.exports = { create: create, view: view };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/script/detail/script.js",
+          "hash": "2eca9128c40e1ea266ff8619299ece6a98e281f5ebb4ae0a4be272d2e9b1736f",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796908084166,
+            "executionTime": 26248,
+            "tokensIn": 8269,
+            "tokensOut": 6234
           },
-          {
-            "sentence": "No test calls create or view with garbage arguments (non-string script, null options, non-function open, missing container).",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "var file = String((options && options.script) || '');"
-          },
-          {
-            "sentence": "`view` has no test at all, and its kinds (script, test, document) and error paths are never exercised.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "function view(container, options) {"
-          },
-          {
-            "sentence": "The spec says the own test is read from the fs branch's mirror (`spirit.required.spirit.data.fs`), but the script reads testicle's `suite` rows via `T.rows('suite')` and never touches the fs mirror.",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "var rows = T.rows('suite') || {};"
-          },
-          {
-            "sentence": "The spec does not mention the three modification-date lines the script draws (script, own suite, own md file) using spirit/fs and spirit/time.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "var lines = [['script last modified', f.script], ['own suite last modified', f.test], ['own md file last modified', f.md]];"
-          },
-          {
-            "sentence": "The spec does not mention the three buttons (Script, Test, Document) that call options.open, and no test exercises them.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "[['script', '✏️Script'], ['test', '🔴Test'], ['document', '📖Document']].forEach(function (b) {"
-          },
-          {
-            "sentence": "The script requests `spirit/app/testicle/script.js` twice more than needed (keepAnswer called twice on the same path), redundant and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
-          },
-          {
-            "sentence": "The spec says destroy() stops the mirror watch, destroys the suite search, and ignores late answers; the test only checks that innerHTML is empty.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return document.getElementById(\"zzSpirit\").innerHTML; }())');"
-          },
-          {
-            "sentence": "The spec documents the suite search as `search/suite.js`, but the script loads `spirit/element/search/suite/script.js`.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "made = ANSWER['spirit/element/search/suite/script.js'].create(below, { script: file });"
-          },
-          {
-            "sentence": "The spec states that an answer arriving after destroy is ignored, and no test covers this.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "asked().then(function () { var T = keptRows('spirit/app/testicle/script.js'); if (!gone && T && T.suite)"
-          },
-          {
-            "sentence": "The spec claims a 'no such file' error is shown below the title, but no test checks that case, and it is reached only via `view`.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (text === null) { body.textContent = 'no such file'; return null; }"
-          },
-          {
-            "sentence": "The test for the element loading by itself checks only that the element object exists, not that api.js, data.js and the suite search were loaded as the spec claims.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return !!W.ok || false;\n}, test.limit.slow, { why: 'it opens a page in Chrome' });"
-          },
-          {
-            "sentence": "The `view` kind 'document' calls mdViewer and the 'script/test' kinds call codeMirror; both dependencies are undocumented in the spec.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return Promise.resolve(window.spirit.requireScript('spirit/element/mdViewer/script.js'))"
-          },
-          {
-            "sentence": "The spec says the own test is drawn only once the tree is whole; the script sets `loaded` after the suite search answers with no check that the tree is complete.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "loaded = true;\n          drawOwn();"
-          },
-          {
-            "sentence": "The spec says the own-test line re-draws as the fs mirror changes, but the script watches testicle's `T.suite`, not the fs mirror path.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (!gone && T && T.suite) release = T.suite.watch(function () { drawOwn(); });"
-          },
-          {
-            "sentence": "The spec says a node with no testicle refuses the interface and the refusal is never left unhandled, but `S.requireScript` inside `Promise.all(...map)` and `keepAnswer` are called synchronously without try/catch, and no test covers a node without testicle.",
-            "severity": 0.8,
-            "confidence": 0.6,
-            "quote": "var parts = Promise.all(['spirit/element/search/suite/script.js', 'spirit/app/testicle/script.js'].map(function (p) { return S.requireScript(p); }));"
-          },
-          {
-            "sentence": "The spec lists the 'error the script.get gives' for a non-production name, but the test regex only matches the 'not a production script' wording, not the 'no such file' wording the spec mentions.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return /not a production script|not-a-production-script/i.test(String(t));"
-          },
-          {
-            "sentence": "The spec documents the test-file location under the script's own folder, but the script's `filesOf` helper also builds a markdown path (`.md`) not mentioned in the spec.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "md: dir + 'test/' + base.replace(/\\.js$/, '') + '.md' };"
-          },
-          {
-            "sentence": "A missing ANSWER entry makes `asked` fail silently: the rejection is swallowed, `loaded` stays false, and the own-test line never shows, with no error reported or documented.",
-            "severity": 0.6,
-            "confidence": 0.55,
-            "quote": "asked().then(function () { ... }, function () {  });"
-          },
-          {
-            "sentence": "The top-level KEPT_BRANCHES preload duplicates the ANSWER preloads of the same modules; the duplicate loading is dead or redundant code not marked for removal.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/testicle/script.js'].forEach(function (p) {"
-          },
-          {
-            "sentence": "The overflow test accepts any value other than 'visible', so 'hidden' and 'scroll' would pass; the spec requires overflow not visible but the element uses overflow:auto, which is sloppy and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (o && o !== 'visible') || false;"
-          },
-          {
-            "sentence": "The suite-search test checks only that some element id ending in 'list' exists, so an empty or wrong search would pass.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return t ? t.querySelectorAll(\"[id$=\\\"list\\\"]\").length : -1; },"
-          },
-          {
-            "sentence": "The script's error handler for script.get writes the raw error message into the page, which is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "below.textContent = String((e && e.message) || e || 'script get failed');"
-          },
-          {
-            "sentence": "The red-colour test accepts a loose RGB range, including values that are not clearly red, which is sloppy testing not documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "/^rgb\\(\\s*(2[0-9]{2}|1[5-9][0-9]),\\s*0,\\s*0\\)$/"
-          },
-          {
-            "sentence": "The spec does not mention that `drawOwn` depends on `T.rows`, a function assumed to exist on testicle's client; if it is absent, the watch callback throws unhandled.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "var T = keptRows('spirit/app/testicle/script.js');\n        if (gone || !T || !loaded) return;"
-          },
-          {
-            "sentence": "The spec describes the own-test check as read once the tree is whole, but the test for the red name never checks the case where the tree is still loading.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "await H.sleep(3000);\n  const m = await ev('window.zz.mount(\"zzLone\", { script: \"' + LONE + '\" })');"
-          },
-          {
-            "sentence": "The test for the no-script case checks that the box has one child but the spec does not state this count; the spec and test disagree on the box's structure.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "kids: document.getElementById(\"zzNone\").children.length })"
-          },
-          {
-            "sentence": "The spec says the title is the script's full path, but the test only checks one production path ('spirit/script.js'), not the general case.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return t === 'spirit/script.js' || false;"
-          },
-          {
-            "sentence": "The `create` element does not guard the case where `options.open` is absent, but the spec is silent on it and no test covers it.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "el.addEventListener('click', function () { if (options && typeof options.open === 'function') options.open(file, b[0]); });"
-          },
-          {
-            "sentence": "The spec says the own test is 'in red when missing' with the own line text equal to the test path, but no test checks that the own line is empty when no script is given.",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "ownLine.textContent = has ? '' : own;"
-          },
-          {
-            "sentence": "The spec says the own-test name shows 'right under its title', and the test checks nextElementSibling only for the class name, not the position's stability after a re-draw.",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "return t && t.nextElementSibling ? t.nextElementSibling.className : null; }())');"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The exported `view` function is undocumented in the spec, which describes only `create`.",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "module.exports = { create: create, view: view };"
+            },
+            {
+              "sentence": "No test calls create or view with garbage arguments (non-string script, null options, non-function open, missing container).",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "var file = String((options && options.script) || '');"
+            },
+            {
+              "sentence": "`view` has no test at all, and its kinds (script, test, document) and error paths are never exercised.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "function view(container, options) {"
+            },
+            {
+              "sentence": "The spec says the own test is read from the fs branch's mirror (`spirit.required.spirit.data.fs`), but the script reads testicle's `suite` rows via `T.rows('suite')` and never touches the fs mirror.",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "var rows = T.rows('suite') || {};"
+            },
+            {
+              "sentence": "The spec does not mention the three modification-date lines the script draws (script, own suite, own md file) using spirit/fs and spirit/time.",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "var lines = [['script last modified', f.script], ['own suite last modified', f.test], ['own md file last modified', f.md]];"
+            },
+            {
+              "sentence": "The spec does not mention the three buttons (Script, Test, Document) that call options.open, and no test exercises them.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "[['script', '✏️Script'], ['test', '🔴Test'], ['document', '📖Document']].forEach(function (b) {"
+            },
+            {
+              "sentence": "The script requests `spirit/app/testicle/script.js` twice more than needed (keepAnswer called twice on the same path), redundant and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+            },
+            {
+              "sentence": "The spec says destroy() stops the mirror watch, destroys the suite search, and ignores late answers; the test only checks that innerHTML is empty.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return document.getElementById(\"zzSpirit\").innerHTML; }())');"
+            },
+            {
+              "sentence": "The spec documents the suite search as `search/suite.js`, but the script loads `spirit/element/search/suite/script.js`.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "made = ANSWER['spirit/element/search/suite/script.js'].create(below, { script: file });"
+            },
+            {
+              "sentence": "The spec states that an answer arriving after destroy is ignored, and no test covers this.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "asked().then(function () { var T = keptRows('spirit/app/testicle/script.js'); if (!gone && T && T.suite)"
+            },
+            {
+              "sentence": "The spec claims a 'no such file' error is shown below the title, but no test checks that case, and it is reached only via `view`.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (text === null) { body.textContent = 'no such file'; return null; }"
+            },
+            {
+              "sentence": "The test for the element loading by itself checks only that the element object exists, not that api.js, data.js and the suite search were loaded as the spec claims.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return !!W.ok || false;\n}, test.limit.slow, { why: 'it opens a page in Chrome' });"
+            },
+            {
+              "sentence": "The `view` kind 'document' calls mdViewer and the 'script/test' kinds call codeMirror; both dependencies are undocumented in the spec.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "return Promise.resolve(window.spirit.requireScript('spirit/element/mdViewer/script.js'))"
+            },
+            {
+              "sentence": "The spec says the own test is drawn only once the tree is whole; the script sets `loaded` after the suite search answers with no check that the tree is complete.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "loaded = true;\n          drawOwn();"
+            },
+            {
+              "sentence": "The spec says the own-test line re-draws as the fs mirror changes, but the script watches testicle's `T.suite`, not the fs mirror path.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (!gone && T && T.suite) release = T.suite.watch(function () { drawOwn(); });"
+            },
+            {
+              "sentence": "The spec says a node with no testicle refuses the interface and the refusal is never left unhandled, but `S.requireScript` inside `Promise.all(...map)` and `keepAnswer` are called synchronously without try/catch, and no test covers a node without testicle.",
+              "severity": 0.8,
+              "confidence": 0.6,
+              "quote": "var parts = Promise.all(['spirit/element/search/suite/script.js', 'spirit/app/testicle/script.js'].map(function (p) { return S.requireScript(p); }));"
+            },
+            {
+              "sentence": "The spec lists the 'error the script.get gives' for a non-production name, but the test regex only matches the 'not a production script' wording, not the 'no such file' wording the spec mentions.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return /not a production script|not-a-production-script/i.test(String(t));"
+            },
+            {
+              "sentence": "The spec documents the test-file location under the script's own folder, but the script's `filesOf` helper also builds a markdown path (`.md`) not mentioned in the spec.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "md: dir + 'test/' + base.replace(/\\.js$/, '') + '.md' };"
+            },
+            {
+              "sentence": "A missing ANSWER entry makes `asked` fail silently: the rejection is swallowed, `loaded` stays false, and the own-test line never shows, with no error reported or documented.",
+              "severity": 0.6,
+              "confidence": 0.55,
+              "quote": "asked().then(function () { ... }, function () {  });"
+            },
+            {
+              "sentence": "The top-level KEPT_BRANCHES preload duplicates the ANSWER preloads of the same modules; the duplicate loading is dead or redundant code not marked for removal.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/testicle/script.js'].forEach(function (p) {"
+            },
+            {
+              "sentence": "The overflow test accepts any value other than 'visible', so 'hidden' and 'scroll' would pass; the spec requires overflow not visible but the element uses overflow:auto, which is sloppy and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (o && o !== 'visible') || false;"
+            },
+            {
+              "sentence": "The suite-search test checks only that some element id ending in 'list' exists, so an empty or wrong search would pass.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return t ? t.querySelectorAll(\"[id$=\\\"list\\\"]\").length : -1; },"
+            },
+            {
+              "sentence": "The script's error handler for script.get writes the raw error message into the page, which is undocumented and untested.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "below.textContent = String((e && e.message) || e || 'script get failed');"
+            },
+            {
+              "sentence": "The red-colour test accepts a loose RGB range, including values that are not clearly red, which is sloppy testing not documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "/^rgb\\(\\s*(2[0-9]{2}|1[5-9][0-9]),\\s*0,\\s*0\\)$/"
+            },
+            {
+              "sentence": "The spec does not mention that `drawOwn` depends on `T.rows`, a function assumed to exist on testicle's client; if it is absent, the watch callback throws unhandled.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "var T = keptRows('spirit/app/testicle/script.js');\n        if (gone || !T || !loaded) return;"
+            },
+            {
+              "sentence": "The spec describes the own-test check as read once the tree is whole, but the test for the red name never checks the case where the tree is still loading.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "await H.sleep(3000);\n  const m = await ev('window.zz.mount(\"zzLone\", { script: \"' + LONE + '\" })');"
+            },
+            {
+              "sentence": "The test for the no-script case checks that the box has one child but the spec does not state this count; the spec and test disagree on the box's structure.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "kids: document.getElementById(\"zzNone\").children.length })"
+            },
+            {
+              "sentence": "The spec says the title is the script's full path, but the test only checks one production path ('spirit/script.js'), not the general case.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return t === 'spirit/script.js' || false;"
+            },
+            {
+              "sentence": "The `create` element does not guard the case where `options.open` is absent, but the spec is silent on it and no test covers it.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "el.addEventListener('click', function () { if (options && typeof options.open === 'function') options.open(file, b[0]); });"
+            },
+            {
+              "sentence": "The spec says the own test is 'in red when missing' with the own line text equal to the test path, but no test checks that the own line is empty when no script is given.",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "ownLine.textContent = has ? '' : own;"
+            },
+            {
+              "sentence": "The spec says the own-test name shows 'right under its title', and the test checks nextElementSibling only for the class name, not the position's stability after a re-draw.",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "return t && t.nextElementSibling ? t.nextElementSibling.className : null; }())');"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

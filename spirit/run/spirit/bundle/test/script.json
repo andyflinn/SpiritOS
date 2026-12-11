@@ -1,119 +1,121 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/bundle/script.js",
-        "hash": "0ce2d61534505ece07423199197c12a987179b86e7ba9a234837ece0edaf4026",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905222440,
-          "executionTime": 13184,
-          "tokensIn": 2717,
-          "tokensOut": 2698
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "The doc says the bundle is 'a table interface' but no test exercises its add, delete, get or search behaviour; the node test only checks that verb names are listed.",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/bundle/script.js",
+          "hash": "0ce2d61534505ece07423199197c12a987179b86e7ba9a234837ece0edaf4026",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905222440,
+            "executionTime": 13184,
+            "tokensIn": 2717,
+            "tokensOut": 2698
           },
-          {
-            "sentence": "The doc claims the auth folder was 'finally deleted', but no test checks that spirit/auth is gone from the filesystem; the only auth check queries the running node's branch list.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "test.run('the node serves no auth branch any more', 0.2, function () {"
-          },
-          {
-            "sentence": "spirit/bundle/client/script.js is only checked for existence; it is never loaded or required, so the claimed client file's content and behaviour are untested.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return fs.existsSync(path.join(RUN, 'spirit', 'bundle', 'client', 'script.js')) || false;"
-          },
-          {
-            "sentence": "The script's browser branch (window.spirit.requireScript) is reachable but neither tested nor mentioned in the doc.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "else window.spirit.requireScript('spirit/bundle/client/script.js');"
-          },
-          {
-            "sentence": "The 'its verbs' test accepts an object as well as an array via Object.keys fallback, a sloppy check that is not documented.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "const names = Array.isArray(verbs) ? verbs : Object.keys(verbs || {});"
-          },
-          {
-            "sentence": "Errors in ask() are swallowed and mapped to status 0 or null body, so failed HTTP calls become silent empty results; this error handling is not provoked by any test and not documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "} catch (e) { return { status: 0, body: null }; }"
-          },
-          {
-            "sentence": "No test calls the script with garbage arguments or invalid input; the ask helper's args are always well-formed.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "const r = await ask(W.node.base, 'spirit.verb', { branch: branch, which: '' });"
-          },
-          {
-            "sentence": "The script's sole exported item, the verbs array, is documented only as a test result; the script file itself has no doc of its exported interface.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "verbs: ['search', 'get', 'add', 'delete'],"
-          },
-          {
-            "sentence": "verbsOf returns an empty array on any failure, so the verb test fails without distinguishing missing branch from error; this sloppiness is not documented.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return r.body && Array.isArray(r.body.verbs) ? r.body.verbs : [];"
-          },
-          {
-            "sentence": "If the scratch node fails to come up, the later node tests silently return false without recording why; this dependency is not documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (!W.node.up) return false;"
-          },
-          {
-            "sentence": "The HTTP status of the spirit.verb and spirit.branch calls is never checked, so a non-200 response with a parseable body would pass.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const r = await ask(W.node.base, 'spirit.verb', { branch: branch, which: '' });"
-          },
-          {
-            "sentence": "The no-auth test only checks the exact names 'auth' and 'spirit.auth', not other auth-prefixed branches, so it is sloppily tested and the limit is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "return (!!W.list && W.list.indexOf('auth') === -1 && W.list.indexOf('spirit.auth') === -1) || false;"
-          },
-          {
-            "sentence": "The after() cleanup, which kills the child process and frees the scratch tree, is not mentioned in the doc.",
-            "severity": 0.25,
-            "confidence": 0.45,
-            "quote": "try { if (node.child) node.child.kill(); } catch (e) {  }"
-          },
-          {
-            "sentence": "The test for the node's spirit.bundle branch never verifies the node's verb list matches the script's exported verbs, so the two could diverge unnoticed.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "const v = await verbsOf(TABLE);"
-          },
-          {
-            "sentence": "The doc lists 'the node serves spirit.bundle with its four verbs' but the verb list check ignores extra verbs, so the claim of exactly four verbs is not verified.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;"
-          },
-          {
-            "sentence": "The loads test swallows require errors and returns false only on falsy iface, so load failures are not reported distinctly; this is not documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "try { iface = require(SUBJECT); } catch (e) { iface = null; }"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "The doc says the bundle is 'a table interface' but no test exercises its add, delete, get or search behaviour; the node test only checks that verb names are listed.",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;"
+            },
+            {
+              "sentence": "The doc claims the auth folder was 'finally deleted', but no test checks that spirit/auth is gone from the filesystem; the only auth check queries the running node's branch list.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "test.run('the node serves no auth branch any more', 0.2, function () {"
+            },
+            {
+              "sentence": "spirit/bundle/client/script.js is only checked for existence; it is never loaded or required, so the claimed client file's content and behaviour are untested.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return fs.existsSync(path.join(RUN, 'spirit', 'bundle', 'client', 'script.js')) || false;"
+            },
+            {
+              "sentence": "The script's browser branch (window.spirit.requireScript) is reachable but neither tested nor mentioned in the doc.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "else window.spirit.requireScript('spirit/bundle/client/script.js');"
+            },
+            {
+              "sentence": "The 'its verbs' test accepts an object as well as an array via Object.keys fallback, a sloppy check that is not documented.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "const names = Array.isArray(verbs) ? verbs : Object.keys(verbs || {});"
+            },
+            {
+              "sentence": "Errors in ask() are swallowed and mapped to status 0 or null body, so failed HTTP calls become silent empty results; this error handling is not provoked by any test and not documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "} catch (e) { return { status: 0, body: null }; }"
+            },
+            {
+              "sentence": "No test calls the script with garbage arguments or invalid input; the ask helper's args are always well-formed.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "const r = await ask(W.node.base, 'spirit.verb', { branch: branch, which: '' });"
+            },
+            {
+              "sentence": "The script's sole exported item, the verbs array, is documented only as a test result; the script file itself has no doc of its exported interface.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "verbs: ['search', 'get', 'add', 'delete'],"
+            },
+            {
+              "sentence": "verbsOf returns an empty array on any failure, so the verb test fails without distinguishing missing branch from error; this sloppiness is not documented.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "return r.body && Array.isArray(r.body.verbs) ? r.body.verbs : [];"
+            },
+            {
+              "sentence": "If the scratch node fails to come up, the later node tests silently return false without recording why; this dependency is not documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!W.node.up) return false;"
+            },
+            {
+              "sentence": "The HTTP status of the spirit.verb and spirit.branch calls is never checked, so a non-200 response with a parseable body would pass.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "const r = await ask(W.node.base, 'spirit.verb', { branch: branch, which: '' });"
+            },
+            {
+              "sentence": "The no-auth test only checks the exact names 'auth' and 'spirit.auth', not other auth-prefixed branches, so it is sloppily tested and the limit is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "return (!!W.list && W.list.indexOf('auth') === -1 && W.list.indexOf('spirit.auth') === -1) || false;"
+            },
+            {
+              "sentence": "The after() cleanup, which kills the child process and frees the scratch tree, is not mentioned in the doc.",
+              "severity": 0.25,
+              "confidence": 0.45,
+              "quote": "try { if (node.child) node.child.kill(); } catch (e) {  }"
+            },
+            {
+              "sentence": "The test for the node's spirit.bundle branch never verifies the node's verb list matches the script's exported verbs, so the two could diverge unnoticed.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "const v = await verbsOf(TABLE);"
+            },
+            {
+              "sentence": "The doc lists 'the node serves spirit.bundle with its four verbs' but the verb list check ignores extra verbs, so the claim of exactly four verbs is not verified.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;"
+            },
+            {
+              "sentence": "The loads test swallows require errors and returns false only on falsy iface, so load failures are not reported distinctly; this is not documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "try { iface = require(SUBJECT); } catch (e) { iface = null; }"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

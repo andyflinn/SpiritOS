@@ -1,167 +1,169 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/type/number/count/script.js",
-        "hash": "16008928d871df8a7d4267071c823ab1de38a84e3ac6399b6654939d4d9282c2",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796947317586,
-          "executionTime": 14627,
-          "tokensIn": 2002,
-          "tokensOut": 3224
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "MAX_BYTES is exported but has no test and is not mentioned in the doc",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "MAX_BYTES: 15,"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/type/number/count/script.js",
+          "hash": "16008928d871df8a7d4267071c823ab1de38a84e3ac6399b6654939d4d9282c2",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796947317586,
+            "executionTime": 14627,
+            "tokensIn": 2002,
+            "tokensOut": 3224
           },
-          {
-            "sentence": "ruleDescription is exported but no test in this file calls it, and the doc does not describe its output",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "ruleDescription: function () { return 'a count: a whole number of at least 0'; },"
-          },
-          {
-            "sentence": "isValid's non-finite branch is untested: Infinity and -Infinity are not passed",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (typeof v !== 'number' || !isFinite(v)) no('a count is a number');"
-          },
-          {
-            "sentence": "isValid is not tested with garbage arguments such as undefined, booleans, arrays, objects, or strings other than \"3\"",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "return [-1, 1.5, '3', NaN, null].every(throws) || false;"
-          },
-          {
-            "sentence": "The test only checks that some Error is thrown; the messages ('a count is a number', 'a count is a whole number', 'a count is at least 0') are never verified, and the doc does not list them",
-            "severity": 0.55,
-            "confidence": 0.75,
-            "quote": "return e instanceof Error;"
-          },
-          {
-            "sentence": "defaultValue is exported; the doc claims typeRules judges it, but this test file never exercises it and the doc does not state its value",
-            "severity": 0.45,
-            "confidence": 0.7,
-            "quote": "defaultValue: function () { return 0; },"
-          },
-          {
-            "sentence": "The loader failure is silently swallowed: the catch sets T to null with no error reported, hiding why the subject failed to load",
-            "severity": 0.45,
-            "confidence": 0.7,
-            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "Dead code: the root parameter and the window/globalThis selection are never used, since the module only exports T; the doc does not mark it for removal",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "Undocumented behavior: isValid accepts arbitrarily large whole numbers such as 1e308, so the count has no upper bound, while MAX_BYTES suggests one",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (v < 0) no('a count is at least 0');"
-          },
-          {
-            "sentence": "The throws helper returns false when isValid does not throw, but also treats any Error (including a TypeError from a broken T) as a pass, so the test can pass for the wrong reason",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
-          },
-          {
-            "sentence": "The doc says the test judges the type, but the test does not check that the object has the three keys (defaultValue, isValid, ruleDescription)",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (!!T && typeof T === 'object') || false;"
-          },
-          {
-            "sentence": "The doc says nothing about the thrown error messages, which the script defines",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "function no(why) { throw new Error(why); }"
-          },
-          {
-            "sentence": "The three distinct error paths of isValid are not each mapped to a specific failing input in the doc",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "if (Math.floor(v) !== v) no('a count is a whole number');"
-          },
-          {
-            "sentence": "No test or doc line covers whether large values (beyond MAX_BYTES) are accepted",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "MAX_BYTES: 15,"
-          },
-          {
-            "sentence": "Redundant '|| false' after every() is sloppy code with no documented reason",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "return [0, 1, 1200].every(function (v) { return T.isValid(v) === true; }) || false;"
-          },
-          {
-            "sentence": "The doc claims 'what every type file holds' is judged by typeRules, but this test does not reference that test; the claim is not verified here",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by"
-          },
-          {
-            "sentence": "The browser path is unusable: module.exports is referenced without a guard, so the script throws in a window context, and the doc does not say it is Node-only",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "module.exports = T;"
-          },
-          {
-            "sentence": "The existence test returns false before loading, so the first test's failure cause is not distinguished from a load failure",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (!fs.existsSync(FILE)) return false;"
-          },
-          {
-            "sentence": "Test 2 only checks true for three values and never checks that isValid returns false or throws for valid-looking boundary values such as 0 only versus negative zero",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "return [0, 1, 1200].every(function (v) { return T.isValid(v) === true; }) || false;"
-          },
-          {
-            "sentence": "The doc's 'Its test: ./script.js' does not match the test shown, which loads testReport and tests the subject from a separate path",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "const test = LOADER.requireScript('spirit/testicle/testReport/script.js');"
-          },
-          {
-            "sentence": "The doc describes 'milliseconds or tokens' as examples, but no test or code checks these semantic uses",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "a count: a whole number of at least 0, such as milliseconds or tokens."
-          },
-          {
-            "sentence": "The doc lists no failing input for isValid other than the four listed, while the test also covers 1.5 for the whole-number branch but not NaN-only path separately",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "isValid throws an error for -1, 1.5, \"3\", NaN, null"
-          },
-          {
-            "sentence": "The doc does not mention that the test requires the external LOADER and testReport modules, a dependency on the runtime environment",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "const LOADER = require(path.join(RUN, 'spirit', 'script.js'));"
-          },
-          {
-            "sentence": "Test timing limits are set but never justified in the doc",
-            "severity": 0.1,
-            "confidence": 0.25,
-            "quote": "}, test.limit.quick);"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "MAX_BYTES is exported but has no test and is not mentioned in the doc",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "MAX_BYTES: 15,"
+            },
+            {
+              "sentence": "ruleDescription is exported but no test in this file calls it, and the doc does not describe its output",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "ruleDescription: function () { return 'a count: a whole number of at least 0'; },"
+            },
+            {
+              "sentence": "isValid's non-finite branch is untested: Infinity and -Infinity are not passed",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (typeof v !== 'number' || !isFinite(v)) no('a count is a number');"
+            },
+            {
+              "sentence": "isValid is not tested with garbage arguments such as undefined, booleans, arrays, objects, or strings other than \"3\"",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "return [-1, 1.5, '3', NaN, null].every(throws) || false;"
+            },
+            {
+              "sentence": "The test only checks that some Error is thrown; the messages ('a count is a number', 'a count is a whole number', 'a count is at least 0') are never verified, and the doc does not list them",
+              "severity": 0.55,
+              "confidence": 0.75,
+              "quote": "return e instanceof Error;"
+            },
+            {
+              "sentence": "defaultValue is exported; the doc claims typeRules judges it, but this test file never exercises it and the doc does not state its value",
+              "severity": 0.45,
+              "confidence": 0.7,
+              "quote": "defaultValue: function () { return 0; },"
+            },
+            {
+              "sentence": "The loader failure is silently swallowed: the catch sets T to null with no error reported, hiding why the subject failed to load",
+              "severity": 0.45,
+              "confidence": 0.7,
+              "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "Dead code: the root parameter and the window/globalThis selection are never used, since the module only exports T; the doc does not mark it for removal",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "Undocumented behavior: isValid accepts arbitrarily large whole numbers such as 1e308, so the count has no upper bound, while MAX_BYTES suggests one",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (v < 0) no('a count is at least 0');"
+            },
+            {
+              "sentence": "The throws helper returns false when isValid does not throw, but also treats any Error (including a TypeError from a broken T) as a pass, so the test can pass for the wrong reason",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+            },
+            {
+              "sentence": "The doc says the test judges the type, but the test does not check that the object has the three keys (defaultValue, isValid, ruleDescription)",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (!!T && typeof T === 'object') || false;"
+            },
+            {
+              "sentence": "The doc says nothing about the thrown error messages, which the script defines",
+              "severity": 0.3,
+              "confidence": 0.55,
+              "quote": "function no(why) { throw new Error(why); }"
+            },
+            {
+              "sentence": "The three distinct error paths of isValid are not each mapped to a specific failing input in the doc",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "if (Math.floor(v) !== v) no('a count is a whole number');"
+            },
+            {
+              "sentence": "No test or doc line covers whether large values (beyond MAX_BYTES) are accepted",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "MAX_BYTES: 15,"
+            },
+            {
+              "sentence": "Redundant '|| false' after every() is sloppy code with no documented reason",
+              "severity": 0.2,
+              "confidence": 0.5,
+              "quote": "return [0, 1, 1200].every(function (v) { return T.isValid(v) === true; }) || false;"
+            },
+            {
+              "sentence": "The doc claims 'what every type file holds' is judged by typeRules, but this test does not reference that test; the claim is not verified here",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by"
+            },
+            {
+              "sentence": "The browser path is unusable: module.exports is referenced without a guard, so the script throws in a window context, and the doc does not say it is Node-only",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "module.exports = T;"
+            },
+            {
+              "sentence": "The existence test returns false before loading, so the first test's failure cause is not distinguished from a load failure",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (!fs.existsSync(FILE)) return false;"
+            },
+            {
+              "sentence": "Test 2 only checks true for three values and never checks that isValid returns false or throws for valid-looking boundary values such as 0 only versus negative zero",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "return [0, 1, 1200].every(function (v) { return T.isValid(v) === true; }) || false;"
+            },
+            {
+              "sentence": "The doc's 'Its test: ./script.js' does not match the test shown, which loads testReport and tests the subject from a separate path",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "const test = LOADER.requireScript('spirit/testicle/testReport/script.js');"
+            },
+            {
+              "sentence": "The doc describes 'milliseconds or tokens' as examples, but no test or code checks these semantic uses",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "a count: a whole number of at least 0, such as milliseconds or tokens."
+            },
+            {
+              "sentence": "The doc lists no failing input for isValid other than the four listed, while the test also covers 1.5 for the whole-number branch but not NaN-only path separately",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "isValid throws an error for -1, 1.5, \"3\", NaN, null"
+            },
+            {
+              "sentence": "The doc does not mention that the test requires the external LOADER and testReport modules, a dependency on the runtime environment",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "const LOADER = require(path.join(RUN, 'spirit', 'script.js'));"
+            },
+            {
+              "sentence": "Test timing limits are set but never justified in the doc",
+              "severity": 0.1,
+              "confidence": 0.25,
+              "quote": "}, test.limit.quick);"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -1,179 +1,181 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/provider/offer/detail/script.js",
-        "hash": "a08f5ee5c574ea7583354ef16e34ae4dc668e3525fd847f8bd4fb7bdb94da253",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907884586,
-          "executionTime": 21749,
-          "tokensIn": 4835,
-          "tokensOut": 4943
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create or the module with garbage arguments (missing id, null host, non-object options, empty id).",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "function create(host, options) {"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/provider/offer/detail/script.js",
+          "hash": "a08f5ee5c574ea7583354ef16e34ae4dc668e3525fd847f8bd4fb7bdb94da253",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907884586,
+            "executionTime": 21749,
+            "tokensIn": 4835,
+            "tokensOut": 4943
           },
-          {
-            "sentence": "Errors from a failed save are shown in the note, but no test provokes a save rejection and no doc mentions the error display.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "return S.set(Object.assign({ id: id }, change)).then(read, function (e) { said.textContent = why(e); });"
-          },
-          {
-            "sentence": "The watch handler filters by id, but no test checks that a change for a different pairing is ignored; W.other is declared and never used.",
-            "severity": 0.55,
-            "confidence": 0.7,
-            "quote": "var W = { node: null, chrome: null, id: '', other: '', pair: '', second: '' };"
-          },
-          {
-            "sentence": "The icon can be edited and saved through the icon picker, but neither the test nor the doc covers icon editing.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });"
-          },
-          {
-            "sentence": "A failed initial read is shown in the note, untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "function read() { return S.get({ id: id }).then(show, function (e) { said.textContent = why(e); }); }"
-          },
-          {
-            "sentence": "destroy is only checked for innerHTML; the watcher unsubscription and icon picker destruction are not verified.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return { destroy: function () { if (off) off(); icon.destroy(); host.innerHTML = ''; } };"
-          },
-          {
-            "sentence": "The destroy test is sloppy: it only compares innerHTML to an empty string and does not check that no further updates reach the host after destroy.",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "return zbox.innerHTML === \"\"; }())"
-          },
-          {
-            "sentence": "iconPick.clear is never called; it is dead code not marked for removal in the doc.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "clear: function () { make(''); }"
-          },
-          {
-            "sentence": "A missing or empty id is coerced to '' and sent to the node; no test or doc covers this.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var id = String(o.id || '');"
-          },
-          {
-            "sentence": "Load failures of required scripts are silently swallowed, untested and undocumented.",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "Tests depend on shared state from earlier tests (W.pair, zbox, zclosed) and on order; this is undocumented.",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "var before = await page('zclosed');"
-          },
-          {
-            "sentence": "The doc does not mention the error note, the icon picker, the watch-driven refresh, or the requirement that the host be empty before create.",
-            "severity": 0.45,
-            "confidence": 0.55,
-            "quote": "- `create(host, { id, title, close })` shows the label to edit and the api, and tells `title` its icon and label."
-          },
-          {
-            "sentence": "The create flow after destroy (gone flag before mount) is untested, so a destroy before readiness is not verified.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "parts.then(function () { if (!gone) made = mount(host, options || {}); });"
-          },
-          {
-            "sentence": "The reason() fallback chain for error messages is untested and undocumented.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }"
-          },
-          {
-            "sentence": "The close path is tested only via deletion; close absent or a non-function o.close is untested.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "if (v) show(v); else if (typeof o.close === 'function') o.close();"
-          },
-          {
-            "sentence": "If the scratch node or Chrome fails to start, up() returns false and all later tests fail without a reason; this is undocumented.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "if (!W.node || !W.node.up) return false;"
-          },
-          {
-            "sentence": "show() skips refreshing a focused input, leaving possibly stale values; this behaviour is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "if (document.activeElement !== inputs[k]) inputs[k].value = v[k] == null ? '' : String(v[k]);"
-          },
-          {
-            "sentence": "The LABEL selector depends on the value starting with 'z' and on maxlength, a brittle and undocumented assumption.",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "i.getAttribute('maxlength') && i.type === 'text' && i.value.charAt(0) === 'z'"
-          },
-          {
-            "sentence": "Page helper returns undefined when Chrome is absent, so tests silently fail; the dependency is undocumented.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined);"
-          },
-          {
-            "sentence": "The doc says the api can be edited (spec 'must try to break'), but the api is shown read-only; the doc does not state this and no test covers the api being non-editable beyond one check.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "api.textContent = String(r.api || '');"
-          },
-          {
-            "sentence": "The top-level requireScript preload swallows errors silently, untested and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
-          },
-          {
-            "sentence": "maxLength 128 on the label input is not verified by any test or doc.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "input.maxLength = 128;"
-          },
-          {
-            "sentence": "title is called on every show including watch refreshes; repeated title calls are not tested or documented.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (typeof o.title === 'function') o.title({ icon: String(r.icon || ''), label: String(r.label || '') });"
-          },
-          {
-            "sentence": "The fieldInput attach of the label string type is untested for invalid input values and undocumented in the doc.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(labelIn, 'spirit/type/string/label/script.js');"
-          },
-          {
-            "sentence": "The doc claims a label changed and left is saved, but the test only verifies the label is saved, not that the displayed value matches the server after refresh.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "return !!(await until(async function () { const r = await call('spirit.provider.offer.get', { id: W.pair }); return !!r && r.label === 'zchanged'; }, 6000));"
-          },
-          {
-            "sentence": "The 'no input holds the api' test passes trivially if inputs exist but none is checked for api containment beyond value; the doc's claim of api not being editable is only weakly verified.",
-            "severity": 0.3,
-            "confidence": 0.35,
-            "quote": "return all.length > 0 && !all.some(function (i) { return i.value ==="
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create or the module with garbage arguments (missing id, null host, non-object options, empty id).",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "function create(host, options) {"
+            },
+            {
+              "sentence": "Errors from a failed save are shown in the note, but no test provokes a save rejection and no doc mentions the error display.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "return S.set(Object.assign({ id: id }, change)).then(read, function (e) { said.textContent = why(e); });"
+            },
+            {
+              "sentence": "The watch handler filters by id, but no test checks that a change for a different pairing is ignored; W.other is declared and never used.",
+              "severity": 0.55,
+              "confidence": 0.7,
+              "quote": "var W = { node: null, chrome: null, id: '', other: '', pair: '', second: '' };"
+            },
+            {
+              "sentence": "The icon can be edited and saved through the icon picker, but neither the test nor the doc covers icon editing.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });"
+            },
+            {
+              "sentence": "A failed initial read is shown in the note, untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.65,
+              "quote": "function read() { return S.get({ id: id }).then(show, function (e) { said.textContent = why(e); }); }"
+            },
+            {
+              "sentence": "destroy is only checked for innerHTML; the watcher unsubscription and icon picker destruction are not verified.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return { destroy: function () { if (off) off(); icon.destroy(); host.innerHTML = ''; } };"
+            },
+            {
+              "sentence": "The destroy test is sloppy: it only compares innerHTML to an empty string and does not check that no further updates reach the host after destroy.",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "return zbox.innerHTML === \"\"; }())"
+            },
+            {
+              "sentence": "iconPick.clear is never called; it is dead code not marked for removal in the doc.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "clear: function () { make(''); }"
+            },
+            {
+              "sentence": "A missing or empty id is coerced to '' and sent to the node; no test or doc covers this.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "var id = String(o.id || '');"
+            },
+            {
+              "sentence": "Load failures of required scripts are silently swallowed, untested and undocumented.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "Tests depend on shared state from earlier tests (W.pair, zbox, zclosed) and on order; this is undocumented.",
+              "severity": 0.4,
+              "confidence": 0.55,
+              "quote": "var before = await page('zclosed');"
+            },
+            {
+              "sentence": "The doc does not mention the error note, the icon picker, the watch-driven refresh, or the requirement that the host be empty before create.",
+              "severity": 0.45,
+              "confidence": 0.55,
+              "quote": "- `create(host, { id, title, close })` shows the label to edit and the api, and tells `title` its icon and label."
+            },
+            {
+              "sentence": "The create flow after destroy (gone flag before mount) is untested, so a destroy before readiness is not verified.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "parts.then(function () { if (!gone) made = mount(host, options || {}); });"
+            },
+            {
+              "sentence": "The reason() fallback chain for error messages is untested and undocumented.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }"
+            },
+            {
+              "sentence": "The close path is tested only via deletion; close absent or a non-function o.close is untested.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "if (v) show(v); else if (typeof o.close === 'function') o.close();"
+            },
+            {
+              "sentence": "If the scratch node or Chrome fails to start, up() returns false and all later tests fail without a reason; this is undocumented.",
+              "severity": 0.35,
+              "confidence": 0.5,
+              "quote": "if (!W.node || !W.node.up) return false;"
+            },
+            {
+              "sentence": "show() skips refreshing a focused input, leaving possibly stale values; this behaviour is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "if (document.activeElement !== inputs[k]) inputs[k].value = v[k] == null ? '' : String(v[k]);"
+            },
+            {
+              "sentence": "The LABEL selector depends on the value starting with 'z' and on maxlength, a brittle and undocumented assumption.",
+              "severity": 0.35,
+              "confidence": 0.45,
+              "quote": "i.getAttribute('maxlength') && i.type === 'text' && i.value.charAt(0) === 'z'"
+            },
+            {
+              "sentence": "Page helper returns undefined when Chrome is absent, so tests silently fail; the dependency is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined);"
+            },
+            {
+              "sentence": "The doc says the api can be edited (spec 'must try to break'), but the api is shown read-only; the doc does not state this and no test covers the api being non-editable beyond one check.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "api.textContent = String(r.api || '');"
+            },
+            {
+              "sentence": "The top-level requireScript preload swallows errors silently, untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+            },
+            {
+              "sentence": "maxLength 128 on the label input is not verified by any test or doc.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "input.maxLength = 128;"
+            },
+            {
+              "sentence": "title is called on every show including watch refreshes; repeated title calls are not tested or documented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (typeof o.title === 'function') o.title({ icon: String(r.icon || ''), label: String(r.label || '') });"
+            },
+            {
+              "sentence": "The fieldInput attach of the label string type is untested for invalid input values and undocumented in the doc.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(labelIn, 'spirit/type/string/label/script.js');"
+            },
+            {
+              "sentence": "The doc claims a label changed and left is saved, but the test only verifies the label is saved, not that the displayed value matches the server after refresh.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "return !!(await until(async function () { const r = await call('spirit.provider.offer.get', { id: W.pair }); return !!r && r.label === 'zchanged'; }, 6000));"
+            },
+            {
+              "sentence": "The 'no input holds the api' test passes trivially if inputs exist but none is checked for api containment beyond value; the doc's claim of api not being editable is only weakly verified.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "return all.length > 0 && !all.some(function (i) { return i.value ==="
+            }
+          ]
+        }
+      ]
+    }
   }
 }

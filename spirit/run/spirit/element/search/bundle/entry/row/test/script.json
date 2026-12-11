@@ -1,197 +1,199 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/element/search/bundle/entry/row/script.js",
-        "hash": "9a05af5b9805170ef5b26f16a8c9450b103444c1f56ebfe172a7acc085440def",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796907114475,
-          "executionTime": 32471,
-          "tokensIn": 7021,
-          "tokensOut": 5540
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create with garbage arguments (undefined, null, non-string owner, label or path); the String(... || '') coercion is never exercised.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "var r = { owner: String((row && row.owner) || ''), label: String((row && row.label) || ''), path: String((row && row.path) || '') };"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/element/search/bundle/entry/row/script.js",
+          "hash": "9a05af5b9805170ef5b26f16a8c9450b103444c1f56ebfe172a7acc085440def",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796907114475,
+            "executionTime": 32471,
+            "tokensIn": 7021,
+            "tokensOut": 5540
           },
-          {
-            "sentence": "The test presses Delete by calling the stand-in's stored run directly; the arming button stub never arms, so a Delete that asks before its second press would still pass.",
-            "severity": 0.9,
-            "confidence": 0.8,
-            "quote": "armed.push({ button: b, o: o }); return b; } }; }"
-          },
-          {
-            "sentence": "The escape fallback used when window.spirit.escapeHtml is absent is never tested; the test always supplies escapeHtml.",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');"
-          },
-          {
-            "sentence": "Failures of requireScript for the row or entry script are swallowed silently by empty rejection handlers; the error path is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
-          },
-          {
-            "sentence": "The script's own arming path is not exercised: the test's armingButton stub is a bare recorder, so the real arming behaviour (first press does not ask, second press asks) is untested and undocumented as stubbed.",
-            "severity": 0.8,
-            "confidence": 0.7,
-            "quote": "await del.o.run(); await settle();"
-          },
-          {
-            "sentence": "The path-escaping test uses a stub escapeHtml that does not escape '>', so it expects 'spirit.fs&lt;x>' and does not verify real escaping; the real escapeHtml is never exercised.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return cells.path === 'spirit.fs&lt;x>' ? true : false;"
-          },
-          {
-            "sentence": "The test 'a row published again is kept once' checks object keys filtered for equality, which is trivially true for an object; it does not verify no duplicate entry is created.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "return Object.keys(A.rows()).filter(function (k) { return k === KEY; }).length === 1 ? true : false;"
-          },
-          {
-            "sentence": "The unsubscribe returned by dispatch (gone flag and off call) is never tested or documented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return function () { gone = true; if (off) off(); off = null; };"
-          },
-          {
-            "sentence": "The top-level preload swallows all errors from requireScript with an empty catch, which the doc does not mention.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
-          },
-          {
-            "sentence": "When the delete cell is missing, mount silently attaches no arming button; this silent failure is neither tested nor documented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "var del = h.delete && typeof h.delete.querySelector === 'function' ? h.delete.querySelector('[data-action=\"delete\"]') : null;"
-          },
-          {
-            "sentence": "The test 'another entry's row reaching the page changes nothing here' uses a different key, so it passes trivially and does not verify that owner, label and path of the row are immutable.",
-            "severity": 0.6,
-            "confidence": 0.65,
-            "quote": "V.set('rows/node\\nReaders\\nspirit.desk', { owner: 'node', label: 'Readers', path: 'spirit.desk' });"
-          },
-          {
-            "sentence": "The test 'the entry row runs on a bare window' leaks global document, window and spirit without restoring them, so later tests depend on shared global state; undocumented.",
-            "severity": 0.4,
-            "confidence": 0.65,
-            "quote": "global.window = { spirit: { escapeHtml: function (s) {"
-          },
-          {
-            "sentence": "The test for 'the second press' only checks the asked list after a direct run; it never verifies that a first press asks nothing, since the stub's attach does not model arming.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "return !!del && typeof del.o.run === 'function' && asked.length === 0 ? true : false;"
-          },
-          {
-            "sentence": "The live watch dispatch path (E.watch callback calling idx.forKey and el.apply) is never tested; the test's V.set helper may not even trigger the watch.",
-            "severity": 0.7,
-            "confidence": 0.6,
-            "quote": "off = E.watch(function (key, v) {"
-          },
-          {
-            "sentence": "If the row script never resolved, index() throws a TypeError on undefined; this failure path is not tested nor documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "entries = entries || ANSWER['spirit/element/row/script.js'].index(dispatch);"
-          },
-          {
-            "sentence": "The mount path where armingButton is not yet loaded (parts.then(controls)) is untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (ANSWER['spirit/element/armingButton/script.js']) controls(); else parts.then(controls);"
-          },
-          {
-            "sentence": "The Delete action uses the global spirit rather than window.spirit, a dependency the doc does not mention; the test sets both so the discrepancy is hidden.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/bundle/entry/script.js'); })"
-          },
-          {
-            "sentence": "A rejected delete request (the spirit.bundle.entry.delete promise rejecting) is not tested or documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return s.delete({ owner: it.row.owner, label: it.row.label, path: it.row.path });"
-          },
-          {
-            "sentence": "The spec says the row keeps no number in its key, row or delete, but the test checks only that 'id' is absent from el.row; a number in the key or delete markup is not tested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "&& !('id' in el.row)) || false;"
-          },
-          {
-            "sentence": "The row normalisation for missing fields in create is untested and undocumented; the spec only says the row is { owner, label, path }.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "function create(row) {"
-          },
-          {
-            "sentence": "The fallback where the entry branch is not yet available and listen is deferred via authReady is untested.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "if (!off) authReady.then(listen);"
-          },
-          {
-            "sentence": "The doc claims the path is drawn escaped, but the script's escaping depends on spirit.escapeHtml, which the doc never mentions as a dependency.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "fields: [ { name: 'path', paint: function (v) { return esc(v.path); } },"
-          },
-          {
-            "sentence": "The doc claims the key is owner, label and path with newlines, but the script's keyOf coerces values with String, so an undefined value yields the text 'undefined' in the key; undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "function keyOf(r) { return String(r.owner) + '\\n' + String(r.label) + '\\n' + String(r.path); }"
-          },
-          {
-            "sentence": "The check 'no client script asked by itself' only inspects the required list for names ending in /client/script.js; a client required under another name would not be caught.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "!loaded.some(function (p) { return /\\/client\\/script\\.js$/.test(p); })"
-          },
-          {
-            "sentence": "The doc says the row element's delete is a button naming its action, but the delete button markup is hard-coded and the action name is not linked to the actions array; undocumented coupling.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return '<button type=\"button\" class=\"cancel-btn\" data-action=\"delete\">Delete</button>';"
-          },
-          {
-            "sentence": "The doc cites goal and box references and the Andy quotes as the rationale, which the test and script do not verify; these claims are unverifiable from the code.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "(goal/G41.14, the branch row; goal/G49.39, box v12)"
-          },
-          {
-            "sentence": "The test for the bundle job, other job and missing fields passes if nothing is written, but it does not check that the entry with a valid key was not overwritten by a previous row.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "return JSON.stringify(A.rows()) === before ? true : false;"
-          },
-          {
-            "sentence": "The doc says the entry rows come from the bundle's own job and that the bundle job writes nothing, but the test for keyed rows (bundle job with owner and label only) does not check the full row set after multiple jobs.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'x' } } });"
-          },
-          {
-            "sentence": "The fields order test uses JSON.stringify of cells keys, but the cells helper is built from el.cells() which the script never defines; the test relies on an undocumented row element API.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "cells = {}; (el.cells() || []).forEach(function (c) { cells[c.name] = c.html; });"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create with garbage arguments (undefined, null, non-string owner, label or path); the String(... || '') coercion is never exercised.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "var r = { owner: String((row && row.owner) || ''), label: String((row && row.label) || ''), path: String((row && row.path) || '') };"
+            },
+            {
+              "sentence": "The test presses Delete by calling the stand-in's stored run directly; the arming button stub never arms, so a Delete that asks before its second press would still pass.",
+              "severity": 0.9,
+              "confidence": 0.8,
+              "quote": "armed.push({ button: b, o: o }); return b; } }; }"
+            },
+            {
+              "sentence": "The escape fallback used when window.spirit.escapeHtml is absent is never tested; the test always supplies escapeHtml.",
+              "severity": 0.5,
+              "confidence": 0.75,
+              "quote": "return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');"
+            },
+            {
+              "sentence": "Failures of requireScript for the row or entry script are swallowed silently by empty rejection handlers; the error path is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.75,
+              "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;"
+            },
+            {
+              "sentence": "The script's own arming path is not exercised: the test's armingButton stub is a bare recorder, so the real arming behaviour (first press does not ask, second press asks) is untested and undocumented as stubbed.",
+              "severity": 0.8,
+              "confidence": 0.7,
+              "quote": "await del.o.run(); await settle();"
+            },
+            {
+              "sentence": "The path-escaping test uses a stub escapeHtml that does not escape '>', so it expects 'spirit.fs&lt;x>' and does not verify real escaping; the real escapeHtml is never exercised.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return cells.path === 'spirit.fs&lt;x>' ? true : false;"
+            },
+            {
+              "sentence": "The test 'a row published again is kept once' checks object keys filtered for equality, which is trivially true for an object; it does not verify no duplicate entry is created.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return Object.keys(A.rows()).filter(function (k) { return k === KEY; }).length === 1 ? true : false;"
+            },
+            {
+              "sentence": "The unsubscribe returned by dispatch (gone flag and off call) is never tested or documented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return function () { gone = true; if (off) off(); off = null; };"
+            },
+            {
+              "sentence": "The top-level preload swallows all errors from requireScript with an empty catch, which the doc does not mention.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+            },
+            {
+              "sentence": "When the delete cell is missing, mount silently attaches no arming button; this silent failure is neither tested nor documented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "var del = h.delete && typeof h.delete.querySelector === 'function' ? h.delete.querySelector('[data-action=\"delete\"]') : null;"
+            },
+            {
+              "sentence": "The test 'another entry's row reaching the page changes nothing here' uses a different key, so it passes trivially and does not verify that owner, label and path of the row are immutable.",
+              "severity": 0.6,
+              "confidence": 0.65,
+              "quote": "V.set('rows/node\\nReaders\\nspirit.desk', { owner: 'node', label: 'Readers', path: 'spirit.desk' });"
+            },
+            {
+              "sentence": "The test 'the entry row runs on a bare window' leaks global document, window and spirit without restoring them, so later tests depend on shared global state; undocumented.",
+              "severity": 0.4,
+              "confidence": 0.65,
+              "quote": "global.window = { spirit: { escapeHtml: function (s) {"
+            },
+            {
+              "sentence": "The test for 'the second press' only checks the asked list after a direct run; it never verifies that a first press asks nothing, since the stub's attach does not model arming.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "return !!del && typeof del.o.run === 'function' && asked.length === 0 ? true : false;"
+            },
+            {
+              "sentence": "The live watch dispatch path (E.watch callback calling idx.forKey and el.apply) is never tested; the test's V.set helper may not even trigger the watch.",
+              "severity": 0.7,
+              "confidence": 0.6,
+              "quote": "off = E.watch(function (key, v) {"
+            },
+            {
+              "sentence": "If the row script never resolved, index() throws a TypeError on undefined; this failure path is not tested nor documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "entries = entries || ANSWER['spirit/element/row/script.js'].index(dispatch);"
+            },
+            {
+              "sentence": "The mount path where armingButton is not yet loaded (parts.then(controls)) is untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (ANSWER['spirit/element/armingButton/script.js']) controls(); else parts.then(controls);"
+            },
+            {
+              "sentence": "The Delete action uses the global spirit rather than window.spirit, a dependency the doc does not mention; the test sets both so the discrepancy is hidden.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/bundle/entry/script.js'); })"
+            },
+            {
+              "sentence": "A rejected delete request (the spirit.bundle.entry.delete promise rejecting) is not tested or documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return s.delete({ owner: it.row.owner, label: it.row.label, path: it.row.path });"
+            },
+            {
+              "sentence": "The spec says the row keeps no number in its key, row or delete, but the test checks only that 'id' is absent from el.row; a number in the key or delete markup is not tested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "&& !('id' in el.row)) || false;"
+            },
+            {
+              "sentence": "The row normalisation for missing fields in create is untested and undocumented; the spec only says the row is { owner, label, path }.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "function create(row) {"
+            },
+            {
+              "sentence": "The fallback where the entry branch is not yet available and listen is deferred via authReady is untested.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "if (!off) authReady.then(listen);"
+            },
+            {
+              "sentence": "The doc claims the path is drawn escaped, but the script's escaping depends on spirit.escapeHtml, which the doc never mentions as a dependency.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "fields: [ { name: 'path', paint: function (v) { return esc(v.path); } },"
+            },
+            {
+              "sentence": "The doc claims the key is owner, label and path with newlines, but the script's keyOf coerces values with String, so an undefined value yields the text 'undefined' in the key; undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "function keyOf(r) { return String(r.owner) + '\\n' + String(r.label) + '\\n' + String(r.path); }"
+            },
+            {
+              "sentence": "The check 'no client script asked by itself' only inspects the required list for names ending in /client/script.js; a client required under another name would not be caught.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "!loaded.some(function (p) { return /\\/client\\/script\\.js$/.test(p); })"
+            },
+            {
+              "sentence": "The doc says the row element's delete is a button naming its action, but the delete button markup is hard-coded and the action name is not linked to the actions array; undocumented coupling.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return '<button type=\"button\" class=\"cancel-btn\" data-action=\"delete\">Delete</button>';"
+            },
+            {
+              "sentence": "The doc cites goal and box references and the Andy quotes as the rationale, which the test and script do not verify; these claims are unverifiable from the code.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "(goal/G41.14, the branch row; goal/G49.39, box v12)"
+            },
+            {
+              "sentence": "The test for the bundle job, other job and missing fields passes if nothing is written, but it does not check that the entry with a valid key was not overwritten by a previous row.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "return JSON.stringify(A.rows()) === before ? true : false;"
+            },
+            {
+              "sentence": "The doc says the entry rows come from the bundle's own job and that the bundle job writes nothing, but the test for keyed rows (bundle job with owner and label only) does not check the full row set after multiple jobs.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'x' } } });"
+            },
+            {
+              "sentence": "The fields order test uses JSON.stringify of cells keys, but the cells helper is built from el.cells() which the script never defines; the test relies on an undocumented row element API.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "cells = {}; (el.cells() || []).forEach(function (c) { cells[c.name] = c.html; });"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

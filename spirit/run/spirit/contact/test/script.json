@@ -1,161 +1,163 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/contact/script.js",
-        "hash": "71a99238024f78885103d3d314931f7a88ab2ae28c258a355716280f67029cba",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905524279,
-          "executionTime": 30230,
-          "tokensIn": 7632,
-          "tokensOut": 7035
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Verbs add, claim, face, join and leave are exposed but the spec never documents their arguments or rules",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "'add', 'claim', 'face', 'join', 'leave'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/contact/script.js",
+          "hash": "71a99238024f78885103d3d314931f7a88ab2ae28c258a355716280f67029cba",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796905524279,
+            "executionTime": 30230,
+            "tokensIn": 7632,
+            "tokensOut": 7035
           },
-          {
-            "sentence": "The test 'the node's relay branch is gone' is not described in the spec",
-            "severity": 0.5,
-            "confidence": 0.85,
-            "quote": "test.run('the node\\'s relay branch is gone: no spirit/relay/api.js or data.js, and no product script names them'"
-          },
-          {
-            "sentence": "claim's refusal is only asserted as truthy, not as bad-request, so any error code passes",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "!!refusedAs('claim', { url: 'https://relay.example', name: 'andy' })"
-          },
-          {
-            "sentence": "face's refusal is only asserted as truthy, not as bad-request",
-            "severity": 0.45,
-            "confidence": 0.8,
-            "quote": "!!refusedAs('face', { url: 'https://relay.example', name: 'andy' })"
-          },
-          {
-            "sentence": "join's refusal is only asserted as truthy, not as bad-request",
-            "severity": 0.45,
-            "confidence": 0.8,
-            "quote": "!!refusedAs('join', { url: 'https://relay.example', email: 'a@b.example' })"
-          },
-          {
-            "sentence": "No test feeds garbage arguments (null, arrays, numbers, undefined, nested objects) to any verb; all probes are well-formed or use 'yes'",
-            "severity": 0.7,
-            "confidence": 0.75,
-            "quote": "const call = function (verb, args) { return spirit.checkArgs('spirit.contact.' + verb, W.verbs[verb], args); };"
-          },
-          {
-            "sentence": "takenFromScript verifies the check wiring by substring-matching server source text rather than by behaviour, and this is undocumented",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (CHECKED_VERBS.some(function (s) { return src.indexOf(s) === -1; })) return false;"
-          },
-          {
-            "sentence": "search's q argument is used by the test but never documented in the spec",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "Object.assign({ q: '*' }, yes)"
-          },
-          {
-            "sentence": "The argument-rule test accepts any spirit/type/.../script.js path without checking it exists or is a standard rule, contrary to the spec's 'one of spirit.js's standard rules'",
-            "severity": 0.6,
-            "confidence": 0.65,
-            "quote": "!/^spirit\\/type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule)"
-          },
-          {
-            "sentence": "The mounted-branch test uses a Proxy fake node and a stub check, not the real node boot path the spec describes",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const node = new Proxy({ rootDir: RUN }, { get: function (o, k) {"
-          },
-          {
-            "sentence": "label's myLabel name rule is tested only with a 300-character string; no valid or other invalid names are checked, though the spec says it 'passes the name rule'",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "refusedAs('label', { publicKey: KEY, myLabel: 'x'.repeat(300) }) === 'bad-request'"
-          },
-          {
-            "sentence": "Shared mutable state (W.loaded, W.mounted, W.verbs) creates ordering dependencies between tests, undocumented",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "W.loaded = m;"
-          },
-          {
-            "sentence": "The mount stub records only request keys, so the test never checks that the check runs before the handler or that reply and handler are wired, though the spec claims this",
-            "severity": 0.5,
-            "confidence": 0.55,
-            "quote": "table[v] = isPlain(r) ? Object.keys(r) : null;"
-          },
-          {
-            "sentence": "The mount test depends on a regex matching exact server source formatting, which is brittle and undocumented",
-            "severity": 0.45,
-            "confidence": 0.55,
-            "quote": "const BOOT = /common\\.loadBranches\\(\\{\\s*rootDir: ROOT_DIR, node: branchNode,/;"
-          },
-          {
-            "sentence": "The relay-gone test reads git ls-files and fails under a 100-file threshold, making it environment-dependent and undocumented",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (files.length < 100) return false;"
-          },
-          {
-            "sentence": "The spec says the file runs as spirit.js's loadInterface runs it, but the test uses its own new Function with a hand-made window, not loadInterface",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "new Function('module', 'exports', 'window', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: { requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); } } });"
-          },
-          {
-            "sentence": "No test checks that require or other globals are absent, though the spec lists this as something to break",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "new Function('module', 'exports', 'window',"
-          },
-          {
-            "sentence": "passes() returns false when a verb is missing instead of failing loudly, so verb-level tests can silently mask a missing verb",
-            "severity": 0.45,
-            "confidence": 0.5,
-            "quote": "return !!W.verbs[verb] && call(verb, args) === null;"
-          },
-          {
-            "sentence": "Errors other than bad-request are never provoked for get, block, unblock, accept, label, forget, faceable, leave; the error space is not documented",
-            "severity": 0.4,
-            "confidence": 0.45,
-            "quote": "refusedAs(v, { publicKey: NOT_KEY }) === 'bad-request'"
-          },
-          {
-            "sentence": "The first test swallows every exception and returns false, hiding load errors; this sloppiness is not documented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "} catch (e) { return false; }"
-          },
-          {
-            "sentence": "The spec documents faceable and own but not the rest of the test's claims, e.g. the claim that name checks are performed by spirit.js's rule for each argument of each verb",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "every verb\\'s arguments are a plain object, each rule one of spirit.js\\'s standard rules"
-          },
-          {
-            "sentence": "The spec's 'nothing else' export claim is tested only by key listing, not by checking the array's contents or immutability",
-            "severity": 0.2,
-            "confidence": 0.25,
-            "quote": "return Object.keys(W.api).join() === 'verbs' || false;"
-          },
-          {
-            "sentence": "The mounted test only checks that spirit.contact is present, not that its verbs match the spec's exactly-declared set beyond key comparison",
-            "severity": 0.25,
-            "confidence": 0.25,
-            "quote": "return !!W.mounted || false;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Verbs add, claim, face, join and leave are exposed but the spec never documents their arguments or rules",
+              "severity": 0.7,
+              "confidence": 0.9,
+              "quote": "'add', 'claim', 'face', 'join', 'leave'"
+            },
+            {
+              "sentence": "The test 'the node's relay branch is gone' is not described in the spec",
+              "severity": 0.5,
+              "confidence": 0.85,
+              "quote": "test.run('the node\\'s relay branch is gone: no spirit/relay/api.js or data.js, and no product script names them'"
+            },
+            {
+              "sentence": "claim's refusal is only asserted as truthy, not as bad-request, so any error code passes",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "!!refusedAs('claim', { url: 'https://relay.example', name: 'andy' })"
+            },
+            {
+              "sentence": "face's refusal is only asserted as truthy, not as bad-request",
+              "severity": 0.45,
+              "confidence": 0.8,
+              "quote": "!!refusedAs('face', { url: 'https://relay.example', name: 'andy' })"
+            },
+            {
+              "sentence": "join's refusal is only asserted as truthy, not as bad-request",
+              "severity": 0.45,
+              "confidence": 0.8,
+              "quote": "!!refusedAs('join', { url: 'https://relay.example', email: 'a@b.example' })"
+            },
+            {
+              "sentence": "No test feeds garbage arguments (null, arrays, numbers, undefined, nested objects) to any verb; all probes are well-formed or use 'yes'",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "const call = function (verb, args) { return spirit.checkArgs('spirit.contact.' + verb, W.verbs[verb], args); };"
+            },
+            {
+              "sentence": "takenFromScript verifies the check wiring by substring-matching server source text rather than by behaviour, and this is undocumented",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (CHECKED_VERBS.some(function (s) { return src.indexOf(s) === -1; })) return false;"
+            },
+            {
+              "sentence": "search's q argument is used by the test but never documented in the spec",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "Object.assign({ q: '*' }, yes)"
+            },
+            {
+              "sentence": "The argument-rule test accepts any spirit/type/.../script.js path without checking it exists or is a standard rule, contrary to the spec's 'one of spirit.js's standard rules'",
+              "severity": 0.6,
+              "confidence": 0.65,
+              "quote": "!/^spirit\\/type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule)"
+            },
+            {
+              "sentence": "The mounted-branch test uses a Proxy fake node and a stub check, not the real node boot path the spec describes",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "const node = new Proxy({ rootDir: RUN }, { get: function (o, k) {"
+            },
+            {
+              "sentence": "label's myLabel name rule is tested only with a 300-character string; no valid or other invalid names are checked, though the spec says it 'passes the name rule'",
+              "severity": 0.45,
+              "confidence": 0.6,
+              "quote": "refusedAs('label', { publicKey: KEY, myLabel: 'x'.repeat(300) }) === 'bad-request'"
+            },
+            {
+              "sentence": "Shared mutable state (W.loaded, W.mounted, W.verbs) creates ordering dependencies between tests, undocumented",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "W.loaded = m;"
+            },
+            {
+              "sentence": "The mount stub records only request keys, so the test never checks that the check runs before the handler or that reply and handler are wired, though the spec claims this",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "table[v] = isPlain(r) ? Object.keys(r) : null;"
+            },
+            {
+              "sentence": "The mount test depends on a regex matching exact server source formatting, which is brittle and undocumented",
+              "severity": 0.45,
+              "confidence": 0.55,
+              "quote": "const BOOT = /common\\.loadBranches\\(\\{\\s*rootDir: ROOT_DIR, node: branchNode,/;"
+            },
+            {
+              "sentence": "The relay-gone test reads git ls-files and fails under a 100-file threshold, making it environment-dependent and undocumented",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (files.length < 100) return false;"
+            },
+            {
+              "sentence": "The spec says the file runs as spirit.js's loadInterface runs it, but the test uses its own new Function with a hand-made window, not loadInterface",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "new Function('module', 'exports', 'window', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: { requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); } } });"
+            },
+            {
+              "sentence": "No test checks that require or other globals are absent, though the spec lists this as something to break",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "new Function('module', 'exports', 'window',"
+            },
+            {
+              "sentence": "passes() returns false when a verb is missing instead of failing loudly, so verb-level tests can silently mask a missing verb",
+              "severity": 0.45,
+              "confidence": 0.5,
+              "quote": "return !!W.verbs[verb] && call(verb, args) === null;"
+            },
+            {
+              "sentence": "Errors other than bad-request are never provoked for get, block, unblock, accept, label, forget, faceable, leave; the error space is not documented",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "refusedAs(v, { publicKey: NOT_KEY }) === 'bad-request'"
+            },
+            {
+              "sentence": "The first test swallows every exception and returns false, hiding load errors; this sloppiness is not documented",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "} catch (e) { return false; }"
+            },
+            {
+              "sentence": "The spec documents faceable and own but not the rest of the test's claims, e.g. the claim that name checks are performed by spirit.js's rule for each argument of each verb",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "every verb\\'s arguments are a plain object, each rule one of spirit.js\\'s standard rules"
+            },
+            {
+              "sentence": "The spec's 'nothing else' export claim is tested only by key listing, not by checking the array's contents or immutability",
+              "severity": 0.2,
+              "confidence": 0.25,
+              "quote": "return Object.keys(W.api).join() === 'verbs' || false;"
+            },
+            {
+              "sentence": "The mounted test only checks that spirit.contact is present, not that its verbs match the spec's exactly-declared set beyond key comparison",
+              "severity": 0.25,
+              "confidence": 0.25,
+              "quote": "return !!W.mounted || false;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

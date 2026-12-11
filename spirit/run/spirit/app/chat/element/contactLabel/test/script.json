@@ -1,310 +1,312 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/chat/element/contactLabel/script.js",
-        "hash": "36d7566d4a2bf799f7f03322f84d604e921d5c243e9eb2887d0c00359ce99f1d",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903294245,
-          "executionTime": 19740,
-          "tokensIn": 7959,
-          "tokensOut": 4098
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/chat/element/contactLabel/script.js",
+          "hash": "36d7566d4a2bf799f7f03322f84d604e921d5c243e9eb2887d0c00359ce99f1d",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903294245,
+            "executionTime": 19740,
+            "tokensIn": 7959,
+            "tokensOut": 4098
+          },
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls create or the label with garbage arguments such as null options, a non-string key, or a non-string caption.",
+              "severity": 0.7,
+              "confidence": 0.85,
+              "quote": "options = options || {};"
+            },
+            {
+              "sentence": "The fieldInput.attach branch is never exercised: the test stand-ins omit fieldInput, so FI is always null and the attach call is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (FI) FI.attach(editing, 'spirit/type/string/label/script.js');"
+            },
+            {
+              "sentence": "The script calls requireScript on fieldInput at load and uses FI.attach for the input, but the spec never mentions this dependency.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (window.spirit && window.spirit.requireScript) keepAnswer('spirit/element/fieldInput/script.js');"
+            },
+            {
+              "sentence": "The click handler stopping propagation on the input is undocumented and no test fires a click on the input to check it.",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "editing.addEventListener('click', function (event) { if (event.stopPropagation) event.stopPropagation(); });"
+            },
+            {
+              "sentence": "The label type's isValid return value is ignored; only a throw refuses a name, which the spec does not state and the test never checks with a false return.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (L) { try { L.isValid(name); } catch (e) { bad = (e && e.message) || 'not a label'; } }"
+            },
+            {
+              "sentence": "The fallback message 'not a label' for a thrown error without a message is untested.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "bad = (e && e.message) || 'not a label';"
+            },
+            {
+              "sentence": "The duplicate, redundant requireScript call for the label type is undocumented and serves no purpose beyond the earlier keepAnswer.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }"
+            },
+            {
+              "sentence": "The root style overflow hidden is applied but not documented in the spec.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "if (root.style) root.style.overflow = 'hidden';"
+            },
+            {
+              "sentence": "The coercion of key via String and the non-boolean editable handling are never tested with odd values.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var key = String(options.key || '');"
+            },
+            {
+              "sentence": "The spec says a label with no caption is answered, but the test never checks a non-string caption value (e.g. a number) passed to create, which the script silently drops.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "var caption = typeof options.caption === 'string' ? options.caption : '';"
+            },
+            {
+              "sentence": "A failing contact.label ask shows the error message, but when the rejection has no message the fallback 'not renamed' is untested.",
+              "severity": 0.3,
+              "confidence": 0.6,
+              "quote": "function (e) { why.textContent = (e && e.message) || 'not renamed'; }"
+            },
+            {
+              "sentence": "The insertBefore fallback branch (appendChild when insertBefore is absent) is never exercised, so this path is untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "root.insertBefore ? root.insertBefore(editing, why) : root.appendChild(editing);"
+            },
+            {
+              "sentence": "A label whose key cannot be named by a rejected keepAnswer for contact is untested: the nameFor error handler is exercised only through a rejected get, not a rejected load of the contact script.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "asking[key] = spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); })"
+            },
+            {
+              "sentence": "The module exports only create; the test claims registration of spirit.app.chat.element.contactLabel, but the script itself performs no registration, and the doc does not say the page loader does it.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": "module.exports = { create: function (container, options) { var root = createContactLabel(options); container.appendChild(root); return root; } };"
+            },
+            {
+              "sentence": "Keys other than Enter and Escape are silently ignored; this is untested and undocumented.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "} else if (event.key === 'Escape') {"
+            },
+            {
+              "sentence": "The spec says the error span is cleared on a successful save, but there is no test that an earlier refusal is cleared by a later successful save before the close.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "close();\n        draw();"
+            },
+            {
+              "sentence": "The doc's citation of 'box v23' and 'goal/G49.33' is a claim not verified by any test or script content.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "box v23: *\"every element gets a container and appends\n itself\"*"
+            },
+            {
+              "sentence": "The onRename listener removal only runs when a previously placed label is detached at a rename; a label detached before ever being placed keeps its listener forever, and this leak is not documented.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "else if (root.isConnected === false && placed) {"
+            },
+            {
+              "sentence": "The test for a label left the page uses hand-set isConnected values only; the spec's claim that the listener is removed is tested only via listener count, never via a real document.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "doc.removeEventListener = function (t, fn) {"
+            },
+            {
+              "sentence": "The test's 'a click opens an input' check does not verify the input is focused or selected, though the script calls focus and select.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "if (editing.select) editing.select();"
+            },
+            {
+              "sentence": "The doc states that unanswered labels show blank, but the 'unanswered' flag is set false before the caption check, so the logic path is subtle and only partly tested.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "unanswered = false;"
+            }
+          ]
         },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls create or the label with garbage arguments such as null options, a non-string key, or a non-string caption.",
-            "severity": 0.7,
-            "confidence": 0.85,
-            "quote": "options = options || {};"
+        {
+          "script": "spirit/app/chat/element/contactLabel/script.js",
+          "hash": "36d7566d4a2bf799f7f03322f84d604e921d5c243e9eb2887d0c00359ce99f1d",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796887272165,
+            "executionTime": 32684,
+            "tokensIn": 7959,
+            "tokensOut": 7294
           },
-          {
-            "sentence": "The fieldInput.attach branch is never exercised: the test stand-ins omit fieldInput, so FI is always null and the attach call is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (FI) FI.attach(editing, 'spirit/type/string/label/script.js');"
-          },
-          {
-            "sentence": "The script calls requireScript on fieldInput at load and uses FI.attach for the input, but the spec never mentions this dependency.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (window.spirit && window.spirit.requireScript) keepAnswer('spirit/element/fieldInput/script.js');"
-          },
-          {
-            "sentence": "The click handler stopping propagation on the input is undocumented and no test fires a click on the input to check it.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "editing.addEventListener('click', function (event) { if (event.stopPropagation) event.stopPropagation(); });"
-          },
-          {
-            "sentence": "The label type's isValid return value is ignored; only a throw refuses a name, which the spec does not state and the test never checks with a false return.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (L) { try { L.isValid(name); } catch (e) { bad = (e && e.message) || 'not a label'; } }"
-          },
-          {
-            "sentence": "The fallback message 'not a label' for a thrown error without a message is untested.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "bad = (e && e.message) || 'not a label';"
-          },
-          {
-            "sentence": "The duplicate, redundant requireScript call for the label type is undocumented and serves no purpose beyond the earlier keepAnswer.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }"
-          },
-          {
-            "sentence": "The root style overflow hidden is applied but not documented in the spec.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "if (root.style) root.style.overflow = 'hidden';"
-          },
-          {
-            "sentence": "The coercion of key via String and the non-boolean editable handling are never tested with odd values.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var key = String(options.key || '');"
-          },
-          {
-            "sentence": "The spec says a label with no caption is answered, but the test never checks a non-string caption value (e.g. a number) passed to create, which the script silently drops.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "var caption = typeof options.caption === 'string' ? options.caption : '';"
-          },
-          {
-            "sentence": "A failing contact.label ask shows the error message, but when the rejection has no message the fallback 'not renamed' is untested.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "function (e) { why.textContent = (e && e.message) || 'not renamed'; }"
-          },
-          {
-            "sentence": "The insertBefore fallback branch (appendChild when insertBefore is absent) is never exercised, so this path is untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "root.insertBefore ? root.insertBefore(editing, why) : root.appendChild(editing);"
-          },
-          {
-            "sentence": "A label whose key cannot be named by a rejected keepAnswer for contact is untested: the nameFor error handler is exercised only through a rejected get, not a rejected load of the contact script.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "asking[key] = spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); })"
-          },
-          {
-            "sentence": "The module exports only create; the test claims registration of spirit.app.chat.element.contactLabel, but the script itself performs no registration, and the doc does not say the page loader does it.",
-            "severity": 0.5,
-            "confidence": 0.5,
-            "quote": "module.exports = { create: function (container, options) { var root = createContactLabel(options); container.appendChild(root); return root; } };"
-          },
-          {
-            "sentence": "Keys other than Enter and Escape are silently ignored; this is untested and undocumented.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "} else if (event.key === 'Escape') {"
-          },
-          {
-            "sentence": "The spec says the error span is cleared on a successful save, but there is no test that an earlier refusal is cleared by a later successful save before the close.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "close();\n        draw();"
-          },
-          {
-            "sentence": "The doc's citation of 'box v23' and 'goal/G49.33' is a claim not verified by any test or script content.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "box v23: *\"every element gets a container and appends\n itself\"*"
-          },
-          {
-            "sentence": "The onRename listener removal only runs when a previously placed label is detached at a rename; a label detached before ever being placed keeps its listener forever, and this leak is not documented.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "else if (root.isConnected === false && placed) {"
-          },
-          {
-            "sentence": "The test for a label left the page uses hand-set isConnected values only; the spec's claim that the listener is removed is tested only via listener count, never via a real document.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "doc.removeEventListener = function (t, fn) {"
-          },
-          {
-            "sentence": "The test's 'a click opens an input' check does not verify the input is focused or selected, though the script calls focus and select.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "if (editing.select) editing.select();"
-          },
-          {
-            "sentence": "The doc states that unanswered labels show blank, but the 'unanswered' flag is set false before the caption check, so the logic path is subtle and only partly tested.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "unanswered = false;"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/chat/element/contactLabel/script.js",
-        "hash": "36d7566d4a2bf799f7f03322f84d604e921d5c243e9eb2887d0c00359ce99f1d",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796887272165,
-          "executionTime": 32684,
-          "tokensIn": 7959,
-          "tokensOut": 7294
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Duplicate, redundant requireScript call for the label type; the first keepAnswer already loads it. Sloppy and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.8,
-            "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }"
-          },
-          {
-            "sentence": "Inline overflow style is set on the label but is neither documented in the spec nor checked by any test.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "if (root.style) root.style.overflow = 'hidden';"
-          },
-          {
-            "sentence": "No test calls create or the label with garbage arguments (non-string key, numbers, objects); all tests pass well-formed string keys.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "var key = String(options.key || '');"
-          },
-          {
-            "sentence": "The fieldInput attach path is never exercised: the test stands in no fieldInput module, so FI is always undefined and the dependency is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (FI) FI.attach(editing, 'spirit/type/string/label/script.js');"
-          },
-          {
-            "sentence": "The spec requires the typed name to be drawn and known after an answer with no caption, but the test only checks the drawn text, never known[key].",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return (textOf(edit) === 'Anja') ? true : false;"
-          },
-          {
-            "sentence": "The input click handler calls stopPropagation, a behaviour absent from the spec and not tested.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "editing.addEventListener('click', function (event) { if (event.stopPropagation) event.stopPropagation(); });"
-          },
-          {
-            "sentence": "If the label type module is not loaded, the name refusal check is silently skipped and the name is sent to contact.label; not documented and not tested.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (L) { try { L.isValid(name); } catch (e) { bad = (e && e.message) || 'not a label'; } }"
-          },
-          {
-            "sentence": "No test passes a null or undefined container to create, which will throw at container.appendChild; not documented.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "module.exports = { create: function (container, options) { var root = createContactLabel(options); container.appendChild(root); return root; } };"
-          },
-          {
-            "sentence": "A second Enter before the first contact.label answer is not guarded, so two label requests can be sent; the double-action case is untested and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "if (event.key === 'Enter') {"
-          },
-          {
-            "sentence": "Spec claims renames work in both modes, but the rename tests only use display labels (b1, b3, plain); editable labels are never renamed-checked.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "rename({ key: 'KB', caption: 'Bertie' });"
-          },
-          {
-            "sentence": "The fallback error text 'not renamed' for a failed contact.label is never exercised, since the test always rejects with an Error that has a message.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "function (e) { why.textContent = (e && e.message) || 'not renamed'; }"
-          },
-          {
-            "sentence": "Load-time keepAnswer swallows rejections silently; the failure of a required stand-in is undocumented and untested.",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "insertBefore fallback to appendChild is never exercised; the error span ordering depends on it being untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "root.insertBefore ? root.insertBefore(editing, why) : root.appendChild(editing);"
-          },
-          {
-            "sentence": "The fallback 'not a label' message for a throwing label type with no message is untested.",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "bad = (e && e.message) || 'not a label';"
-          },
-          {
-            "sentence": "Test 'when the book has no name' reuses KU, and the 'asked again' test relies on that earlier label, so the tests are order-dependent and sloppy.",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "make({ key: 'KU' });"
-          },
-          {
-            "sentence": "The listener-removal test only compares listener counts and never checks the removed listener is the placed label's, so it passes weakly.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return ((doc.listeners['contact.rename'] || []).length === listening && textOf(placed) === 'P2') ? true : false;"
-          },
-          {
-            "sentence": "Save waits on spirit.readyPromise, but the test always resolves it immediately, so the wait-for-ready behaviour is untested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.label({ publicKey: key, myLabel: name }); })"
-          },
-          {
-            "sentence": "Opening an editable label with no caption (empty input value) is not tested.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "editing.value = caption;"
-          },
-          {
-            "sentence": "Renames arriving with a null detail are checked, but a detail with a non-string key or a missing key is not, so argument validation is incomplete.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "if (d.key !== key || typeof d.caption !== 'string') return;"
-          },
-          {
-            "sentence": "Test for a label that never placed keeps listening relies on isConnected being set manually; the undefined isConnected case is untested.",
-            "severity": 0.25,
-            "confidence": 0.35,
-            "quote": "if (root.isConnected === true) placed = true;"
-          },
-          {
-            "sentence": "Spec says Enter with an empty name asks nothing and the input stays, but the Escape test does not verify that Escape asks nothing, so save-versus-close is not separated.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "input.fire('keydown', { key: 'Escape' });"
-          },
-          {
-            "sentence": "The text span is hidden on open but a refusal path leaves the input shown with typed value; the spec's 'old name kept' is only checked through the text span, not the input value.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "return (whyOf(edit) === 'node says no' && inputOf(edit) && textOf(edit) === 'Anna') ? true : false;"
-          },
-          {
-            "sentence": "Spec cites 'box v23' as a rule source; nothing in the script or tests verifies it, and the doc claim is unverified.",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "(box v23: *\"every element gets a container and appends\n itself\"*)"
-          },
-          {
-            "sentence": "The name-of-key ask caches results per key, but a rename event sent while a previous ask is pending is not tested for ordering against the late answer.",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "if (!caption) caption = name;"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "Duplicate, redundant requireScript call for the label type; the first keepAnswer already loads it. Sloppy and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.8,
+              "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }"
+            },
+            {
+              "sentence": "Inline overflow style is set on the label but is neither documented in the spec nor checked by any test.",
+              "severity": 0.4,
+              "confidence": 0.8,
+              "quote": "if (root.style) root.style.overflow = 'hidden';"
+            },
+            {
+              "sentence": "No test calls create or the label with garbage arguments (non-string key, numbers, objects); all tests pass well-formed string keys.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "var key = String(options.key || '');"
+            },
+            {
+              "sentence": "The fieldInput attach path is never exercised: the test stands in no fieldInput module, so FI is always undefined and the dependency is undocumented.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (FI) FI.attach(editing, 'spirit/type/string/label/script.js');"
+            },
+            {
+              "sentence": "The spec requires the typed name to be drawn and known after an answer with no caption, but the test only checks the drawn text, never known[key].",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "return (textOf(edit) === 'Anja') ? true : false;"
+            },
+            {
+              "sentence": "The input click handler calls stopPropagation, a behaviour absent from the spec and not tested.",
+              "severity": 0.3,
+              "confidence": 0.7,
+              "quote": "editing.addEventListener('click', function (event) { if (event.stopPropagation) event.stopPropagation(); });"
+            },
+            {
+              "sentence": "If the label type module is not loaded, the name refusal check is silently skipped and the name is sent to contact.label; not documented and not tested.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (L) { try { L.isValid(name); } catch (e) { bad = (e && e.message) || 'not a label'; } }"
+            },
+            {
+              "sentence": "No test passes a null or undefined container to create, which will throw at container.appendChild; not documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "module.exports = { create: function (container, options) { var root = createContactLabel(options); container.appendChild(root); return root; } };"
+            },
+            {
+              "sentence": "A second Enter before the first contact.label answer is not guarded, so two label requests can be sent; the double-action case is untested and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "if (event.key === 'Enter') {"
+            },
+            {
+              "sentence": "Spec claims renames work in both modes, but the rename tests only use display labels (b1, b3, plain); editable labels are never renamed-checked.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "rename({ key: 'KB', caption: 'Bertie' });"
+            },
+            {
+              "sentence": "The fallback error text 'not renamed' for a failed contact.label is never exercised, since the test always rejects with an Error that has a message.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "function (e) { why.textContent = (e && e.message) || 'not renamed'; }"
+            },
+            {
+              "sentence": "Load-time keepAnswer swallows rejections silently; the failure of a required stand-in is undocumented and untested.",
+              "severity": 0.35,
+              "confidence": 0.6,
+              "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+            },
+            {
+              "sentence": "insertBefore fallback to appendChild is never exercised; the error span ordering depends on it being untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "root.insertBefore ? root.insertBefore(editing, why) : root.appendChild(editing);"
+            },
+            {
+              "sentence": "The fallback 'not a label' message for a throwing label type with no message is untested.",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "bad = (e && e.message) || 'not a label';"
+            },
+            {
+              "sentence": "Test 'when the book has no name' reuses KU, and the 'asked again' test relies on that earlier label, so the tests are order-dependent and sloppy.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "make({ key: 'KU' });"
+            },
+            {
+              "sentence": "The listener-removal test only compares listener counts and never checks the removed listener is the placed label's, so it passes weakly.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return ((doc.listeners['contact.rename'] || []).length === listening && textOf(placed) === 'P2') ? true : false;"
+            },
+            {
+              "sentence": "Save waits on spirit.readyPromise, but the test always resolves it immediately, so the wait-for-ready behaviour is untested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.label({ publicKey: key, myLabel: name }); })"
+            },
+            {
+              "sentence": "Opening an editable label with no caption (empty input value) is not tested.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "editing.value = caption;"
+            },
+            {
+              "sentence": "Renames arriving with a null detail are checked, but a detail with a non-string key or a missing key is not, so argument validation is incomplete.",
+              "severity": 0.35,
+              "confidence": 0.4,
+              "quote": "if (d.key !== key || typeof d.caption !== 'string') return;"
+            },
+            {
+              "sentence": "Test for a label that never placed keeps listening relies on isConnected being set manually; the undefined isConnected case is untested.",
+              "severity": 0.25,
+              "confidence": 0.35,
+              "quote": "if (root.isConnected === true) placed = true;"
+            },
+            {
+              "sentence": "Spec says Enter with an empty name asks nothing and the input stays, but the Escape test does not verify that Escape asks nothing, so save-versus-close is not separated.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "input.fire('keydown', { key: 'Escape' });"
+            },
+            {
+              "sentence": "The text span is hidden on open but a refusal path leaves the input shown with typed value; the spec's 'old name kept' is only checked through the text span, not the input value.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "return (whyOf(edit) === 'node says no' && inputOf(edit) && textOf(edit) === 'Anna') ? true : false;"
+            },
+            {
+              "sentence": "Spec cites 'box v23' as a rule source; nothing in the script or tests verifies it, and the doc claim is unverified.",
+              "severity": 0.15,
+              "confidence": 0.3,
+              "quote": "(box v23: *\"every element gets a container and appends\n itself\"*)"
+            },
+            {
+              "sentence": "The name-of-key ask caches results per key, but a rename event sent while a previous ask is pending is not tested for ordering against the late answer.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "if (!caption) caption = name;"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

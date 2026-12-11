@@ -1,143 +1,145 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/relay/client/script.js",
-        "hash": "a1fd94856b88d4fbd63348ca6061597d231314491f034ce4bd6960276d7d881f",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796910009702,
-          "executionTime": 16478,
-          "tokensIn": 3231,
-          "tokensOut": 3626
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "No test calls handle(), watchRemote() or takeJob() with garbage arguments (undefined, numbers, non-function watchers, malformed jobs).",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "test.run('handle(table) is that table of spirit.relay\\'s own store'"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/relay/client/script.js",
+          "hash": "a1fd94856b88d4fbd63348ca6061597d231314491f034ce4bd6960276d7d881f",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796910009702,
+            "executionTime": 16478,
+            "tokensIn": 3231,
+            "tokensOut": 3626
           },
-          {
-            "sentence": "The fallback branch that loads the client through window.spirit.requireScript when require is absent is never exercised by any test.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-          },
-          {
-            "sentence": "watchRemote is never tested with a non-function argument, so its failure behaviour is unknown and undocumented.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "const off = w.X.watchRemote(function (r) { heard.push(r); });"
-          },
-          {
-            "sentence": "The spec says the relay client is the one script that requires spirit/relay/script.js, but no test checks which scripts require it.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "test.run('in node, requiring spirit/relay/script.js brings the relay branch\\'s client'"
-          },
-          {
-            "sentence": "Silent failure: any exception in world() sets w to null and every later test returns false, which is neither documented nor distinguished from a real failure.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "try { w = world(); } catch (e) { w = null; return false; }"
-          },
-          {
-            "sentence": "The claim that a relay's rows travel in sealed answers and on members' streams is never verified by any test.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "a relay's rows travel on its members' stream and in sealed answers, never on a node's job stream"
-          },
-          {
-            "sentence": "The doc says the branch is the one under the page's node, but the test never checks a handle on a different branch name or a different node, which the spec says the test must try to break.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "h.path === BRANCH + '/zzSeen'"
-          },
-          {
-            "sentence": "The early return when the promised client resolves to a falsy value is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "if (got) client(got, OUT);"
-          },
-          {
-            "sentence": "The out parameter and module.exports assignment branch are reachable but neither is documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-          },
-          {
-            "sentence": "The given parameter path (client(got, OUT) with a pre-supplied client) is reachable through the exported interface yet undocumented and untested.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;"
-          },
-          {
-            "sentence": "The 'no enumerable member' claim is only checked with Object.keys on the top-level object; inherited or non-enumerable members and for-in enumeration are not checked.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "return (!!w.X && typeof w.X === 'object' && same(Object.keys(w.X), [])) || false;"
-          },
-          {
-            "sentence": "The spec says a job from a node must never land in the relay branch, but the test only sends jobs from one SENDER; a job from a different sender is never tried.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "w.job({ id: BRANCH, data: { row: { id: 1, key: 'k' } } });"
-          },
-          {
-            "sentence": "The spec says remote is the row last published by a module spirit.relay job, but no test checks that a job without app.remote leaves remote unchanged.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "w.job({ id: 'zzB', module: BRANCH, app: { remote: { at: 2 } } });"
-          },
-          {
-            "sentence": "The spec lists handle, remote and watchRemote as exposed items of this script, but the script itself defines none of them; they come from makeStore, and the doc does not say so.",
-            "severity": 0.6,
-            "confidence": 0.6,
-            "quote": "D.makeStore(OUT, 'spirit.relay', function () { return {}; });"
-          },
-          {
-            "sentence": "Test 1 swallows exceptions from requireScript and returns false, so the error path of requiring the relay script is not properly provoked or documented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "try { await Promise.resolve(S.requireScript('spirit/relay/script.js')); } catch (e) { threw = e; }"
-          },
-          {
-            "sentence": "Releasing a watch is only tested once; calling off twice or releasing a watch that was never registered is untested and undocumented.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "off();"
-          },
-          {
-            "sentence": "The default factory function(){return {};} passed to makeStore is never verified; the test never checks what the store starts as beyond empty tables.",
-            "severity": 0.4,
-            "confidence": 0.4,
-            "quote": "D.makeStore(OUT, 'spirit.relay', function () { return {}; });"
-          },
-          {
-            "sentence": "The spec names the branch 'spirit.relay' as the 'other half' of the client, yet nothing verifies that the client's store under that branch is the same object reached through spirit.relay.client.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const X = win.spirit.relay && win.spirit.relay.client;"
-          },
-          {
-            "sentence": "The doc's references to goal/G49.25, box v25 and goal/G47.1 cannot be verified against the script or test files and are unsupported claims.",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "(goal/G49.25, box v25: spirit.relay *\"implemented properly as a system branch in the\n tree\"*)"
-          },
-          {
-            "sentence": "Test 2 claims no reads of its own but the test also depends on a mutable world; the doc does not record that the test relies on a specific headless page setup.",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', SUBJECT] });"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "No test calls handle(), watchRemote() or takeJob() with garbage arguments (undefined, numbers, non-function watchers, malformed jobs).",
+              "severity": 0.8,
+              "confidence": 0.9,
+              "quote": "test.run('handle(table) is that table of spirit.relay\\'s own store'"
+            },
+            {
+              "sentence": "The fallback branch that loads the client through window.spirit.requireScript when require is absent is never exercised by any test.",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+            },
+            {
+              "sentence": "watchRemote is never tested with a non-function argument, so its failure behaviour is unknown and undocumented.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "const off = w.X.watchRemote(function (r) { heard.push(r); });"
+            },
+            {
+              "sentence": "The spec says the relay client is the one script that requires spirit/relay/script.js, but no test checks which scripts require it.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "test.run('in node, requiring spirit/relay/script.js brings the relay branch\\'s client'"
+            },
+            {
+              "sentence": "Silent failure: any exception in world() sets w to null and every later test returns false, which is neither documented nor distinguished from a real failure.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "try { w = world(); } catch (e) { w = null; return false; }"
+            },
+            {
+              "sentence": "The claim that a relay's rows travel in sealed answers and on members' streams is never verified by any test.",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "a relay's rows travel on its members' stream and in sealed answers, never on a node's job stream"
+            },
+            {
+              "sentence": "The doc says the branch is the one under the page's node, but the test never checks a handle on a different branch name or a different node, which the spec says the test must try to break.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "h.path === BRANCH + '/zzSeen'"
+            },
+            {
+              "sentence": "The early return when the promised client resolves to a falsy value is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "if (got) client(got, OUT);"
+            },
+            {
+              "sentence": "The out parameter and module.exports assignment branch are reachable but neither is documented nor tested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+            },
+            {
+              "sentence": "The given parameter path (client(got, OUT) with a pre-supplied client) is reachable through the exported interface yet undocumented and untested.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;"
+            },
+            {
+              "sentence": "The 'no enumerable member' claim is only checked with Object.keys on the top-level object; inherited or non-enumerable members and for-in enumeration are not checked.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "return (!!w.X && typeof w.X === 'object' && same(Object.keys(w.X), [])) || false;"
+            },
+            {
+              "sentence": "The spec says a job from a node must never land in the relay branch, but the test only sends jobs from one SENDER; a job from a different sender is never tried.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "w.job({ id: BRANCH, data: { row: { id: 1, key: 'k' } } });"
+            },
+            {
+              "sentence": "The spec says remote is the row last published by a module spirit.relay job, but no test checks that a job without app.remote leaves remote unchanged.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "w.job({ id: 'zzB', module: BRANCH, app: { remote: { at: 2 } } });"
+            },
+            {
+              "sentence": "The spec lists handle, remote and watchRemote as exposed items of this script, but the script itself defines none of them; they come from makeStore, and the doc does not say so.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "D.makeStore(OUT, 'spirit.relay', function () { return {}; });"
+            },
+            {
+              "sentence": "Test 1 swallows exceptions from requireScript and returns false, so the error path of requiring the relay script is not properly provoked or documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "try { await Promise.resolve(S.requireScript('spirit/relay/script.js')); } catch (e) { threw = e; }"
+            },
+            {
+              "sentence": "Releasing a watch is only tested once; calling off twice or releasing a watch that was never registered is untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "off();"
+            },
+            {
+              "sentence": "The default factory function(){return {};} passed to makeStore is never verified; the test never checks what the store starts as beyond empty tables.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "D.makeStore(OUT, 'spirit.relay', function () { return {}; });"
+            },
+            {
+              "sentence": "The spec names the branch 'spirit.relay' as the 'other half' of the client, yet nothing verifies that the client's store under that branch is the same object reached through spirit.relay.client.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const X = win.spirit.relay && win.spirit.relay.client;"
+            },
+            {
+              "sentence": "The doc's references to goal/G49.25, box v25 and goal/G47.1 cannot be verified against the script or test files and are unsupported claims.",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "(goal/G49.25, box v25: spirit.relay *\"implemented properly as a system branch in the\n tree\"*)"
+            },
+            {
+              "sentence": "Test 2 claims no reads of its own but the test also depends on a mutable world; the doc does not record that the test relies on a specific headless page setup.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', SUBJECT] });"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

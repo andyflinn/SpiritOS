@@ -1,203 +1,205 @@
 {
-  "documentationJudged": {
-    "runs": [
-      {
-        "script": "spirit/app/desk/type/string/box/script.js",
-        "hash": "784392dc9624ab07b14d2e893bb1f76111d1e6d682fafaeb0cb767902d79cdda",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796903889654,
-          "executionTime": 18692,
-          "tokensIn": 2428,
-          "tokensOut": 4455
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "defaultValue is exposed but no test calls it and the doc does not describe its return value",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "defaultValue: function () { return ''; },"
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/app/desk/type/string/box/script.js",
+          "hash": "784392dc9624ab07b14d2e893bb1f76111d1e6d682fafaeb0cb767902d79cdda",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796903889654,
+            "executionTime": 18692,
+            "tokensIn": 2428,
+            "tokensOut": 4455
           },
-          {
-            "sentence": "ruleDescription is exposed but no test calls it and the doc does not describe its text",
-            "severity": 0.5,
-            "confidence": 0.9,
-            "quote": "ruleDescription: function () { return 'a box: any text, empty too, at most the node\\'s payload limit'; },"
-          },
-          {
-            "sentence": "The test never passes garbage arguments beyond 5 and null; undefined, objects, arrays, booleans, Symbols and functions are untested, and the doc does not admit this",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "return [\"a\".repeat(T.MAX_BYTES + 1), 5, null].every(throws) || false;"
-          },
-          {
-            "sentence": "Byte-length boundary is only tested with ASCII; multibyte UTF-8 text at the limit is untested, so the bytes() counting is unverified",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
-          },
-          {
-            "sentence": "The fallback limit 22528 used when the limits module is absent is never exercised by any test",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "return at && typeof at.PAYLOAD_MAX === 'number' ? at.PAYLOAD_MAX : 22528;"
-          },
-          {
-            "sentence": "The doc claims isValid throws on bad input, but the test never checks the error message produced by no(why)",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "function no(why) { throw new Error(why); }"
-          },
-          {
-            "sentence": "The doc claims the limit is the node's payload limit, but no test checks that PAYLOAD_MAX is actually used",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "at.PAYLOAD_MAX"
-          },
-          {
-            "sentence": "The asynchronous requireScript branch (promise .then) is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (askedL && typeof askedL.then === 'function') askedL.then(function (m) { L = m; }, function () {  }); else L = askedL;"
-          },
-          {
-            "sentence": "The promise rejection handler swallows the error silently, leaving L null and the fallback active without any documentation",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "function () {  }"
-          },
-          {
-            "sentence": "The loading test swallows all exceptions into T = null, hiding why the load failed",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-          },
-          {
-            "sentence": "MAX_BYTES is captured once at load time, so a late-arriving limits module would not update it; this staleness is untested and undocumented",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "MAX_BYTES: limit(),"
-          },
-          {
-            "sentence": "MAX_BYTES is a writable exported property that isValid reads, so callers can alter validation; the doc does not mention it as an exposed item",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (bytes(v) > T.MAX_BYTES) no('a box is at most ' + T.MAX_BYTES + ' bytes');"
-          },
-          {
-            "sentence": "The doc never documents MAX_BYTES as an exposed property of the exported object",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "## What it is"
-          },
-          {
-            "sentence": "The doc claims the type is judged by typeRules, but neither the script nor this test file exercises or references that judge",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
-          },
-          {
-            "sentence": "The existence test only checks for a non-null object and never checks that the three documented functions are present",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (!!T && typeof T === 'object') || false;"
-          },
-          {
-            "sentence": "The fallback to a hardcoded 22528 byte default is not mentioned in the doc",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "22528"
-          },
-          {
-            "sentence": "The isValid-true test swallows exceptions into false, so a thrown error is reported as a mere failure without detail",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "try { return [\"\", \"a\\nb\", \"a\".repeat(T.MAX_BYTES)].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }"
-          },
-          {
-            "sentence": "The doc claims every <type>Select.js sits beside its sibling, which neither the script nor the test verifies",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "every <type>Select.js keeps beside its sibling"
-          },
-          {
-            "sentence": "The doc says the object holds defaultValue, isValid and ruleDescription but the test does not check their types",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "what every type file holds and keeps (defaultValue, isValid, ruleDescription)"
-          },
-          {
-            "sentence": "No test checks that isValid rejects non-string input other than 5 and null, such as undefined or an object, despite the doc saying 'any string'",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "if (typeof v !== 'string') no('a box is a string');"
-          },
-          {
-            "sentence": "The throws helper returns false for non-Error throws, so a non-Error exception would be reported as a failed expectation without being tested as intended",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "return e instanceof Error;"
-          },
-          {
-            "sentence": "The goal reference and the Andy quotation are claims in the doc that no test or script verifies",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "(goal/G48.4; Andy: \"unlimited strings are forbidden in SpiritOS.\")"
-          },
-          {
-            "sentence": "The doc says isValid answers true for these values but does not mention that the test only checks exactly-at-limit ASCII input",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "isValid answers true for \"\", \"a\\nb\", \"a\".repeat(T.MAX_BYTES)"
-          },
-          {
-            "sentence": "The root fallback to window or globalThis for exporting is not described in the doc and is untested",
-            "severity": 0.2,
-            "confidence": 0.4,
-            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-          },
-          {
-            "sentence": "The defensive check on isValid's string type is reached only with 5 and null; the typeof branch for other types is untested",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "if (typeof v !== 'string') no('a box is a string');"
-          },
-          {
-            "sentence": "The boundary test checks only MAX_BYTES+1; no test verifies that MAX_BYTES itself is the exact accepted limit with multibyte content or that MAX_BYTES-1 passes",
-            "severity": 0.3,
-            "confidence": 0.3,
-            "quote": "\"a\".repeat(T.MAX_BYTES + 1)"
-          },
-          {
-            "sentence": "The doc does not mention the module-export branch, so the object's use under Node is undocumented and untested",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
-          },
-          {
-            "sentence": "The test file loads the loader script twice, once at top level and once in the first test, which is redundant and undocumented",
-            "severity": 0.1,
-            "confidence": 0.3,
-            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); }"
-          },
-          {
-            "sentence": "The redundant '|| false' after every() is sloppy and undocumented",
-            "severity": 0.1,
-            "confidence": 0.3,
-            "quote": "return [\"a\".repeat(T.MAX_BYTES + 1), 5, null].every(throws) || false;"
-          },
-          {
-            "sentence": "Test titles reference T.MAX_BYTES symbolically while the doc states numbers, so the documentation does not state the actual limit value",
-            "severity": 0.2,
-            "confidence": 0.3,
-            "quote": "test.run('isValid throws an error for \"a\".repeat(T.MAX_BYTES + 1), 5, null'"
-          }
-        ]
-      }
-    ]
+          "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+          "gaps": [
+            {
+              "sentence": "defaultValue is exposed but no test calls it and the doc does not describe its return value",
+              "severity": 0.6,
+              "confidence": 0.9,
+              "quote": "defaultValue: function () { return ''; },"
+            },
+            {
+              "sentence": "ruleDescription is exposed but no test calls it and the doc does not describe its text",
+              "severity": 0.5,
+              "confidence": 0.9,
+              "quote": "ruleDescription: function () { return 'a box: any text, empty too, at most the node\\'s payload limit'; },"
+            },
+            {
+              "sentence": "The test never passes garbage arguments beyond 5 and null; undefined, objects, arrays, booleans, Symbols and functions are untested, and the doc does not admit this",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "return [\"a\".repeat(T.MAX_BYTES + 1), 5, null].every(throws) || false;"
+            },
+            {
+              "sentence": "Byte-length boundary is only tested with ASCII; multibyte UTF-8 text at the limit is untested, so the bytes() counting is unverified",
+              "severity": 0.6,
+              "confidence": 0.8,
+              "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
+            },
+            {
+              "sentence": "The fallback limit 22528 used when the limits module is absent is never exercised by any test",
+              "severity": 0.5,
+              "confidence": 0.8,
+              "quote": "return at && typeof at.PAYLOAD_MAX === 'number' ? at.PAYLOAD_MAX : 22528;"
+            },
+            {
+              "sentence": "The doc claims isValid throws on bad input, but the test never checks the error message produced by no(why)",
+              "severity": 0.4,
+              "confidence": 0.7,
+              "quote": "function no(why) { throw new Error(why); }"
+            },
+            {
+              "sentence": "The doc claims the limit is the node's payload limit, but no test checks that PAYLOAD_MAX is actually used",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "at.PAYLOAD_MAX"
+            },
+            {
+              "sentence": "The asynchronous requireScript branch (promise .then) is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "if (askedL && typeof askedL.then === 'function') askedL.then(function (m) { L = m; }, function () {  }); else L = askedL;"
+            },
+            {
+              "sentence": "The promise rejection handler swallows the error silently, leaving L null and the fallback active without any documentation",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function () {  }"
+            },
+            {
+              "sentence": "The loading test swallows all exceptions into T = null, hiding why the load failed",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+            },
+            {
+              "sentence": "MAX_BYTES is captured once at load time, so a late-arriving limits module would not update it; this staleness is untested and undocumented",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "MAX_BYTES: limit(),"
+            },
+            {
+              "sentence": "MAX_BYTES is a writable exported property that isValid reads, so callers can alter validation; the doc does not mention it as an exposed item",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (bytes(v) > T.MAX_BYTES) no('a box is at most ' + T.MAX_BYTES + ' bytes');"
+            },
+            {
+              "sentence": "The doc never documents MAX_BYTES as an exposed property of the exported object",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "## What it is"
+            },
+            {
+              "sentence": "The doc claims the type is judged by typeRules, but neither the script nor this test file exercises or references that judge",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
+            },
+            {
+              "sentence": "The existence test only checks for a non-null object and never checks that the three documented functions are present",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "return (!!T && typeof T === 'object') || false;"
+            },
+            {
+              "sentence": "The fallback to a hardcoded 22528 byte default is not mentioned in the doc",
+              "severity": 0.4,
+              "confidence": 0.6,
+              "quote": "22528"
+            },
+            {
+              "sentence": "The isValid-true test swallows exceptions into false, so a thrown error is reported as a mere failure without detail",
+              "severity": 0.3,
+              "confidence": 0.5,
+              "quote": "try { return [\"\", \"a\\nb\", \"a\".repeat(T.MAX_BYTES)].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }"
+            },
+            {
+              "sentence": "The doc claims every <type>Select.js sits beside its sibling, which neither the script nor the test verifies",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "every <type>Select.js keeps beside its sibling"
+            },
+            {
+              "sentence": "The doc says the object holds defaultValue, isValid and ruleDescription but the test does not check their types",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "what every type file holds and keeps (defaultValue, isValid, ruleDescription)"
+            },
+            {
+              "sentence": "No test checks that isValid rejects non-string input other than 5 and null, such as undefined or an object, despite the doc saying 'any string'",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (typeof v !== 'string') no('a box is a string');"
+            },
+            {
+              "sentence": "The throws helper returns false for non-Error throws, so a non-Error exception would be reported as a failed expectation without being tested as intended",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "return e instanceof Error;"
+            },
+            {
+              "sentence": "The goal reference and the Andy quotation are claims in the doc that no test or script verifies",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "(goal/G48.4; Andy: \"unlimited strings are forbidden in SpiritOS.\")"
+            },
+            {
+              "sentence": "The doc says isValid answers true for these values but does not mention that the test only checks exactly-at-limit ASCII input",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "isValid answers true for \"\", \"a\\nb\", \"a\".repeat(T.MAX_BYTES)"
+            },
+            {
+              "sentence": "The root fallback to window or globalThis for exporting is not described in the doc and is untested",
+              "severity": 0.2,
+              "confidence": 0.4,
+              "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+            },
+            {
+              "sentence": "The defensive check on isValid's string type is reached only with 5 and null; the typeof branch for other types is untested",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "if (typeof v !== 'string') no('a box is a string');"
+            },
+            {
+              "sentence": "The boundary test checks only MAX_BYTES+1; no test verifies that MAX_BYTES itself is the exact accepted limit with multibyte content or that MAX_BYTES-1 passes",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "\"a\".repeat(T.MAX_BYTES + 1)"
+            },
+            {
+              "sentence": "The doc does not mention the module-export branch, so the object's use under Node is undocumented and untested",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+            },
+            {
+              "sentence": "The test file loads the loader script twice, once at top level and once in the first test, which is redundant and undocumented",
+              "severity": 0.1,
+              "confidence": 0.3,
+              "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); }"
+            },
+            {
+              "sentence": "The redundant '|| false' after every() is sloppy and undocumented",
+              "severity": 0.1,
+              "confidence": 0.3,
+              "quote": "return [\"a\".repeat(T.MAX_BYTES + 1), 5, null].every(throws) || false;"
+            },
+            {
+              "sentence": "Test titles reference T.MAX_BYTES symbolically while the doc states numbers, so the documentation does not state the actual limit value",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "test.run('isValid throws an error for \"a\".repeat(T.MAX_BYTES + 1), 5, null'"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

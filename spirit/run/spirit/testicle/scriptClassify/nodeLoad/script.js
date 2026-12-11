@@ -13,7 +13,7 @@ function load(rel, tell) {
       .filter(function (r) { return /\.js$/.test(r) && r.indexOf('..') !== 0 && !path.isAbsolute(r) && !SPIRIT.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(r) && r !== rel; });
   };
   let told = null;
-  try { SPIRIT.requireScript(rel); told = { err: '', requires: pulled() }; } catch (e) { told = { err: String(e && e.message || e) }; }
+  try { const loaded = SPIRIT.requireScript(rel); told = { err: '', requires: pulled(), exposed: loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [] }; } catch (e) { told = { err: String(e && e.message || e) }; }
   say(told);
   return told;
 }
