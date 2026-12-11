@@ -1,0 +1,9 @@
+{
+  "description": "Asks every contact whether it serves targetBranch to this node, and keeps and publishes those that do as that branch's remote list. Answers {started} at once; the run ends within 5 seconds. A run asked while one goes is refused, already-running.",
+  "request": {
+    "targetBranch": "spirit/type/string/path/script.js"
+  },
+  "reply": {
+    "started": "spirit/type/boolean/script.js"
+  }
+}

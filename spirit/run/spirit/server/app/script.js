@@ -15,8 +15,7 @@ const peerClient = spirit.requireScript('spirit/peer/client/script.js');
 const introSpector = spirit.requireScript('spirit/introSpector/script.js');
 const coreFiles = spirit.requireScript('spirit/fs/coreFiles/script.js');
 const grantBranch = spirit.requireScript('spirit/grant/script.js');
-const contactBranch = spirit.requireScript('spirit/contact/script.js');
-[grantBranch, contactBranch].forEach(function (b) { Promise.resolve(b).then(null, function () {  }); });
+[grantBranch].forEach(function (b) { Promise.resolve(b).then(null, function () {  }); });
 
 const RESERVED = ['ok'];
 const VERB_RE = /^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/;
@@ -489,6 +488,9 @@ function publish(row) {
   toSubscribers(row);
   return out;
 }
+function publishTo(branch, row) {
+  return processJob.report({ app: row }, String(branch));
+}
 function publishAndWait(row) {
   toSubscribers(row);
   return processJob.report({ app: row });
@@ -672,7 +674,12 @@ function readRemote() {
 function saveRemote() {
   try {
     fs.mkdirSync(path.dirname(remoteFile()), { recursive: true });
-    fs.writeFileSync(remoteFile(), JSON.stringify({ current: remote.current, known: remote.known }));
+    let held = null;
+    try { held = JSON.parse(fs.readFileSync(remoteFile(), 'utf8')); } catch (e) { held = null; }
+    const known = held && Array.isArray(held.known) ? held.known : remote.known;
+    const next = remoteFile() + '.' + process.pid + '.tmp';
+    fs.writeFileSync(next, JSON.stringify({ current: remote.current, known: known }));
+    fs.renameSync(next, remoteFile());
   } catch (e) {  }
 }
 function remoteList() {
@@ -689,32 +696,9 @@ function remoteList() {
 function publishRemote() {
   try { spirit.eventStream.publish({ remote: remoteList() }); } catch (e) {  }
 }
-function refreshRemote() {
-  if (remote.refreshing) return;
-  remote.refreshing = true;
-  const me = selfKey();
-  Promise.resolve(contactBranch).then(function (c) {
-    return c && typeof c.search === 'function' ? c.search({ q: '', keep: true }) : { items: [] };
-  }).then(function (got) {
-    const people = ((got && got.items) || []).filter(function (i) { return i && i.key && i.key !== me; });
-    return Promise.all(people.map(function (p) {
-      let named = null;
-      try { named = typeof p.label === 'string' ? JSON.parse(p.label) : null; } catch (e) { named = null; }
-      const row = { key: String(p.key), label: String((named && (named.myLabel || named.name || named.publicLabel)) || p.name || '') };
-      return onePerPeer(row.key, function () {
-        return spirit.callOutcome(Promise.resolve(peerFace(remote.name, row.key)).then(function (branch) {
-          if (!branch || typeof branch.remote !== 'function') throw Object.assign(new Error('no remote'), { status: 0 });
-          return branch.remote({});
-        }));
-      }).then(function (r) {
-        const code = String((r && r.body && r.body.code) || '');
-        return r && (r.status === 200 || code === 'owner-only') ? row : null;
-      }, function () { return null; });
-    }));
-  }).then(function (rows) {
-    const known = rows.filter(Boolean);
-    if (JSON.stringify(known) !== JSON.stringify(remote.known)) { remote.known = known; saveRemote(); publishRemote(); }
-  }, function () {  }).then(function () { remote.refreshing = false; });
+const searching = { asked: null };
+function searchPeers() {
+  searching.asked = Promise.resolve(spirit.requireScript('spirit/job/peerBranchSearch/script.js')).then(function (job) { return job.run({ targetBranch: remote.name }); }).then(null, function () {  });
 }
 const siblingListener = {
   handler: function (a, caller) {
@@ -785,7 +769,8 @@ function withRemote(verbs, name) {
     handler: function (a, caller) {
       if (remote.refused) throw Object.assign(new Error('no-remote-support'), { refusal: 'no-remote-support' });
       if (!caller || caller.owner !== true) throw Object.assign(new Error('owner-only'), { refusal: 'owner-only', extra: { why: 'remote is the owner\'s alone' } });
-      if (a.id === undefined) { publishRemote(); refreshRemote(); return remoteList(); }
+      readRemote();
+      if (a.id === undefined) { publishRemote(); searchPeers(); return remoteList(); }
       return switchRemote(String(a.id));
     },
   };
@@ -822,7 +807,7 @@ function leave(code) {
   };
   setTimeout(go, LEAVE_LIMIT_MS);
   const look = function () {
-    Promise.resolve(sibling.asking).then(function () { return processJob.settled(); }).then(function () {
+    Promise.all([sibling.asking, searching.asked]).then(function () { return processJob.settled(); }).then(function () {
       if (undelivered()) setTimeout(look, LEAVE_LOOK_MS); else go();
     });
   };
@@ -965,6 +950,7 @@ module.exports = {
   get data() { return dataSet(); },
   publish: publish,
   publishAndWait: publishAndWait,
+  publishTo: publishTo,
   leave: leave,
   job: processJob,
   appApiPath: appApiPath,

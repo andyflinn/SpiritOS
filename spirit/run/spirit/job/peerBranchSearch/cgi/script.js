@@ -1,0 +1,58 @@
+'use strict';
+require('../../../script.js');
+
+const fs = require('fs');
+const path = require('path');
+const appServer = spirit.requireScript('spirit/server/app/script.js');
+const contacts = spirit.requireScript('spirit/contact/script.js');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const SEARCH_MS = 5000;
+
+function nameOf(person) {
+  let named = null;
+  try { named = typeof person.label === 'string' ? JSON.parse(person.label) : null; } catch (e) { named = null; }
+  return String((named && (named.myLabel || named.name || named.publicLabel)) || person.name || '');
+}
+function serves(target, key) {
+  return spirit.callOutcome(Promise.resolve(spirit.requireScript(appServer.appApiPath(target), key)).then(function (branch) {
+    return branch.remote({});
+  })).then(function (r) { return !!r && (r.status === 200 || String((r.body && r.body.code) || '') === 'owner-only'); }, function () { return false; });
+}
+function search(target) {
+  const me = String((spirit.nodeFacts && spirit.nodeFacts.key) || '');
+  const found = [];
+  const asked = Promise.resolve(contacts).then(function (c) { return c.search({ q: '', keep: true }); }).then(function (got) {
+    const people = ((got && got.items) || []).filter(function (p) { return p && p.key && p.key !== me; });
+    return Promise.all(people.map(function (p, at) {
+      return serves(target, String(p.key)).then(function (yes) { if (yes) found.push({ at: at, key: String(p.key), label: nameOf(p) }); });
+    }));
+  });
+  const late = new Promise(function (resolve) { setTimeout(resolve, SEARCH_MS); });
+  return Promise.race([asked, late]).then(function () {
+    return found.sort(function (a, b) { return a.at - b.at; }).map(function (f) { return { key: f.key, label: f.label }; });
+  });
+}
+function keep(target, known) {
+  const file = path.join(RUN, spirit.statePath(spirit.slashedPath(target)), 'remote.json');
+  let held = null;
+  try { held = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { held = null; }
+  const current = held && typeof held.current === 'string' ? held.current : '';
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file + '.' + process.pid + '.tmp', JSON.stringify({ current: current, known: known }));
+  fs.renameSync(file + '.' + process.pid + '.tmp', file);
+  return current;
+}
+function work(target) {
+  return search(target).then(function (known) {
+    const current = keep(target, known);
+    const facts = spirit.nodeFacts || {};
+    const me = String(facts.key || '');
+    const items = [{ key: me, label: String(facts.name || '') }].concat(known);
+    return appServer.publishTo(target, { remote: { current: current || me, items: items, more: false } });
+  }).then(null, function (e) { console.log('peerBranchSearch: ' + ((e && e.message) || e)); })
+    .then(function () { appServer.leave(0); });
+}
+
+appServer.serve({
+  run: { handler: function (args) { setImmediate(function () { work(String(args.targetBranch)); }); return { started: true }; } },
+});
