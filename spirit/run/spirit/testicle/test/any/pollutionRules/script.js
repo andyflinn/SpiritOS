@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -64,7 +65,7 @@ function nodeGlobalsIn(run, rel, full) {
 
 function oneFile() {
   const mr = moduleRules(full);
-  if (!mr.page && /^spirit\/.+\.js$/.test(rel) && !/(^|\/)test\//.test(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !VENDORED_FOLDERS.holds(rel)) {
+  if (!mr.page && /^spirit\/.+\.js$/.test(rel) && !underTest(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !VENDORED_FOLDERS.holds(rel)) {
     test.run('loaded in a node, it adds nothing to the global object or to process but spirit', 0.7, async function () {
       const g = await nodeGlobalsOf(rel, full);
       return !!g && Array.isArray(g.leaks) && !g.leaks.length || false;

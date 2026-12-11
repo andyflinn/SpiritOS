@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -34,7 +35,7 @@ const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
 function gitIn(cwd, args) { return require('child_process').execFileSync('git', args, { cwd: cwd, encoding: 'utf8' }).split('\n').filter(Boolean); }
 function productScripts() {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n')
-    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f)); });
+    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !underTest(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f)); });
 }
 const OLD_ELEMENT_PATH = /\bshell\/js\b|\bshell\/node_modules\b|['"]shell['"]\s*,\s*['"]js['"]/;
 const OLD_ELEMENT_HOME = /\b(?:spirit|ui)\s*\.\s*elements\b/;

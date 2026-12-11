@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -55,7 +56,7 @@ function every() {
   let ELEMENT_FILES = null;
   Object.defineProperty(E, 'elementFiles', { get: function () { if (ELEMENT_FILES === null) { try { ELEMENT_FILES = elementRuleFiles(); } catch (e) { ELEMENT_FILES = undefined; } } return ELEMENT_FILES; } });
   const floor = function (list, n) { return list && list.length > n ? list : null; };
-  const products = function () { return (E.elementFiles || []).filter(function (f) { return /\.(js|html)$/.test(f) && !/(^|\/)test\//.test(f); }); };
+  const products = function () { return (E.elementFiles || []).filter(function (f) { return /\.(js|html)$/.test(f) && !underTest(f); }); };
   test.over('no branch keeps an api.js or a data.js: its reads are its client/script.js', 0.4, function () {
     return floor(products(), 100);
   }, function (f) { return !OLD_BRANCH_FILE.test(f); }, test.limit.quick);
@@ -66,7 +67,7 @@ function every() {
 
 function oneFile() {
   if (/\.(js|html)$/.test(rel)) {
-      if (!/(^|\/)test\//.test(rel)) test.run('it loads no branch file by the branch name, only by its full path', 0.4, function () {
+      if (!underTest(rel)) test.run('it loads no branch file by the branch name, only by its full path', 0.4, function () {
         return !codeLinesMatching(rel, BY_NAME_LOADER).length;
       }, test.limit.quick);
       test.run('its file is no api.js and no data.js', 0.4, function () { return !OLD_BRANCH_FILE.test(rel) || false; }, test.limit.quick);

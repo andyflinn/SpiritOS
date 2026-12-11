@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +21,7 @@ function checks(scriptPath, tools) {
     TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 })
       .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
   } catch (e) { TREE = []; }
-  const inTest = function (rel) { return /(^|\/)test\//.test(rel); };
+  const inTest = function (rel) { return underTest(rel); };
   const APPS = {};
   TREE.forEach(function (rel) {
     const m = /^spirit\/app\/([^/]+)\/manifest\.json$/.exec(rel);

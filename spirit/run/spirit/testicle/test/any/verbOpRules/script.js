@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +21,7 @@ function checks(scriptPath, tools) {
   function branches() {
     const out = new Map();
     require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').forEach(function (f) {
-      if (!/^spirit\/.*\.json$/.test(f) || /(^|\/)test\//.test(f) || VENDORED_FOLDERS.holds(f)) return;
+      if (!/^spirit\/.*\.json$/.test(f) || underTest(f) || VENDORED_FOLDERS.holds(f)) return;
       const script = path.posix.dirname(f) + '/script.js';
       if (!requestOf(f) || !fs.existsSync(path.join(RUN, script))) return;
       if (!out.has(script)) out.set(script, []);
@@ -40,7 +41,7 @@ function checks(scriptPath, tools) {
   }
   let mine = [];
   if (/\.json$/.test(rel)) { if (requestOf(rel)) mine = [rel]; }
-  else if (/(^|\/)script\.js$/.test(rel) && !/(^|\/)test\//.test(rel)) mine = branches().get(rel) || [];
+  else if (/(^|\/)script\.js$/.test(rel) && !underTest(rel)) mine = branches().get(rel) || [];
   if (mine.length) test.run('none of its verbs takes an op: each action is a verb of its own', 0.4, function () { return !mine.some(takesOp); }, test.limit.quick);
 }
 

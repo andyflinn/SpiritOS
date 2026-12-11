@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -56,7 +57,7 @@ function typedAttaches(file) {
 }
 
 function oneFile() {
-  if (/^spirit\/.+\.js$/.test(rel) && !/(^|\/)test\//.test(rel) && !VENDORED_FOLDERS.holds(rel) && inputsMade(full) > 0) {
+  if (/^spirit\/.+\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel) && inputsMade(full) > 0) {
     test.run('each input field it makes is handed to fieldInput.attach with the full path of its field\'s type file', 0.4, function () {
       const t = typedAttaches(full);
       return (t.typed >= inputsMade(full) && t.untyped === 0) || false;

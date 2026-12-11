@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 const MODULE_RULES = SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js');
 
@@ -25,7 +26,7 @@ if (!String(ARGS[0] || '')) {
   const productCode = function () {
     const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
-      .filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
+      .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
   const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'requireOne', 'parentsFirst', 'isBranchPath', 'isAppPath', 'branchParts', 'nodeLoad', 'appParts'];
   const withoutPathFunctions = function (t) {

@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 const READS = /\b(?:readFileSync|readFile|createReadStream|openSync|loadFile)\s*\(/g;
@@ -51,7 +52,7 @@ function checks(scriptPath, tools) {
   const asked = String(scriptPath || '').split(path.sep).join('/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
   const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
   const production = function (rel) {
-    return /\.js$/.test(rel) && !/(^|\/)test\//.test(rel) && !VENDORED.holds(rel);
+    return /\.js$/.test(rel) && !underTest(rel) && !VENDORED.holds(rel);
   };
   const reads = function (rel) {
     let text = '';

@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +17,7 @@ function appliesTo(scriptPath) {
 }
 function pageScript(file) {
   const f = String(file || '');
-  return /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && SERVABLE.fileServable(f);
+  return /^spirit\/.+\.js$/.test(f) && !underTest(f) && SERVABLE.fileServable(f);
 }
 const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
@@ -26,7 +27,7 @@ const { until, findChrome, scratchNode, chromePage } = SPIRIT.requireScript('spi
 const PAGES = 4;
 function productScripts(run) {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8' }).split('\n')
-    .filter(function (f) { return VENDORED_LOADERS.indexOf(f) === -1 && /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(run, f)); });
+    .filter(function (f) { return VENDORED_LOADERS.indexOf(f) === -1 && /^spirit\/.+\.js$/.test(f) && !underTest(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(run, f)); });
 }
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 const ELEMENT_PLACE = /^spirit\/(?:element\/|app\/.+\/element(?:\/|\.js$))/;

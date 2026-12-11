@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +12,7 @@ function appliesTo(scriptPath) {
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 function productScripts(RUN) {
   return execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n')
-    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && f !== 'spirit/script.js' && fs.existsSync(path.join(RUN, f)); });
+    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !underTest(f) && f !== 'spirit/script.js' && fs.existsSync(path.join(RUN, f)); });
 }
 const BRANCH_FILTER = { branch: SPIRIT.isBranchPath };
 function isBranchScript(RUN, rel) { return /\/script\.js$/.test(rel) && BRANCH_FILTER.branch(path.posix.dirname(rel), function (p) { return fs.existsSync(path.join(RUN, p)); }) === true; }

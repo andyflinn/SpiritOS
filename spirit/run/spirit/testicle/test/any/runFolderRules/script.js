@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -34,7 +35,7 @@ function namesProcess(f) { try { return PROCESS_NAMED.test(unforbidden(f, fs.rea
 function processFiles() {
   const tracked = require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n');
   return tracked.filter(function (f) {
-    return /\.(js|html|json)$/.test(f) && !/(^|\/)test\//.test(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f));
+    return /\.(js|html|json)$/.test(f) && !underTest(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f));
   });
 }
 const OLD_TEST = 'spirit/run/' + 'test/';
@@ -47,7 +48,7 @@ function ignoredByGit(rel) {
 function every() {
   const E = {};
   test.run('the modules are read', 0.2, function () {
-    E.tracked = require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (f) { return /\.(js|html|json)$/.test(f) && !/(^|\/)test\//.test(f); });
+    E.tracked = require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (f) { return /\.(js|html|json)$/.test(f) && !underTest(f); });
     return E.tracked.length > 0 || false;
   }, test.limit.quick);
   test.over('none of them names spirit/run/process or run://process, in code or comment', 0.4, function () {

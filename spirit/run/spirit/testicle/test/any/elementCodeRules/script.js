@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -30,7 +31,7 @@ function exportsCreate(f) {
   vm.createContext(w);
   try { const e = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').runAsPage(f, w); return !!e && typeof e.create === 'function'; } catch (e) { return false; }
 }
-function isElementScript(rel) { const f = String(rel || ''); return /\.js$/.test(f) && ELEMENT_PLACE.test(f) && !/(^|\/)test\//.test(f) && fs.existsSync(path.join(RUN, f)) && exportsCreate(f); }
+function isElementScript(rel) { const f = String(rel || ''); return /\.js$/.test(f) && ELEMENT_PLACE.test(f) && !underTest(f) && fs.existsSync(path.join(RUN, f)) && exportsCreate(f); }
 function kindOf(file) { return isElementScript(file) ? 'element' : ''; }
 const FROM_DATA = ['shell/boot.js', 'shell/apps/apps.js', 'shell/icons/icons.js', 'spirit/app/contact/element/script.js', 'spirit/element/search/icon/list/script.js',
   'spirit/element/search/icon/row/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/workBench/script.js'];

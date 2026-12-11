@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -28,7 +29,7 @@ const ALL = (function () {
   const old = branchesOf(RUN);
   const known = old.map(function (b) { return b.dir; });
   const inTree = function (rel) { return tracked.indexOf(rel) !== -1 && has(rel); };
-  const dirs = tracked.filter(function (f) { return /^spirit\/.+\/script\.js$/.test(f) && !/(^|\/)test\//.test(f) && !VENDORED_FOLDERS.holds(f); })
+  const dirs = tracked.filter(function (f) { return /^spirit\/.+\/script\.js$/.test(f) && !underTest(f) && !VENDORED_FOLDERS.holds(f); })
     .map(function (f) { return path.posix.dirname(f); });
   const fresh = dirs.filter(function (d, i) { return dirs.indexOf(d) === i && known.indexOf(d) === -1 && BRANCH_FILTER.branch(d, inTree) === true; })
     .map(function (d) { return { dir: d, name: path.posix.basename(d), kind: 'branch' }; });

@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const S = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -9,7 +10,7 @@ const { until, findChrome, scratchNode, chromePage } = H;
 let test = null;
 const appOf = function (rel) { return (/^spirit\/app\/([^/]+)\/.+\.js$/.exec(rel) || [])[1] || ''; };
 const FILES = S.requireScript('spirit/fs/fileSystem/script.js');
-const inReach = function (rel) { return !!appOf(rel) && !/(^|\/)test\//.test(rel) && fs.existsSync(path.join(RUN, rel)) && FILES.fileServable(rel); };
+const inReach = function (rel) { return !!appOf(rel) && !underTest(rel) && fs.existsSync(path.join(RUN, rel)) && FILES.fileServable(rel); };
 let TARGETS = [];
 const OWED_AT = { 'script.js': 'verbs', 'client/script.js': 'client' };
 const owed = function (app) { return Object.keys(OWED_AT).filter(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'app', app, ...n.split('/'))); }); };

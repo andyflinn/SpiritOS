@@ -1,8 +1,9 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
-  return !/(^|\/)test\//.test(String(scriptPath || '').replace(/\\/g, '/'));
+  return !underTest(String(scriptPath || '').replace(/\\/g, '/'));
 }
 
 function checks(scriptPath, tools) {
@@ -19,10 +20,10 @@ function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').r
 const REPO = path.join(RUN, '..', '..');
 const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 const arg = String(ARGS[0] || '');
-if (/(^|\/)test\//.test(arg.replace(/\\/g, '/'))) return;
+if (underTest(arg.replace(/\\/g, '/'))) return;
 
 function production(rel) {
-  return /\.js$/.test(rel) && !/(^|\/)test\//.test(rel) && !VENDORED_FOLDERS.holds(rel);
+  return /\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel);
 }
 function excepted(rel) { return rel === 'spirit/DEBUG/script.js' || rel.indexOf('spirit/DEBUG/') === 0; }
 

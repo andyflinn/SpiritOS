@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
@@ -21,7 +22,7 @@ function useScript(a) {
 }
 function pageScript(file) {
   const f = String(file || '');
-  return EXEMPT.indexOf(f) === -1 && /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && SERVABLE.fileServable(f);
+  return EXEMPT.indexOf(f) === -1 && /^spirit\/.+\.js$/.test(f) && !underTest(f) && SERVABLE.fileServable(f);
 }
 const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const WAIT = 20000;

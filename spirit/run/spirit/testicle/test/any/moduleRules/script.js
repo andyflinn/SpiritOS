@@ -1,4 +1,5 @@
 'use strict';
+function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -117,7 +118,7 @@ function shapeBreaks(rel) {
 }
 function productScripts() {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n')
-    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !/(^|\/)test\//.test(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f)); });
+    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !underTest(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f)); });
 }
 function missingRequires(rel) {
   if (!/\.(js|html)$/.test(rel)) return [];
@@ -182,7 +183,7 @@ function oneFile() {
         return !missing.length || false;
       }, test.limit.quick);
   }
-  if (/^spirit\/.+\.js$/.test(rel) && !/(^|\/)test\//.test(rel) && !VENDORED_FOLDERS.holds(rel)) {
+  if (/^spirit\/.+\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel)) {
     test.run('it starts with \'use strict\', takes spirit first, and loads the tree only through spirit.requireScript', 0.4, function () {
       return !shapeBreaks(rel);
     }, test.limit.quick);
