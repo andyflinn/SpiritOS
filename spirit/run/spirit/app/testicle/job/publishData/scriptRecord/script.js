@@ -1,0 +1,65 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const NOT_COGNITIVE = "NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')";
+
+function sizeOf(run, file) {
+  try { return fs.statSync(path.join(run, file)).size; } catch (e) { return 0; }
+}
+function ownTestOf(script) {
+  return path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script));
+}
+function recordFile(run, script) {
+  return path.join(run, path.posix.dirname(script), 'test', path.posix.basename(script, '.js') + '.json');
+}
+function testsOf(rows) {
+  return rows.map(function (r) { return { title: r.test, green: r.verified === 1, severity: r.severity }; });
+}
+
+function factOf(db, script, run) {
+  const row = db.prepare('SELECT hash, browserOnly, nodeOnly FROM script WHERE name = ?').get(script) || { hash: '', browserOnly: 0, nodeOnly: 0 };
+  const own = ownTestOf(script);
+  const current = db.prepare('SELECT suite, test, verified, severity FROM testicle WHERE script = ? AND current = 1 AND ' + NOT_COGNITIVE + ' ORDER BY id').all(script);
+  const hashes = {};
+  db.prepare('SELECT suite, hash FROM suite WHERE script = ? AND deleted = 0').all(script).forEach(function (s) { hashes[s.suite] = s.hash; });
+  const general = [];
+  const seen = {};
+  current.filter(function (r) { return r.suite !== own; }).forEach(function (r) {
+    if (!seen[r.suite]) { seen[r.suite] = []; general.push(r.suite); }
+    seen[r.suite].push(r);
+  });
+  Object.keys(hashes).filter(function (s) { return s !== own && !seen[s] && s.slice(-5) !== '.json'; }).forEach(function (s) { seen[s] = []; general.push(s); });
+  return {
+    scriptFile: { name: script, hash: row.hash, size: sizeOf(run, script) },
+    reds: current.filter(function (r) { return r.verified !== 1; }).length,
+    browser: row.nodeOnly !== 1,
+    node: row.browserOnly !== 1,
+    requires: db.prepare('SELECT requires AS name FROM dependency WHERE script = ? ORDER BY requires').all(script).map(function (d) { return d.name; }),
+    requiredBy: db.prepare('SELECT script AS name FROM dependency WHERE requires = ? ORDER BY script').all(script).map(function (d) { return d.name; }),
+    testFile: { hash: hashes[own] || '', size: sizeOf(run, own) },
+    tests: testsOf(current.filter(function (r) { return r.suite === own; })),
+    generalTests: general.sort().map(function (s) { return { name: s, hash: hashes[s] || '', size: sizeOf(run, s), tests: testsOf(seen[s]) }; }),
+  };
+}
+
+function writeRecord(run, script, parts) {
+  const file = recordFile(run, script);
+  let was = '';
+  let held = {};
+  try { was = fs.readFileSync(file, 'utf8'); held = JSON.parse(was); } catch (e) { held = {}; }
+  if (held === null || typeof held !== 'object' || Array.isArray(held)) held = {};
+  const given = parts && typeof parts === 'object' ? parts : {};
+  if (given.spec !== undefined) held.spec = given.spec;
+  if (given.gaps !== undefined) held.gaps = given.gaps;
+  if (given.fact !== undefined) held.fact = Object.assign({}, held.fact && typeof held.fact === 'object' ? held.fact : {}, given.fact);
+  const text = JSON.stringify(held, null, 2) + '\n';
+  if (text === was) return { written: false };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = file + '.' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+  return { written: true };
+}
+
+module.exports = { factOf: factOf, writeRecord: writeRecord, recordFile: recordFile };
