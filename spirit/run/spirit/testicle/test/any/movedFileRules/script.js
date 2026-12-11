@@ -88,9 +88,20 @@ if (!String(ARGS[0] || '')) {
   const requiresProcessJob = function (rel) { return /(?:requireScript|requireOne)\(\s*['"]spirit\/job\/processJob\/script\.js['"]\s*\)/.test(codeText(rel)) || false; };
   test.run('spirit/app/testicle/engine/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/testicle/engine/script.js'); }, test.limit.quick);
   test.run('spirit/app/icons/engine/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/icons/engine/script.js'); }, test.limit.quick);
-  test.run('spirit/app/publishData/cgi/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/publishData/cgi/script.js'); }, test.limit.quick);
+  test.run('spirit/app/testicle/job/publishData/cgi/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/testicle/job/publishData/cgi/script.js'); }, test.limit.quick);
   test.run('spirit/server/app/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/server/app/script.js'); }, test.limit.quick);
   test.run('spirit/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/script.js'); }, test.limit.quick);
+  test.run('spirit/app/testicle/job/publishData/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishData/script.js') || false; }, test.limit.quick);
+  test.run('spirit/app/testicle/job/publishData/manifest.json is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishData/manifest.json') || false; }, test.limit.quick);
+  test.run('spirit/app/testicle/job/publishData/cgi/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishData/cgi/script.js') || false; }, test.limit.quick);
+  test.run('spirit/app/testicle/job/publishData/client/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishData/client/script.js') || false; }, test.limit.quick);
+  test.run('spirit/app/publishData is gone', 0.2, function () { return !inTree('spirit/app/publishData') || false; }, test.limit.quick);
+  test.run('spirit/app/testicle/cognitive/job/gaps/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/script.js') || false; }, test.limit.quick);
+  test.run('spirit/app/testicle/cognitive/job/gaps/manifest.json is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/manifest.json') || false; }, test.limit.quick);
+  test.run('spirit/app/testicle/cognitive/job/gaps/cgi/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/cgi/script.js') || false; }, test.limit.quick);
+  test.run('spirit/app/testicle/cognitive/job/gaps/client/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/client/script.js') || false; }, test.limit.quick);
+  test.run('spirit/app/testicle/cognitive/job/gaps/element/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/element/script.js') || false; }, test.limit.quick);
+  test.run('spirit/app/cognitive is gone', 0.2, function () { return !inTree('spirit/app/cognitive') || false; }, test.limit.quick);
 }
 }
 

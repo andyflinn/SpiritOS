@@ -8,3 +8,4 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
 - Given no file, on a planted run whose `spirit/app/manager/script.js` holds `function createApp(`, *"spirit/app/manager/script.js is the manager: it holds createApp"* is green; without it, red.
+- The two jobs are testicle's (goal/G49.60, issue 1: *"spirit.app.publishData -> spirit.app.testicle.job.publishData"*, *"spirit.app.cognitive.job.identifyDocStaleness -> spirit.app.testicle.cognitive.job.gaps"*): `spirit/app/testicle/job/publishData` holds its `script.js`, `manifest.json`, `cgi/script.js` and `client/script.js`; `spirit/app/testicle/cognitive/job/gaps` holds those and its `element/script.js`; `spirit/app/publishData` and `spirit/app/cognitive` are gone.
