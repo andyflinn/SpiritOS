@@ -40,3 +40,14 @@ test.run('a planted script that requires only a sibling keeps the rule', 0.4, as
 test.run('a planted script that requires a file of its test folder is red', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
+
+const READS = 'spirit/zz/reads/script.js';
+const ASKS = 'spirit/zz/asks/script.js';
+plant(READS, "'use strict';\nconst fs = require('fs');\nconst path = require('path');\nconst record = JSON.parse(fs.readFileSync(path.join(__dirname, 'test', 'script.json'), 'utf8'));\nfs.readFile(path.join(__dirname, 'test', 'script.md'), function () {});\nfs.createReadStream(path.join(__dirname, 'test', 'script.js'));\nmodule.exports = { record: record };\n");
+plant(ASKS, "'use strict';\nconst SPIRIT = require('../../script.js');\nmodule.exports = SPIRIT.requireScript('spirit/zz/asks/test/script.js');\n");
+test.run('a planted script that only reads files of its test folder keeps the rule', 0.6, async function () {
+  return (await verdict(READS, RULE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted script that takes code of a test folder through spirit.requireScript is red', 0.6, async function () {
+  return (await verdict(ASKS, RULE_TITLE)) === false;
+}, test.limit.quick);

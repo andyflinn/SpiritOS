@@ -46,3 +46,9 @@ that one; given none, every tracked production `.js` file.
 - A `require('./test/x.js')` added to a production file.
 - A test file read through `path.join(__dirname, 'test', ...)`.
 - A test path only in a comment, which is no load.
+
+## Reading is allowed, depending on code is not (goal/G49.65)
+
+Andy: *"production code can read anything."*, *"i object heavily on production code depending on any code beyond test/
+paths"*. This replaces, in the contract above, the reads (`readFileSync()`, `readFile()`, `createReadStream()`): they break
+nothing. `require()`, `import()` and `spirit.requireScript()` of a path under `test/` are red.
