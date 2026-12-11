@@ -1,0 +1,205 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
+const S = require(path.join(RUN, 'spirit', 'script.js'));
+const test = S.requireScript('spirit/testicle/testReport/script.js');
+const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
+const SUBJECT = 'spirit/app/testicle/job/publishData/scriptRecord/script.js';
+
+const X = 'spirit/zz/x.js', XT = 'spirit/zz/test/x.js', GA = 'spirit/test/zzA.js', GB = 'spirit/test/zzB.js';
+const Y = 'spirit/zz/y.js', Z = 'spirit/zz/z.js', V = 'spirit/zz/v.js', W = 'spirit/zz/w.js', LONE = 'spirit/zz/lone.js';
+const SIZES = { [X]: 11, [XT]: 22, [GA]: 33, [GB]: 44, [LONE]: 5 };
+const SCHEMA = [
+  "CREATE TABLE script (name TEXT PRIMARY KEY, hash TEXT NOT NULL DEFAULT '', deleted INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL, reClassify INTEGER NOT NULL DEFAULT 1, browserOnly INTEGER NOT NULL DEFAULT 0, nodeOnly INTEGER NOT NULL DEFAULT 0)",
+  "CREATE TABLE suite (script TEXT NOT NULL, suite TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, hash TEXT NOT NULL DEFAULT '', outcome TEXT NOT NULL DEFAULT '', changed INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', ms INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (script, suite))",
+  'CREATE TABLE dependency (script TEXT NOT NULL, requires TEXT NOT NULL, PRIMARY KEY (script, requires))',
+  "CREATE TABLE testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT '', severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT '', testHash TEXT NOT NULL DEFAULT '')"
+];
+const TESTS = [
+  [X, XT, 'own green', 1, 1, 0.2],
+  [X, XT, 'own red', 1, 0, 0.7],
+  [X, XT, 'own old', 0, 0, 0.9],
+  [X, GA, 'ga one', 1, 1, 0.1],
+  [X, GB, 'gb red', 1, 0, 0.9],
+  [X, GB, 'gb green', 1, 1, 0.3]
+];
+const W0 = {};
+function plant(root) {
+  Object.keys(SIZES).forEach(function (f) {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), 'x'.repeat(SIZES[f]));
+  });
+  const dbFile = path.join(root, 'testicle.db');
+  const db = new DatabaseSync(dbFile);
+  SCHEMA.forEach(function (s) { db.exec(s); });
+  [[X, 'hx', 0, 1], [Y, 'hy', 0, 0], [Z, 'hz', 0, 0], [V, 'hv', 1, 0], [W, 'hw', 0, 0], [LONE, 'hl', 0, 0]].forEach(function (r) {
+    db.prepare('INSERT INTO script (name, hash, changed, browserOnly, nodeOnly) VALUES (?, ?, 1, ?, ?)').run(r[0], r[1], r[2], r[3]);
+  });
+  [[X, XT, 'hxt'], [X, GA, 'hga'], [X, GB, 'hgb']].forEach(function (r) {
+    db.prepare("INSERT INTO suite (script, suite, hash, changed) VALUES (?, ?, ?, 1)").run(r[0], r[1], r[2]);
+  });
+  [[X, Z], [Y, X]].forEach(function (d) { db.prepare('INSERT INTO dependency (script, requires) VALUES (?, ?)').run(d[0], d[1]); });
+  TESTS.forEach(function (t) {
+    db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, severity) VALUES (?, ?, ?, ?, ?, 1, ?)').run(t[0], t[1], t[2], t[3], t[4], t[5]);
+  });
+  db.close();
+  return dbFile;
+}
+function recordPath(root, script) {
+  return path.join(root, path.posix.dirname(script), 'test', path.posix.basename(script, '.js') + '.json');
+}
+function readRecord(root, script) { return JSON.parse(fs.readFileSync(recordPath(root, script), 'utf8')); }
+function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+const byTitle = function (list, title) { return (list || []).filter(function (t) { return t && t.title === title; })[0]; };
+const withDb = async function (fn) {
+  const db = new DatabaseSync(W0.dbFile, { readOnly: true });
+  try { return await fn(db); } finally { db.close(); }
+};
+const factFor = async function (script) {
+  if (!W0.mod) return null;
+  return withDb(function (db) { return W0.mod.factOf(db, script, W0.root); });
+};
+
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/app/testicle/job/publishData/scriptRecord'), { recursive: true, force: true }); } catch (e) {  } });
+
+test.run('the module is there and hands out factOf and writeRecord', 0.2, function () {
+  if (!fs.existsSync(path.join(RUN, SUBJECT))) return false;
+  W0.mod = S.requireScript(SUBJECT);
+  return (typeof W0.mod.factOf === 'function' && typeof W0.mod.writeRecord === 'function') || false;
+}, test.limit.quick);
+test.run('a scratch run root holds planted files and a planted testicle.db', 0.2, function () {
+  W0.root = tempFolder('spirit/app/testicle/job/publishData/scriptRecord/world');
+  W0.dbFile = plant(W0.root);
+  return fs.existsSync(W0.dbFile) || false;
+}, test.limit.quick);
+test.run('factOf holds scriptFile, reds, browser, node, requires, requiredBy, testFile, tests and generalTests', 0.2, async function () {
+  const f = await factFor(X);
+  return !!f && ['scriptFile', 'reds', 'browser', 'node', 'requires', 'requiredBy', 'testFile', 'tests', 'generalTests'].every(function (k) { return k in f; });
+}, test.limit.quick);
+test.run('factOf: scriptFile names the script, carries the hash testicle holds and its size in bytes', 0.2, async function () {
+  const f = await factFor(X);
+  return !!f && !!f.scriptFile && f.scriptFile.name === X && f.scriptFile.hash === 'hx' && f.scriptFile.size === SIZES[X];
+}, test.limit.quick);
+test.run('factOf: reds is the number of its current red tests, whichever suite holds them', 0.2, async function () {
+  const f = await factFor(X);
+  return !!f && f.reds === 2;
+}, test.limit.quick);
+test.run('factOf: a script that loads on node only has node true and browser false', 0.2, async function () {
+  const f = await factFor(X);
+  return !!f && f.node === true && f.browser === false;
+}, test.limit.quick);
+test.run('factOf: a script that loads in a page only has browser true and node false', 0.2, async function () {
+  const f = await factFor(V);
+  return !!f && f.browser === true && f.node === false;
+}, test.limit.quick);
+test.run('factOf: a script that loads in both has both true', 0.2, async function () {
+  const f = await factFor(W);
+  return !!f && f.browser === true && f.node === true;
+}, test.limit.quick);
+test.run('factOf: requires lists what the script requires', 0.2, async function () {
+  const f = await factFor(X);
+  return !!f && same(f.requires, [Z]);
+}, test.limit.quick);
+test.run('factOf: requiredBy lists the scripts that require it', 0.2, async function () {
+  const f = await factFor(X);
+  return !!f && same(f.requiredBy, [Y]);
+}, test.limit.quick);
+test.run('factOf: a script nothing requires and requiring nothing has both lists empty', 0.2, async function () {
+  const f = await factFor(LONE);
+  return !!f && same(f.requires, []) && same(f.requiredBy, []);
+}, test.limit.quick);
+test.run('factOf: testFile carries the hash testicle holds for the script\'s own test and its size in bytes', 0.2, async function () {
+  const f = await factFor(X);
+  return !!f && !!f.testFile && f.testFile.hash === 'hxt' && f.testFile.size === SIZES[XT];
+}, test.limit.quick);
+test.run('factOf: tests holds the own suite\'s current tests, each with title, green and severity', 0.2, async function () {
+  const f = await factFor(X);
+  const g = byTitle(f && f.tests, 'own green');
+  const r = byTitle(f && f.tests, 'own red');
+  return !!f && f.tests.length === 2 && !!g && g.green === true && g.severity === 0.2 && !!r && r.green === false && r.severity === 0.7;
+}, test.limit.quick);
+test.run('factOf: a test that is no longer current is left out', 0.2, async function () {
+  const f = await factFor(X);
+  return !!f && !byTitle(f.tests, 'own old');
+}, test.limit.quick);
+test.run('factOf: generalTests holds one entry per general suite, never the own one', 0.2, async function () {
+  const f = await factFor(X);
+  const names = ((f && f.generalTests) || []).map(function (g) { return g.name; }).sort();
+  return !!f && same(names, [GA, GB].sort());
+}, test.limit.quick);
+test.run('factOf: each general suite carries its hash, its size and its tests in the same form', 0.2, async function () {
+  const f = await factFor(X);
+  const b = ((f && f.generalTests) || []).filter(function (g) { return g.name === GB; })[0];
+  const red = byTitle(b && b.tests, 'gb red');
+  return !!b && b.hash === 'hgb' && b.size === SIZES[GB] && b.tests.length === 2 && !!red && red.green === false && red.severity === 0.9;
+}, test.limit.quick);
+test.run('factOf: a script with no general suite has an empty generalTests', 0.2, async function () {
+  const f = await factFor(LONE);
+  return !!f && same(f.generalTests, []);
+}, test.limit.quick);
+
+const SPEC = { title: 'x', paragraph: 'what x is', detail: [{ title: 'y', paragraph: 'a part' }] };
+const FACT = { scriptFile: { name: X, hash: 'hx', size: 11 }, reds: 2 };
+const GAPS = { documentationJudged: { runs: [] } };
+const write = async function (script, parts) { return W0.mod.writeRecord(W0.root, script, parts); };
+test.run('writeRecord writes spec, fact and gaps as the three roots of the script\'s test json', 0.2, async function () {
+  if (!W0.mod) return false;
+  await write(X, { spec: SPEC, fact: FACT, gaps: GAPS });
+  const r = readRecord(W0.root, X);
+  return same(Object.keys(r).sort(), ['fact', 'gaps', 'spec']) && same(r.spec, SPEC) && same(r.fact, FACT) && same(r.gaps, GAPS);
+}, test.limit.quick);
+test.run('writeRecord given only fact leaves the spec and gaps already there as they are', 0.2, async function () {
+  if (!W0.mod) return false;
+  await write(X, { fact: { scriptFile: { name: X, hash: 'hx2', size: 11 }, reds: 0 } });
+  const r = readRecord(W0.root, X);
+  return r.fact.scriptFile.hash === 'hx2' && same(r.spec, SPEC) && same(r.gaps, GAPS);
+}, test.limit.quick);
+test.run('writeRecord given a fact with one key, exposed, keeps the other keys of the fact already there', 0.2, async function () {
+  if (!W0.mod) return false;
+  await write(X, { fact: FACT });
+  await write(X, { fact: { exposed: ['create', 'refresh'] } });
+  const r = readRecord(W0.root, X);
+  return same(r.fact.exposed, ['create', 'refresh']) && same(r.fact.scriptFile, FACT.scriptFile) && r.fact.reds === FACT.reds;
+}, test.limit.quick);
+test.run('writeRecord given a fact key already there replaces that key and no other', 0.2, async function () {
+  if (!W0.mod) return false;
+  await write(X, { fact: { reds: 9 } });
+  const r = readRecord(W0.root, X);
+  return r.fact.reds === 9 && same(r.fact.exposed, ['create', 'refresh']) && same(r.fact.scriptFile, FACT.scriptFile);
+}, test.limit.quick);
+test.run('writeRecord leaves any other root of the file as it is', 0.2, async function () {
+  if (!W0.mod) return false;
+  const p = recordPath(W0.root, X);
+  const held = JSON.parse(fs.readFileSync(p, 'utf8'));
+  held.documentationJudged = { runs: [{ hash: 'old' }] };
+  fs.writeFileSync(p, JSON.stringify(held, null, 2) + '\n');
+  await write(X, { fact: FACT });
+  const r = readRecord(W0.root, X);
+  return same(r.documentationJudged, { runs: [{ hash: 'old' }] }) && same(r.fact.scriptFile, FACT.scriptFile) && r.fact.reds === FACT.reds;
+}, test.limit.quick);
+test.run('writeRecord creates the file for a script that has none, with only the parts given', 0.2, async function () {
+  if (!W0.mod) return false;
+  await write(LONE, { fact: FACT });
+  return fs.existsSync(recordPath(W0.root, LONE)) && same(Object.keys(readRecord(W0.root, LONE)), ['fact']);
+}, test.limit.quick);
+test.run('writeRecord writes nothing when the bytes would be the same', 0.2, async function () {
+  if (!W0.mod) return false;
+  const p = recordPath(W0.root, X);
+  await write(X, { spec: SPEC, fact: FACT, gaps: GAPS });
+  const old = new Date(Date.now() - 3600000);
+  fs.utimesSync(p, old, old);
+  const before = fs.statSync(p).mtimeMs;
+  await write(X, { spec: SPEC, fact: FACT, gaps: GAPS });
+  return fs.statSync(p).mtimeMs === before;
+}, test.limit.quick);
+test.run('writeRecord writes again when a part has changed', 0.2, async function () {
+  if (!W0.mod) return false;
+  const p = recordPath(W0.root, X);
+  const old = new Date(Date.now() - 3600000);
+  fs.utimesSync(p, old, old);
+  const before = fs.statSync(p).mtimeMs;
+  await write(X, { fact: { scriptFile: { name: X, hash: 'hx3', size: 11 }, reds: 1 } });
+  return fs.statSync(p).mtimeMs !== before && readRecord(W0.root, X).fact.reds === 1;
+}, test.limit.quick);

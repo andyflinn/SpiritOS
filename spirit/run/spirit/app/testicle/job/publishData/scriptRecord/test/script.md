@@ -1,0 +1,23 @@
+# spirit/app/testicle/job/publishData/scriptRecord/script.js — its own test
+
+The record of one script, test/script.json (goal/G49.60, issue 2; Andy: *"./test/script.json has 3 root members. it is the serialized and published version of everything we know about a script"*, *"spec:{} ... fact:{} all facts enumerated ... gaps:{} what the file currently holds, moved one key deeper"*). cw names the module and its two functions: `factOf(db, script, run)` builds fact from testicle's database and the files, `writeRecord(run, script, parts)` merges the parts it is given into the script's `test/script.json`. A scratch run root holds planted files and a planted testicle.db; nothing of the real tree is read or written.
+
+## factOf
+
+- Given an open database and the run root, it gives the fact of one script: scriptFile, reds, browser, node, requires, requiredBy, testFile, tests and generalTests (exposed is written by the classifier, never built here: Andy, *"the classifier can write that into script.json"*).
+- scriptFile names the script, carries the hash testicle holds for it and its size in bytes.
+- reds is the number of its current red tests, whichever suite holds them.
+- A script that loads on node only has node true and browser false, one that loads in a page only the reverse, one that loads in both has both true.
+- requires lists what the script requires, requiredBy the scripts that require it; a script with neither has both lists empty.
+- testFile carries the hash testicle holds for the script's own test and its size in bytes.
+- tests holds the own suite's current tests, each with title, green and severity; a test no longer current is left out.
+- generalTests holds one entry per general suite that judges the script, never the own one; each carries its name, hash and size, and its tests in the same form; a script with none has an empty list.
+
+## writeRecord
+
+- It writes spec, fact and gaps as the three roots of the script's test json, `<folder>/test/<name>.json`.
+- Given only some parts, it leaves the others already there as they are.
+- Given a fact with some keys, it keeps the other keys of the fact already there (the classifier's exposed beside publishData's rest) and replaces only the keys given.
+- It leaves any other root of the file as it is.
+- It creates the file for a script that has none, with only the parts given.
+- It writes nothing when the bytes would be the same, and writes again when a part has changed.
