@@ -220,3 +220,8 @@ No run is asked of it, so nothing is measured, committed or pushed.
 
 A real run reported *"testState not written: database is locked"* and went on without the test pages. With the database held in a
 write for four seconds, a look still writes `testState.json`.
+
+## goal/G49.65, Q3: the front page speaks of cognitive gaps
+
+Andy: *"absolutely, i think that giving our cognitive concepts some air time shift the perception of of SpiritOS correctly."*
+The README of a platform says a sentence about cognitive gaps.

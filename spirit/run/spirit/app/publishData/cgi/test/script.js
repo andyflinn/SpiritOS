@@ -475,6 +475,9 @@ test.run('the outstanding issues the README counts leave the cognitive reds out'
   if (!SUM) return false;
   return issuesIn(SUM[ISSUES_AT]) === PLANTED_TESTS.filter(function (r) { return r[3] === 0 && !isCog(r[1]); }).length || false;
 }, test.limit.quick);
+test.run('the README says a sentence about cognitive gaps', 0.6, function () {
+  return /cognitive[^\n]*\./i.test(readmeMd) || false;
+}, test.limit.quick);
 test.run('the sixth Summary bullet names the leading module, a script of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;
   if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 5 || false;
