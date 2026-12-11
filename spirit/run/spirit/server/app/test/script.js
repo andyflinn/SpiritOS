@@ -373,80 +373,6 @@ function codeFiles(dir, out) {
 
 
 function gateSection() {
-  const SHAPES = {
-    'one string': { name: '' },
-    'a string and a number': { id: '', n: 0 },
-    'three of three types': { id: '', on: false, n: 0 },
-    'four, an array among them': { id: '', tags: [''], on: false, n: 0 },
-    'five, an object among them': { id: '', text: '', version: 0, on: false, opts: { a: '' } },
-    'one nested two deep': { id: '', where: { path: '', depth: 0 } },
-  };
-  const KINDS = ['string', 'number', 'boolean', 'null', 'object', 'array', 'missing', 'extraneous'];
-  function valueOf(kind) {
-    return kind === 'string' ? 'garbage' : kind === 'number' ? 12345 : kind === 'boolean' ? true : kind === 'null' ? null
-      : kind === 'object' ? { x: 1 } : kind === 'array' ? ['x'] : undefined;
-  }
-  function kindOf(v) { return v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'object' ? 'object' : typeof v; }
-  function own(v) { return Array.isArray(v) ? [own(v[0])] : v && typeof v === 'object' ? Object.keys(v).reduce(function (o, k) { o[k] = own(v[k]); return o; }, {}) : v; }
-  function made(shape, set) {
-    const out = own(shape);
-    Object.keys(set).forEach(function (k) {
-      const kind = set[k];
-      if (kind === 'missing') delete out[k];
-      else if (kind === 'extraneous') out[k + 'Extra'] = 'garbage';
-      else out[k] = valueOf(kind);
-    });
-    return out;
-  }
-  function garbage(shape, set) { return Object.keys(set).some(function (k) { return set[k] === 'missing' || set[k] === 'extraneous' || set[k] !== kindOf(shape[k]) || set[k] === 'object'; }); }
-  let asks = 0;
-  function judge(title) {
-    const A = subject();
-    const shape = SHAPES[title];
-    const keys = Object.keys(shape);
-    const wrong = [];
-    let n = 0;
-    function ask(set) {
-      n += 1;
-      const passed = A.matches(shape, made(shape, set));
-      const should = !garbage(shape, set);
-      if (passed !== should) wrong.push(set);
-    }
-    ask({});
-    keys.forEach(function (k) { KINDS.forEach(function (kind) { const s = {}; s[k] = kind; ask(s); }); });
-    keys.forEach(function (k1, i) { keys.slice(i + 1).forEach(function (k2) {
-      KINDS.forEach(function (a) { KINDS.forEach(function (b) { const s = {}; s[k1] = a; s[k2] = b; ask(s); }); });
-    }); });
-    if (keys.length <= 3) {
-      (function every(i, s) {
-        if (i === keys.length) { ask(Object.assign({}, s)); return; }
-        KINDS.forEach(function (kind) { s[keys[i]] = kind; every(i + 1, s); });
-        delete s[keys[i]];
-      }(0, {}));
-    }
-    keys.filter(function (k) { return kindOf(shape[k]) === 'object'; }).forEach(function (k) {
-      Object.keys(shape[k]).forEach(function (inner) { KINDS.forEach(function (kind) {
-        n += 1;
-        const args = own(shape);
-        if (kind === 'missing') delete args[k][inner];
-        else if (kind === 'extraneous') args[k][inner + 'Extra'] = 'garbage';
-        else args[k][inner] = valueOf(kind);
-        const should = kind !== 'missing' && kind !== 'extraneous' && kind === kindOf(shape[k][inner]);
-        if (A.matches(shape, args) !== should) wrong.push(args);
-      }); });
-    });
-    asks += n;
-    return !wrong.length || false;
-  }
-  test.run('a request of one string (name): its own value passes and every garbage one is refused', 0.2, function () { return judge('one string'); }, test.limit.quick);
-  test.run('a request of a string and a number (id, n): its own value passes and every garbage one is refused', 0.2, function () { return judge('a string and a number'); }, test.limit.quick);
-  test.run('a request of three of three types (id, on, n): its own value passes and every garbage one is refused', 0.2, function () { return judge('three of three types'); }, test.limit.quick);
-  test.run('a request of four, an array among them (id, tags, on, n): its own value passes and every garbage one is refused', 0.2, function () { return judge('four, an array among them'); }, test.limit.quick);
-  test.run('a request of five, an object among them (id, text, version, on, opts): its own value passes and every garbage one is refused', 0.2, function () { return judge('five, an object among them'); }, test.limit.quick);
-  test.run('a request of one nested two deep (id, where): its own value passes and every garbage one is refused', 0.2, function () { return judge('one nested two deep'); }, test.limit.quick);
-  test.run('every permutation of the listed argument kinds was thrown at it, in more than a thousand asks', 0.2, function () {
-    return asks > 1000 || false;
-  }, test.limit.quick);
   const G = { accepted: [], r: null };
   test.run('a verb with an accepts() of its own is asked that alone: garbage it lets through reaches its handler', 0.2, async function () {
     const A = subject();
@@ -720,6 +646,23 @@ function ownPart() {
     if (noServer()) return false;
     return posts.length - before <= 3 || false;
   }, test.limit.quick);
+
+  test.run('leave ends the process only once what was published has reached the subscribers', 0.4, async function () {
+    if (noServer()) return false;
+    const real = process.exit;
+    let left = false;
+    process.exit = function () { left = true; };
+    try {
+      gate.held = true;
+      O.A.publish(row(item(10)));
+      O.A.leave(0);
+      await tick(300);
+      const waited = !left;
+      release();
+      await tick(800);
+      return (waited && left) || false;
+    } finally { process.exit = real; }
+  }, test.limit.slow, { why: 'it holds a delivery and waits for the process to be let go' });
 
   let again = null;
   test.run('dropped by a refused delivery, it subscribes again and is handed the rows it missed', 0.2, async function () {

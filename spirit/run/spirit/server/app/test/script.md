@@ -99,21 +99,16 @@ stream"); Desk and deskClient move onto it.
 
 ## The shared gate (asserted, the test's first section)
 
-- **The shared gate, every permutation, in memory** (goal/G41.30; the box: *"Test the shared gate once, in full.
-  appServer's one check guards every verb with a request shape. Every permutation is thrown at that check directly, in
-  memory: thousands a second, no network."*). `matches(request, args)`, the check `route()` asks for every verb without
-  a check of its own, is given request shapes of one to five keys (string, number, boolean, array, object) and one nested
-  two deep. Each key gets each of the box's kinds (*"EVERY javascript object type ... PLUS: "missing" and
-  "extraneous""*): JSON.parse's six types, the key missing, an extraneous key beside it; then every pair of keys in every
-  pair of kinds (*"Pairs, not every combination"*), and every combination where a shape has 3 keys or fewer; a nested
-  shape's inner keys each kind too. The shape's own value passes; every other is refused. The asks are counted and said,
-  and must be more than 1000.
 - **A verb with a check of its own skips the gate**: `route()` asks its `accepts()` alone, so garbage it lets through
-  reaches its handler; a verb with none is refused that garbage `no-such-argument`.
+  reaches its handler; a verb with none takes no argument and is refused that garbage `no-such-argument` (goal/G49.68).
+
+## Leaving (goal/G49.68)
+
+- `leave` ends the process only once what was published has reached the subscribers.
 
 ## What its test must try to break
 
-- The gate letting an extra key through, or a value of another type.
+- A verb with no check of its own taking an argument.
 - A branch path written anywhere but `branchPath`, or a `<name>.branch` folder left.
 - A delivery that is not an array, or one peerPost per backed-up row.
 - A subscribe again answered with a bootstrap, a cache swept by it, missed rows not handed, a row naming another key
