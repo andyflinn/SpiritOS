@@ -454,7 +454,8 @@
       busy = true;
       send(job.verb, job.args).then(job.resolve, job.reject).then(finish);
     }
-    function ask() { again = true; pump(); }
+    var asked = false;
+    function ask() { asked = true; again = true; pump(); }
     function lend(verb, args) {
       return new Promise(function (resolve, reject) { lent.push({ verb: verb, args: args || {}, resolve: resolve, reject: reject }); pump(); });
     }
@@ -694,6 +695,7 @@
     };
     paintField();
     if (o.data) draw();
+    if (!dropdown && asks) setTimeout(function () { if (live && !asked) ask(); }, 0);
     return self;
   }
 
