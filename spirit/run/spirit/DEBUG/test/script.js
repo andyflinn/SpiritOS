@@ -379,7 +379,7 @@ test.run('the node\'s list of verbs shows the built-in DEBUG, listener, remote a
 
 test.run('each entry that breaks the shape is refused with a code: a 4xx, never accepted, a 5xx or a handler failed', 0.8, async function () {
   if (!node || !node.up) return false;
-  tree = ((await SPIRIT.requireScript('spirit/app/testicle/script.js')) || {}).verbs || {};
+  tree = Object.assign({}, ((await SPIRIT.requireScript('spirit/app/testicle/script.js')) || {}).verbs, ((await SPIRIT.requireScript('spirit/server/app/verbs/script.js')) || {}).verbs);
   kept = function (entry) {
     const spec = tree[String(entry.call || '').slice(TESTICLE.length + 1)];
     const a = entry.args;
