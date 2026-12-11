@@ -1,0 +1,83 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/object/responseFormat/script.js",
+        "hash": "2414faa32de34215c55094b852a5439adce20a492addbdbe4a4ffbf1a3db376e",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796948272479,
+          "executionTime": 26369,
+          "tokensIn": 2106,
+          "tokensOut": 1116
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says the load test checks the member type only; the test also requires defaultValue and ruleDescription to be functions, and the doc does not mention them.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function'"
+          },
+          {
+            "sentence": "ruleDescription is exposed by the script, but its returned text is never tested (only typeof function) and the doc does not describe it.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "ruleDescription: function () { return 'a response format: its type, a word, json_object for a reply in JSON'; }"
+          },
+          {
+            "sentence": "There are no tests with garbage arguments such as null, an array, undefined, or a number. The no-object case is only tested with a string, and the doc does not say so.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "!!fault('json_object')"
+          },
+          {
+            "sentence": "isValid is exposed by the script but is never called directly by the tests or documented. Its error messages are untested. Its null and array branches are not provoked.",
+            "severity": 0.4,
+            "confidence": 0.55,
+            "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');"
+          },
+          {
+            "sentence": "The three refusals are bundled in one test with &&, so a failure does not show which refusal failed. The test does not check the error messages, and the doc does not mention this sloppiness.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "!!fault({ type: 1 }) && !!fault({}) && !!fault({ type: 'json_object', zzExtra: 1 }) && !!fault('json_object')"
+          },
+          {
+            "sentence": "Nothing in the doc or the tests verifies that the type word is restricted to json_object. Any word passes isValid, and the script does not check the value of type itself. Only the word member type is delegated.",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "members: {\"type\": \"spirit/type/string/word/script.js\"}"
+          },
+          {
+            "sentence": "The test passes the defaultValue test only because it passes the check. The test does not verify that defaultValue returns exactly {type:'json_object'}, and the doc does not say what the default is.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "defaultValue: function () { return { type: 'json_object' }; }"
+          },
+          {
+            "sentence": "The members export is not documented as part of the interface. The script also takes a root parameter that is unused (dead code).",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "The doc claims the tests judge via spirit.checkArgs. The tests use LOADER.checkArgs and never call the script's isValid directly. The doc's wording of a 'missing type' refusal depends on the loader, which is not verified in this script.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "judged by the one argument check, spirit.checkArgs"
+          },
+          {
+            "sentence": "The doc does not mention that the tests carry weights (0.2, 0.4, 0.4) or time limits (test.limit.quick), nor does it name the test titles.",
+            "severity": 0.15,
+            "confidence": 0.3,
+            "quote": "0.4, function () {"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/string/descriptionSelect/script.js",
+        "hash": "ff10214d9b0b5d55eb179891503d4da2a10e44bf167f82ed64aea255a69c9de1",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796948333246,
+          "executionTime": 15980,
+          "tokensIn": 2526,
+          "tokensOut": 3626
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "MAX_BYTES is declared but never read; it is dead code and the doc does not mark it for removal.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "MAX_BYTES: 128,"
+          },
+          {
+            "sentence": "defaultValue is exposed but no test calls it and the spec does not state what it returns.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "defaultValue: function () { return ''; },"
+          },
+          {
+            "sentence": "The test never passes garbage arguments such as undefined, null, NaN, arrays, functions or numbers beyond 5 and {}.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "return ['a'.repeat(129), '   ', 5, {}].every(throws) || false;"
+          },
+          {
+            "sentence": "The 'not loaded yet' error path in isValid is never exercised by any test.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!D) no('a description select needs spirit.type.string.description, not loaded yet');"
+          },
+          {
+            "sentence": "A rejected description load is silently swallowed, leaving DESC null with no error and no doc mention.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "function () {  }"
+          },
+          {
+            "sentence": "The asynchronous path that assigns DESC from a promise is undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (askedDESC && typeof askedDESC.then === 'function') askedDESC.then(function (m) { DESC = m; }, function () {  });"
+          },
+          {
+            "sentence": "The fallback text 'a description' in ruleDescription when the description module is missing is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "(D ? D.ruleDescription() : 'a description')"
+          },
+          {
+            "sentence": "isValid(undefined) and isValid(null) behaviour is neither tested nor documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (v === '') return true;"
+          },
+          {
+            "sentence": "The throws helper accepts any Error instance, so the test does not verify the error comes from the description rule rather than another failure.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+          },
+          {
+            "sentence": "The doc claims the file is judged by spirit/testicle/test/any/typeRules, but this test file never invokes typeRules.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const test = LOADER.requireScript('spirit/testicle/testReport/script.js');"
+          },
+          {
+            "sentence": "The 'exists and loads' test silently sets T to null on any load error, hiding failures.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+          },
+          {
+            "sentence": "MAX_BYTES is exported on module.exports but the doc's 'What it is' lists only defaultValue, isValid and ruleDescription.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+          },
+          {
+            "sentence": "The 128-byte limit is not enforced by this script; the doc's 'description, 128 bytes' framing hides that the limit lives in the sibling, and the test does not check MAX_BYTES.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "MAX_BYTES: 128,"
+          },
+          {
+            "sentence": "The 'exists' test checks only that T is an object, not that its three functions exist.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return (!!T && typeof T === 'object') || false;"
+          },
+          {
+            "sentence": "The description() guard that returns null unless isValid is a function has no test and the doc does not describe it.",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "function description() { return DESC && typeof DESC.isValid === 'function' ? DESC : null; }"
+          },
+          {
+            "sentence": "The test for '   ' and 5 depends on the sibling description's behaviour, but the doc asserts the rejection as this type's own rule without saying so.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "['a'.repeat(129), '   ', 5, {}]"
+          },
+          {
+            "sentence": "The claim that this type takes the place of lineSelect, which went with line.js, is unverified by any test.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "It takes the place of lineSelect, which went with line.js."
+          },
+          {
+            "sentence": "The 128-byte boundary is tested only with the string 'a'.repeat(128) and 'a'.repeat(129), with no multibyte case, though the doc speaks of bytes.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "'a'.repeat(128)"
+          },
+          {
+            "sentence": "Errors thrown by the description module when given non-string inputs are passed through unchanged, and the doc does not state this.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "return D.isValid(v);"
+          },
+          {
+            "sentence": "The redundant '|| false' guards in tests mask undefined results instead of asserting them, which is sloppy testing not documented.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "return T.ruleDescription() === 'empty for all, else ' + sib.ruleDescription() || false;"
+          },
+          {
+            "sentence": "The doc says it is an object of static functions, yet the script exposes a shared mutable DESC dependency that changes after load.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var DESC = null;"
+          },
+          {
+            "sentence": "Reachability: the root-level window/globalThis branch is an untested export path not mentioned in the doc.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "The doc's goal/G48.4, Q22 and Andy quotations are project references not verified by any test.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "(goal/G48.4, Q22; Andy: \"isn't description enough?\""
+          },
+          {
+            "sentence": "The script's exported object is mutable, and the doc does not say the functions are protected or static.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "module.exports = T;"
+          },
+          {
+            "sentence": "The test does not verify the return value of isValid is exactly boolean for descriptions beyond the listed samples, only with === true on three values.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return T.isValid(v) === true;"
+          }
+        ]
+      }
+    ]
+  }
+}

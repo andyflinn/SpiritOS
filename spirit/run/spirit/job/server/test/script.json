@@ -3,6 +3,161 @@
     "runs": [
       {
         "script": "spirit/job/server/script.js",
+        "hash": "aa52d230b3a9d43c2422e9fd90a4d4397785ebc4182351867d99db31aec5f82b",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796948184193,
+          "executionTime": 18239,
+          "tokensIn": 6576,
+          "tokensOut": 3967
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec says get answers 'log and data', but the script's jobPlain deletes data, and the test asserts no data, so the spec is untrue about the script and test.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "get (`get.json`): `{ ok, key, job }`, the job with its id, kind, status, createdAt, updatedAt, log and data, no type"
+          },
+          {
+            "sentence": "The 'already-running' refusal branch is reachable through the verb but has no test and is not documented.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "e.refusal === 'already-running'"
+          },
+          {
+            "sentence": "No test sends garbage arguments (malformed JSON body, non-string or missing id) to get, cancel or delete.",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "const job = jobs.cancelJob(String((body && body.id) || ''));"
+          },
+          {
+            "sentence": "jobPlain removes every key starting with '_' and deletes data and app; this filtering is not documented in the spec.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "Object.keys(out).filter(function (k) { return k.charAt(0) === '_'; }).forEach(function (k) { delete out[k]; });"
+          },
+          {
+            "sentence": "No test sends malformed JSON to any verb, so bodyRefused's path is untested.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "}).catch(function (e) { bodyRefused(req, res, e); });"
+          },
+          {
+            "sentence": "The 400 test only sends an object; invalid JSON strings and lists containing non-strings are untested, though the spec requires a JSON list of strings.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "args = body.args ? JSON.parse(String(body.args)) : []; } catch (e) { args = null; }"
+          },
+          {
+            "sentence": "The cgi process-not-included test silently returns false when no cgi app exists, a sloppy test not documented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (!one) return false;"
+          },
+          {
+            "sentence": "The 201 success path of create (jobPlain of a started job) is never exercised by any test, and the doc does not mark it as unreachable or due for removal, though it says no job is started.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "json(res, 201, jobPlain(job));"
+          },
+          {
+            "sentence": "Cancel of a job that has ended, or of a non-permanent job, is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (!job) { notFound(res, 'Not found'); return; }"
+          },
+          {
+            "sentence": "Several tests return false silently when a prerequisite (running job, first item) is missing, masking failures; not documented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!W.running) return false;"
+          },
+          {
+            "sentence": "The spec claims search is a bounded list, but the test only checks that 'more' is boolean; the bound is unverified.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "typeof r.body.more === 'boolean'"
+          },
+          {
+            "sentence": "Non-refusal errors from startJob are rethrown and fall to bodyRefused; this path is untested and undocumented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "throw e;"
+          },
+          {
+            "sentence": "The delete-of-ended-job test depends on the earlier cancel having run, an ordering dependency not documented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (!was || ENDED.indexOf(was.status) === -1) return false;"
+          },
+          {
+            "sentence": "The script's reliance on node.proxyVerb and node.nodeSearches is not described in the doc, and their behaviour for garbage input is untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "'search': { handler: node.proxyVerb(function (b) { return node.nodeSearches.jobsSearch(b); }) },"
+          },
+          {
+            "sentence": "Verbs 'search' and 'get' take a body parsed by proxyVerb but no test sends non-object or empty bodies to them.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "node.nodeSearches.jobsGet(b)"
+          },
+          {
+            "sentence": "The 'not-a-process' and 'process-not-included' refusals are mapped via spiritErrors.byCode; the error-text mapping is not documented or tested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const known = spiritErrors.byCode(e.refusal);"
+          },
+          {
+            "sentence": "Delete refuses both not-found and not-yet-terminal jobs with the same 404 text; the test checks only the status, not the text.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "notFound(res, 'Not found, or job is not yet in a terminal state')"
+          },
+          {
+            "sentence": "The relay test checks only keys, not that relay answers have handlers or the same shape as on a node.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "same(Object.keys(got).sort(), node)"
+          },
+          {
+            "sentence": "The spec says 'the node sets request and reply' (G49.42) but neither the script nor the test verifies this placement; the claim is unverified in this file.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "no request or reply of its own: those are its <verb>.json's"
+          },
+          {
+            "sentence": "The test's 'a scratch node comes up' failure causes every node-dependent test to fail silently; the doc does not mention this dependency.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "if (!W.node || !W.node.up) return { status: 0, body: null, text: '' };"
+          },
+          {
+            "sentence": "The spec states the create refusal for another program and for non-app scripts, but the 'bash' test does not check the body's process field, and the script never sets it for these refusals.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "json(res, known.status, { ok: false, code: e.refusal, error: known.text, process: e.process });"
+          },
+          {
+            "sentence": "The test title 'each job search lists is labelled' is ungrammatical; the spec's label requirement is otherwise tested but the wording is sloppy.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "each job search lists is labelled with its id and its status"
+          },
+          {
+            "sentence": "The spec lists the verbs' request contract for cancel and delete as 'id', but the script also accepts body null silently; this tolerance is undocumented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "String((body && body.id) || '')"
+          }
+        ]
+      },
+      {
+        "script": "spirit/job/server/script.js",
         "hash": "8f253659f1c99f21a66cfb7f40d9862703fc50282a85dc98c0abae869289323d",
         "head": {
           "job": "identifyDocStaleness",

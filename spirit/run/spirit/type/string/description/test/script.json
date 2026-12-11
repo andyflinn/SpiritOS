@@ -1,0 +1,167 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/type/string/description/script.js",
+        "hash": "eeb0f1d727c1dade859b69f80f19c2ba4f8c83d14f8ca7725c77818351891a39",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796948317140,
+          "executionTime": 14889,
+          "tokensIn": 2446,
+          "tokensOut": 3486
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "ruleDescription is exported but has no test in the test file",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "ruleDescription: function () { return 'a description: a sentence..."
+          },
+          {
+            "sentence": "defaultValue is exported but has no test in the test file",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "defaultValue: function () { return \"not described yet\"; }"
+          },
+          {
+            "sentence": "The doc names the limit DESCRIPTION_MAX_BYTES, but the script exports MAX_BYTES",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "var MAX_BYTES = 128;"
+          },
+          {
+            "sentence": "Only the zero-width joiner 0x200D from the BAD ranges is tested; other invisible ranges are not",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "var BAD = [[0x0, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x200B, 0x200F], [0x2028, 0x202E], [0x2060, 0x2064], [0x2066, 0x206F], [0xFEFF, 0xFEFF]];"
+          },
+          {
+            "sentence": "Garbage arguments are tested only with 7 and null; undefined, objects, arrays, booleans, NaN are not tested",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "['', 'a'.repeat(129), 'a\\u200db', 7, null].every(throws)"
+          },
+          {
+            "sentence": "The exported MAX_BYTES constant is not documented in the doc file",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "MAX_BYTES: MAX_BYTES,"
+          },
+          {
+            "sentence": "Control characters (0x00-0x1F, 0x7F-0x9F) rejection is untested",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "test.run('isValid throws an error for \"\", \"a\".repeat(129), \"a\\\\u200db\", 7, null'"
+          },
+          {
+            "sentence": "The doc does not document defaultValue's returned value 'not described yet'",
+            "severity": 0.4,
+            "confidence": 0.75,
+            "quote": "defaultValue: function () { return \"not described yet\"; }"
+          },
+          {
+            "sentence": "Whitespace-only input is untested despite the emptiness rule after collapsing",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "if (!n) no('a description is not empty');"
+          },
+          {
+            "sentence": "Multibyte overflow (byte limit vs character count) is untested; only ASCII 129 chars tested",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "if (bytes(n) > MAX_BYTES) no('a description is at most ' + MAX_BYTES + ' bytes');"
+          },
+          {
+            "sentence": "NFC normalization and whitespace collapsing in words() are undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "function words(v) { return v.normalize('NFC').replace(/\\s+/g, ' ').trim(); }"
+          },
+          {
+            "sentence": "The doc does not document ruleDescription's returned text",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "ruleDescription: function () { return 'a description: a sentence, not empty, nothing invisible, at most 128 bytes'; }"
+          },
+          {
+            "sentence": "The error messages thrown are not verified by the test, which only checks instanceof Error",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "return e instanceof Error; } }"
+          },
+          {
+            "sentence": "The 128-byte boundary is not tested for multibyte characters",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "'a'.repeat(128)"
+          },
+          {
+            "sentence": "The doc omits the invisible-character set and the rule that invisible characters are rejected after normalization",
+            "severity": 0.3,
+            "confidence": 0.55,
+            "quote": "INVISIBLE.test(n)"
+          },
+          {
+            "sentence": "The doc claims defaultValue/ruleDescription are judged elsewhere, but this test does not verify them and the claim is not checked here",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "judged by\n`spirit/testicle/test/any/typeRules/script.js`"
+          },
+          {
+            "sentence": "The doc does not document the error messages or which error fires for which input",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function no(why) { throw new Error(why); }"
+          },
+          {
+            "sentence": "Doc says the test is './script.js' but the test file lives at spirit/testicle/testReport path",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "Its test: `./script.js`."
+          },
+          {
+            "sentence": "The first test's redundant require of spirit/script.js is unexplained and the existence check is only loosely verified",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); }"
+          },
+          {
+            "sentence": "The doc does not mention the UMD export pattern and the root/window/globalThis parameter",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+          },
+          {
+            "sentence": "The script depends on the global TextEncoder, an undocumented environment requirement",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
+          },
+          {
+            "sentence": "The doc claims isValid 'answers true' but the script returns true only after all checks, and no doc describes returning false for other input",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return true;\n    },"
+          },
+          {
+            "sentence": "The doc says the test judges 7 and null as throwing but does not state the isValid type rule for non-strings",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (typeof v !== 'string') no('a description is a string');"
+          },
+          {
+            "sentence": "The test's 'a\\u200db' literal in the doc is written with a double-backslash escape, which may be misread as a literal string rather than the zero-width character",
+            "severity": 0.1,
+            "confidence": 0.25,
+            "quote": "'a\\u200db'"
+          }
+        ]
+      }
+    ]
+  }
+}
