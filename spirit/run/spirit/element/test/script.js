@@ -675,10 +675,21 @@ test.after(stopAll);
     W4.bar = await barOf(CHAT);
     return W4.bar === 'dropdown' || false;
   }, test.limit.slow, { why: 'it opens a tile and waits 3 s for its bar' });
-  test.run('the dropdown is filled by remote, asked of chat\'s server with no argument', 0.2, async function () {
+  const fillAsks = async function () { return (await asked()).filter(function (b) { const j = parsed(b) || {}; return /(^|\.)remote$/.test(String(j.call || '')) && /chat/.test(String(j.call || '')) && !(j.args && j.args.id); }).length; };
+  test.run('opening the app asks its server no remote', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
-    return (await asked()).some(function (b) { const j = parsed(b) || {}; return /(^|\.)remote$/.test(String(j.call || '')) && /chat/.test(String(j.call || '')) && !(j.args && j.args.id); }) || false;
+    return (await fillAsks()) === 0 || false;
   }, test.limit.quick);
+  test.run('pressing the dropdown asks chat\'s server remote once, with no argument', 0.2, async function () {
+    if (W4.bar !== 'dropdown') return false;
+    const press = '(function () { var f = [].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(CHAT) + ') !== -1; })[0]; var b = f && f.querySelector("button[id$=\'field\']"); if (b) b.click(); return !!b; }())';
+    await c4.evaluate(press);
+    await sleep(1500);
+    const n = await fillAsks();
+    await c4.evaluate(press);
+    await sleep(500);
+    return n === 1 || false;
+  }, test.limit.slow, { why: 'it opens the dropdown, waits 1.5 s and closes it' });
   const barForm = function () { return '[].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(CHAT) + ') !== -1; })[0]'; };
   const fieldText = function () { return c4.evaluate('(function () { var f = ' + barForm() + '; var b = f && f.querySelector("button[id$=\'field\']"); return b ? String(b.textContent || "") : ""; }())'); };
   test.run('before any pick the dropdown\'s field names the server remote answers as current', 0.2, async function () {

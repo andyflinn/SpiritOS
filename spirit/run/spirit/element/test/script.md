@@ -68,7 +68,8 @@ apps that have a server"*; Andy: *"i understand that it touches the shared title
 Testicle (a server) and Starter (none) switched on, each opened from its tile on the face:
 
 - Testicle's title bar, the row form naming it, holds the shared search dropdown (a button whose id ends in field).
-- The page asks testicle's remote with no argument to fill it.
+- Opening the app asks its server no remote; pressing the dropdown asks remote once, with no argument (Andy, goal/G49.68:
+  *"the first search should be triggered when i activate the dropdown"*).
 - Before any pick, the field names the server remote answers as current (Andy: *"the selector dropdown on andy-wsl's desk finds \"Andy Flinn\" but won't accept the selection, the setting remains on \"WSL ANDY VSCode\""*).
 - Testicle's published remote row reaches the page's `spirit.required.spirit.data.testicle.remote`, naming the same current (Andy: *"all, agreed. spirit/client/script.js"*).
 - A remote row landing in `spirit.required.spirit.data.testicle.remote` is what the field then names.
