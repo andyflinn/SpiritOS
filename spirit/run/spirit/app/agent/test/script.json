@@ -3,6 +3,137 @@
     "runs": [
       {
         "script": "spirit/app/agent/script.js",
+        "hash": "4a66961af8dc7c6c9b6a1cdbc8d1ad22591043fad3bfe49cac1aad0154580b20",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796986367415,
+          "executionTime": 18004,
+          "tokensIn": 19571,
+          "tokensOut": 3797
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The temperature round-trip and refusal tests loop only over 'persona', so job temperature (add, set, search, get, migration) is never exercised, though the spec requires it.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "for (const kind of ['persona']) {"
+          },
+          {
+            "sentence": "The job temperature migration test is missing; only a persona table migration is checked, though the spec requires job and persona tables to get the column at start.",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "test.run('a persona table made before temperature gets the column at start, its rows kept, at -1'"
+          },
+          {
+            "sentence": "The spec says a job's add or set naming a model is refused, but no test calls job.add or job.set with a model.",
+            "severity": 0.75,
+            "confidence": 0.85,
+            "quote": "a job's add or set naming a model is refused"
+          },
+          {
+            "sentence": "The spec names the test as './api.js', but the test file is now test/script.js; the doc is untrue about the test file.",
+            "severity": 0.55,
+            "confidence": 0.85,
+            "quote": "Its test is `./api.js`"
+          },
+          {
+            "sentence": "The spec says naming provider is refused for both persona and job, but the only test refusing provider is persona.set; job and persona.add are untested.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.run('a persona naming a provider is refused', 0.2, async function () {"
+          },
+          {
+            "sentence": "The spec claims job.get and job.search never answer a model value left in an old job table and that nothing is migrated; no test checks this.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "`job.get` and `job.search` never answer\n  it, and nothing is migrated."
+          },
+          {
+            "sentence": "The temperature-refusal test checks only persona; the spec's refusal of 3, below 0 and non-numbers for jobs is unverified.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "for (const v of [3, 2.1, -0.5, -2, 'hot']) {"
+          },
+          {
+            "sentence": "The spec does not mention the removed providerOp and secret type folders, yet the test checks their removal.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "test.run('providerOp and secret are gone from spirit/type/string/'"
+          },
+          {
+            "sentence": "No garbage-argument test exists for persona.get, persona.delete, model.get, model.delete, or job verbs with unknown or malformed ids.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const agent = function (verb, args) { return call('spirit.app.agent.' + verb, args); };"
+          },
+          {
+            "sentence": "The spec says values and callback.args are open maps; the declares() check only tests keys and never verifies openness.",
+            "severity": 0.45,
+            "confidence": 0.65,
+            "quote": "`values` and `callback.args` are open maps"
+          },
+          {
+            "sentence": "The spec does not mention spirit.isAppPath, yet a test relies on it for the agent folder shape.",
+            "severity": 0.35,
+            "confidence": 0.6,
+            "quote": "test.run('spirit.isAppPath takes spirit/app/agent by its folders, with no agent.json in it'"
+          },
+          {
+            "sentence": "The spec says persona.set and job.set reject provider, but the persona.add refusal is untested and job.add is not checked.",
+            "severity": 0.35,
+            "confidence": 0.5,
+            "quote": "return (N.persona !== '' && refused(await agent('persona.set', { id: N.persona, provider: N.persona }))) || false;"
+          },
+          {
+            "sentence": "The script requires spirit/server/app/verbs/script.js as a side effect; the doc attributes subscribe/unsubscribe there but does not document this require chain.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "require('../../script.js').requireScript('spirit/server/app/verbs/script.js');"
+          },
+          {
+            "sentence": "The Jobs-tab test only checks a string absence in element/script.js and a folder absence, a weak check that could pass with the tab still rendered elsewhere.",
+            "severity": 0.3,
+            "confidence": 0.45,
+            "quote": "tabs.indexOf(\"name: 'job'\") === -1"
+          },
+          {
+            "sentence": "The verb-declaration test for job.run checks only that the description contains phrases; the spec's claim about 'into takes the wrapped reply' is verified by a loose regex only.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "/picks the model/i.test(d.description) && /wrapped reply/i.test(d.description)"
+          },
+          {
+            "sentence": "The useProbability and temperature types are referenced by path but their existence as spirit.type.number types is never checked by a test.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const PROB = 'spirit/type/number/probability/script.js';"
+          },
+          {
+            "sentence": "The spec does not document the test's use of a 15 second stand-in delay for the slow provider beyond 'a few seconds'.",
+            "severity": 0.2,
+            "confidence": 0.35,
+            "quote": "}, 15000); late.unref(); return; }"
+          },
+          {
+            "sentence": "The spec does not mention the 'fill' result for a provider that lists no chat api models; the no-chat-provider-left path is only tested for removal, not for the failed/refused answer.",
+            "severity": 0.3,
+            "confidence": 0.35,
+            "quote": "test.run('with no chat provider left, fill with nothing picked removes the gone models'"
+          },
+          {
+            "sentence": "The 'job.run takes what it takes today' test does not verify job.run's request fields beyond the declares check, leaving request shape loosely tested.",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "test.run('job.run takes what it takes today, and its description says agent picks the model and into takes the wrapped reply'"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/agent/script.js",
         "hash": "47e87342972ee6f71e9f959c00998e477c2089e09eed5f7ad28aba009bf5e6e1",
         "head": {
           "job": "identifyDocStaleness",

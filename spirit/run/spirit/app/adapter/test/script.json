@@ -3,6 +3,119 @@
     "runs": [
       {
         "script": "spirit/app/adapter/script.js",
+        "hash": "e79e63f47abb4db0a5421e6ad7e7e102c6ca3de63b58303dd23ea095224f6c86",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796986330375,
+          "executionTime": 35307,
+          "tokensIn": 13320,
+          "tokensOut": 1810
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says pipePathFor(root, name, platform) puts the door in spirit/state/<name>/, but the script puts it in the temp folder via tempFolder.doorPath. The test checks the temp folder and the doc contradicts it.",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "return spirit.requireScript('spirit/tempFolder/script.js').doorPath(rootDir, d);"
+          },
+          {
+            "sentence": "The doc claims a Windows pipe name of its own, but no test exercises the win32 branch of pipePathFor.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "'\\\\\\\\.\\\\pipe\\\\spirit-' + tag + '-app-'"
+          },
+          {
+            "sentence": "The doc does not mention the exported serve/registerOneShot/register/servers/served/apps API or the off switch. None are tested directly and they are undocumented.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "serve: function (name, on) {"
+          },
+          {
+            "sentence": "The exports createAppClient, DOOR_WAIT_MS, ANSWER_MAX and STATUS are undocumented and untested. This includes the STATUS map fallback and the error mapping.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "STATUS: STATUS,"
+          },
+          {
+            "sentence": "The test never sends garbage to ask(): non-object bodies, multiple keys, bad app names, and non-object verbs. The bad-request branches are neither tested nor documented.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "error('bad-request', { why: 'one app as {app: {verb: {args}}}' })"
+          },
+          {
+            "sentence": "The error paths are not provoked or documented: app-not-served, app-not-running when the pipe fails, handler-failed for a non-JSON answer, and refusals with bytes/max.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return error('handler-failed', { app: row.app, why: 'not JSON' });"
+          },
+          {
+            "sentence": "The already-running refusal for a second run is not documented as such, and the test only checks status >= 400, which is sloppy. The doc says refused at once, but the code returns the 'already-running' error whose status is unchecked.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "error('already-running', { app: row.app })"
+          },
+          {
+            "sentence": "The doc says the same answer through the relay is refused app-answer-too-large, but this is not tested. The doc admits it. The ANSWER_MAX bound for non-owner callers is unverified.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "Not tested here yet: the same answer asked through the relay is refused `app-answer-too-large`."
+          },
+          {
+            "sentence": "Caller headers (X-Spirit-Owner, Loopback, Caller, Label) are not documented and not tested directly. Only loopback owner is implied.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "h['X-Spirit-Loopback'] = '1'"
+          },
+          {
+            "sentence": "The register-time name refusals (reserved node branch names, invalid names, missing start function) are neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "refused, the name is a node branch"
+          },
+          {
+            "sentence": "The doc says a run in progress has no limit, but the script has no explicit logic for it and no test checks that it is never killed. The detach path only sets row.running and the LEAVE_MS kill timer is skipped.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "A run in progress has no limit."
+          },
+          {
+            "sentence": "The doc describes the one-shot app as spirit/app/<name>/<name>.js and api.js, but the test uses cgi/script.js and script.js verbs. The doc is stale about the files.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "spirit/app/<name>/<name>.js with the request"
+          },
+          {
+            "sentence": "The test 'appClient.js loads no app's api.js' is a sloppy regex check on the source, which strips comments with a regex. The test also names appClient.js while the file is adapter/script.js. The sloppiness is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "!/\\brequire(?:Script)?\\s*\\([^)]*\\bapi\\b/.test(own)"
+          },
+          {
+            "sentence": "The one-shot kill after LEAVE_MS and the queue serialisation are only partly tested through slow tests. The doc says 'after its limit' without giving the 30 s value. The 12 s DOOR_WAIT_MS startup polling is also undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const LEAVE_MS = 30000;"
+          },
+          {
+            "sentence": "The doc's test descriptions of the pipePathFor test (107 chars, determinism, temp folder, script.md mention) are not documented in the spec. The doc-checking test reads a script.md that the spec does not cover.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "the script.md of spirit/app/adapter documents the door name, pipePathFor and the 107 characters"
+          },
+          {
+            "sentence": "Code is duplicated between knock and runOnce (refusal and JSON parsing). The 'permanent' register path has an unused job field. Neither is documented.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "job: null"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/adapter/script.js",
         "hash": "33bcc666f1a9595ddb21edabedb472a19bdd4ee2e8d388e4b55745793e1ccf22",
         "head": {
           "job": "identifyDocStaleness",

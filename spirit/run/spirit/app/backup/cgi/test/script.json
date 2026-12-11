@@ -3,6 +3,113 @@
     "runs": [
       {
         "script": "spirit/app/backup/cgi/script.js",
+        "hash": "bacc5a8dd890f12b57e6fe787dcbcdc9079b079b7fff12cf2c467994c1e83c9c",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796986386597,
+          "executionTime": 31591,
+          "tokensIn": 9212,
+          "tokensOut": 1713
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The script skips nested `spirit/state` folders, and companion files (-wal, -shm, -journal). The doc does not mention these exclusions and the tests do not verify them",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (parts[i] === 'state' && parts[i - 1] === 'spirit') return;"
+          },
+          {
+            "sentence": "The companion files (-wal/-shm/-journal) are excluded in the script, but this is neither documented nor tested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const COMPANION = /-(wal|shm|journal)$/;"
+          },
+          {
+            "sentence": "The tree-wait timeout (60s, 'the node's tree never reached this run') and the failure 'the run broke' path are undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "reject(new Error('the node\\'s tree never reached this run'))"
+          },
+          {
+            "sentence": "The startup guards (missing --state or --node exit code 2) are undocumented and untested; no garbage-argument test",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "console.error('backup: no --state; the node that starts this names its state folder');"
+          },
+          {
+            "sentence": "The script exposes only `run`, but the doc never mentions that the SOURCE exclusion rules are tested; files under the node's own state folder (OWN) are skipped, and there is no doc or test for it",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (r === OWN || r.indexOf(OWN + '/') === 0) return;"
+          },
+          {
+            "sentence": "No test passes garbage arguments to run; the handler ignores arguments and the doc does not say so",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "handler: function () { setImmediate(copyOnce); return { started: true }; },"
+          },
+          {
+            "sentence": "The doc says the app's lastCheck/lastCopy are on the job, but the seen.json persistence (state across runs, .lastCopy) is undocumented and not directly tested; also swallowing write errors for seen.json is silent",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "try { fs.writeFileSync(SEEN_FILE, JSON.stringify(seen)); } catch (e) {  }"
+          },
+          {
+            "sentence": "The spec's goal box cites 'reads a config path that does not exist' and G-references that cannot be verified by the tests; no test for the node.json written in the backup folder (name and publicKey), undocumented in the spec",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "fs.writeFileSync(path.join(dest, 'node.json'), nodeJson);"
+          },
+          {
+            "sentence": "Plain-file copy failure (copyPlain) and the failure path are only tested for databases; the 'kept ... new copy did not open' message is used for any error, including plain-file errors, which is undocumented",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const what = 'kept ' + to + ': new copy did not open';"
+          },
+          {
+            "sentence": "The spec says state done 'failed with an error', but doesn't mention the 'running' state or the leave(0) process exit after each run; only partly tested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "tell('running', 'copying');"
+          },
+          {
+            "sentence": "The test for identity.json only checks the basename; the doc claim 'No identity.json is copied' is checked only loosely (a nested identity.json elsewhere is also excluded, undocumented)",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "name === 'identity.json'"
+          },
+          {
+            "sentence": "The fallback home (os.homedir()/.SpiritOS) when config lacks spiritHome is not tested; the test only checks nothing lands there",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return cfg.spiritHome ? String(cfg.spiritHome) : path.join(os.homedir(), '.SpiritOS');"
+          },
+          {
+            "sentence": "The DB copy's side effects (PRAGMA journal_mode=DELETE, quick_check, .part temp files, wal fingerprint) are undocumented; the DB WAL contribution to the fingerprint is not tested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const parts = [file].concat(isDb(file) ? [file + '-wal'] : []);"
+          },
+          {
+            "sentence": "The spec says only one test file exists but the desk database copy (a non-node.db database) is tested only as a setup for the kept scenario; the spec does not mention the .db/.sqlite/.sqlite3 extension detection",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "/\\.(db|sqlite|sqlite3)$/i.test(name)"
+          },
+          {
+            "sentence": "The test for the 'desk db' is sloppy: the run-once-per-call 'one line' requirement is checked with a regex of ' wrote |checked' and the second-run refusal is racy (relies on a second post immediately)",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "/ (wrote |checked)/.test(W.r1.line)"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/backup/cgi/script.js",
         "hash": "28707adf1c2bda730beb3c2f513a6b1cc65aa9e3ea804b028434ef0e9fa4d95c",
         "head": {
           "job": "identifyDocStaleness",

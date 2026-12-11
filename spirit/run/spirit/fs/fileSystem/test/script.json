@@ -3,6 +3,125 @@
     "runs": [
       {
         "script": "spirit/fs/fileSystem/script.js",
+        "hash": "b57f6f62e071e3b726ecc77a6f46a6aa6672d32a487263c364ce201630f40602",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796987213486,
+          "executionTime": 41093,
+          "tokensIn": 17448,
+          "tokensOut": 1865
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says the vendored list holds exactly three folders; the script and test use four (markdownIt added)",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const VENDORED_FOLDERS = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];"
+          },
+          {
+            "sentence": "Spec has no mention of the sidecar/annotation functions annotateFace and getAnnotations; they are exported and untested",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "function annotateFace(filePath, payload) {"
+          },
+          {
+            "sentence": "deleteFile is exported, has no test and no doc; ENOENT treated as ok",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function deleteFile(filePath, owner) {"
+          },
+          {
+            "sentence": "saveJsonValue and loadJsonValue are exported but neither tested nor documented; saveJsonValue calls saveFile without owner so always forbidden for non-owner paths, plus debug logging",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function saveJsonValue(filePath, value) {"
+          },
+          {
+            "sentence": "The owner parameter (owner===true bypass of gates) is undocumented and untested",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (owner === true) return true;"
+          },
+          {
+            "sentence": "Spec does not document the sidecar, relay-state, alias-segment (8.3, trailing dot/space, colon) and UNSERVABLE_FILES rules, though tests cover some of them",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const ALIAS_SEGMENT = /~\\d|:|[. ]$/;"
+          },
+          {
+            "sentence": "VENDORED_LOADERS and VENDORED_FOLDERS.holds are exported but not in the spec",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "VENDORED_FOLDERS.holds = isVendored;"
+          },
+          {
+            "sentence": "No test passes garbage arguments (null, numbers, objects, empty strings) to the functions; loadFileInternal with a null path from fsPath would be passed to readFileSync",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function ask(fn, p) { try { return FS[fn](p); } catch (e) { return null; } }"
+          },
+          {
+            "sentence": "Spec 'exactly three folders' contradicts the test, which checks four; and the spec's claim about the markdownIt scan and servability is untested for it",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const VENDORED = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];"
+          },
+          {
+            "sentence": "Spec says a link to a file can be planted, loadFile null; the test passes vacuously when the link cannot be planted, and the hard link tests go red where hard links fail; saveFile through a file link and statFile for file links are untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (LINKED.fileRefused === true) return !!LINKED.r;"
+          },
+          {
+            "sentence": "saveFile error branches (bad-path, error) and the file-not-found/forbidden reasons are untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return { ok: false, reason: 'bad-path' };"
+          },
+          {
+            "sentence": "scanFolder's `all` argument and the .git exclusion are untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const SCAN_EXCLUDED_DIR_NAMES = new Set(['.git']);"
+          },
+          {
+            "sentence": "Spec requires fileServable verbs to be served and all other files refused; the test verifies only a few, and the 'five verb files' includes DEBUG.json, which is unverified for DEBUG; sloppy 0.4 weights",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "fileServable still serves an app's own <name>.js, the loader, and spirit/server/script.js stays refused"
+          },
+          {
+            "sentence": "The test requires loading in a spawned scratch node; spec says 'the tree is read as it is. No node and no port are used' for the vendored part but the test file starts a scratch node",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "P.N = await scratchNode();"
+          },
+          {
+            "sentence": "The ask helper swallows exceptions and returns null, so errors are not properly provoked (a throw reads as a refusal for the tests expecting false? No, null !== false, but the setup hides failures)",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "try { return FS[fn](p); } catch (e) { return null; }"
+          },
+          {
+            "sentence": "Dead code: unused loadFileInternal null path, unused isCoreFile duplicates, unused constants such as RELAY and the unused realOf loop; not marked for removal",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "function realOf(resolved) {"
+          },
+          {
+            "sentence": "Spec's 'hard link: statFile answers null' is claimed, but the test stat only when hardMade; the spec also says tests for 'spirit/state' symlink to saveFile only; 'spirit/fs/fileSystem/script.js' is not in the spec at all",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "test.run('spirit/fs/fileSystem/script.js stands, and spirit/fileSystem.js is gone'"
+          }
+        ]
+      },
+      {
+        "script": "spirit/fs/fileSystem/script.js",
         "hash": "445ff0fec7f58e52b9da6184dc87f04b365ed7da1ed1c9b431473c22eadbe169",
         "head": {
           "job": "identifyDocStaleness",

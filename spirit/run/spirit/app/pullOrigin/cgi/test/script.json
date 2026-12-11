@@ -3,6 +3,95 @@
     "runs": [
       {
         "script": "spirit/app/pullOrigin/cgi/script.js",
+        "hash": "1d08e414d3b2e7c375b078c89706764d227b326968c9439972f35df796577767",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796986793819,
+          "executionTime": 28877,
+          "tokensIn": 4942,
+          "tokensOut": 1235
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The worktree guard branch (isWorktree returning ok:false with 'is a worktree of another repository') is never tested; the test only covers the clone-of-its-own success path, and the doc does not mention the guard",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (isWorktree(repo)) return { ok: false, reason: repo + ' is a worktree of another repository, not a clone of its own: nothing pulled' };"
+          },
+          {
+            "sentence": "The failure path (pullOrigin fails or rejects, job state 'failed', 'pullOrigin: <reason>' text) is neither tested nor documented",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return tell(r && r.ok ? 'done' : 'failed', text);"
+          },
+          {
+            "sentence": "The rejection handler of pullOrigin is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const text = 'pullOrigin: ' + ((e && e.message) || e);"
+          },
+          {
+            "sentence": "No test calls run with garbage or unexpected arguments; it only passes {}. The handler ignores args and this is undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "W.answer = await post(APP + '.run', {});"
+          },
+          {
+            "sentence": "Process exit after the run (appServer.leave(0)) is neither documented nor tested, even though it terminates the app after every call",
+            "severity": 0.5,
+            "confidence": 0.4,
+            "quote": "then(function () { appServer.leave(0); })"
+          },
+          {
+            "sentence": "The doc says the job says done with the line's text, but the spec does not document the 'running' / 'pulling' state set at start, which the test tolerates in its polling loop",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return tell('running', 'pulling')"
+          },
+          {
+            "sentence": "The ok-with-detail text variant ('pullOrigin: ok: <did steps>') is not documented and the test only checks a regex prefix, so the detail is sloppily tested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "/^pullOrigin: ok/.test(W.lines[0])"
+          },
+          {
+            "sentence": "The tell function swallows errors from JOB.cycle silently, so job-reporting failures are undetected and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "then(null, function () {  })"
+          },
+          {
+            "sentence": "The doc claims run works on the clone the app stands in, but the script uses ownClone with git rev-parse from __dirname; the doc says 'nearest one', and the empty-result case (no clone found, repo '') is not tested or documented",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "function ownClone() { return (spawnSync('git', ['rev-parse', '--show-toplevel']"
+          },
+          {
+            "sentence": "Test asserts the first test with weight 0.2 and a scratch-node setup, not documented in the spec as a test; setup test is not listed among the bullet points",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "a scratch node with pullOrigin on, its folder in the tree a clone of its own with a bare origin in the temp folder"
+          },
+          {
+            "sentence": "The 'answers at once' claim is verified only by a 5000 ms bound, which is sloppy; the doc does not state the bound",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "W.answerMs < 5000"
+          },
+          {
+            "sentence": "Duplicate redundant requires (spawnSync imported twice as gitRun, server app required twice) are dead or redundant code not marked for removal",
+            "severity": 0.15,
+            "confidence": 0.3,
+            "quote": "const { spawnSync: gitRun } = require('child_process');"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/pullOrigin/cgi/script.js",
         "hash": "fdfa0a4f5e9fd280751e4c27862b49feb2c3528d40d55a26a264f30688320ff2",
         "head": {
           "job": "identifyDocStaleness",

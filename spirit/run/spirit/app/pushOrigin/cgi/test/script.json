@@ -3,6 +3,89 @@
     "runs": [
       {
         "script": "spirit/app/pushOrigin/cgi/script.js",
+        "hash": "e5755db9d57edaec49ffbb896061649efe2df23dbfe21350f825df24499dbbed",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796986842629,
+          "executionTime": 26680,
+          "tokensIn": 4685,
+          "tokensOut": 1181
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The failure paths are not tested or documented: the worktree refusal ('is a worktree of another repository... nothing pushed'), the pushOrigin failure (ok false) giving state 'failed', and the rejection handler (exception) are never provoked",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "if (isWorktree(repo)) return { ok: false, reason: repo + ' is a worktree of another repository, not a clone of its own: nothing pushed' };"
+          },
+          {
+            "sentence": "The isWorktree helper is exposed through run but is never tested or mentioned in the doc. The doc only says 'the nearest one its cgi/script.js finds'",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function isWorktree(repo) {"
+          },
+          {
+            "sentence": "No test calls run with garbage arguments, such as a non-object or bad args; the handler ignores its arguments and this is undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "handler: function () { setImmediate(once); return { started: true }; }"
+          },
+          {
+            "sentence": "The 'failed' job state and the 'running'/'pushing' state set at start are undocumented and untested. The spec only mentions 'done'",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return tell(r && r.ok ? 'done' : 'failed', text);"
+          },
+          {
+            "sentence": "The process exit via appServer.leave(0) after every run is undocumented and untested. The one-shot nature is not mentioned in the doc",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "}).then(function () { appServer.leave(0); });"
+          },
+          {
+            "sentence": "tell swallows all errors from JOB.cycle silently. This is undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "then(null, function () {  })"
+          },
+          {
+            "sentence": "The first test, scratch node setup, is not listed in the doc bullets; the doc describes setup only in prose. The test of 'run answers started at once' includes a 5000ms bound that is undocumented ('at once')",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "W.answerMs < 5000"
+          },
+          {
+            "sentence": "The doc says the origin 'did not hold' the commit before, but the test never checks the pre-state of origin",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (there === W.toPush && head(W.root) === W.toPush) || false;"
+          },
+          {
+            "sentence": "The doc claims 'every file in it ignored' and the planted .git goes after; the test only partly verifies this in cleanup (W.root .git removal), the ignore is never checked",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "fs.writeFileSync(path.join(root, '.git', 'info', 'exclude'), '*\\n');"
+          },
+          {
+            "sentence": "Test 'it prints one line' is sloppy: it uses a regex prefix match, a 1500ms sleep and polling, and the exactly-one-line check isn't documented; the tests are timing-dependent",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "await sleep(1500);"
+          },
+          {
+            "sentence": "The doc claims the repo's HEAD and origin/master are untouched, but the test captures the state at module load, before the other tests, so it can pass vacuously if the state check is a no-op; also the ownClone/pushOrigin engine behaviour is not described",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "W.repoBefore = repoState();"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/pushOrigin/cgi/script.js",
         "hash": "76660e96c3ceb2c1e5c382c8ea2b902efe7c8bf630ee42c0f7ae16bff23d6330",
         "head": {
           "job": "identifyDocStaleness",

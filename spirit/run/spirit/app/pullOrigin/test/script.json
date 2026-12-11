@@ -3,6 +3,155 @@
     "runs": [
       {
         "script": "spirit/app/pullOrigin/script.js",
+        "hash": "4888e51d1a1fc95200b492d16a3e9ecc3fd689a5c38b4764f84f10c8f44392d5",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-haiku-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796986823454,
+          "executionTime": 18047,
+          "tokensIn": 2964,
+          "tokensOut": 3977
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Test name says the verbs description covers 'the five verbs', but script.js declares only one verb, ['run'].",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "it requires its own client ... the five verbs' description"
+          },
+          {
+            "sentence": "Doc repeats 'the five verbs' description' while script.js exports a single verb.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "and the five verbs' description `spirit/server/app/verbs/script.js` (goal/G49.68)"
+          },
+          {
+            "sentence": "Doc claims no element/script.js, but the test never checks p.element or any element path.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "!has(p.server) && !has(p.face)"
+          },
+          {
+            "sentence": "No test calls the verb run or the module with garbage arguments; no garbage-argument coverage is documented.",
+            "severity": 0.55,
+            "confidence": 0.8,
+            "quote": "test.run('its one verb is run, and run takes nothing'"
+          },
+          {
+            "sentence": "Doc says run takes nothing, but no test invokes run to verify it ignores or rejects arguments; only the JSON shape is inspected.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "JSON.stringify(b.verbs.run) === '{}'"
+          },
+          {
+            "sentence": "Test 'as script.js declares it' never compares run.json against script.js; it only checks a non-empty description and an empty request object.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "JSON.stringify(j.request || {}) === '{}'"
+          },
+          {
+            "sentence": "'No other script' is only checked through requireScript(...) calls; plain require(...) or other loaders are not checked.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const named = own().match(/requireScript\\(\\s*'([^']+)'\\s*\\)/g)"
+          },
+          {
+            "sentence": "Errors are swallowed by empty catch blocks, so failing loads or requires silently return false rather than reporting the error; this sloppiness is not documented.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "try { W.m = require(FILE); } catch (e) { W.m = null; }"
+          },
+          {
+            "sentence": "Verb check in test 1 only requires verbs to be a non-null object; it does not check that it equals ['run'], so the first test is sloppy.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (!!W.m && !!W.m.verbs && typeof W.m.verbs === 'object') || false;"
+          },
+          {
+            "sentence": "The second test swallows errors from requireScript and returns false without distinguishing causes.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "try { b = await SPIRIT.requireScript(DIR + '/script.js'); } catch (e) { b = null; }"
+          },
+          {
+            "sentence": "The browser branch of the require switch (window.spirit.requireScript) is never exercised by any test, and this is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "else window.spirit.requireScript('spirit/app/pullOrigin/client/script.js');"
+          },
+          {
+            "sentence": "The client script's exports, reachable through spirit.app.pullOrigin.client, are neither documented nor tested beyond checking that the object exists.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "typeof c === 'object') || false;"
+          },
+          {
+            "sentence": "Test 3 requires run.json to parse and have a description, but does not check that run.json declares the verb run as its name.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "!!j && typeof j.description === 'string' && !!j.description.trim()"
+          },
+          {
+            "sentence": "No test provokes any error path of the script (missing file, bad require path), and the doc does not document that such errors are untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };"
+          },
+          {
+            "sentence": "Test 'in node, requiring it brings its client' uses globalThis.spirit, which may be undefined when run separately, and does not verify the client is the exported client file.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const s = globalThis.spirit;"
+          },
+          {
+            "sentence": "Doc says the verbs are declared as a verb set, but script.js exports an array (['run']), a shape the doc does not mention and the test accepts loosely.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "verbs: ['run'],"
+          },
+          {
+            "sentence": "The verbs description script loaded by script.js is reachable through the interface but its contents are not documented as part of this app's interface.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "require('../../script.js').requireScript('spirit/server/app/verbs/script.js');"
+          },
+          {
+            "sentence": "Test 6 checks p.cgi, p.script, p.client, p.manifest existence but does not verify the cgi/script.js contents or that it actually declares run.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "has(p.cgi) && has(p.script) && has(p.client) && has(p.manifest)"
+          },
+          {
+            "sentence": "The doc does not mention that the test tolerates a missing global spirit, nor that the app's run verb is never actually executed in any test.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "test.run('in node, requiring it brings its client, at spirit.app.pullOrigin.client'"
+          },
+          {
+            "sentence": "Doc says judged 'in node; no node is started', but tests 2 and 5 require the app and call requireScript in node, an apparent contradiction left unexplained.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "Judged on disc and in node; no node is started."
+          },
+          {
+            "sentence": "Doc claims the folder is a branch and app, which is only checked via spirit helpers whose behaviour is not verified by any test of this folder's contents.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "SPIRIT.isAppPath(DIR, has, read) === true && SPIRIT.isBranchPath(DIR, has) === true"
+          },
+          {
+            "sentence": "Test 4 strips comments with a regex that could miscount requireScript calls inside string literals, and this fragility is not documented.",
+            "severity": 0.2,
+            "confidence": 0.2,
+            "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/pullOrigin/script.js",
         "hash": "6aeb661eb77b09f2ae542b1fd67972d21cf5ac9d2011b7f353d3900783cd3786",
         "head": {
           "job": "identifyDocStaleness",

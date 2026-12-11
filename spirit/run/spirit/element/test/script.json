@@ -3,6 +3,137 @@
     "runs": [
       {
         "script": "spirit/element/script.js",
+        "hash": "2225027e23b340504898ecede657ba9f142a18beb2ebf6d6d0ce0a0c2b582068",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796987161623,
+          "executionTime": 50047,
+          "tokensIn": 31291,
+          "tokensOut": 2096
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says the panel shows a title bar and three forms; the test asserts four forms (title plus three rows), and the spec's own rows run 0-3 with row 3 'gone'. The test name and count disagree.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "the panel shows the title bar and three forms ... return (l.length === 4)"
+          },
+          {
+            "sentence": "Spec says the shell part is tested in ./shell.js (zzshell, Home shell/Face shell rows, Set button); the test file contains no such tests, so those claims are unverified here",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "Its test is `./shell.js`: a real node on a lab node reset ... `zzshell`"
+          },
+          {
+            "sentence": "Spec lists planted apps with false/absent/'true'/1/null shell/no shell part/node.run variants and says an app dropping shell.mount on disk loses its tile; the test plants only zzmounted, zzserveronly and zzcgionly, and removes the element folder rather than shell.mount from json",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "`false`, absent, `\"true\"`, `1`, a `null` shell, no shell part, and a `node.run` app"
+          },
+          {
+            "sentence": "No test passes garbage arguments (null container, invalid face, non-array hide, a row without key) to create or pick",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "create: function (container, options) { var root = createAppSelector(options); container.appendChild(root); return root; }"
+          },
+          {
+            "sentence": "Script throws when an app face has no create ('places no element with a create'); no test provokes this error, and the doc doesn't mention it",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "throw new Error(dir + '/element.js places no element with a create')"
+          },
+          {
+            "sentence": "The remote spec names testicle as the server app, but the tests use Chat for the dropdown; Testicle is the one refusing client mode. The doc is untrue about the test",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "Chat, an app with a server, opens with the shared search dropdown"
+          },
+          {
+            "sentence": "The public root.refresh method is exported but undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "root.refresh = function () { if (made) made.refresh(); };"
+          },
+          {
+            "sentence": "Spec says the tree's apps are not named in this test and are judged elsewhere, but the test names Contacts, Chat, Testicle, Starter and Icons, and its Hearing/Monitor checks use the tree's apps",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "THE TREE'S OWN APPS ARE NOT NAMED HERE"
+          },
+          {
+            "sentence": "Spec says options.toggle went, but the tests still mount with toggle: true and press a toggle; the script has no toggle handling (the toggle is claimed to come from the search app)",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "mount({ face: 'pane', toggle: true })"
+          },
+          {
+            "sentence": "Spec refers to hide: ['shell'] shell's own tiles and options.hide, but no test exercises options.hide; the script always hides 'app'",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "var hide = ['app'].concat(Array.isArray(o.hide) ? o.hide : []);"
+          },
+          {
+            "sentence": "Spec says a tile opens through spirit.app.<name>.createApp else spirit.elements.<name>.create; the script uses S.appParts(dir).face and requires it, with a create, so the doc is untrue about the mechanism",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return Promise.resolve(S.appParts(dir).face);"
+          },
+          {
+            "sentence": "The default (no options) face is documented as the dropdown, but the script defaults options to tiles when options is absent, and the test mounts with no options and calls it 'the app app's own tiles'",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "var o = options || { face: 'tiles' };"
+          },
+          {
+            "sentence": "The spec says the Home/Face shell dropdowns and the Set button are tested; also 'shell' tile exclusion is in the doc, but the script hides 'app' key, not 'shell'. Doc is inconsistent with the script",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "hide = ['app']"
+          },
+          {
+            "sentence": "The script's remote spec (`spec.remote = key` for nodeMount/cgi) is undocumented as a rule in the doc, and its nodeRemote:false opt-out is only exercised by Testicle",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "row.nodeRemote !== false) spec.remote = key;"
+          },
+          {
+            "sentence": "The onFace handler (switching face closes the stack and clears detail) and the face-switch behaviour of the toggle are undocumented, and only indirectly tested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function onFace(now) {"
+          },
+          {
+            "sentence": "Dead code: unused variables S in open(), unused 'detail' arguments, 'panel' function overlap; unmarked for removal",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "var S = window.spirit;\n      var key = String(row.key);"
+          },
+          {
+            "sentence": "Several checks are sloppy: 'its row can be pressed' clicks any leaf, tests use fixed sleeps, and the shared tests pass 'return true' unconditionally in the activation step",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "W1.rows = true;\n    return true;"
+          },
+          {
+            "sentence": "Dropdown face (detail below list) is never tested for a pick in the test file; the doc's dropdown default is unverified",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "detail = ANSWER['spirit/element/search/app/detail/script.js'].create(detailBox, { row: row });"
+          },
+          {
+            "sentence": "The spec says the pane press launches nothing and the title bar's close class; the pressing of the icon dropdown is not driven, which is documented, but the label Change failure paths and invalid input are untested",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "pressing the dropdown itself is not driven"
+          }
+        ]
+      },
+      {
+        "script": "spirit/element/script.js",
         "hash": "7f3183994759cb57c2cc864fc169dc66547fb9bbe5682b65807c835b01c4f4e0",
         "head": {
           "job": "identifyDocStaleness",

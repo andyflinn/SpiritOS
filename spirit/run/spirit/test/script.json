@@ -3,6 +3,161 @@
     "runs": [
       {
         "script": "spirit/script.js",
+        "hash": "62382674661882818f7567117ff69e41b45120350c7ebc2ac31275e8c0f42117",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796987331269,
+          "executionTime": 44041,
+          "tokensIn": 105507,
+          "tokensOut": 2686
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says spirit.requireScript takes interface path api.js (spirit/<name>/api.js) and spirit.branchPath(name); the script uses script.js plus client/script.js and has no branchPath; the tests assert there is none",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "an interface: `spirit/app/<name>/api.js` or `spirit/<name>/api.js` (`spirit.branchPath(name)`)"
+          },
+          {
+            "sentence": "Doc says scripts are installed at spirit.required.<path>; the script places them directly on spirit (required is a private object) and a test asserts spirit.required is absent",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "**`spirit.required.<path>`** (goal/G43.32"
+          },
+          {
+            "sentence": "Doc names members that do not exist: spirit.events.publish, spirit.jobs.*, spirit.node, spirit.tree(), spirit.error, spirit.rules, spirit.debug, spirit.check, spirit.outcome, start()/ready. The script exposes eventStream, branch, logError, ruleNames, debugLog, checkArgs, callOutcome, startPage and readyPromise",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "`spirit.events.publish(obj)` | a plain object"
+          },
+          {
+            "sentence": "Doc says peerPost waits waitMs (30 s default) and resolves no-answer after waitMs; the script ignores waitMs, using peerClient.LIFE_MAX_MS, and the test passes waitMs yet expects late answers",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "`waitMs`, how long to wait for the answer (30 s by default)"
+          },
+          {
+            "sentence": "Doc says isAppPath: a folder holding <name>.json is an app (old format); the script and tests say that is no app. The doc contradicts itself with the G49.38 section",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "a folder <name> holding <name>.json is an app (the old format)"
+          },
+          {
+            "sentence": "Doc says spirit.jobs.start/progress/end/report etc. exist in node; the script has no spirit.jobs (only PROCESS_JOB.publish) and no test covers them",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "`spirit.jobs.start(name)` | the job's name | opens it"
+          },
+          {
+            "sentence": "Doc says the face loads spirit.js alone and uses /spirit.js, /shell/seal.js, boot.js; the script/test use spirit/script.js, spirit/shell/seal/script.js, and the face.html tests check codeMirror and markdown-it script tags, which the doc says are not loaded ('and no other script')",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "`<script src=\"/spirit.js\"></script>`, and no other script"
+          },
+          {
+            "sentence": "Several exports are undocumented and untested directly: verbNamesOf, childPath, checkRefusal, checkReply, appParts (only structure), faceLink, moduleBoxes, logError path, nodeFacts parse",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "self.verbNamesOf = function (scriptPath)"
+          },
+          {
+            "sentence": "checkRefusal and checkReply are exported and not documented, and no test calls them. checkRefusal maps bad-reply to 500",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return { status: body.code === 'bad-reply' ? 500 : 400, body: body };"
+          },
+          {
+            "sentence": "Reply checking (bad-reply) of verbs is implemented and undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (badReply) throw badReply;"
+          },
+          {
+            "sentence": "Doc says a component on a page 'answers an empty object' and runs with no module box; the script runs the file in a module box and answers its exports",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "run as a plain script, with no module box"
+          },
+          {
+            "sentence": "Doc's heading 'Subscribe names its branches' is empty, and the doc has stale/incomplete sections",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "## Subscribe names its branches (goal/G49.52)"
+          },
+          {
+            "sentence": "No test calls functions with garbage arguments: statePath throws on bad input, never tested; formatBytes with negative or non-number input, escapeHtml with non-strings, isAppPath with no read untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "throw new TypeError('statePath: not a product path: '"
+          },
+          {
+            "sentence": "statePath throwing a TypeError for non-product paths is undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "parts[1] === 'state'"
+          },
+          {
+            "sentence": "Page-only helpers faceLogin, faceState, faceBooted, faceLink, loopback startFace, drawLogin and sealed linkAsk uploads (uploadSave, piece splitting) are not tested; doc admits login and the sealed link are not run",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "a login and the sealed link themselves are not run"
+          },
+          {
+            "sentence": "Doc says debug(on) and requires `spirit.debug`; the script exposes debugLog",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "`VERSION`, `DEFAULT_SPIRIT_PORT`, `MIME_TYPES`, `debug(on)`"
+          },
+          {
+            "sentence": "Doc says refusal of a bad type rule has code 'bad-request' only; the script also has 'bad-reply', 'no-verb-file', 'not-placeable', 'no-interface' and 'relay-refused', undocumented; not-placeable is tested but only via function and string",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "refusal('no-verb-file', at + ' holds no request object')"
+          },
+          {
+            "sentence": "formatBytes test is sloppy: only 0, 1024 and 1536 checked; decimals param and larger units not tested; negative decimals and fractional bytes unhandled",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "o.formatBytes(1536) === '1.5 KB'"
+          },
+          {
+            "sentence": "Search serialization (searchTail) in member is undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function isSearch(verb) { return verb === 'search' || /\\.search$/.test(verb); }"
+          },
+          {
+            "sentence": "The doc's claim that readStream handlers onDelete, onReconnect, onContactRename and onRelayEvent work is not tested; the stream silence test is only in a browser",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "`onDelete(id)`,\n  `onPacket(message)`, `onRelayEvent(row)`, `onContactRename(row)`, `onReconnect()`"
+          },
+          {
+            "sentence": "Sloppy tests: several 'the doc/test' checks are source-regex counts (fetch count == 5) and tests that return false when prerequisites are missing; the REPEAT probe never runs because REPEAT is a function that is called, fine, but the legacy header comments say tests judged by stale names",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "fetches === 5 && toFace === 2"
+          },
+          {
+            "sentence": "Doc says the VM-wide verbs spirit.verbs and verbReplies; verbReplies, verbs are exposed but verbReplies is undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "self.verbReplies = SPIRIT_REPLIES;"
+          },
+          {
+            "sentence": "Dead or unreachable code: the unused function 'branches' fallback, 'apiPathOf', 'keptAt' and exports like self.moduleBoxes; the DEBUG listener branch built through verbs; none documented as removal",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "function apiPathOf(fam) { return pathOf[fam]; }"
+          }
+        ]
+      },
+      {
+        "script": "spirit/script.js",
         "hash": "8d69d7a92fe25200080c139582995fc692630dc01a6e9419c94c28857a5369b1",
         "head": {
           "job": "identifyDocStaleness",
@@ -535,209 +690,6 @@
             "severity": 0.2,
             "confidence": 0.3,
             "quote": "var every = typeof root.setInterval === 'function'"
-          }
-        ]
-      },
-      {
-        "script": "spirit/script.js",
-        "hash": "8d69d7a92fe25200080c139582995fc692630dc01a6e9419c94c28857a5369b1",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-opus-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796869173221,
-          "executionTime": 22525,
-          "tokensIn": 106199,
-          "tokensOut": 2769
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Doc says a branch's api.js becomes spirit.<branch>; the script loads <branch>/script.js and the tests reject the old api.js shape",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "a node branch's `api.js`, run by spirit.js, becomes `spirit.<branch>`"
-          },
-          {
-            "sentence": "Doc documents spirit.required.<path>; the script places scripts on spirit itself, and a test asserts there is no spirit.required",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "every script required stands at `spirit.required`"
-          },
-          {
-            "sentence": "Doc names tree(); the script exposes branch(), which answers {branches}, not a verb tree",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "### `tree()`"
-          },
-          {
-            "sentence": "Doc names start(), ready, events, rules, check, outcome, debug and error; the script exposes startPage, readyPromise, eventStream, ruleNames, checkArgs, callOutcome, debugLog and logError",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "### On a page only: `start()`, `ready`"
-          },
-          {
-            "sentence": "Doc names spirit.jobs.start/progress/end/report; the script defines no spirit.jobs",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "`spirit.jobs.start(name)` | the job's name"
-          },
-          {
-            "sentence": "Doc refers to spirit.branchPath, which the script lacks; tests assert no branchPath",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "(`spirit.branchPath(name)`)"
-          },
-          {
-            "sentence": "Doc says isAppPath accepts <name>.json old format; the script and the tests reject it",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "a folder <name> holding <name>.json is an app (the old format)"
-          },
-          {
-            "sentence": "Exposed members are undocumented: normalizeString, normalizeParagraph, statePath, dottedPath, slashedPath, childPath, appParts, verbNamesOf, checkReply, checkRefusal",
-            "severity": 0.5,
-            "confidence": 0.9,
-            "quote": "self.childPath = function (dotted, name)"
-          },
-          {
-            "sentence": "statePath throws a TypeError on a non-product path; this is neither tested nor documented",
-            "severity": 0.4,
-            "confidence": 0.9,
-            "quote": "throw new TypeError('statePath: not a product path: '"
-          },
-          {
-            "sentence": "Doc says a page component runs with no module box and answers an empty object; the script boxes it, answers its module.exports and refuses non-objects",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "run as a plain script, with no module box"
-          },
-          {
-            "sentence": "Doc says peerPost answers no-answer after waitMs (30 s); the script has no waitMs and waits peerClient.LIFE_MAX_MS. Tests assert answers arrive past waitMs",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "`waitMs`, how long to wait for the answer (30 s by default)"
-          },
-          {
-            "sentence": "Doc says the peer answer is read via event.subscribe; the script posts spirit.subscribe, and a test asserts event.subscribe is refused",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "the answer read off the node's events (`event.subscribe`"
-          },
-          {
-            "sentence": "Doc says start() calls node.card; the script calls the spirit branch's card",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "The only branch it calls is node, for `node.card`"
-          },
-          {
-            "sentence": "Doc says face.html loads spirit.js and no other script; tests allow codeMirror and markdown-it",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "`<script src=\"/spirit.js\"></script>`, and no other script"
-          },
-          {
-            "sentence": "Doc says the page cache is spirit.required.spirit.data; the script and tests use spirit.client",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "`spirit.required.spirit.data`, and"
-          },
-          {
-            "sentence": "Exposed members are untested: normalizeParagraph, childPath, appParts, verbNamesOf, checkReply and checkRefusal",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "self.checkRefusal = function (bad) {"
-          },
-          {
-            "sentence": "Auto-verbs DEBUG and remote are reachable on every branch but undocumented; their argument refusals are never tested",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "if (!out.DEBUG) out.DEBUG = function (args) {"
-          },
-          {
-            "sentence": "The verb() helper on every branch is undocumented and untested",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "out.verb = function (which) {"
-          },
-          {
-            "sentence": "Reply checking (bad-reply) is undocumented, and no test provokes it",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "return refusal('bad-reply', bad.message"
-          },
-          {
-            "sentence": "Search-verb serialization is undocumented and untested",
-            "severity": 0.3,
-            "confidence": 0.8,
-            "quote": "function isSearch(verb) { return verb === 'search' ||"
-          },
-          {
-            "sentence": "Doc says the interface errors are no-interface; tests expect not-found for a missing branch on a page and in node",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "`no-interface` for a branch the node lacks"
-          },
-          {
-            "sentence": "formatBytes is only lightly tested: the decimals argument, negatives, TB and garbage input go untested",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "o.formatBytes(1536) === '1.5 KB'"
-          },
-          {
-            "sentence": "Undocumented chunked upload in linkAsk for saves over 8 KB, untested",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "var UPLOAD_PART = 8192;"
-          },
-          {
-            "sentence": "Doc says the stream handlers include onReconnect and onDelete; onDelete, onPacket, onRelayEvent and onContactRename go untested. onPeerStatus is reachable but undocumented",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "else if (kind === 'spirit.peer') tellStream('onPeerStatus', data);"
-          },
-          {
-            "sentence": "The doc's 'Subscribe names its branches' section is empty, while the test asserts there is no branches argument",
-            "severity": 0.2,
-            "confidence": 0.7,
-            "quote": "## Subscribe names its branches (goal/G49.52)"
-          },
-          {
-            "sentence": "There is no garbage-argument tests for most helpers: escapeHtml(null), dottedPath(undefined), checkArgs with a non-string spec",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "function escapeHtml(str) {"
-          },
-          {
-            "sentence": "readStream is documented but only tested indirectly via Chrome; stop()/again(ms)/o.lines/o.any are not tested directly",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "**Answers** `{ stop(), again(ms) }`."
-          },
-          {
-            "sentence": "Doc claims spirit/app/contact/ is an app with no api.js; no test checks it",
-            "severity": 0.2,
-            "confidence": 0.6,
-            "quote": "`spirit/app/contact/` is an app folder with no api.js."
-          },
-          {
-            "sentence": "Doc says the relay doesn't serve /shell/login/ files; no test checks that, and the 'shell/login/ is gone' claim is untested",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "- `shell/login/` is gone."
-          },
-          {
-            "sentence": "typeModule/typeModuleFresh duplicate typeRule's loader logic, and the doc does not mark the duplicate for removal",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "function typeModuleFresh(raw) {"
-          },
-          {
-            "sentence": "Doc says the spirit branch has seven verbs, while the script lists nine (branch, verb)",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'branch', 'verb'];"
           }
         ]
       }

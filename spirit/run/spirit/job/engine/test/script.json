@@ -3,6 +3,137 @@
     "runs": [
       {
         "script": "spirit/job/engine/script.js",
+        "hash": "005d3fc7c4d0c7aa35ba2e85a8cc76a47bc6e1e07a3a31b342b21dcdc8103187",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796987257576,
+          "executionTime": 40022,
+          "tokensIn": 51704,
+          "tokensOut": 2046
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says the node's own jobs are exactly seven ids; the test (and OWN) lists ten, including spirit.provider, spirit.provider.offer and spirit.provider.proxy, which the spec omits",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "spirit.contact, spirit.fs, spirit.grant, spirit.provider, spirit.provider.offer, spirit.provider.proxy"
+          },
+          {
+            "sentence": "Spec says door.sock lives in spirit/state/<name>/ and the allowed layout includes door.sock; the test and script use pipePathFor in the temp folder and the layout allows only node.json, cache and data",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const MAY = ['node.json', 'cache', 'data'];"
+          },
+          {
+            "sentence": "Core job functions (createJob already-running, updateJob, cancelJob, deleteJob, the log cap of 200, formatDuration, the terminal statuses, payload limit) are never tested directly nor documented",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "const MAX_LOG_ENTRIES = 200; ... if (Buffer.byteLength(JSON.stringify(patch.app), 'utf8') > limits.PAYLOAD_MAX) return null;"
+          },
+          {
+            "sentence": "startStatsJob (stats news, event-loop histogram, filesystem counts) is exposed but neither documented nor tested; the spec only lists the 'owed' event news",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "function startStatsJob(options) {"
+          },
+          {
+            "sentence": "Spec describes old file names (<name>.js, <name>.json, api.js, data.js, node run/mount) that the script and tests no longer use (script.js, manifest.json, client/script.js)",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "spirit/app/<name>/<name>.js, of an app whose <name>.json says node run true"
+          },
+          {
+            "sentence": "Spec claims 'a job cannot start if already running' / the ten simultaneous starts, but the test only checks refusals; already-running refusal is never exercised",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "e.refusal = 'already-running';"
+          },
+          {
+            "sentence": "ownNews/newsOf/ownJob (per-kind news kept) are exposed and undocumented; the spec says 'Owed' without describing them, and no test verifies them",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function ownNews(id, kind, data) {"
+          },
+          {
+            "sentence": "Debug keeping (keepDebug writes node.json debug and updates restart args) is not documented nor directly tested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "if (typeof patch.data.debug === 'boolean') keepDebug(job, patch.data.debug);"
+          },
+          {
+            "sentence": "Restart backoff of server jobs (1s doubling to 60s, reset after steady 60s) is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const RESTART_MAX_MS = 60000;"
+          },
+          {
+            "sentence": "Spec claims the node's door is in spirit/state/<name>/ and the test is named 'short socket pipePathFor names in the temp folder', so spec contradicts the test",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "On Linux each server's `door.sock` is `spirit/state/<name>/door.sock`"
+          },
+          {
+            "sentence": "Several spec claims lack tests: 'A member without a grant is refused', 'A member granted <name>.ping reaches it', 'jobs.create already running'",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "A member without a grant is refused and no server is asked."
+          },
+          {
+            "sentence": "Tests on code scanning (no readdirSync/existsSync, no fsTree names, dataset readers) are not documented in the spec",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "spirit/job/engine/script.js lists no folder on disc: no readdirSync"
+          },
+          {
+            "sentence": "Spec cites spec sections referring to tests the file does not contain: per-app mountRules, attacker cases (a json with run string, an app script with no json) that are not in the test; the test uses different crooked paths",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "an app whose json says \"run\": \"true\", a string; an app script with no json"
+          },
+          {
+            "sentence": "Test about the module exporting an object with installJobs is not documented",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "exposes an object holding installJobs, never a bare function"
+          },
+          {
+            "sentence": "One-shot stop/remember/follow functions (followApp, stopOneShot, rememberOneShot, appFolders) reachable but undocumented; 'a cgi app's run' kill/cancel path untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function followApp(rootDir, dir) {"
+          },
+          {
+            "sentence": "startJob always throws a refusal: the code after the own check is effectively dead and the spec never marks the not-a-process/process-not-included flow as an always-refuse stub",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "throw refused('process-not-included', 'process not included on this node: '"
+          },
+          {
+            "sentence": "Spec says the test is 'one test ./script.js' and refers to a 'never ran' sloppy design: neverRan returns true if the node never got the case; also sleep-based timing (1.5s) checks are weak and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const WAIT_MS = 1500;"
+          },
+          {
+            "sentence": "No test passes garbage arguments directly to engine functions (createJob, updateJob with bad patch, startServerJob)",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "patch = patch || {};"
+          },
+          {
+            "sentence": "Spec says the box mentions 'type: red' and tests send type: 'red' though jobs carry no type; spec says a job has no type but startIt still passes it",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "type: 'red'"
+          }
+        ]
+      },
+      {
+        "script": "spirit/job/engine/script.js",
         "hash": "3394e935c5803c645a01079e52571a74b44704120e1acd588e51e3a26e98bebc",
         "head": {
           "job": "identifyDocStaleness",

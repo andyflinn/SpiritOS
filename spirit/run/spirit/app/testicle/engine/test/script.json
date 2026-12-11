@@ -3,6 +3,203 @@
     "runs": [
       {
         "script": "spirit/app/testicle/engine/script.js",
+        "hash": "8dea2fafefbe97b65078ea0c67b4a383e41406dc060c263c5048e904bac46197",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "deepseek-flash",
+          "provider": "deepseek",
+          "mode": "answered",
+          "startTime": 1796986895585,
+          "executionTime": 194137,
+          "tokensIn": 69887,
+          "tokensOut": 17065
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec calls the JOB_LIMIT_MS line a 120-minute limit, but the script defines 10 minutes.",
+            "severity": 0.8,
+            "confidence": 0.98,
+            "quote": "doc: 'run limit of 60 s in place of 120 minutes (the one JOB_LIMIT_MS line' / script: 'const JOB_LIMIT_MS = 10 * 60 * 1000;'"
+          },
+          {
+            "sentence": "The spec says every message carries doing beside busy, but the engine publishes busy and running only.",
+            "severity": 0.8,
+            "confidence": 0.96,
+            "quote": "doc: 'every message carries `doing` beside `busy`' / script: 'appServer.publish({ testicle: { busy: b, running: r } });'"
+          },
+          {
+            "sentence": "The spec says any search result other than red or green is refused, but testSearch silently treats an unknown result as red.",
+            "severity": 0.9,
+            "confidence": 0.95,
+            "quote": "doc: 'any other result is refused' / script: 'return a.result === undefined || row.verified === (a.result === 'green');'"
+          },
+          {
+            "sentence": "The exported timeLimit verb is tested but the doc never names it.",
+            "severity": 0.7,
+            "confidence": 0.94,
+            "quote": "script exports: 'timeLimit: timeLimit' / doc verb list: 'script.get, script.set, suite.search, suite.set, testicle.search, testicle.result, testicle.rename, testicle.hold'"
+          },
+          {
+            "sentence": "The spec says a test search with from is refused, but testSearch never inspects from.",
+            "severity": 0.8,
+            "confidence": 0.93,
+            "quote": "doc: 'one with `from` is refused' / script: 'function testSearch(a) { const words = String(a.text || '').trim();'"
+          },
+          {
+            "sentence": "The exported runLimit.get and runLimit.set verbs are tested but undocumented.",
+            "severity": 0.7,
+            "confidence": 0.92,
+            "quote": "script exports: 'runLimitGet: runLimitGet, runLimitSet: runLimitSet' / doc has no runLimit verb"
+          },
+          {
+            "sentence": "The spec says an unknown preference or a wrong-typed interactive value is refused, but setPreferences ignores both.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "doc: 'an unknown name or a value of the wrong type is refused' / script: 'if (typeof a.interactive === 'boolean' && a.interactive !== prefs.interactive) {'"
+          },
+          {
+            "sentence": "Tests exercise ms and limitMs on testicle rows, including keep-best-time rules, but the doc never documents these row fields or rules.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "test: 'the testicle table holds the columns ms and limitMs' / doc has no testicle-row ms or limitMs field"
+          },
+          {
+            "sentence": "The doc says a fake is written once and never changed, but the test changes fake scripts with touch.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "doc: 'A fake is written once and never changed.' / test: 'fs.appendFileSync(abs(rel), '// changed ' + Date.now() + '\\n');'"
+          },
+          {
+            "sentence": "The doc describes kappa in the scratch tree, but the test plants only the three temp fakes and classifiers.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "doc: 'The scratch tree plants kappa (its own test waits three seconds...' / test: 'const THREE = [NONE, BR, ND];'"
+          },
+          {
+            "sentence": "The doc says a job is killed past 2 minutes, but the engine's job limit is 10 minutes.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "doc: 'A job that runs past 2 minutes is killed' / script: 'const JOB_LIMIT_MS = 10 * 60 * 1000;'"
+          },
+          {
+            "sentence": "The runLimit tests are not documented in the spec even though the test exercises runLimit.get and runLimit.set.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "test: 'runLimit.get answers the limit of the whole run in ms' / doc has no runLimit section"
+          },
+          {
+            "sentence": "The timeLimit tests are not documented in the spec even though the test exercises testicle.timeLimit.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "test: 'testicle.timeLimit sets the limit of a test with a row by hand' / doc has no timeLimit section"
+          },
+          {
+            "sentence": "The exported scriptSearch verb is tested as script.search but absent from the documented verb list.",
+            "severity": 0.7,
+            "confidence": 0.88,
+            "quote": "script exports: 'scriptSearch: scriptSearch' / doc verb list omits script.search"
+          },
+          {
+            "sentence": "The exported reds function has no test and no doc entry; only redVerb is exercised by the red verb test.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "script: 'function reds() { return mostSevereFirst(T.reds.all().map(testServed), true); }' / test calls: 'ask('red', {})'"
+          },
+          {
+            "sentence": "The doc names the rename verb testicle.title, but the test calls testicle.rename.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "doc: 'a new verb testicle.title will change a testicle title' / test: 'ask('testicle.rename', ...)'"
+          },
+          {
+            "sentence": "The doc claims every variation of suite.search with and without script and words is judged, but the test only checks a drawn row shape for one script.",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "doc: 'suite.search with and without a script and words' / test: 'a row of suite.search holds its key and the fields the suite list draws'"
+          },
+          {
+            "sentence": "The doc describes a zzLimit run-limit world, but the test has no zzLimit tree or run-limit copy.",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "doc: 'three planted scripts under `temp/zzLimit/`' / test uses NDS fake and PAST_LIMIT"
+          },
+          {
+            "sentence": "The doc says script.get takes the key name, but the test calls it with script.",
+            "severity": 0.6,
+            "confidence": 0.82,
+            "quote": "doc: 'its argument the script row's key, `name`' / test: 'ask('script.get', { script: ND })'"
+          },
+          {
+            "sentence": "The doc says the none runner fails a file under temp/zzWhole, but the test's stand-in uses a .bad file beside the browser fake.",
+            "severity": 0.5,
+            "confidence": 0.82,
+            "quote": "doc: 'fails a file of `temp/zzWhole/` holding ZZBAD or with a `<name>.bad` beside it' / test: 'const BAD = BR + '.bad';'"
+          },
+          {
+            "sentence": "The doc describes 40 passing gamma tests in the search-fix scenario, but the test has no gamma script.",
+            "severity": 0.5,
+            "confidence": 0.82,
+            "quote": "doc: '40 passing tests of gamma at 1' / test constants define NONE, BR, ND only"
+          },
+          {
+            "sentence": "The doc says script.get refuses a .md or a test-folder script as not a production script, but no test covers that refusal.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "doc: 'a `.md` or a script in a test folder, answers the error *not a production script*' / test only checks success and no-such-file"
+          },
+          {
+            "sentence": "The doc describes nu, xi, pi, tau, omicron, upsilon, rho and sigma, but the current test plants none of them.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "doc: 'nu and xi run by themselves' / test constants: 'const THREE = [NONE, BR, ND];'"
+          },
+          {
+            "sentence": "The doc says suite.search with no script answers every suite once, but the test never calls suite.search without a script.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "doc: 'suite.search given no script answers that list' / test: 'ask('suite.search', { script: NONE, text: '' })'"
+          },
+          {
+            "sentence": "The exported refused helper and CODES map are reachable exports but undocumented and untested.",
+            "severity": 0.6,
+            "confidence": 0.75,
+            "quote": "script exports: 'refused: refused, CODES: CODES' / doc mentions neither"
+          },
+          {
+            "sentence": "The doc describes run with a testicle title running up to that test, but no test calls run with a title argument.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "doc: 'run of lambda given its second test makes rows for the first and second' / test press helper: 'press(script, suite)'"
+          },
+          {
+            "sentence": "The doc says a valid test title makes testicle.search return the full history, but no test searches by title for history.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "doc: 'with a valid test-Title supplied, in which case all rows will be show' / test search calls use text or result, not a history test title"
+          },
+          {
+            "sentence": "The doc says the node lists testicle.set, but the test calls testicle.result and suite.set instead.",
+            "severity": 0.5,
+            "confidence": 0.75,
+            "quote": "doc: 'The node lists testicle.set and testicle.search.' / test: 'ask('testicle.result', ...)' and 'ask('suite.set', ...)'"
+          },
+          {
+            "sentence": "The doc says busy answers true while a general test change is being worked off, but the test only checks busy during a hanging suite.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "doc: 'asked over and over in the second after a general test changes, it answers true at least once' / test checks busy during 'node hangs'"
+          },
+          {
+            "sentence": "The doc says the classification verb is testicle.script.classify, but the classifier fake calls script.set.",
+            "severity": 0.55,
+            "confidence": 0.65,
+            "quote": "doc: 'The verb `testicle.script.classify` is listed' / test: 'await f['script.set'](Object.assign({ script: rel }, classOf(rel)...'"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/testicle/engine/script.js",
         "hash": "f8ad6d503c0616c4a53b7c8a144a04ae47e56a9cd7f5eba2a33c41452e0ae5f3",
         "head": {
           "job": "identifyDocStaleness",
@@ -451,203 +648,6 @@
             "severity": 0.45,
             "confidence": 0.5,
             "quote": "doc: 'No file keeps what it says: there is no testicle.err'"
-          }
-        ]
-      },
-      {
-        "script": "spirit/app/testicle/engine/script.js",
-        "hash": "9a604249609cf65c8ba4eb6b7d584e853f94a64231fdffa2e6c52ae5e78d0f77",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "deepseek-flash",
-          "provider": "deepseek",
-          "mode": "answered",
-          "startTime": 1796958401084,
-          "executionTime": 118780,
-          "tokensIn": 69266,
-          "tokensOut": 16717
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "testSearch treats a bad result 'blue' as red, but the test expects a refusal.",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "return a.result === undefined || row.verified === (a.result === 'green');"
-          },
-          {
-            "sentence": "runLimitSet accepts negative, fractional and nonnumeric runLimit, though the test expects refusal.",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "runLimit = Math.floor(Number(a.runLimit)) || 0;"
-          },
-          {
-            "sentence": "timeLimit accepts negative, fractional and nonnumeric ms, though the test expects refusal.",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "T.limitSet.run(Math.floor(Number(a.ms)) || 0, Number(row.id));"
-          },
-          {
-            "sentence": "testSet/setResult accepts invalid ms values, though the test expects refusal.",
-            "severity": 0.9,
-            "confidence": 0.9,
-            "quote": "const took = Math.floor(Number(runMs)) || 0;"
-          },
-          {
-            "sentence": "setPreferences silently ignores a wrong interactive type, but the doc says it is refused.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "if (typeof a.interactive === 'boolean' && a.interactive !== prefs.interactive)"
-          },
-          {
-            "sentence": "The red verb caps at 10 and leaves flagged rows out, while the doc says every failed current test.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "sure.slice(0, RED_FIRST)"
-          },
-          {
-            "sentence": "The doc says every message carries doing, but the script publishes running.",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "appServer.publish({ testicle: { busy: b, running: r } });"
-          },
-          {
-            "sentence": "The doc says a job past 2 minutes is killed, but the script's JOB_LIMIT_MS is 10 minutes.",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "const JOB_LIMIT_MS = 10 * 60 * 1000;"
-          },
-          {
-            "sentence": "runLimitGet/runLimitSet are exported and tested but absent from the doc's verb list.",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "runLimitGet: runLimitGet, runLimitSet: runLimitSet"
-          },
-          {
-            "sentence": "timeLimit is exported and tested but the doc never documents the verb.",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "timeLimit: timeLimit"
-          },
-          {
-            "sentence": "scriptSearch is exported and tested, but the doc's verb list omits script.search.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "scriptSearch: scriptSearch"
-          },
-          {
-            "sentence": "The testSearch history branch for a supplied title is untested.",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "if (a.test !== undefined) return mostSevereFirst(T.history.all(a.script, a.suite, a.test)"
-          },
-          {
-            "sentence": "suiteSearch's no-script and words branches are not exercised by the test.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "(script ? Q.suitesOfScript.all(script) : Q.everySuite.all().map(function (r) { return Object.assign({ script: '', outcome: '' }, r); }))"
-          },
-          {
-            "sentence": "scriptGet's production-script-with-no-row path is not tested.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const b = await ask('script.get', { script: T + 'nothere/script.js' });"
-          },
-          {
-            "sentence": "The exported reds function is never exercised; the test uses the red verb.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "reds: reds"
-          },
-          {
-            "sentence": "CODES has no bad-request entry although classify and suiteSuccess throw bad-request.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "throw refused('bad-request');"
-          },
-          {
-            "sentence": "run's CLASSIFY branch is reachable but not tested.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "if (suite === CLASSIFY) {"
-          },
-          {
-            "sentence": "The doc claims the classifier compiles first, but the fake classifier in the test does no compiling.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "The classifier compiles a changed script first"
-          },
-          {
-            "sentence": "The doc claims testicle cleans its lab before a run, but no test here plants a lab node.",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "testicle cleans its lab before a run"
-          },
-          {
-            "sentence": "The test checks SPIRIT_JOB_ID removal, but the doc never documents it.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "no suite testicle runs is handed its job id, SPIRIT_JOB_ID"
-          },
-          {
-            "sentence": "The test checks ms and limitMs columns, but the doc does not document those testicle columns.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "the testicle table holds the columns ms and limitMs"
-          },
-          {
-            "sentence": "The script publishes leaders in its stream, but no doc or test mentions it.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "leaders: top"
-          },
-          {
-            "sentence": "The script publishes blues, but the doc never defines blues.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "blues: blues"
-          },
-          {
-            "sentence": "The doc says six scripts are classified in the box-v94 check, while the test uses three fakes.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "const THREE = [NONE, BR, ND];"
-          },
-          {
-            "sentence": "The doc's off/on example names zzdA, zzdB and zzdC, but the test removes BRS and touches NONE.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "fs.rmSync(abs(BRS), { force: true });\n  touch(NONE);"
-          },
-          {
-            "sentence": "The doc says all table adjustments are streamed, but the test checks tables, not the stream, for start reconciliation.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "all these adjustments streamed"
-          },
-          {
-            "sentence": "The doc says preferences are kept in preferences.json, but the test never reads that file after setting a preference.",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "call('spirit.app.testicle.preferences', { interactive: false })"
-          },
-          {
-            "sentence": "The test checks lean fields of testicle.search rows, but the doc does not document those drawn fields.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const TESTICLE_DRAWN = ['key', 'current', 'verified', 'tested', 'severity'];"
-          },
-          {
-            "sentence": "The test checks lean fields of suite.search rows, but the doc does not document those drawn fields.",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "const SUITE_DRAWN = ['key', 'script', 'suite', 'status', 'deleted', 'test'];"
-          },
-          {
-            "sentence": "The test checks lean fields of script.search rows, but the doc does not document those drawn fields.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "const SCRIPT_DRAWN = ['name', 'changed', 'reClassify', 'browserOnly', 'nodeOnly'];"
           }
         ]
       }

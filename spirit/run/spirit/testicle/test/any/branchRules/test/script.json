@@ -3,6 +3,179 @@
     "runs": [
       {
         "script": "spirit/testicle/test/any/branchRules/script.js",
+        "hash": "472eb117fe816205206c1baa2e8ab53738b6d139aea0ab672ca422cc7f0aaa5b",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-opus-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796987492166,
+          "executionTime": 49627,
+          "tokensIn": 29093,
+          "tokensOut": 2534
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc describes an api.js-based contract (verb rules in api.js, data.js cache rules, branchPath, duplicate api.js, fieldInput.attach, watch naming); the script checks none of this. It works on script.js, client/script.js and manifest.json.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "**Its verb rules live in its `api.js`** (decided 7)"
+          },
+          {
+            "sentence": "There is a dead empty loop over TARGETS. The doc does not mark it for removal.",
+            "severity": 0.3,
+            "confidence": 0.9,
+            "quote": "TARGETS.forEach(function (b) {\n});"
+          },
+          {
+            "sentence": "The doc says an app description <name>.json must name identity.icon and identity.label. The script instead reads manifest.json and checks top-level icon and label.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "return !!j && !j.threw && typeof j.icon === 'string' && !!j.icon && typeof j.label === 'string'"
+          },
+          {
+            "sentence": "The rules 'manifest names its icon and its label' and 'its name is no verb of the app branch' are never exercised by any test.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "test.run('its name is no verb of the app branch', 0.4"
+          },
+          {
+            "sentence": "The FS-set rule is documented but no test plants a branch with an FS verb to turn it red.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "test.run('its branch carries no FS set', 0.4"
+          },
+          {
+            "sentence": "The 'broken call refused at the door' rule has no keep/break test in the test file.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "'every broken call to its branch on /spirit is refused at the door with a 4xx and a code'"
+          },
+          {
+            "sentence": "appliesTo is exported but its behaviour (empty path or a spirit/ prefix) is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "return !scriptPath || /^spirit\\//.test(String(scriptPath));"
+          },
+          {
+            "sentence": "The relay rule (api list names no spirit.relay) is neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "\"on a node the api list names no spirit.relay: the relay branch is a relay's only\""
+          },
+          {
+            "sentence": "The doc says each data.js manager is served and calls makeStore. The script fetches client/script.js instead, and no test makes this check red.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "got.text.indexOf('.makeStore(') !== -1"
+          },
+          {
+            "sentence": "The doc claims the node serves the interface as its script.js, 'word for word'. No such check exists in the script.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "the interface the node\nserves is its `script.js`, word for word"
+          },
+          {
+            "sentence": "The doc says the wider copy makes the placing, interface and verbs red. The test only asserts the first two titles (placing and verbs).",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "said(out, NEW_TITLES[0]) === false && said(out, NEW_TITLES[1]) === false"
+          },
+          {
+            "sentence": "The doc lists the decided extra verbs as DEBUG, remote and listener. The script also allows subscribe and unsubscribe.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "const decided = ['DEBUG', 'remote', 'listener', 'subscribe', 'unsubscribe'];"
+          },
+          {
+            "sentence": "A folder given that is not a branch returns silently with no tests. The doc says it is red.",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "if (handed && !home && !handedApp) return;"
+          },
+          {
+            "sentence": "No test calls appliesTo or checks with garbage arguments, e.g. a tools object without test or run.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "function checks(scriptPath, tools) {"
+          },
+          {
+            "sentence": "The 'branches recognized (>=20, desk, fs)' rule and the 'handed folder is a branch' rule are untested.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "test.run('the folder handed is a branch folder', 0.2"
+          },
+          {
+            "sentence": "The doc says the tree is recognized by api.js and data.js. The script instead recognizes script.js plus SPIRIT.isBranchPath.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "a system branch is `spirit/<name>/` holding `api.js` and `data.js`"
+          },
+          {
+            "sentence": "FORBIDS_NAMES is an always-empty exported list, undocumented beyond the shape check.",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "const FORBIDS_NAMES = [];"
+          },
+          {
+            "sentence": "The api pairing test and the app switch-on test are undocumented in their details and never exercised by a test.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "'an api is served once it has a default pairing: the scratch node holds a provider and one pairing for each'"
+          },
+          {
+            "sentence": "The 'nested one included' claim for app folders is never tested with a nested app.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "Judged on every app folder with a manifest and a server or cgi script, a nested one included"
+          },
+          {
+            "sentence": "Unjudged verbs (a type with no file) are documented as red, but no test plants one.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "if (a.unjudged) return Promise.resolve({ status: 0 });"
+          },
+          {
+            "sentence": "Apps are filtered by b.kind === 'app'. Fresh branches are given kind 'branch', so the manifest rules may never run for new apps. This is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "const apps = TARGETS.filter(function (b) { return b.kind === 'app'; });"
+          },
+          {
+            "sentence": "The old-format manifest tests assert null (the rule never ran), not a meaningful verdict. This is weak testing and the doc does not note it.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "return (await verdict(KEEPS, RULE_TITLE)) === null;"
+          },
+          {
+            "sentence": "The temp folder cleanup and the node release in test.after are undocumented. The non-shared kill path is never exercised.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "try { if (N.node.child) N.node.child.kill(); } catch (e) {  }"
+          },
+          {
+            "sentence": "The described() check requires reply to be present for every verb. The doc says 'a verb with none may leave it out', which contradicts this for request.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "Object.prototype.hasOwnProperty.call(j, 'reply') && described(j.reply)"
+          },
+          {
+            "sentence": "The code() comment stripper is sloppy: it can strip '//' inside strings, which can mask require or exit checks. This is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": ".replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+          },
+          {
+            "sentence": "Several test strings are undocumented: 'the planted run is a git tree' variants, the copy-made setup tests, and 'a branch with no AGENTS.md is red'.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "test.run('a copy is made whose planted branch\\'s ping takes another type than the node\\'s', 0.2"
+          }
+        ]
+      },
+      {
+        "script": "spirit/testicle/test/any/branchRules/script.js",
         "hash": "3e6e1fe2d9cdf0a3af495927ac136e839c358b7be5f8985e8ee0e16141a19a13",
         "head": {
           "job": "identifyDocStaleness",

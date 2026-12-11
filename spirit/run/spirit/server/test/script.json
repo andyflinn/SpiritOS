@@ -3,6 +3,143 @@
     "runs": [
       {
         "script": "spirit/server/script.js",
+        "hash": "9d4d249e904b85c40bb7fbee860e979a663e550119c0dee7ec2f2302867e54a6",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796987448727,
+          "executionTime": 42500,
+          "tokensIn": 78399,
+          "tokensOut": 2274
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says NODE_CODE is the startNode() section between banners 'THE NODE' and 'THE RELAY', but the script has no such banners, so NODE_CODE is empty and the 'no existsSync/readdirSync' test fails.",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "t.indexOf('// ══ THE NODE'); const to = t.indexOf('// ══ THE RELAY')"
+          },
+          {
+            "sentence": "loadFs is exported and undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "loadFs: loadFs,"
+          },
+          {
+            "sentence": "loadBranches is exported and undocumented. It is only tested indirectly through the mount-name check.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "loadBranches: loadBranches,"
+          },
+          {
+            "sentence": "checkedHandler is exported with no doc line and no direct test (only through zzReply).",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "checkedHandler: checkedHandler,"
+          },
+          {
+            "sentence": "The doc says the node asks the disc for no file and lists no folder (no existsSync). The script's startNode path calls readFileSync in servedTree, and serveStatic and loadBranches use existsSync.",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "fs.existsSync(path.join(rootDir, OWNER_PAGE))"
+          },
+          {
+            "sentence": "serveStatic is exported, undocumented in the helper list, and tested only through a live node. It has no direct unit test of the 403 or BOOT_ASSETS 404 paths.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "function serveStatic(rootDir, pathname, res, opts)"
+          },
+          {
+            "sentence": "The doc says --help is handled, along with the OPTIONS list and --ram/--disc, but there is no test and no doc for them. The relay config, --ram/--disc, restartPolicy, setServiceCap and the 'refuse' exit code 2 are undocumented and untested.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "const OPTIONS = ['--port', '--email', '--help', '-h', '--ram', '--disc'];"
+          },
+          {
+            "sentence": "The launcher refusals (two modes, --app with no script, --app not first) exit 2 and are untested. Only an unknown mode is tested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (modes.length > 1) refuse('one mode only, not '"
+          },
+          {
+            "sentence": "The node's request guards (Host validation, cross-site refusal, 405 on other methods, 'POST accepted' at '/') are in the script and undocumented. Only the loopback and Host checks are exercised implicitly.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "res.end('Forbidden: a request from another site is refused');"
+          },
+          {
+            "sentence": "The doc says pairs give 'about 124 for five, 153 for twelve' and the verb list claims, but no test verifies these counts. It also says the test 'says up front how many asks'. The test never reports that.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "It says up front how many asks it will make."
+          },
+          {
+            "sentence": "The doc says the test reports without judging the lenient 200 counts and the 502/503 verbs, but the test collects 'statuses', 'mislabelled' and 'tookIt' and never reports them.",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "mislabelled[a.name] = (mislabelled[a.name] || 0) + 1;"
+          },
+          {
+            "sentence": "relayDoor, /face/allowed, the face host serving and 503 'offline' text, and the X-Spirit-Call uploads are not documented in detail and are not tested here. The doc says the relay door is tested elsewhere, but there is no pointer for the face behaviour.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "This face is offline: its home node is not connected."
+          },
+          {
+            "sentence": "The doc says garbage is thrown at every verb, but the test's 'acts' is hard-coded false in garbageFor. The acting-verb distinction is partly dead logic, and G.actingAsks gets all the garbage. The classification is sloppy and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const acts = false;"
+          },
+          {
+            "sentence": "Many tests are static git grep and file-existence checks that depend on git history hashes (f3e398ecb, 69e84b672). They are fragile, and the doc does not say so.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "git', ['show', 'f3e398ecb:spirit/run/spirit/server/serveCommon/script.js']"
+          },
+          {
+            "sentence": "The doc says 'the node and the caller refuse ...' and that help text names serveCommon. The script help text still names serveCommon.js, which is stale: 'see the startup check in serveCommon.js'.",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "see the startup check in serveCommon.js if that fails."
+          },
+          {
+            "sentence": "The doc claims the helpers are judged in process, but the 'verifyStartupCwd refuses' test only covers the cwd-name branch. The test that checks the missing-folder branch is not a full branch test.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "verifyStartupCwd refuses to start from a folder that is not spirit/run"
+          },
+          {
+            "sentence": "Dead code in the script: isLoopbackAddress and the duplicated isLoopbackSocket, the unused LIST/JOB, authVerb, fsPath and sendFile aliases, and the unused wire 'common'. The doc does not mark them for removal.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const JOB = { id: '', kind: '', type: '', status: '' };"
+          },
+          {
+            "sentence": "The doc says the scratch node's app servers are turned on 'by a face.home sidecar each' and mentions desk, backup and chat. The test uses scratchNode({servers}) and reads the app folders, so the description is stale.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "by a `face.home` sidecar each (desk, backup, chat"
+          },
+          {
+            "sentence": "clientKeyFor from the loopback with no header, as well as the isLoopbackSocket regexes (127.x), are only partially tested, and the doc claims 'last entry' only.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "/^::ffff:127\\./.test(a)"
+          },
+          {
+            "sentence": "The ensureFirstRun with an identity lacking a publicKey, and the firstDescription with no 'now', are untested.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "if (!id || !id.publicKey) return null;"
+          }
+        ]
+      },
+      {
+        "script": "spirit/server/script.js",
         "hash": "da63e855b6897284015f1dd5dcc05829c2bba02d0004cae2a6cc3d59a70b2a01",
         "head": {
           "job": "identifyDocStaleness",
