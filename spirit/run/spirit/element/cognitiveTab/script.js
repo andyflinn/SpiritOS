@@ -113,7 +113,7 @@
 
   function runLines(head) {
     var h = head && typeof head === 'object' ? head : {};
-    var number = function (n) { return Number(n).toLocaleString(); };
+    var number = function (n) { return String(Number(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
     var time = ANSWER[TIME];
     return [
       ['Model', [h.model, h.provider, h.mode].filter(Boolean).join(' · ')],
