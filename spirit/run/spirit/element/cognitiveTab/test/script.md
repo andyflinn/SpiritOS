@@ -14,3 +14,5 @@ goal/G49.65, box v44: *"the Cognitive tab is a search.file:pane filtered for /te
 - `destroy` lets the panel go and empties the container.
 
 What is seen in the page, the list, the click and the table, is judged in testicle's element test (`spirit/app/testicle/element/test/script.js`).
+
+goal/G49.65 (Andy: the meta information of the last run, above the table): the gap tab shows the newest run's head as lines of text, class cognitive-run: model, provider and mode, when it ran, how long it took, the tokens in and out, and the job.

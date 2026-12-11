@@ -2,6 +2,7 @@
 (function () {
   var PANEL = 'spirit/element/search/file/script.js';
   var FS = 'spirit/fs/script.js';
+  var TIME = 'spirit/time/script.js';
   var FILE_ROW = 'spirit/element/search/file/row/script.js';
   var SURE = 0.75;
   var SURE_TITLE = '> 75%: gaps of the latest run with a confidence above 75%';
@@ -98,6 +99,39 @@
     return runs[0] && typeof runs[0] === 'object' ? runs[0] : null;
   }
 
+  function runLines(head) {
+    var h = head && typeof head === 'object' ? head : {};
+    var number = function (n) { return Number(n).toLocaleString(); };
+    var time = ANSWER[TIME];
+    return [
+      ['Model', [h.model, h.provider, h.mode].filter(Boolean).join(' · ')],
+      ['Run', typeof h.startTime === 'number' && time ? time.local(h.startTime) : ''],
+      ['Took', typeof h.executionTime === 'number' ? (Math.round(h.executionTime / 100) / 10) + ' s' : ''],
+      ['Tokens', typeof h.tokensIn === 'number' ? number(h.tokensIn) + ' in, ' + number(h.tokensOut || 0) + ' out' : ''],
+      ['Job', String(h.job || '')],
+    ].filter(function (l) { return l[1]; });
+  }
+
+  function runBlock(head) {
+    var block = document.createElement('div');
+    block.className = 'cognitive-run shell-bubble';
+    var lines = runLines(head);
+    block.hidden = !lines.length;
+    lines.forEach(function (l) {
+      var line = document.createElement('div');
+      line.style.cssText = 'display:flex';
+      var word = document.createElement('span');
+      word.style.cssText = 'flex:none;width:6em;opacity:0.7';
+      word.textContent = l[0];
+      var said = document.createElement('span');
+      said.textContent = l[1];
+      line.appendChild(word);
+      line.appendChild(said);
+      block.appendChild(line);
+    });
+    return block;
+  }
+
   function twoDecimals(n) { var x = Number(n); return isFinite(x) ? String(Math.round(x * 100) / 100) : ''; }
 
   function gaps(container, options) {
@@ -144,20 +178,21 @@
     function draw() {
       if (!run) { say('not judged'); return; }
       var list = (Array.isArray(run.gaps) ? run.gaps : []).slice();
-      if (!list.length) { say('nothing wrong'); return; }
+      if (!list.length) { say(''); box.appendChild(runBlock(run.head)); var fine = document.createElement('div'); fine.textContent = 'nothing wrong'; box.appendChild(fine); return; }
       if (sort.field) list.sort(function (a, b) { return (sort.down ? -1 : 1) * (Number(a[sort.field]) - Number(b[sort.field])); });
       var table = document.createElement('table');
       table.className = 'jobs-table';
       table.appendChild(heading());
       list.forEach(function (g) { table.appendChild(lineOf(g)); });
       box.innerHTML = '';
+      box.appendChild(runBlock(run.head));
       box.appendChild(table);
     }
     function read() {
       return Promise.resolve(ANSWER[FS].loadFile(file)).then(function (text) { if (!gone) { run = newestRun(text); draw(); } }, function (e) { if (!gone) say(String((e && e.message) || e || 'the file could not be read')); });
     }
 
-    loaded([FS]).then(function () {
+    loaded([FS, TIME]).then(function () {
       if (gone) return;
       read();
       var C = ANSWER[FS].client;
