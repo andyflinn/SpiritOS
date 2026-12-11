@@ -1032,6 +1032,30 @@ test.run('the Document tab\'s markdown is readable: its text, headings and links
   return (Array.isArray(r) && r.length >= 1 && r.every(function (x) { return x.ratio >= 4.5; })) || false;
 }, test.limit.slow, { why: 'it selects the tab and measures the colours as drawn' });
 
+test.run('pressing the run icon opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive tests', 0.4, async function () {
+  if (!face()) return false;
+  if (!(await T('pressIcon("🏃‍♂️")'))) return false;
+  return !!(await waitFor('leftForms() === 2', 10000)) || false;
+}, test.limit.slow, { why: 'it presses the icon and waits for the panel' });
+test.run('pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file', 0.4, async function () {
+  if (!face()) return false;
+  if (!(await T('pressIcon("📖")'))) return false;
+  if (!(await waitFor('inLeft("input[id$=text]") > 0 && leftKeys().length > 0', 15000))) return false;
+  const keys = (await T('leftKeys()')) || [];
+  return (keys.length > 0 && keys.every(function (k) { return !/\.[a-z0-9]+$/i.test(k); })) || false;
+}, test.limit.slow, { why: 'it presses the icon and waits for the folder list' });
+test.run('a branch folder pressed in that panel opens a tab 📖 with its dotted path, showing the folder\'s test/script.json in CodeMirror', 0.6, async function () {
+  if (!face()) return false;
+  const BRANCH = 'spirit/fs';
+  const WANT = fs.readFileSync(path.join(s.run, BRANCH, 'test', 'script.json'), 'utf8');
+  await T('typeLeft("spirit/fs")');
+  if (!(await waitFor('leftKeys().some(function (k) { return k.replace(/\\/$/, "") === ' + JSON.stringify(BRANCH) + '; })', 15000))) return false;
+  const key = ((await T('leftKeys()')) || []).filter(function (k) { return k.replace(/\/$/, '') === BRANCH; })[0];
+  if (!(await T('click(' + JSON.stringify(key) + ')'))) return false;
+  if (!(await waitFor('tabs().some(function (t) { return /^📖\\s*spirit\\.fs$/.test(t.label) && t.selected; })', 10000))) return false;
+  const ok = await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r && r.text === WANT; }); }, 10000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it searches the panel, presses the folder and waits for CodeMirror' });
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!face()) return false;
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');
@@ -1097,27 +1121,3 @@ test.run("no production file of the tree names testicle's old element paths or w
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;
 }, test.limit.slow, { why: 'it reads every file of the tree' });
-test.run('pressing the run icon opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive tests', 0.4, async function () {
-  if (!face()) return false;
-  if (!(await T('pressIcon("🏃‍♂️")'))) return false;
-  return !!(await waitFor('leftForms() === 2', 10000)) || false;
-}, test.limit.slow, { why: 'it presses the icon and waits for the panel' });
-test.run('pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file', 0.4, async function () {
-  if (!face()) return false;
-  if (!(await T('pressIcon("📖")'))) return false;
-  if (!(await waitFor('inLeft("input[id$=text]") > 0 && leftKeys().length > 0', 15000))) return false;
-  const keys = (await T('leftKeys()')) || [];
-  return (keys.length > 0 && keys.every(function (k) { return !/\.[a-z0-9]+$/i.test(k); })) || false;
-}, test.limit.slow, { why: 'it presses the icon and waits for the folder list' });
-test.run('a branch folder pressed in that panel opens a tab 📖 with its dotted path, showing the folder\'s test/script.json in CodeMirror', 0.6, async function () {
-  if (!face()) return false;
-  const BRANCH = 'spirit/element/rowForm';
-  const WANT = fs.readFileSync(path.join(s.run, BRANCH, 'test', 'script.json'), 'utf8');
-  await T('typeLeft("rowForm")');
-  if (!(await waitFor('leftKeys().some(function (k) { return k.replace(/\\/$/, "") === ' + JSON.stringify(BRANCH) + '; })', 15000))) return false;
-  const key = ((await T('leftKeys()')) || []).filter(function (k) { return k.replace(/\/$/, '') === BRANCH; })[0];
-  if (!(await T('click(' + JSON.stringify(key) + ')'))) return false;
-  if (!(await waitFor('tabs().some(function (t) { return /^📖\\s*spirit\\.element\\.rowForm$/.test(t.label) && t.selected; })', 10000))) return false;
-  const ok = await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r && r.text === WANT; }); }, 10000);
-  return !!ok || false;
-}, test.limit.slow, { why: 'it searches the panel, presses the folder and waits for CodeMirror' });
