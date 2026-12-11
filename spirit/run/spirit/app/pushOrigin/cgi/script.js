@@ -24,7 +24,7 @@ function once() {
     const text = 'pushOrigin: ' + ((e && e.message) || e);
     console.log(text);
     return tell('failed', text);
-  }).then(function () { process.exit(0); });
+  }).then(function () { appServer.leave(0); });
 }
 appServer.serve({
   run: {

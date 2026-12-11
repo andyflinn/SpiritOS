@@ -23,6 +23,8 @@ const VERB_RE = /^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/;
 
 function isPlain(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 
+function takesNothing(a) { return isPlain(a) && Object.keys(a).length === 0; }
+
 function matches(proto, value, more) {
   if (isPlain(proto)) {
     if (!isPlain(value)) return false;
@@ -102,7 +104,7 @@ function createAppServer(verbs, opts) {
     if (gated) return gated;
     if (!Object.prototype.hasOwnProperty.call(verbs, name)) return Promise.resolve(refusal('no-such-verb', { verb: name }));
     const args = req[name];
-    const fits = typeof verbs[name].accepts === 'function' ? verbs[name].accepts(args) : isPlain(args);
+    const fits = typeof verbs[name].accepts === 'function' ? verbs[name].accepts(args) : takesNothing(args);
     if (!fits) return Promise.resolve(refusal('no-such-argument', { verb: name }));
     const marked = verbs[name].background === true
       ? function (a) { return Object.assign({ kind: 'background' }, a); }
@@ -623,7 +625,7 @@ function withChecked(verbs, script) {
     if (!out[v] || typeof out[v].handler !== 'function' || AUTO_VERBS.indexOf(v) !== -1) return;
     const own = out[v].handler;
     const ownAccepts = typeof out[v].accepts === 'function' ? out[v].accepts : null;
-    const shapeFits = function (args) { return ownAccepts ? ownAccepts(args) : isPlain(args); };
+    const shapeFits = function (args) { return ownAccepts ? ownAccepts(args) : takesNothing(args); };
     const shapeRefused = function () { return Object.assign(new Error('no-such-argument'), { refusal: 'no-such-argument', extra: { verb: v } }); };
     out[v] = Object.assign({}, out[v], {
       accepts: function () { return true; },
@@ -806,15 +808,25 @@ function gateRemote(verb, args, caller) {
 }
 
 const LEAVE_LOOK_MS = 25;
+const LEAVE_LIMIT_MS = 20000;
 function undelivered() {
   return Array.from(subscribers.values()).some(function (q) { return q.busy || q.rows.length; });
 }
-function leaveWhenSent() {
-  Promise.resolve(sibling.asking).then(function () { return processJob.settled(); }).then(function () {
-    if (undelivered()) { setTimeout(leaveWhenSent, LEAVE_LOOK_MS); return; }
+function leave(code) {
+  let gone = false;
+  const go = function () {
+    if (gone) return;
+    gone = true;
     try { saveCaches(); } catch (e) {  }
-    process.exit(0);
-  });
+    process.exit(Number(code) || 0);
+  };
+  setTimeout(go, LEAVE_LIMIT_MS);
+  const look = function () {
+    Promise.resolve(sibling.asking).then(function () { return processJob.settled(); }).then(function () {
+      if (undelivered()) setTimeout(look, LEAVE_LOOK_MS); else go();
+    });
+  };
+  look();
 }
 
 function serve(verbs, opts) {
@@ -879,7 +891,7 @@ function serve(verbs, opts) {
     res.on('finish', function () {
       srv.close();
       if (letGo) { letGo = false; return; }
-      leaveWhenSent();
+      leave(0);
     });
   });
   srv.on('error', function (e) {
@@ -953,6 +965,7 @@ module.exports = {
   get data() { return dataSet(); },
   publish: publish,
   publishAndWait: publishAndWait,
+  leave: leave,
   job: processJob,
   appApiPath: appApiPath,
   saveCaches: saveCaches,

@@ -32,7 +32,7 @@ function end(code, text) {
     const J = spirit.requireScript('spirit/server/app/script.js').job;
     const told = Promise.resolve(undoTesticle ? undoTesticle() : null).then(null, function () {  })
       .then(function () { return closeRun(J, code, text); }).then(null, function () {  });
-    told.then(function () { process.exit(code); });
+    told.then(function () { spirit.requireScript('spirit/server/app/script.js').leave(code); });
   }
   throw ENDED;
 }

@@ -153,7 +153,7 @@ function copyOnce() {
     status.lastError = 'the run broke: ' + ((e && e.message) || e);
     console.log(spirit.requireScript('spirit/time/script.js').utc(Date.now()) + ' ' + status.lastError);
     tell('failed', status.lastError);
-  }).then(function () { setTimeout(function () { process.exit(0); }, 1000); });
+  }).then(function () { appServer.leave(0); });
 }
 
 appServer.serve({
