@@ -1,12 +1,12 @@
 {
   "platform": "windows",
-  "measuredAt": 1796963577182,
-  "commit": "f5f43de5a",
+  "measuredAt": 1796965696114,
+  "commit": "528b1c4ac",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
-  "tests": 48115,
-  "green": 47925,
-  "red": 190,
+  "tests": 47889,
+  "green": 47789,
+  "red": 100,
   "suites": [
     {
       "script": "spirit/DEBUG/garbageArguments/script.js",
@@ -20,11 +20,11 @@
     {
       "script": "spirit/DEBUG/garbageArguments/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796953999133,
-      "ms": 8431
+      "newestAt": 1796964490952,
+      "ms": 160
     },
     {
       "script": "spirit/DEBUG/garbageArguments/script.js",
@@ -47,11 +47,11 @@
     {
       "script": "spirit/DEBUG/headLessBrowser/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954006752,
-      "ms": 8006
+      "newestAt": 1796964496800,
+      "ms": 467
     },
     {
       "script": "spirit/DEBUG/headLessBrowser/script.js",
@@ -74,11 +74,11 @@
     {
       "script": "spirit/DEBUG/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954018976,
-      "ms": 11836
+      "newestAt": 1796964502470,
+      "ms": 129
     },
     {
       "script": "spirit/DEBUG/script.js",
@@ -110,11 +110,11 @@
     {
       "script": "spirit/api/openaiChat/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954025374,
-      "ms": 6407
+      "newestAt": 1796964508903,
+      "ms": 365
     },
     {
       "script": "spirit/api/openaiChat/client/script.js",
@@ -137,11 +137,11 @@
     {
       "script": "spirit/api/openaiChat/proxy/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954031493,
-      "ms": 6112
+      "newestAt": 1796964514629,
+      "ms": 442
     },
     {
       "script": "spirit/api/openaiChat/proxy/script.js",
@@ -173,11 +173,11 @@
     {
       "script": "spirit/api/openaiChat/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 71,
-      "green": 71,
+      "tests": 70,
+      "green": 70,
       "red": 0,
-      "newestAt": 1796954037661,
-      "ms": 6171
+      "newestAt": 1796964520543,
+      "ms": 1076
     },
     {
       "script": "spirit/api/openaiChat/script.js",
@@ -209,11 +209,11 @@
     {
       "script": "spirit/api/openaiChat/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954044699,
-      "ms": 7033
+      "newestAt": 1796964526998,
+      "ms": 450
     },
     {
       "script": "spirit/api/openaiChat/server/script.js",
@@ -236,11 +236,11 @@
     {
       "script": "spirit/app/adapter/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 98,
-      "green": 98,
+      "tests": 97,
+      "green": 97,
       "red": 0,
-      "newestAt": 1796954053091,
-      "ms": 8398
+      "newestAt": 1796964535038,
+      "ms": 138
     },
     {
       "script": "spirit/app/adapter/script.js",
@@ -272,11 +272,11 @@
     {
       "script": "spirit/app/agent/answer/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954060212,
-      "ms": 7116
+      "newestAt": 1796964543236,
+      "ms": 834
     },
     {
       "script": "spirit/app/agent/answer/script.js",
@@ -308,11 +308,11 @@
     {
       "script": "spirit/app/agent/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954067810,
-      "ms": 7689
+      "newestAt": 1796964551633,
+      "ms": 202
     },
     {
       "script": "spirit/app/agent/client/script.js",
@@ -344,11 +344,11 @@
     {
       "script": "spirit/app/agent/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 98,
-      "green": 98,
+      "tests": 97,
+      "green": 97,
       "red": 0,
-      "newestAt": 1796954076265,
-      "ms": 8364
+      "newestAt": 1796964559442,
+      "ms": 144
     },
     {
       "script": "spirit/app/agent/element/script.js",
@@ -371,11 +371,11 @@
     {
       "script": "spirit/app/agent/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954084192,
-      "ms": 7936
+      "newestAt": 1796964567636,
+      "ms": 180
     },
     {
       "script": "spirit/app/agent/engine/script.js",
@@ -398,11 +398,11 @@
     {
       "script": "spirit/app/agent/model/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954091811,
-      "ms": 7624
+      "newestAt": 1796964576133,
+      "ms": 561
     },
     {
       "script": "spirit/app/agent/model/script.js",
@@ -425,11 +425,11 @@
     {
       "script": "spirit/app/agent/persona/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954100040,
-      "ms": 8221
+      "newestAt": 1796964584586,
+      "ms": 626
     },
     {
       "script": "spirit/app/agent/persona/script.js",
@@ -452,11 +452,11 @@
     {
       "script": "spirit/app/agent/row/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954109103,
-      "ms": 9056
+      "newestAt": 1796964592444,
+      "ms": 152
     },
     {
       "script": "spirit/app/agent/row/script.js",
@@ -479,11 +479,11 @@
     {
       "script": "spirit/app/agent/run/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954117184,
-      "ms": 8091
+      "newestAt": 1796964600223,
+      "ms": 354
     },
     {
       "script": "spirit/app/agent/run/script.js",
@@ -515,11 +515,11 @@
     {
       "script": "spirit/app/agent/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 97,
-      "green": 97,
+      "tests": 96,
+      "green": 96,
       "red": 0,
-      "newestAt": 1796954124211,
-      "ms": 7021
+      "newestAt": 1796964608071,
+      "ms": 161
     },
     {
       "script": "spirit/app/agent/script.js",
@@ -542,11 +542,11 @@
     {
       "script": "spirit/app/agent/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954131566,
-      "ms": 7355
+      "newestAt": 1796964615863,
+      "ms": 381
     },
     {
       "script": "spirit/app/agent/server/script.js",
@@ -563,17 +563,17 @@
       "tests": 16,
       "green": 11,
       "red": 5,
-      "newestAt": 1796962428223,
-      "ms": 166749
+      "newestAt": 1796964406058,
+      "ms": 166495
     },
     {
       "script": "spirit/app/backup/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954140129,
-      "ms": 8647
+      "newestAt": 1796964623832,
+      "ms": 332
     },
     {
       "script": "spirit/app/backup/cgi/script.js",
@@ -605,11 +605,11 @@
     {
       "script": "spirit/app/backup/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954148456,
-      "ms": 8247
+      "newestAt": 1796964631716,
+      "ms": 422
     },
     {
       "script": "spirit/app/backup/client/script.js",
@@ -641,11 +641,11 @@
     {
       "script": "spirit/app/backup/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954156026,
-      "ms": 7562
+      "newestAt": 1796964639226,
+      "ms": 146
     },
     {
       "script": "spirit/app/backup/script.js",
@@ -677,11 +677,11 @@
     {
       "script": "spirit/app/chat/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954163763,
-      "ms": 7738
+      "newestAt": 1796964647184,
+      "ms": 429
     },
     {
       "script": "spirit/app/chat/client/script.js",
@@ -713,11 +713,11 @@
     {
       "script": "spirit/app/chat/element/contactLabel/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 100,
-      "green": 100,
+      "tests": 99,
+      "green": 99,
       "red": 0,
-      "newestAt": 1796954172236,
-      "ms": 8479
+      "newestAt": 1796964654805,
+      "ms": 134
     },
     {
       "script": "spirit/app/chat/element/contactLabel/script.js",
@@ -749,11 +749,11 @@
     {
       "script": "spirit/app/chat/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 99,
-      "green": 99,
+      "tests": 98,
+      "green": 98,
       "red": 0,
-      "newestAt": 1796954181658,
-      "ms": 9439
+      "newestAt": 1796964663489,
+      "ms": 422
     },
     {
       "script": "spirit/app/chat/element/script.js",
@@ -776,11 +776,11 @@
     {
       "script": "spirit/app/chat/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954189480,
-      "ms": 7799
+      "newestAt": 1796964671416,
+      "ms": 133
     },
     {
       "script": "spirit/app/chat/engine/script.js",
@@ -812,11 +812,11 @@
     {
       "script": "spirit/app/chat/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 97,
-      "green": 97,
+      "tests": 96,
+      "green": 96,
       "red": 0,
-      "newestAt": 1796954198118,
-      "ms": 8637
+      "newestAt": 1796964679354,
+      "ms": 130
     },
     {
       "script": "spirit/app/chat/script.js",
@@ -839,11 +839,11 @@
     {
       "script": "spirit/app/chat/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954206083,
-      "ms": 7970
+      "newestAt": 1796964688760,
+      "ms": 141
     },
     {
       "script": "spirit/app/chat/server/script.js",
@@ -875,11 +875,11 @@
     {
       "script": "spirit/app/chat/type/object/lineRef/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954214142,
-      "ms": 8055
+      "newestAt": 1796964696992,
+      "ms": 564
     },
     {
       "script": "spirit/app/chat/type/object/lineRef/script.js",
@@ -911,11 +911,11 @@
     {
       "script": "spirit/app/chat/type/string/chatWho/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954222651,
-      "ms": 8510
+      "newestAt": 1796964705561,
+      "ms": 297
     },
     {
       "script": "spirit/app/chat/type/string/chatWho/script.js",
@@ -947,11 +947,11 @@
     {
       "script": "spirit/app/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 98,
-      "green": 98,
+      "tests": 97,
+      "green": 97,
       "red": 0,
-      "newestAt": 1796954231056,
-      "ms": 8636
+      "newestAt": 1796964713751,
+      "ms": 269
     },
     {
       "script": "spirit/app/client/script.js",
@@ -974,11 +974,11 @@
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 86,
-      "green": 86,
+      "tests": 85,
+      "green": 85,
       "red": 0,
-      "newestAt": 1796954239387,
-      "ms": 8099
+      "newestAt": 1796964721199,
+      "ms": 293
     },
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/cgi/script.js",
@@ -1010,11 +1010,11 @@
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 86,
-      "green": 86,
+      "tests": 85,
+      "green": 85,
       "red": 0,
-      "newestAt": 1796954247012,
-      "ms": 7625
+      "newestAt": 1796964729098,
+      "ms": 233
     },
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/client/script.js",
@@ -1046,11 +1046,11 @@
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 90,
-      "green": 90,
+      "tests": 89,
+      "green": 89,
       "red": 0,
-      "newestAt": 1796954254455,
-      "ms": 7456
+      "newestAt": 1796964737124,
+      "ms": 699
     },
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/element/script.js",
@@ -1064,11 +1064,11 @@
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 86,
-      "green": 86,
+      "tests": 85,
+      "green": 85,
       "red": 0,
-      "newestAt": 1796954261309,
-      "ms": 6848
+      "newestAt": 1796964744914,
+      "ms": 185
     },
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js",
@@ -1100,11 +1100,11 @@
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 87,
-      "green": 87,
+      "tests": 86,
+      "green": 86,
       "red": 0,
-      "newestAt": 1796954269168,
-      "ms": 7851
+      "newestAt": 1796964752624,
+      "ms": 228
     },
     {
       "script": "spirit/app/cognitive/job/identifyDocStaleness/script.js",
@@ -1136,11 +1136,11 @@
     {
       "script": "spirit/app/cognitiveJob/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954277174,
-      "ms": 8018
+      "newestAt": 1796964760298,
+      "ms": 173
     },
     {
       "script": "spirit/app/cognitiveJob/element/script.js",
@@ -1172,11 +1172,11 @@
     {
       "script": "spirit/app/contact/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 97,
-      "green": 97,
+      "tests": 96,
+      "green": 96,
       "red": 0,
-      "newestAt": 1796954284846,
-      "ms": 7872
+      "newestAt": 1796964768298,
+      "ms": 528
     },
     {
       "script": "spirit/app/contact/element/script.js",
@@ -1199,11 +1199,11 @@
     {
       "script": "spirit/app/desk/client/cacheRules/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954293610,
-      "ms": 8555
+      "newestAt": 1796964777156,
+      "ms": 450
     },
     {
       "script": "spirit/app/desk/client/cacheRules/script.js",
@@ -1235,11 +1235,11 @@
     {
       "script": "spirit/app/desk/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954301957,
-      "ms": 8364
+      "newestAt": 1796964784887,
+      "ms": 148
     },
     {
       "script": "spirit/app/desk/client/script.js",
@@ -1271,11 +1271,11 @@
     {
       "script": "spirit/app/desk/element/appHeader/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 98,
-      "green": 98,
+      "tests": 97,
+      "green": 97,
       "red": 0,
-      "newestAt": 1796954309412,
-      "ms": 7437
+      "newestAt": 1796964794330,
+      "ms": 157
     },
     {
       "script": "spirit/app/desk/element/appHeader/script.js",
@@ -1307,11 +1307,11 @@
     {
       "script": "spirit/app/desk/element/desk/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954317372,
-      "ms": 8003
+      "newestAt": 1796964804133,
+      "ms": 830
     },
     {
       "script": "spirit/app/desk/element/desk/script.js",
@@ -1343,11 +1343,11 @@
     {
       "script": "spirit/app/desk/element/deskDetails/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954326051,
-      "ms": 8679
+      "newestAt": 1796964813577,
+      "ms": 215
     },
     {
       "script": "spirit/app/desk/element/deskDetails/script.js",
@@ -1379,11 +1379,11 @@
     {
       "script": "spirit/app/desk/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 98,
-      "green": 98,
+      "tests": 97,
+      "green": 97,
       "red": 0,
-      "newestAt": 1796954334836,
-      "ms": 8741
+      "newestAt": 1796964821499,
+      "ms": 132
     },
     {
       "script": "spirit/app/desk/element/script.js",
@@ -1406,11 +1406,11 @@
     {
       "script": "spirit/app/desk/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954342842,
-      "ms": 8020
+      "newestAt": 1796964829199,
+      "ms": 139
     },
     {
       "script": "spirit/app/desk/engine/script.js",
@@ -1442,11 +1442,11 @@
     {
       "script": "spirit/app/desk/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 97,
-      "green": 97,
+      "tests": 96,
+      "green": 96,
       "red": 0,
-      "newestAt": 1796954351381,
-      "ms": 8610
+      "newestAt": 1796964837035,
+      "ms": 775
     },
     {
       "script": "spirit/app/desk/script.js",
@@ -1469,11 +1469,11 @@
     {
       "script": "spirit/app/desk/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954360019,
-      "ms": 8553
+      "newestAt": 1796964845354,
+      "ms": 321
     },
     {
       "script": "spirit/app/desk/server/script.js",
@@ -1505,11 +1505,11 @@
     {
       "script": "spirit/app/desk/type/string/box/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954368216,
-      "ms": 8198
+      "newestAt": 1796964852934,
+      "ms": 330
     },
     {
       "script": "spirit/app/desk/type/string/box/script.js",
@@ -1541,11 +1541,11 @@
     {
       "script": "spirit/app/desk/type/string/chatScope/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954376436,
-      "ms": 8298
+      "newestAt": 1796964860833,
+      "ms": 134
     },
     {
       "script": "spirit/app/desk/type/string/chatScope/script.js",
@@ -1577,11 +1577,11 @@
     {
       "script": "spirit/app/desk/type/string/checkKind/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954385089,
-      "ms": 8574
+      "newestAt": 1796964868309,
+      "ms": 281
     },
     {
       "script": "spirit/app/desk/type/string/checkKind/script.js",
@@ -1613,11 +1613,11 @@
     {
       "script": "spirit/app/desk/type/string/checkState/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954393713,
-      "ms": 8640
+      "newestAt": 1796964876832,
+      "ms": 680
     },
     {
       "script": "spirit/app/desk/type/string/checkState/script.js",
@@ -1649,11 +1649,11 @@
     {
       "script": "spirit/app/desk/type/string/deskId/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954404382,
-      "ms": 10654
+      "newestAt": 1796964885354,
+      "ms": 152
     },
     {
       "script": "spirit/app/desk/type/string/deskId/script.js",
@@ -1685,11 +1685,11 @@
     {
       "script": "spirit/app/desk/type/string/deskIdSelect/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 108,
-      "green": 108,
+      "tests": 107,
+      "green": 107,
       "red": 0,
-      "newestAt": 1796954413875,
-      "ms": 9503
+      "newestAt": 1796964894298,
+      "ms": 411
     },
     {
       "script": "spirit/app/desk/type/string/deskIdSelect/script.js",
@@ -1721,11 +1721,11 @@
     {
       "script": "spirit/app/desk/type/string/paragraph/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954422073,
-      "ms": 8195
+      "newestAt": 1796964902166,
+      "ms": 362
     },
     {
       "script": "spirit/app/desk/type/string/paragraph/script.js",
@@ -1757,11 +1757,11 @@
     {
       "script": "spirit/app/desk/type/string/paragraphSelect/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 108,
-      "green": 108,
+      "tests": 107,
+      "green": 107,
       "red": 0,
-      "newestAt": 1796954435711,
-      "ms": 13638
+      "newestAt": 1796964910526,
+      "ms": 246
     },
     {
       "script": "spirit/app/desk/type/string/paragraphSelect/script.js",
@@ -1793,11 +1793,11 @@
     {
       "script": "spirit/app/desk/type/string/replyMode/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954443664,
-      "ms": 7965
+      "newestAt": 1796964919039,
+      "ms": 273
     },
     {
       "script": "spirit/app/desk/type/string/replyMode/script.js",
@@ -1829,11 +1829,11 @@
     {
       "script": "spirit/app/desk/type/string/statusTone/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954453618,
-      "ms": 10128
+      "newestAt": 1796964927203,
+      "ms": 187
     },
     {
       "script": "spirit/app/desk/type/string/statusTone/script.js",
@@ -1865,11 +1865,11 @@
     {
       "script": "spirit/app/desk/type/string/word/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 101,
-      "green": 101,
+      "tests": 100,
+      "green": 100,
       "red": 0,
-      "newestAt": 1796954462913,
-      "ms": 9119
+      "newestAt": 1796964934909,
+      "ms": 133
     },
     {
       "script": "spirit/app/desk/type/string/word/script.js",
@@ -1901,11 +1901,11 @@
     {
       "script": "spirit/app/desk/type/string/wordSelect/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 108,
-      "green": 108,
+      "tests": 107,
+      "green": 107,
       "red": 0,
-      "newestAt": 1796954471799,
-      "ms": 8929
+      "newestAt": 1796964943793,
+      "ms": 279
     },
     {
       "script": "spirit/app/desk/type/string/wordSelect/script.js",
@@ -1920,10 +1920,10 @@
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "tests": 75,
-      "green": 66,
-      "red": 9,
-      "newestAt": 1796962259725,
-      "ms": 77855
+      "green": 65,
+      "red": 10,
+      "newestAt": 1796964235575,
+      "ms": 67644
     },
     {
       "script": "spirit/app/file/element/script.js",
@@ -1937,11 +1937,11 @@
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954480540,
-      "ms": 8758
+      "newestAt": 1796964951295,
+      "ms": 229
     },
     {
       "script": "spirit/app/file/element/script.js",
@@ -1973,11 +1973,11 @@
     {
       "script": "spirit/app/grants/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954488609,
-      "ms": 7993
+      "newestAt": 1796964959166,
+      "ms": 978
     },
     {
       "script": "spirit/app/grants/element/script.js",
@@ -2000,11 +2000,11 @@
     {
       "script": "spirit/app/icons/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954496564,
-      "ms": 7959
+      "newestAt": 1796964966589,
+      "ms": 219
     },
     {
       "script": "spirit/app/icons/cgi/script.js",
@@ -2036,11 +2036,11 @@
     {
       "script": "spirit/app/icons/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954504071,
-      "ms": 7501
+      "newestAt": 1796964974335,
+      "ms": 250
     },
     {
       "script": "spirit/app/icons/client/script.js",
@@ -2072,11 +2072,11 @@
     {
       "script": "spirit/app/icons/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 99,
-      "green": 99,
+      "tests": 98,
+      "green": 98,
       "red": 0,
-      "newestAt": 1796954512488,
-      "ms": 8434
+      "newestAt": 1796964982461,
+      "ms": 614
     },
     {
       "script": "spirit/app/icons/element/script.js",
@@ -2099,11 +2099,11 @@
     {
       "script": "spirit/app/icons/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954520784,
-      "ms": 8326
+      "newestAt": 1796964990870,
+      "ms": 147
     },
     {
       "script": "spirit/app/icons/engine/script.js",
@@ -2135,11 +2135,11 @@
     {
       "script": "spirit/app/icons/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954528838,
-      "ms": 8072
+      "newestAt": 1796964998581,
+      "ms": 248
     },
     {
       "script": "spirit/app/icons/script.js",
@@ -2171,11 +2171,11 @@
     {
       "script": "spirit/app/info/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954536850,
-      "ms": 7950
+      "newestAt": 1796965006374,
+      "ms": 354
     },
     {
       "script": "spirit/app/info/element/script.js",
@@ -2207,11 +2207,11 @@
     {
       "script": "spirit/app/introSpector/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954545526,
-      "ms": 8687
+      "newestAt": 1796965013730,
+      "ms": 205
     },
     {
       "script": "spirit/app/introSpector/element/script.js",
@@ -2243,11 +2243,11 @@
     {
       "script": "spirit/app/job/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954553635,
-      "ms": 8104
+      "newestAt": 1796965021579,
+      "ms": 141
     },
     {
       "script": "spirit/app/job/element/script.js",
@@ -2279,11 +2279,11 @@
     {
       "script": "spirit/app/join/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954562322,
-      "ms": 8807
+      "newestAt": 1796965029512,
+      "ms": 341
     },
     {
       "script": "spirit/app/join/element/script.js",
@@ -2306,11 +2306,11 @@
     {
       "script": "spirit/app/manager/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 98,
-      "green": 98,
+      "tests": 97,
+      "green": 97,
       "red": 0,
-      "newestAt": 1796954570403,
-      "ms": 7959
+      "newestAt": 1796965037571,
+      "ms": 481
     },
     {
       "script": "spirit/app/manager/script.js",
@@ -2342,11 +2342,11 @@
     {
       "script": "spirit/app/media/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954578699,
-      "ms": 8290
+      "newestAt": 1796965045223,
+      "ms": 288
     },
     {
       "script": "spirit/app/media/element/script.js",
@@ -2378,11 +2378,11 @@
     {
       "script": "spirit/app/monitor/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954586615,
-      "ms": 7916
+      "newestAt": 1796965052959,
+      "ms": 156
     },
     {
       "script": "spirit/app/monitor/element/script.js",
@@ -2414,11 +2414,11 @@
     {
       "script": "spirit/app/provider/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954594498,
-      "ms": 7995
+      "newestAt": 1796965060975,
+      "ms": 547
     },
     {
       "script": "spirit/app/provider/element/script.js",
@@ -2441,11 +2441,11 @@
     {
       "script": "spirit/app/publishData/agentReadme/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954603148,
-      "ms": 8538
+      "newestAt": 1796965069067,
+      "ms": 652
     },
     {
       "script": "spirit/app/publishData/agentReadme/script.js",
@@ -2468,11 +2468,11 @@
     {
       "script": "spirit/app/publishData/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796955481436,
-      "ms": 13490
+      "newestAt": 1796965076778,
+      "ms": 193
     },
     {
       "script": "spirit/app/publishData/cgi/script.js",
@@ -2504,11 +2504,11 @@
     {
       "script": "spirit/app/publishData/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954619360,
-      "ms": 8242
+      "newestAt": 1796965084577,
+      "ms": 146
     },
     {
       "script": "spirit/app/publishData/client/script.js",
@@ -2531,11 +2531,11 @@
     {
       "script": "spirit/app/publishData/measure/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954626996,
-      "ms": 7611
+      "newestAt": 1796965092539,
+      "ms": 420
     },
     {
       "script": "spirit/app/publishData/measure/script.js",
@@ -2567,11 +2567,11 @@
     {
       "script": "spirit/app/publishData/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954635425,
-      "ms": 8423
+      "newestAt": 1796965101126,
+      "ms": 255
     },
     {
       "script": "spirit/app/publishData/script.js",
@@ -2594,11 +2594,11 @@
     {
       "script": "spirit/app/pullOrigin/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954644770,
-      "ms": 9340
+      "newestAt": 1796965109798,
+      "ms": 168
     },
     {
       "script": "spirit/app/pullOrigin/cgi/script.js",
@@ -2630,11 +2630,11 @@
     {
       "script": "spirit/app/pullOrigin/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954653327,
-      "ms": 8562
+      "newestAt": 1796965119446,
+      "ms": 239
     },
     {
       "script": "spirit/app/pullOrigin/client/script.js",
@@ -2657,11 +2657,11 @@
     {
       "script": "spirit/app/pullOrigin/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954661010,
-      "ms": 7671
+      "newestAt": 1796965128945,
+      "ms": 306
     },
     {
       "script": "spirit/app/pullOrigin/engine/script.js",
@@ -2693,11 +2693,11 @@
     {
       "script": "spirit/app/pullOrigin/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954669252,
-      "ms": 8241
+      "newestAt": 1796965136764,
+      "ms": 149
     },
     {
       "script": "spirit/app/pullOrigin/script.js",
@@ -2720,11 +2720,11 @@
     {
       "script": "spirit/app/pushOrigin/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954676989,
-      "ms": 7975
+      "newestAt": 1796965144646,
+      "ms": 374
     },
     {
       "script": "spirit/app/pushOrigin/cgi/script.js",
@@ -2756,11 +2756,11 @@
     {
       "script": "spirit/app/pushOrigin/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954685684,
-      "ms": 8479
+      "newestAt": 1796965152816,
+      "ms": 140
     },
     {
       "script": "spirit/app/pushOrigin/client/script.js",
@@ -2783,11 +2783,11 @@
     {
       "script": "spirit/app/pushOrigin/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954693406,
-      "ms": 7700
+      "newestAt": 1796965161716,
+      "ms": 375
     },
     {
       "script": "spirit/app/pushOrigin/engine/script.js",
@@ -2819,11 +2819,11 @@
     {
       "script": "spirit/app/pushOrigin/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954702082,
-      "ms": 8716
+      "newestAt": 1796965169497,
+      "ms": 337
     },
     {
       "script": "spirit/app/pushOrigin/script.js",
@@ -2855,11 +2855,11 @@
     {
       "script": "spirit/app/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 99,
-      "green": 99,
+      "tests": 98,
+      "green": 98,
       "red": 0,
-      "newestAt": 1796954709934,
-      "ms": 7835
+      "newestAt": 1796965178164,
+      "ms": 135
     },
     {
       "script": "spirit/app/script.js",
@@ -2882,11 +2882,11 @@
     {
       "script": "spirit/app/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 98,
-      "green": 98,
+      "tests": 97,
+      "green": 97,
       "red": 0,
-      "newestAt": 1796954718860,
-      "ms": 8911
+      "newestAt": 1796965186200,
+      "ms": 133
     },
     {
       "script": "spirit/app/server/script.js",
@@ -2918,11 +2918,11 @@
     {
       "script": "spirit/app/starter/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
+      "tests": 94,
+      "green": 94,
       "red": 0,
-      "newestAt": 1796954726628,
-      "ms": 7770
+      "newestAt": 1796965194685,
+      "ms": 286
     },
     {
       "script": "spirit/app/starter/element/script.js",
@@ -2981,11 +2981,11 @@
     {
       "script": "spirit/app/testicle/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954735717,
-      "ms": 9087
+      "newestAt": 1796965202956,
+      "ms": 977
     },
     {
       "script": "spirit/app/testicle/client/script.js",
@@ -3035,11 +3035,11 @@
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 98,
-      "green": 98,
+      "tests": 97,
+      "green": 97,
       "red": 0,
-      "newestAt": 1796954743441,
-      "ms": 7717
+      "newestAt": 1796965212870,
+      "ms": 159
     },
     {
       "script": "spirit/app/testicle/element/script.js",
@@ -3080,11 +3080,11 @@
     {
       "script": "spirit/app/testicle/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954752813,
-      "ms": 9379
+      "newestAt": 1796965221048,
+      "ms": 164
     },
     {
       "script": "spirit/app/testicle/engine/script.js",
@@ -3092,7 +3092,7 @@
       "tests": 1,
       "green": 1,
       "red": 0,
-      "newestAt": 1796962939676,
+      "newestAt": 1796963765427,
       "ms": 0
     },
     {
@@ -3125,11 +3125,11 @@
     {
       "script": "spirit/app/testicle/job/analyze/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954761054,
-      "ms": 8242
+      "newestAt": 1796965229504,
+      "ms": 944
     },
     {
       "script": "spirit/app/testicle/job/analyze/script.js",
@@ -3188,11 +3188,11 @@
     {
       "script": "spirit/app/testicle/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 97,
-      "green": 97,
+      "tests": 96,
+      "green": 96,
       "red": 0,
-      "newestAt": 1796954769909,
-      "ms": 8855
+      "newestAt": 1796965238119,
+      "ms": 189
     },
     {
       "script": "spirit/app/testicle/script.js",
@@ -3233,11 +3233,11 @@
     {
       "script": "spirit/app/testicle/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954778012,
-      "ms": 8099
+      "newestAt": 1796965246699,
+      "ms": 577
     },
     {
       "script": "spirit/app/testicle/server/script.js",
@@ -3278,11 +3278,11 @@
     {
       "script": "spirit/app/testicle/testAll/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954786153,
-      "ms": 8137
+      "newestAt": 1796965255205,
+      "ms": 175
     },
     {
       "script": "spirit/app/testicle/testAll/script.js",
@@ -3314,11 +3314,11 @@
     {
       "script": "spirit/app/text/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
+      "tests": 95,
+      "green": 95,
       "red": 0,
-      "newestAt": 1796954793418,
-      "ms": 7425
+      "newestAt": 1796965262256,
+      "ms": 367
     },
     {
       "script": "spirit/app/text/element/script.js",
@@ -3350,11 +3350,11 @@
     {
       "script": "spirit/bundle/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954799470,
-      "ms": 5911
+      "newestAt": 1796965268202,
+      "ms": 208
     },
     {
       "script": "spirit/bundle/client/script.js",
@@ -3386,11 +3386,11 @@
     {
       "script": "spirit/bundle/entry/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954804754,
-      "ms": 5301
+      "newestAt": 1796965273873,
+      "ms": 1155
     },
     {
       "script": "spirit/bundle/entry/client/script.js",
@@ -3422,11 +3422,11 @@
     {
       "script": "spirit/bundle/entry/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 71,
-      "green": 71,
+      "tests": 70,
+      "green": 70,
       "red": 0,
-      "newestAt": 1796954810963,
-      "ms": 6240
+      "newestAt": 1796965280297,
+      "ms": 2172
     },
     {
       "script": "spirit/bundle/entry/script.js",
@@ -3449,11 +3449,11 @@
     {
       "script": "spirit/bundle/entry/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954817834,
-      "ms": 6826
+      "newestAt": 1796965285864,
+      "ms": 185
     },
     {
       "script": "spirit/bundle/entry/server/script.js",
@@ -3485,11 +3485,11 @@
     {
       "script": "spirit/bundle/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 71,
-      "green": 71,
+      "tests": 70,
+      "green": 70,
       "red": 0,
-      "newestAt": 1796954824659,
-      "ms": 6813
+      "newestAt": 1796965292611,
+      "ms": 1114
     },
     {
       "script": "spirit/bundle/script.js",
@@ -3512,11 +3512,11 @@
     {
       "script": "spirit/bundle/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954830570,
-      "ms": 5906
+      "newestAt": 1796965299246,
+      "ms": 140
     },
     {
       "script": "spirit/bundle/server/script.js",
@@ -3548,11 +3548,11 @@
     {
       "script": "spirit/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954836178,
-      "ms": 5602
+      "newestAt": 1796965305987,
+      "ms": 340
     },
     {
       "script": "spirit/client/script.js",
@@ -3575,11 +3575,11 @@
     {
       "script": "spirit/console/command/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954841703,
-      "ms": 5562
+      "newestAt": 1796965311628,
+      "ms": 271
     },
     {
       "script": "spirit/console/command/script.js",
@@ -3602,11 +3602,11 @@
     {
       "script": "spirit/console/loop/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954846812,
-      "ms": 5084
+      "newestAt": 1796965317401,
+      "ms": 384
     },
     {
       "script": "spirit/console/loop/script.js",
@@ -3629,11 +3629,11 @@
     {
       "script": "spirit/console/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954852169,
-      "ms": 5351
+      "newestAt": 1796965323080,
+      "ms": 397
     },
     {
       "script": "spirit/console/script.js",
@@ -3665,11 +3665,11 @@
     {
       "script": "spirit/contact/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954857633,
-      "ms": 5489
+      "newestAt": 1796965330217,
+      "ms": 3303
     },
     {
       "script": "spirit/contact/client/script.js",
@@ -3692,11 +3692,11 @@
     {
       "script": "spirit/contact/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954863397,
-      "ms": 5754
+      "newestAt": 1796965335817,
+      "ms": 171
     },
     {
       "script": "spirit/contact/engine/script.js",
@@ -3719,11 +3719,11 @@
     {
       "script": "spirit/contact/faceHome/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954869785,
-      "ms": 6367
+      "newestAt": 1796965342104,
+      "ms": 2743
     },
     {
       "script": "spirit/contact/faceHome/script.js",
@@ -3746,11 +3746,11 @@
     {
       "script": "spirit/contact/hub/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954876295,
-      "ms": 6513
+      "newestAt": 1796965348242,
+      "ms": 747
     },
     {
       "script": "spirit/contact/hub/script.js",
@@ -3773,11 +3773,11 @@
     {
       "script": "spirit/contact/nodePresence/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954882267,
-      "ms": 5978
+      "newestAt": 1796965354194,
+      "ms": 592
     },
     {
       "script": "spirit/contact/nodePresence/script.js",
@@ -3809,11 +3809,11 @@
     {
       "script": "spirit/contact/ownerBadge/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954887973,
-      "ms": 5697
+      "newestAt": 1796965360420,
+      "ms": 351
     },
     {
       "script": "spirit/contact/ownerBadge/script.js",
@@ -3845,11 +3845,11 @@
     {
       "script": "spirit/contact/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 71,
-      "green": 71,
+      "tests": 70,
+      "green": 70,
       "red": 0,
-      "newestAt": 1796954893713,
-      "ms": 5741
+      "newestAt": 1796965367257,
+      "ms": 531
     },
     {
       "script": "spirit/contact/script.js",
@@ -3872,11 +3872,11 @@
     {
       "script": "spirit/contact/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 70,
-      "green": 70,
+      "tests": 69,
+      "green": 69,
       "red": 0,
-      "newestAt": 1796954898919,
-      "ms": 5227
+      "newestAt": 1796965373594,
+      "ms": 185
     },
     {
       "script": "spirit/contact/server/script.js",
@@ -3908,11 +3908,11 @@
     {
       "script": "spirit/element/appInstaller/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796954905015,
-      "ms": 6084
+      "newestAt": 1796965379979,
+      "ms": 149
     },
     {
       "script": "spirit/element/appInstaller/script.js",
@@ -3944,11 +3944,11 @@
     {
       "script": "spirit/element/armingButton/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796954911224,
-      "ms": 6214
+      "newestAt": 1796965387133,
+      "ms": 559
     },
     {
       "script": "spirit/element/armingButton/script.js",
@@ -3980,11 +3980,11 @@
     {
       "script": "spirit/element/bundleEditor/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796954918220,
-      "ms": 6999
+      "newestAt": 1796965394224,
+      "ms": 549
     },
     {
       "script": "spirit/element/bundleEditor/script.js",
@@ -4016,11 +4016,11 @@
     {
       "script": "spirit/element/busyButton/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796954925139,
-      "ms": 6901
+      "newestAt": 1796965401741,
+      "ms": 438
     },
     {
       "script": "spirit/element/busyButton/script.js",
@@ -4052,11 +4052,11 @@
     {
       "script": "spirit/element/changeMyDescription/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796954931340,
-      "ms": 6209
+      "newestAt": 1796965408577,
+      "ms": 557
     },
     {
       "script": "spirit/element/changeMyDescription/script.js",
@@ -4088,11 +4088,11 @@
     {
       "script": "spirit/element/changeMyLabel/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796954938012,
-      "ms": 6664
+      "newestAt": 1796965414835,
+      "ms": 279
     },
     {
       "script": "spirit/element/changeMyLabel/script.js",
@@ -4124,11 +4124,11 @@
     {
       "script": "spirit/element/chatPane/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796954944631,
-      "ms": 6626
+      "newestAt": 1796965421155,
+      "ms": 1478
     },
     {
       "script": "spirit/element/chatPane/script.js",
@@ -4160,11 +4160,11 @@
     {
       "script": "spirit/element/codeMirror.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 75,
-      "green": 75,
+      "tests": 74,
+      "green": 74,
       "red": 0,
-      "newestAt": 1796954950875,
-      "ms": 6249
+      "newestAt": 1796965428038,
+      "ms": 546
     },
     {
       "script": "spirit/element/codeMirror.js",
@@ -4190,17 +4190,17 @@
       "tests": 27,
       "green": 25,
       "red": 2,
-      "newestAt": 1796962180139,
-      "ms": 7044
+      "newestAt": 1796964166300,
+      "ms": 9012
     },
     {
       "script": "spirit/element/cognitiveJobEditor/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 79,
-      "green": 79,
+      "tests": 78,
+      "green": 78,
       "red": 0,
-      "newestAt": 1796954957297,
-      "ms": 6410
+      "newestAt": 1796965435750,
+      "ms": 347
     },
     {
       "script": "spirit/element/cognitiveJobEditor/script.js",
@@ -4217,7 +4217,7 @@
       "tests": 76,
       "green": 75,
       "red": 1,
-      "newestAt": 1796962129411,
+      "newestAt": 1796965690127,
       "ms": 5842
     },
     {
@@ -4250,11 +4250,11 @@
     {
       "script": "spirit/element/faceForm/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796954969685,
-      "ms": 6547
+      "newestAt": 1796965442740,
+      "ms": 161
     },
     {
       "script": "spirit/element/faceForm/script.js",
@@ -4286,11 +4286,11 @@
     {
       "script": "spirit/element/fieldInput/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 74,
-      "green": 74,
+      "tests": 73,
+      "green": 73,
       "red": 0,
-      "newestAt": 1796954976844,
-      "ms": 7169
+      "newestAt": 1796965449144,
+      "ms": 142
     },
     {
       "script": "spirit/element/fieldInput/script.js",
@@ -4322,11 +4322,11 @@
     {
       "script": "spirit/element/fstat/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796954983421,
-      "ms": 6566
+      "newestAt": 1796965455563,
+      "ms": 144
     },
     {
       "script": "spirit/element/fstat/script.js",
@@ -4358,11 +4358,11 @@
     {
       "script": "spirit/element/icon/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796954989572,
-      "ms": 6151
+      "newestAt": 1796965461943,
+      "ms": 526
     },
     {
       "script": "spirit/element/icon/script.js",
@@ -4394,11 +4394,11 @@
     {
       "script": "spirit/element/introSpector/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796954995654,
-      "ms": 6125
+      "newestAt": 1796965469436,
+      "ms": 294
     },
     {
       "script": "spirit/element/introSpector/script.js",
@@ -4430,11 +4430,11 @@
     {
       "script": "spirit/element/inviteForm/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796955002756,
-      "ms": 7059
+      "newestAt": 1796965476947,
+      "ms": 306
     },
     {
       "script": "spirit/element/inviteForm/script.js",
@@ -4466,11 +4466,11 @@
     {
       "script": "spirit/element/joinForm/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796955009561,
-      "ms": 6817
+      "newestAt": 1796965483859,
+      "ms": 213
     },
     {
       "script": "spirit/element/joinForm/script.js",
@@ -4502,11 +4502,11 @@
     {
       "script": "spirit/element/joinList/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955015916,
-      "ms": 6352
+      "newestAt": 1796965490203,
+      "ms": 306
     },
     {
       "script": "spirit/element/joinList/script.js",
@@ -4538,11 +4538,11 @@
     {
       "script": "spirit/element/joinSteps/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 74,
-      "green": 74,
+      "tests": 73,
+      "green": 73,
       "red": 0,
-      "newestAt": 1796955021598,
-      "ms": 5678
+      "newestAt": 1796965497138,
+      "ms": 828
     },
     {
       "script": "spirit/element/joinSteps/script.js",
@@ -4574,11 +4574,11 @@
     {
       "script": "spirit/element/mdViewer/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955028009,
-      "ms": 6407
+      "newestAt": 1796965504411,
+      "ms": 294
     },
     {
       "script": "spirit/element/mdViewer/script.js",
@@ -4610,11 +4610,11 @@
     {
       "script": "spirit/element/monitor/job/connections/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955035090,
-      "ms": 7080
+      "newestAt": 1796965511783,
+      "ms": 523
     },
     {
       "script": "spirit/element/monitor/job/connections/script.js",
@@ -4646,11 +4646,11 @@
     {
       "script": "spirit/element/monitor/job/cpu/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955041094,
-      "ms": 6003
+      "newestAt": 1796965518475,
+      "ms": 164
     },
     {
       "script": "spirit/element/monitor/job/cpu/script.js",
@@ -4682,11 +4682,11 @@
     {
       "script": "spirit/element/monitor/job/delay/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955047318,
-      "ms": 6317
+      "newestAt": 1796965525570,
+      "ms": 350
     },
     {
       "script": "spirit/element/monitor/job/delay/script.js",
@@ -4718,11 +4718,11 @@
     {
       "script": "spirit/element/monitor/job/memory/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955054209,
-      "ms": 6806
+      "newestAt": 1796965532909,
+      "ms": 129
     },
     {
       "script": "spirit/element/monitor/job/memory/script.js",
@@ -4754,11 +4754,11 @@
     {
       "script": "spirit/element/monitor/job/running/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955060703,
-      "ms": 6493
+      "newestAt": 1796965539885,
+      "ms": 212
     },
     {
       "script": "spirit/element/monitor/job/running/script.js",
@@ -4790,11 +4790,11 @@
     {
       "script": "spirit/element/monitor/job/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955067986,
-      "ms": 7282
+      "newestAt": 1796965546683,
+      "ms": 153
     },
     {
       "script": "spirit/element/monitor/job/script.js",
@@ -4826,11 +4826,11 @@
     {
       "script": "spirit/element/monitor/job/uptime/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955074439,
-      "ms": 6471
+      "newestAt": 1796965553487,
+      "ms": 244
     },
     {
       "script": "spirit/element/monitor/job/uptime/script.js",
@@ -4862,11 +4862,11 @@
     {
       "script": "spirit/element/monitor/task/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955081507,
-      "ms": 7049
+      "newestAt": 1796965560674,
+      "ms": 138
     },
     {
       "script": "spirit/element/monitor/task/script.js",
@@ -4898,11 +4898,11 @@
     {
       "script": "spirit/element/monitor/value/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955088057,
-      "ms": 6557
+      "newestAt": 1796965567891,
+      "ms": 287
     },
     {
       "script": "spirit/element/monitor/value/script.js",
@@ -4934,11 +4934,11 @@
     {
       "script": "spirit/element/nodeInfo/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955093929,
-      "ms": 5861
+      "newestAt": 1796965574705,
+      "ms": 142
     },
     {
       "script": "spirit/element/nodeInfo/script.js",
@@ -4970,11 +4970,11 @@
     {
       "script": "spirit/element/oneShotJobElement/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796955100138,
-      "ms": 6210
+      "newestAt": 1796965581716,
+      "ms": 440
     },
     {
       "script": "spirit/element/oneShotJobElement/script.js",
@@ -4989,10 +4989,10 @@
       "script": "spirit/element/panel/script.js",
       "suite": "spirit/element/panel/test/script.js",
       "tests": 61,
-      "green": 47,
-      "red": 14,
-      "newestAt": 1796825688536,
-      "ms": 118691
+      "green": 61,
+      "red": 0,
+      "newestAt": 1796964155951,
+      "ms": 20236
     },
     {
       "script": "spirit/element/panel/script.js",
@@ -5006,11 +5006,11 @@
     {
       "script": "spirit/element/panel/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955106438,
-      "ms": 6378
+      "newestAt": 1796965588206,
+      "ms": 136
     },
     {
       "script": "spirit/element/panel/script.js",
@@ -5042,11 +5042,11 @@
     {
       "script": "spirit/element/probabilitySlider/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796955114641,
-      "ms": 8126
+      "newestAt": 1796965595046,
+      "ms": 151
     },
     {
       "script": "spirit/element/probabilitySlider/script.js",
@@ -5078,11 +5078,11 @@
     {
       "script": "spirit/element/progressBar/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 74,
-      "green": 74,
+      "tests": 73,
+      "green": 73,
       "red": 0,
-      "newestAt": 1796955121515,
-      "ms": 6872
+      "newestAt": 1796965602030,
+      "ms": 129
     },
     {
       "script": "spirit/element/progressBar/script.js",
@@ -5114,11 +5114,11 @@
     {
       "script": "spirit/element/providerMark/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 74,
-      "green": 74,
+      "tests": 73,
+      "green": 73,
       "red": 0,
-      "newestAt": 1796955127629,
-      "ms": 6113
+      "newestAt": 1796965609147,
+      "ms": 136
     },
     {
       "script": "spirit/element/providerMark/script.js",
@@ -5150,11 +5150,11 @@
     {
       "script": "spirit/element/rotateKey/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955133599,
-      "ms": 6085
+      "newestAt": 1796965615656,
+      "ms": 554
     },
     {
       "script": "spirit/element/rotateKey/script.js",
@@ -5186,11 +5186,11 @@
     {
       "script": "spirit/element/row/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955139850,
-      "ms": 6183
+      "newestAt": 1796965622140,
+      "ms": 278
     },
     {
       "script": "spirit/element/row/script.js",
@@ -5222,11 +5222,11 @@
     {
       "script": "spirit/element/rowForm/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955146672,
-      "ms": 6783
+      "newestAt": 1796965629327,
+      "ms": 175
     },
     {
       "script": "spirit/element/rowForm/script.js",
@@ -5258,11 +5258,11 @@
     {
       "script": "spirit/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955153472,
-      "ms": 6805
+      "newestAt": 1796965636546,
+      "ms": 225
     },
     {
       "script": "spirit/element/script.js",
@@ -5285,11 +5285,11 @@
     {
       "script": "spirit/element/search/app/changeAppIcon/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 6,
+      "tests": 4,
       "green": 4,
-      "red": 2,
-      "newestAt": 1796951171785,
-      "ms": 496
+      "red": 0,
+      "newestAt": 1796964475044,
+      "ms": 240
     },
     {
       "script": "spirit/element/search/app/changeAppIcon/script.js",
@@ -5297,8 +5297,8 @@
       "tests": 16,
       "green": 16,
       "red": 0,
-      "newestAt": 1796953988014,
-      "ms": 1349
+      "newestAt": 1796964402254,
+      "ms": 1133
     },
     {
       "script": "spirit/element/search/app/changeAppIcon/script.js",
@@ -5312,11 +5312,11 @@
     {
       "script": "spirit/element/search/app/changeAppIcon/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955159320,
-      "ms": 5840
+      "newestAt": 1796965643107,
+      "ms": 153
     },
     {
       "script": "spirit/element/search/app/changeAppIcon/script.js",
@@ -5339,11 +5339,11 @@
     {
       "script": "spirit/element/search/app/changeAppLabel/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 6,
-      "green": 4,
-      "red": 2,
-      "newestAt": 1796951234519,
-      "ms": 581
+      "tests": 2,
+      "green": 2,
+      "red": 0,
+      "newestAt": 1796964475222,
+      "ms": 171
     },
     {
       "script": "spirit/element/search/app/changeAppLabel/script.js",
@@ -5366,11 +5366,11 @@
     {
       "script": "spirit/element/search/app/changeAppLabel/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 78,
-      "green": 78,
+      "tests": 77,
+      "green": 77,
       "red": 0,
-      "newestAt": 1796955165176,
-      "ms": 5930
+      "newestAt": 1796965649797,
+      "ms": 164
     },
     {
       "script": "spirit/element/search/app/changeAppLabel/script.js",
@@ -5393,11 +5393,11 @@
     {
       "script": "spirit/element/search/app/detail/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 4,
+      "tests": 2,
       "green": 2,
-      "red": 2,
-      "newestAt": 1796951297249,
-      "ms": 307
+      "red": 0,
+      "newestAt": 1796964475452,
+      "ms": 241
     },
     {
       "script": "spirit/element/search/app/detail/script.js",
@@ -5420,11 +5420,11 @@
     {
       "script": "spirit/element/search/app/detail/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955171874,
-      "ms": 6620
+      "newestAt": 1796965657427,
+      "ms": 290
     },
     {
       "script": "spirit/element/search/app/detail/script.js",
@@ -5447,11 +5447,11 @@
     {
       "script": "spirit/element/search/app/list/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 6,
-      "green": 4,
-      "red": 2,
-      "newestAt": 1796951360102,
-      "ms": 1512
+      "tests": 2,
+      "green": 2,
+      "red": 0,
+      "newestAt": 1796964475828,
+      "ms": 386
     },
     {
       "script": "spirit/element/search/app/list/script.js",
@@ -5474,11 +5474,11 @@
     {
       "script": "spirit/element/search/app/list/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955178526,
-      "ms": 6657
+      "newestAt": 1796965665556,
+      "ms": 148
     },
     {
       "script": "spirit/element/search/app/list/script.js",
@@ -5501,11 +5501,11 @@
     {
       "script": "spirit/element/search/app/row/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796951423037,
-      "ms": 393
+      "red": 0,
+      "newestAt": 1796964476093,
+      "ms": 254
     },
     {
       "script": "spirit/element/search/app/row/script.js",
@@ -5528,11 +5528,11 @@
     {
       "script": "spirit/element/search/app/row/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955185974,
-      "ms": 7488
+      "newestAt": 1796965672218,
+      "ms": 331
     },
     {
       "script": "spirit/element/search/app/row/script.js",
@@ -5555,11 +5555,11 @@
     {
       "script": "spirit/element/search/app/rowFormAppActive/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 6,
-      "green": 4,
-      "red": 2,
-      "newestAt": 1796951486341,
-      "ms": 2432
+      "tests": 2,
+      "green": 2,
+      "red": 0,
+      "newestAt": 1796964476288,
+      "ms": 184
     },
     {
       "script": "spirit/element/search/app/rowFormAppActive/script.js",
@@ -5582,11 +5582,11 @@
     {
       "script": "spirit/element/search/app/rowFormAppActive/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955192124,
-      "ms": 6104
+      "newestAt": 1796965679527,
+      "ms": 203
     },
     {
       "script": "spirit/element/search/app/rowFormAppActive/script.js",
@@ -5609,11 +5609,11 @@
     {
       "script": "spirit/element/search/app/rowFormToggle/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 6,
-      "green": 4,
-      "red": 2,
-      "newestAt": 1796951548992,
-      "ms": 608
+      "tests": 2,
+      "green": 2,
+      "red": 0,
+      "newestAt": 1796964476562,
+      "ms": 278
     },
     {
       "script": "spirit/element/search/app/rowFormToggle/script.js",
@@ -5636,11 +5636,11 @@
     {
       "script": "spirit/element/search/app/rowFormToggle/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955198056,
-      "ms": 5943
+      "newestAt": 1796965686177,
+      "ms": 290
     },
     {
       "script": "spirit/element/search/app/rowFormToggle/script.js",
@@ -5663,11 +5663,11 @@
     {
       "script": "spirit/element/search/app/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 14,
-      "green": 4,
-      "red": 10,
-      "newestAt": 1796951611762,
-      "ms": 13265
+      "tests": 10,
+      "green": 10,
+      "red": 0,
+      "newestAt": 1796964474258,
+      "ms": 584
     },
     {
       "script": "spirit/element/search/app/script.js",
@@ -5690,11 +5690,11 @@
     {
       "script": "spirit/element/search/app/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 76,
-      "green": 76,
+      "tests": 75,
+      "green": 75,
       "red": 0,
-      "newestAt": 1796955203685,
-      "ms": 5629
+      "newestAt": 1796965693933,
+      "ms": 398
     },
     {
       "script": "spirit/element/search/app/script.js",
@@ -5717,11 +5717,11 @@
     {
       "script": "spirit/element/search/app/serverDEBUG/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 6,
-      "green": 4,
-      "red": 2,
-      "newestAt": 1796951674894,
-      "ms": 835
+      "tests": 2,
+      "green": 2,
+      "red": 0,
+      "newestAt": 1796964476778,
+      "ms": 213
     },
     {
       "script": "spirit/element/search/app/serverDEBUG/script.js",
@@ -5771,11 +5771,11 @@
     {
       "script": "spirit/element/search/app/tile/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 6,
-      "green": 4,
-      "red": 2,
-      "newestAt": 1796951737772,
-      "ms": 505
+      "tests": 2,
+      "green": 2,
+      "red": 0,
+      "newestAt": 1796964477011,
+      "ms": 233
     },
     {
       "script": "spirit/element/search/app/tile/script.js",
@@ -5825,11 +5825,11 @@
     {
       "script": "spirit/element/search/branch/detail/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 4,
+      "tests": 2,
       "green": 2,
-      "red": 2,
-      "newestAt": 1796951800589,
-      "ms": 3643
+      "red": 0,
+      "newestAt": 1796964477298,
+      "ms": 291
     },
     {
       "script": "spirit/element/search/branch/detail/script.js",
@@ -5870,11 +5870,11 @@
     {
       "script": "spirit/element/search/branch/list/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796951863444,
-      "ms": 169
+      "red": 0,
+      "newestAt": 1796964477511,
+      "ms": 212
     },
     {
       "script": "spirit/element/search/branch/list/script.js",
@@ -5915,11 +5915,11 @@
     {
       "script": "spirit/element/search/branch/row/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796951926164,
-      "ms": 248
+      "red": 0,
+      "newestAt": 1796964477721,
+      "ms": 234
     },
     {
       "script": "spirit/element/search/branch/row/script.js",
@@ -5960,11 +5960,11 @@
     {
       "script": "spirit/element/search/branch/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 14,
-      "green": 4,
-      "red": 10,
-      "newestAt": 1796951989280,
-      "ms": 12509
+      "tests": 10,
+      "green": 10,
+      "red": 0,
+      "newestAt": 1796964474406,
+      "ms": 147
     },
     {
       "script": "spirit/element/search/branch/script.js",
@@ -6014,11 +6014,11 @@
     {
       "script": "spirit/element/search/branch/selector/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952052364,
-      "ms": 217
+      "red": 0,
+      "newestAt": 1796964477928,
+      "ms": 180
     },
     {
       "script": "spirit/element/search/branch/selector/script.js",
@@ -6059,11 +6059,11 @@
     {
       "script": "spirit/element/search/branch/verb/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952115108,
-      "ms": 183
+      "red": 0,
+      "newestAt": 1796964478158,
+      "ms": 229
     },
     {
       "script": "spirit/element/search/branch/verb/script.js",
@@ -6104,11 +6104,11 @@
     {
       "script": "spirit/element/search/bundle/detail/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952177968,
-      "ms": 296
+      "red": 0,
+      "newestAt": 1796964478329,
+      "ms": 172
     },
     {
       "script": "spirit/element/search/bundle/detail/script.js",
@@ -6158,11 +6158,11 @@
     {
       "script": "spirit/element/search/bundle/entry/list/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952240718,
-      "ms": 220
+      "red": 0,
+      "newestAt": 1796964478496,
+      "ms": 178
     },
     {
       "script": "spirit/element/search/bundle/entry/list/script.js",
@@ -6203,11 +6203,11 @@
     {
       "script": "spirit/element/search/bundle/entry/row/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952303664,
-      "ms": 235
+      "red": 0,
+      "newestAt": 1796964478860,
+      "ms": 354
     },
     {
       "script": "spirit/element/search/bundle/entry/row/script.js",
@@ -6248,11 +6248,11 @@
     {
       "script": "spirit/element/search/bundle/entry/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952366400,
-      "ms": 508
+      "red": 0,
+      "newestAt": 1796964479221,
+      "ms": 433
     },
     {
       "script": "spirit/element/search/bundle/entry/script.js",
@@ -6293,11 +6293,11 @@
     {
       "script": "spirit/element/search/bundle/list/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952429415,
-      "ms": 236
+      "red": 0,
+      "newestAt": 1796964479566,
+      "ms": 403
     },
     {
       "script": "spirit/element/search/bundle/list/script.js",
@@ -6347,11 +6347,11 @@
     {
       "script": "spirit/element/search/bundle/row/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952492190,
-      "ms": 293
+      "red": 0,
+      "newestAt": 1796964480074,
+      "ms": 383
     },
     {
       "script": "spirit/element/search/bundle/row/script.js",
@@ -6401,11 +6401,11 @@
     {
       "script": "spirit/element/search/bundle/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 14,
-      "green": 4,
-      "red": 10,
-      "newestAt": 1796952555214,
-      "ms": 8356
+      "tests": 10,
+      "green": 10,
+      "red": 0,
+      "newestAt": 1796964474555,
+      "ms": 174
     },
     {
       "script": "spirit/element/search/bundle/script.js",
@@ -6455,11 +6455,11 @@
     {
       "script": "spirit/element/search/contact/detail/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 4,
+      "tests": 2,
       "green": 2,
-      "red": 2,
-      "newestAt": 1796952618223,
-      "ms": 202
+      "red": 0,
+      "newestAt": 1796964480265,
+      "ms": 185
     },
     {
       "script": "spirit/element/search/contact/detail/script.js",
@@ -6509,11 +6509,11 @@
     {
       "script": "spirit/element/search/contact/list/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952681153,
-      "ms": 217
+      "red": 0,
+      "newestAt": 1796964480469,
+      "ms": 209
     },
     {
       "script": "spirit/element/search/contact/list/script.js",
@@ -6611,7 +6611,7 @@
       "tests": 14,
       "green": 13,
       "red": 1,
-      "newestAt": 1796958479339,
+      "newestAt": 1796964474618,
       "ms": 11962
     },
     {
@@ -6662,11 +6662,11 @@
     {
       "script": "spirit/element/search/file/detail/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952869597,
-      "ms": 217
+      "red": 0,
+      "newestAt": 1796964480666,
+      "ms": 257
     },
     {
       "script": "spirit/element/search/file/detail/script.js",
@@ -6716,11 +6716,11 @@
     {
       "script": "spirit/element/search/file/list/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 4,
+      "tests": 2,
       "green": 2,
-      "red": 2,
-      "newestAt": 1796952932707,
-      "ms": 2157
+      "red": 0,
+      "newestAt": 1796964481021,
+      "ms": 298
     },
     {
       "script": "spirit/element/search/file/list/script.js",
@@ -6770,11 +6770,11 @@
     {
       "script": "spirit/element/search/file/row/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796952995299,
-      "ms": 152
+      "red": 0,
+      "newestAt": 1796964481229,
+      "ms": 211
     },
     {
       "script": "spirit/element/search/file/row/script.js",
@@ -6824,11 +6824,11 @@
     {
       "script": "spirit/element/search/file/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 14,
-      "green": 4,
-      "red": 10,
-      "newestAt": 1796953058431,
-      "ms": 13208
+      "tests": 10,
+      "green": 10,
+      "red": 0,
+      "newestAt": 1796964474810,
+      "ms": 233
     },
     {
       "script": "spirit/element/search/file/script.js",
@@ -6878,11 +6878,11 @@
     {
       "script": "spirit/element/search/file/tile/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796953121144,
-      "ms": 205
+      "red": 0,
+      "newestAt": 1796964481407,
+      "ms": 167
     },
     {
       "script": "spirit/element/search/file/tile/script.js",
@@ -6932,11 +6932,11 @@
     {
       "script": "spirit/element/search/grant/detail/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796953183908,
-      "ms": 214
+      "red": 0,
+      "newestAt": 1796964481727,
+      "ms": 319
     },
     {
       "script": "spirit/element/search/grant/detail/script.js",
@@ -6986,11 +6986,11 @@
     {
       "script": "spirit/element/search/grant/grantsPanel/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796953248046,
-      "ms": 201
+      "red": 0,
+      "newestAt": 1796964481911,
+      "ms": 190
     },
     {
       "script": "spirit/element/search/grant/grantsPanel/script.js",
@@ -7040,11 +7040,11 @@
     {
       "script": "spirit/element/search/grant/list/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796953311626,
-      "ms": 224
+      "red": 0,
+      "newestAt": 1796964482093,
+      "ms": 177
     },
     {
       "script": "spirit/element/search/grant/list/script.js",
@@ -7094,11 +7094,11 @@
     {
       "script": "spirit/element/search/grant/row/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
-      "tests": 3,
+      "tests": 2,
       "green": 2,
-      "red": 1,
-      "newestAt": 1796953375476,
-      "ms": 515
+      "red": 0,
+      "newestAt": 1796964482295,
+      "ms": 201
     },
     {
       "script": "spirit/element/search/grant/row/script.js",
@@ -7149,10 +7149,10 @@
       "script": "spirit/element/search/grant/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "tests": 14,
-      "green": 4,
-      "red": 10,
-      "newestAt": 1796953439370,
-      "ms": 20875
+      "green": 14,
+      "red": 0,
+      "newestAt": 1796964474861,
+      "ms": 21590
     },
     {
       "script": "spirit/element/search/grant/script.js",
@@ -8964,6 +8964,24 @@
       "ms": 0
     },
     {
+      "script": "spirit/fs/chokidar/handler.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 0,
+      "red": 1,
+      "newestAt": 1796963583686,
+      "ms": 0
+    },
+    {
+      "script": "spirit/fs/chokidar/index.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 0,
+      "red": 1,
+      "newestAt": 1796963583726,
+      "ms": 0
+    },
+    {
       "script": "spirit/fs/client/script.js",
       "suite": "spirit/fs/client/test/script.js",
       "tests": 20,
@@ -9141,6 +9159,15 @@
       "green": 1,
       "red": 0,
       "newestAt": 1796950935935,
+      "ms": 0
+    },
+    {
+      "script": "spirit/fs/readdirp/index.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "tests": 1,
+      "green": 0,
+      "red": 1,
+      "newestAt": 1796963583761,
       "ms": 0
     },
     {
@@ -9599,7 +9626,7 @@
       "tests": 1,
       "green": 1,
       "red": 0,
-      "newestAt": 1796950951153,
+      "newestAt": 1796963781041,
       "ms": 0
     },
     {
@@ -10749,10 +10776,10 @@
       "script": "spirit/relay/server/script.js",
       "suite": "spirit/relay/server/test/script.js",
       "tests": 271,
-      "green": 270,
-      "red": 1,
-      "newestAt": 1796962126388,
-      "ms": 151422
+      "green": 253,
+      "red": 18,
+      "newestAt": 1796964111011,
+      "ms": 174021
     },
     {
       "script": "spirit/relay/server/script.js",
@@ -11154,10 +11181,10 @@
       "script": "spirit/server/script.js",
       "suite": "spirit/server/test/script.js",
       "tests": 187,
-      "green": 181,
-      "red": 6,
-      "newestAt": 1796961973474,
-      "ms": 369735
+      "green": 186,
+      "red": 1,
+      "newestAt": 1796963935660,
+      "ms": 80130
     },
     {
       "script": "spirit/server/script.js",
@@ -12641,8 +12668,8 @@
       "tests": 15,
       "green": 13,
       "red": 2,
-      "newestAt": 1796961602122,
-      "ms": 48760
+      "newestAt": 1796963853289,
+      "ms": 42725
     },
     {
       "script": "spirit/testicle/test/browser/formRules/script.js",
@@ -13952,11 +13979,11 @@
     {
       "script": "spirit/type/string/file/scriptSelect/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 86,
-      "green": 85,
-      "red": 1,
-      "newestAt": 1796956842804,
-      "ms": 7055
+      "tests": 87,
+      "green": 87,
+      "red": 0,
+      "newestAt": 1796963809062,
+      "ms": 361
     },
     {
       "script": "spirit/type/string/file/scriptSelect/script.js",
@@ -14665,35 +14692,35 @@
       "suite": "spirit/app/backup/cgi/test/script.js",
       "title": "a database whose new copy does not open never replaces the last good copy, and the run says it kept it",
       "severity": 0.2,
-      "at": 1796962423915
+      "at": 1796964399464
     },
     {
       "script": "spirit/app/backup/cgi/script.js",
       "suite": "spirit/app/backup/cgi/test/script.js",
       "title": "a file changed to the same size is copied by the next run, the hash telling it",
       "severity": 0.2,
-      "at": 1796962383108
+      "at": 1796964358779
     },
     {
       "script": "spirit/app/backup/cgi/script.js",
       "suite": "spirit/app/backup/cgi/test/script.js",
       "title": "a run with nothing changed copies nothing, and its line says it checked",
       "severity": 0.2,
-      "at": 1796962342296
+      "at": 1796964317973
     },
     {
       "script": "spirit/app/backup/cgi/script.js",
       "suite": "spirit/app/backup/cgi/test/script.js",
       "title": "the run prints one line, on its job's console, that it wrote or checked",
       "severity": 0.2,
-      "at": 1796962301557
+      "at": 1796964277384
     },
     {
       "script": "spirit/app/backup/cgi/script.js",
       "suite": "spirit/app/backup/cgi/test/script.js",
       "title": "what the run did is on the app's job: done, its lastCheck, its lastCopy, no lastError",
       "severity": 0.2,
-      "at": 1796962301582
+      "at": 1796964277407
     },
     {
       "script": "spirit/app/cognitiveJob/element/script.js",
@@ -14714,63 +14741,70 @@
       "suite": "spirit/app/file/element/test/script.js",
       "title": "in contents both files holding the word are found, ranked above the files it misses",
       "severity": 0.2,
-      "at": 1796962242646
+      "at": 1796964217302
     },
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "title": "pic.png has one bar, 🌇 Media Viewer: pic.png, with the file's own icon",
       "severity": 0.2,
-      "at": 1796962252078
+      "at": 1796964227054
     },
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "title": "pic.png is shown apart from fstat, its name only in the bar and no facts",
       "severity": 0.2,
-      "at": 1796962252933
+      "at": 1796964228460
     },
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "title": "pic.png opens in the media viewer, as an img",
       "severity": 0.7,
-      "at": 1796962252035
+      "at": 1796964227011
     },
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "title": "pic.png shows its whole self, the file picker too, and no text",
       "severity": 0.2,
-      "at": 1796962252011
+      "at": 1796964226988
     },
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "title": "the file with two matches ranks above the one with one",
       "severity": 0.2,
-      "at": 1796962242671
+      "at": 1796964217330
     },
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "title": "the opened text covers all of Files, with one bar in view reading ✏️ Text Editor: notes.txt",
       "severity": 0.7,
-      "at": 1796962248694
+      "at": 1796964223379
+    },
+    {
+      "script": "spirit/app/file/element/script.js",
+      "suite": "spirit/app/file/element/test/script.js",
+      "title": "the opened text shows its whole self, the file picker too, also when launched from Files",
+      "severity": 0.2,
+      "at": 1796964224352
     },
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "title": "the text opens with the words marked",
       "severity": 0.7,
-      "at": 1796962244691
+      "at": 1796964219349
     },
     {
       "script": "spirit/app/file/element/script.js",
       "suite": "spirit/app/file/element/test/script.js",
       "title": "what is marked is the word searched",
       "severity": 0.7,
-      "at": 1796962246693
+      "at": 1796964221364
     },
     {
       "script": "spirit/app/provider/element/script.js",
@@ -14791,21 +14825,21 @@
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every field it draws stops at its limit, typed past it",
       "severity": 0.4,
-      "at": 1796962176052
+      "at": 1796964162001
     },
     {
       "script": "spirit/element/cognitiveJobEditor/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, every input it draws has a maxlength",
       "severity": 0.4,
-      "at": 1796962175868
+      "at": 1796964161854
     },
     {
       "script": "spirit/element/cognitiveTab/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
       "severity": 0.4,
-      "at": 1796962129411
+      "at": 1796965690127
     },
     {
       "script": "spirit/element/mdViewer/script.js",
@@ -14850,571 +14884,11 @@
       "at": 1796824321372
     },
     {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "Files opens",
-      "severity": 0.2,
-      "at": 1796825589691
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "Files opens over the tiles under one bar, with its icon, its label and ✕",
-      "severity": 0.2,
-      "at": 1796825589706
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "Files reopened in the same session shows what was there, with its words kept",
-      "severity": 0.2,
-      "at": 1796825673386
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "Files' ✕ goes one more, to the tiles",
-      "severity": 0.2,
-      "at": 1796825652776
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "a file opens over Files, in the same pane",
-      "severity": 0.2,
-      "at": 1796825607832
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "reopening the file shows what was there: the same layer, not a new one",
-      "severity": 0.2,
-      "at": 1796825636295
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "the Files tile opens Files again",
-      "severity": 0.2,
-      "at": 1796825662815
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "the closed layer is still on the page, out of view",
-      "severity": 0.2,
-      "at": 1796825626219
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "the file opens over all of Files, its title bar too: one bar is in view, with an icon, ending in notes.txt",
-      "severity": 0.2,
-      "at": 1796825607852
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "the file's ✕ goes one step back, to Files",
-      "severity": 0.2,
-      "at": 1796825644548
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "the file's ✕ shows Files again, under its one bar",
-      "severity": 0.2,
-      "at": 1796825626204
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "the list of Files is out of view under the file",
-      "severity": 0.2,
-      "at": 1796825607866
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "the tiles are out of view under Files",
-      "severity": 0.2,
-      "at": 1796825589722
-    },
-    {
-      "script": "spirit/element/panel/script.js",
-      "suite": "spirit/element/panel/test/script.js",
-      "title": "the tiles show Files",
-      "severity": 0.2,
-      "at": 1796825579547
-    },
-    {
-      "script": "spirit/element/search/app/changeAppIcon/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951171689
-    },
-    {
-      "script": "spirit/element/search/app/changeAppIcon/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951171694
-    },
-    {
-      "script": "spirit/element/search/app/changeAppLabel/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951234394
-    },
-    {
-      "script": "spirit/element/search/app/changeAppLabel/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951234406
-    },
-    {
-      "script": "spirit/element/search/app/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951297012
-    },
-    {
-      "script": "spirit/element/search/app/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951297024
-    },
-    {
-      "script": "spirit/element/search/app/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951359947
-    },
-    {
-      "script": "spirit/element/search/app/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951359976
-    },
-    {
-      "script": "spirit/element/search/app/row/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951422652
-    },
-    {
-      "script": "spirit/element/search/app/rowFormAppActive/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951485904
-    },
-    {
-      "script": "spirit/element/search/app/rowFormAppActive/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951486071
-    },
-    {
-      "script": "spirit/element/search/app/rowFormToggle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951548874
-    },
-    {
-      "script": "spirit/element/search/app/rowFormToggle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951548887
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
-      "severity": 0.4,
-      "at": 1796951611474
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951611488
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail keeps a planted long value inside its panel, and scrolls when taller",
-      "severity": 0.4,
-      "at": 1796951611515
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail's title bar stays pinned when it scrolls",
-      "severity": 0.4,
-      "at": 1796951611539
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight",
-      "severity": 0.4,
-      "at": 1796951611559
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list's box has a stated size, from its pane and not from its rows",
-      "severity": 0.4,
-      "at": 1796951611569
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector's dropdown stays inside the window when opened near the right and bottom edges",
-      "severity": 0.4,
-      "at": 1796951611593
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector, given the pane face, draws its own list in the pane",
-      "severity": 0.4,
-      "at": 1796951611610
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "when the list is scrolled, its title and buttons stay at the top",
-      "severity": 0.4,
-      "at": 1796951611633
-    },
-    {
-      "script": "spirit/element/search/app/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "with two details open and one closed, the other still draws in its own panel in a page",
-      "severity": 0.4,
-      "at": 1796951611649
-    },
-    {
-      "script": "spirit/element/search/app/serverDEBUG/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951674776
-    },
-    {
-      "script": "spirit/element/search/app/serverDEBUG/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951674787
-    },
-    {
-      "script": "spirit/element/search/app/tile/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951737650
-    },
-    {
-      "script": "spirit/element/search/app/tile/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951737662
-    },
-    {
-      "script": "spirit/element/search/branch/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951800457
-    },
-    {
-      "script": "spirit/element/search/branch/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951800475
-    },
-    {
-      "script": "spirit/element/search/branch/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951863284
-    },
-    {
-      "script": "spirit/element/search/branch/row/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796951926052
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
-      "severity": 0.4,
-      "at": 1796951988957
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796951989001
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail keeps a planted long value inside its panel, and scrolls when taller",
-      "severity": 0.4,
-      "at": 1796951989047
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail's title bar stays pinned when it scrolls",
-      "severity": 0.4,
-      "at": 1796951989080
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight",
-      "severity": 0.4,
-      "at": 1796951989114
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list's box has a stated size, from its pane and not from its rows",
-      "severity": 0.4,
-      "at": 1796951989124
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector's dropdown stays inside the window when opened near the right and bottom edges",
-      "severity": 0.4,
-      "at": 1796951989135
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector, given the pane face, draws its own list in the pane",
-      "severity": 0.4,
-      "at": 1796951989149
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "when the list is scrolled, its title and buttons stay at the top",
-      "severity": 0.4,
-      "at": 1796951989163
-    },
-    {
-      "script": "spirit/element/search/branch/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "with two details open and one closed, the other still draws in its own panel in a page",
-      "severity": 0.4,
-      "at": 1796951989176
-    },
-    {
-      "script": "spirit/element/search/branch/selector/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952052262
-    },
-    {
-      "script": "spirit/element/search/branch/verb/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952115005
-    },
-    {
-      "script": "spirit/element/search/bundle/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952177860
-    },
-    {
-      "script": "spirit/element/search/bundle/entry/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952240583
-    },
-    {
-      "script": "spirit/element/search/bundle/entry/row/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952303535
-    },
-    {
-      "script": "spirit/element/search/bundle/entry/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952366299
-    },
-    {
-      "script": "spirit/element/search/bundle/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952429301
-    },
-    {
-      "script": "spirit/element/search/bundle/row/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952492088
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
-      "severity": 0.4,
-      "at": 1796952554830
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796952554862
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail keeps a planted long value inside its panel, and scrolls when taller",
-      "severity": 0.4,
-      "at": 1796952554918
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail's title bar stays pinned when it scrolls",
-      "severity": 0.4,
-      "at": 1796952554937
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight",
-      "severity": 0.4,
-      "at": 1796952555033
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list's box has a stated size, from its pane and not from its rows",
-      "severity": 0.4,
-      "at": 1796952555049
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector's dropdown stays inside the window when opened near the right and bottom edges",
-      "severity": 0.4,
-      "at": 1796952555061
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector, given the pane face, draws its own list in the pane",
-      "severity": 0.4,
-      "at": 1796952555074
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "when the list is scrolled, its title and buttons stay at the top",
-      "severity": 0.4,
-      "at": 1796952555088
-    },
-    {
-      "script": "spirit/element/search/bundle/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "with two details open and one closed, the other still draws in its own panel in a page",
-      "severity": 0.4,
-      "at": 1796952555103
-    },
-    {
-      "script": "spirit/element/search/contact/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796952617961
-    },
-    {
-      "script": "spirit/element/search/contact/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952617972
-    },
-    {
-      "script": "spirit/element/search/contact/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952681047
-    },
-    {
       "script": "spirit/element/search/contact/script.js",
       "suite": "spirit/element/test/search-child-browser.js",
       "title": "each search is mounted, planted and opened on a page of its own",
       "severity": 0.2,
       "at": 1796952806546
-    },
-    {
-      "script": "spirit/element/search/file/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952869492
-    },
-    {
-      "script": "spirit/element/search/file/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796952932539
-    },
-    {
-      "script": "spirit/element/search/file/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952932550
-    },
-    {
-      "script": "spirit/element/search/file/row/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796952995182
     },
     {
       "script": "spirit/element/search/file/row/script.js",
@@ -15424,186 +14898,11 @@
       "at": 1796955488765
     },
     {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
-      "severity": 0.4,
-      "at": 1796953058092
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796953058122
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail keeps a planted long value inside its panel, and scrolls when taller",
-      "severity": 0.4,
-      "at": 1796953058220
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail's title bar stays pinned when it scrolls",
-      "severity": 0.4,
-      "at": 1796953058235
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight",
-      "severity": 0.4,
-      "at": 1796953058247
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list's box has a stated size, from its pane and not from its rows",
-      "severity": 0.4,
-      "at": 1796953058257
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector's dropdown stays inside the window when opened near the right and bottom edges",
-      "severity": 0.4,
-      "at": 1796953058267
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector, given the pane face, draws its own list in the pane",
-      "severity": 0.4,
-      "at": 1796953058281
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "when the list is scrolled, its title and buttons stay at the top",
-      "severity": 0.4,
-      "at": 1796953058314
-    },
-    {
-      "script": "spirit/element/search/file/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "with two details open and one closed, the other still draws in its own panel in a page",
-      "severity": 0.4,
-      "at": 1796953058329
-    },
-    {
-      "script": "spirit/element/search/file/tile/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796953121029
-    },
-    {
-      "script": "spirit/element/search/grant/detail/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796953183810
-    },
-    {
-      "script": "spirit/element/search/grant/grantsPanel/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796953246588
-    },
-    {
-      "script": "spirit/element/search/grant/list/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796953311506
-    },
-    {
-      "script": "spirit/element/search/grant/row/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "its search keeps the search rules",
-      "severity": 0.4,
-      "at": 1796953375357
-    },
-    {
       "script": "spirit/element/search/grant/row/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "it leaves nothing new in the run folder",
       "severity": 0.7,
       "at": 1796955529519
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
-      "severity": 0.4,
-      "at": 1796953438761
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "each search is mounted, planted and opened on a page of its own",
-      "severity": 0.2,
-      "at": 1796953438902
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail keeps a planted long value inside its panel, and scrolls when taller",
-      "severity": 0.4,
-      "at": 1796953439022
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the detail's title bar stays pinned when it scrolls",
-      "severity": 0.4,
-      "at": 1796953439087
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight",
-      "severity": 0.4,
-      "at": 1796953439154
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the list's box has a stated size, from its pane and not from its rows",
-      "severity": 0.4,
-      "at": 1796953439166
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector's dropdown stays inside the window when opened near the right and bottom edges",
-      "severity": 0.4,
-      "at": 1796953439178
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "the selector, given the pane face, draws its own list in the pane",
-      "severity": 0.4,
-      "at": 1796953439191
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "when the list is scrolled, its title and buttons stay at the top",
-      "severity": 0.4,
-      "at": 1796953439203
-    },
-    {
-      "script": "spirit/element/search/grant/script.js",
-      "suite": "spirit/element/test/search-child-browser.js",
-      "title": "with two details open and one closed, the other still draws in its own panel in a page",
-      "severity": 0.4,
-      "at": 1796953439257
     },
     {
       "script": "spirit/element/search/suite/list/script.js",
@@ -15634,11 +14933,32 @@
       "at": 1796955791407
     },
     {
+      "script": "spirit/fs/chokidar/handler.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "title": "it loads, so it can be classified",
+      "severity": 0.8,
+      "at": 1796963583686
+    },
+    {
+      "script": "spirit/fs/chokidar/index.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "title": "it loads, so it can be classified",
+      "severity": 0.8,
+      "at": 1796963583726
+    },
+    {
       "script": "spirit/fs/filter/live/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "it leaves nothing new in the run folder",
       "severity": 0.7,
       "at": 1796955825256
+    },
+    {
+      "script": "spirit/fs/readdirp/index.js",
+      "suite": "spirit/testicle/scriptClassify/script.js",
+      "title": "it loads, so it can be classified",
+      "severity": 0.8,
+      "at": 1796963583761
     },
     {
       "script": "spirit/grant/auth/script.js",
@@ -15706,9 +15026,128 @@
     {
       "script": "spirit/relay/server/script.js",
       "suite": "spirit/relay/server/test/script.js",
+      "title": "a good status, 201, still reaches the viewer as it is",
+      "severity": 0.2,
+      "at": 1796964016765
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "a scratch relay comes up with one face, present and logged in",
+      "severity": 0.2,
+      "at": 1796964016236
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
       "title": "a stranger's search on the relay is neither matched nor answered by the owner's own name, the face logins, the email or emailVer",
       "severity": 0.6,
-      "at": 1796962088615
+      "at": 1796964073683
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with a bad x-spirit-type leaves the relay still running",
+      "severity": 0.2,
+      "at": 1796964016801
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status -1 gets the viewer a 502",
+      "severity": 0.2,
+      "at": 1796964016458
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status -1 leaves the relay still running",
+      "severity": 0.2,
+      "at": 1796964016563
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 0 gets the viewer a 502",
+      "severity": 0.2,
+      "at": 1796964016654
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 0 leaves the relay still running",
+      "severity": 0.2,
+      "at": 1796964016732
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 1.5 gets the viewer a 502",
+      "severity": 0.2,
+      "at": 1796964016529
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 1.5 leaves the relay still running",
+      "severity": 0.2,
+      "at": 1796964016695
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 1000 gets the viewer a 502",
+      "severity": 0.2,
+      "at": 1796964016390
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 1000 leaves the relay still running",
+      "severity": 0.2,
+      "at": 1796964016356
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 600 gets the viewer a 502",
+      "severity": 0.2,
+      "at": 1796964016619
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 600 leaves the relay still running",
+      "severity": 0.2,
+      "at": 1796964016844
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 99 gets the viewer a 502",
+      "severity": 0.2,
+      "at": 1796964016318
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status 99 leaves the relay still running",
+      "severity": 0.2,
+      "at": 1796964016284
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status abc gets the viewer a 502",
+      "severity": 0.2,
+      "at": 1796964016493
+    },
+    {
+      "script": "spirit/relay/server/script.js",
+      "suite": "spirit/relay/server/test/script.js",
+      "title": "an answer with x-spirit-status abc leaves the relay still running",
+      "severity": 0.2,
+      "at": 1796964016424
     },
     {
       "script": "spirit/relayUrl/script.js",
@@ -15755,44 +15194,9 @@
     {
       "script": "spirit/server/script.js",
       "suite": "spirit/server/test/script.js",
-      "title": "a caller of its own, its node a stand-in answering as the handler does, has its answers to a good and a bad reply",
-      "severity": 0.7,
-      "at": 1796961933796
-    },
-    {
-      "script": "spirit/server/script.js",
-      "suite": "spirit/server/test/script.js",
-      "title": "it leaves nothing new in the run folder",
-      "severity": 0.7,
-      "at": 1796961969745
-    },
-    {
-      "script": "spirit/server/script.js",
-      "suite": "spirit/server/test/script.js",
-      "title": "the caller refuses a reply its <verb>.json refuses, as it arrives",
-      "severity": 0.6,
-      "at": 1796961933696
-    },
-    {
-      "script": "spirit/server/script.js",
-      "suite": "spirit/server/test/script.js",
-      "title": "the caller takes a reply its <verb>.json describes, as it arrives",
-      "severity": 0.6,
-      "at": 1796961933759
-    },
-    {
-      "script": "spirit/server/script.js",
-      "suite": "spirit/server/test/script.js",
-      "title": "the node and the caller refuse that reply with the same code and the same words",
-      "severity": 0.6,
-      "at": 1796961933657
-    },
-    {
-      "script": "spirit/server/script.js",
-      "suite": "spirit/server/test/script.js",
       "title": "the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync",
       "severity": 0.2,
-      "at": 1796961968969
+      "at": 1796963930230
     },
     {
       "script": "spirit/sseClient/script.js",
@@ -15904,14 +15308,14 @@
       "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
       "title": "the whole run starts one Chrome",
       "severity": 0.4,
-      "at": 1796961597243
+      "at": 1796963849169
     },
     {
       "script": "spirit/testicle/test/app/browser/mountRules/script.js",
       "suite": "spirit/testicle/test/app/browser/mountRules/test/script.js",
       "title": "the whole run starts one node",
       "severity": 0.4,
-      "at": 1796961597160
+      "at": 1796963849135
     },
     {
       "script": "spirit/testicle/test/browser/formRules/script.js",
@@ -15975,13 +15379,6 @@
       "title": "it leaves nothing new in the run folder",
       "severity": 0.7,
       "at": 1796956808055
-    },
-    {
-      "script": "spirit/type/string/file/scriptSelect/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "title": "it leaves nothing new in the run folder",
-      "severity": 0.7,
-      "at": 1796956842804
     }
   ],
   "cognitive": [
@@ -16500,15 +15897,15 @@
       "script": "spirit/app/publishData/agentReadme/script.js",
       "suite": "spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json",
       "title": "its documentation says what it does and what its test checks",
-      "severity": 0.75,
-      "at": 1796960907469
+      "severity": 0.7111111111111109,
+      "at": 1796965372050
     },
     {
       "script": "spirit/app/publishData/cgi/script.js",
       "suite": "spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json",
       "title": "its documentation says what it does and what its test checks",
-      "severity": 0.5874999999999999,
-      "at": 1796961542779
+      "severity": 0.5833333333333333,
+      "at": 1796965462569
     },
     {
       "script": "spirit/app/publishData/client/script.js",
@@ -16626,8 +16023,8 @@
       "script": "spirit/app/testicle/engine/script.js",
       "suite": "spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json",
       "title": "its documentation says what it does and what its test checks",
-      "severity": 0.9208333333333335,
-      "at": 1796963094551
+      "severity": 0.9125000000000001,
+      "at": 1796965630454
     },
     {
       "script": "spirit/app/testicle/job/analyze/script.js",
@@ -16857,8 +16254,8 @@
       "script": "spirit/element/cognitiveTab/script.js",
       "suite": "spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json",
       "title": "its documentation says what it does and what its test checks",
-      "severity": 0.7833333333333332,
-      "at": 1796959364756
+      "severity": 0.7916666666666669,
+      "at": 1796965659675
     },
     {
       "script": "spirit/element/faceForm/script.js",
@@ -17746,8 +17143,8 @@
       "script": "spirit/limits/script.js",
       "suite": "spirit/app/cognitive/job/identifyDocStaleness/cognitive/job/identifyDocStaleness.json",
       "title": "its documentation says what it does and what its test checks",
-      "severity": 0.6666666666666666,
-      "at": 1796909283072
+      "severity": 0.6333333333333334,
+      "at": 1796965688458
     },
     {
       "script": "spirit/listLimiter/script.js",

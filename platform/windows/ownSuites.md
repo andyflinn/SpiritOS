@@ -1,6 +1,6 @@
 # The own suites
 
-**Written Friday, December 11, 2026, 04:32 UTC on Andy Flinn, the Monster by publishData at `f5f43de5a`.**
+**Written Friday, December 11, 2026, 05:08 UTC on Andy Flinn, the Monster by publishData at `528b1c4ac`.**
 
 - `spirit/DEBUG/garbageArguments/script.js`, its suite `spirit/DEBUG/garbageArguments/test/script.js`: 23 green, 0 red
 - `spirit/DEBUG/garbageArguments/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
@@ -117,7 +117,7 @@
 - `spirit/app/desk/type/string/word/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/app/desk/type/string/wordSelect/script.js`, its suite `spirit/app/desk/type/string/wordSelect/test/script.js`: 6 green, 0 red
 - `spirit/app/desk/type/string/wordSelect/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
-- `spirit/app/file/element/script.js`, its suite `spirit/app/file/element/test/script.js`: 66 green, 9 red
+- `spirit/app/file/element/script.js`, its suite `spirit/app/file/element/test/script.js`: 65 green, 10 red
 - `spirit/app/file/element/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/app/grants/element/script.js`, its suite `spirit/app/grants/element/test/script.js`: 89 green, 0 red
 - `spirit/app/grants/element/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
@@ -292,7 +292,7 @@
 - `spirit/element/nodeInfo/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/element/oneShotJobElement/script.js`, its suite `spirit/element/oneShotJobElement/test/script.js`: 15 green, 0 red
 - `spirit/element/oneShotJobElement/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
-- `spirit/element/panel/script.js`, its suite `spirit/element/panel/test/script.js`: 47 green, 14 red
+- `spirit/element/panel/script.js`, its suite `spirit/element/panel/test/script.js`: 61 green, 0 red
 - `spirit/element/panel/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/element/probabilitySlider/script.js`, its suite `spirit/element/probabilitySlider/test/script.js`: 15 green, 0 red
 - `spirit/element/probabilitySlider/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
@@ -462,6 +462,8 @@
 - `spirit/error/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/eventEngine/script.js`, its suite `spirit/eventEngine/test/script.js`: 13 green, 0 red
 - `spirit/eventEngine/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
+- `spirit/fs/chokidar/handler.js`, its suite `spirit/testicle/scriptClassify/script.js`: 0 green, 1 red
+- `spirit/fs/chokidar/index.js`, its suite `spirit/testicle/scriptClassify/script.js`: 0 green, 1 red
 - `spirit/fs/client/script.js`, its suite `spirit/fs/client/test/script.js`: 20 green, 0 red
 - `spirit/fs/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/fs/coreFiles/script.js`, its suite `spirit/fs/coreFiles/test/script.js`: 59 green, 0 red
@@ -474,6 +476,7 @@
 - `spirit/fs/filter/live/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/fs/node/script.js`, its suite `spirit/fs/node/test/script.js`: 28 green, 0 red
 - `spirit/fs/node/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
+- `spirit/fs/readdirp/index.js`, its suite `spirit/testicle/scriptClassify/script.js`: 0 green, 1 red
 - `spirit/fs/script.js`, its suite `spirit/fs/test/script.js`: 34 green, 0 red
 - `spirit/fs/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/fs/server/script.js`, its suite `spirit/fs/server/test/script.js`: 74 green, 0 red
@@ -580,7 +583,7 @@
 - `spirit/relay/processor/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/relay/script.js`, its suite `spirit/relay/test/script.js`: 15 green, 0 red
 - `spirit/relay/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
-- `spirit/relay/server/script.js`, its suite `spirit/relay/server/test/script.js`: 270 green, 1 red
+- `spirit/relay/server/script.js`, its suite `spirit/relay/server/test/script.js`: 253 green, 18 red
 - `spirit/relay/server/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/relay/status/script.js`, its suite `spirit/relay/status/test/script.js`: 15 green, 0 red
 - `spirit/relay/status/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
@@ -608,7 +611,7 @@
 - `spirit/sendMail/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/server/app/script.js`, its suite `spirit/server/app/test/script.js`: 97 green, 0 red
 - `spirit/server/app/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
-- `spirit/server/script.js`, its suite `spirit/server/test/script.js`: 181 green, 6 red
+- `spirit/server/script.js`, its suite `spirit/server/test/script.js`: 186 green, 1 red
 - `spirit/server/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red
 - `spirit/shell/boot/script.js`, its suite `spirit/shell/boot/test/script.js`: 25 green, 0 red
 - `spirit/shell/boot/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 1 green, 0 red

@@ -1,6 +1,6 @@
 # windows
 
-**Measured Friday, December 11, 2026, 04:32 UTC on Andy Flinn, the Monster, against `f5f43de5a`.**
+**Measured Friday, December 11, 2026, 05:08 UTC on Andy Flinn, the Monster, against `528b1c4ac`.**
 
 | | |
 |---|---|
