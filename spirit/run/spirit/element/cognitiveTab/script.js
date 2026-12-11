@@ -38,23 +38,35 @@
     function read() {
       return Promise.resolve(ANSWER[FS].loadFile(file)).then(function (text) { if (!gone) cell.textContent = sureOf(text); }, function () { if (!gone) cell.textContent = ''; });
     }
+    var onScreen = false;
+    var eye = null;
+    function see(now) {
+      if (now && !onScreen) read();
+      onScreen = now;
+    }
     var mount = el.mount;
     el.mount = function (hosts) {
       var out = mount.apply(el, arguments);
       var first = hosts && hosts.name;
       if (first && first.parentNode) first.parentNode.appendChild(cell);
+      if (typeof IntersectionObserver !== 'function') see(true);
+      else {
+        if (!eye) eye = new IntersectionObserver(function (seen) { see(seen[seen.length - 1].isIntersecting); });
+        eye.observe(cell);
+      }
       return out;
     };
     var destroy = el.destroy;
     el.destroy = function () {
       gone = true;
+      if (eye) eye.disconnect();
+      eye = null;
       if (typeof release === 'function') release();
       release = null;
       return destroy.apply(el, arguments);
     };
-    read();
     var C = ANSWER[FS].client;
-    if (C && typeof C.watch === 'function') release = C.watch(file, function () { read(); });
+    if (C && typeof C.watch === 'function') release = C.watch(file, function () { if (onScreen) read(); });
     return el;
   }
 
