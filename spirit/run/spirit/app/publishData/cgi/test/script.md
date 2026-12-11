@@ -238,4 +238,4 @@ Andy: *"PLEASE keep the numbers to two decimal places"* and the large integer, t
 information"*: testState.md shows neither, in its red list too. testState.json is unchanged.
 
 Andy: *"if you make the date human readable, no time, that would be allowed in the table."* A date column is allowed, not
-required; a row carries no time of day.
+required. Then: *"the current for will suffice"*: spirit/time's present forms serve, a time of day in them or not.
