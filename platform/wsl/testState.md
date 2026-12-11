@@ -1,213 +1,105 @@
 # Test state: wsl
 
-- `spirit/app/publishData/measure/script.js`: 19 reds, the worst `spirit/app/publishData/measure/test/script.js` measure answers, run on lab nodes and a lab relay (severity 0.7)
-- `spirit/app/agent/model/script.js`: 1 reds, the worst `spirit/app/agent/model/test/script.js` a search with no words, over more models than one answer holds, delivers the rated models first, the better rated first (severity 0.7)
-- `spirit/app/icons/cgi/script.js`: 1 reds, the worst `spirit/app/icons/cgi/test/script.js` the process list finds the permanent desk.js running, once (severity 0.7)
-- `spirit/job/engine/script.js`: 1 reds, the worst `spirit/job/engine/test/script.js` it leaves no process behind (severity 0.7)
-- `spirit/app/chat/engine/script.js`: 9 reds, the worst `spirit/app/chat/engine/test/script.js` past a thousand lines, chat.search finds the newest needle, never the oldest, and says more (severity 0.6)
-- `spirit/testicle/run/none/script.js`: 9 reds, the worst `spirit/testicle/run/none/script.js` every argument of a verb's .json names its type file by its full path, spirit/type/<...>/script.js, and that file is there (severity 0.6)
-- `spirit/testicle/run/node/script.js`: 8 reds, the worst `spirit/testicle/run/node/script.js` each verb's <verb>.json describes its request and its reply, every field by a type path (severity 0.6)
-- `spirit/provider/proxy/script.js`: 4 reds, the worst `spirit/testicle/run/none/script.js` every spirit.requireScript argument in product code is one path written out whole, never joined from pieces (severity 0.6)
-- `spirit/api/openaiChat/proxy/script.js`: 3 reds, the worst `spirit/testicle/run/none/script.js` spirit.requireScript is the only way a product script requires a module of the tree: its one plain require is the spirit object, (severity 0.6)
-- `spirit/app/agent/run/script.js`: 3 reds, the worst `spirit/testicle/run/none/script.js` every spirit.requireScript argument in product code is one path written out whole, never joined from pieces (severity 0.6)
+## The files with the most severe reds
 
-**Written Sunday, December 6, 2026, 22:06 UTC by publishData at `ae53e15fb`, from this node's testicle.db; no suite was re-run.**
+A red is a check that failed. Each row is one file: how many reds it has, and its most severe one. Severity is from 0 to 1, how much the check matters.
 
-14710 tests, 14516 green, 194 red.
+| | File | Reds | Highest severity | Its most severe red | Checked |
+|---|---|---|---|---|---|
+| ❌ | `spirit/element/markdownIt/lib/markdown-it.umd.min.js` | 1 | 0.80 | `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified | Friday, December 11, 2026, 12:30 UTC |
+| ❌ | `spirit/fs/chokidar/handler.js` | 1 | 0.80 | `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified | Friday, December 11, 2026, 12:30 UTC |
+| ❌ | `spirit/fs/chokidar/index.js` | 1 | 0.80 | `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified | Friday, December 11, 2026, 12:30 UTC |
+| ❌ | `spirit/fs/readdirp/index.js` | 1 | 0.80 | `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified | Friday, December 11, 2026, 12:30 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 39 | 0.70 | `spirit/app/file/element/test/script.js` Save sits in a bubble of the kind rowForm uses | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/backup/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 13:34 UTC |
+| ❌ | `spirit/app/publishData/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:53 UTC |
+| ❌ | `spirit/app/pullOrigin/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:54 UTC |
+| ❌ | `spirit/app/pushOrigin/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:54 UTC |
+| ❌ | `spirit/relay/server/script.js` | 1 | 0.60 | `spirit/relay/server/test/script.js` a stranger's search on the relay is neither matched nor answered by the owner's own name, the face logins, the email or emailVer | Friday, December 11, 2026, 11:45 UTC |
+
+**Written Friday, December 11, 2026, 13:35 UTC on WSL Andy VSCode by publishData at `24ce71f24`, from this node's testicle.db; no suite was re-run.**
+
+49216 tests, 49136 green, 80 red.
+
+## Cognitive
+
+A model's gaps in the documentation, not failing tests; they are not counted above.
+
+none
 
 ## Red
 
-- ❌ `spirit/DEBUG/garbageArguments/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.437Z)
-- ❌ `spirit/api/openaiChat/proxy/script.js` `spirit/testicle/run/none/script.js` all of them hold the shape (severity 0.4, 2026-12-06T17:49:44.712Z)
-- ❌ `spirit/api/openaiChat/proxy/script.js` `spirit/testicle/run/none/script.js` every one takes spirit.js first, or is page code (severity 0.4, 2026-12-06T17:49:44.846Z)
-- ❌ `spirit/api/openaiChat/proxy/script.js` `spirit/testicle/run/none/script.js` spirit.requireScript is the only way a product script requires a module of the tree: its one plain require is the spirit object, (severity 0.6, 2026-12-06T17:49:44.317Z)
-- ❌ `spirit/api/openaiChat/script.js` `spirit/api/openaiChat/test/script.js` a body that names no model is sent with none (severity 0.2, 2026-12-06T16:04:23.696Z)
-- ❌ `spirit/api/openaiChat/script.js` `spirit/api/openaiChat/test/script.js` a request of 200 KB is taken and sent whole (severity 0.2, 2026-12-06T16:04:24.310Z)
-- ❌ `spirit/api/openaiChat/script.js` `spirit/api/openaiChat/test/script.js` a streamed answer is collected whole, and nothing is added to the request (severity 0.2, 2026-12-06T16:04:23.734Z)
-- ❌ `spirit/api/openaiChat/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:46.701Z)
-- ❌ `spirit/api/openaiChat/server/script.js` `spirit/api/openaiChat/server/test/script.js` complete reaches the provider the same way (severity 0.2, 2026-12-06T15:07:54.214Z)
-- ❌ `spirit/app/adapter/script.js` `spirit/app/adapter/test/script.js` that call was refused by icons's own run, not by the node, since a run of icons started for it (severity 0.2, 2026-12-06T15:16:54.489Z)
-- ❌ `spirit/app/agent/element/table/job/row/script.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-06T17:57:29.891Z)
-- ❌ `spirit/app/agent/element/table/model/row/script.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-06T17:57:44.508Z)
-- ❌ `spirit/app/agent/element/table/persona/row/script.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-06T17:58:05.509Z)
-- ❌ `spirit/app/agent/model/script.js` `spirit/app/agent/model/test/script.js` a search with no words, over more models than one answer holds, delivers the rated models first, the better rated first (severity 0.7, 2026-12-06T17:37:07.006Z)
-- ❌ `spirit/app/agent/run/script.js` `spirit/testicle/run/none/script.js` every spirit.requireScript argument in product code is one path written out whole, never joined from pieces (severity 0.6, 2026-12-06T17:49:43.979Z)
-- ❌ `spirit/app/agent/run/script.js` `spirit/testicle/run/none/script.js` every spirit.requireScript in product code is handed a full path, 'spirit/<...>.js', written out as one string or held whole in  (severity 0.6, 2026-12-06T17:49:44.171Z)
-- ❌ `spirit/app/agent/run/script.js` `spirit/testicle/run/none/script.js` no product script builds a path to a type file or a script.js from pieces: no spirit/type/ joined with a name, no 'script.js' ap (severity 0.6, 2026-12-06T17:49:44.435Z)
-- ❌ `spirit/app/agent/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:46.763Z)
-- ❌ `spirit/app/backup/cgi/script.js` `spirit/app/backup/cgi/test/script.js` a database whose new copy does not open never replaces the last good copy, and the run says it kept it (severity 0.2, 2026-12-06T15:15:03.454Z)
-- ❌ `spirit/app/backup/cgi/script.js` `spirit/app/backup/cgi/test/script.js` what the run did is on the app's job: done, its lastCheck, its lastCopy, no lastError (severity 0.2, 2026-12-06T15:13:03.050Z)
-- ❌ `spirit/app/backup/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:46.843Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` a search for hello by me finds the line written (severity 0.2, 2026-12-06T17:37:04.571Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` chat.read before a line's UTC time answers the line before it, and after the first line's time the one after (severity 0.2, 2026-12-06T17:37:04.626Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` chat.read holds the line as written here, with seq 1 and its text, marked unsent (severity 0.2, 2026-12-06T17:37:04.502Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` chats.search now has that chat, and its newest line is the one written (severity 0.2, 2026-12-06T17:37:04.517Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` line.write answers seq 1, refused or pending, because nobody took it (severity 0.2, 2026-12-06T17:37:04.490Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` neither refused line was kept, and the chat holds its two lines (severity 0.2, 2026-12-06T17:37:04.477Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` past a thousand lines, chat.search finds the newest needle, never the oldest, and says more (severity 0.6, 2026-12-06T17:37:04.641Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` the line is also the grant to answer, so K may call spirit.app.chat.line.receive (severity 0.2, 2026-12-06T17:37:04.541Z)
-- ❌ `spirit/app/chat/engine/script.js` `spirit/app/chat/engine/test/script.js` the next line is seq 2 (severity 0.2, 2026-12-06T17:37:04.449Z)
-- ❌ `spirit/app/chat/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:46.909Z)
-- ❌ `spirit/app/chat/server/script.js` `spirit/app/chat/server/test/script.js` the process the node runs for it is spirit/app/chat/server/script.js (severity 0.2, 2026-12-06T15:10:05.335Z)
-- ❌ `spirit/app/chat/type/object/lineRef/script.js` `spirit/testicle/run/none/script.js` every production script has its own test (severity 0.2, 2026-12-06T17:49:45.850Z)
-- ❌ `spirit/app/chat/type/object/lineRef/script.js` `spirit/testicle/run/none/script.js` every type file, under spirit/type/ or any folder's own type/, is an object holding defaultValue, isValid and ruleDescription (severity 0.4, 2026-12-06T17:49:47.371Z)
-- ❌ `spirit/app/chat/type/object/lineRef/script.js` `spirit/testicle/run/none/script.js` for every type file, isValid answers true for its own defaultValue() (severity 0.4, 2026-12-06T17:49:47.541Z)
-- ❌ `spirit/app/desk/element/desk/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.490Z)
-- ❌ `spirit/app/desk/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:46.938Z)
-- ❌ `spirit/app/icons/cgi/script.js` `spirit/app/icons/cgi/test/script.js` the process list finds the permanent desk.js running, once (severity 0.7, 2026-12-06T17:36:56.618Z)
-- ❌ `spirit/app/icons/element/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.518Z)
-- ❌ `spirit/app/icons/engine/script.js` `spirit/app/icons/engine/test/script.js` the job holds a row a run published, the moment the add has answered (severity 0.2, 2026-12-06T15:15:48.643Z)
-- ❌ `spirit/app/icons/script.js` `spirit/app/icons/test/script.js` a call the icons api allows starts a run, and the job names a new pid each time (severity 0.2, 2026-12-06T15:15:29.123Z)
-- ❌ `spirit/app/icons/script.js` `spirit/app/icons/test/script.js` a glyph that is no text is refused by a run of the app, not by the node (severity 0.2, 2026-12-06T15:15:30.758Z)
-- ❌ `spirit/app/icons/script.js` `spirit/app/icons/test/script.js` a verb the icons api does not name is refused by a run of the app, not by the node (severity 0.2, 2026-12-06T15:15:29.676Z)
-- ❌ `spirit/app/icons/script.js` `spirit/app/icons/test/script.js` an argument the icons api does not name is refused by a run of the app, not by the node (severity 0.2, 2026-12-06T15:15:30.220Z)
-- ❌ `spirit/app/icons/script.js` `spirit/app/icons/test/script.js` an op is refused by a run of the app, not by the node (severity 0.2, 2026-12-06T15:15:31.845Z)
-- ❌ `spirit/app/icons/script.js` `spirit/app/icons/test/script.js` keywords that are no list are refused by a run of the app, not by the node (severity 0.2, 2026-12-06T15:15:31.305Z)
-- ❌ `spirit/app/icons/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:46.961Z)
-- ❌ `spirit/app/manager/script.js` `spirit/app/manager/test/script.js` a folder named after the branch's verb is no app (severity 0.2, 2026-12-06T14:58:35.133Z)
-- ❌ `spirit/app/publishData/cgi/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.544Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` a call on its own machine has a median above 0, at most its worst (severity 0.2, 2026-12-06T17:36:43.778Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` a card request through the relay has a median above 0, at most its worst (severity 0.2, 2026-12-06T17:36:43.791Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` a node at rest is measured as a figure in MB, above 0 and below this machine's RAM (severity 0.2, 2026-12-06T17:36:43.751Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` every lab node and relay it took is free again (severity 0.2, 2026-12-06T17:36:44.039Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` every round carries its average flight in ms, above 0 (severity 0.2, 2026-12-06T17:36:43.967Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` every round carries its average queue wait in ms, 0 or more (severity 0.2, 2026-12-06T17:36:43.954Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` every round carries the relay's processor time per request in ms, above 0 (severity 0.2, 2026-12-06T17:36:43.995Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` every round of both groups counts its refused posts, a whole number from 0 to its posts (severity 0.2, 2026-12-06T17:36:43.939Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` every round of both groups has its slowest, fastest and average request in ms, slowest at least the average, the average at leas (severity 0.2, 2026-12-06T17:36:43.921Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` every round's average request is its average wait plus its average flight, within 1 ms (severity 0.2, 2026-12-06T17:36:43.980Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` group 1 has a round of one pair, one of two pairs and one of three pairs, all at once on the one relay (severity 0.2, 2026-12-06T17:36:43.872Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` group 2 has rounds of 3, 4, 5 and 6 nodes, each node sending to every other (severity 0.2, 2026-12-06T17:36:43.888Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` handed divisor 12, every sender sends 60 requests: 60 to its one peer in group 1, 30, 20, 15 and 12 to each peer in group 2, a r (severity 0.2, 2026-12-06T17:36:43.904Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` its answer holds no raw numbers: no list of the iterations (severity 0.2, 2026-12-06T17:36:44.014Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` measure answers, run on lab nodes and a lab relay (severity 0.7, 2026-12-06T17:36:43.734Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` sealing and signing take a share above 0, below the request it is a share of (severity 0.2, 2026-12-06T17:36:43.803Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` the relay at rest is measured as a figure in bytes, above 0 (severity 0.2, 2026-12-06T17:36:43.764Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` the run handed divisor 12 says so in its rounds (severity 0.2, 2026-12-06T17:36:43.854Z)
-- ❌ `spirit/app/publishData/measure/script.js` `spirit/app/publishData/measure/test/script.js` the say it was handed heard its steps (severity 0.2, 2026-12-06T17:36:44.027Z)
-- ❌ `spirit/app/publishData/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:46.985Z)
-- ❌ `spirit/app/pullOrigin/cgi/script.js` `spirit/app/pullOrigin/cgi/test/script.js` its app's job says done, with that line's text (severity 0.4, 2026-12-06T15:10:22.025Z)
-- ❌ `spirit/app/pullOrigin/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.010Z)
-- ❌ `spirit/app/pushOrigin/cgi/script.js` `spirit/app/pushOrigin/cgi/test/script.js` its app's job says done, with that line's text (severity 0.4, 2026-12-06T15:10:15.797Z)
-- ❌ `spirit/app/pushOrigin/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.037Z)
-- ❌ `spirit/app/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.064Z)
-- ❌ `spirit/bundle/entry/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.089Z)
-- ❌ `spirit/bundle/script.js` `spirit/bundle/test/script.js` its verbs are exactly add, delete, get and search (severity 0.2, 2026-12-06T14:58:24.102Z)
-- ❌ `spirit/bundle/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.117Z)
-- ❌ `spirit/console/command/script.js` `spirit/testicle/run/none/script.js` every call of spirit.slashedPath, dottedPath and statePath in product code takes one name or path held whole, never joined from  (severity 0.6, 2026-12-06T17:49:44.113Z)
-- ❌ `spirit/contact/faceHome/script.js` `spirit/contact/faceHome/test/script.js` the relay has sent this node its owner's report (severity 0.2, 2026-12-06T15:32:57.218Z)
-- ❌ `spirit/contact/ownerBadge/script.js` `spirit/contact/ownerBadge/test/script.js` a successful claim appends its relay under the key it learned (severity 0.2, 2026-12-06T15:07:32.337Z)
-- ❌ `spirit/contact/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.144Z)
-- ❌ `spirit/devtool/moveScript/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.570Z)
-- ❌ `spirit/element/codeMirror.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.594Z)
-- ❌ `spirit/element/monitor/job/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.619Z)
-- ❌ `spirit/element/probability/slider/script.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-06T18:01:29.514Z)
-- ❌ `spirit/element/probability/slider/script.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-06T18:01:29.503Z)
-- ❌ `spirit/element/probability/slider/script.js` `spirit/testicle/run/none/script.js` an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder (severity 0.4, 2026-12-06T17:49:48.320Z)
-- ❌ `spirit/element/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.645Z)
-- ❌ `spirit/element/search/app/changeAppIcon/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-06T17:31:43.425Z)
-- ❌ `spirit/element/search/app/changeAppLabel/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-06T11:42:05.193Z)
-- ❌ `spirit/element/search/app/detail/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-11-30T13:54:49.235Z)
-- ❌ `spirit/element/search/app/list/script.js` `spirit/testicle/run/browser/script.js` it sent writes and watches the store's paths for them (severity 0.4, 2026-12-05T22:20:39.206Z)
-- ❌ `spirit/element/search/app/list/script.js` `spirit/testicle/run/browser/script.js` its searches are each made with a branch of the store, no rows of their own (severity 0.4, 2026-12-05T22:20:39.344Z)
-- ❌ `spirit/element/search/app/list/script.js` `spirit/testicle/run/browser/script.js` while its writes were out it changed only busy marks, disabled buttons and fine print (severity 0.4, 2026-12-05T22:20:39.304Z)
-- ❌ `spirit/element/search/app/serverDEBUG/script.js` `spirit/element/search/app/serverDEBUG/test/script.js` the job's data keeps debug false past the server's next call (severity 0.2, 2026-12-06T15:17:43.914Z)
-- ❌ `spirit/element/search/app/serverDEBUG/script.js` `spirit/element/search/app/serverDEBUG/test/script.js` with DEBUG switched off, the server's job data says debug false (severity 0.2, 2026-12-06T15:17:43.404Z)
-- ❌ `spirit/element/search/app/serverDEBUG/script.js` `spirit/element/search/app/serverDEBUG/test/script.js` with DEBUG switched on, the server's job data says debug true (severity 0.2, 2026-12-06T15:17:43.388Z)
-- ❌ `spirit/element/search/app/serverDEBUG/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-01T00:37:22.913Z)
-- ❌ `spirit/element/search/branch/script.js` `spirit/element/test/search-child-general.js` each search's list is placed by its path (severity 0.4, 2026-12-03T18:56:39.828Z)
-- ❌ `spirit/element/search/branch/script.js` `spirit/element/test/search-child-general.js` each search's row is placed by its path (severity 0.4, 2026-12-03T18:56:39.840Z)
-- ❌ `spirit/element/search/branch/script.js` `spirit/element/test/search-child-general.js` each search's selector draws its own list.js (severity 0.4, 2026-12-03T18:56:39.868Z)
-- ❌ `spirit/element/search/branch/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-03T18:56:39.896Z)
-- ❌ `spirit/element/search/branch/selector/script.js` `spirit/element/test/search-child-general.js` a search whose detail is never opened has no detail (severity 0.4, 2026-12-04T11:53:41.796Z)
-- ❌ `spirit/element/search/branch/selector/script.js` `spirit/element/test/search-child-general.js` each search's selector draws its own list.js (severity 0.4, 2026-12-04T11:53:41.814Z)
-- ❌ `spirit/element/search/branch/selector/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-04T11:53:41.854Z)
-- ❌ `spirit/element/search/bundle/row/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-02T00:13:49.720Z)
-- ❌ `spirit/element/search/contact/detail/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-01T02:23:22.850Z)
-- ❌ `spirit/element/search/contact/detail/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.668Z)
-- ❌ `spirit/element/search/contact/list/script.js` `spirit/element/search/contact/list/test/script.js` Add runs the row's add, says it, tells onAdded, and searches again (severity 0.2, 2026-11-30T08:21:36.632Z)
-- ❌ `spirit/element/search/contact/list/script.js` `spirit/element/search/contact/list/test/script.js` a click on no button, or on a row the list did not make, does nothing (severity 0.2, 2026-11-30T08:21:36.680Z)
-- ❌ `spirit/element/search/job/detail/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.692Z)
-- ❌ `spirit/element/search/job/list/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.718Z)
-- ❌ `spirit/element/search/job/row/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.750Z)
-- ❌ `spirit/element/search/provider/detail/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-06T16:42:20.488Z)
-- ❌ `spirit/element/search/provider/offer/list/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-05T14:08:19.866Z)
-- ❌ `spirit/element/search/script.js` `spirit/element/test/search-child-general.js` a search whose detail is never opened has no detail (severity 0.4, 2026-12-06T17:15:55.086Z)
-- ❌ `spirit/element/search/script.js` `spirit/element/test/search-child-general.js` each search's selector draws its own list.js (severity 0.4, 2026-12-06T17:15:55.100Z)
-- ❌ `spirit/element/search/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-06T17:15:55.130Z)
-- ❌ `spirit/element/search/suite/list/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-11-30T12:33:08.001Z)
-- ❌ `spirit/element/search/suite/row/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-11-30T12:21:03.670Z)
-- ❌ `spirit/element/search/testicle/list/script.js` `spirit/element/test/search-child-general.js` no list's panel or detail stands beside the searches in spirit/element/ (severity 0.4, 2026-12-02T01:27:15.979Z)
-- ❌ `spirit/element/slider/script.js` `spirit/testicle/run/browser/script.js` mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them (severity 0.4, 2026-12-06T17:31:41.609Z)
-- ❌ `spirit/element/slider/script.js` `spirit/testicle/run/browser/script.js` mounted empty, the box it puts into its container declares a constraint: overflow not visible (severity 0.4, 2026-12-06T17:31:41.584Z)
-- ❌ `spirit/element/slider/script.js` `spirit/testicle/run/none/script.js` an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder (severity 0.4, 2026-12-06T17:49:48.343Z)
-- ❌ `spirit/fs/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.169Z)
-- ❌ `spirit/git/push/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.772Z)
-- ❌ `spirit/grant/script.js` `spirit/grant/test/script.js` its verbs are exactly add, delete, get and search (severity 0.2, 2026-12-06T14:58:25.312Z)
-- ❌ `spirit/grant/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.196Z)
-- ❌ `spirit/job/engine/script.js` `spirit/job/engine/test/script.js` it leaves no process behind (severity 0.7, 2026-12-06T17:31:42.371Z)
-- ❌ `spirit/job/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.222Z)
-- ❌ `spirit/net/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.249Z)
-- ❌ `spirit/net/server/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.794Z)
-- ❌ `spirit/peer/door/script.js` `spirit/testicle/run/none/script.js` all of them hold the shape (severity 0.4, 2026-12-06T17:49:44.770Z)
-- ❌ `spirit/peer/door/script.js` `spirit/testicle/run/none/script.js` no code skips node_modules by its own name: every walker reads fileSystem.js's VENDORED_FOLDERS (severity 0.4, 2026-12-06T17:49:47.960Z)
-- ❌ `spirit/peer/door/script.js` `spirit/testicle/run/none/script.js` spirit.requireScript is the only way a product script requires a module of the tree: its one plain require is the spirit object, (severity 0.6, 2026-12-06T17:49:44.342Z)
-- ❌ `spirit/peer/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.272Z)
-- ❌ `spirit/peer/server/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.817Z)
-- ❌ `spirit/provider/offer/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.295Z)
-- ❌ `spirit/provider/plugin/anthropic/script.js` `spirit/testicle/run/none/script.js` all of them hold the shape (severity 0.4, 2026-12-06T17:49:44.796Z)
-- ❌ `spirit/provider/plugin/anthropic/script.js` `spirit/testicle/run/none/script.js` every one takes spirit.js first, or is page code (severity 0.4, 2026-12-06T17:49:44.906Z)
-- ❌ `spirit/provider/plugin/anthropic/script.js` `spirit/testicle/run/none/script.js` spirit.requireScript is the only way a product script requires a module of the tree: its one plain require is the spirit object, (severity 0.6, 2026-12-06T17:49:44.368Z)
-- ❌ `spirit/provider/proxy/script.js` `spirit/testicle/run/none/script.js` every spirit.requireScript argument in product code is one path written out whole, never joined from pieces (severity 0.6, 2026-12-06T17:49:44.039Z)
-- ❌ `spirit/provider/proxy/script.js` `spirit/testicle/run/none/script.js` every spirit.requireScript in product code is handed a full path, 'spirit/<...>.js', written out as one string or held whole in  (severity 0.6, 2026-12-06T17:49:44.236Z)
-- ❌ `spirit/provider/proxy/script.js` `spirit/testicle/run/none/script.js` it holds the old word for a branch nowhere, in any case, in code, comments or documents (severity 0.4, 2026-12-06T17:49:41.376Z)
-- ❌ `spirit/provider/proxy/script.js` `spirit/testicle/run/none/script.js` no product script builds a path to a type file or a script.js from pieces: no spirit/type/ joined with a name, no 'script.js' ap (severity 0.6, 2026-12-06T17:49:44.501Z)
-- ❌ `spirit/provider/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.321Z)
-- ❌ `spirit/relay/invites/script.js` `spirit/relay/invites/test/script.js` match refuses with 403 a token not given, not found, under another label, or expired (severity 0.2, 2026-12-06T14:58:08.741Z)
-- ❌ `spirit/relay/invites/script.js` `spirit/relay/invites/test/script.js` sweepExpired removes the expired and keeps the live (severity 0.2, 2026-12-06T14:58:08.816Z)
-- ❌ `spirit/relay/invites/script.js` `spirit/relay/invites/test/script.js` sweepExpired takes the time it is given (severity 0.2, 2026-12-06T14:58:08.829Z)
-- ❌ `spirit/relay/script.js` `spirit/testicle/run/none/script.js` every argument of every branch's verbs is a type script by its path (severity 0.4, 2026-12-06T17:49:47.346Z)
-- ❌ `spirit/relay/status/script.js` `spirit/relay/status/test/script.js` liveInvites counts a token as live if it is unused and unexpired, and has a label (severity 0.2, 2026-12-06T14:58:08.181Z)
-- ❌ `spirit/relay/status/script.js` `spirit/relay/status/test/script.js` report gives each invite as its label, expiry and inviter, never the token itself (a token is a credential) (severity 0.2, 2026-12-06T14:58:08.255Z)
-- ❌ `spirit/relay/status/script.js` `spirit/relay/status/test/script.js` report judges the invites by the clock handed in, not the machine's (severity 0.2, 2026-12-06T14:58:08.342Z)
-- ❌ `spirit/seenPeers/script.js` `spirit/seenPeers/test/script.js` a note sheds too: the bound holds after a write, not only when asked the size (severity 0.2, 2026-12-06T14:58:27.681Z)
-- ❌ `spirit/testicle/headLessChrome/script.js` `spirit/testicle/headLessChrome/test/script.js` publisher plays its steps through spirit.publish: each lands on the app's job, in order, before the next is sent (severity 0.4, 2026-12-06T15:50:06.317Z)
-- ❌ `spirit/testicle/run/node/script.js` `spirit/testicle/run/node/script.js` each verb's <verb>.json describes its request and its reply, every field by a type path (severity 0.6, 2026-12-06T17:49:49.122Z)
-- ❌ `spirit/testicle/run/node/script.js` `spirit/testicle/run/node/script.js` every branch holds its AGENTS.md, and it is not empty (severity 0.4, 2026-12-06T17:49:49.171Z)
-- ❌ `spirit/testicle/run/node/script.js` `spirit/testicle/run/node/script.js` every broken call to its branch on /spirit is refused at the door with a 4xx and a code (severity 0.4, 2026-12-06T17:50:53.326Z)
-- ❌ `spirit/testicle/run/node/script.js` `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words (severity 0.6, 2026-12-06T17:50:53.338Z)
-- ❌ `spirit/testicle/run/node/script.js` `spirit/testicle/run/node/script.js` it serves exactly the verbs of its script.js (severity 0.4, 2026-12-06T17:50:49.584Z)
-- ❌ `spirit/testicle/run/node/script.js` `spirit/testicle/run/node/script.js` its branch carries no FS set (severity 0.4, 2026-12-06T17:50:49.599Z)
-- ❌ `spirit/testicle/run/node/script.js` `spirit/testicle/run/node/script.js` on the node, a script that loads leaves no timer running (severity 0.4, 2026-12-06T17:52:26.657Z)
-- ❌ `spirit/testicle/run/node/script.js` `spirit/testicle/run/node/script.js` the node's api list names its branch, and the branch answers its verbs (severity 0.4, 2026-12-06T17:50:49.570Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` every argument of a verb's .json names its type file by its full path, spirit/type/<...>/script.js, and that file is there (severity 0.6, 2026-12-06T17:49:46.687Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` every path a comment names stands in the repository (severity 0.6, 2026-12-06T17:49:43.315Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` every path a document names stands in the repository (severity 0.6, 2026-12-06T17:49:43.289Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` no code skips node_modules by its own name: every walker reads fileSystem.js's VENDORED_FOLDERS (severity 0.4, 2026-12-06T17:49:41.438Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` no suite says one title twice (severity 0.2, 2026-12-06T17:49:46.617Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` no tracked file of the repository names spirit/run/node_modules (severity 0.4, 2026-12-06T17:49:47.934Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` spirit/app/script.js is the interface: it names the verbs search, active, label and icon, and holds no createApp (severity 0.2, 2026-12-06T17:49:45.715Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` spirit/job/script.js is the interface: it names the verbs search, get, create, cancel and delete, and holds no installJobs (severity 0.2, 2026-12-06T17:49:45.748Z)
-- ❌ `spirit/testicle/run/none/script.js` `spirit/testicle/run/none/script.js` the app that is not intrinsic keeps its other elements in its own element/ folder (severity 0.4, 2026-12-06T17:49:48.503Z)
-- ❌ `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the run takes at least 80% less than the time measured before (severity 0.4, 2026-12-06T15:00:27.683Z)
-- ❌ `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one Chrome (severity 0.4, 2026-12-06T15:00:27.599Z)
-- ❌ `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` a change written into a row of true or false fields alone redraws the element that draws it (severity 0.4, 2026-12-06T15:01:01.345Z)
-- ❌ `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` every element after the hung script is judged, and its results stand in testicle from this run (severity 0.4, 2026-12-06T15:00:57.081Z)
-- ❌ `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the first element's result stands in testicle while the run still goes (severity 0.4, 2026-12-06T15:00:57.114Z)
-- ❌ `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the run takes at least 80% less than the time measured before (severity 0.4, 2026-12-06T15:00:57.129Z)
-- ❌ `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the same element with every name inside its one function is judged green (severity 0.4, 2026-12-06T15:01:14.363Z)
-- ❌ `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the whole run starts one Chrome (severity 0.4, 2026-12-06T15:00:57.064Z)
-- ❌ `spirit/testicle/test/browser/pageRules/script.js` `spirit/testicle/test/browser/pageRules/test/script.js` the whole run starts one node (severity 0.4, 2026-12-06T15:00:57.049Z)
-- ❌ `spirit/testicle/test/browser/placeRules/script.js` `spirit/testicle/test/browser/placeRules/test/script.js` a planted script that takes itself off its place loads on a page and is red (severity 0.4, 2026-12-06T14:56:30.737Z)
-- ❌ `spirit/type/number/count/script.js` `spirit/testicle/run/none/script.js` a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone (severity 0.4, 2026-12-06T17:49:48.128Z)
-- ❌ `spirit/type/number/temperature/script.js` `spirit/testicle/run/none/script.js` a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone (severity 0.4, 2026-12-06T17:49:48.190Z)
-- ❌ `spirit/type/object/relayFace/script.js` `spirit/testicle/run/none/script.js` every type file, under spirit/type/ or any folder's own type/, is an object holding defaultValue, isValid and ruleDescription (severity 0.4, 2026-12-06T17:49:47.398Z)
-- ❌ `spirit/type/object/relayFace/script.js` `spirit/testicle/run/none/script.js` for every type file, isValid answers true for its own defaultValue() (severity 0.4, 2026-12-06T17:49:47.570Z)
-- ❌ `spirit/type/object/relayRoll/script.js` `spirit/testicle/run/none/script.js` every type file, under spirit/type/ or any folder's own type/, is an object holding defaultValue, isValid and ruleDescription (severity 0.4, 2026-12-06T17:49:47.437Z)
-- ❌ `spirit/type/object/relayRoll/script.js` `spirit/testicle/run/none/script.js` for every type file, isValid answers true for its own defaultValue() (severity 0.4, 2026-12-06T17:49:47.597Z)
-- ❌ `spirit/type/object/relayRow/script.js` `spirit/testicle/run/none/script.js` every type file, under spirit/type/ or any folder's own type/, is an object holding defaultValue, isValid and ruleDescription (severity 0.4, 2026-12-06T17:49:47.488Z)
-- ❌ `spirit/type/object/relayRow/script.js` `spirit/testicle/run/none/script.js` for every type file, isValid answers true for its own defaultValue() (severity 0.4, 2026-12-06T17:49:47.620Z)
-- ❌ `spirit/type/object/thinking/script.js` `spirit/testicle/run/none/script.js` every type file, under spirit/type/ or any folder's own type/, is an object holding defaultValue, isValid and ruleDescription (severity 0.4, 2026-12-06T17:49:47.513Z)
-- ❌ `spirit/type/object/thinking/script.js` `spirit/testicle/run/none/script.js` for every type file, isValid answers true for its own defaultValue() (severity 0.4, 2026-12-06T17:49:47.649Z)
-- ❌ `spirit/type/string/isoTime/script.js` `spirit/testicle/run/none/script.js` a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone (severity 0.4, 2026-12-06T17:49:48.267Z)
-- ❌ `spirit/type/string/verbName/script.js` `spirit/testicle/run/none/script.js` a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone (severity 0.4, 2026-12-06T17:49:48.294Z)
+Every other red, one row each, the most severe first. The ones in the table above are not listed again.
+
+| | File | Severity | Red | Checked |
+|---|---|---|---|---|
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` blob.zzq opens in fstat, its facts shown | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` clip.mp4 is shown apart from fstat, its name only in the bar and no facts | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` clip.mp4 opens in the media viewer, as a video | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` in a pane 300 by 900 it is shrunk, not cropped | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` its ✕ shows the list again | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` notes.txt is named only in the bar, with no title line and no facts | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` notes.txt opens in text, no media | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` pic.png is shown apart from fstat, its name only in the bar and no facts | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` pic.png opens in the media viewer, as an img | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` song.mp3 is shown apart from fstat, its name only in the bar and no facts | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` song.mp3 opens in the media viewer, as an audio | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the 2400 by 1600 picture pic.png is opened and drawn | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the Save row is inline and folds: in a pane 120px wide nothing of it goes past its edge | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the facts read top down as MIME type, size, changed and created | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the file with two matches ranks above the one with one | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the list is as it was left, its words kept | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the list is out of view while the file is over it | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the opened text covers all of Files, with one bar in view reading ✏️ Text Editor: notes.txt | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the text opens with the words marked | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` what is marked is the word searched | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element | Thursday, December 10, 2026, 16:31 UTC |
+| ❌ | `spirit/app/agent/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field typed into reaches the node, saved when it is left or sent by the button beside it | Friday, December 11, 2026, 12:55 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Friday, December 11, 2026, 12:55 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Friday, December 11, 2026, 12:55 UTC |
+| ❌ | `spirit/element/cognitiveJobEditor/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Friday, December 11, 2026, 12:55 UTC |
+| ❌ | `spirit/element/cognitiveJobEditor/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Friday, December 11, 2026, 12:55 UTC |
+| ❌ | `spirit/element/search/branch/selector/script.js` | 0.40 | `spirit/element/test/search-child-general.js` a search whose detail is never opened has no detail | Friday, December 4, 2026, 11:53 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every general test is <file>-<child \| sibling>-<general \| node \| browser>.js, and no other | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every general test is <file>-<child \| sibling>-<general \| node \| browser>.js, and no other | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerBranchSearch/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` each input field it makes is handed to fieldInput.attach with the full path of its field's type file | Friday, December 11, 2026, 13:27 UTC |
+| ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:27 UTC |
+| ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires, by its full path, the type file of every field it hands to fieldInput.attach | Friday, December 11, 2026, 13:27 UTC |
+| ❌ | `spirit/testicle/test/any/dateColumnRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Friday, December 11, 2026, 13:28 UTC |
+| ❌ | `spirit/testicle/test/any/dateMigrationRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Friday, December 11, 2026, 13:28 UTC |
+| ❌ | `spirit/testicle/test/any/datePainterRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Friday, December 11, 2026, 13:28 UTC |
+| ❌ | `spirit/testicle/test/any/dateVerbRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Friday, December 11, 2026, 13:28 UTC |
+| ❌ | `spirit/testicle/test/any/dateWriterRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Friday, December 11, 2026, 13:28 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` blob.zzq is shown under one bar in view, ending in its name | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` blob.zzq shows in fstat alone, with no text and no media | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file's own icon | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` clip.mp4 shows its whole self, the file picker too, and no text | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` fstat has no Open with in it | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` fstat has no name line: blob.zzq is named once, in the bar | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` fstat shows no annotations | Friday, December 11, 2026, 11:49 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 1200 by 300 it is shrunk, not cropped | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 1200 by 300 the picture stays inside it both ways, under its bar, still in view | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 300 by 200 it is shrunk, not cropped | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 300 by 200 the picture stays inside it both ways, under its bar, still in view | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 300 by 900 the picture stays inside it both ways, under its bar, still in view | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in contents both files holding the word are found, ranked above the files it misses | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` pic.png has one bar, 🌇 Media Viewer: pic.png, with the file's own icon | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` pic.png shows its whole self, the file picker too, and no text | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` song.mp3 has one bar, 🔊 Media Viewer: song.mp3, with the file's own icon | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` song.mp3 shows its whole self, the file picker too, and no text | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` the opened text shows its whole self, the file picker too, also when launched from Files | Friday, December 11, 2026, 11:48 UTC |
+| ❌ | `spirit/element/search/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every title is one plain string, nothing built into it | Friday, December 11, 2026, 13:22 UTC |
+| ❌ | `spirit/element/search/suite/row/script.js` | 0.20 | `spirit/element/search/suite/row/test/script.js` the suite cell names the suite by the folder it tests, escaped: spirit/<a> for spirit/<a>/test/script.js | Friday, December 11, 2026, 12:05 UTC |
+| ❌ | `spirit/element/search/suite/script.js` | 0.20 | `spirit/element/search/suite/test/script.js` its list in its root shows the suites of the script it is given, and of no other | Friday, December 11, 2026, 13:08 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every production script has its own test | Friday, December 11, 2026, 13:27 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every production script has its own test | Friday, December 11, 2026, 13:27 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/provider/script.js` | 0.20 | `spirit/provider/test/script.js` search answers items and more, and finds a row by text of its label | Friday, December 11, 2026, 12:05 UTC |
+| ❌ | `spirit/server/script.js` | 0.20 | `spirit/server/test/script.js` the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync | Friday, December 11, 2026, 12:57 UTC |
+| ❌ | `spirit/server/script.js` | 0.20 | `spirit/server/test/script.js` the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging | Friday, December 11, 2026, 12:57 UTC |
