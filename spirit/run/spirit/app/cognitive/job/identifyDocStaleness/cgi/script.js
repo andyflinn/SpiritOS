@@ -12,6 +12,7 @@ const TITLE = 'its documentation says what it does and what its test checks';
 const TOP = 3;
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const WAIT_MS = 10 * 60 * 1000 + 15 * 1000;
+const LATE_MS = 2000;
 const RETRY_MS = 400;
 
 function tell(state, text) { spirit.eventStream.publish({ job: { state: state, text: text } }); }
@@ -77,6 +78,14 @@ async function ask(script, agent) {
 
 const heard = {};
 
+let gaveUp = '';
+function hearAgent() {
+  spirit.eventStream.subscribe({ onUpdate: function (job) {
+    const said = job && job.app && job.app.agentGaveUp;
+    if (said && said.call === APP + '.complain') gaveUp = String(said.why || 'the callback was refused');
+  } });
+}
+
 function arrived(script, since) {
   if (heard[script] >= since) return true;
   try {
@@ -93,6 +102,13 @@ async function waitedFor(script, since) {
   for (let n = 1; Date.now() < until; n += 1) {
     await new Promise(function (r) { setTimeout(r, 1000); });
     if (arrived(script, since)) return true;
+    if (gaveUp) {
+      await new Promise(function (r) { setTimeout(r, LATE_MS); });
+      if (arrived(script, since)) return true;
+      note(script, { state: 'failed', by: 'the agent app, its callback refused', why: gaveUp });
+      tell('progress', script + ' failed: the answer was refused: ' + gaveUp);
+      return false;
+    }
     tell('progress', script + ': waiting for the model, ' + n + ' second' + (n === 1 ? '' : 's'));
   }
   note(script, { state: 'failed', by: 'the job', why: 'no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds' });
@@ -118,6 +134,7 @@ function lasting(ms) {
 }
 
 async function goThrough(given) {
+  hearAgent();
   const tried = {};
   const sum = { asked: 0, failed: 0, skipped: 0, reasons: [] };
   for (;;) {
@@ -148,12 +165,13 @@ async function judge(list, sum) {
     if (k > 0) done += weights[k - 1];
     if (list.length > 1) estimate = k === 0 || done === 0 ? ', estimating' : ', about ' + lasting((Date.now() - began) / done * (total - done)) + ' left';
     tell('progress', list[k] + ' (' + (k + 1) + ' of ' + list.length + ')' + estimate);
+    gaveUp = '';
     const askedAt = Date.now();
     const refused = await ask(list[k], agent);
     if (k === 0) began = Date.now();
     if (refused && refused.skipped) { sum.skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
     else if (refused) { sum.failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
-    else if (!(await waitedFor(list[k], askedAt))) { sum.failed += 1; if (reasons.indexOf('no answer in time') === -1) reasons.push('no answer in time'); }
+    else if (!(await waitedFor(list[k], askedAt))) { sum.failed += 1; const lost = gaveUp || 'no answer in time'; if (reasons.indexOf(lost) === -1) reasons.push(lost); }
     await reporting[list[k]];
   }
   return true;

@@ -14,6 +14,7 @@ function verbs(node) {
     const out = Object.assign({}, job);
     delete out.data;
     delete out.app;
+    Object.keys(out).filter(function (k) { return k.charAt(0) === '_'; }).forEach(function (k) { delete out[k]; });
     return out;
   }
   function notFound(res, text) {
