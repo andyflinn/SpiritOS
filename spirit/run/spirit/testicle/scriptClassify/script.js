@@ -11,7 +11,7 @@ const { until, freePort, findChrome, chromePage, WAIT } = SPIRIT.requireScript('
 const RUN = path.join(__dirname, '..', '..', '..');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOAD_MS = 3000;
-const NODE_ONLY = ['spirit/server/script.js', 'spirit/server/relay/script.js', 'spirit/server/node/script.js'];
+const NODE_ONLY = ['spirit/server/script.js'];
 function neverLoaded(rel) { return NODE_ONLY.indexOf(rel) !== -1 || KIND.underTest(rel); }
 const BARE = 'zz-classify.html';
 const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
