@@ -32,7 +32,7 @@ const APP_KEEPS = 'spirit/app/zzcgikeeps';
 const APP_BREAKS = 'spirit/app/zzcgibreaks';
 [APP_KEEPS, APP_BREAKS].forEach(function (d) {
   plant(d + '/manifest.json', JSON.stringify({ icon: 'c', label: 'Cgi', intrinsic: false }));
-  plant(d + '/cgi/script.js', "'use strict';\n");
+  plant(d + '/cgi/script.js', "'use strict';\nif (!process.argv) process.exit(" + (d === APP_KEEPS ? 2 : 0) + ");\n");
   plant(d + '/go.json', JSON.stringify({ description: 'Go.', request: {} }));
 });
 plant(APP_KEEPS + '/script.js', "'use strict';\nif (typeof require !== 'function') window.spirit.requireScript('spirit/server/app/verbs/script.js');\nmodule.exports = { verbs: ['go'] };\n");
@@ -87,7 +87,8 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
 const REQUIRES = 'an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js';
 const NONE_OF_FIVE = 'it declares none of the five verbs spirit/server/app/verbs describes';
 const THROUGH = 'it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own';
-[[REQUIRES, 'requires the shared verbs'], [NONE_OF_FIVE, 'declares none of the five'], [THROUGH, 'publishes through the app server']].forEach(function (pair) {
+const LEAVES = 'its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server\'s';
+[[LEAVES, 'leaves by the app server'], [REQUIRES, 'requires the shared verbs'], [NONE_OF_FIVE, 'declares none of the five'], [THROUGH, 'publishes through the app server']].forEach(function (pair) {
   test.run('a planted cgi app that ' + pair[1] + ' keeps that rule', 0.4, async function () {
     return (await verdict(APP_KEEPS, pair[0])) === true;
   }, test.limit.quick);

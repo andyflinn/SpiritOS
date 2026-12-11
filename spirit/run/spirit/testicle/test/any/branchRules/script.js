@@ -146,6 +146,13 @@ if (judged.length) {
       });
     });
   }, test.limit.quick);
+  test.run('its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server\'s', 0.6, function () {
+    return overAll(judged, function (d) {
+      if (!has(d + '/cgi/script.js')) return true;
+      const calls = code(path.join(RUN, d, 'cgi', 'script.js')).match(/process\s*\.\s*exit\s*\([^)]*\)/g) || [];
+      return calls.every(function (c) { return /\(\s*2\s*\)$/.test(c); });
+    });
+  }, test.limit.quick);
 }
 
 const realBranches = TARGETS.filter(function (b) { return has(b.dir + '/script.js') && has(b.dir + '/client/script.js'); });

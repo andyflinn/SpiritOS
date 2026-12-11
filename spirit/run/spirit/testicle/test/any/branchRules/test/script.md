@@ -19,9 +19,10 @@ Judged on every app folder with a manifest and a server or cgi script, a nested 
 
 - its script.js does a spirit require of `spirit/server/app/verbs/script.js`;
 - it declares none of `DEBUG`, `listener`, `subscribe`, `unsubscribe`, `remote`, and holds no .json for one;
-- none of its node-side scripts publishes to the event stream itself or loads the job report module: what it sends its pages goes through spirit/server/app.
+- none of its node-side scripts publishes to the event stream itself or loads the job report module: what it sends its pages goes through spirit/server/app;
+- its cgi script calls `process.exit` only with 2, a bad start: a run leaves through the app server's `leave`, which waits until what it sent has arrived.
 
-A planted cgi app keeping the three is green; one breaking them is red.
+A planted cgi app keeping the four is green; one breaking them is red.
 
 The check that searched server code for a `request:` or `reply:` beside a handler is gone: the app server accepts no such sample.
 
