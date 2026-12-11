@@ -93,6 +93,29 @@ function closingRows(clone, since) {
 }
 
 const TESTICLE_DB = path.join(__dirname, '..', '..', '..', 'state', 'app', 'testicle', 'data', 'testicle.db');
+function newestGaps(script) {
+  try {
+    const said = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', path.dirname(script), 'test', 'script.json'), 'utf8'));
+    return said.documentationJudged.runs[0].gaps || [];
+  } catch (e) { return []; }
+}
+function cognitiveTables(cognitive) {
+  if (!cognitive.length) return ['none'];
+  const byTitle = Object.create(null);
+  cognitive.forEach(function (r) { (byTitle[r.title] || (byTitle[r.title] = [])).push(r); });
+  const two = function (n) { return n === null ? '' : n.toFixed(2); };
+  const most = function (gaps, key) { return gaps.length ? Math.max.apply(null, gaps.map(function (g) { return Number(g && g[key]) || 0; })) : null; };
+  return Object.keys(byTitle).sort().reduce(function (all, title) {
+    const rows = byTitle[title].map(function (r) {
+      const gaps = newestGaps(r.script);
+      return { script: r.script, confidence: most(gaps, 'confidence'), severity: gaps.length ? most(gaps, 'severity') : r.severity };
+    }).sort(function (a, b) { return b.severity - a.severity || b.confidence - a.confidence || (a.script < b.script ? -1 : 1); });
+    return all.concat(['### ' + title.charAt(0).toUpperCase() + title.slice(1), '',
+      'Each file below does not pass this check: a language model read the script, its test and its documentation and found gaps. Confidence is how sure the model is, severity how much a gap matters, both from 0 to 1, the highest among the gaps of the file\'s latest run.', '',
+      '| | File | Highest confidence | Highest severity |', '|---|---|---|---|'])
+      .concat(rows.map(function (r) { return '| 🔵 | `' + r.script + '` | ' + two(r.confidence) + ' | ' + two(r.severity) + ' |'; })).concat(['']);
+  }, []).slice(0, -1);
+}
 function writeTestState(out, platform, commit) {
   let rows = [];
   const msOf = Object.create(null);
@@ -144,7 +167,7 @@ function writeTestState(out, platform, commit) {
     '**Written ' + README.dayOf(report.measuredAt) + onNode() + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
     .concat(['', '## Cognitive', '', 'A model\'s gaps in the documentation, not failing tests; they are not counted above.', ''])
-    .concat(cognitive.length ? cognitive.map(function (r) { return '- 🔵 `' + r.script + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
+    .concat(cognitiveTables(cognitive))
     .concat(['', '## Red', ''])
     .concat(reds.length ? reds.map(function (r) { return '- ❌ `' + r.script + '` `' + r.suite + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
     .concat(['']));
