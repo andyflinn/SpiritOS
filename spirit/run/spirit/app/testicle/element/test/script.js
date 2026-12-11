@@ -440,6 +440,17 @@ test.run('the rows sort by confidence at a press of its header, and the other wa
   if (!face() || !cogTab) return false;
   return (await sortsBy('Confidence', 1)) || false;
 }, test.limit.slow, { why: 'it presses the header twice' });
+test.run('above the table, outside it, stands the last run: model, provider, mode, when, how long, tokens in and out, and the job', 0.8, async function () {
+  if (!face() || !cogTab) return false;
+  const head = { job: 'zzjudging', model: 'zz-model-9', provider: 'zzprovider', mode: 'answered', startTime: Date.UTC(2031, 4, 17, 12, 0), executionTime: 118780, tokensIn: 69266, tokensOut: 16717 };
+  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ documentationJudged: { runs: [{ hash: 'd'.repeat(64), head: head, gaps: [cogGap('cogtab gap one', 0.5, 0.5, 'q one')] }] } }));
+  const read = function () { return c.evaluate('(function () { var t = ' + GAPS + '; var r = t && t.parentElement.querySelector(".cognitive-run"); if (!r) return null; return { text: String(r.innerText || ""), above: r.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1, inside: !!r.closest("table") }; }())'); };
+  const there = await until(async function () { const x = await read(); return !!x && x.text.indexOf('zz-model-9') !== -1; }, 15000);
+  const x = await read();
+  if (!there || !x) return false;
+  const said = x.text.replace(/[,.   ']/g, '');
+  return (x.above && !x.inside && ['zz-model-9', 'zzprovider', 'answered', '2031', 'zzjudging'].every(function (w) { return x.text.indexOf(w) !== -1; }) && /118[.,]8/.test(x.text) && said.indexOf('69266') !== -1 && said.indexOf('16717') !== -1) || false;
+}, test.limit.slow, { why: 'it rewrites the file and waits for the run lines' });
 test.run('the gaps of an older run are not in that tab', 0.6, async function () {
   if (!face()) return false;
   const text = String(((await T('shown()')) || {}).text || '');
