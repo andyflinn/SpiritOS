@@ -42,8 +42,11 @@
       '<span class="testicle-rows" style="display:inline-flex;flex-direction:column;flex:1;min-width:0;overflow:hidden">' +
       ROW_HTML + ROW_HTML + '</span>' +
       '<span class="testicle-reds" data-reds="" style="flex:none;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;' +
-      'width:3em;overflow:hidden;font-size:2em;font-weight:bold;line-height:1;color:#fff;background:#d00;border-radius:0.2em;visibility:hidden"></span></div>';
+      'width:3em;overflow:hidden;font-size:2em;font-weight:bold;line-height:1;color:#fff;background:#d00;border-radius:0.2em;visibility:hidden"></span>' +
+      '<span class="testicle-blues" data-blues="" style="flex:none;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;' +
+      'width:3em;overflow:hidden;font-size:2em;font-weight:bold;line-height:1;color:#fff;background:#0057d9;border-radius:0.2em;visibility:hidden"></span></div>';
     var redBox = container.querySelector('.testicle-reds');
+    var blueBox = container.querySelector('.testicle-blues');
     var mode = container.querySelector('.testicle-mode');
     var icon = container.querySelector('.testicle-busy');
     var rows = container.querySelectorAll('.testicle-row');
@@ -67,6 +70,13 @@
         redBox.textContent = String(reds);
         redBox.title = reds + ' red';
         redBox.style.visibility = reds ? '' : 'hidden';
+      }
+      var blues = m && typeof m.blues === 'number' ? m.blues : 0;
+      if (blueBox.getAttribute('data-blues') !== String(blues)) {
+        blueBox.setAttribute('data-blues', String(blues));
+        blueBox.textContent = String(blues);
+        blueBox.title = blues + ' with cognitive gaps';
+        blueBox.style.visibility = blues ? '' : 'hidden';
       }
       var words = rowsOf(m || {});
       if (m && typeof m.alarm === 'string' && m.alarm) words[1] = ['', m.alarm];

@@ -8,3 +8,5 @@ The tests of spirit/type/object/cognitiveJob/script.js (goal/G49.58, step 4; And
 - A missing prompt is refused, naming it.
 - A temperature outside 0 to 2 and -1, and a token limit below 0, are refused, naming the member.
 - A member the type does not name is refused, and so is what is no object.
+
+- `isPlace(path)` says whether a path is a cognitive job file: a .json directly in a cognitive/job folder.

@@ -100,6 +100,10 @@ function writeTestState(out, platform, commit) {
     } finally { db.close(); }
   }
   const at = function (ms) { const n = Number(ms); return n > 0 ? n : 0; };
+  const COGNITIVE = spirit.requireScript('spirit/type/object/cognitiveJob/script.js');
+  const told = function (r) { return { script: r.script, suite: r.suite, title: r.test, severity: Number(r.severity) || 0, at: at(r.tested) }; };
+  const cognitive = rows.filter(function (r) { return COGNITIVE.isPlace(r.suite) && Number(r.verified) !== 1; }).map(told);
+  rows = rows.filter(function (r) { return !COGNITIVE.isPlace(r.suite); });
   const bySuite = Object.create(null);
   rows.forEach(function (r) {
     const k = r.script + '|' + r.suite;
@@ -108,8 +112,7 @@ function writeTestState(out, platform, commit) {
     if (Number(r.verified) === 1) s.green += 1; else s.red += 1;
     if (at(r.tested) > s.newestAt) s.newestAt = at(r.tested);
   });
-  const reds = rows.filter(function (r) { return Number(r.verified) !== 1; })
-    .map(function (r) { return { script: r.script, suite: r.suite, title: r.test, severity: Number(r.severity) || 0, at: at(r.tested) }; });
+  const reds = rows.filter(function (r) { return Number(r.verified) !== 1; }).map(told);
   const report = {
     platform: platform, measuredAt: Date.now(), commit: commit,
     from: 'testicle.db: the current result of each test this node\'s testicle keeps; no suite was run for this report',
@@ -117,6 +120,7 @@ function writeTestState(out, platform, commit) {
     tests: rows.length, green: rows.length - reds.length, red: reds.length,
     suites: Object.keys(bySuite).sort().map(function (k) { return bySuite[k]; }),
     reds: reds,
+    cognitive: cognitive,
   };
   fs.writeFileSync(path.join(out, 'testState.json'), JSON.stringify(report, null, 2) + '\n');
   const byScript = Object.create(null);
@@ -133,6 +137,8 @@ function writeTestState(out, platform, commit) {
     .concat([
     '**Written ' + README.dayOf(report.measuredAt) + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
+    .concat(['', '## Cognitive', '', 'A model\'s gaps in the documentation, not failing tests; they are not counted above.', ''])
+    .concat(cognitive.length ? cognitive.map(function (r) { return '- 🔵 `' + r.script + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
     .concat(['', '## Red', ''])
     .concat(reds.length ? reds.map(function (r) { return '- ❌ `' + r.script + '` `' + r.suite + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
     .concat(['']));
@@ -156,7 +162,7 @@ const GENERAL_NOTES = [
   'probability of failure: red checks over all its checks, from 0 to 1.',
 ];
 function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
-function stampOf(verb, ms, commit) { return '**' + verb + ' ' + README.dayOf(iso) + ' by publishData at `' + commit + '`.**'; }
+function stampOf(verb, ms, commit) { return '**' + verb + ' ' + README.dayOf(ms) + ' by publishData at `' + commit + '`.**'; }
 function writeSuiteDocs(out, report) {
   const general = Object.create(null);
   const own = [];

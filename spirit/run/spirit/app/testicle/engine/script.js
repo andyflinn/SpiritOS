@@ -64,8 +64,7 @@ if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return 
 const HOLD_MS = 60 * 60000;
 db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, severity DESC, tested DESC) WHERE current = 1');
 db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
-const COGNITIVE_PLACE = /(^|\/)cognitive\/job\/[^/]+\.json$/;
-function isCognitive(suite) { return COGNITIVE_PLACE.test(String(suite)); }
+function isCognitive(suite) { return spirit.requireScript('spirit/type/object/cognitiveJob/script.js').isPlace(suite); }
 const NOT_COGNITIVE = "NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')";
 const T = {
   current: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
@@ -950,6 +949,7 @@ function runningNow() {
 const owedSuites = db.prepare('SELECT COUNT(DISTINCT suite) AS n FROM suite WHERE test = 1 AND deleted = 0');
 const owedClassifications = db.prepare('SELECT COUNT(*) AS n FROM script WHERE reClassify = 1 AND deleted = 0');
 const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE);
+const blueCount = db.prepare('SELECT COUNT(DISTINCT script) AS n FROM testicle WHERE current = 1 AND verified = 0 AND NOT (' + NOT_COGNITIVE + ')');
 const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
 const topScript = db.prepare('SELECT script, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' GROUP BY script ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
 function leadersNow() {
@@ -964,17 +964,19 @@ function owedNow() { return { suites: Number(owedSuites.get().n) || 0, classific
 function toldOwed() {
   let o = null;
   let reds = 0;
+  let blues = 0;
   try {
     o = owedNow();
     reds = Number(redCount.get().n) || 0;
+    blues = Number(blueCount.get().n) || 0;
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
   const top = leaders;
-  const s = JSON.stringify([o, reds, top]);
+  const s = JSON.stringify([o, reds, blues, top]);
   if (s === owedTold) return;
   owedTold = s;
-  const say = function () { if (owedTold === s) appServer.publish({ testicle: { owed: o, reds: reds, leaders: top, busy: busyNow(), running: runningNow() } }); };
-  Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').report({ data: { owed: o, reds: reds, leaders: top } })).then(say, say);
+  const say = function () { if (owedTold === s) appServer.publish({ testicle: { owed: o, reds: reds, blues: blues, leaders: top, busy: busyNow(), running: runningNow() } }); };
+  Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').report({ data: { owed: o, reds: reds, blues: blues, leaders: top } })).then(say, say);
 }
 let busyTold = false;
 let runningTold = '';

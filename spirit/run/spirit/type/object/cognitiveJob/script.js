@@ -6,6 +6,7 @@
       "temperature": "spirit/type/number/temperature/script.js?",
       "maxTokens": "spirit/type/number/count/script.js?"
     },
+    isPlace: function (path) { return /(^|\/)cognitive\/job\/[^/]+\.json$/.test(String(path)); },
     defaultValue: function () { return { "prompt": "Say hello." }; },
     ruleDescription: function () { return 'a cognitiveJob: the prompt, and optionally a temperature and a token limit'; },
     isValid: function (v) {

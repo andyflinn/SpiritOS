@@ -393,7 +393,7 @@ test.run('a click on one opens another tab named \u{1F9E0} and the script\'s fol
 const gapRows = async function () { return (await T('table()')) || []; };
 const rowOf = function (rows, sentence) { return rows.filter(function (r) { return String(r[2] || '').indexOf('gap: ' + sentence) !== -1; })[0] || []; };
 const judged = function (gaps, older) { fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ documentationJudged: { runs: [{ hash: 'c'.repeat(64), head: {}, gaps: gaps }, { hash: 'b'.repeat(64), head: {}, gaps: older || [cogGap('cogtab gap older', 0.5, 0.5, 'cogquote older')] }] } })); };
-const GAPS = '(function () { var c = window.__t.center(); var t = c ? Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(function (e) { return e.offsetParent !== null; })[0] : null; return t ? t.querySelector("table") : null; }())';
+const GAPS = '(function () { var c = window.__t.center(); var t = c ? Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(function (e) { return e.offsetParent !== null; })[0] : null; return t ? Array.prototype.filter.call(t.querySelectorAll("table"), function (x) { return x.getClientRects().length > 0; })[0] || null : null; }())';
 const press = function (word) { return c.evaluate('(function () { var t = ' + GAPS + '; if (!t) return false; var h = Array.prototype.filter.call(t.querySelectorAll("th"), function (x) { return String(x.innerText || "").indexOf(' + JSON.stringify(word) + ') !== -1; })[0]; if (!h) return false; (h.querySelector("button") || h).click(); return true; }())'); };
 const column = async function (i) { return (await gapRows()).map(function (r) { return Number(r[i]); }); };
 const sortsBy = async function (word, i) {

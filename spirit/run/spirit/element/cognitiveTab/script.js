@@ -2,8 +2,11 @@
 (function () {
   var PANEL = 'spirit/element/search/file/script.js';
   var FS = 'spirit/fs/script.js';
+  var FILE_ROW = 'spirit/element/search/file/row/script.js';
+  var SURE = 0.75;
+  var SURE_TITLE = '> 75%: gaps of the latest run with a confidence above 75%';
   var FIELD = 'documentationJudged';
-  var COLUMNS = ['Severity', 'Confidence', 'Gap', 'Quote'];
+  var COLUMNS = [{ word: 'Severity', field: 'severity' }, { word: 'Confidence', field: 'confidence' }, { word: 'Quote and gap', field: '' }];
   var ANSWER = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
@@ -16,6 +19,44 @@
 
   function isState(row) { return /(^|\/)test\/script\.json$/.test(String((row && (row.path || row.key)) || '')); }
 
+  function sureOf(text) {
+    var run = newestRun(text);
+    if (!run) return '';
+    return String((Array.isArray(run.gaps) ? run.gaps : []).filter(function (g) { return Number(g && g.confidence) > SURE; }).length);
+  }
+
+  function rowWithSure(row) {
+    var el = ANSWER[FILE_ROW].create(row);
+    var file = String((row && row.path) || '');
+    var gone = false;
+    var release = null;
+    var cell = document.createElement('td');
+    cell.className = 'cognitive-sure';
+    cell.title = SURE_TITLE;
+    cell.style.cssText = 'width:4em;text-align:right';
+    function read() {
+      return Promise.resolve(ANSWER[FS].loadFile(file)).then(function (text) { if (!gone) cell.textContent = sureOf(text); }, function () { if (!gone) cell.textContent = ''; });
+    }
+    var mount = el.mount;
+    el.mount = function (hosts) {
+      var out = mount.apply(el, arguments);
+      var first = hosts && hosts.name;
+      if (first && first.parentNode) first.parentNode.appendChild(cell);
+      return out;
+    };
+    var destroy = el.destroy;
+    el.destroy = function () {
+      gone = true;
+      if (typeof release === 'function') release();
+      release = null;
+      return destroy.apply(el, arguments);
+    };
+    read();
+    var C = ANSWER[FS].client;
+    if (C && typeof C.watch === 'function') release = C.watch(file, function () { read(); });
+    return el;
+  }
+
   function create(container, options) {
     var o = options || {};
     var gone = false;
@@ -25,12 +66,13 @@
     box.style.cssText = 'overflow:hidden';
     container.appendChild(box);
 
-    loaded([PANEL]).then(function () {
+    loaded([PANEL, FS, FILE_ROW]).then(function () {
       if (gone) return;
       panel = ANSWER[PANEL].create(box, {
         face: 'pane',
         flat: true,
         accept: isState,
+        makeRow: rowWithSure,
         within: 'script.json',
         placeholder: 'search the judged scripts…',
         empty: 'No script judged yet.',
@@ -56,40 +98,63 @@
     return runs[0] && typeof runs[0] === 'object' ? runs[0] : null;
   }
 
-  function lineOf(tag, cells) {
-    var tr = document.createElement('tr');
-    cells.forEach(function (c) {
-      var cell = document.createElement(tag);
-      cell.style.cssText = 'text-align:left;vertical-align:top';
-      cell.textContent = String(c);
-      tr.appendChild(cell);
-    });
-    return tr;
-  }
+  function twoDecimals(n) { var x = Number(n); return isFinite(x) ? String(Math.round(x * 100) / 100) : ''; }
 
   function gaps(container, options) {
     var file = String((options && options.file) || '');
     var gone = false;
     var release = null;
+    var run = null;
+    var sort = { field: '', down: true };
     var box = document.createElement('div');
     box.className = 'cognitive-gaps fill';
     box.style.cssText = 'overflow:auto';
     container.appendChild(box);
 
     function say(text) { box.innerHTML = ''; box.textContent = text; }
-    function draw(run) {
+    function cellOf(tag, text, css) {
+      var cell = document.createElement(tag);
+      cell.style.cssText = 'text-align:left;vertical-align:top;' + (css || '');
+      cell.textContent = text;
+      return cell;
+    }
+    function heading() {
+      var tr = document.createElement('tr');
+      COLUMNS.forEach(function (c) {
+        var mark = c.field && sort.field === c.field ? (sort.down ? ' ▼' : ' ▲') : '';
+        var th = cellOf('th', c.word + mark, c.field ? 'width:6em;cursor:pointer' : '');
+        if (c.field) th.onclick = function () { sort = { field: c.field, down: sort.field === c.field ? !sort.down : true }; draw(); };
+        tr.appendChild(th);
+      });
+      return tr;
+    }
+    function lineOf(g) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cellOf('td', twoDecimals(g.severity), 'width:6em'));
+      tr.appendChild(cellOf('td', twoDecimals(g.confidence), 'width:6em'));
+      var words = cellOf('td', '', 'overflow-wrap:anywhere');
+      ['quote: ' + String(g.quote || ''), 'gap: ' + String(g.sentence || '')].forEach(function (text) {
+        var line = document.createElement('div');
+        line.textContent = text;
+        words.appendChild(line);
+      });
+      tr.appendChild(words);
+      return tr;
+    }
+    function draw() {
       if (!run) { say('not judged'); return; }
-      var list = Array.isArray(run.gaps) ? run.gaps : [];
+      var list = (Array.isArray(run.gaps) ? run.gaps : []).slice();
       if (!list.length) { say('nothing wrong'); return; }
+      if (sort.field) list.sort(function (a, b) { return (sort.down ? -1 : 1) * (Number(a[sort.field]) - Number(b[sort.field])); });
       var table = document.createElement('table');
       table.className = 'jobs-table';
-      table.appendChild(lineOf('th', COLUMNS));
-      list.forEach(function (g) { table.appendChild(lineOf('td', [g.severity, g.confidence, g.sentence || '', g.quote || ''])); });
+      table.appendChild(heading());
+      list.forEach(function (g) { table.appendChild(lineOf(g)); });
       box.innerHTML = '';
       box.appendChild(table);
     }
     function read() {
-      return Promise.resolve(ANSWER[FS].loadFile(file)).then(function (text) { if (!gone) draw(newestRun(text)); }, function (e) { if (!gone) say(String((e && e.message) || e || 'the file could not be read')); });
+      return Promise.resolve(ANSWER[FS].loadFile(file)).then(function (text) { if (!gone) { run = newestRun(text); draw(); } }, function (e) { if (!gone) say(String((e && e.message) || e || 'the file could not be read')); });
     }
 
     loaded([FS]).then(function () {

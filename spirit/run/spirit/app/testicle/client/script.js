@@ -38,6 +38,7 @@
         var V = HOME;
         if (job.data && isOwed(job.data.owed)) V.merge(MONITOR, { owed: { suites: job.data.owed.suites, classifications: job.data.owed.classifications } });
         if (job.data && typeof job.data.reds === 'number') V.merge(MONITOR, { reds: job.data.reds });
+        if (job.data && typeof job.data.blues === 'number') V.merge(MONITOR, { blues: job.data.blues });
         if (job.data && isLeaders(job.data.leaders)) V.merge(MONITOR, { leaders: job.data.leaders });
         var a = job.app && job.app.testicle;
         if (!a || typeof a !== 'object') return;
@@ -47,6 +48,7 @@
         if (typeof a.alarm === 'string') mon.alarm = a.alarm;
         if (isOwed(a.owed)) mon.owed = { suites: a.owed.suites, classifications: a.owed.classifications };
         if (typeof a.reds === 'number') mon.reds = a.reds;
+        if (typeof a.blues === 'number') mon.blues = a.blues;
         if (isLeaders(a.leaders)) mon.leaders = a.leaders;
         var row = TABLES.indexOf(a.table) !== -1 && a.row && typeof a.row === 'object' ? a.row : null;
         var k = row ? keyOf(a.table, row) : '';
