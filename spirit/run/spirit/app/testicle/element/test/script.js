@@ -233,11 +233,11 @@ test.run('the leftmost pane shows the file list, its search field there', 0.2, a
   if (!face()) return false;
   return !!(await waitFor('inLeft("input[id$=text]") > 0', 15000)) || false;
 }, test.limit.slow, { why: 'it waits for the file list to be drawn' });
-test.run('at the start the centre holds two tabs, the testicle search and Cognitive, and neither is closable', 0.2, async function () {
+test.run('at the start the centre holds two tabs, the testicle search and 🔵Cognitive, and neither is closable', 0.2, async function () {
   if (!face()) return false;
   await waitFor('tabs().length > 1', 10000);
   const tabs0 = (await T('tabs()')) || [];
-  return (tabs0.length === 2 && tabs0[0].closable === false && tabs0[1].closable === false && tabs0[1].name === 'cognitive' && /Cognitive/.test(tabs0[1].label)) || false;
+  return (tabs0.length === 2 && tabs0[0].closable === false && tabs0[1].closable === false && tabs0[1].name === 'cognitive' && /^\u{1F535}\s*Cognitive$/u.test(tabs0[1].label)) || false;
 }, test.limit.slow, { why: 'it waits for the first tab to be drawn' });
 test.run('its tab shows the testicle search, spirit/element/search/testicle/script.js, which the face loads', 0.2, async function () {
   if (!face()) return false;
@@ -390,22 +390,87 @@ test.run('a click on one opens another tab named \u{1F9E0} and the script\'s fol
   cogTab = ((await T('tabs()')) || []).filter(function (t) { return /^\u{1F9E0}\s*cogfolder$/u.test(t.label); })[0] || null;
   return (!!opened && !!cogTab && cogTab.selected === true && cogTab.closable === true) || false;
 }, test.limit.slow, { why: 'it waits for the tab to open' });
-test.run('that tab holds a table, one row per gap of the newest run: its severity, its confidence, the gap and its quote', 0.8, async function () {
+const gapRows = async function () { return (await T('table()')) || []; };
+const rowOf = function (rows, sentence) { return rows.filter(function (r) { return String(r[2] || '').indexOf('gap: ' + sentence) !== -1; })[0] || []; };
+const judged = function (gaps, older) { fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ documentationJudged: { runs: [{ hash: 'c'.repeat(64), head: {}, gaps: gaps }, { hash: 'b'.repeat(64), head: {}, gaps: older || [cogGap('cogtab gap older', 0.5, 0.5, 'cogquote older')] }] } })); };
+const GAPS = '(function () { var c = window.__t.center(); var t = c ? Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(function (e) { return e.offsetParent !== null; })[0] : null; return t ? t.querySelector("table") : null; }())';
+const press = function (word) { return c.evaluate('(function () { var t = ' + GAPS + '; if (!t) return false; var h = Array.prototype.filter.call(t.querySelectorAll("th"), function (x) { return String(x.innerText || "").indexOf(' + JSON.stringify(word) + ') !== -1; })[0]; if (!h) return false; (h.querySelector("button") || h).click(); return true; }())'); };
+const column = async function (i) { return (await gapRows()).map(function (r) { return Number(r[i]); }); };
+const sortsBy = async function (word, i) {
+  if (!(await press(word))) return false;
+  await sleep(300);
+  const first = await column(i);
+  if (!(await press(word))) return false;
+  await sleep(300);
+  const second = await column(i);
+  const up = first.slice().sort(function (a, b) { return a - b; });
+  const down = up.slice().reverse();
+  const is = function (a, b) { return a.join() === b.join(); };
+  return first.length === 3 && ((is(first, up) && is(second, down)) || (is(first, down) && is(second, up)));
+};
+test.run('that tab holds a table of three columns, one row per gap of the newest run: severity, confidence, and "quote: <text>" above "gap: <text>"', 0.8, async function () {
   if (!face() || !cogTab) return false;
-  await until(async function () { return ((await T('table()')) || []).length >= 2; }, 15000);
-  const rows = (await T('table()')) || [];
-  const row = function (sentence) { return rows.filter(function (r) { return r.indexOf(sentence) !== -1; })[0] || []; };
-  const has = function (r, n) { return r.some(function (c) { return /^\d?\.?\d+$/.test(c) && Number(c) === n; }); };
-  const high = row('cogtab gap high'), low = row('cogtab gap low');
-  return (rows.length === 2 && has(high, 0.9) && has(high, 0.7) && high.indexOf('cogquote high') !== -1 && has(low, 0.2) && has(low, 0.3) && low.indexOf('cogquote low') !== -1) || false;
+  await until(async function () { return (await gapRows()).length >= 2; }, 15000);
+  const rows = await gapRows();
+  const high = rowOf(rows, 'cogtab gap high'), low = rowOf(rows, 'cogtab gap low');
+  const two = function (r, quote, sentence) { return String(r[2] || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join('|') === 'quote: ' + quote + '|gap: ' + sentence; };
+  return (rows.length === 2 && high.length === 3 && Number(high[0]) === 0.9 && Number(high[1]) === 0.7 && Number(low[0]) === 0.2 && Number(low[1]) === 0.3 && two(high, 'cogquote high', 'cogtab gap high') && two(low, 'cogquote low', 'cogtab gap low')) || false;
 }, test.limit.slow, { why: 'it waits for the table to be drawn' });
+test.run('the open gap tab follows its file: written anew, the table shows the new gaps by itself', 0.8, async function () {
+  if (!face() || !cogTab) return false;
+  judged([cogGap('cogtab gap one', 0.123456, 0.987654, 'q one'), cogGap('cogtab gap two', 0.8, 0.1, 'q two'), cogGap('cogtab gap three', 0.45, 0.5, 'q three')]);
+  return !!(await until(async function () { const rows = await gapRows(); return rows.length === 3 && rowOf(rows, 'cogtab gap three').length > 0; }, 15000)) || false;
+}, test.limit.slow, { why: 'it rewrites the file and waits for the table' });
+test.run('severity and confidence show at most two decimal digits', 0.6, async function () {
+  if (!face() || !cogTab) return false;
+  const rows = await gapRows();
+  const one = rowOf(rows, 'cogtab gap one');
+  return (rows.length === 3 && Number(one[0]) === 0.12 && Number(one[1]) === 0.99 && rows.every(function (r) { return /^\d+(\.\d{1,2})?$/.test(r[0]) && /^\d+(\.\d{1,2})?$/.test(r[1]); })) || false;
+}, test.limit.quick);
+test.run('the severity and confidence columns are narrow and the third fills the rest of the width', 0.6, async function () {
+  if (!face() || !cogTab) return false;
+  const w = await c.evaluate('(function () { var t = ' + GAPS + '; if (!t) return null; var r = Array.prototype.filter.call(t.querySelectorAll("tr"), function (x) { return x.querySelector("td"); })[0]; if (!r) return null; var td = r.querySelectorAll("td"); var px = parseFloat(getComputedStyle(t).fontSize); return { a: td[0].getBoundingClientRect().width / px, b: td[1].getBoundingClientRect().width / px, c: td[2].getBoundingClientRect().width, table: t.getBoundingClientRect().width, box: t.parentElement.clientWidth }; }())');
+  return (!!w && w.a <= 9 && w.b <= 9 && w.table >= w.box - 4 && w.c > w.table / 2) || false;
+}, test.limit.quick);
+test.run('the rows sort by severity at a press of its header, and the other way at the next', 0.8, async function () {
+  if (!face() || !cogTab) return false;
+  return (await sortsBy('Severity', 0)) || false;
+}, test.limit.slow, { why: 'it presses the header twice' });
+test.run('the rows sort by confidence at a press of its header, and the other way at the next', 0.8, async function () {
+  if (!face() || !cogTab) return false;
+  return (await sortsBy('Confidence', 1)) || false;
+}, test.limit.slow, { why: 'it presses the header twice' });
 test.run('the gaps of an older run are not in that tab', 0.6, async function () {
   if (!face()) return false;
   const text = String(((await T('shown()')) || {}).text || '');
   if (cogTab) await T('closeTab(' + JSON.stringify(cogTab.name) + ')');
   if (cogWas) await T('selectTab(' + JSON.stringify(cogWas) + ')');
-  return (!!cogTab && text.indexOf('cogtab gap high') !== -1 && text.indexOf('cogtab gap older') === -1) || false;
+  return (!!cogTab && text.indexOf('cogtab gap one') !== -1 && text.indexOf('cogtab gap older') === -1) || false;
 }, test.limit.quick);
+const sureCell = function () { return c.evaluate('(function () { var c = window.__t.center(); var r = c ? Array.prototype.filter.call(c.querySelectorAll("tr[data-key]"), function (t) { return t.getAttribute("data-key") === ' + JSON.stringify(COG_STATE) + '; })[0] : null; var x = r ? r.querySelector(".cognitive-sure") : null; if (!x) return null; var px = parseFloat(getComputedStyle(x).fontSize); return { text: String(x.textContent || "").trim(), width: (x.closest("td") || x).getBoundingClientRect().width / px, title: x.title || "", pane: String((x.closest(".cognitive-tab") || c).innerText || "") }; }())'); };
+const sureIs = async function (n) { return !!(await until(async function () { const x = await sureCell(); return !!x && x.text === n; }, 15000)); };
+test.run('a file row of the Cognitive tab holds a narrow column "> 75%": the gaps of the latest run with a confidence above 0.75, and no other', 0.8, async function () {
+  if (!face()) return false;
+  judged([cogGap('s1', 0.5, 0.9, 'q'), cogGap('s2', 0.5, 0.76, 'q'), cogGap('s3', 0.5, 0.75, 'q'), cogGap('s4', 0.9, 0.2, 'q')], [cogGap('o1', 0.5, 0.99, 'q'), cogGap('o2', 0.5, 0.98, 'q'), cogGap('o3', 0.5, 0.97, 'q')]);
+  if (!(await T('selectTab("cognitive")'))) return false;
+  if (!(await sureIs('2'))) return false;
+  const x = await sureCell();
+  return (x.width <= 9 && (x.title.indexOf('> 75%') !== -1 || x.pane.indexOf('> 75%') !== -1)) || false;
+}, test.limit.slow, { why: 'it rewrites the file and waits for its row' });
+test.run('the row follows its file: with one sure gap more the number rises by itself', 0.8, async function () {
+  if (!face()) return false;
+  judged([cogGap('s1', 0.5, 0.9, 'q'), cogGap('s2', 0.5, 0.76, 'q'), cogGap('s3', 0.5, 0.8, 'q')]);
+  return (await sureIs('3')) || false;
+}, test.limit.slow, { why: 'it rewrites the file and waits for its row' });
+test.run('a run with no gap that sure shows 0, and a file with no run shows nothing', 0.6, async function () {
+  if (!face()) return false;
+  judged([cogGap('s1', 0.5, 0.5, 'q')]);
+  const zero = await sureIs('0');
+  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({}));
+  const blank = await sureIs('');
+  if (cogWas) await T('selectTab(' + JSON.stringify(cogWas) + ')');
+  return (zero && blank) || false;
+}, test.limit.slow, { why: 'it rewrites the file twice and waits for its row' });
 test.run('the Cognitive tab is the second tab and stays first-class: a script tab opened later does not take its place, and it cannot be closed', 0.2, async function () {
   if (!face()) return false;
   const tabs = (await T('tabs()')) || [];
