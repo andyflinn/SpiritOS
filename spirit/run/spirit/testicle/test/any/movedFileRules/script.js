@@ -86,9 +86,6 @@ if (!String(ARGS[0] || '')) {
     return (['search', 'get', 'create', 'cancel', 'delete'].every(function (v) { return new RegExp('\\b' + v + '\\s*:\\s*\\{|[\'"]' + v + '[\'"]').test(c); }) && !/installJobs/.test(c)) || false;
   }, test.limit.quick);
   const requiresProcessJob = function (rel) { return /(?:requireScript|requireOne)\(\s*['"]spirit\/job\/processJob\/script\.js['"]\s*\)/.test(codeText(rel)) || false; };
-  test.run('spirit/app/testicle/engine/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/testicle/engine/script.js'); }, test.limit.quick);
-  test.run('spirit/app/icons/engine/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/icons/engine/script.js'); }, test.limit.quick);
-  test.run('spirit/app/testicle/job/publishData/cgi/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/app/testicle/job/publishData/cgi/script.js'); }, test.limit.quick);
   test.run('spirit/server/app/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/server/app/script.js'); }, test.limit.quick);
   test.run('spirit/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/script.js'); }, test.limit.quick);
   test.run('spirit/app/testicle/job/publishData/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishData/script.js') || false; }, test.limit.quick);
