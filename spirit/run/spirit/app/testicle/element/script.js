@@ -7,6 +7,7 @@
     return a;
   }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/workBench/script.js');
+  ['spirit/element/rowForm/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer(p); });
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/tabContainer/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script/detail/script.js');
@@ -16,7 +17,7 @@
   var parts = Promise.all(['spirit/element/workBench/script.js', 'spirit/element/search/app/rowFormToggle/script.js', 'spirit/element/search/script/script.js', 'spirit/element/tabContainer/script.js',
     'spirit/element/search/suite/script.js', 'spirit/element/search/testicle/script.js', 'spirit/element/search/testicle/detail/script.js',
     'spirit/app/testicle/script.js',
-    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js'].map(function (p) { return keepAnswer(p); }));
+    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js'].map(function (p) { return keepAnswer(p); }));
   parts.catch(function () {});
 
 
@@ -27,6 +28,8 @@
     var tabs = null;
     var monitor = null;
     var config = null;
+    var running = null;
+    var docs = null;
     container.innerHTML = '<div class="testicle-face" style="display:flex;flex-direction:column;height:100%;overflow:hidden">' +
       '<div class="testicle-monitor" style="flex:none;overflow:hidden"></div>' +
       '<div class="testicle-bench" style="flex:1;min-height:0;position:relative"></div></div>';
@@ -38,6 +41,10 @@
         left: [{ name: 'files', icon: '📁', title: 'Production scripts', mount: function (box) {
           box.className = 'fill';
           list = ANSWER['spirit/element/search/script/script.js'].create(box, { face: 'pane', pick: function (row, key) { if (key) open(String(key)); } });
+        } }, { name: 'run', icon: '🏃‍♂️', title: 'Run', mount: function (box) { running = makeRun(box); } },
+        { name: 'documentation', icon: '📖', title: '📖 Documentation', mount: function (box) {
+          box.className = 'fill';
+          docs = ANSWER['spirit/element/search/file/script.js'].create(box, { face: 'pane', folder: function (row) { return !!row && row.branch === true; }, placeholder: 'choose a branch…', empty: 'No branch matches.', pick: function (row, key) { if (key) openDoc(String(key)); } });
         } }, { name: 'configuration', icon: '⚙', title: '⚙ Configuration', mount: function (box) { config = ANSWER['spirit/element/testicleSetting/script.js'].create(box); } }],
         right: [],
       });
@@ -49,6 +56,37 @@
       if (gone || !tabs) return;
       var W = ANSWER['spirit/element/testicleWords/script.js'];
       tabs.add({ name: file, label: '📜 ' + (W && typeof W.name === 'function' ? W.name(file) : file.slice(file.lastIndexOf('/') + 1)), closable: true, mount: function (box) { return ANSWER['spirit/element/search/script/detail/script.js'].create(box, { script: file, open: openFile }); } });
+    }
+    function makeRun(box) {
+      box.className = 'fill';
+      box.innerHTML = '<div data-run="all"></div><div data-run="gaps"></div>';
+      var said = null;
+      var all = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('[data-run="all"]'), { icon: '🏃‍♂️', button: 'Run all', press: function () {
+        Promise.resolve(ANSWER['spirit/app/testicle/script.js'].runAll({})).then(function () { if (said) said.textContent = 'every suite is marked, and runs'; }, function (e) { if (said) said.textContent = 'not started: ' + String((e && (e.message || e.code)) || 'refused'); });
+      } });
+      all.span.textContent = 'Every suite, fastest of last time first';
+      said = document.createElement('span');
+      said.style.marginLeft = '0.5em';
+      all.span.appendChild(said);
+      var gaps = ANSWER['spirit/app/testicle/cognitive/job/gaps/element/script.js'].create(box.querySelector('[data-run="gaps"]'), { id: 'spirit.app.testicle.cognitive.job.gaps', app: 'spirit/app/testicle/cognitive/job/gaps/script.js' });
+      return { destroy: function () { if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
+    }
+    function openDoc(folder) {
+      if (gone || !tabs || !folder) return;
+      var dir = String(folder).replace(/\/+$/, '');
+      tabs.add({ name: dir + '|documentation', label: '📖 ' + window.spirit.dottedPath(dir), closable: true, mount: function (box) {
+        box.className = 'fill';
+        var made = null;
+        var off = false;
+        Promise.all([window.spirit.requireScript('spirit/fs/script.js'), window.spirit.requireScript('spirit/element/codeMirror.js')]).then(function (m) {
+          return Promise.resolve(m[0].loadFile(dir + '/test/script.json')).then(function (text) {
+            if (off) return null;
+            if (text === null) { box.textContent = 'no such file'; return null; }
+            return m[1].create(box, { mode: 'read', text: text, path: dir + '/test/script.json' }).then(function (c) { made = c; });
+          });
+        }).then(null, function (e) { if (!off) box.textContent = String((e && e.message) || e || 'the file could not be shown'); });
+        return { destroy: function () { off = true; if (made && typeof made.destroy === 'function') made.destroy(); made = null; box.innerHTML = ''; } };
+      } });
     }
     function openGaps(file) {
       if (gone || !tabs || !file) return;
@@ -84,6 +122,10 @@
         gone = true;
         if (monitor) monitor.destroy();
         monitor = null;
+        if (running && typeof running.destroy === 'function') running.destroy();
+        running = null;
+        if (docs && typeof docs.destroy === 'function') docs.destroy();
+        docs = null;
         if (config) config.destroy();
         config = null;
         if (list && typeof list.destroy === 'function') list.destroy();
