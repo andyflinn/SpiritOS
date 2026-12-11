@@ -11,6 +11,7 @@ const errors = spirit.requireScript('spirit/error/script.js');
 const APP_RE = /^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9_-]{1,64}){0,7}$/;
 
 const DOOR_WAIT_MS = 12000;
+const LEAVE_MS = 30000;
 
 const ANSWER_MAX = limits.ANSWER_MAX;
 
@@ -81,7 +82,7 @@ function createAppClient(opts) {
       if (detach && row.running) return error('already-running', { app: row.app });
       return runOnce(row, request_, caller, detach);
     });
-    row.queue = turn.then(function () {}, function () {});
+    row.queue = turn.then(function () { return row.leaving; }, function () { return row.leaving; }).then(function () {}, function () {});
     return turn;
   }
   function runOnce(row, request_, caller, detach) {
@@ -110,6 +111,11 @@ function createAppClient(opts) {
       if (detach && a && !a.refused && a.status === 200) {
         row.running = !gone;
         ended.then(function () { row.running = false; });
+        return a;
+      }
+      if (a && !a.refused) {
+        const late = setTimeout(function () { try { child.kill(); } catch (e) {  } }, LEAVE_MS);
+        row.leaving = ended.then(function () { clearTimeout(late); });
         return a;
       }
       try { child.kill(); } catch (e) {  }

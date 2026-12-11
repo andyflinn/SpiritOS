@@ -725,7 +725,7 @@ const siblingListener = {
 };
 const SIBLING_RETRY_MS = 15000;
 const SIBLING_EVERY_MS = 60000;
-const sibling = { timer: null };
+const sibling = { timer: null, asking: null };
 function siblingAgain(taken) {
   if (sibling.timer) clearTimeout(sibling.timer);
   sibling.timer = null;
@@ -805,6 +805,18 @@ function gateRemote(verb, args, caller) {
   return Promise.resolve(refusal('client-mode', { verb: verb }));
 }
 
+const LEAVE_LOOK_MS = 25;
+function undelivered() {
+  return Array.from(subscribers.values()).some(function (q) { return q.busy || q.rows.length; });
+}
+function leaveWhenSent() {
+  Promise.resolve(sibling.asking).then(function () { return processJob.settled(); }).then(function () {
+    if (undelivered()) { setTimeout(leaveWhenSent, LEAVE_LOOK_MS); return; }
+    try { saveCaches(); } catch (e) {  }
+    process.exit(0);
+  });
+}
+
 function serve(verbs, opts) {
   const argv = process.argv;
   const at = argv.indexOf('--pipe');
@@ -860,10 +872,16 @@ function serve(verbs, opts) {
       return { verb: n, request: shape(BUILT_IN.verbs[n]), reply: shape((BUILT_IN.replies || {})[n]) };
     }) } });
     subscribersFromGrants(name);
-    if (clientMode()) listenToSibling();
+    if (clientMode()) sibling.asking = Promise.resolve(listenToSibling()).then(null, function () {  });
     reportDebug();
   });
-  if (isCgi) srv.on('request', function (req, res) { res.on('finish', function () { if (letGo) { letGo = false; srv.close(); } }); });
+  if (isCgi) srv.on('request', function (req, res) {
+    res.on('finish', function () {
+      srv.close();
+      if (letGo) { letGo = false; return; }
+      leaveWhenSent();
+    });
+  });
   srv.on('error', function (e) {
     console.error('appServer: could not listen on ' + pipe + ': ' + ((e && e.code) || e));
     process.exit(1);

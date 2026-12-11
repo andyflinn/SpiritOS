@@ -41,7 +41,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var known = stack.layer(kind + '/' + key);
       if (known) { known.show(); return; }
       var spec = { icon: row.icon, label: row.label, fill: fill };
-      if (kind === 'app' && row.nodeMount === true && row.nodeRemote !== false) spec.remote = key;
+      if (kind === 'app' && (row.nodeMount === true || row.cgi === true) && row.nodeRemote !== false) spec.remote = key;
       Promise.resolve(stack.open(kind + '/' + key, spec)).then(function (layer) {
         if (!layer || gone) return;
         if (look) {

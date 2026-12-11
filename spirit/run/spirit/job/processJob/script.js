@@ -12,9 +12,18 @@ function watch(fn) { told = typeof fn === 'function' ? fn : null; }
 function refusal(code, why) { const e = new Error(why); e.code = code; return e; }
 function bytesOf(o) { try { return Buffer.byteLength(JSON.stringify(o), 'utf8'); } catch (e) { return -1; } }
 
+const sending = new Set();
 function report(patch) {
   if (!JOB) return Promise.reject(refusal('no-job', 'this process was not started by a node as a job (SPIRIT_JOB_ID is unset)'));
-  return Promise.resolve(spiritAsked).then(function (event) { return event.publish(Object.assign({ id: JOB }, patch)); });
+  const one = Promise.resolve(spiritAsked).then(function (event) { return event.publish(Object.assign({ id: JOB }, patch)); });
+  sending.add(one);
+  const over = function () { sending.delete(one); };
+  one.then(over, over);
+  return one;
+}
+function settled() {
+  if (!sending.size) return Promise.resolve();
+  return Promise.all(Array.from(sending, function (p) { return p.then(null, function () {  }); })).then(settled);
 }
 function log(message) { return report({ logMessage: message }); }
 function complete(data) { return report({ status: 'completed', data: data }); }
@@ -56,4 +65,4 @@ function end(result) {
   return cycle(one);
 }
 
-module.exports = { watch: watch, report: report, log: log, complete: complete, fail: fail, publish: publish, cycle: cycle, start: start, progress: progress, end: end };
+module.exports = { watch: watch, settled: settled, report: report, log: log, complete: complete, fail: fail, publish: publish, cycle: cycle, start: start, progress: progress, end: end };
