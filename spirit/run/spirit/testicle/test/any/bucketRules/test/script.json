@@ -1,9 +1,89 @@
 {
-  "documentationAttempt": {
-    "script": "spirit/testicle/test/any/bucketRules/script.js",
-    "at": 1796922149154,
-    "state": "failed",
-    "by": "the job",
-    "why": "no answer came back in 615 seconds"
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/test/any/bucketRules/script.js",
+        "hash": "093ec52cb7055dfd4c71506802342bc971e167f3985423f92bae4d3d8457da4b",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796955822564,
+          "executionTime": 28289,
+          "tokensIn": 4356,
+          "tokensOut": 1084
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Test never exercises the 'there is a module to judge' check (missing file, argument resolution, reach fallback) although the script exposes it",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "test.run('there is a module to judge', 0.2"
+          },
+          {
+            "sentence": "No test calls checks with garbage arguments (nonexistent path, non-string, null tools); the harness only passes valid planted paths",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const arg = String(ARGS[0] || '');"
+          },
+          {
+            "sentence": "Spec's 'must try to break' claims (a drop written another way, e.g. other words or a multi-line if) are not tested; the tests cover only four variants",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "A drop written another way that the rule does not read"
+          },
+          {
+            "sentence": "appliesTo always returns true; not tested or documented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+          },
+          {
+            "sentence": "The spec does not document how the rule detects drops (regexes, six-line lookback window, comment stripping); behaviour is reachable but undocumented",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "for (let k = Math.max(0, i - 6); k < i && !drop; k++)"
+          },
+          {
+            "sentence": "The 'there is a module to judge' check, the second rule registered by the script, is not mentioned in the spec",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "test.run('there is a module to judge', 0.2"
+          },
+          {
+            "sentence": "The test harness stub T.run discards the module-existence check; its only title lookup is the rule title, so the first check is never evaluated",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (t.title === title) return v;"
+          },
+          {
+            "sentence": "The spec says a too-big row keeps the rule, but the test only covers the 'size > room' case; the rule's false negatives and positives (e.g. the 'found' or 'match' words, the p< form, the '!x' exclusion) are untested",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "const WORDS = '(score|\\bp\\s*[<>=!]|prob\\w*|rank|words|\\bq\\b|found|match\\w*)';"
+          },
+          {
+            "sentence": "Multi-file reach via testsFor lookup and the path resolution via RUN/REPO is untested and undocumented; fs-existence and no-arg paths",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "SPIRIT.requireScript('spirit/testicle/testModule/script.js').testsFor('')"
+          },
+          {
+            "sentence": "The module's own forbids list is empty and the exported 'forbids' is dead/unused; not documented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const FORBIDS_NAMES = [];"
+          },
+          {
+            "sentence": "Unused exposed parameters/variable: 'judge' only used in test.over; the `spirit` and `node` tools are passed in tests but never used by script; `dropped` line reporting is undocumented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "function dropped(file) {"
+          }
+        ]
+      }
+    ]
   }
 }

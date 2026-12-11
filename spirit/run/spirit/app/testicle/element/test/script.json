@@ -3,6 +3,131 @@
     "runs": [
       {
         "script": "spirit/app/testicle/element/script.js",
+        "hash": "bb67c87e69657a40faa556b786d1db914cb243de598a61ead0f759814a053576",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796955492670,
+          "executionTime": 34868,
+          "tokensIn": 49011,
+          "tokensOut": 1804
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says element.js draws with the existing file list spirit/element/search/file/script.js; script and test use spirit/element/search/script/script.js",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "the existing file list\n(`spirit/element/search/file/script.js`)"
+          },
+          {
+            "sentence": "Doc says the centre holds the testicle search's tab alone / one tab at the start; script and test hold two tabs, including a non-closable Cognitive tab",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "the centre holds the testicle search's tab alone (below)"
+          },
+          {
+            "sentence": "The spec's Cognitive section does not document the 'sure' column (> 75%) or its live follow behaviour, the sorting by header, the two-decimal rounding, or the narrow columns, all tested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "a file row of the Cognitive tab holds a narrow column \"> 75%\""
+          },
+          {
+            "sentence": "Doc says the key is script|suite|test|flipped; the test checks script|suite|test|id",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "`script|suite|test|flipped`"
+          },
+          {
+            "sentence": "Dead or duplicate code: the same requireScript for testicle/script.js is called twice, and the keepAnswer calls are duplicated by the Promise.all; the doc does not flag it for removal",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});"
+          },
+          {
+            "sentence": "The failure path 'testicle could not be loaded.' is undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "container.textContent = 'testicle could not be loaded.'"
+          },
+          {
+            "sentence": "The script's openGaps tab, the cognitiveTab gaps view and its live following are barely documented; the doc has one sentence on the Cognitive tab",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return ANSWER['spirit/element/cognitiveTab/script.js'].gaps(box, { file: file });"
+          },
+          {
+            "sentence": "Doc says Its `mount` names element.js and the node.mount/shell.mount flags; the test only checks icon, label, intrinsic and file existence, not mount flags",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "a face, `shell.mount` true; a server, `node.mount` true."
+          },
+          {
+            "sentence": "No test calls create with garbage arguments (null container, missing options); the tests only mount with {}",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "E.create(b, {})"
+          },
+          {
+            "sentence": "The doc says the configuration panel's refusals are said below the form; no test provokes a refusal",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "A refusal is said below the form."
+          },
+          {
+            "sentence": "Doc says the Cognitive tab shows a table of four columns (severity, confidence, gap, quote); the test checks three columns with quote above gap in the third",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "(severity, confidence, the gap, the quote)"
+          },
+          {
+            "sentence": "Doc says it draws the file list with flat: true; the script passes no flat option, and the test only checks the outcome",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "list = ANSWER['spirit/element/search/script/script.js'].create(box, { face: 'pane', pick:"
+          },
+          {
+            "sentence": "The destroy test checks only the container, not the subelements' destroy (monitor, config, tabs), nor destroy before load (gone flag), nor a double destroy",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "destroy: function () {\n        gone = true;"
+          },
+          {
+            "sentence": "The script loads rowFormToggle and the app/testicle script and other parts that the doc never lists; the test does not exercise them directly",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "'spirit/element/search/app/rowFormToggle/script.js'"
+          },
+          {
+            "sentence": "Several 'sloppy' tests: structure checks use regexes on source text, and the 'no list of its own' check can be passed trivially",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "!/\\.element\\.search\\.create\\(|createElement\\(['\"](tr|li|table)['\"]\\)/.test(src)"
+          },
+          {
+            "sentence": "The doc says the monitor shows 'the last change' and the busy icon; the test checks that the 🏃 runs also, but the doc's 'script not served' Script button case is untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "a script the page is never\nserved, whose [Script] button says so"
+          },
+          {
+            "sentence": "The openFile fallback label (when testicleWords is missing) and the path building for kinds are undocumented; the document path uses base.replace(/.js$/,'') with an unescaped dot",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "base.replace(/.js$/, '')"
+          },
+          {
+            "sentence": "Doc describes the test as using debug-mode scratch testicle and micro-suites; the test also uses a fake classifier and fake publishers, and the destroy test only runs on one scenario",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const FAKE_CLASSIFIER"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/testicle/element/script.js",
         "hash": "851f9f206519e3f4a2616cd9676126e3ac50c3aa4b7cde8d6b8d6dad73e46800",
         "head": {
           "job": "identifyDocStaleness",

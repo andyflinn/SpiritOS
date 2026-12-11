@@ -1,9 +1,107 @@
 {
-  "documentationAttempt": {
-    "script": "spirit/testicle/test/any/deadPathRules/script.js",
-    "at": 1796927073996,
-    "state": "failed",
-    "by": "the job",
-    "why": "no answer came back in 615 seconds"
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/test/any/deadPathRules/script.js",
+        "hash": "dfa45aa6ecfb8a41b662a4108f236b1dd1bcb1fb12eae56bd2e963af609b1653",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796956100122,
+          "executionTime": 47400,
+          "tokensIn": 9539,
+          "tokensOut": 3661
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says relay-state/ and lab/relay are not judged. The RUNTIME.md plant covers only spirit/state, lab/node and node_modules, so relay-state and lab/relay are untested.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "relay-state(\\/|$)|^lab\\/(node|relay)(\\/|$)"
+          },
+          {
+            "sentence": "The doc claims vendored libraries' documents and code are set aside. No test plants a vendored folder, and the test relies on the real VENDORED_FOLDERS, so the exclusion is unverified.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "!(vendored && vendored.holds(f))"
+          },
+          {
+            "sentence": "appliesTo always returns true and ignores its argument. The doc does not describe it, and the test only checks that it is a function.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+          },
+          {
+            "sentence": "The doc says platform folders' own .md files are not judged, but the script exempts only platform/README.md and the windows, wsl and ubuntu subfolders. Other platform folders are judged, and the test plants only platform/wsl/testState.md.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "/^andy\\/|^platform\\/README\\.md$|^platform\\/(windows|wsl|ubuntu)\\/[^/]+\\.md$/"
+          },
+          {
+            "sentence": "The doc says that in a rule module's own script.js and test/ the names it hands out as forbids are not judged. The test plants only a script.js case (oneRule). No test/ file or doc in a rule folder is exercised, and docs are not covered by the forbids path either.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "rel.indexOf(dir + '/test/') === 0"
+          },
+          {
+            "sentence": "The doc lists the `{a,b}` and `$VAR` placeholder shapes as not judged. SHAPES.md plants only <name>, * and $RUN, so `{a,b}` is untested.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "a path with a placeholder or a pattern (`<name>`, `*`,\n  `{a,b}`, `$VAR`)"
+          },
+          {
+            "sentence": "The doc says nothing about the behavior when a file is given, where checks returns immediately and registers nothing. No test calls checks with a script path.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "if (String(scriptPath || '')) return;"
+          },
+          {
+            "sentence": "No test passes garbage arguments, such as null or undefined tools, or non-string input to namedPaths and commentsOf. The doc does not mention this gap.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "String(text || '')"
+          },
+          {
+            "sentence": "The error paths are not provoked or documented. Git failing so that documents or scripts returns null, an unreadable file making the judge return false, and an empty list returning null are all untested.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "catch (e) { return null; }"
+          },
+          {
+            "sentence": "The doc says 'one row per document / per .js' with severity and limits. The test replaces test.over with a stub that drops severity (0.6), limit and the `why` option, so none of these are verified or documented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "over: function (t, severity, files, judge) { kept.push"
+          },
+          {
+            "sentence": "The doc does not say a path is recognised only after whitespace, a backtick, a quote, a paren or a bracket. It also does not say trailing punctuation is stripped, that a '>' line is blanked even without a following space, or that a *\"...\"* quote cannot span a blank line. These details are undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "(?:^|[\\s`'\"(\\[])((?:spirit|bash|lab|platform)\\/"
+          },
+          {
+            "sentence": "The comment scanner uses heuristics to tell regex literals from division and does not handle nested templates. These limits are undocumented, and the tests do not cover division or `${}` cases.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const REGEX_WORD = /(?:^|[^\\w$])(?:return|typeof|case|in|of|void|delete|throw|new|else|do|yield|await)\\s*$/;"
+          },
+          {
+            "sentence": "The first test only checks types and values of the exports, not that the exported items behave correctly. It is a shallow test and the shallowness is not documented. The test also swallows exceptions as null.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'none'"
+          },
+          {
+            "sentence": "The exported `forbids: []` is always empty, and the rule's own forbids come from tools.forbids. The doc does not explain this, and the empty export is effectively dead.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "forbids: []"
+          }
+        ]
+      }
+    ]
   }
 }

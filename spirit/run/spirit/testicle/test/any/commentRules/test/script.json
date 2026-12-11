@@ -1,9 +1,95 @@
 {
-  "documentationAttempt": {
-    "script": "spirit/testicle/test/any/commentRules/script.js",
-    "at": 1796923380253,
-    "state": "failed",
-    "by": "the job",
-    "why": "no answer came back in 615 seconds"
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/test/any/commentRules/script.js",
+        "hash": "b332f32867960b137eb5abe6bf31183d1fa4c4a904930e323e40c821bee1e291",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796955887601,
+          "executionTime": 29549,
+          "tokensIn": 5383,
+          "tokensOut": 1329
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The script also exports hasComment, a public item the spec never mentions, and the tests only exercise it indirectly through checks",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, hasComment: hasComment };"
+          },
+          {
+            "sentence": "The spec does not say that appliesTo also rejects non-.js files and test/script.js files. The test never checks either case, and the vendored test uses only one vendored folder",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "if (/(^|\\/)test\\/script\\.js$/.test(rel)) return false;"
+          },
+          {
+            "sentence": "No test passes garbage arguments (null, undefined, empty or non-string paths, non-string text) to appliesTo, checks or hasComment",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const rel = String(scriptPath || '').replace(/\\\\/g, '/');"
+          },
+          {
+            "sentence": "Unreadable files count as green (read returns null, so the check passes). This is undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return text === null || !hasComment(text);"
+          },
+          {
+            "sentence": "The tests use a fake T harness whose run ignores severity and limit, so the red/green evaluation is loose. A comment in the script is tested with someRed only. The test never checks which check is red or that the red is billed to the production script, despite the titles claiming it",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "const someRed = function (r) { return r !== null && r.some(function (x) { return x.ok === false; }); };"
+          },
+          {
+            "sentence": "The regex and template handling in the scanner (character classes, escapes, nested ${} braces, regex flags, keyword-before-regex, division) is only lightly tested. There is no test for a division sign followed by //, a regex containing a class, or nested templates. The tricky input has one case each",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (regexAllowed()) {"
+          },
+          {
+            "sentence": "The spec does not describe the check titles or the severity 0.5. It also omits the test.limit.quick limit and the fact that the test/script.js check is only registered when that file exists",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "test.run('no comment in its test/script.js', 0.5"
+          },
+          {
+            "sentence": "Known scanner weaknesses are undocumented: after ')' or ']' a '/' is treated as division, so a regex there is misparsed, and a div followed by a comment is handled heuristically. Unterminated strings and multi-line quotes are also not covered",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "if (last === 'w') return KEYWORDS.indexOf(word) !== -1;\n    return false;"
+          },
+          {
+            "sentence": "The test names the script and test pair a 'red billed to the script', but the harness never verifies the billing. The T.run stub discards the script identity",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "run: function (t, severity, body) { kept.push({ title: t, body: body }); }"
+          },
+          {
+            "sentence": "Mixed-case or Windows backslash paths in appliesTo and checks are normalized, which is undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "replace(/\\\\/g, '/')"
+          },
+          {
+            "sentence": "The test does not check that a clean file's checks are green on both the script and its test, or that the test check is absent when no test file exists. It only checks that every result is green",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "a script with no test/script.js is judged on its own text: green when clean"
+          },
+          {
+            "sentence": "The test's tricky string includes no URL in a template or regex with a slash in a class, and the spec's regex claim is only tested with one simple regex",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "const re = /\\\\/\\\\//;"
+          }
+        ]
+      }
+    ]
   }
 }

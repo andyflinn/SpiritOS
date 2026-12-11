@@ -3,6 +3,191 @@
     "runs": [
       {
         "script": "spirit/app/publishData/cgi/script.js",
+        "hash": "73da61fc6b2ec33c050519443e6085f002e3c824aa54c1decc8f964c4029ba91",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-opus-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796955356830,
+          "executionTime": 86304,
+          "tokensIn": 55208,
+          "tokensOut": 4085
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says that without --out the output folder is <clone>/platform/<platform>/. The script writes to a temp folder and commits through a temporary git index instead.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "const out = outArg ? path.resolve(outArg) : tempOut;"
+          },
+          {
+            "sentence": "The doc says the commit uses `git commit --only`. The script builds the commit with read-tree, update-index and commit-tree on a private index.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "const made = git(['commit-tree', tree, '-p', base, '-m', message], clone);"
+          },
+          {
+            "sentence": "The doc's usage line omits --divide, --stall, --debug and --pipe. --divide is neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;"
+          },
+          {
+            "sentence": "The doc says the commit is pushed through pushOrigin. The script pushes with plain `git push` and uses spirit/git/push only for the clone's own commits that are ahead of origin.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], clone);"
+          },
+          {
+            "sentence": "The stall watchdog and its --stall flag are tested but not documented.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "test.run('a run whose measuring never answers does not end as a success: it exits failed'"
+          },
+          {
+            "sentence": "The crash-handling tests (sync throw, timer throw, unhandled rejection, each with testicle set back) are not documented.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "test.run('a throw at once in the measuring ends the job failed with its message'"
+          },
+          {
+            "sentence": "The fast-forward merge after publishing, and its tests, are not documented.",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "git(['merge', '--ff-only', '--quiet', landed], clone);"
+          },
+          {
+            "sentence": "Pushing the clone's own unpushed commits to master is reachable but neither documented nor tested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "if (ahead > 0) { const sent = await spirit.requireScript('spirit/git/push/script.js').push"
+          },
+          {
+            "sentence": "The test that runs silent for 15 s in debug mode is not documented.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "in debug mode, a run whose measuring is silent for 15 s and then answers finishes"
+          },
+          {
+            "sentence": "The tests where a failed whole run leaves the working tree, the platform files and HEAD untouched are not documented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "a run that stops leaves the clone working tree as it was, untracked files and their bytes included"
+          },
+          {
+            "sentence": "The doc gives the README date paragraph as day only. The test requires the hh:mm UTC time as well.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "Measurements were taken on **<Weekday>, <Month> <day-number-in-month>, <four-digit-year>**"
+          },
+          {
+            "sentence": "The doc says the test restores the real limits file if a run changed it. The test only compares the bytes and never restores them.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "If a run changed the real file, the test puts it back after."
+          },
+          {
+            "sentence": "The claim that deskClient.js names no publishData has no test.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "No agent starts it: `deskClient.js` names no publishData."
+          },
+          {
+            "sentence": "The claim that a progress refused by the node never stops a step has no test.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "Started by hand, with no job, a progress the node refuses never stops a step."
+          },
+          {
+            "sentence": "A successful end calls J.complete, which the stub lacks. Job completion on success is never verified, and this is undocumented.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "return J.complete({ text: text });"
+          },
+          {
+            "sentence": "The 'posts nothing' check is sloppy and the sloppiness is undocumented: the asks' args are {}, so the a.args.name check is trivially true.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "r.asks.every(function (a) { return a.args.name !== 'chat.add'; })"
+          },
+          {
+            "sentence": "The doc says 'never one a second', but the test checks only that there are at most 40 updates.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "return (roundUpdates().every(Boolean) && pr.length <= 40) || false;"
+          },
+          {
+            "sentence": "No test passes garbage arguments, such as a non-numeric --asks or a negative port.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);"
+          },
+          {
+            "sentence": "The --pipe 'run' handler is reachable but never invoked by a test, and the handler is undocumented.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "run: { handler: function () { setImmediate(work); return { started: true }; } }"
+          },
+          {
+            "sentence": "The 'runs no harness' tests are sloppy and undocumented: they only check that the strings are absent, which is trivially true.",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "!onJob(r, 'measurePlatform') && !onJob(r, 'harness and capacity')"
+          },
+          {
+            "sentence": "The 'traffic log untouched' test only counts rows, not the bytes. This is sloppy and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return (rowsNow === ROWS.length) ? true : false;"
+          },
+          {
+            "sentence": "The 20 s timeout per ask is undocumented and untested.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "const NODE_WAIT_MS = 20000;"
+          },
+          {
+            "sentence": "The fetch failure, commit refusal and 3-try retry paths are not provoked by any test or documented. The doc only excludes a refused push.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "for (let attempt = 0; attempt < LIST_TRIES && !(pushed && pushed.ok); attempt++)"
+          },
+          {
+            "sentence": "The 'testState not written' error path is never provoked.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "catch (e) { say('testState not written: ' + ((e && e.message) || e)); }"
+          },
+          {
+            "sentence": "The content of relayMemory.md is untested and undocumented beyond its date stamp.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "'# What a member costs a relay: ' + platform"
+          },
+          {
+            "sentence": "The ten-minute testicle wait cap is untested.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "const TESTICLE_IDLE_MS = 11 * 60 * 1000;"
+          },
+          {
+            "sentence": "The doc's first test claim says the run stops before asking any node, but the no-argument test never checks that no asks were made.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "return (W.status === 1) ? true : false;"
+          },
+          {
+            "sentence": "The defensive guard in step is effectively dead: processJob always exposes progress. It is not marked for removal.",
+            "severity": 0.1,
+            "confidence": 0.3,
+            "quote": "if (!J || typeof J.progress !== 'function') return Promise.resolve();"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/publishData/cgi/script.js",
         "hash": "6f51c2df7a6bf604a3a2b3546168abd43b3443ae854bc300cbe0e2005b75a206",
         "head": {
           "job": "identifyDocStaleness",
