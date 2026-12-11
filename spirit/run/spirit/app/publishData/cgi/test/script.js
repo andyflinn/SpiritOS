@@ -370,11 +370,11 @@ test.run('testState.md tells them apart: under "## Cognitive" a table, one 🔵 
 test.run('what every row would repeat titles the table, said once, and no row carries it or a time', 0.8, function () {
   if (!tsmd) return false;
   const said = cognitiveSection().join('\n').split('zz gap title').length - 1;
-  return (said === 1 && cognitiveRows().length === 2 && cognitiveRows().every(function (l) { return l.indexOf('zz gap title') === -1 && !/\d{10}/.test(l); })) || false;
+  return (said === 1 && cognitiveRows().length === 2 && cognitiveRows().every(function (l) { return l.indexOf('zz gap title') === -1 && !/\d{10}|\d:\d\d/.test(l); })) || false;
 }, test.limit.quick);
 test.run('a row gives the file, then its highest confidence, then its highest severity, from the latest run of its gaps, two decimals at most', 0.8, function () {
   if (!tsmd) return false;
-  const cells = function (script) { return rowOfScript(script).split('|').map(function (c) { return c.trim(); }).filter(Boolean).slice(-2).map(Number); };
+  const cells = function (script) { const all = rowOfScript(script).split('|').map(function (c) { return c.trim(); }).filter(Boolean); const i = all.findIndex(function (c) { return c.indexOf(script) !== -1; }); return all.slice(i + 1, i + 3).map(Number); };
   return (String(cells(ZA)) === '0.95,0.9' && String(cells(ZB)) === '0.81,0.46') || false;
 }, test.limit.quick);
 test.run('testState.md holds no raw millisecond time and no number with more than two decimals', 0.6, function () {

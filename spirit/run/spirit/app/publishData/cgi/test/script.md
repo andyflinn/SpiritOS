@@ -236,3 +236,6 @@ highest severity."* The highest confidence and severity of a file are over the g
 
 Andy: *"PLEASE keep the numbers to two decimal places"* and the large integer, the time in milliseconds, is *"exctremely useless
 information"*: testState.md shows neither, in its red list too. testState.json is unchanged.
+
+Andy: *"if you make the date human readable, no time, that would be allowed in the table."* A date column is allowed, not
+required; a row carries no time of day.
