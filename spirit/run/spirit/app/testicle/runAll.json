@@ -1,0 +1,7 @@
+{
+  "description": "Put every suite of testicle at the head of its queue, fastest of last time first and slowest last, and end the run going: every suite is marked as needing to run, then all of them run, whether or not anything changed. Answered at once with {started: true}, not waiting for the run. When the run is over its counts are kept in testicle's data folder, runAllResults.json: the suites run, red and green, the tests run, red and green, the hangs and the crashes, and the milliseconds it took, for the last ten runs, oldest first.",
+  "request": {},
+  "reply": {
+    "started": "spirit/type/boolean/script.js"
+  }
+}

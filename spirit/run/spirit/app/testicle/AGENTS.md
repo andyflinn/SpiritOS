@@ -15,6 +15,7 @@ The test app: it keeps the product tree's tests run and their results, in testic
 - `testicle.search`: testicle's table of tests: the current rows, result red for every failed test, most severe first; a test's history.
 - `testicle.result`, `testicle.rename`, `testicle.hold`: one test's result; a title change; a red held by the one fixing it.
 - `run`: Put one suite for one production script, both scoped to run://, at the head of testicle's queue, and stop the run going unless it is that one (its results untouched, its rows left flagged, the next run assembled fresh, as a top-10 fix does). Its file: `run.json`.
+- `runAll`: Mark every suite as needing to run and run them all, fastest of last time first, ending the run going. The last ten runs are kept in `runAllResults.json` in testicle's data folder. Its file: `runAll.json`.
 - `subscribe`: The caller's key subscribes to testicle's rows, the script and suite rows its server writes, sent to its branch of that name (its listener) from its position. Its file: `subscribe.json`.
 - `unsubscribe`: The caller's key stops being sent testicle's rows. Its file: `unsubscribe.json`.
 

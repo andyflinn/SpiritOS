@@ -402,7 +402,7 @@ function nextJob() {
   if (job || quiet) { waits(job ? 'a job runs' : 'the quiet second'); return; }
   if (working || timer || pending.size) { waits(working ? 'a write runs' : timer ? 'a write is due' : pending.size + ' changes pending'); return; }
   const n = chooseJob();
-  if (!n) { waits('nothing chosen'); dropWorld(); if (!idle) { idle = true; wholeRunEnds(); sweep('after the run'); } told(); return; }
+  if (!n) { waits('nothing chosen'); dropWorld(); if (!idle) { idle = true; wholeRunEnds(); runAllEnds(); sweep('after the run'); } told(); return; }
   if (idle) wholeRunStarts();
   idle = false;
   sweep('before the run');
@@ -1098,6 +1098,66 @@ function run(a) {
   press(script, suite, String(a.testicle || ''));
   return { started: true };
 }
+const RUNALL_FILE = path.join(STATE, 'runAllResults.json');
+const RUNALL_KEPT = 10;
+const everySuiteRow = db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0');
+const testsSince = db.prepare('SELECT verified FROM testicle WHERE current = 1 AND tested >= ?');
+let runAllNow = null;
+function runAllResultsRead() {
+  try { const kept = JSON.parse(fs.readFileSync(RUNALL_FILE, 'utf8')); return Array.isArray(kept) ? kept : []; } catch (e) { return []; }
+}
+function runAllEnds() {
+  const was = runAllNow;
+  runAllNow = null;
+  if (!was) return;
+  const rows = was.rows.map(function (r) { return Q.suiteRow.get(r.script, r.suite); }).filter(Boolean);
+  const tests = testsSince.all(was.started);
+  const entry = {
+    suites: { run: rows.length, red: rows.filter(function (r) { return r.outcome === 'red'; }).length, green: rows.filter(function (r) { return r.outcome === 'green'; }).length },
+    tests: { run: tests.length, red: tests.filter(function (t) { return t.verified !== 1; }).length, green: tests.filter(function (t) { return t.verified === 1; }).length },
+    hangs: rows.filter(function (r) { return r.reason === 'hung'; }).length,
+    crashes: rows.filter(function (r) { return r.reason === 'crashed'; }).length,
+    ms: Math.max(1, Date.now() - was.started),
+  };
+  const tmp = RUNALL_FILE + '.' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(runAllResultsRead().concat([entry]).slice(-RUNALL_KEPT)));
+  fs.renameSync(tmp, RUNALL_FILE);
+}
+function startRunAll() {
+  const now = Date.now();
+  const runnable = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
+  const rows = everySuiteRow.all().filter(runnable);
+  const held = Object.create(null);
+  rows.forEach(function (r) { held[r.script + '|' + r.suite] = true; });
+  Q.allScripts.all().forEach(function (sr) {
+    const own = ownTestOf(sr.name);
+    const row = { script: sr.name, suite: own, ms: 0 };
+    if (!held[row.script + '|' + row.suite] && !isSuite(sr.name) && runnable(row)) rows.push(row);
+  });
+  const queue = [];
+  const general = Object.create(null);
+  rows.forEach(function (r) {
+    Q.putSuite.run(r.script, r.suite, hashOf(r.suite), now);
+    tell('suite', suiteServed(Q.suiteRow.get(r.script, r.suite)), 'updated');
+    if (isGeneral(r.suite)) {
+      if (!general[r.suite]) { general[r.suite] = { resume: true, script: '', suite: r.suite, title: '', ms: 0 }; queue.push(general[r.suite]); }
+      general[r.suite].ms += Number(r.ms) || 0;
+    } else queue.push({ script: r.script, suite: r.suite, title: '', ms: Number(r.ms) || 0 });
+  });
+  queue.sort(function (a, b) { return a.ms - b.ms || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
+  front.length = 0;
+  queue.forEach(function (q) { front.push({ resume: q.resume === true, script: q.script, suite: q.suite, title: '' }); });
+  runAllNow = { started: now, rows: rows };
+  if (job) stopJob(job, 'runAll', true);
+  if (!job && !quiet) nextJob();
+}
+function runAll() {
+  pairs().then(function (P) {
+    const missing = Object.keys(P.byFile).filter(function (rel) { const row = Q.script.get(rel); return inScope(rel) && there(rel) && (!row || row.deleted); });
+    if (missing.length) apply(missing, P);
+  }, function () {  }).then(startRunAll).then(null, function (e) { logError('runAll', e); });
+  return { started: true };
+}
 function timeLimit(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
@@ -1348,5 +1408,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { scriptSearch: scriptSearch, redVerb: redVerb, run: run, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

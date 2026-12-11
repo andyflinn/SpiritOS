@@ -32,6 +32,10 @@ appServer.serve({
     accepts: anObject,
     handler: function (a) { return engine.run(a); },
   },
+  runAll: {
+    accepts: anObject,
+    handler: function () { return engine.runAll(); },
+  },
   preferences: {
     accepts: anObject,
     handler: function (a) { return engine.setPreferences(a); },
