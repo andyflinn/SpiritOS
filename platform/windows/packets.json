@@ -1,7 +1,7 @@
 {
   "platform": "windows",
-  "commit": "ae53e15fb",
-  "measuredAt": "2026-12-06T22:07:10.351Z",
+  "commit": "f5f43de5a",
+  "measuredAt": 1796963102345,
   "asks": 20,
   "posts": 0,
   "waitMs": {
