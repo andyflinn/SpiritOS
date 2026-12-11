@@ -3,6 +3,316 @@
     "runs": [
       {
         "script": "spirit/app/publishData/agentReadme/script.js",
+        "hash": "5b2c09b2d17573fe67f7e2e970084a295961c03c1a3bab35b8f9a115fd209b07",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796965341291,
+          "executionTime": 29623,
+          "tokensIn": 13363,
+          "tokensOut": 1658
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says write(out, agent, machine?) also writes summary.json from capacity.json and returns the summary or null; the script's write(out, platform, facts) writes only README.md, reads no capacity.json and returns nothing",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "fs.writeFileSync(path.join(out, 'README.md'), lines.join('\\n'));"
+          },
+          {
+            "sentence": "Exported writeList and listOf have no test and no doc",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "function writeList(platformDir) {"
+          },
+          {
+            "sentence": "Exports nodeLabel, dayOf and fine are neither documented nor tested directly",
+            "severity": 0.5,
+            "confidence": 0.85,
+            "quote": "module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine,"
+          },
+          {
+            "sentence": "Doc describes summaryOf's result without idleMembers, memberIdleBytes or memberBusyBytes, and says members come from allowanceFor, while the script uses membersFor",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "members: members, idleMembers: relay.idleMembersFor(RAM_MB, rest, idleBytes) || 0,"
+          },
+          {
+            "sentence": "The ceilingOf Summary line, issuesOf and cognitiveOf sections are undocumented; the ceiling line has weak wording-agnostic testing only, and issues/cognitive have no test",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "function issuesOf(issues) {"
+          },
+          {
+            "sentence": "The doc says the old layout (Machine Description, Measurements, Studies) went away, yet the script writes headings like 'The Machine the Measurements come from', Details and Cognitive that the doc does not describe",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "'## The Machine the Measurements come from', '',"
+          },
+          {
+            "sentence": "The doc says the Summary has three bullets, but the script writes many more (members, node at rest, loop, relayed, ceiling, issues)",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "'- A SpiritOS node at rest uses '"
+          },
+          {
+            "sentence": "No tests use garbage arguments for write, machineOf or the formatters; summaryOf is only given a few null/non-numeric inputs. write with an empty facts object or missing summary is untested",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "const f = facts || {};"
+          },
+          {
+            "sentence": "The doc defines machineOf's fields without cpu model/cores, which the script returns, and the LTS field is untested. The test never checks cpu or lts",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "cpu: { model: String((cpus[0] && cpus[0].model) || '')"
+          },
+          {
+            "sentence": "Doc states machine defaults to machineOf(); the test never exercises write without facts.machine, and the default path is untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const m = f.machine || machineOf();"
+          },
+          {
+            "sentence": "The members tests use only a fixed capacity and compare against limits.membersFor(512, 100) without the idleBytes argument. memberIdleBytes and memberBusyBytes, and the cap.memberIdleBytes override, are untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const idleBytes = Number(cap.memberIdleBytes) > 0 ? Number(cap.memberIdleBytes) : relay.ownIdleBytes();"
+          },
+          {
+            "sentence": "The ROUND_NOTES legend wording and the glyph in the Refused column are only partially tested; the doc says wording is not judged, yet the table filter silently drops missing rounds, which is untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "filter(function (k) { return r.pairs[k]; })"
+          },
+          {
+            "sentence": "spiritNodes spawns powershell/ps and the matching regex is only tested as an integer ≥ 0; the platform branch and failure case are untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "spawnSync('ps', ['-eo', 'args'], { encoding: 'utf8' }).stdout"
+          },
+          {
+            "sentence": "The test reads the 'write' README only through planted summaries; the doc says write's README is judged in publishData.md, yet the test file judges it itself, so the test and doc disagree",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "its README is judged where publishData writes it, in `./publishData.md`"
+          },
+          {
+            "sentence": "The doc says its test must check that peers are not divided by zero, but only the 0 case is tested. The negative or NaN case is not. The null-capacity test is the only check of a summary without memory at rest",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "peers: perPeer > 0 ? Math.floor(DISK_MB * 1048576 / perPeer) : 0"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/publishData/agentReadme/script.js",
+        "hash": "f4c13ad510f76845f72d9f0b78978262e3c09a9001c47911990e0b123722a202",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "deepseek-flash",
+          "provider": "deepseek",
+          "mode": "answered",
+          "startTime": 1796960859815,
+          "executionTime": 47381,
+          "tokensIn": 10085,
+          "tokensOut": 7398
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says write writes out/summary.json when there is a summary, but the script only writes README.md.",
+            "severity": 0.95,
+            "confidence": 0.99,
+            "quote": "and `out/summary.json` when there is a summary"
+          },
+          {
+            "sentence": "The doc says write reads out/capacity.json, but the script never reads capacity.json.",
+            "severity": 0.9,
+            "confidence": 0.97,
+            "quote": "from `out/capacity.json` and the files there"
+          },
+          {
+            "sentence": "The doc says write answers the summary or null, but the script's write has no return value.",
+            "severity": 0.9,
+            "confidence": 0.96,
+            "quote": "Answers the summary, or null."
+          },
+          {
+            "sentence": "The doc documents write(out, agent, machine?), but the script signature is write(out, platform, facts).",
+            "severity": 0.85,
+            "confidence": 0.95,
+            "quote": "`write(out, agent, machine?)`"
+          },
+          {
+            "sentence": "nodeLabel is exported but has no doc entry and no test.",
+            "severity": 0.5,
+            "confidence": 0.95,
+            "quote": "module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };"
+          },
+          {
+            "sentence": "dayOf is exported but has no doc entry and no test.",
+            "severity": 0.5,
+            "confidence": 0.95,
+            "quote": "module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };"
+          },
+          {
+            "sentence": "fine is exported but has no doc entry and no test.",
+            "severity": 0.5,
+            "confidence": 0.95,
+            "quote": "module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };"
+          },
+          {
+            "sentence": "writeList is exported but has no doc entry and no test.",
+            "severity": 0.5,
+            "confidence": 0.95,
+            "quote": "module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };"
+          },
+          {
+            "sentence": "listOf is exported but has no doc entry and no test.",
+            "severity": 0.5,
+            "confidence": 0.95,
+            "quote": "module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };"
+          },
+          {
+            "sentence": "The doc says the README title is the agent's name, but the script writes 'Info and Measurements on ' plus the platform.",
+            "severity": 0.85,
+            "confidence": 0.94,
+            "quote": "'# Info and Measurements on ' + platform"
+          },
+          {
+            "sentence": "The doc says summaryOf members are limits.allowanceFor(...), but the script calls relay.membersFor(...).",
+            "severity": 0.9,
+            "confidence": 0.93,
+            "quote": "`limits.allowanceFor(512, relayAtRestRss in MB)`"
+          },
+          {
+            "sentence": "The doc says measuredAt is carried as text, but the script stores it as a Number.",
+            "severity": 0.7,
+            "confidence": 0.92,
+            "quote": "`measuredAt` and `commit` carried as text"
+          },
+          {
+            "sentence": "summaryOf returns idleMembers, memberIdleBytes and memberBusyBytes, none of which the doc's return list mentions.",
+            "severity": 0.65,
+            "confidence": 0.91,
+            "quote": "idleMembers: relay.idleMembersFor(RAM_MB, rest, idleBytes) || 0,"
+          },
+          {
+            "sentence": "The doc says the README has a 'Machine Description' section, but the script emits 'The Machine the Measurements come from'.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "then \"Machine Description\""
+          },
+          {
+            "sentence": "The doc's claim that write answers the summary or null is not tested.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "try { R.write(out, 'wsl', { at: new Date('2026-12-01T10:00:00Z'), commit: 'abcdef1234567', summary: summary, details: [] }); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "The doc's claim that write creates summary.json is not tested; the tests only read README.md.",
+            "severity": 0.5,
+            "confidence": 0.9,
+            "quote": "try { SUM.text = fs.readFileSync(path.join(out, 'README.md'), 'utf8'); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "The doc's claim that write uses capacity.json is not tested; the tests never create capacity.json.",
+            "severity": 0.5,
+            "confidence": 0.89,
+            "quote": "fs.mkdirSync(out, { recursive: true });"
+          },
+          {
+            "sentence": "The doc says Summary has three bullets, but the script can emit four or more Summary bullets.",
+            "severity": 0.6,
+            "confidence": 0.88,
+            "quote": "\"Summary\" in three bullets"
+          },
+          {
+            "sentence": "No test calls write, writeList, listOf or machineOf with garbage arguments.",
+            "severity": 0.5,
+            "confidence": 0.88,
+            "quote": "try { R.write(out, 'wsl', { at: new Date('2026-12-01T10:00:00Z'), commit: 'abcdef1234567', summary: summary, details: [] }); } catch (e) { return false; }"
+          },
+          {
+            "sentence": "The doc claims machineOf carries node release and LTS, but the test only checks version and path.",
+            "severity": 0.6,
+            "confidence": 0.86,
+            "quote": "node's release, version, LTS and path"
+          },
+          {
+            "sentence": "No test checks the README title or the 'Machine Description' heading claims.",
+            "severity": 0.4,
+            "confidence": 0.86,
+            "quote": "return SUM.text.split('\\n').indexOf(line) !== -1 || false;"
+          },
+          {
+            "sentence": "machineOf returns cpu model and cores, but the doc's machineOf field list omits CPU and no test checks it.",
+            "severity": 0.55,
+            "confidence": 0.84,
+            "quote": "cpu: { model: String((cpus[0] && cpus[0].model) || '').trim().replace(/\\s+/g, ' '), cores: cpus.length },"
+          },
+          {
+            "sentence": "issuesOf output is reachable through write, but the doc does not describe it and no test checks it.",
+            "severity": 0.55,
+            "confidence": 0.82,
+            "quote": "'- The product tree, right now, has ' + n(issues.count) + ' outstanding issues in the test database.'"
+          },
+          {
+            "sentence": "The Details links produced from f.details are undocumented and untested.",
+            "severity": 0.45,
+            "confidence": 0.8,
+            "quote": ".concat((f.details || []).map(function (d) { return '- [' + d.label + '](' + d.file + ')'; }))"
+          },
+          {
+            "sentence": "The Summary node-at-rest bullet is undocumented and the tests never check that line.",
+            "severity": 0.4,
+            "confidence": 0.78,
+            "quote": "'- A SpiritOS node at rest uses ' + n(s.nodeAtRestMB) + ' MB of RAM.',"
+          },
+          {
+            "sentence": "The loop and relayed latency Summary bullets are undocumented and not covered by tests.",
+            "severity": 0.45,
+            "confidence": 0.76,
+            "quote": "'- A call to a node on its own machine answers in ' + ms(s.loop && s.loop.median)"
+          },
+          {
+            "sentence": "ceilingOf's zero/negative relay branch is not provoked by any test and not documented.",
+            "severity": 0.35,
+            "confidence": 0.72,
+            "quote": "if (!x || !(Number(x.relay) > 0)) return [];"
+          },
+          {
+            "sentence": "The doc says write's README is judged in ./publishData.md, while the script writes out/README.md.",
+            "severity": 0.4,
+            "confidence": 0.65,
+            "quote": "in `./publishData.md`"
+          },
+          {
+            "sentence": "The doc says write's machine defaults separately, but the script takes facts as the third argument and machine is nested in facts.",
+            "severity": 0.45,
+            "confidence": 0.62,
+            "quote": "const m = f.machine || machineOf();"
+          },
+          {
+            "sentence": "writeList is a reachable exported function that writes a platform README, but the doc does not mention this exported behavior.",
+            "severity": 0.5,
+            "confidence": 0.58,
+            "quote": "function writeList(platformDir) {"
+          },
+          {
+            "sentence": "listOf is a reachable exported function that builds the platform list, but the doc does not mention this exported behavior.",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "function listOf(platforms) {"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/publishData/agentReadme/script.js",
         "hash": "97fb4a916dd053f8458cc4d4ecc3252bb7ad72f277ef73c289652f0affca3fd1",
         "head": {
           "job": "identifyDocStaleness",

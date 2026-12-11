@@ -3,293 +3,519 @@
     "runs": [
       {
         "script": "spirit/app/publishData/cgi/script.js",
-        "hash": "73da61fc6b2ec33c050519443e6085f002e3c824aa54c1decc8f964c4029ba91",
+        "hash": "b8eb34e44f2ac06510b5f45aba382ed5c17f1e57ed6b899124d80b03c96174fd",
         "head": {
           "job": "identifyDocStaleness",
-          "model": "claude-opus-5-5",
+          "model": "claude-sonnet-5-5",
           "provider": "Anthropic",
           "mode": "answered",
-          "startTime": 1796955356830,
-          "executionTime": 86304,
-          "tokensIn": 55208,
-          "tokensOut": 4085
+          "startTime": 1796973507223,
+          "executionTime": 35271,
+          "tokensIn": 59401,
+          "tokensOut": 1894
         },
         "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
         "gaps": [
           {
-            "sentence": "The doc says that without --out the output folder is <clone>/platform/<platform>/. The script writes to a temp folder and commits through a temporary git index instead.",
-            "severity": 0.7,
-            "confidence": 0.9,
-            "quote": "const out = outArg ? path.resolve(outArg) : tempOut;"
+            "sentence": "Doc says commit uses `git commit --only`; script builds the commit with a temp index, hash-object, write-tree and commit-tree, not commit --only",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "(`git commit --only`,"
           },
           {
-            "sentence": "The doc says the commit uses `git commit --only`. The script builds the commit with read-tree, update-index and commit-tree on a private index.",
-            "severity": 0.6,
-            "confidence": 0.9,
-            "quote": "const made = git(['commit-tree', tree, '-p', base, '-m', message], clone);"
-          },
-          {
-            "sentence": "The doc's usage line omits --divide, --stall, --debug and --pipe. --divide is neither documented nor tested.",
+            "sentence": "Dead/undocumented code: the --divide and --stall options and the usage string are undocumented in the spec's command line; --divide has no test",
             "severity": 0.5,
-            "confidence": 0.9,
+            "confidence": 0.6,
             "quote": "const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;"
           },
           {
-            "sentence": "The doc says the commit is pushed through pushOrigin. The script pushes with plain `git push` and uses spirit/git/push only for the clone's own commits that are ahead of origin.",
-            "severity": 0.6,
-            "confidence": 0.8,
-            "quote": "const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], clone);"
-          },
-          {
-            "sentence": "The stall watchdog and its --stall flag are tested but not documented.",
+            "sentence": "Doc requires '--asks' default 20, but no test checks default or garbage values (--asks abc, 0, negative); no tests pass garbage arguments such as a non-numeric port",
             "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "test.run('a run whose measuring never answers does not end as a success: it exits failed'"
-          },
-          {
-            "sentence": "The crash-handling tests (sync throw, timer throw, unhandled rejection, each with testicle set back) are not documented.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "test.run('a throw at once in the measuring ends the job failed with its message'"
-          },
-          {
-            "sentence": "The fast-forward merge after publishing, and its tests, are not documented.",
-            "severity": 0.4,
-            "confidence": 0.8,
-            "quote": "git(['merge', '--ff-only', '--quiet', landed], clone);"
-          },
-          {
-            "sentence": "Pushing the clone's own unpushed commits to master is reachable but neither documented nor tested.",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "if (ahead > 0) { const sent = await spirit.requireScript('spirit/git/push/script.js').push"
-          },
-          {
-            "sentence": "The test that runs silent for 15 s in debug mode is not documented.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "in debug mode, a run whose measuring is silent for 15 s and then answers finishes"
-          },
-          {
-            "sentence": "The tests where a failed whole run leaves the working tree, the platform files and HEAD untouched are not documented.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "a run that stops leaves the clone working tree as it was, untracked files and their bytes included"
-          },
-          {
-            "sentence": "The doc gives the README date paragraph as day only. The test requires the hh:mm UTC time as well.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "Measurements were taken on **<Weekday>, <Month> <day-number-in-month>, <four-digit-year>**"
-          },
-          {
-            "sentence": "The doc says the test restores the real limits file if a run changed it. The test only compares the bytes and never restores them.",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "If a run changed the real file, the test puts it back after."
-          },
-          {
-            "sentence": "The claim that deskClient.js names no publishData has no test.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "No agent starts it: `deskClient.js` names no publishData."
-          },
-          {
-            "sentence": "The claim that a progress refused by the node never stops a step has no test.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "Started by hand, with no job, a progress the node refuses never stops a step."
-          },
-          {
-            "sentence": "A successful end calls J.complete, which the stub lacks. Job completion on success is never verified, and this is undocumented.",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return J.complete({ text: text });"
-          },
-          {
-            "sentence": "The 'posts nothing' check is sloppy and the sloppiness is undocumented: the asks' args are {}, so the a.args.name check is trivially true.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "r.asks.every(function (a) { return a.args.name !== 'chat.add'; })"
-          },
-          {
-            "sentence": "The doc says 'never one a second', but the test checks only that there are at most 40 updates.",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "return (roundUpdates().every(Boolean) && pr.length <= 40) || false;"
-          },
-          {
-            "sentence": "No test passes garbage arguments, such as a non-numeric --asks or a negative port.",
-            "severity": 0.4,
-            "confidence": 0.7,
+            "confidence": 0.6,
             "quote": "const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);"
           },
           {
-            "sentence": "The --pipe 'run' handler is reachable but never invoked by a test, and the handler is undocumented.",
+            "sentence": "Doc says the cognitive planted database holds 'three failed rows'; the test plants only two cognitive rows and checks list length 2",
             "severity": 0.4,
-            "confidence": 0.7,
+            "confidence": 0.6,
+            "quote": "The planted database holds three failed rows of a cognitive suite"
+          },
+          {
+            "sentence": "Doc says the test script is run once with no argument from a non-git folder, so it stops before asking a node anything; the test instead runs it with a callback URL, expects exit 1, and builds large stubs and planted trees",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "the script run once with no argument from a folder that is no git clone"
+          },
+          {
+            "sentence": "Doc says progress/pushes go 'through pushOrigin'; script uses spirit/git/push push() only when ahead of origin, otherwise raw git push of a commit-tree. The claim is untrue about the script and is not tested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "pushed through pushOrigin"
+          },
+          {
+            "sentence": "The --pipe server mode (run handler, setImmediate(work)) is only tested for staying up; its run handler is never invoked and the spec says nothing of it beyond launch",
+            "severity": 0.4,
+            "confidence": 0.5,
             "quote": "run: { handler: function () { setImmediate(work); return { started: true }; } }"
           },
           {
-            "sentence": "The 'runs no harness' tests are sloppy and undocumented: they only check that the strings are absent, which is trivially true.",
-            "severity": 0.2,
-            "confidence": 0.6,
-            "quote": "!onJob(r, 'measurePlatform') && !onJob(r, 'harness and capacity')"
+            "sentence": "Several script paths are unverified: failure of fetch, commit-tree refused, push refused retry loop (LIST_TRIES), and the origin-ahead push of the clone's own commits are not tested ('Not tested' only mentions push refused)",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "the clone\\'s own commits did not reach origin master"
           },
           {
-            "sentence": "The 'traffic log untouched' test only counts rows, not the bytes. This is sloppy and undocumented.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "return (rowsNow === ROWS.length) ? true : false;"
-          },
-          {
-            "sentence": "The 20 s timeout per ask is undocumented and untested.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "const NODE_WAIT_MS = 20000;"
-          },
-          {
-            "sentence": "The fetch failure, commit refusal and 3-try retry paths are not provoked by any test or documented. The doc only excludes a refused push.",
+            "sentence": "Waiting for testicle up to ten minutes (TESTICLE_IDLE_MS) timeout is not tested or documented; ask() 20s timeout and null answer is not tested",
             "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "for (let attempt = 0; attempt < LIST_TRIES && !(pushed && pushed.ok); attempt++)"
-          },
-          {
-            "sentence": "The 'testState not written' error path is never provoked.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "catch (e) { say('testState not written: ' + ((e && e.message) || e)); }"
-          },
-          {
-            "sentence": "The content of relayMemory.md is untested and undocumented beyond its date stamp.",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "'# What a member costs a relay: ' + platform"
-          },
-          {
-            "sentence": "The ten-minute testicle wait cap is untested.",
-            "severity": 0.2,
             "confidence": 0.5,
             "quote": "const TESTICLE_IDLE_MS = 11 * 60 * 1000;"
           },
           {
-            "sentence": "The doc's first test claim says the run stops before asking any node, but the no-argument test never checks that no asks were made.",
-            "severity": 0.2,
+            "sentence": "Doc says the README paragraph has the day only, but the test and the script expect the UTC time too; the doc is stale",
+            "severity": 0.4,
             "confidence": 0.5,
-            "quote": "return (W.status === 1) ? true : false;"
+            "quote": "Measurements were taken on **<Weekday>, <Month> <day-number-in-month>, <four-digit-year>** for repository commit"
           },
           {
-            "sentence": "The defensive guard in step is effectively dead: processJob always exposes progress. It is not marked for removal.",
-            "severity": 0.1,
+            "sentence": "Doc says testState.md starts with a ten-file table, but the tests also require the Cognitive section, 'checked' column and relay memory; relayMemory.md contents (idle member KB, 512 MB figures) have no test beyond the timestamp and no doc",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "'# What a member costs a relay: ' + platform"
+          },
+          {
+            "sentence": "Doc claims 'No agent starts it: deskClient.js names no publishData' but no test checks deskClient.js",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "No agent starts it: `deskClient.js` names no publishData."
+          },
+          {
+            "sentence": "Doc claims a progress refused by the node never stops a step when started by hand; the script swallows progress errors but no test provokes it",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "a progress the node refuses never stops a step"
+          },
+          {
+            "sentence": "Stall watchdog (5 min default) and its failure message are not in the requirements section; only tested with a hang",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "nothing moved for"
+          },
+          {
+            "sentence": "The test for testState counts is sloppy: accepts either before or now counts, and the first run test accepts any exit != 2, which weakens it",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (fits(WR.before) || fits(now)) && named"
+          },
+          {
+            "sentence": "Doc says the top table 'each line the script, its most severe red ... and its count' in a different order than the tested columns, and 'Checked' column; the ordering claim is stale",
+            "severity": 0.3,
             "confidence": 0.3,
-            "quote": "if (!J || typeof J.progress !== 'function') return Promise.resolve();"
+            "quote": "each line the script, its most severe red\n  (severity, test and suite) and its count of reds"
+          },
+          {
+            "sentence": "Rows in ownSuites.md content and the platform/README listing of nonexistent platforms are weakly tested; ownSuites format is not specified",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "'- `' + s.script + '`, its suite `'"
+          },
+          {
+            "sentence": "The check that the clone is fast-forwarded after publish (merge --ff-only) is undocumented in the spec though tested at the end",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "git(['merge', '--ff-only', '--quiet', landed], clone);"
           }
         ]
       },
       {
         "script": "spirit/app/publishData/cgi/script.js",
-        "hash": "6f51c2df7a6bf604a3a2b3546168abd43b3443ae854bc300cbe0e2005b75a206",
+        "hash": "d2ef0bf19f2635104a94e843e81a1184461a9ec3bddf644eed084458647030d9",
         "head": {
           "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
+          "model": "claude-opus-5-5",
           "provider": "Anthropic",
           "mode": "answered",
-          "startTime": 1796904536905,
-          "executionTime": 34844,
-          "tokensIn": 53026,
-          "tokensOut": 7896
+          "startTime": 1796965374527,
+          "executionTime": 87783,
+          "tokensIn": 56225,
+          "tokensOut": 4030
         },
         "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
         "gaps": [
           {
-            "sentence": "stampOf uses an undefined variable iso, so writeIndex (relayMemory.md) and writeSuiteDocs (generalTests.md, ownSuites.md) throw; the run crashes or those documents are never written, contrary to the spec.",
-            "severity": 0.95,
+            "sentence": "The doc says the publish uses `git commit --only` and pushes through pushOrigin. The script actually builds the commit in a temporary GIT_INDEX_FILE with commit-tree and pushes with a raw `git push`.",
+            "severity": 0.8,
             "confidence": 0.9,
-            "quote": "return '**' + verb + ' ' + README.dayOf(iso) + ' by publishData at `' + commit + '`.**';"
+            "quote": "const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], clone);"
           },
           {
-            "sentence": "No test passes garbage arguments (non-numeric port, asks, stall or divide); the script silently falls back to defaults or NaN handling.",
+            "sentence": "The doc says the output folder defaults to <clone>/platform/<platform>/. The script writes to a temp folder when --out is absent and deletes it on exit.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "const tempOut = outArg ? '' : spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.publishData/out-' + process.pid);"
+          },
+          {
+            "sentence": "The doc's usage line omits --divide, --stall, --debug and --pipe, all of which the script accepts.",
             "severity": 0.6,
-            "confidence": 0.75,
-            "quote": "const port = /^\\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : Number(fromNode);"
+            "confidence": 0.9,
+            "quote": "node spirit/run/spirit/app/publishData/cgi/script.js <port> [--asks N] [--only packets] [--out <dir>]"
           },
           {
-            "sentence": "The requirement 'No agent starts it: deskClient.js names no publishData' has no test checking deskClient.js.",
+            "sentence": "The stall watchdog (--stall, 'nothing moved for') is tested but undocumented.",
+            "severity": 0.6,
+            "confidence": 0.9,
+            "quote": "try { end(1, 'publishData: nothing moved for ' + Math.round(STALL_MS / 1000) + ' s; it stood at: ' + stoodAt); }"
+          },
+          {
+            "sentence": "The crash-handler tests are undocumented: sync throw, timer throw, unhandled rejection, and setting testicle back after each.",
             "severity": 0.5,
-            "confidence": 0.65,
+            "confidence": 0.9,
+            "quote": "a throw in a timer during the measuring ends the job failed with its message"
+          },
+          {
+            "sentence": "The --divide flag is neither tested nor documented.",
+            "severity": 0.4,
+            "confidence": 0.9,
+            "quote": "const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;"
+          },
+          {
+            "sentence": "The doc's README stamp has a date only. The test requires the UTC time as well.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "Measurements were taken on **<Weekday>, <Month> <day-number-in-month>, <four-digit-year>**"
+          },
+          {
+            "sentence": "The doc claims the test restores the real limits file if a run changed it. The test only compares the bytes and never restores the file.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "If a run changed the real file, the test puts it back after."
+          },
+          {
+            "sentence": "The doc says deskClient.js names no publishData, but no test checks this.",
+            "severity": 0.4,
+            "confidence": 0.8,
             "quote": "No agent starts it: `deskClient.js` names no publishData."
           },
           {
-            "sentence": "The script's --pipe serve mode exposes a 'run' handler through the exported interface; the doc never mentions it and no test covers it.",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "if (process.argv.indexOf('--pipe') !== -1) {"
+            "sentence": "The debug-mode test (silent for 15 s, then finishes) is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.8,
+            "quote": "in debug mode, a run whose measuring is silent for 15 s and then answers finishes, its job not failed"
           },
           {
-            "sentence": "The --divide flag is in the script but absent from the spec usage line and untested.",
+            "sentence": "The fast-forward behaviour after a publish (merge --ff-only of the clean clone) and its tests are undocumented.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "git(['merge', '--ff-only', '--quiet', landed], clone);"
+          },
+          {
+            "sentence": "Pushing the clone's own commits that are ahead of origin (via spirit/git/push) is reachable but undocumented and untested. Its failure exit is also never provoked.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "if (!sent || !sent.ok) end(1, 'publishData: the clone\\'s own commits did not reach origin master: '"
+          },
+          {
+            "sentence": "Several error paths are never provoked, and the doc's 'Not tested' covers only a refused push: fetch failure, commit-tree refusal, and LIST_TRIES exhaustion.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "pushed = { ok: false, reason: 'fetch of origin master failed: '"
+          },
+          {
+            "sentence": "No test feeds garbage arguments such as a non-numeric --asks, negative --stall, or a malformed port.",
+            "severity": 0.4,
+            "confidence": 0.8,
+            "quote": "const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);"
+          },
+          {
+            "sentence": "The doc claims 'never one a second', but the test only counts updates (at most 40) and never checks their rate.",
+            "severity": 0.3,
+            "confidence": 0.8,
+            "quote": "return (roundUpdates().every(Boolean) && pr.length <= 40) || false;"
+          },
+          {
+            "sentence": "In --pipe mode, the run handler and the J.end closing path are reachable but undocumented and untested. The test only checks that the server is up.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "run: { handler: function () { setImmediate(work); return { started: true }; } },"
+          },
+          {
+            "sentence": "The 'posts nothing' check on a look is sloppy: it tests args.name on asks whose args are always {}. This weakness is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "r.asks.every(function (a) { return a.args.name !== 'chat.add'; })"
+          },
+          {
+            "sentence": "The doc claims a refused progress never stops a step, but the stub always resolves progress, so this is untested.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "Started by hand, with no job, a progress the node refuses never stops a step."
+          },
+          {
+            "sentence": "The content of relayMemory.md is undocumented and untested beyond its timestamp.",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "'# What a member costs a relay: ' + platform"
+          },
+          {
+            "sentence": "The testicle wait cap is undocumented, and the script's own text ('ten minutes at most') contradicts its 11-minute constant.",
+            "severity": 0.3,
+            "confidence": 0.7,
+            "quote": "const TESTICLE_IDLE_MS = 11 * 60 * 1000;"
+          },
+          {
+            "sentence": "The 'read from a copy, untouched' test only counts rows and would miss the file being written in place. This weakness is undocumented.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return (rowsNow === ROWS.length) ? true : false;"
+          },
+          {
+            "sentence": "The 'goes on to its first step' test checks only exit status 1, not that a step was reached.",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "return (W.status === 1) ? true : false;"
+          },
+          {
+            "sentence": "The 20 s per-ask timeout that resolves to null is undocumented and untested.",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "const NODE_WAIT_MS = 20000;"
+          },
+          {
+            "sentence": "memberCostText returning null (no MEMBER_IDLE_BYTES line) is untested and undocumented.",
+            "severity": 0.2,
+            "confidence": 0.6,
+            "quote": "if (!at) return null;"
+          },
+          {
+            "sentence": "Successful job completion is never verified: the stub lacks `complete`, so a successful end is silently swallowed. The doc claims the job's end is said.",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return Promise.resolve(J.log(text)).then(function () { return J.complete({ text: text }); });"
+          },
+          {
+            "sentence": "The test with the database held locked and the Run-reaches-it pipe test match doc sections, but the 'testState not written' catch path is never provoked.",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "} catch (e) { say('testState not written: ' + ((e && e.message) || e)); }"
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/publishData/cgi/script.js",
+        "hash": "a63c174a2ebb7c6eeb99591571c1e0e3971e311a9684e3e3f8fc31c3ba2e7ba1",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796961506965,
+          "executionTime": 35530,
+          "tokensIn": 55882,
+          "tokensOut": 1966
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec says a run that stalls is ended failed, but the stall watchdog (--stall) is not documented as an option. The usage line and the spec's command line omit --stall, --divide and --debug.",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "[--asks N] [--only packets] [--out <dir>] [--divide N] [--stall seconds]"
+          },
+          {
+            "sentence": "The --divide option, which passes a divisor to measure, is exposed by the script but not documented. No test passes it.",
             "severity": 0.4,
             "confidence": 0.6,
             "quote": "const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;"
           },
           {
-            "sentence": "The test 'publishData posts nothing to the desk' only greps the source for chat.add, a sloppy check that does not exercise the behaviour.",
+            "sentence": "The stall watchdog (default 5 minutes, ending the job failed) is documented only in the test. The spec has no section for it, and no test covers the default or the non-debug path.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "nothing moved for ' + Math.round(STALL_MS / 1000) + ' s"
+          },
+          {
+            "sentence": "The spec says the push goes through pushOrigin and uses git commit --only. The script instead builds a commit with commit-tree and a temporary index, and pushes with raw git push. Only the clone's own commits go through spirit/git/push.",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "git(['commit-tree', tree, '-p', base, '-m', message], clone)"
+          },
+          {
+            "sentence": "No test passes garbage arguments, such as a non-numeric port, --asks abc or a negative --asks. The script falls back to defaults silently, which the spec does not mention.",
             "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "return (!!pub && !/chat\\.add/.test(pub)) ? true : false;"
-          },
-          {
-            "sentence": "The spec requires every document written into platform/<platform>/ to carry a UTC day and minute, and a whole run to exit 0, yet the stamp bug means the run's own tests for generalTests.md, ownSuites.md and relayMemory.md cannot pass; the doc claims them verified.",
-            "severity": 0.6,
             "confidence": 0.5,
-            "quote": "test.run('generalTests.md says the day and the UTC time it was made, a minute within the run'"
+            "quote": "const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);"
           },
           {
-            "sentence": "The usage line in the script and the spec's usage line omit --debug and --stall, which the script reads; the doc's usage is incomplete.",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "node spirit/run/spirit/app/publishData/cgi/script.js <port> [--asks N] [--only packets] [--out <dir>]"
-          },
-          {
-            "sentence": "The testicle.db location test evaluates a source line extracted by regex with new Function, a sloppy static check rather than a behavioural test.",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "at = line ? new Function('path', '__dirname', 'return ' + line)(path, path.dirname(FILE)) : '';"
-          },
-          {
-            "sentence": "The doc says the commit is pushed through pushOrigin, but the script pushes via spirit/git/push/script.js.",
+            "sentence": "The spec says it exits 2 without a port. The script also takes the port from spirit.nodeFacts when --pipe is given, which is undocumented and untested.",
             "severity": 0.3,
             "confidence": 0.5,
-            "quote": "await spirit.requireScript('spirit/git/push/script.js').push({ repo: clone, to: 'master' });"
+            "quote": "argv.indexOf('--pipe') !== -1 ? Number((spirit.nodeFacts || {}).port)"
           },
           {
-            "sentence": "memberCostText returns null when the limits line is absent, so the member figure is silently not committed; this error path is undocumented and untested.",
+            "sentence": "The commit step's failures are not provoked by tests: a failed fetch, a refused commit-tree, the 3 push retries and the push of the clone's own commits ahead of origin. The spec lists the push-refused case as 'Not tested' but does not mention the retry logic.",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "for (let attempt = 0; attempt < LIST_TRIES && !(pushed && pushed.ok); attempt++)"
+          },
+          {
+            "sentence": "The member-cost line is rewritten into the clone's limits file (memberCostText), including parsing MEMBER_IDLE_BYTES. The script's no-match path, where limits has no such line and nothing is written, is not tested, and the spec says nothing about it.",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "function memberCostText(src, platform, bytes) {"
+          },
+          {
+            "sentence": "The script fast-forwards the local clone after a push (git merge --ff-only), but only the clean-clone case is tested. The spec does not document that behaviour.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "git(['merge', '--ff-only', '--quiet', landed], clone);"
+          },
+          {
+            "sentence": "The suite-docs split by GENERAL_SUITE and the ownSuites.md contents are not tested. The test only checks that an own-suite line exists, not its figures. The ownSuites.md bullets in the script are loosely tested.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "'- `' + s.script + '`, its suite `' + s.suite + '`: ' + s.green + ' green, ' + s.red + ' red'"
+          },
+          {
+            "sentence": "The ask() helper has a 20 s timeout and returns null for non-200 replies. This swallowed-error behaviour is untested and undocumented.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const late = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, NODE_WAIT_MS); });"
+          },
+          {
+            "sentence": "The test does not check the 10-minute wait ceiling (TESTICLE_IDLE_MS) that the script applies while waiting for testicle, and the spec does not describe a timeout.",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const TESTICLE_IDLE_MS = 11 * 60 * 1000;"
+          },
+          {
+            "sentence": "The spec says the 'Not tested' push-refused case is excluded, but the test file also does not cover the missing testicle.db case ('no records yet' note) or a corrupt traffic log.",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "note: rows.length ? '' : 'no records yet'"
+          },
+          {
+            "sentence": "The spec says the spec's own test is the noSummary part and verifies tree-reading with no-argument run outside a clone. The test instead runs a whole stubbed suite, so the spec's description of its tests is out of date (e.g. 'script run once with no argument from a folder that is no git clone').",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "the script run once with no argument from a folder that is no git clone, so it stops before it asks any node anything."
+          },
+          {
+            "sentence": "The test 'run with no argument' asserts status 1 only, which is sloppy. It does not check that the failure is due to the git clone check.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "return (W.status === 1) ? true : false;"
+          },
+          {
+            "sentence": "The spec says the test 'the real tree's limits file is as it was' puts the file back if changed. The test only reads the file and does not restore it.",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "If a run changed the real file, the test puts it back after."
+          }
+        ]
+      },
+      {
+        "script": "spirit/app/publishData/cgi/script.js",
+        "hash": "cc06482b3e00e50bd45a1480dac213990b778f8e2fb25177adf4056a8cf2beb7",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796960909425,
+          "executionTime": 32124,
+          "tokensIn": 55267,
+          "tokensOut": 1637
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The doc says the commit is pushed through pushOrigin, but the script calls spirit/git/push only for the clone's own commits and otherwise pushes with raw git; the push-refused path is explicitly not tested",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "pushed through pushOrigin"
+          },
+          {
+            "sentence": "The stall watchdog (--stall) and the --divide option are not in the doc's usage line or requirements, and --divide has no test",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const divide = Number(flag('--divide')) > 0"
+          },
+          {
+            "sentence": "No test passes garbage arguments (non-numeric port, negative --asks, bad --stall or --divide); the arguments are parsed leniently and unchecked",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);"
+          },
+          {
+            "sentence": "The doc says a clean clone behind origin is fast-forwarded, but the script only merges --ff-only when on master. The doc is silent on the clone's own commits being pushed first (ahead>0), and its failure branch is untested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (!sent || !sent.ok) end(1, 'publishData: the clone\\'s own commits did not reach origin master"
+          },
+          {
+            "sentence": "Fetch failure, a refused commit-tree and the retry loop (LIST_TRIES) are undocumented, and the retry-exhaustion errors are untested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "pushed = { ok: false, reason: 'fetch of origin master failed: '"
+          },
+          {
+            "sentence": "memberCostText silently returns null when the limits file lacks the MEMBER_IDLE_BYTES line (limits file skipped), which is neither documented nor tested",
             "severity": 0.4,
             "confidence": 0.5,
             "quote": "if (!at) return null;"
           },
           {
-            "sentence": "The testicle busy/preferences ask path with no answer in time (ask returns null) is never tested, though the script depends on it for pausing.",
-            "severity": 0.35,
-            "confidence": 0.4,
-            "quote": "return r && r.status === 200 ? r : null;"
+            "sentence": "The --pipe server mode (run handler returns started:true and runs work) is documented only briefly; the test checks only that the pipe answers, not that run starts work",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "run: { handler: function () { setImmediate(work); return { started: true }; } }"
           },
           {
-            "sentence": "Errors are swallowed silently in several places (say's log, step, writeTestState, closingRows cleanup), undocumented and not provoked by tests.",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').log('publishData: ' + text)).then(null, function () {  });"
-          },
-          {
-            "sentence": "The test 'run with no argument, publishData goes on past its arguments' accepts any status 1 as reaching the first step, a loose check that does not confirm the step.",
-            "severity": 0.3,
-            "confidence": 0.4,
+            "sentence": "The test for a no-argument run asserts only status 1 and no usage, a weak sloppy check; the doc's claim that the test runs 'from a folder that is no git clone' stopping 'before it asks any node anything' is not asserted",
+            "severity": 0.4,
+            "confidence": 0.5,
             "quote": "return (W.status === 1) ? true : false;"
           },
           {
-            "sentence": "An empty branch 'if (require.main !== module) {  }' is dead-looking code not marked in the doc.",
-            "severity": 0.2,
+            "sentence": "The ask helper's 20-second timeout and null-on-non-200 handling are untested and undocumented; the stub always answers 200",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const NODE_WAIT_MS = 20000;"
+          },
+          {
+            "sentence": "The 10-minute wait for testicle to go idle (TESTICLE_IDLE_MS) is documented only as 'waits'; the timeout path is untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const TESTICLE_IDLE_MS = 11 * 60 * 1000;"
+          },
+          {
+            "sentence": "The doc says 'the test is ./script.js ... run once with no argument', but the test file runs a large scratch-clone harness. The doc's description of the test is stale, and the 'its test is the noSummary part' claim does not match",
+            "severity": 0.3,
             "confidence": 0.4,
-            "quote": "if (require.main !== module) {  } else if"
+            "quote": "the script run once with no argument from a folder that is no git clone"
+          },
+          {
+            "sentence": "The spec says 'It asks no one for a name' / 'deskClient.js names no publishData', but the test never checks deskClient; only chat.add absence is tested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "No agent starts it: `deskClient.js` names no publishData."
+          },
+          {
+            "sentence": "The doc says the paragraph holds a date without a time, but the test/script use a UTC time ('hh:mm'); the README paragraph form in box v170 is out of date",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "`Measurements were taken on **<Weekday>, <Month> <day-number-in-month>, <four-digit-year>**"
+          },
+          {
+            "sentence": "The platform.md claim 'no agent row' is tested only weakly; the test checks that '| agent |' is absent from the output",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "plat.indexOf('| agent |') === -1"
+          },
+          {
+            "sentence": "The doc says the stub logs 'fail' and 'report' and tests the 'fail' path only on a non-git-clone failure; a progress the node refuses never stopping a step is untested",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "Started by hand, with no job, a progress the node refuses never stops a step."
           }
         ]
       }

@@ -3,6 +3,208 @@
     "runs": [
       {
         "script": "spirit/limits/script.js",
+        "hash": "36f280b95ac944b2f645f5318bf01b98c3dfae8d7ac9547c2f912cf4bd02d2bf",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796967994969,
+          "executionTime": 29352,
+          "tokensIn": 8178,
+          "tokensOut": 1617
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says SEAL_ENVELOPE is 185; script and test use 169",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "`SEAL_ENVELOPE` 185"
+          },
+          {
+            "sentence": "The cache cap test is sloppy: it passes if any exported value equals 1048576 and does not check CACHE_MAX by name",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "Object.keys(L).some(function (k) { return L[k] === 1024 * 1024; })"
+          },
+          {
+            "sentence": "No test passes garbage arguments (null, objects, NaN, negative caps) to boundedGet, fitsSealed, fitsWrapped or membersFor; the doc does not mention this",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function boundedGet(answer, maxBytes) {"
+          },
+          {
+            "sentence": "The idle-cost fallback in ownIdleBytes (max of all platforms for an unknown platform) and the explicit idleBytes override in membersFor are untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "Number(idleBytes) > 0 ? Number(idleBytes) : ownIdleBytes()"
+          },
+          {
+            "sentence": "SEAT_STREAMS exported but not documented as a named constant (only '3 x STREAM_BACKLOG_MAX')",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "SEAT_STREAMS: SEAT_STREAMS"
+          },
+          {
+            "sentence": "platformName and ownIdleBytes are exported but not documented as API; the doc only mentions a 'platformName rule'",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "platformName: platformName,\n  ownIdleBytes: ownIdleBytes,"
+          },
+          {
+            "sentence": "The boundedGet fallback for an invalid or non-positive maxBytes (falls back to PLAINTEXT_MAX) and for a fractional cap (floored) is untested and undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX"
+          },
+          {
+            "sentence": "The membersFor test is only run against the local platform; the wsl and windows branches of platformName are untested, and the test duplicates the script's logic",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return /microsoft/i.test(v + ' ' + nodeOs.release()) ? 'wsl' : 'ubuntu';"
+          },
+          {
+            "sentence": "fitsWrapped and fitsWrappedReply are tested with only one set of from, to and sig values; the String(x || '') coercion of non-string or missing arguments is untested and undocumented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "String(from || '')"
+          },
+          {
+            "sentence": "The test for MEMBER_IDLE_BYTES only checks that values are positive integers, not the measured values; the doc says they are measured",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "var MEMBER_IDLE_BYTES = { ubuntu: 46521, windows: 61341, wsl: 64230 };"
+          },
+          {
+            "sentence": "WIRE_OVERHEAD, WIRE_HEADROOM and BODY_MAX are used only in constants; WIRE_OVERHEAD is dead code in the script and is not marked for removal",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var WIRE_OVERHEAD = 246;"
+          },
+          {
+            "sentence": "The doc says the 'idleMembersFor' test is in the doc, but the idleMembersFor fallbacks (null for no RAM, never negative) are tested only through membersFor",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "function idleMembersFor(ramLimitMB, atRestMB, idleBytes) {"
+          },
+          {
+            "sentence": "The module's side effect of loading ../script.js at require time and the browser export path are undocumented and untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "require('../script.js');"
+          },
+          {
+            "sentence": "Doc says the test checks the 'meets it' exactness of SEALED_MAX, but the test also asserts that a text three bytes past it fails, and the test title says 'three bytes past' while the doc says 'one byte more'",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "one byte more does not"
+          },
+          {
+            "sentence": "The boundedGet size measure uses unescape(encodeURIComponent()), which is deprecated; the doc does not mention it, and the test only uses é",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "unescape(encodeURIComponent(JSON.stringify(answer))).length"
+          }
+        ]
+      },
+      {
+        "script": "spirit/limits/script.js",
+        "hash": "795559b0120194f3742329d035de17ec8792281159f11c7ad5603f64ee8b2d01",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796965660320,
+          "executionTime": 27870,
+          "tokensIn": 8178,
+          "tokensOut": 1529
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Doc says SEAL_ENVELOPE is 185, script and test use 169",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "`SEAL_ENVELOPE` 185"
+          },
+          {
+            "sentence": "ANSWER_MAX is exported but no test checks it besides the derivation formula; CACHE_MAX test is weak, only checks some key equals 1 MB, not CACHE_MAX itself",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "Object.keys(L).some(function (k) { return L[k] === 1024 * 1024; })"
+          },
+          {
+            "sentence": "No test calls functions with garbage arguments (null, objects, NaN, negative caps, strings for membersFor, circular JSON in boundedGet); boundedGet(undefined) would throw; not documented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function boundedGet(answer, maxBytes) {"
+          },
+          {
+            "sentence": "platformName, ownIdleBytes and SEAT_STREAMS are exported but not documented as exports and not directly tested; the fallback to the max idle cost on unknown platform is untested and undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return MEMBER_IDLE_BYTES[platformName()] ||\n    Math.max.apply(null"
+          },
+          {
+            "sentence": "Explicit idleBytes third parameter of membersFor/idleMembersFor is never tested nor documented; the doc only lists two parameters",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes)"
+          },
+          {
+            "sentence": "Doc claims SEALED_MAX is exact ceiling (one byte more does not fit), but test uses 'SEALED_MAX - 2' fits and +1 over (three bytes past), and fitsSealed test mentions one byte past SEALED_MAX-2; the doc misdescribes the boundary",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "`SEALED_MAX` is the exact ceiling (at it fits, one byte more does not)"
+          },
+          {
+            "sentence": "The platformName wsl/windows/other branches are unreachable on one machine so tests exercise only the host platform; sloppiness undocumented",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return /microsoft/i.test(v + ' ' + nodeOs.release()) ? 'wsl' : 'ubuntu';"
+          },
+          {
+            "sentence": "Weak test on membersFor with non-numeric/negative atRestMB and negative RAM; null for idleMembersFor untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var rest = Number(atRestMB) > 0 ? Number(atRestMB) : 0;"
+          },
+          {
+            "sentence": "Test for MEMBER_IDLE_BYTES only checks positive integers, the actual measured values (46521 etc.) are not verified; the 'measured' claim is untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var MEMBER_IDLE_BYTES = { ubuntu: 46521, windows: 65766, wsl: 64230 };"
+          },
+          {
+            "sentence": "boundedGet measures bytes with unescape(encodeURIComponent) (deprecated) and is untested for non-Latin-1 length; the cap fallback for invalid maxBytes (0, negative, string) is untested and undocumented",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;"
+          },
+          {
+            "sentence": "Script has a side effect on load in node: requires '../script.js'; and BODY_MAX, STREAM_EVENT_MAX, bytesOfJson Buffer/TextEncoder browser branch undocumented/untested",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "require('../script.js');"
+          },
+          {
+            "sentence": "fitsWrapped/fitsWrappedReply tests do not test null/undefined args coerced to empty strings (String(from || ''))",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "String(from || '')"
+          },
+          {
+            "sentence": "Doc says the ceiling tested uses real seal; WIRE_OVERHEAD 246 and 'measured' is only checked as a constant, not measured",
+            "severity": 0.25,
+            "confidence": 0.3,
+            "quote": "`WIRE_OVERHEAD` 246 (measured)"
+          }
+        ]
+      },
+      {
+        "script": "spirit/limits/script.js",
         "hash": "bf1a68fd3754a299d947e87a7b4f3883269bfa585267af0d0df8dd502c3e4f3b",
         "head": {
           "job": "identifyDocStaleness",

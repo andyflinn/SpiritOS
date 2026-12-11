@@ -3,6 +3,357 @@
     "runs": [
       {
         "script": "spirit/element/cognitiveTab/script.js",
+        "hash": "3d0c3e67f099c7d778b61609580869895693488f1a1453bd9374d56fa884f27c",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796973543320,
+          "executionTime": 30430,
+          "tokensIn": 6218,
+          "tokensOut": 1548
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "gaps() is exported and documented, but the test file never calls it (table, sort, redraw on change, nothing wrong, not judged)",
+            "severity": 0.8,
+            "confidence": 0.85,
+            "quote": "module.exports = { create: create, gaps: gaps }"
+          },
+          {
+            "sentence": "The '> 75%' sure column (cognitive-sure cell, count of gaps above 0.75, blank with no run) is not tested; rowWithSure is never exercised since the mock panel ignores makeRow",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "cell.className = 'cognitive-sure';"
+          },
+          {
+            "sentence": "Spec says the panel shows only test/script.json files; the test never checks the accept filter, within or makeRow options",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "accept: isState,\n        makeRow: rowWithSure,\n        within: 'script.json',"
+          },
+          {
+            "sentence": "The pick/open callback (click calls open(path)) is not tested; the test creates without options",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "pick: function (row, key) { if (key && typeof o.open === 'function') o.open(String(key)); }"
+          },
+          {
+            "sentence": "The run head block (cognitive-run lines: model, run time, took, tokens, job) is in the script and described in the doc but untested; runLines formatting (rounding, thousand separators) untested",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "block.className = 'cognitive-run shell-bubble';"
+          },
+          {
+            "sentence": "Sorting by header press (toggle direction, arrows ▼▲) is untested; the doc says only 'sortable' and the default of no sort is undocumented",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "sort = { field: c.field, down: sort.field === c.field ? !sort.down : true }"
+          },
+          {
+            "sentence": "The error/failure paths are undocumented and untested: panel load failure message, files load failure, file read error message",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "box.textContent = 'the file search could not be loaded.'"
+          },
+          {
+            "sentence": "No tests with garbage arguments (null container, bad options, malformed JSON, non-object file contents)",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "try { value = JSON.parse(text); } catch (e) { return null; }"
+          },
+          {
+            "sentence": "Spec says the tab label is '🔵Cognitive' and a tab '🧠 script-folder-name' opens; the script sets no label or tab title and the test checks none (doc claim not verifiable here)",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "The tab's label is \"🔵Cognitive\"."
+          },
+          {
+            "sentence": "Test mock only supplies search and list modules; FS, TIME and FILE_ROW resolve to {} so the real flow is untested; the test is shallow ('face' only) and this sloppiness is undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return answers[p] || {}; } } };"
+          },
+          {
+            "sentence": "Row watching and IntersectionObserver lazy reading (reads only when on screen, fallback when absent) are undocumented and untested; the 'row follows its file' claim is unverified",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "eye = new IntersectionObserver(function (seen) { see(seen[seen.length - 1].isIntersecting); });"
+          },
+          {
+            "sentence": "Undocumented behaviors: 'not judged' and 'nothing wrong' messages, two-decimal formatting; 'release' in rowWithSure is assigned but destroy may leak the watch, and the unused 'o.open' fallback",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "say('not judged')"
+          },
+          {
+            "sentence": "Doc claims 'The running text of the earlier tab is gone' but no test or script reference verifies it",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "The running text of the earlier tab is gone."
+          },
+          {
+            "sentence": "Test asserts the list module path mapping that the script never requires (dead mock); also the panel options flat, placeholder, empty are undocumented",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "'spirit/element/search/file/list/script.js': search"
+          },
+          {
+            "sentence": "Doc says test is './script.js' and one test of destroy; doc claims the click table etc. are judged in another test, delegating verification outside this test",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "is judged in testicle's element test"
+          }
+        ]
+      },
+      {
+        "script": "spirit/element/cognitiveTab/script.js",
+        "hash": "46d5dd29747b4c787ae6b02bdda537b653b87fca67bfa864ed91ac57705d7c5e",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796965631138,
+          "executionTime": 28171,
+          "tokensIn": 6195,
+          "tokensOut": 1346
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "`gaps(container,{file})` is exported and documented, but no test calls it: the table, sorting, redraw on file change and destroy are all untested",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "module.exports = { create: create, gaps: gaps }"
+          },
+          {
+            "sentence": "The 'cognitive-sure' column (count of gaps above 0.75, 0 for none, blank with no run) is documented but never tested; rowWithSure, sureOf and SURE are untested",
+            "severity": 0.7,
+            "confidence": 0.85,
+            "quote": "function sureOf(text) {"
+          },
+          {
+            "sentence": "The doc says a click calls open(path), but the test never passes an open option and never exercises pick",
+            "severity": 0.6,
+            "confidence": 0.85,
+            "quote": "pick: function (row, key) { if (key && typeof o.open === 'function') o.open(String(key)); }"
+          },
+          {
+            "sentence": "The doc says only test/script.json files are shown, but the test never exercises the accept filter isState",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function isState(row) { return /(^|\\/)test\\/script\\.json$/.test("
+          },
+          {
+            "sentence": "The sort behaviour (header press, reverse on next press, arrows) is documented but untested",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "sort = { field: c.field, down: sort.field === c.field ? !sort.down : true }"
+          },
+          {
+            "sentence": "The run head block (cognitive-run lines: model, run, took, tokens, job) is documented but untested; runLines formatting such as rounding and locale is not documented in detail",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "block.className = 'cognitive-run shell-bubble';"
+          },
+          {
+            "sentence": "No test passes garbage arguments (missing container, bad options, invalid JSON, a file that cannot be read). Error paths such as 'the file search could not be loaded.' and 'the files could not be loaded.' are never provoked",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "box.textContent = 'the file search could not be loaded.'"
+          },
+          {
+            "sentence": "The watch/redraw on file change in gaps and the row following its file in rowWithSure are documented but untested; release and IntersectionObserver lazy loading are undocumented",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "release = C.watch(file, function () { read(); });"
+          },
+          {
+            "sentence": "The doc says the tab is labelled '🔵Cognitive' and opens a tab '🧠 script-folder-name', but the script has no label or tab creation. These claims are untrue about the script and unverified",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "The tab's label is \"🔵Cognitive\"."
+          },
+          {
+            "sentence": "The test is sloppy: the mocked requireScript returns {} for the other modules (FS and FILE_ROW), the mock window has no real FS, and the checks are shallow (only face is checked, not flat, accept, makeRow, within, placeholder or empty). This is not documented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "return answers[p] || {}; }"
+          },
+          {
+            "sentence": "Undocumented behaviours: lazy reading through IntersectionObserver, the '> 75%' tooltip, the fallback texts 'not judged' and 'nothing wrong', and the placeholder and empty strings",
+            "severity": 0.3,
+            "confidence": 0.6,
+            "quote": "say('not judged')"
+          },
+          {
+            "sentence": "The doc says 'The running text of the earlier tab is gone', which is not verified by a test",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "The running text of the earlier tab is gone."
+          },
+          {
+            "sentence": "The test registers a mock for 'search/file/list/script.js', which the script never requires, and the doc does not describe this. The mock window also lacks the FS and TIME modules",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "'spirit/element/search/file/list/script.js': search"
+          }
+        ]
+      },
+      {
+        "script": "spirit/element/cognitiveTab/script.js",
+        "hash": "68462bdac3b5f2053a83954d920d5a451c029dfc5ec2bed38472a63b09fc4de8",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "deepseek-flash",
+          "provider": "deepseek",
+          "mode": "answered",
+          "startTime": 1796959340033,
+          "executionTime": 24372,
+          "tokensIn": 4728,
+          "tokensOut": 5831
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "gaps is exported but no test exercises it.",
+            "severity": 1,
+            "confidence": 1,
+            "quote": "module.exports = { create: create, gaps: gaps };"
+          },
+          {
+            "sentence": "No test calls exposed functions with garbage or null arguments.",
+            "severity": 0.3,
+            "confidence": 1,
+            "quote": "sandbox.module.exports.create(container);"
+          },
+          {
+            "sentence": "The >75% column is implemented but no test covers it.",
+            "severity": 0.9,
+            "confidence": 0.9,
+            "quote": "var SURE = 0.75;"
+          },
+          {
+            "sentence": "Sortable severity/confidence headers are documented but untested.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "th.onclick = function () { sort = { field: c.field, down: sort.field === c.field ? !sort.down : true }; draw(); };"
+          },
+          {
+            "sentence": "The three-column table and two-decimal formatting are documented but untested.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "var COLUMNS = [{ word: 'Severity', field: 'severity' }, { word: 'Confidence', field: 'confidence' }, { word: 'Quote and gap', field: '' }];"
+          },
+          {
+            "sentence": "The newest-run metadata lines are documented but untested.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "function runLines(head) {"
+          },
+          {
+            "sentence": "The open(path) click callback is documented but untested.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "pick: function (row, key) { if (key && typeof o.open === 'function') o.open(String(key)); },"
+          },
+          {
+            "sentence": "Redrawing on file change via watch is documented but untested.",
+            "severity": 0.8,
+            "confidence": 0.9,
+            "quote": "release = C.watch(file, function () { read(); });"
+          },
+          {
+            "sentence": "The gaps panel destroy behavior is documented but untested.",
+            "severity": 0.7,
+            "confidence": 0.9,
+            "quote": "return { destroy: function () {"
+          },
+          {
+            "sentence": "The doc claims the tab label is 🔵Cognitive, but the script never sets that label.",
+            "severity": 0.9,
+            "confidence": 0.8,
+            "quote": "The tab's label is \"🔵Cognitive\"."
+          },
+          {
+            "sentence": "The test/script.json-only filter is documented but not asserted.",
+            "severity": 0.8,
+            "confidence": 0.8,
+            "quote": "accept: isState,"
+          },
+          {
+            "sentence": "The doc points to testicle's element test for page/list/click/table behavior, but this test only checks create/destroy.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "What is seen in the page, the list, the click and the table, is judged in testicle's element test"
+          },
+          {
+            "sentence": "The load-failure message path is not provoked by any test.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "box.textContent = 'the file search could not be loaded.'"
+          },
+          {
+            "sentence": "newestRun has no direct test, including its JSON parse failure path.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function newestRun(text) {"
+          },
+          {
+            "sentence": "sureOf is untested for the documented blank-with-no-run and 0-when-none-sure cases.",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "function sureOf(text) {"
+          },
+          {
+            "sentence": "The search panel placeholder/empty/within options are untested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "placeholder: 'search the judged scripts…',"
+          },
+          {
+            "sentence": "twoDecimals is untested.",
+            "severity": 0.5,
+            "confidence": 0.8,
+            "quote": "function twoDecimals(n) { var x = Number(n); return isFinite(x) ? String(Math.round(x * 100) / 100) : ''; }"
+          },
+          {
+            "sentence": "The doc says a click opens a tab, but the script only calls an optional open callback.",
+            "severity": 0.7,
+            "confidence": 0.7,
+            "quote": "A click on one opens a tab \"🧠 script-folder-name\" holding a table, one row per gap"
+          },
+          {
+            "sentence": "The doc claim that the running text of the earlier tab is gone is not verified by a test.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "The running text of the earlier tab is gone."
+          },
+          {
+            "sentence": "The row-follows-file behavior is implemented but untested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "if (first && first.parentNode) first.parentNode.appendChild(cell);"
+          },
+          {
+            "sentence": "runBlock's hidden-when-empty behavior is untested.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "block.hidden = !lines.length;"
+          },
+          {
+            "sentence": "The test's requireScript mock omits FS, TIME and FILE_ROW, so the gaps path cannot be mounted.",
+            "severity": 0.5,
+            "confidence": 0.7,
+            "quote": "const answers = { 'spirit/element/search/file/script.js': search, 'spirit/element/search/file/list/script.js': search };"
+          }
+        ]
+      },
+      {
+        "script": "spirit/element/cognitiveTab/script.js",
         "hash": "a6d49bdf100e3529c304bd6b7f43e5a1940abb559774e6deeced2c79421ee232",
         "head": {
           "job": "identifyDocStaleness",
@@ -99,382 +450,6 @@
             "severity": 0.3,
             "confidence": 0.4,
             "quote": "sort = { field: c.field, down: sort.field === c.field ? !sort.down : true }"
-          }
-        ]
-      },
-      {
-        "script": "spirit/element/cognitiveTab/script.js",
-        "hash": "b2d5a510c1d1e3abdd6d248db3a8590077f794838cc5d8568cf1a2fdcfa389c8",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796919646842,
-          "executionTime": 19205,
-          "tokensIn": 3959,
-          "tokensOut": 4492
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "gaps() is exported and reachable but has no test at all",
-            "severity": 0.9,
-            "confidence": 0.95,
-            "quote": "module.exports = { create: create, gaps: gaps };"
-          },
-          {
-            "sentence": "Doc claims gaps() redraws when the file changes; no test checks the watch redraw",
-            "severity": 0.8,
-            "confidence": 0.9,
-            "quote": "release = C.watch(file, function () { read(); });"
-          },
-          {
-            "sentence": "Doc claims gaps() answers { destroy }; no test covers it",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "destroy: function () {\n        gone = true;\n        if (typeof release === 'function') release();"
-          },
-          {
-            "sentence": "Doc says a click opens the table tab via open(path); the click-to-open pick callback is never tested",
-            "severity": 0.75,
-            "confidence": 0.85,
-            "quote": "pick: function (row, key) { if (key && typeof o.open === 'function') o.open(String(key)); },"
-          },
-          {
-            "sentence": "No test calls create or gaps with garbage arguments (null container, missing options, non-string file)",
-            "severity": 0.8,
-            "confidence": 0.85,
-            "quote": "var o = options || {};"
-          },
-          {
-            "sentence": "Doc says only test/script.json files are shown; the accept filter isState is never exercised by the test",
-            "severity": 0.7,
-            "confidence": 0.8,
-            "quote": "accept: isState,"
-          },
-          {
-            "sentence": "The load-failure path of create() ('the file search could not be loaded.') is never provoked by a test",
-            "severity": 0.55,
-            "confidence": 0.8,
-            "quote": "function () { if (!gone) box.textContent = 'the file search could not be loaded.'; });"
-          },
-          {
-            "sentence": "newestRun error paths (invalid JSON, missing field, non-array runs) are not provoked by any test",
-            "severity": 0.65,
-            "confidence": 0.8,
-            "quote": "try { value = JSON.parse(text); } catch (e) { return null; }"
-          },
-          {
-            "sentence": "The 'not judged' and 'nothing wrong' display states are undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "if (!list.length) { say('nothing wrong'); return; }"
-          },
-          {
-            "sentence": "Silent swallowing of rejected requireScript promises in keepAnswer is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-          },
-          {
-            "sentence": "The destroy path releasing the watch subscription is untested",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "if (typeof release === 'function') release();"
-          },
-          {
-            "sentence": "newestRun assumes runs[0] is the newest run; the ordering assumption is undocumented and untested",
-            "severity": 0.55,
-            "confidence": 0.65,
-            "quote": "return runs[0] && typeof runs[0] === 'object' ? runs[0] : null;"
-          },
-          {
-            "sentence": "Doc claims the running text of the earlier tab is gone; no test verifies the text is cleared on redraw",
-            "severity": 0.5,
-            "confidence": 0.65,
-            "quote": "function say(text) { box.innerHTML = ''; box.textContent = text; }"
-          },
-          {
-            "sentence": "Doc's tab title '🧠 script-folder-name' appears nowhere in this script",
-            "severity": 0.55,
-            "confidence": 0.6,
-            "quote": "pick: function (row, key) { if (key && typeof o.open === 'function') o.open(String(key)); },"
-          },
-          {
-            "sentence": "The 'within', 'placeholder' and 'empty' options passed to the search panel are undocumented and untested",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "within: 'script.json',"
-          },
-          {
-            "sentence": "The gone-before-load guard in create() is untested",
-            "severity": 0.4,
-            "confidence": 0.6,
-            "quote": "loaded([PANEL]).then(function () {\n      if (gone) return;"
-          },
-          {
-            "sentence": "gaps() with missing or empty options.file silently reads '' and is undocumented and untested",
-            "severity": 0.5,
-            "confidence": 0.6,
-            "quote": "var file = String((options && options.file) || '');"
-          },
-          {
-            "sentence": "Doc's 'one row per gap' claim is not verified; draw() rendering of gap fields is untested",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "list.forEach(function (g) { table.appendChild(lineOf('td', [g.severity, g.confidence, g.sentence || '', g.quote || ''])); });"
-          },
-          {
-            "sentence": "Raw error messages from the file read are shown to the user; undocumented and untested",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "say(String((e && e.message) || e || 'the file could not be read'));"
-          },
-          {
-            "sentence": "Test 'is there and answers create(container)' is sloppy: it only checks truthiness with '|| false' and never verifies the returned object's exact shape",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "return (!!m.made && typeof m.made.destroy === 'function') || false;"
-          },
-          {
-            "sentence": "Test mock registers 'spirit/element/search/file/list/script.js' which the script never requires; dead mock, undocumented sloppiness",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "'spirit/element/search/file/list/script.js': search"
-          },
-          {
-            "sentence": "isState regex is untested for near-miss paths such as xtest/script.json or nested or missing paths",
-            "severity": 0.4,
-            "confidence": 0.55,
-            "quote": "return /(^|\\/)test\\/script\\.json$/.test(String((row && (row.path || row.key)) || ''));"
-          },
-          {
-            "sentence": "Test 'pane face' is sloppy: it checks only face and count, not flat, accept or placeholder options",
-            "severity": 0.35,
-            "confidence": 0.55,
-            "quote": "return (m.panels.length === 1 && m.panels[0].options.face === 'pane') || false;"
-          },
-          {
-            "sentence": "lineOf renders missing values as the string 'undefined' with no test or doc",
-            "severity": 0.4,
-            "confidence": 0.5,
-            "quote": "cell.textContent = String(c);"
-          },
-          {
-            "sentence": "Doc describes gaps' table columns (severity, confidence, gap, quote) but no test checks the header COLUMNS",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "var COLUMNS = ['Severity', 'Confidence', 'Gap', 'Quote'];"
-          },
-          {
-            "sentence": "Doc says the page look, click and table are judged in testicle's element test; this test file does not verify that cross-reference",
-            "severity": 0.3,
-            "confidence": 0.45,
-            "quote": "What is seen in the page, the list, the click and the table, is judged in testicle's element test"
-          },
-          {
-            "sentence": "Module-level ANSWER cache is shared across instances; the shared state is undocumented and untested",
-            "severity": 0.35,
-            "confidence": 0.45,
-            "quote": "var ANSWER = {};"
-          },
-          {
-            "sentence": "Test 'destroy empties the container' relies on the mock innerHTML setter clearing children, a sloppy test coupling not documented",
-            "severity": 0.3,
-            "confidence": 0.4,
-            "quote": "Object.defineProperty(n, 'innerHTML', { set: function () { n._text = ''; n.children = []; } });"
-          },
-          {
-            "sentence": "The redundant ANSWER assignment in keepAnswer and loaded duplicates state; reachable behavior undocumented",
-            "severity": 0.2,
-            "confidence": 0.35,
-            "quote": "paths.forEach(function (p, i) { ANSWER[p] = all[i]; });"
-          },
-          {
-            "sentence": "The browser-less guard on module.exports is untested",
-            "severity": 0.15,
-            "confidence": 0.3,
-            "quote": "if (typeof module !== 'undefined' && module) module.exports = { create: create, gaps: gaps };"
-          }
-        ]
-      },
-      {
-        "script": "spirit/element/cognitiveTab/script.js",
-        "hash": "5a350ef20d95ff0b3bf4b86476d28bd8df35553cb84b0549c0320ea3ee52aa1c",
-        "head": {
-          "job": "identifyDocStaleness",
-          "model": "claude-haiku-5-5",
-          "provider": "Anthropic",
-          "mode": "answered",
-          "startTime": 1796905830156,
-          "executionTime": 27932,
-          "tokensIn": 8593,
-          "tokensOut": 6772
-        },
-        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
-        "gaps": [
-          {
-            "sentence": "Spec and test say gaps are ordered worst severity first, but the script sorts by severity times confidence",
-            "severity": 0.8,
-            "confidence": 0.95,
-            "quote": "return product(b) - product(a);"
-          },
-          {
-            "sentence": "No test calls create with garbage arguments such as an undefined or non-element container",
-            "severity": 0.6,
-            "confidence": 0.85,
-            "quote": "function create(container) {"
-          },
-          {
-            "sentence": "The doc does not mention the older runs list, its model names, or its gap counts, all shown by the script",
-            "severity": 0.4,
-            "confidence": 0.85,
-            "quote": "var older = runs.map(olderLine);"
-          },
-          {
-            "sentence": "The 'not checked' state is shown when crypto.subtle is missing; the spec never mentions it",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "if (!checkable) return { script: script, lines: [head('not checked')].concat(older) };"
-          },
-          {
-            "sentence": "The no-crypto branch is never exercised by any test",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "var checkable = !!(window.crypto && window.crypto.subtle);"
-          },
-          {
-            "sentence": "Malformed JSON in test/script.json is silently mapped to no runs; no test provokes it and the doc does not say so",
-            "severity": 0.5,
-            "confidence": 0.8,
-            "quote": "try { value = JSON.parse(text); } catch (e) { return []; }"
-          },
-          {
-            "sentence": "Scripts are sorted alphabetically, an ordering the spec does not mention",
-            "severity": 0.2,
-            "confidence": 0.8,
-            "quote": "return order.sort();"
-          },
-          {
-            "sentence": "The gap line shows a rounded severity-times-confidence score, which the spec does not mention (it says severity)",
-            "severity": 0.45,
-            "confidence": 0.75,
-            "quote": "(Math.round(product(g) * 100) / 100).toFixed(2)"
-          },
-          {
-            "sentence": "The testicle.search rejection path that writes the error message is never tested or documented",
-            "severity": 0.5,
-            "confidence": 0.75,
-            "quote": "function (e) { if (!gone) root.textContent = String((e && e.message) || e"
-          },
-          {
-            "sentence": "destroy releasing the monitor watcher is not tested; the test only checks the container is empty",
-            "severity": 0.4,
-            "confidence": 0.75,
-            "quote": "if (typeof release === 'function') release();"
-          },
-          {
-            "sentence": "Spec says test/script.json is read with spirit.fs.load; the script calls fs.loadFile",
-            "severity": 0.4,
-            "confidence": 0.7,
-            "quote": "return Promise.resolve(fs.loadFile(dir + '/' + STATE))"
-          },
-          {
-            "sentence": "The older-run line with a formatted start time is untested and undocumented; the test sandbox never provides spirit/time/script.js",
-            "severity": 0.3,
-            "confidence": 0.7,
-            "quote": "ANSWER['spirit/time/script.js'].local(head.startTime)"
-          },
-          {
-            "sentence": "A missing file hashes the same as an empty file, a collision no test or doc covers",
-            "severity": 0.5,
-            "confidence": 0.7,
-            "quote": "return Promise.resolve(fs.loadFile(f)).then(function (t) { return sha256(t); }, function () { return sha256(''); });"
-          },
-          {
-            "sentence": "'Newest run' is taken as the first matching array entry, not by startTime; the test does not check ordering",
-            "severity": 0.6,
-            "confidence": 0.7,
-            "quote": "runs.forEach(function (r, k) { if (at < 0 && r.hash === now) at = k; });"
-          },
-          {
-            "sentence": "The 'testicle could not be loaded.' error branch is untested and undocumented",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "testicle could not be loaded."
-          },
-          {
-            "sentence": "Script names are parsed by splitting the row key on '|', an undocumented key format that is untested for malformed keys",
-            "severity": 0.35,
-            "confidence": 0.6,
-            "quote": "String(item.key || '').split('|')[0]"
-          },
-          {
-            "sentence": "The branch where the monitor has no watch function is untested and undocumented",
-            "severity": 0.3,
-            "confidence": 0.6,
-            "quote": "if (D && D.monitor && typeof D.monitor.watch === 'function') release = D.monitor.watch(later);"
-          },
-          {
-            "sentence": "Non-numeric or missing severity or confidence yields NaN, making the sort order undefined; untested and undocumented",
-            "severity": 0.45,
-            "confidence": 0.6,
-            "quote": "return Number(g.severity) * Number(g.confidence);"
-          },
-          {
-            "sentence": "The test named 'no row of the cognitive suite shows a tab...' does not match what it checks: an exact text match on the empty state",
-            "severity": 0.2,
-            "confidence": 0.6,
-            "quote": "no row of the cognitive suite shows a tab that says no script is judged yet"
-          },
-          {
-            "sentence": "The redraw test checks a search call count, not the rendered content, so a redraw that renders wrong output would pass",
-            "severity": 0.3,
-            "confidence": 0.55,
-            "quote": "m.searched.length > before"
-          },
-          {
-            "sentence": "Rows with an empty script name are silently skipped; untested and undocumented",
-            "severity": 0.15,
-            "confidence": 0.5,
-            "quote": "if (script && !seen[script]) { seen[script] = true; order.push(script); }"
-          },
-          {
-            "sentence": "Cancelling the pending redraw timer on destroy is untested",
-            "severity": 0.3,
-            "confidence": 0.5,
-            "quote": "if (timer) clearTimeout(timer);"
-          },
-          {
-            "sentence": "A gap with no sentence renders as an empty line; untested",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "String(g.sentence || '')"
-          },
-          {
-            "sentence": "A failure to load spirit/time/script.js is swallowed silently; this is undocumented and untested",
-            "severity": 0.2,
-            "confidence": 0.5,
-            "quote": "try { Promise.resolve(keepAnswer('spirit/time/script.js')).catch(function () {}); } catch (e) {}"
-          },
-          {
-            "sentence": "The changed-spec test asserts only a regex suffix, so a wrong or partial label would pass",
-            "severity": 0.25,
-            "confidence": 0.5,
-            "quote": "/to be re-judged$/.test(l[0][1])"
-          },
-          {
-            "sentence": "A rejected crypto digest or file read in judgedHash propagates to draw with no test or doc",
-            "severity": 0.35,
-            "confidence": 0.5,
-            "quote": "return (checkable ? judgedHash(fs, script) : Promise.resolve(''))"
-          },
-          {
-            "sentence": "Non-object run entries are silently filtered out; untested and undocumented",
-            "severity": 0.15,
-            "confidence": 0.45,
-            "quote": "filter(function (r) { return r && typeof r === 'object'; })"
           }
         ]
       }
