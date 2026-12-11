@@ -189,7 +189,7 @@ const fileOf = function (name, f) { try { return fs.readFileSync(path.join(ZRUN(
 const runsOf = function (name) { try { return JSON.parse(fileOf(name)).gaps[FIELD].runs; } catch (e) { return undefined; } };
 const fieldOf = function (name) { const r = runsOf(name); return Array.isArray(r) ? r[0] : undefined; };
 const jsonOf = function (name) { try { return JSON.parse(fileOf(name)); } catch (e) { return null; } };
-const runsText = function (name) { const j = jsonOf(name); return j && j.gaps ? JSON.stringify(j.gaps[FIELD]) : null; };
+const runsText = function (name) { const j = jsonOf(name); return j ? JSON.stringify((j.gaps || {})[FIELD]) : null; };
 const failedWith = function (name, script) { const j = jsonOf(name); const a = j && j.gaps && j.gaps.documentationAttempt; return !!a && a.script === script && a.state === 'failed' && typeof a.why === 'string' && a.why !== '' && typeof a.at === 'number'; };
 const settle = function () { return new Promise(function (r) { setTimeout(r, 1500); }); };
 test.after(async function () {
