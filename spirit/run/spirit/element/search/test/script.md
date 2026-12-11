@@ -30,6 +30,8 @@ draws and ranks.
   - The options are those its header lists: `server`, `verb`, `search`, `published`, `args`, `columns`, `data`, `element`, `face`,
     `onFace`, `tile`, `visible`, `filters`, `selectors`, `score`, `rows`, `fold`, `details`, `pick`, `empty`,
     `placeholder`, `all`, `name`. A `matched` is not read (goal/G41.28).
+  - A search that is not a dropdown asks once by itself when it is made, with the field empty, and not a second time when
+    its owner also calls `refresh`; a dropdown does not (Andy, goal/G49.68: *"it belongs in the general search element"*).
 - `matchRanges(text, words)` returns `[[from, to), ...]`.
 
 ## Requirements of order

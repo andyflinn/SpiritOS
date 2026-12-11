@@ -323,7 +323,7 @@ test.run('a header with sort is a trigger, one without is not; the label is show
   head = c1.get('list').innerHTML;
   return (/data-sort="name"/.test(head) && /data-sort="size"/.test(head) && !/data-sort="note"/.test(head) && />Name</.test(head)) ? true : false;
 }, test.limit.quick);
-test.run('drawing asks nobody', 0.2, function () {
+test.run('drawing itself asks nobody', 0.2, function () {
   return (A.calls.length === 0) ? true : false;
 }, test.limit.quick);
 test.run('typing re-ranks the rows at once and cuts none', 0.2, function () {
@@ -341,6 +341,29 @@ test.run('the server is asked its verb with the arguments made from the words an
 }, test.limit.quick);
 test.run('the words function answers the field\'s text', 0.2, function () {
   return (L.words() === 'be') ? true : false;
+}, test.limit.quick);
+test.run('a pane search asks once by itself when it is made', 0.2, async function () {
+  const src = source('srv');
+  const made = PS.create(container(), { search: src.search, server: 'srv', verb: 'search', args: function (text) { return { q: text }; } });
+  await new Promise(function (r) { setTimeout(r, 5); });
+  const ok = src.calls.length === 1 && src.calls[0].args.q === '';
+  made.destroy();
+  return ok;
+}, test.limit.quick);
+test.run('a pane search whose owner also calls refresh asks once, not twice', 0.2, async function () {
+  const src = source('srv');
+  const made = PS.create(container(), { search: src.search, server: 'srv', verb: 'search', args: function () { return {}; } });
+  made.refresh();
+  await new Promise(function (r) { setTimeout(r, 5); });
+  const ok = src.calls.length === 1;
+  made.destroy();
+  return ok;
+}, test.limit.quick);
+test.run('a dropdown search asks nothing by being made', 0.2, async function () {
+  const src = source('srv');
+  const made = PS.create(container(), { face: 'dropdown', search: src.search, server: 'srv', verb: 'search', args: function () { return {}; } });
+  await new Promise(function (r) { setTimeout(r, 5); });
+  return !!made && src.calls.length === 0;
 }, test.limit.quick);
 test.run('typing while a search is out sends nothing more', 0.2, async function () {
   await tick();
