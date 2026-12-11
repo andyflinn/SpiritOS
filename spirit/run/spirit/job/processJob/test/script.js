@@ -11,7 +11,7 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const SUBJECT = 'spirit/job/processJob/script.js';
-const VERBS = ['report', 'log', 'complete', 'fail', 'publish', 'cycle', 'start', 'progress', 'end'];
+const VERBS = ['watch', 'report', 'log', 'complete', 'fail', 'publish', 'cycle', 'start', 'progress', 'end'];
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/job/processJob/test'), { recursive: true, force: true }); } catch (e) {  } });
 
 function fakeNode() {
@@ -47,6 +47,8 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
   out.verbs = J && typeof J === 'object' ? Object.keys(J).filter(function (k) { return typeof J[k] === 'function'; }).sort() : null;
   if (process.argv[3] === 'none') { out.noJob = await code(J.report({ data: { x: 1 } })); }
   else {
+    out.watched = [];
+    J.watch(function (one) { out.watched.push(one && one.job && one.job.state); });
     await J.start('j1');
     out.startAgain = await code(J.start('j2'));
     await J.progress(1, 2, 'half');
@@ -78,7 +80,7 @@ test.run('a process of a scratch run root naming a fake node runs processJob by 
   T.o = await observe(T.root, 'spirit.app.zzjob');
   return (!!T.o && !T.o.threw) || false;
 }, test.limit.slow, { why: 'it runs processJob in a child process' });
-test.run('spirit/job/processJob/script.js exposes an object holding report, log, complete, fail, publish, cycle, start, progress and end', 0.2, function () {
+test.run('spirit/job/processJob/script.js exposes an object holding watch, report, log, complete, fail, publish, cycle, start, progress and end', 0.2, function () {
   return (!!T.o && JSON.stringify(T.o.verbs) === JSON.stringify(VERBS.slice().sort())) || false;
 }, test.limit.quick);
 const published = function () { return T.node ? T.node.asked.filter(function (b) { return b.call === 'spirit.publish'; }).map(function (b) { return b.args || {}; }) : []; };
@@ -88,6 +90,9 @@ test.run('start, progress and end publish by spirit.publish with the job\'s id, 
 }, test.limit.quick);
 test.run('a second start while a job is open is refused job-open', 0.2, function () {
   return (!!T.o && T.o.startAgain === 'job-open') || false;
+}, test.limit.quick);
+test.run('a function given to watch is told what start, progress and end publish', 0.2, function () {
+  return (!!T.o && JSON.stringify(T.o.watched) === JSON.stringify(['start', 'progress', 'end'])) || false;
 }, test.limit.quick);
 test.run('report goes out by spirit.publish with the job\'s id and its patch', 0.2, function () {
   return published().some(function (u) { return u.id === 'spirit.app.zzjob' && u.data && u.data.reported === true; }) || false;

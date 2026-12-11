@@ -53,8 +53,8 @@ if (test) test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/
 
 const tick = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 20); }); };
 
-const PUBLISHER = Buffer.from('KEY-DESK\xfb\xef\xbf\xfe', 'latin1').toString('base64');
-const SELF = 'KEY-CLIENT';
+const PUBLISHER = 'MCowBQYDK2VwAyEA' + ('KEYDESK+/+/' + 'A'.repeat(43)).slice(0, 43) + '=';
+const SELF = 'MCowBQYDK2VwAyEAKEYCLIENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
 const TMP = CHILD ? String(process.argv[4]) : ownTemp('appServer-test-');
 const NAME = CHILD ? String(process.argv[5]) : 'streamProbe';
@@ -90,8 +90,11 @@ const asked = [];
 const sibling = { slowMs: 0 };
 delete require.cache[require.resolve(path.join(RUN, 'spirit', 'client', 'script.js'))];
 const fake = {
+  checkArgs: LOADER.checkArgs,
+  checkRefusal: LOADER.checkRefusal,
   requireScript: function (p, key) {
     const q = String(p);
+    if (/spirit\/server\/app\/verbs\/script\.js$/.test(q)) return LOADER.requireScript('spirit/server/app/verbs/script.js');
     if (/spirit\/grant\/script\.js$/.test(q)) {
       return Promise.resolve({
         add: function (a) { asked.push({ verb: 'spirit.grant.add', args: a }); return Promise.resolve({ ok: true }); },
@@ -99,14 +102,14 @@ const fake = {
       });
     }
     if (/spirit\/contact\/script\.js$/.test(q)) {
-      return Promise.resolve({ search: function () { return Promise.resolve({ items: [{ key: 'KEY-PEER', name: 'Peer' }, { key: 'KEY-NOGRANT', name: 'No grant' }, { key: 'KEY-SILENT', name: 'Silent' }], more: false }); } });
+      return Promise.resolve({ search: function () { return Promise.resolve({ items: [{ key: 'MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'Peer' }, { key: 'MCowBQYDK2VwAyEAKEYNOGRANTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'No grant' }, { key: 'MCowBQYDK2VwAyEAKEYSILENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'Silent' }], more: false }); } });
     }
-    if (key === 'KEY-SILENT' && /\/script\.js$/.test(q)) return Promise.reject(Object.assign(new Error('no answer'), { status: 0 }));
-    if (key === 'KEY-NOGRANT' && /\/script\.js$/.test(q)) {
+    if (key === 'MCowBQYDK2VwAyEAKEYSILENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' && /\/script\.js$/.test(q)) return Promise.reject(Object.assign(new Error('no answer'), { status: 0 }));
+    if (key === 'MCowBQYDK2VwAyEAKEYNOGRANTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' && /\/script\.js$/.test(q)) {
       const no = function () { return Promise.reject({ status: 403, body: { ok: false, code: 'not-granted' } }); };
       return Promise.resolve({ ping: no, subscribe: no, remote: no });
     }
-    if (key === 'KEY-FLAKY' && /\/script\.js$/.test(q)) {
+    if (key === 'MCowBQYDK2VwAyEAKEYFLAKYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' && /\/script\.js$/.test(q)) {
       return Promise.resolve({
         subscribe: function (a) { flaky.push(a); return flaky.length === 1 ? Promise.reject({ status: 0, body: { ok: false, code: 'no-answer' } }) : Promise.resolve({ subscribed: true }); },
         listener: function (a) { return deliver(a.json); },
@@ -288,9 +291,9 @@ async function child(mode) {
     out.firstPush = await pushFrom(PUBLISHER, 'r1', [row(item(1))]);
     await tick(800);
     out.first = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
-    out.toSecond = await owner({ remote: { id: 'KEY-PEER' } });
+    out.toSecond = await owner({ remote: { id: 'MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' } });
     await tick(300);
-    out.secondPush = await pushFrom('KEY-PEER', 'q1', [row(item(7, {}, 'p'))]);
+    out.secondPush = await pushFrom('MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', 'q1', [row(item(7, {}, 'p'))]);
     await tick(800);
     out.second = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
     out.toBack = await owner({ remote: { id: PUBLISHER } });
@@ -303,7 +306,7 @@ async function child(mode) {
     names.forEach(function (n) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { j = null; } if (j && typeof j.key === 'string') { byKey[j.key] = j; if (j.key === PUBLISHER) out.publisherFile = n; } });
     const ids = function (file) { return file && Array.isArray(file.rows) ? file.rows.map(function (r) { return r && r.item ? r.item.id : ''; }) : null; };
     const pub = byKey[PUBLISHER] || null;
-    const peer = byKey['KEY-PEER'] || null;
+    const peer = byKey['MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='] || null;
     out.files = { publisher: ids(pub), peer: ids(peer), fields: pub ? Object.keys(pub).sort() : null };
   }
   if (mode === 'selfServer') {
@@ -449,7 +452,7 @@ function gateSection() {
     const A = subject();
     const s = A.createAppServer({
       own: { request: { id: '' }, reply: {}, accepts: function (a) { G.accepted.push(a); return true; }, handler: function () { return {}; } },
-      shared: { request: { id: '' }, reply: {}, handler: function () { return {}; } },
+      shared: { handler: function () { return {}; } },
     });
     G.r = await Promise.all([s.route({ own: { garbage: 12345 } }), s.route({ shared: { garbage: 12345 } })]);
     return (G.accepted.length === 1 && G.r[0].status === 200) || false;
@@ -728,7 +731,7 @@ function ownPart() {
     gate.refuse = false;
     O.A.publish(row(item(31)));
     O.A.publish(row(item(32)));
-    O.A.publish(Object.assign(row(item(33)), { to: ['KEY-SOMEONE-ELSE'] }));
+    O.A.publish(Object.assign(row(item(33)), { to: ['MCowBQYDK2VwAyEAKEYSOMEONEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=-ELSE'] }));
     await tick(100);
     bootstrap = [row(GOAL), row(item(1))];
     again = await O.s.subscribe(PUBLISHER, ID);
@@ -741,7 +744,7 @@ function ownPart() {
   }, test.limit.quick);
   test.run('a row naming another key in its to is delivered all the same when it is published live', 0.2, async function () {
     if (noServer() || again !== true) return false;
-    O.A.publish(Object.assign(row(item(34)), { to: ['KEY-SOMEONE-ELSE'] }));
+    O.A.publish(Object.assign(row(item(34)), { to: ['MCowBQYDK2VwAyEAKEYSOMEONEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=-ELSE'] }));
     await tick(500);
     return has(34) || false;
   }, test.limit.slow, { why: 'it waits half a second for the live row to land' });
@@ -847,17 +850,17 @@ function ownPart() {
   };
   const remoteFile = path.join(stateOf(NAME), 'remote.json');
   const listenersFile = path.join(stateOf(NAME), 'clientListeners.json');
-  const SUB_KEY = 'KEY-ZZSUBSCRIBER';
+  const SUB_KEY = 'MCowBQYDK2VwAyEAKEYZZSUBSCRIBERAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
   const listenersText = function () { try { return fs.readFileSync(listenersFile, 'utf8'); } catch (e) { return ''; } };
   test.after(function () { try { fs.rmSync(listenersFile, { force: true }); } catch (e) {  } });
   test.run('a subscribe writes its key and the branch it names to spirit/state/<server>/clientListeners.json', 0.2, async function () {
     if (noServer()) return false;
-    const r = await post('subscribe', { branch: 'zzbranch' }, SUB_KEY);
+    const r = await post('subscribe', { branch: 'spirit.zzbranch' }, SUB_KEY);
     if (!(r.status === 200 && r.body && r.body.subscribed === true)) return false;
     let j = null;
     try { j = JSON.parse(listenersText()); } catch (e) { j = null; }
     const t = JSON.stringify(j);
-    return !!j && t.indexOf(SUB_KEY) !== -1 && t.indexOf('zzbranch') !== -1 || false;
+    return !!j && t.indexOf(SUB_KEY) !== -1 && t.indexOf('spirit.zzbranch') !== -1 || false;
   }, test.limit.quick);
   test.run('an unsubscribe takes its key out of clientListeners.json', 0.2, async function () {
     if (noServer()) return false;
@@ -912,7 +915,7 @@ function ownPart() {
   }, test.limit.quick);
   test.run('a peer asking remote is refused', 0.2, async function () {
     if (noServer()) return false;
-    const a = await post('remote', {}, 'KEY-OTHER');
+    const a = await post('remote', {}, 'MCowBQYDK2VwAyEAKEYOTHERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
     return (a.status >= 400 && a.status < 500) || false;
   }, test.limit.quick);
   test.run('remote with a peer id switches to client mode and answers { current } naming that peer', 0.2, async function () {
@@ -944,7 +947,7 @@ function ownPart() {
   }, test.limit.quick);
   test.run('in client mode a peer\'s post is refused with a code saying it is in client mode', 0.2, async function () {
     if (!R.switched) return false;
-    const a = await post('ping', {}, 'KEY-OTHER');
+    const a = await post('ping', {}, 'MCowBQYDK2VwAyEAKEYOTHERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
     return (a.status >= 400 && a.status < 500 && !!a.body && /client/i.test(String(a.body.code || ''))) || false;
   }, test.limit.quick);
   test.run('in client mode the chosen sibling\'s publishings still land', 0.2, async function () {
@@ -984,21 +987,21 @@ function ownPart() {
     await tick(800);
     const a = R.later = await asOwner('remote', {});
     const keys = ((a.body && a.body.items) || []).map(function (i) { return i.key; });
-    return (keys[0] === SELF && keys.indexOf('KEY-PEER') !== -1) || false;
+    return (keys[0] === SELF && keys.indexOf('MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') !== -1) || false;
   }, test.limit.slow, { why: 'it waits for the background check between two calls' });
   test.run('a contact whose server refuses this node is not listed, nor one that stays silent', 0.2, function () {
     const keys = ((R.later && R.later.body && R.later.body.items) || []).map(function (i) { return i.key; });
-    return (keys.indexOf('KEY-PEER') !== -1 && keys.indexOf('KEY-NOGRANT') === -1 && keys.indexOf('KEY-SILENT') === -1) || false;
+    return (keys.indexOf('MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') !== -1 && keys.indexOf('MCowBQYDK2VwAyEAKEYNOGRANTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') === -1 && keys.indexOf('MCowBQYDK2VwAyEAKEYSILENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') === -1) || false;
   }, test.limit.quick);
   test.run('the peers that let it in are kept in remote.json', 0.2, function () {
     let held = ''; try { held = fs.readFileSync(remoteFile, 'utf8'); } catch (e) { held = ''; }
-    return (held.indexOf('KEY-PEER') !== -1 && held.indexOf('KEY-NOGRANT') === -1) || false;
+    return (held.indexOf('MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') !== -1 && held.indexOf('MCowBQYDK2VwAyEAKEYNOGRANTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') === -1) || false;
   }, test.limit.quick);
 
   test.run('in client mode, a subscribe the sibling did not take is asked again by itself until one is taken', 0.2, async function () {
     if (noServer()) return false;
-    const sw = await asOwner('remote', { id: 'KEY-FLAKY' });
-    if (!(sw.status === 200 && sw.body && sw.body.current === 'KEY-FLAKY')) return false;
+    const sw = await asOwner('remote', { id: 'MCowBQYDK2VwAyEAKEYFLAKYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' });
+    if (!(sw.status === 200 && sw.body && sw.body.current === 'MCowBQYDK2VwAyEAKEYFLAKYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=')) return false;
     for (let i = 0; i < 60 && flaky.length < 2; i++) await new Promise(function (r) { setTimeout(r, 500); });
     const again = flaky.length >= 2;
     await asOwner('remote', { id: SELF });
@@ -1239,7 +1242,7 @@ function sharedVerbsPart() {
 function cgiLeavesPart() {
   const { spawn } = require('child_process');
   const NAME_ = 'zzleaves';
-  const SIBLING = 'KEY-SIBLING';
+  const SIBLING = 'MCowBQYDK2VwAyEAKEYSIBLINGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
   const where = path.join(TREE, 'spirit', 'state', 'environment.json');
   const dir = path.join(TREE, 'spirit', 'app', NAME_);
   const kids = [];

@@ -23,8 +23,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
 
 - It starts on the node's pipe (`--pipe`) and its `--state` folder, and answers there.
 - Its DEBUG is appServer's own `DEBUG`, as every server's, kept by the node across restarts (goal/G43.15, below).
-- It streams its state: it serves with a publisher (branch `agent`, its bootstrap an empty list), whose `subscribe` and
-  `unsubscribe` its `api.js` declares (goal/G43.32; Andy: *"for now, it needs to declare them in api.js"*), and each table
+- It streams its state: it serves with a publisher (branch `agent`, its bootstrap an empty list), and each table
   publishes a row as it changes, `{ agent: { table, row } }` or `{ agent: { table, id, removed } }`. There is no read
   verb: the page reads the rows from the stream.
 

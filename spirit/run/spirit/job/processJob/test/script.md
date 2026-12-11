@@ -10,9 +10,10 @@ A fake node on a free port takes the posts; a scratch run root names it in its e
 ## What it judges
 
 - a process of a scratch run root naming a fake node runs processJob by its path
-- spirit/job/processJob/script.js exposes an object holding report, log, complete, fail, publish, cycle, start, progress and end
+- spirit/job/processJob/script.js exposes an object holding watch, report, log, complete, fail, publish, cycle, start, progress and end
 - start, progress and end publish by spirit.publish with the job's id, in that order
 - a second start while a job is open is refused job-open
+- a function given to watch is told what start, progress and end publish
 - report goes out by spirit.publish with the job's id and its patch
 - it posts nothing but spirit.publish: no job.update
 - in a process the node did not start as a job, report is refused no-job

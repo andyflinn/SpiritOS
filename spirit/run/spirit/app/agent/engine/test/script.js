@@ -241,10 +241,6 @@ test.run('the agent serves with a publisher whose bootstrap hands a subscriber i
   const c = code();
   return (/serve\([^]*publisher\s*:/).test(c) && /bootstrap/.test(c) ? true : false;
 }, test.limit.quick);
-test.run('the agent\'s api.js declares subscribe and unsubscribe, which the publisher serves', 0.2, function () {
-  const declared = (X.branch && X.branch.verbs) || {};
-  return !!declared.subscribe && !!declared.unsubscribe ? true : false;
-}, test.limit.quick);
 test.run('there is no read verb: the page reads the state from the stream', 0.2, function () {
   return !/['"]state['"]\s*:\s*\{|\bstate\s*:\s*\{\s*request/.test(code()) ? true : false;
 }, test.limit.quick);
