@@ -20,7 +20,7 @@ const SHAPES = {
   'script.search': ['text?', 'items more'],
   'suite.search': ['script? text? result?', 'items more'],
   'suite.set': ['script suite success reason? requires?', 'script success suite'],
-  'testicle.search': ['script? suite? test? result? text?', 'items more'],
+  'testicle.search': ['script? suite? test? result? text? due?', 'items more'],
   'testicle.result': ['script suite test verified severity testHash? ms?', null],
   'testicle.rename': ['script suite oldTitle title', 'renamed'],
   'testicle.hold': ['script suite test holder?', 'holder'],
@@ -78,7 +78,7 @@ test.run('script.get.json declares script, answering the script row', 0.4, funct
 test.run('script.set.json declares script, browserOnly?, nodeOnly? and requires?, answering the script row', 0.4, function () { return declares('script.set'); }, test.limit.quick);
 test.run('suite.search.json declares script?, text? and result?, answering items and more', 0.4, function () { return declares('suite.search'); }, test.limit.quick);
 test.run('suite.set.json declares script, suite, success, reason? and requires?, answering script, suite and success', 0.4, function () { return declares('suite.set'); }, test.limit.quick);
-test.run('testicle.search.json declares script?, suite?, test?, result? and text?, answering items and more', 0.4, function () { return declares('testicle.search'); }, test.limit.quick);
+test.run('testicle.search.json declares script?, suite?, test?, result?, text? and due?, answering items and more', 0.4, function () { return declares('testicle.search'); }, test.limit.quick);
 test.run('testicle.result.json declares script, suite, test, verified, severity, testHash? and ms?, and the test row it answers', 0.4, function () { return declares('testicle.result'); }, test.limit.quick);
 test.run('testicle.rename.json declares script, suite, oldTitle and title, answering renamed', 0.4, function () { return declares('testicle.rename'); }, test.limit.quick);
 test.run('testicle.hold.json declares script, suite, test and holder?, answering holder', 0.4, function () { return declares('testicle.hold'); }, test.limit.quick);
