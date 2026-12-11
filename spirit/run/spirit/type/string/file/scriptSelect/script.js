@@ -1,9 +1,9 @@
 'use strict';
-if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../script.js');
+if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../../script.js');
 (function (root) {
   var S0 = root && root.spirit;
   var SCRIPT = null;
-  var askedSCRIPT = S0 && typeof S0.requireScript === 'function' ? S0.requireScript('spirit/type/string/script/script.js') : null;
+  var askedSCRIPT = S0 && typeof S0.requireScript === 'function' ? S0.requireScript('spirit/type/string/file/script/script.js') : null;
   if (askedSCRIPT && typeof askedSCRIPT.then === 'function') askedSCRIPT.then(function (m) { SCRIPT = m; }, function () {  }); else SCRIPT = askedSCRIPT;
   function script() { return SCRIPT && typeof SCRIPT.isValid === 'function' ? SCRIPT : null; }
   function no(why) { throw new Error(why); }
@@ -14,7 +14,7 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
     isValid: function (v) {
       if (v === '') return true;
       var X = script();
-      if (!X) no('a script select needs spirit.type.string.script, not loaded yet');
+      if (!X) no('a script select needs spirit.type.string.file.script, not loaded yet');
       return X.isValid(v);
     },
   };

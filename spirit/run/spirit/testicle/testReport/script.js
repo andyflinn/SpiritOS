@@ -13,6 +13,7 @@ function spiritObject(asGlobal, inside) {
   return got;
 }
 const path = require('path');
+function kind() { return require('../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js'); }
 let TITLE_TYPE = null;
 function titleType() {
   if (!TITLE_TYPE) {
@@ -159,7 +160,7 @@ function vendored(rel) {
 function takesRow(rel) {
   const r = String(rel || '');
   if (!/\.js$/.test(r) || path.isAbsolute(r) || r.indexOf('..') !== -1) return false;
-  if (path.posix.basename(path.posix.dirname(r)) === 'test') return false;
+  if (kind().ownTest(r)) return false;
   if (r.split('/').some(function (part) { return part === 'state' || part === 'app-state' || part === '.git'; })) return false;
   try { if (vendored(r)) return false; } catch (e) { return false; }
   try { return require('fs').statSync(path.join(RUN_ROOT, r)).isFile(); } catch (e) { return false; }
@@ -306,7 +307,7 @@ function one(t) {
 function ownSuiteOf(script) { return path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script)); }
 function requiresOfSuite(script) {
   return loadedNow().filter(function (k) { return !reporterOwn.has(k); }).map(runRel)
-    .filter(function (r) { return r && /\.js$/.test(r) && r !== script && !/(^|\/)test\//.test(r) && r.indexOf('node_modules/') === -1; });
+    .filter(function (r) { return r && /\.js$/.test(r) && r !== script && !kind().underTest(r) && r.indexOf('node_modules/') === -1; });
 }
 
 const TITLE_MAX_BYTES = 128;

@@ -13,6 +13,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/suite/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/file/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/file/script/testicle/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/testicleWords/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/testicle/row/script.js');
   var S = window.spirit = window.spirit || {};
@@ -36,7 +37,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   }
   function production(row) {
     var p = String((row && row.path) || '');
-    return /\.js$/.test(p) && !/(^|\/)test\//.test(p);
+    var K = ANSWER['spirit/type/string/file/script/testicle/script.js'];
+    return /\.js$/.test(p) && !!K && !K.underTest(p);
   }
   var HELD_MAX = 100;
   function changed(el) { el.dispatchEvent(new Event('change', { bubbles: true })); }

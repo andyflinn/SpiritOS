@@ -126,7 +126,8 @@ function ignored(full) {
   if (!rel || rel.indexOf('..') === 0) return false;
   return rel.split('/').some(function (part) { return part === 'state' || part === 'app-state' || part === '.git'; }) || VENDORED_FOLDERS.holds(path.join(RUN, rel)) || !onTheWay(rel);
 }
-function isSuite(rel) { return path.posix.basename(path.posix.dirname(rel)) === 'test'; }
+const KIND = spirit.requireScript('spirit/type/string/file/script/testicle/script.js');
+function isSuite(rel) { return KIND.ownTest(rel); }
 function ownTestOf(file) { return path.posix.join(path.posix.dirname(file), 'test', path.posix.basename(file)); }
 function fileOfOwnTest(suite) { return path.posix.join(path.posix.dirname(path.posix.dirname(suite)), path.posix.basename(suite)); }
 
@@ -193,7 +194,7 @@ const DEBUG = (function () { try { return JSON.parse(fs.readFileSync(PREFS_FILE,
 function inScope(rel) { return !DEBUG || rel === CLASSIFY || String(rel).indexOf(DEBUG_SCOPE) === 0; }
 function ownSuite(suite) {
   const s = String(suite || '');
-  return DEBUG && s.indexOf(DEBUG_SCOPE) === 0 && s.indexOf(DEBUG_SCOPE + 'temp/') !== 0 && /(^|\/)test\//.test(s);
+  return DEBUG && s.indexOf(DEBUG_SCOPE) === 0 && s.indexOf(DEBUG_SCOPE + 'temp/') !== 0 && KIND.underTest(s);
 }
 function onTheWay(rel) {
   return !DEBUG || !rel || DEBUG_SCOPE.indexOf(rel + '/') === 0 || String(rel).indexOf(DEBUG_SCOPE) === 0 || rel === CLASSIFY || CLASSIFY.indexOf(rel + '/') === 0;
@@ -1265,7 +1266,7 @@ function dueSearch(a, words) {
   const bucket = createProbabilityBucket(Infinity);
   let n = 0;
   Q.allScripts.all().forEach(function (r) {
-    if (r.deleted || /(^|\/)test\//.test(r.name) || (a.script && r.name !== a.script) || judged.get(r.name) === r.hash || !there(r.name)) return;
+    if (r.deleted || isSuite(r.name) || (a.script && r.name !== a.script) || judged.get(r.name) === r.hash || !there(r.name)) return;
     const row = served(r);
     const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;
     const key = r.name + '|' + suite + '|' + title + '|0';

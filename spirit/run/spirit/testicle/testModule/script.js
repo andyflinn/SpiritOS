@@ -8,6 +8,7 @@ const path = require('path');
 const RUN = path.join(__dirname, '..', '..', '..');
 const SKIP = ['state', 'app-state', '.git'];
 const VENDORED_FOLDERS = S.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const KIND = S.requireScript('spirit/type/string/file/script/testicle/script.js');
 const TOOLS = ['spirit/testicle/testReport/script.js', 'spirit/testicle/testModule/script.js', 'spirit/testicle/headLessChrome/script.js'];
 const SPECIAL = ['spirit/testicle/scriptClassify/script.js'];
 
@@ -26,7 +27,7 @@ function walk(root) {
       if (!d.isFile() || !/\.js$/.test(d.name)) continue;
       const rel = posix(path.relative(root, full));
       if (TOOLS.indexOf(rel) !== -1 || SPECIAL.indexOf(rel) !== -1) continue;
-      if (path.basename(dir) === 'test') tests.push(rel); else modules.push(rel);
+      if (KIND.ownTest(rel)) tests.push(rel); else modules.push(rel);
     }
   }(root));
   return { tests: tests.sort(), modules: modules.sort() };

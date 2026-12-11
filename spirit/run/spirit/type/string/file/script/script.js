@@ -1,5 +1,5 @@
 'use strict';
-if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../script.js');
+if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../../script.js');
 (function (root) {
   var S0 = root && root.spirit;
   var FILE = null;
@@ -10,13 +10,12 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
   var T = {
     face: 'spirit/element/search/script/script.js',
     defaultValue: function () { return 'spirit/script.js'; },
-    ruleDescription: function () { return 'a production script: a .js file, its path from the run folder, not one of a test/ folder'; },
+    ruleDescription: function () { return 'a script: a .js file, its path from the run folder'; },
     isValid: function (v) {
       var F = file();
       if (!F) no('a script needs spirit.type.string.file, not loaded yet');
       F.isValid(v);
-      if (!/\.js$/.test(v)) no('a production script is a .js file');
-      if (v.split('/').indexOf('test') !== -1) no('a production script is not one of a test/ folder');
+      if (!/\.js$/.test(v)) no('a script is a .js file');
       return true;
     },
   };

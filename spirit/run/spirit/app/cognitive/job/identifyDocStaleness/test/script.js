@@ -30,7 +30,7 @@ test.run('its script.js declares the verbs run and complain, and no other', 0.4,
 }, test.limit.quick);
 test.run('its run.json takes script, a scriptSelect (empty for all), and answers nothing', 0.4, function () {
   const j = json(DIR + '/run.json');
-  return (!!j && typeof j.description === 'string' && !!j.description.trim() && JSON.stringify(j.request) === '{"script":"spirit/type/string/scriptSelect/script.js"}' &&
+  return (!!j && typeof j.description === 'string' && !!j.description.trim() && JSON.stringify(j.request) === '{"script":"spirit/type/string/file/scriptSelect/script.js"}' &&
     JSON.stringify(j.reply || {}) === '{}') || false;
 }, test.limit.quick);
 test.run('its complain.json takes script, a script, and answer, an agentReply, and answers nothing', 0.4, function () {

@@ -10,7 +10,7 @@ function load(rel, tell) {
   const before = new Set(Object.keys(require.cache));
   const pulled = function () {
     return Object.keys(require.cache).filter(function (k) { return !before.has(k); }).map(function (k) { return path.relative(RUN, k).split(path.sep).join('/'); })
-      .filter(function (r) { return /\.js$/.test(r) && r.indexOf('..') !== 0 && !path.isAbsolute(r) && !/(^|\/)test\//.test(r) && r !== rel; });
+      .filter(function (r) { return /\.js$/.test(r) && r.indexOf('..') !== 0 && !path.isAbsolute(r) && !SPIRIT.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(r) && r !== rel; });
   };
   let told = null;
   try { SPIRIT.requireScript(rel); told = { err: '', requires: pulled() }; } catch (e) { told = { err: String(e && e.message || e) }; }
