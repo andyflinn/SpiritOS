@@ -1277,3 +1277,13 @@ test.run('once the job has reported, testicle does not start it again while noth
   await call('spirit.app.testicle.preferences', { interactive: true });
   return (n >= 1 && n <= 2 && after === n) || false;
 }, test.limit.slow, { why: 'it waits to see that no further run starts' });
+test.run('due answers a script deeper under a test folder, a rule module, and never a file directly in one', 0.8, async function () {
+  if (!up()) return false;
+  const deep = 'spirit/app/testicle/zz/test/any/zzRule/script.js';
+  const own = 'spirit/app/testicle/zz/test/any/zzRule/test/script.js';
+  put(deep, "'use strict';\nmodule.exports = {};\n");
+  put(own, "'use strict';\n");
+  await idle(60000);
+  const keys = await dueFor('zz a title for the rule module');
+  return (!!keys && keys.indexOf(deep) !== -1 && keys.indexOf(own) === -1 && keys.indexOf(NONES) === -1) || false;
+}, test.limit.long, { why: 'the tree is scanned and a node is asked' });

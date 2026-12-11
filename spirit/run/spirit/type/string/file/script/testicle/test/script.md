@@ -7,4 +7,5 @@ The tests of spirit/type/string/file/script/testicle/script.js (goal/G49.65; And
 - It takes the three runners and the doc job's folder, named.
 - It refuses every other script.
 - It asks its parent, the script type, first.
+- `underTest(path)`: a test folder anywhere above it. `ownTest(path)`: directly in one. Product and rule code ask these instead of patterns of their own.
 - It has a default value and a description, and the default is one it takes.
