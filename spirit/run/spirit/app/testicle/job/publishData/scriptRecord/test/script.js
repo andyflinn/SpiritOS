@@ -203,3 +203,40 @@ test.run('writeRecord writes again when a part has changed', 0.2, async function
   await write(X, { fact: { scriptFile: { name: X, hash: 'hx3', size: 11 }, reds: 1 } });
   return fs.statSync(p).mtimeMs !== before && readRecord(W0.root, X).fact.reds === 1;
 }, test.limit.quick);
+const W1 = {};
+const outRecord = function (script) { try { return readRecord(W1.out, script); } catch (e) { return null; } };
+test.run('writeAll is there, and a copy of the planted database has v deleted and every script but w cleared of reClassify', 0.2, function () {
+  if (!W0.mod || !W0.dbFile) return false;
+  W1.db = path.join(tempFolder('spirit/app/testicle/job/publishData/scriptRecord/copy'), 'testicle.db');
+  fs.copyFileSync(W0.dbFile, W1.db);
+  const db = new DatabaseSync(W1.db);
+  db.prepare('UPDATE script SET reClassify = 0 WHERE name != ?').run(W);
+  db.prepare('UPDATE script SET deleted = 1 WHERE name = ?').run(V);
+  db.close();
+  W1.out = tempFolder('spirit/app/testicle/job/publishData/scriptRecord/out');
+  return typeof W0.mod.writeAll === 'function' || false;
+}, test.limit.quick);
+test.run('writeAll(dbFile, run, out) answers how many scripts it wrote and how many it left out as still flagged reClassify', 0.2, async function () {
+  if (!W0.mod || typeof W0.mod.writeAll !== 'function' || !W1.out) return false;
+  W1.told = await W0.mod.writeAll(W1.db, W0.root, W1.out);
+  return !!W1.told && W1.told.written === 4 && W1.told.left === 1;
+}, test.limit.quick);
+test.run('writeAll: every script of the database that is not deleted and not flagged reClassify has its fact in out, laid out like the run root', 0.2, function () {
+  return [X, Y, Z, LONE].every(function (s) { const r = outRecord(s); return !!r && !!r.fact && r.fact.scriptFile.name === s; }) || false;
+}, test.limit.quick);
+test.run('writeAll: a deleted script and a script still flagged reClassify get no file in out', 0.2, function () {
+  return (!!W1.told && !fs.existsSync(recordPath(W1.out, V)) && !fs.existsSync(recordPath(W1.out, W))) || false;
+}, test.limit.quick);
+test.run('writeAll: the fact it files is what factOf gives for the script against the run root', 0.2, async function () {
+  const f = await factFor(X);
+  const r = outRecord(X);
+  return !!f && !!r && same(r.fact, f);
+}, test.limit.quick);
+test.run('writeAll writes into out only: the run root keeps the files it had', 0.2, function () {
+  return (!!W1.told && !fs.existsSync(recordPath(W0.root, Y)) && !fs.existsSync(recordPath(W0.root, LONE))) || false;
+}, test.limit.quick);
+test.run('writeAll run again on the same database writes none: the bytes are the same', 0.2, async function () {
+  if (!W1.told) return false;
+  const again = await W0.mod.writeAll(W1.db, W0.root, W1.out);
+  return !!again && again.written === 0 && again.left === 1;
+}, test.limit.quick);

@@ -21,3 +21,12 @@ The record of one script, test/script.json (goal/G49.60, issue 2; Andy: *"./test
 - It leaves any other root of the file as it is.
 - It creates the file for a script that has none, with only the parts given.
 - It writes nothing when the bytes would be the same, and writes again when a part has changed.
+
+## writeAll (goal/G49.60 issue 2: publishData files every script's fact)
+
+`writeAll(dbFile, run, out)` is what publishData calls once it holds its copy of testicle's database: it opens it read-only and files `factOf` for every script with `writeRecord`, into `out` laid out like the run root, so the checkout is never written.
+
+- It answers `{written, left}`: the scripts it wrote, and those it left out.
+- A deleted script, and a script still flagged `reClassify` (its facts would be stale), get no file; `left` counts the flagged ones.
+- The fact it files is what `factOf` gives against `run`.
+- Run again on the same database it writes none (`written` 0).
