@@ -75,3 +75,9 @@ Testicle (a server) and Starter (none) switched on, each opened from its tile on
 - Picking a row of the dropdown sends remote with that row's id.
 - A switch the node refuses says why in the title bar. The refusal is stood in for at the page's fetch.
 - Starter's title bar holds no dropdown.
+
+## A cgi app offers the node picker too (goal/G49.68)
+
+Andy: *"i want remote capability for cgi branches."*
+
+Icons, a cgi app, opens with the same dropdown in its title bar as Chat, an app with a resident server. An app whose manifest refuses client mode, as testicle's, still has none.

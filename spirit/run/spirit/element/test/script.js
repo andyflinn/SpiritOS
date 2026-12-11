@@ -641,14 +641,14 @@ test.after(stopAll);
   }, test.limit.quick);
 
   const W4 = {};
-  let N4 = null, c4 = null, CHAT = '', TESTICLE = '', STARTER = '';
+  let N4 = null, c4 = null, CHAT = '', TESTICLE = '', STARTER = '', ICONS = '';
   const labelOf = function (n) { const m = readJson(path.join(RUN, 'spirit', 'app', n, 'manifest.json')); if (m) return String(m.label || ''); const j = readJson(path.join(RUN, 'spirit', 'app', n, n + '.json')); return String((j && j.identity && j.identity.label) || ''); };
   const barOf = function (label) { return c4.evaluate('(function () { var f = [].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(label) + ') !== -1; })[0]; if (!f) return "none"; return f.querySelector("button[id$=\'field\']") ? "dropdown" : "plain"; }())'); };
   const pressTile = function (label) { return c4.evaluate('(function () { var t = [].filter.call(document.querySelectorAll("*"), function (e) { return !e.children.length && e.offsetParent !== null && String(e.textContent || "").trim() === ' + JSON.stringify(label) + '; })[0]; if (!t) return false; t.click(); return true; }())'); };
   const asked = function () { return c4.evaluate('JSON.stringify(window.__zzAsked || [])').then(function (t) { return parsed(t) || []; }); };
   test.run('a scratch node comes up with Chat and Testicle switched on, and Chrome opens its face page', 0.2, async function () {
     stopAll();
-    CHAT = labelOf('chat'); TESTICLE = labelOf('testicle'); STARTER = labelOf('starter');
+    CHAT = labelOf('chat'); TESTICLE = labelOf('testicle'); STARTER = labelOf('starter'); ICONS = labelOf('icons');
     const s4 = LABH.scratchTree();
     LIVE.push({ s: s4 });
     N4 = await boot(path.join(s4.root, 'spirit', 'run'));
@@ -659,7 +659,7 @@ test.after(stopAll);
     if (c4.error) return false;
     await c4.send('Page.navigate', { url: N4.base + '/' });
     await until(function () { return c4.evaluate('!!(window.spirit && window.spirit.readyPromise && spirit.app && spirit.app.activeApp)'); }, 20000);
-    await c4.evaluate('spirit.app.activeApp({ key: "spirit.app.chat", active: true }); spirit.app.activeApp({ key: "spirit.app.testicle", active: true }); spirit.app.activeApp({ key: "spirit.app.starter", active: true }); true');
+    await c4.evaluate('spirit.app.activeApp({ key: "spirit.app.chat", active: true }); spirit.app.activeApp({ key: "spirit.app.testicle", active: true }); spirit.app.activeApp({ key: "spirit.app.starter", active: true }); spirit.app.activeApp({ key: "spirit.app.icons", active: true }); true');
     const served = await until(function () { return call(N4.base, 'spirit.branch').then(function (r) { const b = r.body && Array.isArray(r.body.branches) ? r.body.branches : []; return b.indexOf('spirit.app.chat') !== -1 && b.indexOf('spirit.app.testicle') !== -1; }); }, 60000);
     await c4.send('Page.navigate', { url: N4.base + '/' });
     await until(function () { return c4.evaluate('document.readyState === "complete" && !!window.spirit'); }, 20000);
@@ -730,6 +730,15 @@ test.after(stopAll);
     if (!(await pressTile(STARTER))) return false;
     await sleep(3000);
     return (await barOf(STARTER)) === 'plain' || false;
+  }, test.limit.slow, { why: 'it reloads the page and opens a tile, 3 s each' });
+  test.run('Icons, a cgi app, opens with the same dropdown in its title bar', 0.4, async function () {
+    if (!W4.up || !ICONS) return false;
+    await c4.send('Page.navigate', { url: N4.base + '/' });
+    await until(function () { return c4.evaluate('document.readyState === "complete" && !!window.spirit'); }, 20000);
+    await sleep(3000);
+    if (!(await pressTile(ICONS))) return false;
+    await sleep(3000);
+    return (await barOf(ICONS)) === 'dropdown' || false;
   }, test.limit.slow, { why: 'it reloads the page and opens a tile, 3 s each' });
   test.run('Testicle, whose manifest refuses client mode, opens with no dropdown in its title bar', 0.4, async function () {
     if (!W4.up) return false;

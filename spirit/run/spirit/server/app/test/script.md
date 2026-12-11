@@ -238,3 +238,12 @@ Planted app servers, started as the node starts one:
 - `DEBUG` with a wrong argument is refused in the words the type check of `spirit/server/app/verbs/DEBUG.json` makes;
 - the spirit object, asked `listener`, `remote` or `subscribe` with a wrong argument, refuses in those same words: it holds no rules of its own for them;
 - the app server's own code hands no `request` or `reply` sample beside a handler, and takes the five from `spirit/server/app/verbs/script.js`.
+
+## A cgi leaves by itself, with everything sent (goal/G49.68)
+
+Andy: *"even a cgi may publish multiple event when responding to a request, the cgi still needs to exit on its own...."*, *"on the listing cgi app (client mode) the server.app lives in the cgi process and must send cache the received events exactly as an resident server does, and foward the received events to the faces, Exactly like the resident server does."*
+
+A planted cgi runs beside a stand-in node that answers slowly:
+
+- asked a verb that publishes twice, it exits with code 0 on its own, after both have been taken by the node;
+- remembering a chosen sibling and pushed a row by it through `listener`, it hands that row to its node before it exits.

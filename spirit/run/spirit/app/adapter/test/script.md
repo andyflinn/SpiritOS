@@ -54,3 +54,11 @@ node starts every app server, one-shot and long-running alike, as appServer.js w
 - `require(row.api)`, or any load of an app's code, left in `appClient.js`.
 - A node that still starts `spirit/app/<name>/<name>.js` itself, without `appServer.js` in front.
 - A bad call refused before any run of the app: the node checking with the app's code.
+
+## A cgi leaves by itself (goal/G49.68)
+
+Andy: *"even a cgi may publish multiple event when responding to a request, the cgi still needs to exit on its own...."*
+
+- A call that is not `run` is not closed by the node at its answer: its process leaves by itself.
+- One that does not leave is closed by the node after its limit, and the app answers the next call.
+- A run in progress has no limit.

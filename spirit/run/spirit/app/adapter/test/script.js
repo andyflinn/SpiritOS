@@ -50,11 +50,13 @@ function plantCgi(run) {
   fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
   fs.mkdirSync(marks, { recursive: true });
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Cgi', intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {}, ping: {} } };\n");
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {}, ping: {}, linger: {} } };\n");
   fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "const fs = require('fs');", "const path = require('path');",
     'const MARKS = ' + JSON.stringify(marks) + ';',
+    "process.on('exit', function () { fs.writeFileSync(path.join(MARKS, 'left-' + process.pid), 'left'); });",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
+    "  linger: { request: {}, reply: { held: true, pid: 0 }, handler: function () { setInterval(function () {}, 1000); return { held: true, pid: process.pid }; } },",
     "  run: { request: {}, reply: { started: true, pid: 0 }, handler: function () { setTimeout(function () { fs.writeFileSync(path.join(MARKS, String(process.pid)), 'done'); process.exit(0); }, " + RUN_MS + "); return { started: true, pid: process.pid }; } },",
     "  ping: { request: {}, reply: { pong: true, pid: 0 }, handler: function () { return { pong: true, pid: process.pid }; } },",
     '}, {});', ''].join('\n'));
@@ -242,6 +244,19 @@ test.run('that other verb\'s process ends at its answer, as every call but run d
   if (!C.ping) return false;
   return (await H.until(function () { return Promise.resolve(!alive(C.ping)); }, 3000)) || false;
 }, test.limit.slow, { why: 'it waits up to 3 s for the process to end' });
+test.run('that other verb\'s process left by itself: the node did not close it at its answer', 0.6, async function () {
+  if (!C.ping) return false;
+  const mark = path.join(W.s.run, 'zzcgi-marks', 'left-' + C.ping);
+  return (await H.until(function () { return Promise.resolve(fs.existsSync(mark)); }, 5000)) || false;
+}, test.limit.slow, { why: 'it waits for the process to leave' });
+test.run('a cgi that does not leave is closed by the node in the end, and the app answers the next call', 0.6, async function () {
+  if (noNode()) return false;
+  const held = await post(CGI_ID + '.linger', {});
+  const pid = held.body && held.body.pid;
+  const next = await post(CGI_ID + '.ping', {});
+  const gone = !!pid && await H.until(function () { return Promise.resolve(!alive(pid)); }, 60000);
+  return (gone && next.status === 200 && !!next.body && next.body.pong === true) || false;
+}, test.limit.long, { why: 'it waits out the node\'s limit for a cgi that stays' });
 test.run('the run finishes its work after its answer: its mark is written, then its process ends', 0.2, async function () {
   if (!C.run) return false;
   const mark = path.join(W.s.run, 'zzcgi-marks', String(C.run));

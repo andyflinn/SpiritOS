@@ -1236,6 +1236,101 @@ function sharedVerbsPart() {
     return !/(^|[\s{,])(request|reply)\s*:\s*\{/.test(text) && text.indexOf('spirit/server/app/verbs/script.js') !== -1;
   }, test.limit.quick);
 }
+function cgiLeavesPart() {
+  const { spawn } = require('child_process');
+  const NAME_ = 'zzleaves';
+  const SIBLING = 'KEY-SIBLING';
+  const where = path.join(TREE, 'spirit', 'state', 'environment.json');
+  const dir = path.join(TREE, 'spirit', 'app', NAME_);
+  const kids = [];
+  const stand = { server: null, port: 0, asked: [], answered: [], was: null };
+  test.after(function () {
+    kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
+    try { if (stand.server) stand.server.close(); } catch (e) {  }
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {  }
+    try { if (stand.was === null) fs.rmSync(where, { force: true }); else fs.writeFileSync(where, stand.was); } catch (e) {  }
+  });
+  const plant = function () {
+    fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'z', label: NAME_, intrinsic: false }));
+    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['go'] };\n");
+    fs.writeFileSync(path.join(dir, 'go.json'), JSON.stringify({ description: 'go', request: {}, reply: {} }));
+    fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), "'use strict';\nrequire('../../../script.js');\nconst S = spirit.requireScript('spirit/server/app/script.js');\n" +
+      "S.serve({ go: { handler: function () { S.publish({ zz: 'one' }); S.publish({ zz: 'two' }); return {}; } } }, {});\n");
+  };
+  const standUp = function () {
+    return new Promise(function (resolve) {
+      try { stand.was = fs.readFileSync(where, 'utf8'); } catch (e) { stand.was = null; }
+      stand.server = http.createServer(function (req, res) {
+        let text = '';
+        req.on('data', function (c) { text += c; });
+        req.on('end', function () {
+          stand.asked.push(text);
+          setTimeout(function () {
+            stand.answered.push(text);
+            res.writeHead(200, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ id: idOf(NAME_), kind: 'server', status: 'running', createdAt: 1, updatedAt: 1, log: [], data: {} }));
+          }, 500);
+        });
+      });
+      stand.server.listen(0, '127.0.0.1', function () {
+        stand.port = stand.server.address().port;
+        fs.mkdirSync(path.dirname(where), { recursive: true });
+        fs.writeFileSync(where, JSON.stringify({ PORT: stand.port }));
+        resolve();
+      });
+    });
+  };
+  const start = function (remembered) {
+    const pipe = LOADER.requireScript('spirit/app/adapter/script.js').pipePathFor(path.dirname(path.dirname(TREE)), 'spirit/app/' + NAME_, process.platform);
+    if (process.platform !== 'win32') { fs.mkdirSync(path.dirname(pipe), { recursive: true }); try { fs.rmSync(pipe, { force: true }); } catch (e) {  } }
+    const home = ownTemp('leaves');
+    fs.mkdirSync(path.join(home, 'data'), { recursive: true });
+    if (remembered) fs.writeFileSync(path.join(home, 'remote.json'), JSON.stringify(remembered));
+    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME_, 'cgi', 'script.js'), '--pipe', pipe, '--state', path.join(home, 'data')], { cwd: TREE, stdio: 'ignore', env: Object.assign({}, process.env, { SPIRIT_JOB_ID: idOf(NAME_) }) });
+    kids.push(kid);
+    const run = { pipe: pipe, code: null, answeredAtExit: [] };
+    kid.on('exit', function (code) { run.code = code; run.answeredAtExit = stand.answered.slice(); });
+    return run;
+  };
+  const ask = function (run, body, headers) {
+    return new Promise(function (resolve) {
+      const r = http.request({ socketPath: run.pipe, path: '/', method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers || {}) }, function (res) {
+        let text = '';
+        res.on('data', function (c) { text += c; });
+        res.on('end', function () { resolve(res.statusCode); });
+      });
+      r.on('error', function () { resolve(0); });
+      r.end(JSON.stringify(body));
+    });
+  };
+  const answered = async function (run, body, headers) {
+    for (let i = 0; i < 80; i += 1) {
+      const status = await ask(run, body, headers);
+      if (status !== 0 || run.code !== null) return status;
+      await tick(100);
+    }
+    return 0;
+  };
+  const left = async function (run) { for (let i = 0; i < 100 && run.code === null; i += 1) await tick(100); return run.code === 0; };
+  const carried = function (list, word) { return list.some(function (b) { return b.indexOf(word) !== -1; }); };
+  test.run('a cgi leaves by itself, and only once what it published has reached its node', 0.6, async function () {
+    plant();
+    await standUp();
+    const run = start(null);
+    if ((await answered(run, { go: {} })) !== 200) return false;
+    return (await left(run)) && carried(run.answeredAtExit, '"one"') && carried(run.answeredAtExit, '"two"');
+  }, test.limit.long, { why: 'it starts a planted cgi beside a slow stand-in node' });
+  test.run('in client mode a cgi hands its pages what its sibling pushes before it leaves', 0.6, async function () {
+    if (!stand.server) return false;
+    const run = start({ current: SIBLING, known: [{ key: SIBLING, label: 'sibling' }] });
+    const bundle = JSON.stringify([{ run: 'r1', n: 1, row: { zz: 'from-sibling' } }]);
+    if ((await answered(run, { listener: { json: bundle } }, { 'X-Spirit-Caller': SIBLING })) !== 200) return false;
+    return (await left(run)) && carried(run.answeredAtExit, 'from-sibling');
+  }, test.limit.long, { why: 'it starts a planted cgi beside a slow stand-in node' });
+}
 
 if (CHILD) {
   child(CHILD).catch(function () { process.stdout.write('RESULT ' + JSON.stringify({}) + '\n'); process.exit(1); });
@@ -1251,4 +1346,5 @@ if (CHILD) {
   ownPart();
   stateCachePart();
   sharedVerbsPart();
+  cgiLeavesPart();
 }
