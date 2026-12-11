@@ -161,7 +161,7 @@ function writeTestState(out, platform, commit) {
   const top = Object.keys(byScript).map(function (k) { return byScript[k]; })
     .sort(function (a, b) { return b.worst.severity - a.worst.severity || b.count - a.count; }).slice(0, 10);
   const md = ['# Test state: ' + platform, '']
-    .concat(top.map(function (b) { return '- `' + b.script + '`: ' + b.count + ' reds, the worst `' + b.worst.suite + '` ' + b.worst.title + ' (severity ' + b.worst.severity + ')'; }))
+    .concat(top.map(function (b) { return '- `' + b.script + '`: ' + b.count + ' reds, the worst `' + b.worst.suite + '` ' + b.worst.title + ' (severity ' + b.worst.severity.toFixed(2) + ')'; }))
     .concat(top.length ? [''] : [])
     .concat([
     '**Written ' + README.dayOf(report.measuredAt) + onNode() + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
@@ -169,7 +169,7 @@ function writeTestState(out, platform, commit) {
     .concat(['', '## Cognitive', '', 'A model\'s gaps in the documentation, not failing tests; they are not counted above.', ''])
     .concat(cognitiveTables(cognitive))
     .concat(['', '## Red', ''])
-    .concat(reds.length ? reds.map(function (r) { return '- ❌ `' + r.script + '` `' + r.suite + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
+    .concat(reds.length ? reds.map(function (r) { return '- ❌ `' + r.script + '` `' + r.suite + '` ' + r.title + ' (severity ' + r.severity.toFixed(2) + ')'; }) : ['none'])
     .concat(['']));
   fs.writeFileSync(path.join(out, 'testState.md'), md.join('\n'));
   writeSuiteDocs(out, report);
