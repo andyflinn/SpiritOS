@@ -36,7 +36,7 @@ test.run('its run.json takes script, a scriptSelect (empty for all), and answers
 test.run('its complain.json takes script, a script, and answer, an agentReply, and answers nothing', 0.4, function () {
   const j = json(DIR + '/complain.json');
   return (!!j && typeof j.description === 'string' && !!j.description.trim() &&
-    JSON.stringify(j.request) === '{"script":"spirit/type/string/script/script.js","answer":"spirit/type/object/agentReply/script.js"}' && JSON.stringify(j.reply || {}) === '{}') || false;
+    JSON.stringify(j.request) === '{"script":"spirit/type/string/file/script/script.js","answer":"spirit/type/object/agentReply/script.js"}' && JSON.stringify(j.reply || {}) === '{}') || false;
 }, test.limit.quick);
 test.run('its job file, cognitive/job/identifyDocStaleness.json, is a cognitiveJob and its prompt names @script, @test and @doc', 0.4, function () {
   const j = json(JOBFILE);

@@ -28,11 +28,11 @@ test.run('isValid throws an error for a json file, a test script, "../up.js", a 
 }, test.limit.quick);
 test.run('its description says empty for all, then the description of its sibling', 0.2, function () {
   if (!T) return false;
-  const sib = LOADER.requireScript('spirit/type/string/script/script.js');
+  const sib = LOADER.requireScript('spirit/type/string/file/script/script.js');
   return T.ruleDescription() === 'empty for all, else ' + sib.ruleDescription() || false;
 }, test.limit.quick);
 test.run('its face is the one of its sibling, the script selector that exists', 0.2, function () {
   if (!T) return false;
-  const sib = LOADER.requireScript('spirit/type/string/script/script.js');
+  const sib = LOADER.requireScript('spirit/type/string/file/script/script.js');
   return (typeof T.face === 'string' && T.face === sib.face && T.face === 'spirit/element/search/script/script.js') || false;
 }, test.limit.quick);
