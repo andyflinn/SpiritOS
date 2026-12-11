@@ -437,3 +437,14 @@ again. Owed here: a world with a local bare origin (the lab's repo has none, so 
 
 Andy, *"all, go."* on stopping testicle's run when publishData switches it to manual. A run testicle started itself ends when
 the preference turns interactive, is not started again while interactive, and runs once testicle is back in auto.
+
+## runAll (goal/G49.60 issue 3)
+
+Andy's box: *"new verb runAll … produces a full run of all mechanical tests, fastest first, slowest last … results in a stored object in testicle's state data: runAllResults.json … runAll will cancel/abort any currently running tests, mark every suite as needs running, and then run the whole thing"*, and the file *"stores for the last 10 runs"* the suites (run, red, green), the tests (run, red, green), the hangs and crashes, and the duration. Judged on the same three fakes:
+
+- `runAll.json` sits beside `run.json`, and the verb is served.
+- Asked with nothing changed, each own suite runs again.
+- The own suites run in the order of their last times, quickest first. The fakes are given 0, 300 and 600 ms.
+- Asked while a run goes on, that run's process is ended and the suite runs again whole.
+- A finished runAll is in `data/runAllResults.json`, a list of runs oldest first, each `{suites:{run,red,green}, tests:{run,red,green}, hangs, crashes, ms}`: the names `hangs`, `crashes` and `ms` and the order are this test's reading of the box, to be corrected if the build names them otherwise.
+- Past ten runs the oldest is dropped.

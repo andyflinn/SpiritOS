@@ -1322,3 +1322,83 @@ test.run('due answers a script deeper under a test folder, a rule module, and ne
   const keys = await dueFor('zz a title for the rule module');
   return (!!keys && keys.indexOf(deep) !== -1 && keys.indexOf(own) === -1 && keys.indexOf(NONES) === -1) || false;
 }, test.limit.long, { why: 'the tree is scanned and a node is asked' });
+const RALL = path.join('spirit', 'state', 'app', 'testicle', 'data', 'runAllResults.json');
+const resultsOf = function () { try { return JSON.parse(fs.readFileSync(path.join(s.run, RALL), 'utf8')); } catch (e) { return null; } };
+const isPidAlive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const OWNS = [NONES, BRS, NDS];
+const RA = {};
+test.run('runAll.json, the verb\'s description, sits beside run.json in testicle\'s folder and names a description', 0.4, function () {
+  try { const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'runAll.json'), 'utf8')); return typeof d.description === 'string' && d.description.length > 0; } catch (e) { return false; }
+}, test.limit.quick);
+test.run('runAll is a verb testicle serves: it is not refused as a verb it has not', 0.6, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(30000);
+  const r = await ask('runAll', {});
+  RA.first = r;
+  await idle(60000);
+  return r.status === 200 || false;
+}, test.limit.long, { why: 'it asks for a full run and waits for the end' });
+test.run('runAll marks every suite as needing running: each of the three own suites runs again though nothing changed', 0.8, async function () {
+  if (!up()) return false;
+  await idle(30000);
+  const from = runlog().length;
+  await ask('runAll', {});
+  const ran = await until(function () { return Promise.resolve(OWNS.every(function (o) { return starts(from).some(function (l) { return l.suite === o; }); })); }, 60000);
+  await idle(60000);
+  return !!ran;
+}, test.limit.long, { why: 'it runs everything and waits for the end' });
+test.run('runAll runs the own suites fastest first: the quickest of last time first, the slowest last', 0.8, async function () {
+  if (!up()) return false;
+  say(NONES, { tests: [{ title: 'none takes longest', outcome: 'slow', ms: 600 }] });
+  say(BRS, { tests: [{ title: 'browser takes a while', outcome: 'slow', ms: 300 }] });
+  say(NDS, { tests: [{ title: 'node is quick', outcome: 'green' }] });
+  await idle(30000);
+  for (const o of [[NONE, NONES], [BR, BRS], [ND, NDS]]) { await press(o[0], o[1]); await idle(30000); }
+  const from = runlog().length;
+  await ask('runAll', {});
+  await until(function () { return Promise.resolve(OWNS.every(function (o) { return starts(from).some(function (l) { return l.suite === o; }); })); }, 60000);
+  await idle(60000);
+  const order = [];
+  starts(from).forEach(function (l) { if (OWNS.indexOf(l.suite) !== -1 && order.indexOf(l.suite) === -1) order.push(l.suite); });
+  return order.join() === [NDS, BRS, NONES].join();
+}, test.limit.long, { why: 'it times three suites, runs them all and waits for the end' });
+test.run('runAll asked while a run goes on ends that run\'s process, and the whole run follows', 0.8, async function () {
+  if (!up()) return false;
+  say(NONES, { tests: [{ title: 'none is slow so a run is on', outcome: 'slow', ms: 900 }] });
+  await idle(30000);
+  const from = runlog().length;
+  await press(NONE, NONES);
+  const on = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NONES; })); }, 20000);
+  const pid = on ? starts(from).filter(function (l) { return l.suite === NONES; })[0].pid : 0;
+  await ask('runAll', {});
+  const ended = !!pid && await until(function () { return Promise.resolve(!isPidAlive(pid)); }, 10000);
+  const again = await until(function () { return Promise.resolve(starts(from).filter(function (l) { return l.suite === NONES; }).length >= 2); }, 60000);
+  await idle(60000);
+  return (!!on && !!ended && !!again) || false;
+}, test.limit.long, { why: 'it starts a slow run, asks for runAll in the middle and waits for the end' });
+test.run('a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms', 0.8, async function () {
+  if (!up()) return false;
+  await idle(30000);
+  say(NONES, { tests: [{ title: 'none answers for the results', outcome: 'green' }] });
+  say(BRS, { tests: [{ title: 'browser answers for the results', outcome: 'red' }] });
+  await ask('runAll', {});
+  await idle(60000);
+  const all = resultsOf();
+  const last = Array.isArray(all) && all.length ? all[all.length - 1] : null;
+  const counts = function (o) { return !!o && ['run', 'red', 'green'].every(function (k) { return Number.isInteger(o[k]) && o[k] >= 0; }); };
+  RA.shape = !!last && counts(last.suites) && counts(last.tests) && Number.isInteger(last.hangs) && Number.isInteger(last.crashes) && typeof last.ms === 'number' && last.ms > 0;
+  return !!RA.shape;
+}, test.limit.long, { why: 'it runs everything with one red and waits for the end' });
+test.run('runAllResults.json keeps the last ten runs: past ten, the oldest is gone', 0.8, async function () {
+  if (!up()) return false;
+  await idle(30000);
+  const seeded = [];
+  for (let i = 1; i <= 10; i++) seeded.push({ suites: { run: i, red: 0, green: i }, tests: { run: i, red: 0, green: i }, hangs: 0, crashes: 0, ms: i });
+  fs.writeFileSync(path.join(s.run, RALL), JSON.stringify(seeded));
+  await ask('runAll', {});
+  await idle(60000);
+  const all = resultsOf();
+  const kept = Array.isArray(all) ? all.filter(function (r) { return r && r.tests && r.tests.run >= 1 && r.tests.run <= 10 && r.ms <= 10; }).length : -1;
+  return (Array.isArray(all) && all.length === 10 && kept === 9) || false;
+}, test.limit.long, { why: 'it seeds ten runs, runs one more and waits for the end' });
