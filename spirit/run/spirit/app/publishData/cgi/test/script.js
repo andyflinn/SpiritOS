@@ -656,15 +656,30 @@ test.run('testState.md starts with a table of the ten files with the most severe
   const want = redFiles().slice(0, 10).map(function (b) { return b.script; }).sort();
   return (redFiles().length > 10 && String(topRows().map(fileIn).sort()) === String(want) && bySeverity(topRows())) || false;
 }, test.limit.quick);
-test.run('the table under "## Red" has the other files, none of the top ten again, the most severe first', 0.6, function () {
+const redsNotOnTop = function () {
+  return redFiles().reduce(function (all, b, i) {
+    const worst = i < 10 ? b.reds.filter(function (x) { return Number(x.severity) === b.max; })[0] : null;
+    return all.concat(b.reds.filter(function (x) { return x !== worst; }));
+  }, []);
+};
+const redKeyOf = function (l) {
+  const c = cellsIn(l);
+  const rest = c.slice(3).join(' ');
+  const got = ((ts && ts.reds) || []).filter(function (x) { return x.script === fileIn(l) && Number(c[2]) === Number(Number(x.severity).toFixed(2)) && rest.indexOf(x.suite) !== -1 && rest.indexOf(x.title) !== -1; })[0];
+  return got ? got.script + '|' + got.suite + '|' + got.title : '';
+};
+test.run('a row of the top table reads ❌, file, reds, highest severity, then its worst check by suite and title', 0.4, function () {
   if (!ts || !tsmd) return false;
-  const want = redFiles().slice(10).map(function (b) { return b.script; }).sort();
-  return (want.length > 0 && String(restRows().map(fileIn).sort()) === String(want) && bySeverity(restRows())) || false;
+  return (topRows().length === 10 && topRows().every(rightRow)) || false;
 }, test.limit.quick);
-test.run('a row of either red table reads ❌, file, reds, highest severity, then its worst check by suite and title', 0.4, function () {
+test.run('the table under "## Red" has one row for every red but the ten shown on top: ❌, file, severity, suite and title', 0.6, function () {
   if (!ts || !tsmd) return false;
-  const rows = topRows().concat(restRows());
-  return (rows.length === redFiles().length && rows.every(rightRow)) || false;
+  const want = redsNotOnTop().map(function (x) { return x.script + '|' + x.suite + '|' + x.title; }).sort();
+  return (want.length > 0 && String(restRows().map(redKeyOf).sort()) === String(want)) || false;
+}, test.limit.quick);
+test.run('the table under "## Red" lists the most severe first', 0.4, function () {
+  const rows = restRows();
+  return (rows.length > 1 && rows.every(function (l, i) { return i === 0 || Number(cellsIn(rows[i - 1])[2]) >= Number(cellsIn(l)[2]); })) || false;
 }, test.limit.quick);
 test.run('run with --only packets, publishData runs no harness', 0.2, function () {
   if (!WR.ready) return false;

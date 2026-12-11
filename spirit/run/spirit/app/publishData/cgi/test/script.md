@@ -244,6 +244,7 @@ required. Then: *"the current for will suffice"*: spirit/time's present forms se
 
 Andy: *"sort the cognitive table newest first"*; *"the red table on top and at the bottom, use the same formatting concept,
 those two tables sorted by severity, where the bottom one does NOT repeas the 10 most severe ones."* The reading, agreed with
-claude-windows: both red tables have one row per file, `❌ | file | reds | highest severity | worst check (suite and title) |
-checked`; the top one the ten files with the most severe reds, the one under `## Red` every other file. testState.json is
+claude-windows: the top table has one row per file, the ten files with the most severe reds,
+`❌ | file | reds | highest severity | worst check (suite and title) | checked`; the one under `## Red` has one row per red,
+`❌ | file | severity | red (suite and title) | checked`, every red but the ten shown on top, so none drops off the page. testState.json is
 unchanged.
