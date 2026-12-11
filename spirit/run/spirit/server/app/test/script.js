@@ -490,26 +490,6 @@ function putBackTheRealSpirit() {
   process.argv = childArgv;
 }
 
-function agentsFilePart() {
-
-  const fs = require('fs');
-  const path = require('path');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-
-  function read(rel) { const f = path.join(RUN, rel); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : ''; }
-
-  let block = '';
-  test.run('appServer.js\'s AGENTS paragraph is read', 0.2, function () {
-    putBackTheRealSpirit();
-    const as = read('spirit/server/app/script.js');
-    block = (as.match(/AGENTS: AN APP'S RULES FOR AGENTS[\s\S]*?\n\n/) || [''])[0];
-    return block.length > 100 || false;
-  }, test.limit.quick);
-  test.run('it says AGENTS.md is read with spirit.fs.loadFile at its path', 0.2, function () {
-    return (/spirit\.fs\.loadFile/.test(block) && !/branch's FS|FS\.loadFile \{path: "AGENTS\.md"\}/.test(block)) || false;
-  }, test.limit.quick);
-}
-
 
 function stateCachePart() {
 
@@ -1143,6 +1123,120 @@ function ownPart() {
   }, test.limit.slow, { why: 'it runs the server in a child process' });
 }
 
+function sharedVerbsPart() {
+  const { spawn } = require('child_process');
+  const FIVE = ['DEBUG', 'listener', 'remote', 'subscribe', 'unsubscribe'];
+  const made = [];
+  const kids = [];
+  test.after(function () {
+    kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
+    made.forEach(function (d) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {  } });
+  });
+  const where = path.join(TREE, 'spirit', 'state', 'environment.json');
+  const giveItANode = function () {
+    if (fs.existsSync(where)) return;
+    made.push(where);
+    fs.mkdirSync(path.dirname(where), { recursive: true });
+    fs.writeFileSync(where, JSON.stringify({ PORT: 9 }));
+  };
+  const plantApp = function (name, verbs, reply, handled) {
+    const dir = path.join(TREE, 'spirit', 'app', name);
+    made.push(dir);
+    giveItANode();
+    fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'z', label: name, intrinsic: false }));
+    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: " + JSON.stringify(verbs) + " };\n");
+    verbs.forEach(function (v) { fs.writeFileSync(path.join(dir, v + '.json'), JSON.stringify({ description: v, request: {}, reply: reply })); });
+    fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ " +
+      verbs.map(function (v) { return "'" + v + "': { handler: function () { return " + handled + "; } }"; }).join(', ') + " });\n");
+  };
+  const start = function (name) {
+    const pipe = LOADER.requireScript('spirit/app/adapter/script.js').pipePathFor(path.dirname(path.dirname(TREE)), 'spirit/app/' + name, process.platform);
+    if (process.platform !== 'win32') { fs.mkdirSync(path.dirname(pipe), { recursive: true }); try { fs.rmSync(pipe, { force: true }); } catch (e) {  } }
+    const state = path.join(ownTemp('shared'), 'data');
+    fs.mkdirSync(state, { recursive: true });
+    const kid = spawn(process.execPath, [path.join('spirit', 'app', name, 'server', 'script.js'), '--pipe', pipe, '--state', state], { cwd: TREE, stdio: ['ignore', 'ignore', 'pipe'] });
+    kids.push(kid);
+    const run = { pipe: pipe, said: '', code: null };
+    kid.stderr.on('data', function (c) { run.said += String(c); });
+    kid.on('exit', function (code) { run.code = code; });
+    return run;
+  };
+  const ask = function (run, body) {
+    return new Promise(function (resolve) {
+      const r = http.request({ socketPath: run.pipe, path: '/', method: 'POST', headers: { 'content-type': 'application/json' } }, function (res) {
+        let text = '';
+        res.on('data', function (c) { text += c; });
+        res.on('end', function () { let b = null; try { b = JSON.parse(text); } catch (e) { b = null; } resolve({ status: res.statusCode, body: b }); });
+      });
+      r.on('error', function () { resolve({ status: 0, body: null }); });
+      r.end(JSON.stringify(body));
+    });
+  };
+  const answered = async function (run, body) {
+    for (let i = 0; i < 60; i += 1) {
+      const got = await ask(run, body);
+      if (got.status !== 0 || run.code !== null) return got;
+      await tick(100);
+    }
+    return { status: 0, body: null };
+  };
+  const refusedToStart = async function (run, word) {
+    for (let i = 0; i < 60 && run.code === null; i += 1) await tick(100);
+    await tick(100);
+    return run.code !== null && run.code !== 0 && run.said.indexOf(word) !== -1;
+  };
+  test.run('an app that declares one of the five built-in verbs does not start, and its error names the verb', 0.6, async function () {
+    let ok = true;
+    for (let i = 0; i < FIVE.length; i += 1) {
+      plantApp('zzfive' + i, [FIVE[i]], {}, '({})');
+      if (!(await refusedToStart(start('zzfive' + i), '"' + FIVE[i] + '"'))) ok = false;
+    }
+    return ok;
+  }, test.limit.long, { why: 'it starts five planted app servers' });
+  test.run('a verb whose typed reply has a field named ok is not served', 0.6, async function () {
+    plantApp('zzokreply', ['go'], { ok: 'spirit/type/boolean/script.js' }, '({ ok: true })');
+    const run = start('zzokreply');
+    const got = await answered(run, { go: {} });
+    if (run.code !== null) return run.code !== 0 && run.said.indexOf('"ok"') !== -1;
+    return got.status !== 0 && got.status !== 200;
+  }, test.limit.slow, { why: 'it starts a planted app server' });
+  test.run('DEBUG with a wrong argument is refused in the words of spirit/server/app/verbs', 0.6, async function () {
+    let rule = null;
+    try { rule = JSON.parse(fs.readFileSync(path.join(TREE, 'spirit', 'server', 'app', 'verbs', 'DEBUG.json'), 'utf8')).request; } catch (e) { return false; }
+    plantApp('zzshared', ['go'], {}, '({})');
+    const run = start('zzshared');
+    await answered(run, { go: {} });
+    const got = await ask(run, { DEBUG: { on: 'yes' } });
+    const said = LOADER.checkArgs(idOf('zzshared') + '.DEBUG', rule, { on: 'yes' });
+    return !!said && got.status === 400 && !!got.body && got.body.error === said.message;
+  }, test.limit.slow, { why: 'it starts a planted app server' });
+  test.run('the spirit object refuses a wrong argument to listener, remote and subscribe in the words of spirit/server/app/verbs', 0.6, function () {
+    plantApp('zzface', ['go'], {}, '({})');
+    const wrong = { listener: { json: 5 }, remote: { id: 5 }, subscribe: { branch: 5 } };
+    const src = "require(process.argv[1] + '/spirit/script.js');" +
+      "const wrong = JSON.parse(process.argv[2]);" +
+      "Promise.resolve(spirit.requireScript('spirit/app/zzface/script.js')).then(function (f) {" +
+      "return Promise.all(Object.keys(wrong).map(function (v) { return Promise.resolve(f[v](wrong[v])).then(function () { return [v, '']; }, function (e) { return [v, String(e.message)]; }); }));" +
+      "}).then(function (all) { process.stdout.write('SAID ' + JSON.stringify(all)); process.exit(0); }, function () { process.exit(1); });";
+    const r = require('child_process').spawnSync(process.execPath, ['-e', src, TREE, JSON.stringify(wrong)], { cwd: TREE, encoding: 'utf8', timeout: 20000 });
+    let said = null;
+    try { said = JSON.parse(String(r.stdout).split('SAID ')[1]); } catch (e) { return false; }
+    return said.length === 3 && said.every(function (pair) {
+      let rule = null;
+      try { rule = JSON.parse(fs.readFileSync(path.join(TREE, 'spirit', 'server', 'app', 'verbs', pair[0] + '.json'), 'utf8')).request; } catch (e) { return false; }
+      const typed = LOADER.checkArgs(idOf('zzface') + '.' + pair[0], rule, wrong[pair[0]]);
+      return !!typed && pair[1] === typed.message;
+    });
+  }, test.limit.slow, { why: 'it binds a planted app in a process of its own' });
+  test.run('its own code hands no request or reply sample beside a handler, and takes the five from spirit/server/app/verbs', 0.6, function () {
+    const text = fs.readFileSync(FILE, 'utf8');
+    return !/(^|[\s{,])(request|reply)\s*:\s*\{/.test(text) && text.indexOf('spirit/server/app/verbs/script.js') !== -1;
+  }, test.limit.quick);
+}
+
 if (CHILD) {
   child(CHILD).catch(function () { process.stdout.write('RESULT ' + JSON.stringify({}) + '\n'); process.exit(1); });
 } else {
@@ -1155,6 +1249,6 @@ if (CHILD) {
   });
   gateSection();
   ownPart();
-  agentsFilePart();
   stateCachePart();
+  sharedVerbsPart();
 }

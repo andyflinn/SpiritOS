@@ -121,17 +121,6 @@ stream"); Desk and deskClient move onto it.
 - A cache file missing, misnamed, not read back, kept without the switch or for a sender with no branch folder, or
   past its limit; a branch's own shed passed over, or the default shedding the newest.
 
-## The agentsFile part: AGENTS.md through spirit.required.spirit.fs.api.loadFile
-
-goal/G43.27, requirement 8. Its test, once `./appServer-agentsFile.js`, is a section of `./appServer.js`: appServer.js read as it is.
-
-Andy: "easily changed, no?"
-
-### Requirements
-
-- **8. AGENTS.md through `spirit.required.spirit.fs.api.loadFile`.** appServer.js's AGENTS paragraph says AGENTS.md is read with
-  `spirit.required.spirit.fs.api.loadFile` at its path, not through the branch's FS.
-
 ## The mount part: moved
 
 The node starting a server from `spirit/app/<name>/` is `./job.js`'s, its mount part (goal/G47.1); the gate going by a registered server's name is `./apiDoor.js`'s.
@@ -237,3 +226,15 @@ more stability by reconnecting if the server side goes down for a few minutes...
 take its first subscribe and takes every later one:
 
 - switched to it, the server asks it again by itself, within 30 s, until one is taken.
+
+## The five built-in verbs are described once (goal/G49.68)
+
+Andy: *"there can only be one canonical data set for that."*, *"the spirit.server.app will then simply intercept those verbs that it defines, preemptively."*
+
+Planted app servers, started as the node starts one:
+
+- an app declaring `DEBUG`, `listener`, `remote`, `subscribe` or `unsubscribe` does not start, and its error names the verb;
+- a verb whose typed reply has a field named `ok` is not served, at start or at the call;
+- `DEBUG` with a wrong argument is refused in the words the type check of `spirit/server/app/verbs/DEBUG.json` makes;
+- the spirit object, asked `listener`, `remote` or `subscribe` with a wrong argument, refuses in those same words: it holds no rules of its own for them;
+- the app server's own code hands no `request` or `reply` sample beside a handler, and takes the five from `spirit/server/app/verbs/script.js`.

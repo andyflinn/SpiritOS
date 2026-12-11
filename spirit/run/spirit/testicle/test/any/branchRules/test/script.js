@@ -28,6 +28,17 @@ const NEW_BREAKS = 'spirit/app/zznewbreaks';
 });
 plant(NEW_KEEPS + '/stop.json', JSON.stringify({ description: 'Stop.', request: {} }));
 plant(NEW_KEEPS + '/AGENTS.md', '# zznewkeeps\n\nIts rules for agents.\n');
+const APP_KEEPS = 'spirit/app/zzcgikeeps';
+const APP_BREAKS = 'spirit/app/zzcgibreaks';
+[APP_KEEPS, APP_BREAKS].forEach(function (d) {
+  plant(d + '/manifest.json', JSON.stringify({ icon: 'c', label: 'Cgi', intrinsic: false }));
+  plant(d + '/cgi/script.js', "'use strict';\n");
+  plant(d + '/go.json', JSON.stringify({ description: 'Go.', request: {} }));
+});
+plant(APP_KEEPS + '/script.js', "'use strict';\nif (typeof require !== 'function') window.spirit.requireScript('spirit/server/app/verbs/script.js');\nmodule.exports = { verbs: ['go'] };\n");
+plant(APP_KEEPS + '/engine/script.js', "'use strict';\nappServer.publish({});\n");
+plant(APP_BREAKS + '/script.js', "'use strict';\nmodule.exports = { verbs: ['go', 'subscribe'] };\n");
+plant(APP_BREAKS + '/engine/script.js', "'use strict';\nspirit.eventStream.publish({});\n");
 const GIT = { made: false };
 try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
@@ -72,6 +83,18 @@ test.run('a folder of the old format with its <name>.json alone and no interface
 test.run('a new-shape app with a verb in its script.js and no <verb>.json is red', 0.4, async function () {
   return (await verdict(NEW_BREAKS, VERB_FILES)) === false;
 }, test.limit.quick);
+
+const REQUIRES = 'an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js';
+const NONE_OF_FIVE = 'it declares none of the five verbs spirit/server/app/verbs describes';
+const THROUGH = 'it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own';
+[[REQUIRES, 'requires the shared verbs'], [NONE_OF_FIVE, 'declares none of the five'], [THROUGH, 'publishes through the app server']].forEach(function (pair) {
+  test.run('a planted cgi app that ' + pair[1] + ' keeps that rule', 0.4, async function () {
+    return (await verdict(APP_KEEPS, pair[0])) === true;
+  }, test.limit.quick);
+  test.run('a planted cgi app that breaks it is red: ' + pair[1], 0.4, async function () {
+    return (await verdict(APP_BREAKS, pair[0])) === false;
+  }, test.limit.quick);
+});
 
 {
   const http = require('http');
@@ -226,8 +249,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
   }, test.limit.long, { why: 'it runs the node runner on the drifted copy' });
 
   const ONE_TITLES = ['each verb\'s <verb>.json describes its request and its reply, every field by a type path',
-    'its script.js lists its verbs by name alone: a verb\'s request and reply are described in its <verb>.json',
-    'its server code hands no request or reply beside a handler: a verb\'s <verb>.json is the one place'];
+    'its script.js lists its verbs by name alone: a verb\'s request and reply are described in its <verb>.json'];
   const ZZ_ONE = {
     'script.js': "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zznewshape/client/script.js'); else window.spirit.requireScript('spirit/zznewshape/client/script.js');\nmodule.exports = { verbs: ['ping'] };\n",
     'ping.json': JSON.stringify({ description: 'Ping.', request: { word: 'spirit/type/string/word/script.js' }, reply: { said: 'spirit/type/string/word/script.js' } }),
@@ -235,7 +257,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
   };
   const COPY4 = { run: '' };
   test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE + '4'), { recursive: true, force: true }); } catch (e) {  } });
-  test.run('judged against that node, the planted branch with copies of its ping\'s arguments and no reply described breaks the three one-place rules', 0.6, async function () {
+  test.run('judged against that node, the planted branch with copies of its ping\'s arguments and no reply described breaks the two one-place rules', 0.6, async function () {
     if (!H.base || !COPY.run) return false;
     const out = await runAlone(COPY.run);
     return ONE_TITLES.every(function (t) { return said(out, t) === false; }) || false;
@@ -249,7 +271,7 @@ test.run('a new-shape app with a verb in its script.js and no <verb>.json is red
     execFileSync('git', ['add', '-A'], { cwd: root4, stdio: 'ignore' });
     return fs.readFileSync(path.join(COPY4.run, 'spirit', 'zznewshape', 'ping.json'), 'utf8') === ZZ_ONE['ping.json'] || false;
   }, test.limit.long, { why: 'it copies the planted tree' });
-  test.run('judged against that node, that copy keeps the three one-place rules', 0.6, async function () {
+  test.run('judged against that node, that copy keeps the two one-place rules', 0.6, async function () {
     if (!H.base || !COPY4.run) return false;
     const out = await runAlone(COPY4.run);
     return ONE_TITLES.every(function (t) { return said(out, t) === true; }) || false;

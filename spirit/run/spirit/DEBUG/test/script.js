@@ -371,6 +371,12 @@ test.run('every verb of its api has garbage of its own', 0.2, async function () 
   return (verbs.length && !unasked.length) ? true : false;
 }, test.limit.quick);
 
+test.run('the node\'s list of verbs shows the built-in DEBUG, listener, remote and subscribe with their arguments', 0.6, async function () {
+  if (!node || !node.up) return false;
+  const given = function (v, key) { return Array.isArray(list) && list.some(function (e) { return e && e.call === TESTICLE + '.' + v && !!e.args && typeof e.args === 'object' && Object.prototype.hasOwnProperty.call(e.args, key); }); };
+  return (given('DEBUG', 'on') && given('listener', 'json') && given('remote', 'id') && given('subscribe', 'branch')) ? true : false;
+}, test.limit.quick);
+
 test.run('each entry that breaks the shape is refused with a code: a 4xx, never accepted, a 5xx or a handler failed', 0.8, async function () {
   if (!node || !node.up) return false;
   tree = ((await SPIRIT.requireScript('spirit/app/testicle/script.js')) || {}).verbs || {};

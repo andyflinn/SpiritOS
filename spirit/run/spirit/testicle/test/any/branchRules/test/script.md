@@ -11,6 +11,20 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 - On it, a folder of the old format, its own `<name>.json` naming a `kind` or none, is no branch: the old manifest rule
   (*"its manifest has no kind or operated: the node operates the server"*) judges neither (goal/G49.38).
 
+## An app's server speaks through spirit/server/app (goal/G49.68)
+
+Andy: *"a general app branch test for servers must assert that a <app-branch>/script.js does a spirit require of that pecise module."*, *"make sure that this remote standard for cgi and server apps is asserted."*
+
+Judged on every app folder with a manifest and a server or cgi script, a nested one included:
+
+- its script.js does a spirit require of `spirit/server/app/verbs/script.js`;
+- it declares none of `DEBUG`, `listener`, `subscribe`, `unsubscribe`, `remote`, and holds no .json for one;
+- none of its node-side scripts publishes to the event stream itself or loads the job report module: what it sends its pages goes through spirit/server/app.
+
+A planted cgi app keeping the three is green; one breaking them is red.
+
+The check that searched server code for a `request:` or `reply:` beside a handler is gone: the app server accepts no such sample.
+
 ## The branch part uses the node its run is handed
 
 goal/G47.1; folded here from the old spirit-sibling-general test of spirit/test (goal/G49.27: one test file per module). It runs the runner, the old -general runner of spirit/test/, and stands here because the part being run is this module's. Andy: *"are the tests not ordered in the general test so that all tests requiring a scratch node can use the same one?"*, then *"fix it, with red and code"*. Handed a list, the runner runs every part once a script; its branch part booted a node of its own for each.
@@ -182,11 +196,10 @@ part is obviously the json format for both sides of verbs"*.
 - **Each verb's `<verb>.json` describes its request and its reply**, every field by a type path; a field holding fields is an
   object of them, a list of rows a list of one such object.
 - **No other file holds a copy**: the branch's `script.js` lists its verbs by name, a list of words (a page function's own argument
-  check, or a manifest's, is no verb's); its server code (`server/script.js`,
-  `engine/script.js`, `cgi/script.js`) hands no `request` or `reply` beside a handler.
+  check, or a manifest's, is no verb's). The app server accepts no sample beside a handler (goal/G49.68), so no rule searches server code for one.
 
 #### What its test must try to break
 
 The planted `spirit/zznewshape/` as it stands, its ping's arguments in its `script.js` and server code as well as in `ping.json`
-and no reply described, breaks all three; a copy where `ping.json` alone describes the request and the reply, its `script.js`
-naming the verb alone (`verbs: ['ping']`) and its server code handing a handler only, keeps all three.
+and no reply described, breaks both; a copy where `ping.json` alone describes the request and the reply, its `script.js`
+naming the verb alone (`verbs: ['ping']`) keeps both.

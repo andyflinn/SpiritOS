@@ -37,9 +37,13 @@ const ALL = (function () {
 }());
 const handed = ARGS[0] ? String(ARGS[0]).replace(/^\.\//, '').replace(/^spirit\/run\//, '').replace(/\/$/, '') : '';
 const home = handed ? ALL.filter(function (b) { return handed === b.dir || path.posix.dirname(handed) === b.dir; })[0] : null;
-if (handed && !home) return;
+const SERVER_APPS = tracked.filter(function (f) { return /^spirit\/app\/.+\/manifest\.json$/.test(f) && !underTest(f) && has(f); })
+  .map(function (f) { return path.posix.dirname(f); })
+  .filter(function (d) { return has(d + '/server/script.js') || has(d + '/cgi/script.js'); });
+const handedApp = SERVER_APPS.filter(function (d) { return handed === d || handed.indexOf(d + '/') === 0; })[0] || '';
+if (handed && !home && !handedApp) return;
 const asked = home ? home.dir : '';
-const TARGETS = asked ? ALL.filter(function (b) { return b.dir === asked; }) : ALL;
+const TARGETS = handed ? ALL.filter(function (b) { return b.dir === asked; }) : ALL;
 
 TARGETS.forEach(function (b) { b.branch = SPIRIT.dottedPath(b.dir); });
 
@@ -96,7 +100,6 @@ function described(d) {
   return false;
 }
 const verbFile = function (b, v) { try { return JSON.parse(fs.readFileSync(path.join(RUN, b.dir, v + '.json'), 'utf8')); } catch (e) { return null; } };
-const SERVER_CODE = ['server/script.js', 'engine/script.js', 'cgi/script.js'];
 if (withScript.length) {
   test.run('each verb\'s <verb>.json describes its request and its reply, every field by a type path', 0.6, function () {
     return overAll(withScript, function (b) {
@@ -114,9 +117,33 @@ if (withScript.length) {
       return Array.isArray(v) && v.length > 0 && v.every(function (n) { return typeof n === 'string' && /^[A-Za-z][A-Za-z0-9.-]*$/.test(n); });
     });
   }, test.limit.quick);
-  test.run('its server code hands no request or reply beside a handler: a verb\'s <verb>.json is the one place', 0.6, function () {
-    return overAll(withScript, function (b) {
-      return SERVER_CODE.every(function (rel) { return !has(b.dir + '/' + rel) || !/(^|[\s{,])(request|reply)\s*:/.test(code(path.join(RUN, b.dir, rel))); });
+}
+
+const judged = handed ? SERVER_APPS.filter(function (d) { return d === handedApp; }) : SERVER_APPS;
+const SHARED_VERBS = 'spirit/server/app/verbs/script.js';
+const FIVE = ['DEBUG', 'listener', 'subscribe', 'unsubscribe', 'remote'];
+const PAST_THE_SERVER = [/\beventStream\s*\.\s*publish\b/, /spirit\/job\/processJob\/script\.js/];
+const nodeSide = function (d) {
+  return tracked.filter(function (f) { return f.indexOf(d + '/') === 0 && /\.js$/.test(f) && !underTest(f) && !/^(element|client)\//.test(f.slice(d.length + 1)) && has(f); });
+};
+if (judged.length) {
+  test.run('an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js', 0.6, function () {
+    return overAll(judged, function (d) {
+      return has(d + '/script.js') && code(path.join(RUN, d, 'script.js')).indexOf("requireScript('" + SHARED_VERBS + "'") !== -1;
+    });
+  }, test.limit.quick);
+  test.run('it declares none of the five verbs spirit/server/app/verbs describes', 0.6, function () {
+    return overAll(judged, function (d) {
+      const text = code(path.join(RUN, d, 'script.js'));
+      return FIVE.every(function (v) { return text.indexOf("'" + v + "'") === -1 && !has(d + '/' + v + '.json'); });
+    });
+  }, test.limit.quick);
+  test.run('it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own', 0.6, function () {
+    return overAll(judged, function (d) {
+      return nodeSide(d).every(function (f) {
+        const text = code(path.join(RUN, f));
+        return !PAST_THE_SERVER.some(function (way) { return way.test(text); });
+      });
     });
   }, test.limit.quick);
 }

@@ -125,6 +125,10 @@ delete things, so neither Andy's node nor an agent's is touched.
   (`spirit.debugLog(true)`): the relay's DEBUG verb is the owner's, by a signed packet, and a scratch relay has no owner.
   A second relay, not switched, is the DEBUG-off case.
 
+## The built-in verbs in the node's list (goal/G49.68)
+
+The garbage is made from the node's list of verbs. In testicle's entries, `DEBUG`, `listener`, `remote` and `subscribe` each come with their arguments (`on`, `json`, `id`, `branch`), read from `spirit/server/app/verbs`.
+
 ## Owed, not asserted here
 
 - Throwing the relay's garbage at the relay's own door: its api is reached by a member's signed packet, not a plain
