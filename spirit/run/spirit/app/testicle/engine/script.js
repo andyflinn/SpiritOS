@@ -826,13 +826,14 @@ function topFix(rel) {
   }
   if (job && job.script !== rel) stopJob(job, rel + ' holds a top red and changed');
 }
-function stopJob(j, why) {
+function stopJob(j, why, later) {
   if (!j || job !== j || j.killed || j.stopped) return;
   j.stopped = true;
   clearTimeout(j.timer);
   logError('runner: stopped ' + (j.classify ? 'classifying' : j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts)' : ' for ' + j.script)) + ': ' + why, null);
   if (j.kid) killTree(j, 'stopJob');
   if (j.whole) delete wholeAt[j.suite];
+  else if (later) return;
   else if (j.batch) front.push({ resume: true, script: '', suite: j.suite, title: '' });
   else if (!j.classify) front.push({ script: j.script, suite: j.suite, title: j.title || '' });
 }
@@ -1115,6 +1116,7 @@ function setPreferences(a) {
     prefs = next;
     appServer.publish({ testicle: { preferences: Object.assign({}, prefs), busy: busyNow() } });
     if (!prefs.interactive) soon();
+    else if (job && !job.classify) stopJob(job, 'switched to interactive', true);
   }
   return Object.assign({}, prefs);
 }
