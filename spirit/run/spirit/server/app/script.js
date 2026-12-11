@@ -712,6 +712,7 @@ const siblingListener = {
 const SIBLING_RETRY_MS = 15000;
 const SIBLING_EVERY_MS = 60000;
 const sibling = { timer: null, asking: null };
+let cgiRun = false;
 function siblingAgain(taken) {
   if (sibling.timer) clearTimeout(sibling.timer);
   sibling.timer = null;
@@ -777,6 +778,7 @@ function withRemote(verbs, name) {
   return all;
 }
 function gateRemote(verb, args, caller) {
+  if (cgiRun && verb !== 'listener' && clientMode() && !sibling.asking && caller && caller.owner === true) sibling.asking = Promise.resolve(listenToSibling()).then(null, function () {  });
   if (!clientMode() || verb === 'remote' || verb === 'DEBUG') return null;
   const key = String((caller && caller.key) || '');
   if (caller && caller.owner === true) {
@@ -826,6 +828,7 @@ function serve(verbs, opts) {
   const followed = new Set();
   let ownDir = path.dirname(path.resolve(String(argv[1] || '')));
   const isCgi = path.basename(ownDir) === 'cgi' && fs.existsSync(path.join(path.dirname(ownDir), 'manifest.json'));
+  cgiRun = isCgi;
   if (/^(server|cgi)$/.test(path.basename(ownDir)) && fs.existsSync(path.join(path.dirname(ownDir), 'manifest.json'))) ownDir = path.dirname(ownDir);
   const name = spirit.dottedPath(path.relative(RUN_ROOT, ownDir).split(path.sep).join('/'));
   const stateAt = argv.indexOf('--state');
@@ -869,7 +872,7 @@ function serve(verbs, opts) {
       return { verb: n, request: shape(BUILT_IN.verbs[n]), reply: shape((BUILT_IN.replies || {})[n]) };
     }) } });
     subscribersFromGrants(name);
-    if (clientMode()) sibling.asking = Promise.resolve(listenToSibling()).then(null, function () {  });
+    if (clientMode() && !isCgi) sibling.asking = Promise.resolve(listenToSibling()).then(null, function () {  });
     reportDebug();
   });
   if (isCgi) srv.on('request', function (req, res) {
