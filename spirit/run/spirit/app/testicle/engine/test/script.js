@@ -1330,6 +1330,18 @@ const RA = {};
 test.run('runAll.json, the verb\'s description, sits beside run.json in testicle\'s folder and names a description', 0.4, function () {
   try { const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'runAll.json'), 'utf8')); return typeof d.description === 'string' && d.description.length > 0; } catch (e) { return false; }
 }, test.limit.quick);
+test.run('the three fakes and their own tests are planted again, as earlier checks removed two, and the engine holds a row for each own suite', 0.6, async function () {
+  if (!up()) return false;
+  THREE.forEach(function (f) {
+    if (!fs.existsSync(abs(f))) put(f, "'use strict';\n// " + f + '\n');
+    if (!fs.existsSync(abs(OWN[f]))) put(OWN[f], OWN_FAKE(PATHS(OWN[f]), path.posix.basename(path.posix.dirname(f))));
+  });
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(60000);
+  const held = await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { return !!suiteRow(t, f, OWN[f]); })); }, 60000);
+  await idle(60000);
+  return !!held;
+}, test.limit.long, { why: 'it plants two fakes and waits for the engine to register them and run them' });
 test.run('runAll is a verb testicle serves: it is not refused as a verb it has not', 0.6, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { interactive: true });

@@ -92,6 +92,10 @@ const HANDS = '(function () {' +
   'function all(sel, from) { var b = from || box(); return b ? Array.prototype.slice.call(b.querySelectorAll(sel)).filter(seen) : []; }' +
   'window.__t = {' +
   '  icons: function (side) { return all("button[data-side=\\"" + side + "\\"][data-tool]").map(function (i) { return String(i.textContent || "").trim() || String(i.getAttribute("title") || ""); }); },' +
+  '  pressIcon: function (g) { var b = all("button[data-side=\\"left\\"][data-tool]").filter(function (i) { return String(i.textContent || "").indexOf(g) !== -1 || String(i.getAttribute("title") || "").indexOf(g) !== -1; })[0]; if (!b) return false; b.click(); return true; },' +
+  '  leftForms: function () { var l = window.__t.left(); return l ? all(".shell-row-form", l).length : 0; },' +
+  '  leftKeys: function () { var l = window.__t.left(); return l ? all("tr[data-key]", l).map(function (t) { return t.getAttribute("data-key"); }) : []; },' +
+  '  typeLeft: function (w) { var l = window.__t.left(); var i = l ? all("input[id$=text]", l)[0] : null; if (!i) return false; i.value = w; i.dispatchEvent(new Event("input", { bubbles: true })); return true; },' +
   '  left: function () { var b = box(); return b ? b.querySelector("[id$=\\"pane-left\\"]") : null; },' +
   '  rows: function () { var l = window.__t.left(); return l ? all("tr[data-key]", l).map(function (t) { return t.getAttribute("data-key"); }) : []; },' +
   '  rowText: function (k) { var l = window.__t.left(); var r = l ? all("tr[data-key]", l).filter(function (t) { return t.getAttribute("data-key") === k; })[0] : null; return r ? String(r.innerText || "") : null; },' +
@@ -218,10 +222,11 @@ test.run('the workBench\'s left strip is drawn', 0.2, async function () {
   if (!face()) return false;
   return !!(await waitFor('icons("left") && icons("left").length > 0')) || false;
 }, test.limit.slow, { why: 'it waits for the left strip to be drawn' });
-test.run('its left strip holds two icons, 📁 then ⚙', 0.2, async function () {
+test.run('its left strip holds four icons, 📁, 🏃‍♂️, 📖 and ⚙, each once', 0.2, async function () {
   if (!face()) return false;
   const left = await T('icons("left")');
-  return (Array.isArray(left) && left.length === 2 && /📁/.test(left[0]) && /⚙/.test(left[1])) || false;
+  const once = function (g) { return Array.isArray(left) && left.filter(function (i) { return i.indexOf(g) !== -1; }).length === 1; };
+  return (Array.isArray(left) && left.length === 4 && ['📁', '🏃‍♂️', '📖', '⚙'].every(once)) || false;
 }, test.limit.quick);
 test.run('its right strip holds none', 0.2, async function () {
   if (!face()) return false;
@@ -372,9 +377,9 @@ test.run('the Cognitive tab is a file search panel showing test/script.json file
   fs.writeFileSync(path.join(s.run, COG_DIR, 'script.js'), "'use strict';\nmodule.exports = {};\n");
   fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\n");
   fs.writeFileSync(path.join(dir, 'script.md'), '# it\n');
-  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ documentationJudged: { runs: [
+  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ gaps: { documentationJudged: { runs: [
     { hash: 'a'.repeat(64), head: {}, gaps: [cogGap('cogtab gap high', 0.9, 0.7, 'cogquote high'), cogGap('cogtab gap low', 0.2, 0.3, 'cogquote low')] },
-    { hash: 'b'.repeat(64), head: {}, gaps: [cogGap('cogtab gap older', 0.5, 0.5, 'cogquote older')] }] } }));
+    { hash: 'b'.repeat(64), head: {}, gaps: [cogGap('cogtab gap older', 0.5, 0.5, 'cogquote older')] }] } } }));
   cogWas = (((await T('tabs()')) || []).filter(function (t) { return t.selected; })[0] || {}).name;
   if (!(await T('selectTab("cognitive")'))) return false;
   if (!(await waitFor('typeCenter("cogfolder")', 10000))) return false;
@@ -392,7 +397,7 @@ test.run('a click on one opens another tab named \u{1F9E0} and the script\'s fol
 }, test.limit.slow, { why: 'it waits for the tab to open' });
 const gapRows = async function () { return (await T('table()')) || []; };
 const rowOf = function (rows, sentence) { return rows.filter(function (r) { return String(r[2] || '').indexOf('gap: ' + sentence) !== -1; })[0] || []; };
-const judged = function (gaps, older) { fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ documentationJudged: { runs: [{ hash: 'c'.repeat(64), head: {}, gaps: gaps }, { hash: 'b'.repeat(64), head: {}, gaps: older || [cogGap('cogtab gap older', 0.5, 0.5, 'cogquote older')] }] } })); };
+const judged = function (gaps, older) { fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ gaps: { documentationJudged: { runs: [{ hash: 'c'.repeat(64), head: {}, gaps: gaps }, { hash: 'b'.repeat(64), head: {}, gaps: older || [cogGap('cogtab gap older', 0.5, 0.5, 'cogquote older')] }] } } })); };
 const GAPS = '(function () { var c = window.__t.center(); var t = c ? Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(function (e) { return e.offsetParent !== null; })[0] : null; return t ? Array.prototype.filter.call(t.querySelectorAll("table"), function (x) { return x.getClientRects().length > 0; })[0] || null : null; }())';
 const press = function (word) { return c.evaluate('(function () { var t = ' + GAPS + '; if (!t) return false; var h = Array.prototype.filter.call(t.querySelectorAll("th"), function (x) { return String(x.innerText || "").indexOf(' + JSON.stringify(word) + ') !== -1; })[0]; if (!h) return false; (h.querySelector("button") || h).click(); return true; }())'); };
 const column = async function (i) { return (await gapRows()).map(function (r) { return Number(r[i]); }); };
@@ -443,7 +448,7 @@ test.run('the rows sort by confidence at a press of its header, and the other wa
 test.run('above the table, outside it, stands the last run: model, provider, mode, when, how long, tokens in and out, and the job', 0.8, async function () {
   if (!face() || !cogTab) return false;
   const head = { job: 'zzjudging', model: 'zz-model-9', provider: 'zzprovider', mode: 'answered', startTime: Date.UTC(2031, 4, 17, 12, 0), executionTime: 118780, tokensIn: 69266, tokensOut: 16717 };
-  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ documentationJudged: { runs: [{ hash: 'd'.repeat(64), head: head, gaps: [cogGap('cogtab gap one', 0.5, 0.5, 'q one')] }] } }));
+  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ gaps: { documentationJudged: { runs: [{ hash: 'd'.repeat(64), head: head, gaps: [cogGap('cogtab gap one', 0.5, 0.5, 'q one')] }] } } }));
   const read = function () { return c.evaluate('(function () { var t = ' + GAPS + '; var r = t && t.parentElement.querySelector(".cognitive-run"); if (!r) return null; return { text: String(r.innerText || ""), above: r.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1, inside: !!r.closest("table") }; }())'); };
   const there = await until(async function () { const x = await read(); return !!x && x.text.indexOf('zz-model-9') !== -1; }, 15000);
   const x = await read();
@@ -1092,3 +1097,27 @@ test.run("no production file of the tree names testicle's old element paths or w
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;
 }, test.limit.slow, { why: 'it reads every file of the tree' });
+test.run('pressing 🏃‍♂️ opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive tests', 0.4, async function () {
+  if (!face()) return false;
+  if (!(await T('pressIcon("🏃‍♂️")'))) return false;
+  return !!(await waitFor('leftForms() === 2', 10000)) || false;
+}, test.limit.slow, { why: 'it presses the icon and waits for the panel' });
+test.run('pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file', 0.4, async function () {
+  if (!face()) return false;
+  if (!(await T('pressIcon("📖")'))) return false;
+  if (!(await waitFor('inLeft("input[id$=text]") > 0 && leftKeys().length > 0', 15000))) return false;
+  const keys = (await T('leftKeys()')) || [];
+  return (keys.length > 0 && keys.every(function (k) { return !/\.[a-z0-9]+$/i.test(k); })) || false;
+}, test.limit.slow, { why: 'it presses the icon and waits for the folder list' });
+test.run('a branch folder pressed in that panel opens a tab 📖 with its dotted path, showing the folder\'s test/script.json in CodeMirror', 0.6, async function () {
+  if (!face()) return false;
+  const BRANCH = 'spirit/element/rowForm';
+  const WANT = fs.readFileSync(path.join(s.run, BRANCH, 'test', 'script.json'), 'utf8');
+  await T('typeLeft("rowForm")');
+  if (!(await waitFor('leftKeys().some(function (k) { return k.replace(/\\/$/, "") === ' + JSON.stringify(BRANCH) + '; })', 15000))) return false;
+  const key = ((await T('leftKeys()')) || []).filter(function (k) { return k.replace(/\/$/, '') === BRANCH; })[0];
+  if (!(await T('click(' + JSON.stringify(key) + ')'))) return false;
+  if (!(await waitFor('tabs().some(function (t) { return /^📖\\s*spirit\\.element\\.rowForm$/.test(t.label) && t.selected; })', 10000))) return false;
+  const ok = await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r && r.text === WANT; }); }, 10000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it searches the panel, presses the folder and waits for CodeMirror' });
