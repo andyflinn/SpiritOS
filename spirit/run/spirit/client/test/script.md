@@ -19,6 +19,9 @@ goes through its view, `viewAt('spirit.zzprobe')`, and a path is `<branch path>/
   skips the rest, merges over what is there.
 - **Translators**: every job taken is handed to every translator with the store, a throwing one costing the others nothing; a
   rename only when it names a key.
+- **Rows nobody here takes** (goal/G49.68, Andy: *"LET'S HAV THE FUCKING SHELL THROW EVERYTHING FOR WHICH IT HAS NO MOTHERFUCKING
+  CLIENT ELEMENT"*): on a page, a row an app publishes is thrown away when the page holds no client of that app: no translator is
+  handed it, then or later. With the client held it is handed on as before.
 - **A server's remote row** (goal/G47.5): a job of module `spirit.app.<name>` whose app is `{ remote }` lands on that server's
   client as its `remote`, a later one replacing it, another server's on its own client.
 - **Quiet and ready**: while quiet the writes land and nobody hears; ready tells the table's watchers once and ends the quiet.

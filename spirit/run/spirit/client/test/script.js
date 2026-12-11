@@ -325,6 +325,32 @@ test.run('a file deleted before the late loader came is not handed to it', 0.4, 
   return (made.indexOf('spirit/kept.js') !== -1 && made.indexOf('spirit/gone.js') === -1) || false;
 }, test.limit.quick);
 
+const published = function (name, n) { return { id: name, kind: 'server', status: 'running', module: name, data: {}, app: { row: n } }; };
+const handed = function (r, name) { return r.got.jobs.filter(function (j) { return j && j.module === name && j.app && j.app.row !== undefined; }); };
+const listener = function () { const got = { jobs: [] }; return { got: got, t: { onJob: function (job) { got.jobs.push(job); } } }; };
+test.run('on a page, a row an app publishes is thrown away when the page has no client of that app', 0.4, function () {
+  const { P, stream } = pageCopy();
+  const r = listener();
+  P.whole.addTranslator(r.t);
+  stream.onUpdate(published('spirit.app.zznone', 1));
+  return handed(r, 'spirit.app.zznone').length === 0 || false;
+}, test.limit.quick);
+test.run('on a page, a reader that comes later is not handed a row that was thrown away', 0.4, function () {
+  const { P, stream } = pageCopy();
+  stream.onUpdate(published('spirit.app.zznone', 1));
+  const r = listener();
+  P.whole.addTranslator(r.t);
+  return handed(r, 'spirit.app.zznone').length === 0 || false;
+}, test.limit.quick);
+test.run('on a page, a row of an app whose client the page holds is handed on as before', 0.4, function () {
+  const { P, stream } = pageCopy();
+  P.plant('spirit.app.zzheld');
+  const r = listener();
+  P.whole.addTranslator(r.t);
+  stream.onUpdate(published('spirit.app.zzheld', 1));
+  return handed(r, 'spirit.app.zzheld').length === 1 || false;
+}, test.limit.quick);
+
 const CAP = {};
 test.run('in a process the cache has a cap, in bytes', 0.2, function () {
   return typeof D.byteCap === 'function' && D.byteCap() > 0 && isFinite(D.byteCap()) ? true : false;
@@ -363,7 +389,7 @@ const PAGE_CAP = {};
 const KB_ROW = function (i, more) { return Object.assign({ body: 'x'.repeat(1000), n: i }, more || {}); };
 const PAGE_ROWS = 1400;
 let pageJob = 0;
-const feed = function (P, name, table, data) { pageJob += 1; P.whole.takeJob({ id: 'zz' + pageJob, module: 'spirit.app.zz', data: data, app: { into: name, table: table } }); };
+const feed = function (P, name, table, data) { pageJob += 1; P.whole.takeJob({ id: 'zz' + pageJob, module: name, data: data, app: { into: name, table: table } }); };
 const filer = { onJob: function (job, d) { const v = job.app && job.app.into ? d.viewAt(job.app.into) : null; if (v) v.set(job.app.table + '/' + job.data.n, job.data); } };
 test.run('on a page, a branch fed past 1 MB by the stream keeps its newest rows within 1 MB, its oldest gone first', 0.4, async function () {
   const { P } = pageCopy();
