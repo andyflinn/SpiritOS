@@ -29,7 +29,7 @@ let ending = false;
 function end(code, text) {
   if (!ending) {
     ending = true;
-    const J = spirit.requireScript('spirit/job/processJob/script.js');
+    const J = spirit.requireScript('spirit/server/app/script.js').job;
     const told = Promise.resolve(undoTesticle ? undoTesticle() : null).then(null, function () {  })
       .then(function () { return closeRun(J, code, text); }).then(null, function () {  });
     told.then(function () { process.exit(code); });
@@ -43,7 +43,7 @@ function closeRun(J, code, text) {
 }
 function say(text) {
   moved(text);
-  Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').log('publishData: ' + text)).then(null, function () {  });
+  Promise.resolve(spirit.requireScript('spirit/server/app/script.js').job.log('publishData: ' + text)).then(null, function () {  });
 }
 const STALL_MS = Number(flag('--stall')) > 0 ? Number(flag('--stall')) * 1000 : 5 * 60 * 1000;
 let stoodAt = 'starting';
@@ -58,7 +58,7 @@ function moved(text) {
 const STEPS = 4;
 function step(done, text) {
   say(text);
-  const J = spirit.requireScript('spirit/job/processJob/script.js');
+  const J = spirit.requireScript('spirit/server/app/script.js').job;
   if (!J || typeof J.progress !== 'function') return Promise.resolve();
   return Promise.resolve(J.progress(done, STEPS, text)).catch(function () {  });
 }

@@ -1,0 +1,16 @@
+{
+  "description": "The owner's: with no id, the nodes this app can work on and which is current; with id, work on that one (client mode). An app whose manifest says remote false refuses it.",
+  "request": {
+    "id": "spirit/type/string/IDNew/script.js?"
+  },
+  "reply": {
+    "current": "spirit/type/string/IDNew/script.js",
+    "items": [
+      {
+        "key": "spirit/type/string/IDNew/script.js",
+        "label": "spirit/type/string/label/script.js"
+      }
+    ],
+    "more": "spirit/type/boolean/script.js"
+  }
+}

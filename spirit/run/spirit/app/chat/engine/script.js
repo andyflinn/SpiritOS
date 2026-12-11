@@ -67,7 +67,7 @@ function lineOf(r) {
 }
 function publishLine(peer, sent, seq, extra) {
   const r = oneLine.get(peer, sent, seq);
-  if (r) spirit.eventStream.publish(Object.assign({ line: lineOf(r) }, extra || {}));
+  if (r) appServer.publish(Object.assign({ line: lineOf(r) }, extra || {}));
 }
 function answered(peer, re) {
   if (!re || !re.writer || !re.seq) return null;

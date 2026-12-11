@@ -307,43 +307,21 @@
         });
       };
     }
-    if (!out.DEBUG) out.DEBUG = function (args) {
-      var a = args || {};
-      var keys = Object.keys(a);
-      if (keys.some(function (k) { return k !== 'on'; }) || ('on' in a && typeof a.on !== 'boolean')) return Promise.reject(refusal('no-such-argument', 'DEBUG takes {} or {on}'));
-      return Promise.resolve(ask(fam + '.DEBUG', a)).then(function (r) {
-        if (r && r.status >= 200 && r.status < 300) return r.body !== undefined && r.body !== null ? r.body : {};
-        var b = (r && r.body) || {};
-        throw refusal(String(b.code || 'refused'), saidWhy(r, r && r.status), { status: r && r.status, body: b });
-      });
-    };
-    if (!out.remote) out.remote = function (args) {
-      var a = args || {};
-      var keys = Object.keys(a);
-      if (keys.some(function (k) { return k !== 'id'; }) || ('id' in a && (typeof a.id !== 'string' || !a.id))) return Promise.reject(refusal('no-such-argument', 'remote takes {} or {id}'));
-      return Promise.resolve(ask(fam + '.remote', a)).then(function (r) {
-        if (r && r.status >= 200 && r.status < 300) return r.body !== undefined && r.body !== null ? r.body : {};
-        var b = (r && r.body) || {};
-        throw refusal(String(b.code || 'refused'), saidWhy(r, r && r.status), { status: r && r.status, body: b });
-      });
-    };
-    var autoVerb = function (verb, fits, says) {
-      return function (args) {
+    ['DEBUG', 'listener', 'remote', 'subscribe', 'unsubscribe'].forEach(function (verb) {
+      if (out[verb]) return;
+      out[verb] = function (args) {
         var a = args || {};
-        if (!fits(a)) return Promise.reject(refusal('no-such-argument', says));
-        return Promise.resolve(ask(fam + '.' + verb, a)).then(function (r) {
-          if (r && r.status >= 200 && r.status < 300) return r.body !== undefined && r.body !== null ? r.body : {};
-          var b = (r && r.body) || {};
-          throw refusal(String(b.code || 'refused'), saidWhy(r, r && r.status), { status: r && r.status, body: b });
+        return Promise.resolve(requireOne('spirit/server/app/verbs/script.js')).then(function (built) {
+          var bad = check(fam + '.' + verb, built.verbs[verb], a);
+          if (bad) throw bad;
+          return Promise.resolve(ask(fam + '.' + verb, a)).then(function (r) {
+            if (r && r.status >= 200 && r.status < 300) return r.body !== undefined && r.body !== null ? r.body : {};
+            var b = (r && r.body) || {};
+            throw refusal(String(b.code || 'refused'), saidWhy(r, r && r.status), { status: r && r.status, body: b });
+          });
         });
       };
-    };
-    if (!out.listener) out.listener = autoVerb('listener', function (a) { return Object.keys(a).length === 1 && typeof a.json === 'string'; }, 'listener takes {json}');
-    if (!out.subscribe) out.subscribe = autoVerb('subscribe', function (a) {
-      return typeof a.branch === 'string' && (a.run === undefined || typeof a.run === 'string') && (a.since === undefined || typeof a.since === 'number') &&
-        Object.keys(a).every(function (k) { return k === 'branch' || k === 'run' || k === 'since'; });
-    }, 'subscribe takes {branch, run?, since?}');
-    if (!out.unsubscribe) out.unsubscribe = autoVerb('unsubscribe', function (a) { return Object.keys(a).length === 0; }, 'unsubscribe takes {}');
+    });
     if (typeof def.names === 'function') {
       var extra = def.names(call, { file: function (p) { return getFile(p); }, text: text, refusal: refusal, check: check });
       Object.keys(extra || {}).forEach(function (k) { if (!(k in out)) out[k] = extra[k]; });
@@ -596,10 +574,11 @@
   }
   var nodeOnce = Object.create(null);
   function branchNameOf(p) {
+    if (p === 'spirit/server/app/verbs/script.js') return '';
     var m = /^(spirit\/.+)\/script\.js$/.exec(p);
     return m ? dottedPath(m[1]) : '';
   }
-  function isInterface(v) { return !!v && typeof v === 'object' && !!v.verbs && typeof v.verbs === 'object'; }
+  function isInterface(v) { return !!v && typeof v === 'object' && !!v.verbs && typeof v.verbs === 'object' && !v.verbs._spiritPath; }
   function nodeBranchName(p) {
     var name = branchNameOf(p);
     if (!name || !isNode()) return '';

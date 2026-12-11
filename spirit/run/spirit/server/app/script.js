@@ -86,9 +86,6 @@ function checkVerbs(verbs) {
     if ('background' in v && v.background !== true) {
       throw new Error('appServer: verb "' + name + '" declares background, which takes true or nothing');
     }
-    if (isPlain(v.reply) && Object.prototype.hasOwnProperty.call(v.reply, 'ok')) {
-      throw new Error('appServer: verb "' + name + '" declares a reply with the reserved key "ok"');
-    }
   });
 }
 
@@ -105,7 +102,7 @@ function createAppServer(verbs, opts) {
     if (gated) return gated;
     if (!Object.prototype.hasOwnProperty.call(verbs, name)) return Promise.resolve(refusal('no-such-verb', { verb: name }));
     const args = req[name];
-    const fits = typeof verbs[name].accepts === 'function' ? verbs[name].accepts(args) : isPlain(verbs[name].request) && matches(verbs[name].request, args);
+    const fits = typeof verbs[name].accepts === 'function' ? verbs[name].accepts(args) : isPlain(args);
     if (!fits) return Promise.resolve(refusal('no-such-argument', { verb: name }));
     const marked = verbs[name].background === true
       ? function (a) { return Object.assign({ kind: 'background' }, a); }
@@ -113,7 +110,6 @@ function createAppServer(verbs, opts) {
     return Promise.resolve().then(function () {
       return caller === undefined ? verbs[name].handler(args) : verbs[name].handler(args, caller);
     }).then(function (reply) {
-      if (verbs[name].reply !== undefined && !matches(verbs[name].reply, reply, true)) return marked(refusal('handler-failed', { verb: name, why: 'reply does not match its prototype' }));
       return marked({ status: 200, body: reply });
     }, function (e) {
       if (e && e.checked && typeof e.checked === 'object' && e.checked.body) return marked(e.checked);
@@ -209,8 +205,6 @@ function withDebug(verbs) {
   if (Object.prototype.hasOwnProperty.call(verbs, 'DEBUG')) return verbs;
   const all = Object.assign({}, verbs);
   all.DEBUG = {
-    request: { on: false }, reply: { debug: false },
-    accepts: function (a) { return isPlain(a) && (Object.keys(a).length === 0 || (Object.keys(a).length === 1 && typeof a.on === 'boolean')); },
     handler: function (a) {
       const was = spirit.debugLog();
       const now = spirit.debugLog(typeof a.on === 'boolean' ? a.on : undefined);
@@ -383,7 +377,6 @@ function withStreamListener(verbs, stream, followed, name) {
   if (cache) take(lastHeard());
   const all = Object.assign({}, verbs);
   all.listener = {
-    request: { json: '' }, reply: { heard: true },
     handler: function (a, caller) {
       if (!caller || caller.owner === true || !followed.has(String(caller.key || ''))) throw Object.assign(new Error('not-granted'), { refusal: 'not-granted', extra: { why: 'this server follows no stream from this key' } });
       const bundle = streamBundle.unpack(a.json);
@@ -481,15 +474,22 @@ function sendTo(key, entry) {
   if (q.rows.length > QUEUE_MAX) { subscribers.delete(key); return; }
   pumpTo(key);
 }
-function publish(row) {
-  const out = spirit.eventStream.publish(row);
-  if (!publisher) return out;
+function toSubscribers(row) {
+  if (!publisher) return;
   published += 1;
   const entry = { run: RUN_ID, n: published, row: row };
   log.push(entry);
   if (log.length > publisher.logMax) log.splice(0, log.length - publisher.logMax);
   subscribers.forEach(function (q, key) { sendTo(key, entry); });
+}
+function publish(row) {
+  const out = spirit.eventStream.publish(row);
+  toSubscribers(row);
   return out;
+}
+function publishAndWait(row) {
+  toSubscribers(row);
+  return processJob.report({ app: row });
 }
 function subscribe(key, branch, run, since) {
   const k = String(key || '');
@@ -528,12 +528,6 @@ function withPublisher(verbs, opts) {
   const all = Object.assign({}, verbs);
   const refusedNoKey = function () { return Object.assign(new Error('not-granted'), { refusal: 'not-granted', extra: { why: 'a subscriber is a peer\'s key' } }); };
   all.subscribe = {
-    request: { branch: '', run: '', since: 0 }, reply: { subscribed: true },
-    accepts: function (x) {
-      return isPlain(x) && typeof x.branch === 'string' && (x.run === undefined || typeof x.run === 'string') &&
-        (x.since === undefined || typeof x.since === 'number') &&
-        Object.keys(x).every(function (k) { return k === 'branch' || k === 'run' || k === 'since'; });
-    },
     handler: function (a, caller) {
       if (!caller || !caller.key) throw refusedNoKey();
       if (!/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(a.branch || ''))) throw Object.assign(new Error('bad-request'), { refusal: 'bad-request', extra: { why: 'branch names the subscriber\'s branch, its listener\'s' } });
@@ -544,7 +538,6 @@ function withPublisher(verbs, opts) {
     },
   };
   all.unsubscribe = {
-    request: {}, reply: { unsubscribed: true },
     handler: function (a, caller) {
       if (!caller || !caller.key) throw refusedNoKey();
       subscribers.delete(String(caller.key));
@@ -581,18 +574,45 @@ function withAgents(verbs, script) {
   return Object.assign({}, verbs);
 }
 
-const AUTO_VERBS = ['DEBUG', 'listener', 'remote', 'subscribe', 'unsubscribe'];
-const AUTO_RULES = {
-  DEBUG: { on: 'spirit/type/boolean/script.js?' },
-  listener: { json: 'spirit/type/string/json/script.js' },
-  remote: { id: 'spirit/type/string/IDNew/script.js?' },
-};
+const BUILT_IN = spirit.requireScript('spirit/server/app/verbs/script.js');
+const AUTO_VERBS = Object.keys(BUILT_IN.verbs);
+function refuseDeclared(verbs) {
+  Object.keys(verbs || {}).forEach(function (v) {
+    if (AUTO_VERBS.indexOf(v) !== -1) throw new Error('appServer: "' + v + '" is built into every app server; an app does not declare it');
+  });
+}
+function withBuiltIn(verbs, name) {
+  const out = Object.assign({}, verbs);
+  AUTO_VERBS.forEach(function (v) {
+    if (!out[v]) return;
+    const own = out[v].handler;
+    out[v] = {
+      accepts: function () { return true; },
+      handler: function (a, caller) {
+        const bad = spirit.checkArgs(name + '.' + v, BUILT_IN.verbs[v], a);
+        if (bad) throw Object.assign(new Error(String(bad.message || 'bad-request')), { checked: spirit.checkRefusal(bad) });
+        return own(a, caller);
+      },
+    };
+  });
+  return out;
+}
+function refuseOkReplies(dir, names) {
+  names.forEach(function (v) {
+    let file = null;
+    try { file = JSON.parse(fs.readFileSync(path.join(RUN_ROOT, dir, v + '.json'), 'utf8')); } catch (e) { return; }
+    if (file && isPlain(file.reply) && Object.prototype.hasOwnProperty.call(file.reply, 'ok')) {
+      throw new Error('appServer: verb "' + v + '" declares a reply with the reserved key "ok"');
+    }
+  });
+}
 function withChecked(verbs, script) {
   const rel = path.relative(RUN_ROOT, path.resolve(String(script || ''))).split(path.sep).join('/');
   const dir = /\/(server|cgi)\/script\.js$/.test(rel) ? rel.slice(0, rel.lastIndexOf('/', rel.length - '/script.js'.length - 1)) : '';
   if (!dir || rel.indexOf('..') === 0 || !fs.existsSync(path.join(RUN_ROOT, spirit.appParts(dir).manifest))) return verbs;
   const apiPath = spirit.appParts(dir).script;
   const branch = spirit.dottedPath(dir);
+  refuseOkReplies(dir, Object.keys(verbs));
   if (!fs.existsSync(path.join(RUN_ROOT, apiPath))) return verbs;
   const NO_VERBS = {};
   let defined = null;
@@ -600,11 +620,10 @@ function withChecked(verbs, script) {
   try { defined = Promise.resolve(spirit.requireScript(apiPath)).then(function (b) { replies = (b && b.replies) || {}; return b && b.verbs && typeof b.verbs === 'object' ? b.verbs : NO_VERBS; }, function () { return null; }); } catch (e) { return verbs; }
   const out = Object.assign({}, verbs);
   Object.keys(out).forEach(function (v) {
-    if (!out[v] || typeof out[v].handler !== 'function') return;
+    if (!out[v] || typeof out[v].handler !== 'function' || AUTO_VERBS.indexOf(v) !== -1) return;
     const own = out[v].handler;
-    const request = out[v].request;
     const ownAccepts = typeof out[v].accepts === 'function' ? out[v].accepts : null;
-    const shapeFits = function (args) { return ownAccepts ? ownAccepts(args) : matches(request, args); };
+    const shapeFits = function (args) { return ownAccepts ? ownAccepts(args) : isPlain(args); };
     const shapeRefused = function () { return Object.assign(new Error('no-such-argument'), { refusal: 'no-such-argument', extra: { verb: v } }); };
     out[v] = Object.assign({}, out[v], {
       accepts: function () { return true; },
@@ -615,7 +634,7 @@ function withChecked(verbs, script) {
           if (!declaredVerbs) throw Object.assign(new Error('its interface did not load'), { refusal: 'bad-request', extra: { why: branch + ': its interface did not load' } });
           if (declaredVerbs === NO_VERBS) { if (!shapeFits(given[0])) throw shapeRefused(); return own.apply(self, given); }
           const declared = Object.prototype.hasOwnProperty.call(declaredVerbs, v);
-          const rule = declared ? declaredVerbs[v] : AUTO_RULES[v];
+          const rule = declared ? declaredVerbs[v] : null;
           if (rule) {
             const bad = spirit.checkArgs(branch + '.' + v, rule, given[0]);
             if (bad) throw Object.assign(new Error(String(bad.message || 'bad-request')), { checked: spirit.checkRefusal(bad) });
@@ -696,7 +715,6 @@ function refreshRemote() {
   }, function () {  }).then(function () { remote.refreshing = false; });
 }
 const siblingListener = {
-  request: { json: '' }, reply: { heard: true },
   handler: function (a, caller) {
     if (!clientMode() || !caller || caller.owner === true || String(caller.key || '') !== remote.current) throw Object.assign(new Error('not-granted'), { refusal: 'not-granted', extra: { why: 'this server hears its chosen sibling alone, in client mode' } });
     const bundle = streamBundle.unpack(a.json);
@@ -762,8 +780,6 @@ function withRemote(verbs, name) {
   const all = Object.assign({}, verbs);
   if (!remote.hasListener) all.listener = siblingListener;
   all.remote = {
-    request: { id: '' }, reply: { current: '' },
-    accepts: function (x) { return isPlain(x) && Object.keys(x).every(function (k) { return k === 'id'; }) && (x.id === undefined || (typeof x.id === 'string' && !!x.id)); },
     handler: function (a, caller) {
       if (remote.refused) throw Object.assign(new Error('no-remote-support'), { refusal: 'no-remote-support' });
       if (!caller || caller.owner !== true) throw Object.assign(new Error('owner-only'), { refusal: 'owner-only', extra: { why: 'remote is the owner\'s alone' } });
@@ -813,6 +829,8 @@ function serve(verbs, opts) {
   if (debugAt !== -1) spirit.debugLog(argv[debugAt + 1] === 'true');
   try {
     listenersName = name;
+    processJob.watch(toSubscribers);
+    refuseDeclared(verbs);
     verbs = withDebug(withRemote(withAgents(withPublisher(withStreamListener(verbs, opts && opts.stream, followed, name), (opts && opts.publisher) || {}), argv[1]), name));
   } catch (e) {
     console.error(e.message);
@@ -824,7 +842,12 @@ function serve(verbs, opts) {
     console.error(e.message);
     process.exit(2);
   }
-  verbs = withChecked(verbs, argv[1]);
+  try {
+    verbs = withBuiltIn(withChecked(verbs, argv[1]), name);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
+  }
   let letGo = false;
   if (isCgi && verbs.run && typeof verbs.run.handler === 'function') {
     const runHandler = verbs.run.handler;
@@ -834,7 +857,7 @@ function serve(verbs, opts) {
   remote.server = s;
   const srv = s.listen(pipe, function () {
     spirit.eventStream.publish({ announce: { name: name, verbs: Object.keys(verbs).sort().map(function (n) {
-      return { verb: n, request: shape(verbs[n].request), reply: shape(verbs[n].reply) };
+      return { verb: n, request: shape(BUILT_IN.verbs[n]), reply: shape((BUILT_IN.replies || {})[n]) };
     }) } });
     subscribersFromGrants(name);
     if (clientMode()) listenToSibling();
@@ -911,6 +934,8 @@ function saveCaches() {
 module.exports = {
   get data() { return dataSet(); },
   publish: publish,
+  publishAndWait: publishAndWait,
+  job: processJob,
   appApiPath: appApiPath,
   saveCaches: saveCaches,
   createAppServer: createAppServer,

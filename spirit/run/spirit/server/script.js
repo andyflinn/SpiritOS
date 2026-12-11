@@ -684,8 +684,8 @@ function servedTree() {
   Object.keys(table).forEach(function (b) {
     out[b] = {};
     table[b].forEach(function (v) {
-      let file = null;
-      try { file = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, spirit.slashedPath(b), v + '.json'), 'utf8')); } catch (e) { file = null; }
+      const read = function (dir) { try { return JSON.parse(fs.readFileSync(path.join(ROOT_DIR, dir, v + '.json'), 'utf8')); } catch (e) { return null; } };
+      const file = read(spirit.slashedPath(b)) || read('spirit/server/app/verbs');
       out[b][v] = { request: file && file.request && typeof file.request === 'object' ? file.request : {}, reply: (file && file.reply) || {} };
     });
   });

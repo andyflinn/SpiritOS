@@ -15,7 +15,7 @@ const WAIT_MS = 10 * 60 * 1000 + 15 * 1000;
 const LATE_MS = 2000;
 const RETRY_MS = 400;
 
-function tell(state, text) { spirit.eventStream.publish({ job: { state: state, text: text } }); }
+function tell(state, text) { spirit.requireScript('spirit/server/app/script.js').publish({ job: { state: state, text: text } }); }
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
 function hashOf(script) { return spirit.requireScript('spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js').judgedHash(script, RUN); }
 const STATE = 'test/script.json';

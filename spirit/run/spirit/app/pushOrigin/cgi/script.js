@@ -3,7 +3,7 @@ require('../../../script.js');
 
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const { pushOrigin, ownClone } = spirit.requireScript('spirit/app/pushOrigin/engine/script.js');
-const JOB = spirit.requireScript('spirit/job/processJob/script.js');
+const JOB = spirit.requireScript('spirit/server/app/script.js').job;
 function tell(state, text) { return Promise.resolve(JOB.cycle({ state: state, text: text })).then(null, function () {  }); }
 const { spawnSync: gitRun } = require('child_process');
 function isWorktree(repo) {

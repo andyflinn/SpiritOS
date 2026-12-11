@@ -128,7 +128,7 @@ async function run() {
 }
 
 function tell(state, text) {
-  spirit.eventStream.publish({ job: { state: state, text: text, lastCheck: status.lastCheck, lastCopy: status.lastCopy, lastError: status.lastError } });
+  appServer.publish({ job: { state: state, text: text, lastCheck: status.lastCheck, lastCopy: status.lastCopy, lastError: status.lastError } });
 }
 const TREE_WAIT_MS = 60 * 1000;
 function treeReady() {

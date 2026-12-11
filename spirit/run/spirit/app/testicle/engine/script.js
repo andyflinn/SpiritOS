@@ -984,7 +984,7 @@ function toldOwed() {
   if (s === owedTold) return;
   owedTold = s;
   const say = function () { if (owedTold === s) appServer.publish({ testicle: { owed: o, reds: reds, blues: blues, leaders: top, busy: busyNow(), running: runningNow() } }); };
-  Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').report({ data: { owed: o, reds: reds, blues: blues, leaders: top } })).then(say, say);
+  Promise.resolve(spirit.requireScript('spirit/server/app/script.js').job.report({ data: { owed: o, reds: reds, blues: blues, leaders: top } })).then(say, say);
 }
 let busyTold = false;
 let runningTold = '';

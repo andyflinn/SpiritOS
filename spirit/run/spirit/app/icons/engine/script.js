@@ -92,7 +92,7 @@ function handle(action, a) {
   writeSet(set);
   return publish({ icons: { glyph: have, removed: true } }).then(function () { return { deleted: true, glyph: have }; });
 }
-function publish(row) { return Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').report({ app: row })).then(function () {}, function () {}); }
+function publish(row) { return appServer.publishAndWait(row).then(function () {}, function () {}); }
 
 const verbs = {};
 Object.keys(TAKES).forEach(function (action) {

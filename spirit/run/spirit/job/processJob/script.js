@@ -6,6 +6,8 @@ const JOB = String(process.env.SPIRIT_JOB_ID || '');
 const spiritAsked = JOB ? spirit.requireScript('spirit/script.js') : null;
 if (spiritAsked) spiritAsked.then(null, function () {  });
 let openJob = null;
+let told = null;
+function watch(fn) { told = typeof fn === 'function' ? fn : null; }
 
 function refusal(code, why) { const e = new Error(why); e.code = code; return e; }
 function bytesOf(o) { try { return Buffer.byteLength(JSON.stringify(o), 'utf8'); } catch (e) { return -1; } }
@@ -35,6 +37,7 @@ function cycle(job) {
   const size = bytesOf(one);
   if (size < 0) return Promise.resolve(false);
   if (size > PAYLOAD_MAX) return Promise.resolve(publish(one));
+  if (told) told(one);
   return report({ app: one }).then(function () { return true; }, function () { return false; });
 }
 function start(name) {
@@ -53,4 +56,4 @@ function end(result) {
   return cycle(one);
 }
 
-module.exports = { report: report, log: log, complete: complete, fail: fail, publish: publish, cycle: cycle, start: start, progress: progress, end: end };
+module.exports = { watch: watch, report: report, log: log, complete: complete, fail: fail, publish: publish, cycle: cycle, start: start, progress: progress, end: end };

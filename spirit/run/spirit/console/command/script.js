@@ -102,7 +102,8 @@ function apiAt(p) {
   };
   return one(0);
 }
-const AUTO_VERBS = { remote: { id: 'spirit/type/string/ID/script.js?' }, DEBUG: { on: 'spirit/type/boolean/script.js?' } };
+const BUILT_IN = spirit.requireScript('spirit/server/app/verbs/script.js');
+const AUTO_VERBS = { remote: BUILT_IN.verbs.remote, DEBUG: BUILT_IN.verbs.DEBUG };
 function served(p) {
   const m = /^spirit\.app\.([A-Za-z0-9_-]+)$/.exec(p);
   if (!m) return Promise.resolve(false);

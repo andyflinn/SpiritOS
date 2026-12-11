@@ -1,0 +1,9 @@
+{
+  "description": "Takes the rows another node pushes to this one, one bundle as JSON text: from a followed server, or in client mode from the chosen sibling. Every app server has it.",
+  "request": {
+    "json": "spirit/type/string/json/script.js"
+  },
+  "reply": {
+    "heard": "spirit/type/boolean/script.js"
+  }
+}

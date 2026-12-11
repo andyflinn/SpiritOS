@@ -5,7 +5,7 @@ const appServer = spirit.requireScript('spirit/server/app/script.js');
 const { spawnSync } = require('child_process');
 const { pullOrigin } = spirit.requireScript('spirit/app/pullOrigin/engine/script.js');
 function ownClone() { return (spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: __dirname, encoding: 'utf8' }).stdout || '').trim(); }
-const JOB = spirit.requireScript('spirit/job/processJob/script.js');
+const JOB = spirit.requireScript('spirit/server/app/script.js').job;
 function tell(state, text) { return Promise.resolve(JOB.cycle({ state: state, text: text })).then(null, function () {  }); }
 const { spawnSync: gitRun } = require('child_process');
 function isWorktree(repo) {
