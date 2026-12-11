@@ -517,6 +517,25 @@ test.run('json false, the first model answers prose: the reply is the prose, as 
   const k = await keptRunWith('Json false job', 'jsonask jsonprosefalse', { json: false });
   return (!!k && k.reply === 'plain prose, no JSON at all' && k.head.model === 'm-run' && wentTo('jsonprosefalse').join(',') === '') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
+test.run('json true, the model is asked for JSON: its request carries response_format of type json_object', 0.8, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await keptRunWith('Json mode job', 'jsonask jsonmodeon', { json: true });
+  const asked = completions('jsonmodeon');
+  const f = (asked[0] && asked[0].body && asked[0].body.response_format) || {};
+  return (!!k && asked.length === 1 && f.type === 'json_object') || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('json absent or false, the request carries no response_format', 0.6, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const a = await keptRunWith('Json mode absent job', 'jsonask jsonmodeabsent');
+  const b = await keptRunWith('Json mode false job', 'jsonask jsonmodefalse', { json: false });
+  const x = completions('jsonmodeabsent');
+  const y = completions('jsonmodefalse');
+  return (!!a && !!b && x.length === 1 && y.length === 1 && !('response_format' in x[0].body) && !('response_format' in y[0].body)) || false;
+}, test.limit.slow, { why: 'two calls go out and back' });
+test.run('the openaiChat complete verb declares response_format in its body', 0.6, function () {
+  const body = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', 'api', 'openaiChat', 'complete.json'), 'utf8')).request.body;
+  return ('response_format' in body) || false;
+}, test.limit.quick);
 test.run('json true, a reply wrapped in a code fence that holds a JSON object is taken, as the model gave it', 0.5, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Json fenced job', 'jsonfenced', { json: true });
