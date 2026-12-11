@@ -489,7 +489,7 @@ function publish(row) {
   return out;
 }
 function publishTo(branch, row) {
-  return processJob.report({ app: row }, String(branch));
+  return processJob.report({ id: String(branch), app: row });
 }
 function publishAndWait(row) {
   toSubscribers(row);

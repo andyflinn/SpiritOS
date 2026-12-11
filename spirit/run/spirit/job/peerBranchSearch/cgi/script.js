@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const contacts = spirit.requireScript('spirit/contact/script.js');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const stateAt = process.argv.indexOf('--state');
+const STATE_HOME = stateAt === -1 ? '' : path.dirname(path.resolve(String(process.argv[stateAt + 1] || '')));
 const SEARCH_MS = 5000;
 
 function nameOf(person) {
@@ -33,7 +34,7 @@ function search(target) {
   });
 }
 function keep(target, known) {
-  const file = path.join(RUN, spirit.statePath(spirit.slashedPath(target)), 'remote.json');
+  const file = path.join(STATE_HOME, path.relative(spirit.statePath('spirit/job/peerBranchSearch'), spirit.statePath(spirit.slashedPath(target))), 'remote.json');
   let held = null;
   try { held = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { held = null; }
   const current = held && typeof held.current === 'string' ? held.current : '';
@@ -54,5 +55,9 @@ function work(target) {
 }
 
 appServer.serve({
-  run: { handler: function (args) { setImmediate(function () { work(String(args.targetBranch)); }); return { started: true }; } },
+  run: { handler: function (args, caller) {
+    if (!caller || caller.owner !== true) throw Object.assign(new Error('owner-only'), { refusal: 'owner-only', extra: { why: 'the search is the owner\'s alone' } });
+    setImmediate(function () { work(String(args.targetBranch)); });
+    return { started: true };
+  } },
 });
