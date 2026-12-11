@@ -87,6 +87,7 @@ function deliver(json) {
 }
 function release() { gate.held = false; const w = gate.waiting.splice(0); w.forEach(function (fn) { fn(); }); }
 const asked = [];
+const search = { runs: [], refuse: false };
 const sibling = { slowMs: 0 };
 delete require.cache[require.resolve(path.join(RUN, 'spirit', 'client', 'script.js'))];
 const fake = {
@@ -101,13 +102,11 @@ const fake = {
         search: function () { return Promise.resolve({ items: [], more: false }); },
       });
     }
-    if (/spirit\/contact\/script\.js$/.test(q)) {
-      return Promise.resolve({ search: function () { return Promise.resolve({ items: [{ key: 'MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'Peer' }, { key: 'MCowBQYDK2VwAyEAKEYNOGRANTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'No grant' }, { key: 'MCowBQYDK2VwAyEAKEYSILENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'Silent' }], more: false }); } });
+    if (/spirit\/job\/peerBranchSearch\/script\.js$/.test(q)) {
+      return Promise.resolve({ run: function (a) { search.runs.push(a); return search.refuse ? Promise.reject({ status: 409, body: { ok: false, code: 'already-running' } }) : Promise.resolve({ ok: true }); } });
     }
-    if (key === 'MCowBQYDK2VwAyEAKEYSILENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' && /\/script\.js$/.test(q)) return Promise.reject(Object.assign(new Error('no answer'), { status: 0 }));
-    if (key === 'MCowBQYDK2VwAyEAKEYNOGRANTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' && /\/script\.js$/.test(q)) {
-      const no = function () { return Promise.reject({ status: 403, body: { ok: false, code: 'not-granted' } }); };
-      return Promise.resolve({ ping: no, subscribe: no, remote: no });
+    if (/spirit\/contact\/script\.js$/.test(q)) {
+      return Promise.resolve({ search: function () { return Promise.resolve({ items: [{ key: 'MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'Peer' }], more: false }); } });
     }
     if (key === 'MCowBQYDK2VwAyEAKEYFLAKYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' && /\/script\.js$/.test(q)) {
       return Promise.resolve({
@@ -555,14 +554,6 @@ function stateCachePart() {
 }
 
 function ownPart() {
-  test.run('refreshRemote asks every person the contact search gave it: its list is cut by no slice and no fixed number', 0.2, function () {
-    const src = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
-    const at = src.indexOf('function refreshRemote()');
-    if (at === -1) return false;
-    const end = src.indexOf('\nfunction ', at + 10);
-    const body = src.slice(at, end === -1 ? undefined : end);
-    return (/contactBranch/.test(body) && /\.map\(/.test(body) && !/\.slice\(|REMOTE_ASK_MAX/.test(body)) || false;
-  }, test.limit.quick);
   test.run('appServer exports appApiPath', 0.2, function () {
     const A0 = subject();
     return typeof A0.appApiPath === 'function' || false;
@@ -924,21 +915,62 @@ function ownPart() {
     if (!R.switched) return false;
     return !posts.some(function (p) { return JSON.stringify(p).indexOf('"remote"') !== -1; }) || false;
   }, test.limit.quick);
-  test.run('after an empty call the background check lists a contact that lets this node in', 0.2, async function () {
+  const LATE = 'MCowBQYDK2VwAyEAKEYLATEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+  const held = function () { try { return JSON.parse(fs.readFileSync(remoteFile, 'utf8')); } catch (e) { return null; } };
+  const jobWrote = function () {
+    const had = held() || {};
+    fs.writeFileSync(remoteFile + '.job', JSON.stringify({ current: had.current || '', known: [{ key: LATE, label: 'Late' }] }));
+    fs.renameSync(remoteFile + '.job', remoteFile);
+  };
+  const keysOf = function (a) { return ((a && a.body && a.body.items) || []).map(function (i) { return i.key; }); };
+  const knows = function () { return ((held() || {}).known || []).some(function (r) { return r.key === LATE; }); };
+  test.run('remote {} answers the list remote.json holds now, as the search job left it', 0.2, async function () {
     if (noServer()) return false;
-    await asOwner('remote', {});
-    await tick(800);
-    const a = R.later = await asOwner('remote', {});
-    const keys = ((a.body && a.body.items) || []).map(function (i) { return i.key; });
-    return (keys[0] === SELF && keys.indexOf('MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') !== -1) || false;
-  }, test.limit.slow, { why: 'it waits for the background check between two calls' });
-  test.run('a contact whose server refuses this node is not listed, nor one that stays silent', 0.2, function () {
-    const keys = ((R.later && R.later.body && R.later.body.items) || []).map(function (i) { return i.key; });
-    return (keys.indexOf('MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') !== -1 && keys.indexOf('MCowBQYDK2VwAyEAKEYNOGRANTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') === -1 && keys.indexOf('MCowBQYDK2VwAyEAKEYSILENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') === -1) || false;
+    jobWrote();
+    const a = await asOwner('remote', {});
+    return a.status === 200 && keysOf(a)[0] === SELF && keysOf(a).indexOf(LATE) !== -1 || false;
   }, test.limit.quick);
-  test.run('the peers that let it in are kept in remote.json', 0.2, function () {
-    let held = ''; try { held = fs.readFileSync(remoteFile, 'utf8'); } catch (e) { held = ''; }
-    return (held.indexOf('MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') !== -1 && held.indexOf('MCowBQYDK2VwAyEAKEYNOGRANTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=') === -1) || false;
+  test.run('remote {} starts spirit.job.peerBranchSearch.run with its own branch as targetBranch', 0.2, async function () {
+    if (noServer()) return false;
+    const at = search.runs.length;
+    await asOwner('remote', {});
+    await tick(100);
+    return search.runs.slice(at).some(function (r) { return JSON.stringify(r) === JSON.stringify({ targetBranch: ID }); }) || false;
+  }, test.limit.quick);
+  test.run('remote {} asks no contact itself, the search job does', 0.2, async function () {
+    if (noServer()) return false;
+    const at = asked.length;
+    await asOwner('remote', {});
+    await tick(300);
+    return !asked.slice(at).some(function (x) { return x.verb === 'sibling.remote'; }) || false;
+  }, test.limit.quick);
+  test.run('a refused search run is no error: remote {} answers the saved list', 0.2, async function () {
+    if (noServer()) return false;
+    jobWrote();
+    search.refuse = true;
+    const at = search.runs.length;
+    const a = await asOwner('remote', {});
+    await tick(100);
+    const b = await asOwner('remote', {});
+    search.refuse = false;
+    return search.runs.length > at && a.status === 200 && b.status === 200 && keysOf(b).indexOf(LATE) !== -1 && knows() || false;
+  }, test.limit.quick);
+  test.run('a switch keeps the list the search job wrote: the app replaces the choice only', 0.2, async function () {
+    if (noServer()) return false;
+    jobWrote();
+    const sw = await asOwner('remote', { id: PUBLISHER });
+    const kept = sw.status === 200 && (held() || {}).current === PUBLISHER && knows();
+    await asOwner('remote', { id: SELF });
+    return kept && knows() || false;
+  }, test.limit.quick);
+  test.run('the app writes remote.json by rename, never over the standing file', 0.2, async function () {
+    if (noServer()) return false;
+    jobWrote();
+    const before = fs.statSync(remoteFile).ino;
+    const sw = await asOwner('remote', { id: PUBLISHER });
+    const after = fs.statSync(remoteFile).ino;
+    await asOwner('remote', { id: SELF });
+    return sw.status === 200 && after !== before || false;
   }, test.limit.quick);
 
   test.run('in client mode, a subscribe the sibling did not take is asked again by itself until one is taken', 0.2, async function () {
