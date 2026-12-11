@@ -1,0 +1,119 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/test/browser/formRules/script.js",
+        "hash": "7191733a6fb28349fc39322f53703b6c09381a5be29b381d50f020a32dbebf97",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796957011106,
+          "executionTime": 30553,
+          "tokensIn": 10097,
+          "tokensOut": 1507
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Spec says the module presses tools, but no test exercises the tool-walking path (data-tool buttons, Z.tools/Z.tool) or the 'tool' loop",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "for (const tool of tools.length ? tools : ['']) {"
+          },
+          {
+            "sentence": "CodeMirror fields (the original motivation from Andy) are handled in the script but no test exercises them (code fields, readOnly, CodeMirror typing)",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "e.classList.contains('CodeMirror')"
+          },
+          {
+            "sentence": "The checks() function (the real rule entry, with its four named tests and the 'no field judged => nothing counted green' behavior) is never tested and the test names are not documented",
+            "severity": 0.7,
+            "confidence": 0.6,
+            "quote": "test.run('every field typed into reaches the node, saved when it is left or sent by the button beside it'"
+          },
+          {
+            "sentence": "Spec claim that an app showing no field is judged by no test is not verified by any test",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (!f.fields) return;"
+          },
+          {
+            "sentence": "The world-failure test (app not mounted on node => failing test) is undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "the world: the app is mounted on a node of its own and walked"
+          },
+          {
+            "sentence": "session() (scratch node, own server detection, fieldInput.attach patch) is not documented in detail nor tested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "async function session(tools, rel) {"
+          },
+          {
+            "sentence": "No test calls appliesTo/walk with garbage arguments (null, undefined, non-string, null page); walked() swallows errors returning null",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "try { return await RULE.walk(W.page, { settle: 250 }); } catch (e) { return null; }"
+          },
+          {
+            "sentence": "Field kinds (number, email, url, glyph typing values via wordsFor) are undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "function wordsFor(field, n) {"
+          },
+          {
+            "sentence": "Picker buttons (button[id$=field]) pressed and first popover row clicked are undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "for (const p of send.picks) {"
+          },
+          {
+            "sentence": "Spec says a refused save (not only send) keeps what was given; no test covers a refused save-on-leave (dropped via the save path) or refusals check",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (!((await Z('here', f.id)) && String(await Z('value', f.id)).indexOf(words) !== -1)) found.dropped.push(label);"
+          },
+          {
+            "sentence": "PER_PANEL limit of 8 fields, SETTLE_MS, and SEND_WORDS list are undocumented and untested; fields beyond 8 silently skipped",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const PER_PANEL = 8;"
+          },
+          {
+            "sentence": "Sloppy tests: Add and row tests only assert lost=1, not that panel was walked after pressing; GOOD test cursor check relies on 2 fields only; the 'replaced' fault for send path is not tested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "return (!!f && f.fields === 1 && f.lost.length === 1) || false;"
+          },
+          {
+            "sentence": "Spec says a form behind a row 'first row of each list' but script only presses rows for the first row per table and test uses one row; no multi-list test",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "tables.indexOf(t) !== -1"
+          },
+          {
+            "sentence": "Unused variable/dead code in session (stack) and exported fields forbids/own undocumented",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "var stack = null;"
+          },
+          {
+            "sentence": "Spec does not mention the SPIRIT_SHOW_FORMS debug output or exported walk/forbids",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "process.env.SPIRIT_SHOW_FORMS"
+          },
+          {
+            "sentence": "Cursor-stays check and 'kept' typing in next field is not tested for a passing case beyond GOOD; number/email fields skipped for cursor",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "e.type !== 'number' && e.type !== 'email'"
+          }
+        ]
+      }
+    ]
+  }
+}

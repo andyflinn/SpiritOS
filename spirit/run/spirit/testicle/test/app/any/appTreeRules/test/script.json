@@ -1,0 +1,107 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/test/app/any/appTreeRules/script.js",
+        "hash": "945d09d764bdd4a47bcda08640f92852e2bdf27365ae53406067d3964ed05100",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796956867595,
+          "executionTime": 31620,
+          "tokensIn": 9710,
+          "tokensOut": 1617
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The script has no tests with garbage arguments; appliesTo/checks are never called with null, numbers, or objects, and checks is not called with a missing tools object",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "function appliesTo(scriptPath) { const p = String(scriptPath || '')"
+          },
+          {
+            "sentence": "The spec says rule 'is judged by branchRules' and uses isBranchPath, but the test never plants an old-format branch with api.js, so the api.js branch path is unverified",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "isFile(app + '/api.js') || tools.spirit.isBranchPath(app, inTree) === true"
+          },
+          {
+            "sentence": "Spec says the 'asked' scope filtering (a single-script path restricting judgments) exists in the script but is never mentioned in the spec nor tested, since the test always calls checks('')",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "if (asked && appOf(asked) !== app) return false;"
+          },
+          {
+            "sentence": "The spec says that a non-branch app with a '<verb>.json' is red, but the script only counts json files with a string 'description'. Json without a description is not tested and is not documented",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "return !!j && typeof j.description === 'string';"
+          },
+          {
+            "sentence": "Git failure fallback (TREE = []) is undocumented, and untested: when git is unavailable all rules silently pass",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "} catch (e) { TREE = []; }"
+          },
+          {
+            "sentence": "The spec does not document that the type rule reads only non-type js/json files as 'readers', and detects naming by plain substring match, which is sloppy (e.g. a path that is a prefix or in a comment counts as naming)",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "textOf(f).indexOf(rel) !== -1"
+          },
+          {
+            "sentence": "The element rule's substring matching and its reading of html files are undocumented. Spec doesn't mention html readers or that a user inside the element's own folder is ignored",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "/\\.(js|json|html)$/.test(rel)"
+          },
+          {
+            "sentence": "Unused code in script: SPIRIT const is unused, and the 'tools.spirit' use is not documented, dead code is not marked for removal",
+            "severity": 0.2,
+            "confidence": 0.5,
+            "quote": "const SPIRIT = require('../../../../../script.js');"
+          },
+          {
+            "sentence": "Spec says the 'forbids' list and the 'own:false', 'resource none' exports are not described; FORBIDS_NAMES is an empty array with no documented meaning",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const FORBIDS_NAMES = [];"
+          },
+          {
+            "sentence": "The spec says an app's 'manifest.json' is what defines intrinsic, but it doesn't document that intrinsic is read from top-level j.intrinsic, nor that a malformed manifest counts as non-intrinsic; this is untested",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "APPS['spirit/app/' + m[1]] = !!(j && j.intrinsic === true);"
+          },
+          {
+            "sentence": "Spec says the other scripts of an intrinsic app (client, interface) are not judged. The test covers only server, engine and helper.js, not client or interface. Also the spec says old-format check by '<name>.json beside element.js', but the test only checks the absence of the manifest",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "its server, its engine and a script beside its face"
+          },
+          {
+            "sentence": "The test 'the planted run is a git tree' has a low 0.2 and git absence is just a boolean; the tests don't skip when git fails, so all verdicts fail with confusing results. This is undocumented sloppiness",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "test.run('the planted run is a git tree', 0.2"
+          },
+          {
+            "sentence": "The spec says the type rule spares intrinsic apps and the element rule spares intrinsic apps, but the element rule is not tested with an intrinsic app's own element, only via zzElIntr being named by zznew's face; a distinct 'spare' claim is only weakly verified",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "an element named by one intrinsic app alone, or by two apps, keeps the element rule"
+          },
+          {
+            "sentence": "Spec mentions 'a red row where it stands', and the severity/limit arguments (0.4, test.limit.slow, the 'why' option) are not documented; tests only check true/false verdicts, never the rows",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "test.limit.slow, { why: 'it reads the tree from git' }"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/test/app/any/folderRules/script.js",
+        "hash": "efe9b3999228c4e232a59d090d1d1dd784d57449204006f265c70a1da015d21f",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796956899822,
+          "executionTime": 34327,
+          "tokensIn": 9825,
+          "tokensOut": 2092
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "Most rules (manifest-says-what-it-is, intrinsic element rule, non-intrinsic element folder, no-api rule, api valid, data.js, server layout, console verbs rule 8) have no test in the module's test file",
+            "severity": 0.7,
+            "confidence": 0.8,
+            "quote": "test.run('the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/'"
+          },
+          {
+            "sentence": "Rule 8 console verbs check (verbsAt, remote and DEBUG) is untested in the module test; also the test's fake T.run skips it",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server"
+          },
+          {
+            "sentence": "Spec says the test must try to break a face whose main element is <name>.js, an element left in intrinsic app's folder, verb with no description, server without api.js, console offering remote on no-server app; none tested",
+            "severity": 0.6,
+            "confidence": 0.8,
+            "quote": "What its test must try to break"
+          },
+          {
+            "sentence": "Spec describes old-format rules (<name>.json, identity/mount/shell/node, rule 3 shell.mount, node.run) but script checks manifest.json, element/script.js, server/script.js, cgi/script.js; spec is stale and untrue about the script",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "a manifest called run://spirit/app/[name]/[name].json must exists"
+          },
+          {
+            "sentence": "Test never provokes failures: invalid manifest, missing manifest, intrinsic non-boolean; spec says test must break these but only the face rule is red-tested",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "A sub-folder with no manifest, or a manifest missing intrinsic or holding a non-boolean."
+          },
+          {
+            "sentence": "Test for 'appliesTo' only checks types; appliesTo behaviour (spirit/app/ prefix, empty path, spirit/run/ stripping) is not tested or documented",
+            "severity": 0.4,
+            "confidence": 0.7,
+            "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'none'"
+          },
+          {
+            "sentence": "Spec says rule 4 requires element.js and rule 6 api.js/data.js; script checks element/script.js, script.js, client/script.js and server/script.js. Mismatch undocumented",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "its main screen element must be spirit/app/[name]/element.js."
+          },
+          {
+            "sentence": "Manager test is sloppy: asked !== false accepts null, so a missing rule passes; undocumented",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "return (asked !== false && there === true) || false;"
+          },
+          {
+            "sentence": "No test calls checks with garbage arguments (null scriptPath, missing tools, non-string path)",
+            "severity": 0.4,
+            "confidence": 0.6,
+            "quote": "function checks(scriptPath, tools) {"
+          },
+          {
+            "sentence": "Spec says rule 0 (plural names jobs/events, verbs, spirit.jobs) is held by this module family, but the script contains no rule 0 and no test exercises it; claim untrue about script",
+            "severity": 0.6,
+            "confidence": 0.5,
+            "quote": "Rule 0, job and event. ... No file or folder is named `jobs` or `events`"
+          },
+          {
+            "sentence": "Dead code: facts 'id', 'forbids' empty FORBIDS_NAMES, 'askedNothing' path, unused 'data' naming, unused 'treeHas' variants; not marked for removal",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "const FORBIDS_NAMES = [];"
+          },
+          {
+            "sentence": "Dead/misleading: the check 'the file asked about is in a sub-folder' is registered only for non-test apps; the askedNothing branch (unknown folder without script.js, no rules run) is undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "const askedNothing = !!askedFolder && !askedApp && !isFile('spirit/app/' + askedFolder + '/script.js');"
+          },
+          {
+            "sentence": "Test folder 'spirit/app/test' rule and the 'file asked about' rule are not in the test file; the first is untested here",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest"
+          },
+          {
+            "sentence": "Spec says server rule requires api.js and in the script the server check requires server/script.js, client/script.js and script.js; title says server.js; the app-with-server layout is undocumented",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there"
+          },
+          {
+            "sentence": "Spec says the app app rules (appAppRules) and singularRules are held by this module; script has no app app check",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "it holds the rules of singularRules and appAppRules too"
+          },
+          {
+            "sentence": "Test 'the planted run is a git tree' and the test's own harness (fake T, temp folder, git init) are not documented; the test also passes silently when git fails",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "test.run('the planted run is a git tree', 0.2"
+          },
+          {
+            "sentence": "Test for old-format folder expects verdict null; spec says only 'read as none' loosely, and null conflates 'no rule titled' with exceptions (sloppy)",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "(await verdict('spirit/app/zzold/zzold.json', THERE)) === null"
+          },
+          {
+            "sentence": "APPS filtered by SPIRIT.isAppPath, so folders that are not apps are silently excluded; undocumented dependency",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "APP_FILTER.app('spirit/app/' + n, treeHas, treeRead) === true"
+          },
+          {
+            "sentence": "Spec claims judging is on disc without a node; script runs git ls-files and loads console command module (verbsAt) which loads api through node fs",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "no node is started"
+          }
+        ]
+      }
+    ]
+  }
+}

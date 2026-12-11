@@ -1,0 +1,107 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/test/browser/placeRules/script.js",
+        "hash": "897888460e09a0898b7bca9641bca6e6eab4b1bd6c8e9b6da14afc1609437127",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796957102182,
+          "executionTime": 31267,
+          "tokensIn": 6698,
+          "tokensOut": 1462
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The element-script rule (module.exports factory with a create stands under its own path) is exposed by the script but neither tested nor documented",
+            "severity": 0.6,
+            "confidence": 0.7,
+            "quote": "every element script\\'s module.exports, a factory with a create, stands on the spirit object under its own path"
+          },
+          {
+            "sentence": "The spec says the page-module run (\"its page is green\") is not run here, but the script defines and runs it in checks; the claim is untrue about the script",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "test.run('its page is green', 0.4, async function () {"
+          },
+          {
+            "sentence": "The test never exercises the element-script check; verdict NEEDS omits it and the planted scripts are not element scripts",
+            "severity": 0.5,
+            "confidence": 0.6,
+            "quote": "const NEEDS = ['a scratch node comes up with its DEBUG on', 'there are product scripts to require"
+          },
+          {
+            "sentence": "The 'its page is green' check is never run by the test and is documented as not run, so its pass/fail logic is untested",
+            "severity": 0.5,
+            "confidence": 0.55,
+            "quote": "if (!(reds === 0 && greens > 0)) red.push(true);"
+          },
+          {
+            "sentence": "The 'testModule.js gives it files to judge' check is undocumented and untested",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "test.run('testModule.js gives it files to judge', 0.2"
+          },
+          {
+            "sentence": "Node-only script exclusion (LACKS_NODE) silently skips scripts as non-page; this behavior is undocumented and untested, and could mask failures",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (LACKS_NODE.test(String(r.why || ''))) E.nodeOnly.push(f); continue;"
+          },
+          {
+            "sentence": "The exempting of FACE_SCRIPTS from the place rule is undocumented and untested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "if (!r.placed && FACE_SCRIPTS.indexOf(f) === -1) E.pageBad.push(f);"
+          },
+          {
+            "sentence": "No test calls appliesTo or checks with garbage arguments; checks with a non-empty scriptPath, which returns without registering anything, is untested",
+            "severity": 0.3,
+            "confidence": 0.5,
+            "quote": "if (scriptPath) return;"
+          },
+          {
+            "sentence": "The check that product scripts exist (more than 100) is an undocumented, hard-coded threshold that is not tested; the planted run has only one file, so verdict does not cover it",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "return E.req.length > 100 || false;"
+          },
+          {
+            "sentence": "The multi-page parallelism (PAGES=4, Chrome pages) and the cleanup of Chrome profiles are undocumented and untested; the failure-to-find-Chrome path returns false and is untested",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "const PAGES = 4;"
+          },
+          {
+            "sentence": "The spec says the rule loads each script alone on a page and on node, but the doc does not state the checks the module registers (node comes up with DEBUG, product scripts count, some load), which the test relies on",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "a scratch node comes up with its DEBUG on"
+          },
+          {
+            "sentence": "The test does not verify the planted scripts' conditions: the spec says 'scratch node that serves them' but the test stubs the runner and the test's 'before' hook; the stubbed tools are sloppy",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "RULE.checks('', { test: T, run: runOf(rel), spirit: SPIRIT, runner: ''"
+          },
+          {
+            "sentence": "Dead or unused code: the helpers productScripts exclude 'spirit/script.js', the unused SERVABLE/pageScript, and the unused 'why' option are not marked for removal in the doc; the FORBIDS_NAMES is empty and not documented",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const FORBIDS_NAMES = [];"
+          },
+          {
+            "sentence": "The test checks only the keeps and breaks planted verdicts; the exposed forbids content is checked only as an array, and the test does not check that 'own false' semantics matter",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "Array.isArray(RULE.forbids)"
+          }
+        ]
+      }
+    ]
+  }
+}

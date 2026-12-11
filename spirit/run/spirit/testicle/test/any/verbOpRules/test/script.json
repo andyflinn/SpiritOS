@@ -1,0 +1,95 @@
+{
+  "documentationJudged": {
+    "runs": [
+      {
+        "script": "spirit/testicle/test/any/verbOpRules/script.js",
+        "hash": "41bc1c3b3d7018573909474191871a56b514108fd68f547cf6a0c4e6f8980399",
+        "head": {
+          "job": "identifyDocStaleness",
+          "model": "claude-sonnet-5-5",
+          "provider": "Anthropic",
+          "mode": "answered",
+          "startTime": 1796956806172,
+          "executionTime": 30099,
+          "tokensIn": 4618,
+          "tokensOut": 1323
+        },
+        "prompt": "# Below are a script, its test and its doc (its documentation). \n\n**You write no file and have no tool: you answer in json format only.**\n\n## For your working process, first gather information\n- find the object that exposes javaScript functions for the script file\n- For each function the script exposes, identify which tests in the test file exercises it.\n- tests usually follow a string literal describing the test. remember those literals\n\n## the Type of gaps you need to identify in the doc file.\n\nidentify the following types of gaps in the documentation, diligently one by one.\n\n- a function with no test or no doc line.\n- a test not documented in the doc file\n- an exposed or exported item in the script file that is not documented\n- an exposed or exported item in the script file that has no test, undocumented\n- a test in the test file, undocumented\n- a claim in the doc file not verified by a test\n- an item in the doc file untrue about the script file.\n- an item in the doc file untrue about the test file.\n- an item in the script is sloppily tested, the sloppyness NOT documented.\n- there is no test calling script functions with garbage arguments.\n- not every error is properly provoked by the tests, not documented\n- functions in the script are reachable and not mentioned in the doc.\n- dead code in the script. doc file doesn't mark it as due for removal.\n- code in the script is reachable through the exported interface, undocumented.\n- an undocumented function is reachable through the exposed interface (found in the first step in: gather information\n).\n\nGive each gap a short and concise quote, precisely citing lines in script, test or doc, that are at fault\n\n## the rating approach expected in your response:\n- Give each gap in the above list a severity from 0 to 1, in steps of 0.1\n- make sure that the serverities assigned to all gaps rate the most severe gap highest and the least severe gap lowest, with correct relative severities among them all.\n- Give each gap you name a confidence rating from 0 to 1, in steps of 0.1\n- confidence is your confidence that a gap you cite is real and will be confirmed when checked\n- make sure that the confidence you cite in your judgment for each gap ranks your confidence from least confidence in the fact it's a gap, to most confidence in the fact, that the gap you name is real. spread your confidence rankings accurately and honestly across the whole range from 0 to 1. THIS IS EXTREMELY IMPORTANT. USE THE FULL DYNAMIC RANGE FROM 0 to 1 EFFECTIVELY RATE YOUR RELATIVE CONFIDENCE IN YOUR JUDGEMENTS!\n\nAnswer with JSON and nothing else, in this shape: {\"gaps\":[{\"sentence\":\"the spec says it answers 3 rows, the script answers 5\",\"severity\":0.7,\"confidence\":0.9,\"quote\":\"return rows.slice(0, 5)\"}]}. If there is no gap, answer {\"gaps\":[]}. LIST ONLY THE 30 GAPS YOU ARE MOST CONFIDENT ABOUT. 3000 TOKENS MAXIMUM\n\nTHE SCRIPT:\n@script\n\nITS TEST:\n@test\n\nITS SPEC:\n@doc",
+        "gaps": [
+          {
+            "sentence": "The spec requires a tree with no verb file to be red, but the script returns null from the files function and the test never plants that scenario, so the claim is untested",
+            "severity": 0.6,
+            "confidence": 0.6,
+            "quote": "return all().size ? Array.from(all().keys()) : null;"
+          },
+          {
+            "sentence": "The spec says an argument merely beginning with op must not be taken for op; the script uses hasOwnProperty on 'op', but no test plants an argument like 'options'. The KEEPS verb has 'options' but only in a value, not as a key, so the case is not really tested",
+            "severity": 0.5,
+            "confidence": 0.5,
+            "quote": "{ \"request\": { \"id\": \"x\", \"options\": \"x\" } }"
+          },
+          {
+            "sentence": "No test calls the script with garbage arguments, such as a non-string scriptPath, malformed JSON, or a non-object request. The requestOf null path and the array-request path are never exercised",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "return r && typeof r === 'object' && !Array.isArray(r) ? r : null;"
+          },
+          {
+            "sentence": "The script excludes vendored folders and test files (underTest) when it collects branches, but neither the spec nor the tests mention or exercise this",
+            "severity": 0.4,
+            "confidence": 0.5,
+            "quote": "underTest(f) || VENDORED_FOLDERS.holds(f)"
+          },
+          {
+            "sentence": "The spec says each offender is red under its branch's script. The test never checks which script the offender is reported under; the tree verdict is a single boolean",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "each offender red under its branch's script"
+          },
+          {
+            "sentence": "The script's behaviour depends on git ls-files, so only tracked files are judged, and the spec does not mention it. Untracked verbs are silently ignored, and if git fails an exception is thrown",
+            "severity": 0.4,
+            "confidence": 0.4,
+            "quote": "execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 })"
+          },
+          {
+            "sentence": "The script only considers JSON files under spirit/ whose dirname holds a script.js. This reachable restriction is undocumented, and the test never exercises it",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "if (!/^spirit\\/.*\\.json$/.test(f)"
+          },
+          {
+            "sentence": "The script strips the 'spirit/run/' prefix from scriptPath, an undocumented behaviour that the test never exercises since its paths have no such prefix",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "replace(/^spirit\\/run\\//, '')"
+          },
+          {
+            "sentence": "The spec says a verb with an optional-argument request and a reply echo is not judged. The test covers this through a mocked 'get-and-set' title that is not part of the module. The test's coupling to another rule is undocumented, and its assertions of null rely on titles that this module never registers",
+            "severity": 0.3,
+            "confidence": 0.4,
+            "quote": "none of its verbs gets and sets in one: a read verb and a set verb are two"
+          },
+          {
+            "sentence": "The appliesTo function always returns true and is never tested for behaviour; the test only checks its type",
+            "severity": 0.2,
+            "confidence": 0.4,
+            "quote": "function appliesTo(scriptPath) { return true; }"
+          },
+          {
+            "sentence": "The test harness is sloppy. The verdict helper swallows exceptions and returns null, and the mock 'over' turns judge exceptions into false, so errors are masked and passes are ambiguous",
+            "severity": 0.3,
+            "confidence": 0.3,
+            "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+          },
+          {
+            "sentence": "The FORBIDS_NAMES array is empty, so the forbids export is effectively dead; the spec does not say it is empty",
+            "severity": 0.2,
+            "confidence": 0.3,
+            "quote": "const FORBIDS_NAMES = [];"
+          }
+        ]
+      }
+    ]
+  }
+}
