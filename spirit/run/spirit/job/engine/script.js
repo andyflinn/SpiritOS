@@ -345,6 +345,7 @@ function installJobs(port) {
     const job = oneShots.get(dir);
     oneShots.delete(dir);
     if (client && typeof client.serve === 'function') client.serve(idOf(dir), false);
+    if (job && typeof job._stopRun === 'function') { job._stopRun(); job._stopRun = null; }
     if (job) cancelJob(job.id);
   }
   function rememberOneShot(rootDir, client, dir) {
