@@ -233,8 +233,24 @@
       (watchers[at] || []).slice().forEach(function (fn) { try { fn(at, said); } catch (e) {  } });
     });
   }
+  var bareSaid = new Map();
+  function taken(job) {
+    var app = job.app;
+    var id = String(job.module || '');
+    if (!onPage || !app || typeof app !== 'object' || Array.isArray(app) || id.indexOf('spirit.') !== 0) return job;
+    if (storeOf(id) || (watchers['spirit.job/jobs/' + job.id] || []).length) { bareSaid.delete(String(job.id)); return job; }
+    var bare = Object.assign({}, job);
+    delete bare.app;
+    ['job', 'remote'].forEach(function (k) { if (app[k] !== undefined) { bare.app = bare.app || {}; bare.app[k] = app[k]; } });
+    var said = JSON.stringify(Object.assign({}, bare, { updatedAt: 0 }));
+    if (bareSaid.get(String(job.id)) === said) return null;
+    bareSaid.set(String(job.id), said);
+    return bare;
+  }
   function onJob(job) {
     if (!job || typeof job !== 'object') return;
+    job = taken(job);
+    if (!job) return;
     remoteOf(job);
     listsOf(job);
     var seen = onPage && job.id ? keep(job) : '';
@@ -247,6 +263,7 @@
   }
   function onGone(id) {
     if (id == null) return;
+    bareSaid.delete(String(id));
     if (onPage) Array.from(seenJobs.keys()).forEach(function (k) { if (k === String(id) || k.indexOf(String(id) + '\n') === 0) seenJobs.delete(k); });
     each('onDelete', { id: String(id) }, '');
   }
