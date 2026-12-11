@@ -223,9 +223,20 @@
     if (S) S.remote = r;
     (watchers['remote/' + id] || []).slice().forEach(function (fn) { try { fn('remote/' + id, r); } catch (e) {  } });
   }
+  function listsOf(job) {
+    var app = job && job.app;
+    if (!app || typeof app !== 'object' || Array.isArray(app)) return;
+    Object.keys(app).forEach(function (name) {
+      var said = app[name];
+      if (!said || typeof said !== 'object' || !Array.isArray(said.items)) return;
+      var at = 'list/' + String(job.module || '') + '/' + name;
+      (watchers[at] || []).slice().forEach(function (fn) { try { fn(at, said); } catch (e) {  } });
+    });
+  }
   function onJob(job) {
     if (!job || typeof job !== 'object') return;
     remoteOf(job);
+    listsOf(job);
     var seen = onPage && job.id ? keep(job) : '';
     each('onJob', job, seen);
   }
@@ -292,6 +303,9 @@
       Object.defineProperty(o, 'remote', { enumerable: false, configurable: true, get: function () { return S.remote; } });
       Object.defineProperty(o, 'watchRemote', { enumerable: false, configurable: true, value: function (fn) {
         return watch('remote/' + S.name, function (p, r) { if (typeof fn === 'function') fn(r); });
+      } });
+      Object.defineProperty(o, 'watchList', { enumerable: false, configurable: true, value: function (name, fn) {
+        return watch('list/' + S.name + '/' + String(name), function (p, r) { if (typeof fn === 'function') fn(r); });
       } });
     }
     seenJobs.forEach(function (job) { if (job && job.module === S.name && job.app && job.app.remote) S.remote = job.app.remote; });

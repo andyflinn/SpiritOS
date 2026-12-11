@@ -373,7 +373,6 @@ function deskMountList() {
     deskList = P.create(el, {
       data: K.handle('desk'),
       search: function (args, verb) { return deskVia.verb('spirit/app/desk/script.js', verb, args); },
-      published: function (fn) { return typeof deskVia.onPublished === 'function' ? deskVia.onPublished(fn, 'desk') : function () {}; },
       branch: 'spirit/app/desk/script.js', verb: 'items.search',
       args: function (text, values) {
         var want = deskListFilter(values);

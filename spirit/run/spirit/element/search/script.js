@@ -641,7 +641,29 @@
       if (typeof container.contains === 'function' && !container.contains(e.target)) setOpen(false);
     }
     if (dropdown && typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('click', outside);
-    if (typeof o.published === 'function') off = o.published(function () { ask(); });
+    function received(said) {
+      if (!live || !said || !Array.isArray(said.items)) return;
+      var here = Object.create(null);
+      said.items.forEach(function (it) {
+        if (!it || it.key == null) return;
+        var row = null;
+        try { row = JSON.parse(it.label); } catch (e) { row = null; }
+        if (!row || typeof row !== 'object') row = it;
+        var key = String(it.key);
+        here[key] = true;
+        if (byKey[key]) { byKey[key].row = row; if (byKey[key].el) byKey[key].el.apply(row); return; }
+        byKey[key] = { key: key, row: row, at: seated++ };
+        bucket.seatFor(0, byKey[key]);
+      });
+      Object.keys(byKey).forEach(function (key) { if (!here[key]) delete byKey[key]; });
+      draw();
+    }
+    if (o.branch && o.verb && !viewOf(o.data) && window.spirit && typeof window.spirit.requireScript === 'function') {
+      Promise.resolve(window.spirit.requireScript(o.branch)).then(function (f) {
+        var reads = f && f.client;
+        if (live && reads && typeof reads.watchList === 'function') off = reads.watchList(o.verb, received);
+      }, function () {  });
+    }
     var unwatch = viewOf(o.data) ? o.data.watch(function () { draw(); }) : null;
     var unreconnect = null;
     if (viewOf(o.data) && typeof o.data.whenReconnected === 'function') unreconnect = o.data.whenReconnected(function () { if (live) ask(); });
