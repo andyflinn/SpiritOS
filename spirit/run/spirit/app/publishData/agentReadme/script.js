@@ -77,6 +77,7 @@ function machineOf() {
   };
 }
 
+function nodeLabel() { return String((spirit.nodeFacts || {}).name || ''); }
 function dayOf(ms) { return spirit.requireScript('spirit/time/script.js').day(Number(ms)); }
 
 function issuesOf(issues) {
@@ -92,7 +93,7 @@ function write(out, platform, facts) {
   const s = f.summary || {};
   const lines = [
     '# Info and Measurements on ' + platform, '',
-    'Measurements were taken on **' + dayOf(f.at || Date.now()) + '** for repository commit **' + String(f.commit || 'unknown') + '**', '',
+    'Measurements were taken on **' + dayOf(f.at || Date.now()) + '**' + (nodeLabel() ? ', by **' + nodeLabel() + '**,' : '') + ' for repository commit **' + String(f.commit || 'unknown') + '**', '',
     '## The Machine the Measurements come from', '',
     '- **OS/Platform**: ' + m.type + ' (' + m.platform + ')',
     '- **OS Version**: ' + m.release,
@@ -121,4 +122,4 @@ function listOf(platforms) {
   return ['# Measurements exists for the following platforms', ''].concat(have.map(function (p) { return '- [' + p + '](' + p + '/README.md)'; })).concat(['']).join('\n');
 }
 
-module.exports = { dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };
+module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };

@@ -135,7 +135,7 @@ function writeTestState(out, platform, commit) {
     .concat(top.map(function (b) { return '- `' + b.script + '`: ' + b.count + ' reds, the worst `' + b.worst.suite + '` ' + b.worst.title + ' (severity ' + b.worst.severity + ')'; }))
     .concat(top.length ? [''] : [])
     .concat([
-    '**Written ' + README.dayOf(report.measuredAt) + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
+    '**Written ' + README.dayOf(report.measuredAt) + onNode() + ' by publishData at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
     .concat(['', '## Cognitive', '', 'A model\'s gaps in the documentation, not failing tests; they are not counted above.', ''])
     .concat(cognitive.length ? cognitive.map(function (r) { return '- 🔵 `' + r.script + '` ' + r.title + ' (severity ' + r.severity + ', ' + r.at + ')'; }) : ['none'])
@@ -162,7 +162,8 @@ const GENERAL_NOTES = [
   'probability of failure: red checks over all its checks, from 0 to 1.',
 ];
 function secondsOf(ms) { const n = Number(ms) || 0; return n >= 10000 ? Math.round(n / 1000) + ' s' : (Math.round(n / 100) / 10) + ' s'; }
-function stampOf(verb, ms, commit) { return '**' + verb + ' ' + README.dayOf(ms) + ' by publishData at `' + commit + '`.**'; }
+function onNode() { return README.nodeLabel() ? ' on ' + README.nodeLabel() : ''; }
+function stampOf(verb, ms, commit) { return '**' + verb + ' ' + README.dayOf(ms) + onNode() + ' by publishData at `' + commit + '`.**'; }
 function writeSuiteDocs(out, report) {
   const general = Object.create(null);
   const own = [];
@@ -262,7 +263,7 @@ async function main() {
   fs.writeFileSync(path.join(out, 'packets.json'), JSON.stringify(packets, null, 2) + '\n');
   fs.writeFileSync(path.join(out, 'packets.md'), [
     '# Packets: ' + platform, '',
-    asks + ' read-only testicle asks of this node at `' + commit + '`, ' + README.dayOf(packets.measuredAt) + ', timed by its own traffic log.', '',
+    asks + ' read-only testicle asks of this node at `' + commit + '`, ' + README.dayOf(packets.measuredAt) + onNode() + ', timed by its own traffic log.', '',
     '| | median | worst |', '|---|---|---|',
     '| queue wait (ms) | ' + packets.waitMs.median + ' | ' + packets.waitMs.max + ' |',
     '| flight (ms) | ' + packets.flight.median + ' | ' + packets.flight.max + ' |', '',
@@ -270,7 +271,7 @@ async function main() {
   ].join('\n'));
   {
     fs.writeFileSync(path.join(out, 'platform.md'), [
-      '# ' + platform, '', '**Measured ' + README.dayOf(packets.measuredAt) + ', against `' + commit + '`.**', '',
+      '# ' + platform, '', '**Measured ' + README.dayOf(packets.measuredAt) + onNode() + ', against `' + commit + '`.**', '',
       '| | |', '|---|---|',
       '| platform | ' + process.platform + ' ' + os.release() + ' |', '| node | ' + process.version + ' |',
       '| cpus | ' + os.cpus().length + ' |', '| ram | ' + Math.round(os.totalmem() / 1048576) + ' MB |', '',
