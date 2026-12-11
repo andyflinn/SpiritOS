@@ -87,7 +87,7 @@ const ZA = 'spirit/zzA/script.js', ZB = 'spirit/zzB/script.js';
 const COG_SUITE = 'spirit/app/zzjob/cognitive/job/zzjob.json';
 const isCog = function (suite) { return suite === COG_SUITE; };
 const PLANTED_TESTS = [
-  [ZA, COG_SUITE, 'zz gap one', 0, 0.9], [ZA, COG_SUITE, 'zz gap two', 0, 0.6], [ZA, COG_SUITE, 'zz gap three', 0, 0.3],
+  [ZA, COG_SUITE, 'zz gap title', 0, 0.9], [ZB, COG_SUITE, 'zz gap title', 0, 0.456],
   [ZA, 'spirit/zzA/test/script.js', 'zz a red', 0, 0.8], [ZA, 'spirit/zzA/test/script.js', 'zz a green', 1, 0.4],
   [ZA, NODE_RUN, 'zz node rule', 0, 0.4], [ZB, NODE_RUN, 'zz node rule', 1, 0.4],
   [ZB, 'spirit/zzB/test/script.js', 'zz b red', 0, 0.5], [ZB, 'spirit/zzB/test/script.js', 'zz b second red', 0, 0.2], [ZB, 'spirit/zzB/test/script.js', 'zz b third red', 0, 0.1],
@@ -95,7 +95,14 @@ const PLANTED_TESTS = [
 ];
 const PLANTED_SUITES = [[ZA, NODE_RUN, 1200], [ZB, NODE_RUN, 15000], [ZA, NONE_RUN, 300], [ZB, NONE_RUN, 500],
   [ZA, 'spirit/zzA/test/script.js', 900], [ZB, 'spirit/zzB/test/script.js', 700]];
+const gapOf = function (severity, confidence) { return { severity: severity, confidence: confidence, quote: 'zz', sentence: 'zz' }; };
+const PLANTED_GAPS = [[ZA, [[gapOf(0.9, 0.4), gapOf(0.2, 0.95)], [gapOf(1, 1)]]], [ZB, [[gapOf(0.456, 0.8123)]]]];
 function plantTree() {
+  PLANTED_GAPS.forEach(function (g) {
+    const file = path.join(TREE_RUN, path.dirname(g[0]), 'test', 'script.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ documentationJudged: { runs: g[1].map(function (gaps) { return { gaps: gaps }; }) } }));
+  });
   fs.mkdirSync(path.dirname(PD_FILE), { recursive: true });
   fs.copyFileSync(FILE, PD_FILE);
   fs.writeFileSync(PLANTED_SPIRIT, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n");
@@ -344,20 +351,31 @@ test.run('testState.json\'s test and red counts match testicle\'s current rows, 
 test.run('testState.md holds the reds and no table of the suites', 0.2, function () {
   if (!WR.ready) return false;
   tsmd = fs.existsSync(path.join(OUT, 'testState.md')) ? fs.readFileSync(path.join(OUT, 'testState.md'), 'utf8') : '';
-  return (tsmd.indexOf('# Test state: ' + PLATFORM) === 0 && tsmd.indexOf('## Red') !== -1 && !tsmd.split('\n').some(function (l) { return /^\|/.test(l); })) ? true : false;
+  return (tsmd.indexOf('# Test state: ' + PLATFORM) === 0 && tsmd.indexOf('## Red') !== -1 && !tsmd.split('## Cognitive')[0].split('\n').concat((tsmd.split('\n## Red')[1] || '').split('\n')).some(function (l) { return /^\|/.test(l); })) ? true : false;
 }, test.limit.quick);
 test.run('cognitive reds are out of testState.json\'s tests and reds, and stand in a list of their own, cognitive', 0.8, function () {
   if (!ts) return false;
   const list = Array.isArray(ts.cognitive) ? ts.cognitive : [];
   const code = PLANTED_TESTS.filter(function (r) { return !isCog(r[1]); });
-  return (ts.tests === code.length && ts.red === code.filter(function (r) { return r[3] === 0; }).length && (ts.reds || []).every(function (x) { return !isCog(x.suite); }) && list.length === 3 && list.every(function (x) { return x.script === ZA && isCog(x.suite) && /^zz gap/.test(x.title || x.test || ''); })) || false;
+  return (ts.tests === code.length && ts.red === code.filter(function (r) { return r[3] === 0; }).length && (ts.reds || []).every(function (x) { return !isCog(x.suite); }) && list.length === 2 && list.every(function (x) { return (x.script === ZA || x.script === ZB) && isCog(x.suite) && /^zz gap/.test(x.title || x.test || ''); })) || false;
 }, test.limit.quick);
-test.run('testState.md tells them apart: under "## Cognitive", marked 🔵, and none under "## Red"', 0.8, function () {
+const cognitiveSection = function () { return (tsmd.split('\n## Cognitive\n')[1] || '').split('\n## ')[0].split('\n'); };
+const cognitiveRows = function () { return cognitiveSection().filter(function (l) { return /^\|/.test(l) && l.indexOf('🔵') !== -1; }); };
+const rowOfScript = function (script) { return cognitiveRows().filter(function (l) { return l.indexOf(script) !== -1; })[0] || ''; };
+test.run('testState.md tells them apart: under "## Cognitive" a table, one 🔵 row for each file, and none under "## Red"', 0.8, function () {
   if (!tsmd) return false;
-  const lines = tsmd.split('\n');
-  const under = function (head) { const i = lines.indexOf(head); if (i === -1) return null; const out = []; for (let k = i + 1; k < lines.length && !/^## /.test(lines[k]); k++) if (/^- /.test(lines[k])) out.push(lines[k]); return out; };
-  const red = under('## Red'), cog = under('## Cognitive');
-  return (!!red && !!cog && cog.length === 3 && cog.every(function (l) { return l.indexOf('- 🔵') === 0 && /zz gap/.test(l); }) && red.every(function (l) { return !/zz gap/.test(l); })) || false;
+  const red = (tsmd.split('\n## Red\n')[1] || '').split('\n## ')[0];
+  return (cognitiveRows().length === 2 && !!rowOfScript(ZA) && !!rowOfScript(ZB) && red.indexOf('zz gap') === -1 && red.indexOf('🔵') === -1) || false;
+}, test.limit.quick);
+test.run('what every row would repeat titles the table, said once, and no row carries it or a time', 0.8, function () {
+  if (!tsmd) return false;
+  const said = cognitiveSection().join('\n').split('zz gap title').length - 1;
+  return (said === 1 && cognitiveRows().length === 2 && cognitiveRows().every(function (l) { return l.indexOf('zz gap title') === -1 && !/\d{10}/.test(l); })) || false;
+}, test.limit.quick);
+test.run('a row gives the file, then its highest confidence, then its highest severity, from the latest run of its gaps, two decimals at most', 0.8, function () {
+  if (!tsmd) return false;
+  const cells = function (script) { return rowOfScript(script).split('|').map(function (c) { return c.trim(); }).filter(Boolean).slice(-2).map(Number); };
+  return (String(cells(ZA)) === '0.95,0.9' && String(cells(ZB)) === '0.81,0.46') || false;
 }, test.limit.quick);
 let RL = [];
 const bulletsUnder = function (heading) {

@@ -227,3 +227,9 @@ Andy: *"absolutely, i think that giving our cognitive concepts some air time shi
 The README of a platform says a sentence about cognitive gaps.
 
 A run that gives up, as one whose measuring never answers, sets testicle back to auto if it found it so.
+
+## goal/G49.65: the cognitive gaps in testState.md are a table
+
+Andy: *"this could be a pretty table titled what every row repeats, explained, with rows: blue-dot, file, highest confidence,
+highest severity."* The highest confidence and severity of a file are over the gaps of `documentationJudged.runs[0]` in its
+`test/script.json`. testState.json is unchanged.
