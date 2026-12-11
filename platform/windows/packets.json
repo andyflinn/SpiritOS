@@ -1,16 +1,16 @@
 {
   "platform": "windows",
   "commit": "f5f43de5a",
-  "measuredAt": 1796963102345,
+  "measuredAt": 1796963576853,
   "asks": 20,
-  "posts": 0,
+  "posts": 1,
   "waitMs": {
-    "median": 0,
-    "max": 0
+    "median": 6,
+    "max": 6
   },
   "flight": {
-    "median": 0,
-    "max": 0
+    "median": 68,
+    "max": 68
   },
   "retried": 0,
   "refusals": {}
