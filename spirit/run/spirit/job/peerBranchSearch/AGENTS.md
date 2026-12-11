@@ -1,6 +1,6 @@
 # peerBranchSearch, for agents
 
-Asks every contact at once whether it serves this node the branch named, targetBranch, and keeps those that do as that app's list of nodes to work on (remote).
+Asks every contact the node sees present whether it serves this node the branch named, targetBranch, and keeps those that do as that app's list of nodes to work on (remote).
 
 - Its id is spirit.job.peerBranchSearch, its folder spirit/job/peerBranchSearch.
 - It is a cgi app, intrinsic, with no page: the node starts its script once per run, and one runs at a time.

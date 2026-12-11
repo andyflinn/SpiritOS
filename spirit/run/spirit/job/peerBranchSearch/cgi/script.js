@@ -9,9 +9,15 @@ const stateAt = process.argv.indexOf('--state');
 const STATE_HOME = stateAt === -1 ? '' : path.dirname(path.resolve(String(process.argv[stateAt + 1] || '')));
 const SEARCH_MS = 5000;
 
+function rowOf(person) {
+  try { return typeof person.label === 'string' ? JSON.parse(person.label) : null; } catch (e) { return null; }
+}
+function away(person) {
+  const row = rowOf(person);
+  return !!row && typeof row === 'object' && 'present' in row && row.present !== true;
+}
 function nameOf(person) {
-  let named = null;
-  try { named = typeof person.label === 'string' ? JSON.parse(person.label) : null; } catch (e) { named = null; }
+  const named = rowOf(person);
   return String((named && (named.myLabel || named.name || named.publicLabel)) || person.name || '');
 }
 function serves(target, key) {
@@ -23,7 +29,7 @@ function search(target) {
   const me = String((spirit.nodeFacts && spirit.nodeFacts.key) || '');
   const found = [];
   const asked = Promise.resolve(contacts).then(function (c) { return c.search({ q: '', keep: true }); }).then(function (got) {
-    const people = ((got && got.items) || []).filter(function (p) { return p && p.key && p.key !== me; });
+    const people = ((got && got.items) || []).filter(function (p) { return p && p.key && p.key !== me && !away(p); });
     return Promise.all(people.map(function (p, at) {
       return serves(target, String(p.key)).then(function (yes) { if (yes) found.push({ at: at, key: String(p.key), label: nameOf(p) }); });
     }));
