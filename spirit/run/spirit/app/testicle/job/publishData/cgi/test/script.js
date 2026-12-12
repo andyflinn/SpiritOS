@@ -1130,3 +1130,21 @@ test.run('with testicle writing its database as it reads, the test state is stil
   holder.kill();
   return (!!run && run.status === 0 && fs.existsSync(path.join(dir, 'testState.json'))) || false;
 }, test.limit.slow, { why: 'it holds the database locked and runs publishData as a process' });
+const heldOf = function (a) { return !!a && a.verb === 'preferences' && !!a.args && !!a.args.preferences && 'labsHeld' in a.args.preferences ? a.args.preferences.labsHeld : null; };
+test.run('publishData sets labsHeld true through testicle\'s preferences before it measures, once testicle was not busy, and false after it ended (Andy: testicle keeps publishData and its test processes off the lab nodes)', 0.9, function () {
+  if (!WR.ready) return false;
+  const run = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'held'), '--asks', '1'], STOOD_IN);
+  const all = run.all;
+  const at = all.findIndex(function (a) { return a.measure === true; });
+  const took = all.findIndex(function (a) { return heldOf(a) === true; });
+  const gave = all.length - 1 - all.slice().reverse().findIndex(function (a) { return heldOf(a) === false; });
+  const lastBusy = all.length - 1 - all.slice().reverse().findIndex(function (a) { return a.verb === 'busy'; });
+  return (run.status === 0 && at !== -1 && took !== -1 && took < at && gave > at && lastBusy < took) || false;
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement stood in' });
+test.run('publishData sets labsHeld false when its measurement fails, so testicle is never held for good', 0.9, function () {
+  if (!WR.ready) return false;
+  const run = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'heldfail'), '--asks', '1'], Object.assign({}, STOOD_IN, { PD_MEASURE_FAIL: '1' }));
+  const held = run.all.map(heldOf).filter(function (v) { return v !== null; });
+  return (held.length >= 2 && held[0] === true && held[held.length - 1] === false) || false;
+}, test.limit.slow, { why: 'it runs publishData as a process, its measurement failing' });
+

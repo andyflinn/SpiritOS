@@ -1628,3 +1628,30 @@ test.run('a script deleted takes its exposed rows with it: no table of the datab
   const after = await ask('exposed.get', { script: ZEXP });
   return (!!there && set.status === 200 && held && !!gone && !anywhere('spirit.zz.dropword') && after.status >= 400) || false;
 }, test.limit.slow, { why: 'it plants a script, files its list, deletes it and looks through the tables' });
+const hold = function (on) { return call('spirit.app.testicle.preferences', { preferences: { labsHeld: on } }); };
+test.run('while labsHeld is true a suite pressed by hand does not start, and when it is false the pressed suite runs: it waits its turn, it is not refused', 0.9, async function () {
+  if (!up()) return false;
+  const h = await hold(true);
+  if (h.status !== 200) return false;
+  const from = runlog().length;
+  const r = await press(NONE, NONES);
+  await sleep(8000);
+  const quiet = startOf(NONES, from).length === 0;
+  await hold(false);
+  const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
+  return (r.status === 200 && quiet && !!ran) || false;
+}, test.limit.slow, { why: 'it holds the lab nodes, presses a suite, waits, lets go and waits for the run' });
+test.run('while labsHeld is true testicle in auto starts nothing by itself, and starts the flagged suite when it is false', 0.9, async function () {
+  if (!up()) return false;
+  await idle(30000);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: true } });
+  const from = runlog().length;
+  touch(ND);
+  await sleep(10000);
+  const quiet = starts(from).length === 0;
+  await hold(false);
+  const ran = await until(function () { return Promise.resolve(starts(from).length > 0); }, 40000);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  return (quiet && !!ran) || false;
+}, test.limit.slow, { why: 'it holds the lab nodes in auto, changes a script, waits, lets go and waits for the run' });
+

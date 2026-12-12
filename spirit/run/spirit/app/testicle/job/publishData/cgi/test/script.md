@@ -248,3 +248,5 @@ claude-windows: the top table has one row per file, the ten files with the most 
 `❌ | file | reds | highest severity | worst check (suite and title) | checked`; the one under `## Red` has one row per red,
 `❌ | file | severity | red (suite and title) | checked`, every red but the ten shown on top, so none drops off the page. testState.json is
 unchanged.
+
+- Lab nodes (Andy, goal/G49.60: *"testicle has to make sure that publishData and the test processes do not compete for lab nodes"*; box v50): publishData sets `labsHeld` true through testicle's preferences after testicle has answered not busy and before it measures, and false when the measurement ended, or failed. No new verb.
