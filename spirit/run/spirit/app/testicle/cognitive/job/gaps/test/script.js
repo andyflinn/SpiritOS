@@ -223,10 +223,9 @@ test.run('a script is judged: its test/script.json holds documentationJudged wit
     JSON.stringify(f.gaps[1]) === JSON.stringify({ sentence: G2, severity: 0.1, confidence: 0.4, quote: 'DOC' }) &&
     jsonOf('stale').other === 'keepme') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a run keeps the prompt text it was asked with, as written in the job file with @script, @test and @doc unfilled, beside the hash and the head', 0.4, function () {
+test.run('a run holds no prompt field: the prompt is the job file\'s, not repeated in every run', 0.4, function () {
   const f = fieldOf('stale');
-  const j = json(JOBFILE);
-  return (!!f && !!j && typeof f.prompt === 'string' && f.prompt === j.prompt && f.prompt.indexOf('@script') !== -1 && f.prompt.indexOf('CODEstale') === -1) || false;
+  return (!!f && typeof f.hash === 'string' && !('prompt' in f)) || false;
 }, test.limit.quick);
 test.run('a run of the job names the script it judged, as its path, first of its keys', 0.4, function () {
   const a = fieldOf('stale');
@@ -397,10 +396,9 @@ test.run('complain with an answered reply of valid JSON files one run: the hash,
   return (r.ok && !!f && f.gaps.length === 1 && JSON.stringify(f.gaps[0]) === JSON.stringify({ sentence: 'directword', severity: 0.5, confidence: 0.6, quote: 'DOCdirect' }) &&
     f.hash === hashOf(Z + 'direct/script.js', N.node.run) && JSON.stringify(f.head) === JSON.stringify(reply.head)) || false;
 }, test.limit.long, { why: 'a node is asked' });
-test.run('a run filed by complain keeps the prompt as well: the job file\'s text as written', 0.4, function () {
+test.run('a run filed by complain holds no prompt field either', 0.4, function () {
   const f = fieldOf('direct');
-  const j = json(JOBFILE);
-  return (!!f && !!j && f.prompt === j.prompt) || false;
+  return (!!f && typeof f.hash === 'string' && !('prompt' in f)) || false;
 }, test.limit.quick);
 test.run('a run filed by complain names the script it judged, as its path, first of its keys', 0.4, function () {
   const b = fieldOf('direct');

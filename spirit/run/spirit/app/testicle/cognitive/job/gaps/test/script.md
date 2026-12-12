@@ -16,3 +16,4 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 - An answer its own callback refuses (the agent's `agentGaveUp` for it) is noted as a failed `documentationAttempt` with the reason, within seconds, and the job goes on (goal/G49.65, Andy: *"WHY DO YOU NOT FIX FUCKING \"DEEPER FAULT\""*).
 - The general test `cognitiveRules` is gone.
 - `complain` refuses what is no script.
+- A run holds no `prompt` field, whether the job or `complain` filed it (Andy, goal/G49.60: *"remove the prompt field from the runs it repeats"*): the prompt is the job file's, not repeated in every run.
