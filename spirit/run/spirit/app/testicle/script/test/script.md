@@ -1,0 +1,9 @@
+# spirit/app/testicle/script/script.js — its own test
+
+The script branch, the third of the engine's table branches (goal/G49.60, issue 11), the way the exposed and dependency branches were.
+
+- `open(db)` makes `script (name, hash, deleted, changed, reClassify, browserOnly, nodeOnly)` when it is not there and answers `get(name)`, `all()`, `names()`, `put(name, hash, changed)`, `gone(name, changed)`, `unclassified()`, `owed()`, `classify(name, {browserOnly, nodeOnly, reClassify, changed})`, `classified(name, hash, changed)`, `reclassify(name, changed)`, `restricted()`, `purge()` and `drop(name)`; the columns are the engine's own, the rows are read as stored (0 or 1).
+- `put` files a script as live and owing its classification; filed again with the same hash it keeps the classification done and moves only `changed`, with another hash it owes it again, and it brings a gone script back. `gone` marks deleted and keeps the row; a script never filed is filed gone with an empty hash.
+- `all` is the live scripts by name; `names` every name held, gone ones too. `unclassified` and `owed` are the live scripts owing their classification. `classified` clears the debt only when the hash is still the one asked about and says whether it did. `reclassify` makes a live script owe it again. `restricted` names the live, classified scripts that run in one place only.
+- `purge` deletes the rows of gone scripts and answers their names, so the engine can drop what hangs on them; `drop` deletes one row whatever its state. The branch reads no file; the stale flag, the tree walk and the suite and test rows stay with their owners.
+- The names are this test's suggestion; the engine's own statements (putScript, goneScript, toClassify, setClass, classified, reclassify, owedClassifications and the inline ones of purgeGone, purgeMissing, the start-up prune and startScan) are what it takes over.
