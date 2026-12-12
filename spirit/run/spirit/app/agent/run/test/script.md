@@ -16,3 +16,7 @@ Not covered: that a refused or a timed-out callback is not repeated.
 ## What its test must try to break
 
 A run that starts on bad arguments; a variable sent unfilled; a lost callback that no news says.
+
+## The reply type of a job (goal/G49.60, issue 15, option A, Andy)
+
+A job file may name a `replyType`, a `spirit.type.object` path. Run with `json` true, the parsed answer is checked against that type: one that passes reaches the callback as `answer`, beside the head and with no `reply` text; one of the wrong shape is a failed call like a refusal, the next rated model is asked, and when every model fails the `not answered` names each model and holds no answer. A job file with no `replyType` gets the reply text and no `answer`, as before.

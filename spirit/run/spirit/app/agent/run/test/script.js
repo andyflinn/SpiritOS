@@ -94,6 +94,9 @@ function standIn(q, s) {
     if (said.indexOf('jsonallprose') !== -1) words = 'plain prose, no JSON at all';
     if (said.indexOf('jsonbare') !== -1) words = '42';
     if (said.indexOf('jsonfenced') !== -1) words = '```json\n{"ok":1}\n```';
+    if (said.indexOf('typedgood') !== -1) words = '{"ok":"yes"}';
+    if (said.indexOf('typedwrongfirst') !== -1) words = /^\/second\//.test(q.url) ? '{"ok":"yes"}' : '{"ok":1}';
+    if (said.indexOf('typedallwrong') !== -1) words = '{"ok":1}';
     if (said.indexOf('dirtyjob') !== -1) words = 'a​b\u0007c\nd\te';
     const answer = function () {
       const o = { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }] };
@@ -552,6 +555,44 @@ test.run('json true and every model answers prose: not answered, and the why nam
   const why = String((k && k.head && k.head.why) || '');
   return (!!k && k.head.mode === 'not answered' && k.reply === '' && why.indexOf('m-run') !== -1 && why.indexOf('m-second') !== -1) || false;
 }, test.limit.slow, { why: 'the call goes out and back, twice' });
+const TYPED = { replyType: 'spirit/type/object/textMap/script.js' };
+const typedRun = async function (label, header) {
+  const job = await newJob(label, header, TYPED);
+  if (!job) return null;
+  N.tag += 1;
+  const tag = 'typed' + N.tag;
+  const ran = await door('spirit.app.agent.job.run', { job: job, values: {}, json: true, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } });
+  if (!ran.ok) return null;
+  let got = null;
+  await until(async function () {
+    let raw = '';
+    try { raw = fs.readFileSync(KEPT(), 'utf8'); } catch (e) { raw = ''; }
+    got = raw.split('\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return {}; } }).filter(function (r) { return r.tag === tag; })[0] || null;
+    return !!got;
+  }, 20000);
+  return got ? got.reply : null;
+};
+test.run('a job file naming a replyType, run with json true, an answer that passes the type: the callback is handed the head and the answer object, and no reply text', 0.6, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await typedRun('Typed good job', 'jsonask typedgood');
+  return (!!k && JSON.stringify(k.answer) === '{"ok":"yes"}' && !('reply' in k) && k.head.mode === 'answered' && k.head.model === 'm-run') || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
+test.run('a replyType and an answer of the wrong shape is a failed call as a refusal is: the next model is asked, and its answer, if it passes, is the answer', 0.6, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await typedRun('Typed wrong job', 'jsonask typedwrongfirst');
+  return (!!k && JSON.stringify(k.answer) === '{"ok":"yes"}' && k.head.model === 'm-second' && wentTo('typedwrongfirst').join(',') === ',/second') || false;
+}, test.limit.slow, { why: 'the call goes out and back, twice' });
+test.run('a replyType and every model answering the wrong shape: not answered, no answer, and the why names each model asked', 0.6, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await typedRun('Typed all wrong job', 'jsonask typedallwrong');
+  const why = String((k && k.head && k.head.why) || '');
+  return (!!k && k.head.mode === 'not answered' && !('answer' in k) && why.indexOf('m-run') !== -1 && why.indexOf('m-second') !== -1) || false;
+}, test.limit.slow, { why: 'the call goes out and back, twice' });
+test.run('a job file naming no replyType gets a reply text and no answer, as it did', 0.6, async function () {
+  await rate({ 'm-run': 0.9, 'm-second': 0.4 });
+  const k = await keptRunWith('Untyped job', 'jsonask typedgood', { json: true });
+  return (!!k && k.reply === '{"ok":"yes"}' && !('answer' in k)) || false;
+}, test.limit.slow, { why: 'the call goes out and back' });
 const keptRunFile = async function (file, more) {
   N.tag += 1;
   const tag = 'file' + N.tag;

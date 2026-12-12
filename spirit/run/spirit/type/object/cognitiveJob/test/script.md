@@ -10,3 +10,4 @@ The tests of spirit/type/object/cognitiveJob/script.js (goal/G49.58, step 4; And
 - A member the type does not name is refused, and so is what is no object.
 
 - `isPlace(path)` says whether a path is a cognitive job file: a .json directly in a cognitive/job folder.
+- A job file may name a replyType, a spirit.type.object path: optional, text (goal/G49.60, issue 15).
