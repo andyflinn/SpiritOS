@@ -1022,6 +1022,7 @@ const tree = spirit.requireScript('spirit/fs/dataset/script.js');
 const held = new Set();
 function onFile(event, rel) {
   if (!rel || ignored(path.join(RUN, rel))) return;
+  if (/(^|\/)test\/[^/]+\.json$/.test(rel)) return;
   treeChangedAt = Date.now();
   const script = /\.js$/.test(rel);
   if (!script && event === 'change') return;

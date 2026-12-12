@@ -96,12 +96,26 @@ function arrived(script, since) {
   } catch (e) { return false; }
 }
 
+const BEGAN = Date.now();
+const ENDED = ['cancelled', 'stopped', 'failed', 'completed'];
+async function cancelled() {
+  try {
+    const jobs = await spirit.requireScript('spirit/job/script.js');
+    const got = await spirit.callOutcome(jobs.get({ key: APP }));
+    const job = got && got.body && got.body.job;
+    if (!job) return false;
+    if (ENDED.indexOf(String(job.status)) !== -1) return true;
+    return (Array.isArray(job.log) ? job.log : []).some(function (l) { return l && l.message === 'cancelled' && Number(l.timestamp) >= BEGAN; });
+  } catch (e) { return false; }
+}
+
 async function waitedFor(script, since) {
   try { fileObject(script); } catch (e) { return true; }
   const until = Date.now() + WAIT_MS;
   for (let n = 1; Date.now() < until; n += 1) {
     await new Promise(function (r) { setTimeout(r, 1000); });
     if (arrived(script, since)) return true;
+    if (await cancelled()) return true;
     if (gaveUp) {
       await new Promise(function (r) { setTimeout(r, LATE_MS); });
       if (arrived(script, since)) return true;
@@ -161,6 +175,7 @@ async function judge(list, sum) {
   const total = weights.reduce(function (a, b) { return a + b; }, 0);
   let done = 0;
   for (let k = 0; k < list.length; k += 1) {
+    if (await cancelled()) { tell('done', 'cancelled before ' + list[k]); break; }
     let estimate = '';
     if (k > 0) done += weights[k - 1];
     if (list.length > 1) estimate = k === 0 || done === 0 ? ', estimating' : ', about ' + lasting((Date.now() - began) / done * (total - done)) + ' left';
