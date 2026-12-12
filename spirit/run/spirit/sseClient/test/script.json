@@ -195,5 +195,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/sseClient/script.js",
+      "hash": "9e000906d0a28d7fa646f0ee8ddf2dc2960487da763ebb5cdd5a7c80abb684ab",
+      "size": 5401
+    },
+    "exposed": [
+      "connect"
+    ]
   }
 }

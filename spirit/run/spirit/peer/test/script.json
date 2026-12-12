@@ -147,5 +147,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/script.js",
+      "hash": "4354d05d0ed549c7482f8766cfa42533263a35f99b98c2a7392b068caa679565",
+      "size": 243
+    },
+    "exposed": []
   }
 }

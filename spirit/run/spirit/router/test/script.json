@@ -195,5 +195,23 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/router/script.js",
+      "hash": "b95163b67edd3ba1eccb76ab2ed98b15db93cbfbc869af7260d1bd059391deaf",
+      "size": 6387
+    },
+    "exposed": [
+      "createRouter",
+      "DEFAULT_MAX",
+      "DEFAULT_PER_REQUESTER",
+      "DEFAULT_PER_MEMBER",
+      "DEFAULT_PER_TARGET",
+      "DEFAULT_TTL_MS",
+      "MIN_USEFUL_MS",
+      "MEMBER",
+      "KINDS"
+    ]
   }
 }

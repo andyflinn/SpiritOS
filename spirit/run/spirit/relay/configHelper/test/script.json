@@ -189,5 +189,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/configHelper/script.js",
+      "hash": "1d5d07ec7e0cf3a488cabd4047832a31d9885c3315de6b882079ffa48c8a94fa",
+      "size": 4421
+    },
+    "exposed": [
+      "parse",
+      "fileText",
+      "asked"
+    ]
   }
 }

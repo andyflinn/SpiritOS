@@ -153,5 +153,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/server/script.js",
+      "hash": "163d1ff2c2cc79966f46ec35ae2f7f0e55bbac7a21f8113d691ece0be3aaa94b",
+      "size": 8701
+    },
+    "exposed": [
+      "verbs",
+      "OWN",
+      "MEMBER"
+    ]
   }
 }

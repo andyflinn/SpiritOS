@@ -183,5 +183,26 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/labNodes/script.js",
+      "hash": "32ad3a931d6be1298f55f4ddd2f89c5e8f63a105a0cd11eb5943028fd7ad4ae7",
+      "size": 11091
+    },
+    "exposed": [
+      "handOut",
+      "handOutSync",
+      "snapshot",
+      "seatMembers",
+      "POOLS",
+      "LAB",
+      "NODES",
+      "LAB_REPO",
+      "BRANCH",
+      "REPO",
+      "NESTED",
+      "FOUND"
+    ]
   }
 }

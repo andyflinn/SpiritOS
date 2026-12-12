@@ -480,5 +480,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/search/string/script.js",
+      "hash": "02cb47bb3913cba98b88b53eb879e7c595dbd6f11fb4303fb9503f4328dd0d51",
+      "size": 7760
+    },
+    "exposed": [
+      "probabilityStringMatch"
+    ]
   }
 }

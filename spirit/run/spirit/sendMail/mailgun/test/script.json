@@ -147,5 +147,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/sendMail/mailgun/script.js",
+      "hash": "a9c6670da2603c867aaabfc0aca254340969e693245d7f7165c6c91bb332956f",
+      "size": 1336
+    },
+    "exposed": [
+      "create"
+    ]
   }
 }

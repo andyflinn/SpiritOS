@@ -123,5 +123,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/seal/script.js",
+      "hash": "7b8f92c8da11732dda6d511d2267eea1a2f0fb39f802eab387df5ae038146f92",
+      "size": 3667
+    },
+    "exposed": [
+      "LABEL",
+      "seal",
+      "open",
+      "isSealed"
+    ]
   }
 }

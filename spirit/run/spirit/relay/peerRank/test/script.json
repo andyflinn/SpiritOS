@@ -171,5 +171,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/peerRank/script.js",
+      "hash": "93d23cc148fcc69c85241939278d5302209c43fdeb97baac57087a88c328b740",
+      "size": 1369
+    },
+    "exposed": [
+      "rank",
+      "ranker",
+      "SLOTS"
+    ]
   }
 }

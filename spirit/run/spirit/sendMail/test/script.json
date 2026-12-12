@@ -123,5 +123,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/sendMail/script.js",
+      "hash": "8e06d7df3b0901a004cfdb07c97fe7c5a8228b31c48d6f5e1581a612e03fa00b",
+      "size": 783
+    },
+    "exposed": [
+      "createSender",
+      "mailgun"
+    ]
   }
 }

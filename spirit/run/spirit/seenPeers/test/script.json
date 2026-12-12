@@ -201,5 +201,20 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/seenPeers/script.js",
+      "hash": "8cfcf8d8070610a6d02807be0cfb2dc3a7c48f32ecfa009b8004bab1198bd53c",
+      "size": 2504
+    },
+    "exposed": [
+      "createSeenPeers",
+      "HOST",
+      "PROVED",
+      "ARRIVED",
+      "HEARSAY",
+      "MAX_BYTES"
+    ]
   }
 }

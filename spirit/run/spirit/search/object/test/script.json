@@ -123,5 +123,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/search/object/script.js",
+      "hash": "789f87dd777e03a57f3032fb1247f5fe10c6c1c8ea93600fc8577de5709ab959",
+      "size": 2478
+    },
+    "exposed": [
+      "measureObject",
+      "probabilityStringObjectMatch"
+    ]
   }
 }

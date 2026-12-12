@@ -189,5 +189,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/dump/script.js",
+      "hash": "81504ac4dc32e0e2c104552bb1f45528f96a7faa923feffdaceaf2e2485e0974",
+      "size": 2274
+    },
+    "exposed": [
+      "run"
+    ]
   }
 }

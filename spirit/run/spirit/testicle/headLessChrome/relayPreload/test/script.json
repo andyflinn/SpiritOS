@@ -159,5 +159,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/headLessChrome/relayPreload/script.js",
+      "hash": "81dc6232bf7e63847c7f5e87c2b5b12c04bea0ce0150e96bb95bae10a551a61e",
+      "size": 2795
+    },
+    "exposed": [
+      "asked",
+      "preload"
+    ]
   }
 }

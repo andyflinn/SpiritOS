@@ -111,5 +111,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/server/app/verbs/script.js",
+      "hash": "fce756c9ee5ca5030cadfaf4821a84493bbff98628fbcab9aa38fc284a0bad9d",
+      "size": 110
+    },
+    "exposed": [
+      "verbs",
+      "replies"
+    ]
   }
 }

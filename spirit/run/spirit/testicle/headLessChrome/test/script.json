@@ -201,5 +201,34 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/headLessChrome/script.js",
+      "hash": "8eecc8b042efd222b1d9bf0c1587f22a8db8112cee052b4d45375b6e8cb5ea51",
+      "size": 35625
+    },
+    "exposed": [
+      "standIn",
+      "publisher",
+      "runAsPage",
+      "sharedChrome",
+      "renewChrome",
+      "pageSpirit",
+      "sleep",
+      "until",
+      "freePort",
+      "appRuns",
+      "watchRuns",
+      "findChrome",
+      "scratchNode",
+      "scratchTree",
+      "startNodeOn",
+      "freeTree",
+      "scratchRelay",
+      "scratchFaceRelay",
+      "chromePage",
+      "WAIT"
+    ]
   }
 }

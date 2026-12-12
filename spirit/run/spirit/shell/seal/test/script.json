@@ -177,5 +177,21 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/shell/seal/script.js",
+      "hash": "1ee9ee0895dc4bc9cdd75018c2df5f7e9fe419241139699562c2a7a19f946592",
+      "size": 4079
+    },
+    "exposed": [
+      "LABEL",
+      "supported",
+      "newKey",
+      "seal",
+      "open",
+      "toB64",
+      "fromB64"
+    ]
   }
 }

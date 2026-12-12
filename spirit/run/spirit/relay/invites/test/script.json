@@ -141,5 +141,23 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/invites/script.js",
+      "hash": "82fd7d7a3f1487ea0bf514cb92582418496d177de1b85f413ef44075597aa19e",
+      "size": 2436
+    },
+    "exposed": [
+      "load",
+      "add",
+      "revokeInvite",
+      "sweepExpired",
+      "match",
+      "consume",
+      "newToken",
+      "normalizeDays",
+      "normalizeToken"
+    ]
   }
 }

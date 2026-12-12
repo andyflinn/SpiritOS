@@ -147,5 +147,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/tempFolder/script.js",
+      "hash": "6806579fbca93e0337923e5000106433fc2d3aad1563c7c8b4bd1d554dd7889d",
+      "size": 4380
+    },
+    "exposed": [
+      "tempFolder",
+      "path",
+      "doorPath"
+    ]
   }
 }

@@ -165,5 +165,34 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relayAuth/script.js",
+      "hash": "8408f3115d901cb13ac362e9e921d2e0f6c1efd858e4230669802dc0f594bd6f",
+      "size": 8104
+    },
+    "exposed": [
+      "setDescription",
+      "DESCRIPTION_MAX",
+      "claimMessage",
+      "streamMessage",
+      "streamSignatureOk",
+      "faceMessage",
+      "faceSignatureOk",
+      "postMessage",
+      "postSignatureFor",
+      "requestHash",
+      "receiptMessage",
+      "receiptSignatureOk",
+      "generateIdentity",
+      "sign",
+      "verify",
+      "loadOwner",
+      "writeOwner",
+      "loadIdentity",
+      "saveIdentity",
+      "nameIdentity"
+    ]
   }
 }

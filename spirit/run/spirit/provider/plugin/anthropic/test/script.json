@@ -165,5 +165,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/provider/plugin/anthropic/script.js",
+      "hash": "2718239be3a47a5ceff43f9319c96a6afb264e4a39b26545115a81ac9ce6f596",
+      "size": 5218
+    },
+    "exposed": [
+      "name",
+      "request",
+      "answer",
+      "efforts",
+      "takesBudget"
+    ]
   }
 }

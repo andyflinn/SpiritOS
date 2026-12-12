@@ -183,5 +183,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/jobStream/script.js",
+      "hash": "8326beab148737282825a3f0e318845c78c628f18b31817673d67292e58bcd75",
+      "size": 1967
+    },
+    "exposed": [
+      "jobsOf",
+      "jobOf"
+    ]
   }
 }

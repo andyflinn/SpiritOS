@@ -81,5 +81,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/streamBundle/script.js",
+      "hash": "2c8ae1ef770e516872c8f9280beef650e82801aa4c3f05b5c2d17bf3ddc1020f",
+      "size": 1092
+    },
+    "exposed": [
+      "pack",
+      "unpack",
+      "BUNDLE_ROOM"
+    ]
   }
 }

@@ -248,5 +248,25 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/run/none/script.js",
+      "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+      "size": 8174
+    },
+    "exposed": [
+      "RUN",
+      "GENERAL",
+      "runRel",
+      "givenOf",
+      "found",
+      "forbidsOf",
+      "threw",
+      "reporterFor",
+      "runModules",
+      "needed",
+      "timed"
+    ]
   }
 }

@@ -129,5 +129,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/status/script.js",
+      "hash": "0e4a9d7c28216c08967ac7234acd434a423ada60714fa1cdec024d085421fc8f",
+      "size": 2225
+    },
+    "exposed": [
+      "report",
+      "liveInvites"
+    ]
   }
 }

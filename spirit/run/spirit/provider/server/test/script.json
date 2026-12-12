@@ -201,5 +201,20 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/provider/server/script.js",
+      "hash": "c833b21a1663017725b83f6da841bcef87c0b6343e4c063b4d254f8f2344333c",
+      "size": 8101
+    },
+    "exposed": [
+      "verbs",
+      "table",
+      "listed",
+      "changed",
+      "startOnce",
+      "relay"
+    ]
   }
 }

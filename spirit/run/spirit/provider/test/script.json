@@ -201,5 +201,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/provider/script.js",
+      "hash": "9d58811fea93d2d34b65b55747500f46babc8ec8b64cdf4d0349dc7ba5089e6f",
+      "size": 273
+    },
+    "exposed": []
   }
 }

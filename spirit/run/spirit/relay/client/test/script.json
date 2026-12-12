@@ -141,5 +141,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/client/script.js",
+      "hash": "a62a93ebee57b7826903b1280bd8630128fbae4e7735ebebc357a14322f9a215",
+      "size": 472
+    },
+    "exposed": []
   }
 }

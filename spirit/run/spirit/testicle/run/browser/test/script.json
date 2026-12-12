@@ -153,5 +153,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/run/browser/script.js",
+      "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
+      "size": 4045
+    },
+    "exposed": [
+      "main",
+      "serversFor",
+      "bootNode",
+      "bootChrome"
+    ]
   }
 }

@@ -165,5 +165,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relayUrl/script.js",
+      "hash": "b2e5a58133bc90ccb080d46a14eec4a4bce7f35dad11a82d54f36d7ec738359e",
+      "size": 697
+    },
+    "exposed": [
+      "assertRelayUrl",
+      "isLoopbackHost"
+    ]
   }
 }

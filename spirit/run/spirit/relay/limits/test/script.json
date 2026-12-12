@@ -189,5 +189,24 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/limits/script.js",
+      "hash": "ca951fd4db0d5b224a67a734a2d4f193c82ef16521864d17d463e8414ec7b6bf",
+      "size": 5487
+    },
+    "exposed": [
+      "RAM_MARGIN_MB",
+      "DEFAULT_MAX_MB",
+      "DISC_MARGIN_MB",
+      "DISC_MARGIN_SHARE",
+      "parseMemAvailable",
+      "parseCgroupAvailable",
+      "cgroupDirs",
+      "ceilings",
+      "defaults",
+      "measure"
+    ]
   }
 }

@@ -373,5 +373,29 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/server/app/script.js",
+      "hash": "3ea1d4520b436e6e4f610691f1883dda78600c3b4407d4e122c35ce1daf009ef",
+      "size": 44814
+    },
+    "exposed": [
+      "data",
+      "publish",
+      "publishAndWait",
+      "publishTo",
+      "leave",
+      "job",
+      "appApiPath",
+      "saveCaches",
+      "createAppServer",
+      "serve",
+      "matches",
+      "RESERVED",
+      "AUTO_VERBS",
+      "start",
+      "verbs"
+    ]
   }
 }

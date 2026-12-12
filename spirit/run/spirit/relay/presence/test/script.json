@@ -153,5 +153,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/presence/script.js",
+      "hash": "f598a9b4fd29bc05857b74bcd2004fab0b9d29ab5b2b9fc91cd2043a83524196",
+      "size": 4264
+    },
+    "exposed": [
+      "createRegistry",
+      "DEFAULT_PER_MIN"
+    ]
   }
 }

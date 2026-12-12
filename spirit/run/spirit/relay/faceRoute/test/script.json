@@ -147,5 +147,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/faceRoute/script.js",
+      "hash": "7b0408c5479fb1e3caa65a9e634a8dddf2cb933e02166051315143337c5b71af",
+      "size": 2989
+    },
+    "exposed": [
+      "nameOf",
+      "faceLabel",
+      "createRouteCache",
+      "ROUTE_MS",
+      "NONE_MS"
+    ]
   }
 }

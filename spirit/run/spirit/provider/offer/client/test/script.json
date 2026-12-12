@@ -177,5 +177,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/provider/offer/client/script.js",
+      "hash": "15f51d0a15b9ed06e896606f34b82ac69ac624bd9c355e8176e61b552de5c3f3",
+      "size": 1196
+    },
+    "exposed": [
+      "row",
+      "rows",
+      "watch",
+      "branch"
+    ]
   }
 }

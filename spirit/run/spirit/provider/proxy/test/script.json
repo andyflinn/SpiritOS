@@ -171,5 +171,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/provider/proxy/script.js",
+      "hash": "cabea82f7931a3a4c44f2a02c52d619040a964cc79aaed0d7da6157193820cf4",
+      "size": 6402
+    },
+    "exposed": [
+      "proxy"
+    ]
   }
 }

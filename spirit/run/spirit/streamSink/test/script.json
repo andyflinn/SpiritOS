@@ -177,5 +177,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/streamSink/script.js",
+      "hash": "86c143359ad061a55a20fe2cb4cb36cba6ec85ec7e5752865d80319dd031eee0",
+      "size": 1742
+    },
+    "exposed": [
+      "createStreamSink",
+      "sayGoingAway"
+    ]
   }
 }

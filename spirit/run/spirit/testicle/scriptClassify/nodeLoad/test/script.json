@@ -254,5 +254,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/scriptClassify/nodeLoad/script.js",
+      "hash": "462417890e41010544e8fdc474997ea1d2bfd2670d9cfb040231fe3c2bf93f01",
+      "size": 1498
+    },
+    "exposed": [
+      "load"
+    ]
   }
 }

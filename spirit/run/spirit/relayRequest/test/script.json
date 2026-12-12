@@ -183,5 +183,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relayRequest/script.js",
+      "hash": "72d2a0b43a91540f2a16b4f6dfa33e2e24d345f4895478a63ffbe403f0096843",
+      "size": 4991
+    },
+    "exposed": [
+      "pipeRequest",
+      "relayRequest",
+      "relayUpload",
+      "RELAY_ANSWER_DEADLINE_MS"
+    ]
   }
 }

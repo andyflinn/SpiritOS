@@ -195,5 +195,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/processor/script.js",
+      "hash": "ac0795404a0f478cd2905072884e0008cb44cadcdb13348d7f8ff46fee50caec",
+      "size": 73540
+    },
+    "exposed": [
+      "createRelay",
+      "streamSignatureFrom"
+    ]
   }
 }

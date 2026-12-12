@@ -141,5 +141,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/run/node/script.js",
+      "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+      "size": 1491
+    },
+    "exposed": [
+      "main",
+      "bootNode",
+      "letGo"
+    ]
   }
 }

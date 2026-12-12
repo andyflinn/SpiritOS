@@ -171,5 +171,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/provider/offer/server/script.js",
+      "hash": "26bcd781dd482f2bf72bf8697a6aa775fb0da04daf14452a464c0a8352b2507c",
+      "size": 4631
+    },
+    "exposed": [
+      "verbs",
+      "shown",
+      "JOB"
+    ]
   }
 }
