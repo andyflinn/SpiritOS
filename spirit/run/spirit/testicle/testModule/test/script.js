@@ -65,16 +65,11 @@ test.run('a script.js\'s change reaches the own tests of the scripts in the fold
   try {
     const put = function (rel) { const f = path.join(planted, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '\n'); };
     ['spirit/script.js', 'spirit/test/script.js', 'spirit/zz/script.js', 'spirit/zz/test/script.js', 'spirit/zz/part/script.js', 'spirit/zz/part/test/script.js',
-      'spirit/zzother/script.js', 'spirit/zzother/test/script.js', 'spirit/test/zz-child-zzRules.js'].forEach(put);
+      'spirit/zzother/script.js', 'spirit/zzother/test/script.js'].forEach(put);
     FOLD.top = testsFor('spirit/zz/script.js', { root: planted });
     FOLD.part = testsFor('spirit/zz/part/script.js', { root: planted });
   } finally { try { fs.rmSync(planted, { recursive: true, force: true }); } catch (e) {  } }
   return FOLD.top.some(function (e) { return e.test === 'spirit/zz/part/test/script.js'; }) || false;
-}, test.limit.quick);
-test.run('a -child- test is handed each script in the folders under a script.js that changed, one entry each', 0.2, function () {
-  if (!FOLD.top) return false;
-  const files = FOLD.top.filter(function (e) { return e.test === 'spirit/test/zz-child-zzRules.js'; }).map(function (e) { return e.file; }).sort();
-  return files.join() === 'spirit/zz/part/script.js,spirit/zz/script.js' || false;
 }, test.limit.quick);
 test.run('a script.js\'s change reaches the own tests of the scripts above it, and never a sibling\'s', 0.2, function () {
   if (!FOLD.part) return false;
@@ -87,9 +82,9 @@ test.run('on the whole list a general test judges a module with its own test', 0
   const planted = ownTemp('spirit-optin-');
   try {
     const put = function (rel) { const f = path.join(planted, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '\n'); };
-    put('spirit/script.js'); put('spirit/test/script-sibling-zzRules.js'); put('spirit/lone.js'); put('spirit/sub/deep.js'); put('spirit/owned.js'); put('spirit/test/owned.js');
-    OPT.whole = testsFor('', { root: planted }).filter(function (e) { return e.test === 'spirit/test/script-sibling-zzRules.js'; }).map(function (e) { return e.file; });
-    OPT.lone = testsFor('spirit/lone.js', { root: planted }).filter(function (e) { return e.test === 'spirit/test/script-sibling-zzRules.js'; }).map(function (e) { return e.file; });
+    put('spirit/script.js'); put('spirit/testicle/run/none/script.js'); put('spirit/lone.js'); put('spirit/sub/deep.js'); put('spirit/owned.js'); put('spirit/test/owned.js');
+    OPT.whole = testsFor('', { root: planted }).filter(function (e) { return e.test === 'spirit/testicle/run/none/script.js'; }).map(function (e) { return e.file; });
+    OPT.lone = testsFor('spirit/lone.js', { root: planted }).filter(function (e) { return e.test === 'spirit/testicle/run/none/script.js'; }).map(function (e) { return e.file; });
   } finally { try { fs.rmSync(planted, { recursive: true, force: true }); } catch (e) {  } }
   return OPT.whole.indexOf('spirit/owned.js') !== -1 || false;
 }, test.limit.quick);
@@ -151,18 +146,6 @@ test.run('branchesOf finds a branch by its script.js and client/script.js, and a
 test.run('on the blast radius of spirit/app/desk/server/script.js, the node runner judges desk.js itself', 0.2, function () {
   const desk = testsFor('spirit/app/desk/server/script.js').filter(function (e) { return e.test === 'spirit/testicle/run/node/script.js'; }).map(function (e) { return e.file; });
   return desk.join() === 'spirit/app/desk/server/script.js' || false;
-}, test.limit.quick);
-test.run('a -child- test beside a folder holding script.js judges a script in that folder, on its blast radius', 0.2, function () {
-  if (fs.existsSync(path.join(RUN, 'spirit', 'element', 'search.js')) || !fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'script.js'))) return false;
-  const hit = testsFor('spirit/element/search/job/script.js').filter(function (e) { return e.test === 'spirit/element/test/search-child-general.js'; }).map(function (e) { return e.file; });
-  return (hit.indexOf('spirit/element/search/job/script.js') !== -1 && hit.every(function (f) { return f.indexOf('spirit/element/search/job/') === 0; })) || false;
-}, test.limit.quick);
-test.run('a -child- test beside a folder holding script.js judges that script.js, on the whole list', 0.2, function () {
-  return all().some(function (e) { return e.test === 'spirit/element/test/search-child-general.js' && e.file === 'spirit/element/search/script.js'; }) || false;
-}, test.limit.quick);
-test.run('a -child- test beside a folder holding script.js judges nothing outside that folder, on the whole list', 0.2, function () {
-  const files = all().filter(function (e) { return e.test === 'spirit/element/test/search-child-general.js'; }).map(function (e) { return e.file; });
-  return (files.length > 0 && files.every(function (f) { return f === 'spirit/element/search/script.js' || f.indexOf('spirit/element/search/') === 0; })) || false;
 }, test.limit.quick);
 test.run('spirit/testicle/scriptClassify/script.js, the classifier, is listed as no test and handed no module', 0.2, function () {
   const listed = all().filter(function (e) { return e.test === 'spirit/testicle/scriptClassify/script.js' || e.file === 'spirit/testicle/scriptClassify/script.js'; });

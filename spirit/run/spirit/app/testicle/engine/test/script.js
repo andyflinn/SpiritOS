@@ -19,9 +19,8 @@ const ND = T + 'node/script.js', NDS = T + 'node/test/script.js';
 const THREE = [NONE, BR, ND];
 const OWN = {}; OWN[NONE] = NONES; OWN[BR] = BRS; OWN[ND] = NDS;
 const CLS = 'spirit/app/testicle/temp/spirit/testicle/scriptClassify/script.js';
-const GEN = T + 'test/script-sibling-general.js', GNODE = T + 'test/script-sibling-node.js', GBR = T + 'test/script-sibling-browser.js';
+const GEN = T + 'testicle/run/none/script.js', GNODE = T + 'testicle/run/node/script.js', GBR = T + 'testicle/run/browser/script.js';
 const GENERALS = [GEN, GNODE, GBR];
-const TREE_GENERALS = ['spirit/app/testicle/test/script-sibling-general.js', 'spirit/app/testicle/test/script-sibling-node.js', 'spirit/app/testicle/test/script-sibling-browser.js'];
 const CLASSIFYABLE = 'it loads, so it can be classified';
 
 const head = function (paths) {
@@ -50,7 +49,8 @@ const OWN_FAKE = function (paths, name) {
 };
 const GENERAL_FAKE = function (paths, kind) {
   return head(paths) +
-    "given.forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, (C.severityFor || {})[rel] || t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
+    "const whole = " + JSON.stringify({ general: THREE, node: [ND, NONE], browser: [BR, NONE] }[kind]) + ";\n" +
+    "(given.length ? given : whole).forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, (C.severityFor || {})[rel] || t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
 };
 const CLASSIFIER_FAKE = function (paths) {
   return head(paths) +
@@ -263,18 +263,18 @@ test.run('set to auto, preferences answers interactive false, and every owed fak
 }, test.limit.slow, { why: 'it waits for every owed fake to run' });
 test.run('the -general fake runs once, handed all three', 0.6, function () {
   if (!rested) return false;
-  const g = starts(autoFrom).filter(function (l) { return l.suite === GEN; });
+  const g = starts(autoFrom).filter(function (l) { return l.suite === GEN && l.given.length; });
   return (g.length === 1 && THREE.every(function (f) { return g[0].given.indexOf(f) !== -1; })) || false;
 }, test.limit.quick);
 test.run('-node is handed node and none, never browser; -browser browser and none, never node', 0.6, function () {
   if (!rested) return false;
-  const one = function (suite) { const g = starts(autoFrom).filter(function (l) { return l.suite === suite; }); return g.length === 1 ? g[0].given : null; };
+  const one = function (suite) { const g = starts(autoFrom).filter(function (l) { return l.suite === suite && l.given.length; }); return g.length === 1 ? g[0].given : null; };
   return (sameSet(one(GNODE), [ND, NONE]) && sameSet(one(GBR), [BR, NONE])) || false;
 }, test.limit.quick);
 test.run('the general tests run before the own tests', 0.6, function () {
   if (!rested) return false;
   const all = starts(autoFrom);
-  const lastGeneral = Math.max.apply(null, all.map(function (l, i) { return GENERALS.indexOf(l.suite) !== -1 ? i : -1; }));
+  const lastGeneral = Math.max.apply(null, all.map(function (l, i) { return GENERALS.indexOf(l.suite) !== -1 && l.given.length ? i : -1; }));
   const firstOwn = all.findIndex(function (l) { return [NONES, BRS, NDS].indexOf(l.suite) !== -1; });
   return (lastGeneral !== -1 && firstOwn !== -1 && lastGeneral < firstOwn) || false;
 }, test.limit.quick);
@@ -300,10 +300,6 @@ test.run('the time a suite took is kept on its row: none, slow, longer than node
   const t = tables();
   const o = suiteRow(t, NONE, NONES), n = suiteRow(t, ND, NDS);
   return (!!o && !!n && Number(o.ms) >= 400 && Number(o.ms) > Number(n.ms)) || false;
-}, test.limit.quick);
-test.run('in debug mode the tree\'s own general tests never run: no result under them', 0.6, function () {
-  if (!rested) return false;
-  return !tables().test.some(function (r) { return TREE_GENERALS.indexOf(r.suite) !== -1; }) || false;
 }, test.limit.quick);
 test.run('no suite testicle runs is handed its job id, SPIRIT_JOB_ID', 0.8, function () {
   if (!rested) return false;
@@ -815,8 +811,8 @@ test.run('a search with a result that is neither red nor green is refused', 0.4,
   const r = await ask('testicle.search', { result: 'blue', text: '' });
   return judged(r) || false;
 }, test.limit.quick);
-const VARIATIONS = [{}, { script: ND }, { suite: GEN }, { script: NONE, suite: NONES }, { result: 'red' }, { result: 'green' },
-  { script: BR, result: 'green' }, { suite: GEN, result: 'green' }, { text: 'answers' }, { script: ND, text: 'node' }];
+const VARIATIONS = [{}, { script: ND }, { suite: BRS }, { script: NONE, suite: NONES }, { result: 'red' }, { result: 'green' },
+  { script: BR, result: 'green' }, { suite: NDS, result: 'green' }, { text: 'answers' }, { script: ND, text: 'node' }];
 test.run('every variation of the test search, by script, suite, result and words, answers every current row it matches', 0.8, async function () {
   if (!up()) return false;
   await idle(15000);

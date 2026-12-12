@@ -1616,8 +1616,8 @@ test.run('no script stands at spirit/<name>.js any more: every one is spirit/<na
   try { names = fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.js$/.test(n) && fs.statSync(path.join(RUN, 'spirit', n)).isFile(); }); } catch (e) { return false; }
   return (isFile('spirit/script.js') && names.length === 1 && names[0] === 'script.js') || false;
 }, test.limit.quick);
-test.run('the runners spirit/testicle/run/none, node and browser are there, and no general test stands beside the spirit object', 0.4, function () {
-  return (['none', 'node', 'browser'].every(function (k) { return isFile('spirit/testicle/run/' + k + '/script.js'); }) && !['general', 'node', 'browser'].some(function (k) { return isFile(J('spirit/test/', 'spirit', '-sibling-', k, '.js')) || isFile(J('spirit/test/', 'script', '-sibling-', k, '.js')); })) || false;
+test.run('the runners spirit/testicle/run/none, node and browser are there', 0.4, function () {
+  return ['none', 'node', 'browser'].every(function (k) { return isFile('spirit/testicle/run/' + k + '/script.js'); }) || false;
 }, test.limit.quick);
 test.run('the job branch starts each app server with spirit/server/script.js named in one string, no path joined from pieces', 0.4, function () {
   let src = '';

@@ -49,22 +49,8 @@ function branchesOf(root) {
 }
 function under(p, dir) { return dir === '' || p.indexOf(dir + '/') === 0; }
 
-function generalOf(t, has, modules) {
-  const m = /^(.*?)-(child|sibling)-[^/]+\.js$/.exec(path.posix.basename(t));
-  if (!m) return null;
-  const folder = dirOf(dirOf(t));
-  let module = join(folder, m[1] + '.js');
-  const inFolder = (modules || []).filter(function (f) { return dirOf(f) === join(folder, m[1]) && path.posix.basename(f) === 'script.js'; })[0];
-  if (!has(module) && m[2] === 'child' && inFolder) module = inFolder;
-  if (!has(module)) return null;
-  const own = path.posix.basename(folder) === m[1] ? folder : join(folder, m[1]);
-  const judges = m[2] === 'child'
-    ? function (f) { return f === module || under(f, own); }
-    : function (f) { return under(f, folder); };
-  return { judges: judges };
-}
-
-const RUNNER = /^spirit\/testicle\/run\/[^/]+\/script\.js$/;
+const STAND_IN = 'spirit/app/testicle/temp';
+const RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/[^/]+\/script\.js$/;
 function isRunner(rel) { return RUNNER.test(String(rel)); }
 
 function testsFor(file, opts) {
@@ -94,25 +80,24 @@ function testsFor(file, opts) {
   let judged;
   if (!target) {
     judged = tree.modules;
-    tree.tests.forEach(function (t) { if (!generalOf(t, has, tree.modules)) add(t); });
+    tree.tests.forEach(function (t) { add(t); });
   } else {
     const inFolder = path.posix.basename(target) === 'script.js';
     const below = inFolder ? dirOf(target) : join(dirOf(target), path.posix.basename(target, '.js'));
     judged = tree.modules.filter(function (m) { return m === target || under(m, below); });
     if (isTest[ownTest(target)]) add(ownTest(target));
-    tree.tests.forEach(function (t) { if (under(t, below) && !generalOf(t, has, tree.modules)) add(t); });
+    tree.tests.forEach(function (t) { if (under(t, below)) add(t); });
     let dir = inFolder ? dirOf(below) : dirOf(target);
     while (dir) {
       [join(dir, 'script.js'), join(dirOf(dir), path.posix.basename(dir) + '.js')].forEach(function (parent) { if (isTest[ownTest(parent)]) add(ownTest(parent)); });
       dir = dirOf(dir);
     }
   }
-  tree.tests.forEach(function (t) {
-    const g = generalOf(t, has, tree.modules);
-    if (!g) return;
-    judged.filter(g.judges).forEach(function (m) { add(t, m); });
+  const production = judged.filter(function (m) { return !isRunner(m); });
+  tree.modules.filter(isRunner).forEach(function (r) {
+    const world = r.indexOf(STAND_IN + '/') === 0 ? STAND_IN : '';
+    production.forEach(function (m) { if (under(m, world)) add(r, m); });
   });
-  tree.modules.filter(isRunner).forEach(function (r) { judged.forEach(function (m) { add(r, m); }); });
   return out;
 }
 

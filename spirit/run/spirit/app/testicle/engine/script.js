@@ -157,8 +157,8 @@ const flaggedRows = db.prepare('SELECT script, suite, outcome, ms FROM suite WHE
 let job = null;
 const front = [];
 let quiet = null;
-const RUNNER = /^spirit\/testicle\/run\/(none|node|browser)\/script\.js$/;
-function isGeneral(suite) { return /-(child|sibling)-/.test(path.posix.basename(suite)) || RUNNER.test(String(suite)); }
+const RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/(none|node|browser)\/script\.js$/;
+function isGeneral(suite) { return RUNNER.test(String(suite)); }
 function runnerRank(suite) { const m = RUNNER.exec(String(suite)); return m ? ['none', 'node', 'browser'].indexOf(m[1]) : 0; }
 const PREFS_FILE = path.join(STATE, 'preferences.json');
 const PREFS_DEFAULT = { interactive: true, scriptJson: false, labsHeld: false };
@@ -235,7 +235,8 @@ const classifiedBy = db.prepare('SELECT DISTINCT script FROM testicle WHERE suit
 function blocked(script) { const r = T.current.get(script, CLASSIFY, CLASSIFYABLE); return !!r && !r.verified; }
 const dropRow = db.prepare('UPDATE suite SET deleted = 1, changed = ? WHERE script = ? AND suite = ? AND deleted = 0');
 function fits(script, suite) {
-  const kind = (/-(?:child|sibling)-(node|browser)\.js$/.exec(path.posix.basename(suite)) || /^spirit\/testicle\/run\/(node|browser)\/script\.js$/.exec(String(suite)) || [])[1];
+  const kind = (RUNNER.exec(String(suite)) || [])[1];
+  if (kind === 'none') return true;
   if (!kind) return true;
   const sr = Q.script.get(script);
   if (!sr) return true;

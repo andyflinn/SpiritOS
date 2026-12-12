@@ -34,8 +34,7 @@ function garbage(rel) {
   const m = file.match(/^(.+)\.(js|md)$/);
   const stem = m ? m[1] : '';
   const twin = m ? rel.slice(0, -m[2].length) + (m[2] === 'js' ? 'md' : 'js') : '';
-  const general = stem.match(/^(.+?)-(child|sibling)-.+$/);
-  const named = !general && stem.indexOf('-') > 0 ? stem.slice(0, stem.indexOf('-')) : '';
+  const named = stem.indexOf('-') > 0 ? stem.slice(0, stem.indexOf('-')) : '';
   if (SPIRIT_TEST_KEEPS.indexOf(rel) !== -1) return false;
   if (/(^|\/)test$/.test(dir)) {
     if (!m) return true;
@@ -46,10 +45,8 @@ function garbage(rel) {
   const modules = modulesIn(dir);
   if (!modules.length) return true;
   if (m) {
-    if (!general && modules.indexOf(stem) === -1 && named && modules.indexOf(named) !== -1) return true;
-    const of = general ? general[1] : stem;
-    const childOfFolder = !!general && general[2] === 'child' && exists((dir ? dir + '/' : '') + of + '/script.js');
-    if (modules.indexOf(of) === -1 && !childOfFolder) return true;
+    if (modules.indexOf(stem) === -1 && named && modules.indexOf(named) !== -1) return true;
+    if (modules.indexOf(stem) === -1) return true;
     return !exists(twin);
   }
   const owner = modules.filter(function (n) { return file.indexOf(n + '-') === 0; })[0];
@@ -121,10 +118,7 @@ if (WHOLE || MODULE) {
   }, function (rel) { return !readsRequired(rel); }, test.limit.quick);
 }
 
-const KINDS = /^[^/]+-(child|sibling)-(general|node|browser)\.(js|md)$/;
-const wrongKind = function (rel) { return /-(child|sibling)-/.test(path.posix.basename(rel)) && !KINDS.test(path.posix.basename(rel)); };
 const judgedList = function () { return judged && judged.length ? judged : null; };
-test.over('every general test is <file>-<child | sibling>-<general | node | browser>.js, and no other', 0.4, judgedList, function (rel) { return !wrongKind(rel); }, test.limit.quick);
 test.over('every file in a test folder matches a production file: none is garbage', 0.4, judgedList, function (rel) { return !garbage(rel); }, test.limit.quick);
 }
 

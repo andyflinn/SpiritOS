@@ -22,8 +22,8 @@ const T_SPIRIT = 'spirit/app/testicle/temp/spirit/';
 const Z = T_SPIRIT + 'zzTesticle/';
 const DEBUG_SCOPE = 'spirit/app/testicle/';
 const CLASSIFIER_STANDIN = T_SPIRIT + 'testicle/scriptClassify/script.js';
-const GENERALS = ['general', 'node', 'browser'].map(function (k) { return T_SPIRIT + 'test/script-sibling-' + k + '.js'; });
-const MICRO_GENERAL = "'use strict';\nconst S = require('../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
+const GENERALS = ['none', 'node', 'browser'].map(function (k) { return T_SPIRIT + 'testicle/run/' + k + '/script.js'; });
+const MICRO_GENERAL = "'use strict';\nconst S = require(require('path').join(__dirname, '..', '..', '..', '..', '..', '..', '..', 'script.js'));\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +
   "const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
   "GIVEN.forEach(function (rel) { test.forScript(rel, function () { test.run('it holds', 0.2, function () { return true; }, test.limit.quick); }); });\n";
 const FAKE_CLASSIFIER = "'use strict';\nconst S = require('../../../../../../script.js');\nconst test = S.requireScript('spirit/testicle/testReport/script.js');\n" +

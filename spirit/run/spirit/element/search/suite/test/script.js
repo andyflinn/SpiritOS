@@ -59,7 +59,7 @@ async function boot(run) {
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 function generalFor(run, name) {
   return execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'testModule', 'script.js')], { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
-    .map(function (l) { return l.split(' '); }).filter(function (p) { return p[1] === name && /-sibling-|-child-/.test(p[0]); }).map(function (p) { return p[0]; })[0] || '';
+    .map(function (l) { return l.split(' '); }).filter(function (p) { return p[1] === name && /^spirit\/testicle\/run\//.test(p[0]); }).map(function (p) { return p[0]; })[0] || '';
 }
 function base(p) { return p.slice(p.lastIndexOf('/') + 1); }
 

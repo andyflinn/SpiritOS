@@ -12,7 +12,8 @@ if (typeof module === 'object' && module && module.exports && typeof require ===
   var UNDER = /(^|\/)test\//;
   function underTest(path) { return UNDER.test(String(path)); }
   function ownTest(path) { var parts = String(path).split('/'); return parts[parts.length - 2] === 'test'; }
-  function named(path) { return NAMED.indexOf(path) !== -1 || NAMED_FOLDERS.some(function (f) { return path.indexOf(f) === 0; }); }
+  var STAND_IN = 'spirit/app/testicle/temp/';
+  function named(path) { var bare = String(path).indexOf(STAND_IN) === 0 ? String(path).slice(STAND_IN.length) : path; return NAMED.indexOf(bare) !== -1 || NAMED_FOLDERS.some(function (f) { return path.indexOf(f) === 0; }); }
   var T = {
     underTest: underTest,
     ownTest: ownTest,

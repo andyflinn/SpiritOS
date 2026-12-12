@@ -218,7 +218,7 @@ function writeTestState(out, platform, commit) {
   return report;
 }
 
-const GENERAL_SUITE = /-(child|sibling)-(general|node|browser)\.js$|^spirit\/testicle\/run\/[^/]+\/script\.js$/;
+const GENERAL_SUITE = /^spirit\/testicle\/run\/[^/]+\/script\.js$/;
 const SUITE_DOCS = [{ label: 'The general tests', file: 'generalTests.md' }, { label: 'The own suites', file: 'ownSuites.md' }];
 function marked(reds) { return Number(reds) > 0 ? '❌' : '✅'; }
 function redCount(reds) { return Number(reds) > 0 ? '❌ ' + reds : String(reds); }

@@ -81,7 +81,7 @@ const ONLY = ARGV.indexOf('--test') !== -1 ? String(ARGV[ARGV.indexOf('--test') 
 const PLAIN_ARGS = ARGV.filter(function (a, i) { return a.indexOf('--') !== 0 && ARGV[i - 1] !== '--test'; });
 const SUITE_FILE = runRel(path.resolve(String(process.argv[1] || ''))) || path.basename(String(process.argv[1] || ''));
 const SCRIPT = (function () {
-  if ((/-(child|sibling)-/.test(path.posix.basename(SUITE_FILE)) || /^spirit\/testicle\/run\/[^/]+\/script\.js$/.test(SUITE_FILE)) && PLAIN_ARGS[0]) {
+  if (/^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/[^/]+\/script\.js$/.test(SUITE_FILE) && PLAIN_ARGS[0]) {
     for (const p of [path.resolve(PLAIN_ARGS[0]), path.join(RUN_ROOT, PLAIN_ARGS[0]), path.join(RUN_ROOT, '..', '..', PLAIN_ARGS[0])]) {
       const r = runRel(p);
       if (r && require('fs').existsSync(p)) return r;

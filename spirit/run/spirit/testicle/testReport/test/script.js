@@ -79,13 +79,13 @@ const STEPPED = [
 ].join('\n');
 const GENERAL = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER_FROM(4) + ";",
   "test.run('a general rule holds', 0.4, function () { return false; }, 1000);",
 ].join('\n');
 
 const GENERAL_TWO = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER_FROM(4) + ";",
   "test.forScript('probe/probe.js', function () { test.run('a rule per script', 0.4, function () { return true; }, 1000); });",
   "test.forScript('probe/twice.js', function () { test.run('a rule per script', 0.4, function () { return false; }, 1000); });",
 ].join('\n');
@@ -145,9 +145,9 @@ function scratchTree(port) {
   put('probe/times.json', JSON.stringify(TIMES));
   put('probe/test/stepped.js', STEPPED);
   put('probe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
-  put('spirit/test/script-sibling-zzProbeRules.js', GENERAL);
-  put('spirit/test/script-sibling-zzProbeTwo.js', GENERAL_TWO);
-  put('spirit/test/script-sibling-zzProbeOwn.js', OWN_SUITE);
+  put('spirit/testicle/run/none/script.js', GENERAL);
+  put('spirit/testicle/run/node/script.js', GENERAL_TWO);
+  put('spirit/test/zzProbeOwn.js', OWN_SUITE);
   return { root: root, run: run };
 }
 
@@ -338,11 +338,11 @@ test.run('a crash and a hang are reported at 0.7', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a general test runs with the file it judges', 0.2, async function () {
-  W.general = await runSuite(W.tree.run, 'spirit/test/script-sibling-zzProbeRules.js', ['probe/probe.js']);
+  W.general = await runSuite(W.tree.run, 'spirit/testicle/run/none/script.js', ['probe/probe.js']);
   return /Test completed\./.test(W.general.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a general test reports the file it judges as its script', 0.4, function () {
-  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/test/script-sibling-zzProbeRules.js'; });
+  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js'; });
   return (g.length === 1 && g[0].script === 'probe/probe.js' && g[0].test === 'a general rule holds' && g[0].severity === 0.4) || false;
 }, test.limit.quick);
 
@@ -352,16 +352,16 @@ test.run('a suite reports its success or failure for its script once, through sp
   return (got.length === 1 && got[0].script === 'probe/probe.js' && got[0].success === false) || false;
 }, test.limit.quick);
 test.run('a general test judging two scripts runs, handed both', 0.2, async function () {
-  W.two = await runSuite(W.tree.run, 'spirit/test/script-sibling-zzProbeTwo.js', ['probe/probe.js', 'probe/twice.js']);
+  W.two = await runSuite(W.tree.run, 'spirit/testicle/run/node/script.js', ['probe/probe.js', 'probe/twice.js']);
   return /Test completed\./.test(W.two.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a general test reports success once per script: the one that held true, the one that failed false', 0.4, function () {
-  const got = successOf('spirit/test/script-sibling-zzProbeTwo.js');
+  const got = successOf('spirit/testicle/run/node/script.js');
   const a = got.filter(function (x) { return x.script === 'probe/probe.js'; }), b = got.filter(function (x) { return x.script === 'probe/twice.js'; });
   return (a.length === 1 && a[0].success === true && b.length === 1 && b[0].success === false) || false;
 }, test.limit.quick);
 test.run('a general test reports the first script\'s success at the time it knows, before any result of the second script', 0.4, function () {
-  const o = ((W.node && W.node.order) || []).filter(function (x) { return x.args && x.args.suite === 'spirit/test/script-sibling-zzProbeTwo.js'; });
+  const o = ((W.node && W.node.order) || []).filter(function (x) { return x.args && x.args.suite === 'spirit/testicle/run/node/script.js'; });
   const first = o.findIndex(function (x) { return x.verb === 'success' && x.args.script === 'probe/probe.js'; });
   const second = o.findIndex(function (x) { return x.verb === 'set' && x.args.script === 'probe/twice.js'; });
   return (first !== -1 && second !== -1 && first < second) || false;
@@ -369,7 +369,7 @@ test.run('a general test reports the first script\'s success at the time it know
 
 const ownSets = function (title) { return ((W.node && W.node.sets) || []).filter(function (x) { return x && x.test === title; }); };
 test.run('a general test with a row that has a suite of its own runs', 0.2, async function () {
-  W.own = await runSuite(W.tree.run, 'spirit/test/script-sibling-zzProbeOwn.js', ['probe/probe.js']);
+  W.own = await runSuite(W.tree.run, 'spirit/test/zzProbeOwn.js', ['probe/probe.js']);
   return /Test completed\./.test(W.own.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a row run with opts.suite is reported under that suite', 0.4, function () {
@@ -378,7 +378,7 @@ test.run('a row run with opts.suite is reported under that suite', 0.4, function
 }, test.limit.quick);
 test.run('a row run with no opts.suite is reported under the suite file that ran it, as before', 0.4, function () {
   const got = ownSets('a row with none');
-  return (got.length === 1 && got[0].suite === 'spirit/test/script-sibling-zzProbeOwn.js') || false;
+  return (got.length === 1 && got[0].suite === 'spirit/test/zzProbeOwn.js') || false;
 }, test.limit.quick);
 
 const overOf = function (title) { return ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'probe/test/over.js' && s.test === title; }); };

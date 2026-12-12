@@ -51,9 +51,6 @@ const WATCH = String.raw`(function () {
   // the spirit object, where a plain object would stand in the loader's way.
   var PR = document["spirit/testicle/test/browser/pageRules"] = {};
   var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [] };
-  // WHAT AN ELEMENT HOLDS ON THE PAGE (goal/G48.4, Andy: "please use an effective test in script-sibling-browser to make
-  // sure that elements get cleaned up."): every listener put on window or document and every interval started, live until
-  // taken off or cleared.
   W.listeners = []; W.intervals = [];
   [window, document].forEach(function (t) {
     var add = t.addEventListener, remove = t.removeEventListener;
