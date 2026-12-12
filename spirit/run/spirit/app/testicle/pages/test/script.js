@@ -6,81 +6,97 @@ const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SUBJECT = 'spirit/app/testicle/pages/script.js';
+const PAGE = 'spirit/app/testicle/pages/mount.html';
+const LAB = 'spirit/app/testicle/lab/script.js';
+const HEAD = 'spirit/testicle/headLessChrome/script.js';
+const FILES = 'spirit/fs/fileSystem/script.js';
 
 let P = null;
-const MODULE = 'spirit/element/workBench/script';
-const req = function (method, url, extra) { return Object.assign({ method: method, url: url, headers: {}, remoteAddress: '127.0.0.1', body: '' }, extra || {}); };
-const slots = function (port) {
-  return [
-    { id: 'lab1', state: 'held', holder: '1', port: port, folder: '/tmp/lab1', since: 5 },
-    { id: 'lab2', state: 'free', holder: '', port: port, folder: '/tmp/lab2', since: 0 }
-  ];
-};
-const fakeLab = function () {
+try { P = LOADER.requireScript(SUBJECT); } catch (e) { P = null; }
+let M = null;
+try { M = LOADER.requireScript(LAB); } catch (e) { M = null; }
+let H = null;
+try { H = LOADER.requireScript(HEAD); } catch (e) { H = null; }
+const MODULE = 'spirit/element/panel/script';
+const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+const drain = async function () { if (!M) return; for (const s of M.slots()) if (s.state === 'held') await M.give({ id: s.id }); };
+const get = function (url) {
   return new Promise(function (resolve) {
-    const seen = [];
-    const s = http.createServer(function (q, r) {
-      let b = ''; q.on('data', function (d) { b += d; });
-      q.on('end', function () { seen.push({ method: q.method, url: q.url, body: b }); r.statusCode = 201; r.setHeader('content-type', 'application/json'); r.end(JSON.stringify({ echoed: b })); });
-    });
-    s.listen(0, '127.0.0.1', function () { resolve({ server: s, port: s.address().port, seen: seen }); });
+    http.get(url, function (res) {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', function (d) { body += d; });
+      res.on('end', function () { resolve({ status: res.statusCode, type: String(res.headers['content-type'] || ''), body: body }); });
+    }).on('error', function () { resolve({ status: 0, type: '', body: '' }); });
   });
 };
+const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; } };
 
-test.run('spirit/app/testicle/pages/script.js exists and loads, handing out address, mountPage and handle', 0.2, function () {
-  try { P = LOADER.requireScript(SUBJECT); } catch (e) { P = null; }
-  return (!!P && ['address', 'mountPage', 'handle'].every(function (k) { return typeof P[k] === 'function'; })) || false;
+test.run('spirit/app/testicle/pages/script.js exists and loads, handing out url and nothing of the old route', 0.2, function () {
+  return (!!P && typeof P.url === 'function' && Object.keys(P).length === 1) || false;
 }, test.limit.quick);
-test.run('address reads /page/<module>/mount.html as that module, and refuses a path that climbs, is encoded, or has a part outside letters, digits, underscore, dot and dash', 0.6, function () {
+test.run('url gives the address of the mount page on a node\'s own port, the module in its query', 0.6, function () {
   if (!P) return false;
-  const a = P.address('/page/' + MODULE + '/mount.html');
-  return (!!a && a.module === MODULE && P.address('/page/spirit/../x/mount.html') === null && P.address('/page/spirit/%2e%2e/x/mount.html') === null &&
-    P.address('/page/spirit/a b/mount.html') === null && P.address('/page/mount.html') === null && P.address('/DEBUG/' + MODULE + '/headLessBrowser.html') === null && P.address('/spirit/script.js') === null) || false;
+  return (P.url(45500, MODULE) === 'http://127.0.0.1:45500/' + PAGE + '?module=' + MODULE) || false;
 }, test.limit.quick);
-test.run('mountPage is the bare page of a module: a mount-box, the spirit script, the shell style, and the module file mounted once, as the old /DEBUG/ page was', 0.6, function () {
+test.run('url refuses, answering null, a module that climbs, is encoded, has a part outside letters, digits, underscore, dot and dash, is not under spirit/, or is empty or not a string, and a port that is not a positive whole number', 0.8, function () {
   if (!P) return false;
-  const h = P.mountPage(MODULE);
-  return (typeof h === 'string' && /^<!doctype html>/i.test(h) && h.indexOf('id="mount-box"') !== -1 && h.indexOf('<script src="/spirit/script.js">') !== -1 && h.indexOf('/spirit/shell/shell.css') !== -1 &&
-    h.split(JSON.stringify(MODULE + '.js')).length === 2 && h.indexOf('spirit.startPage()') !== -1 && h.indexOf('.create(box)') !== -1) || false;
+  const bad = ['spirit/../x/script', 'spirit/%2e%2e/script', 'spirit/a b/script', 'spirit/a?b/script', 'spirit//x', '/spirit/x/script', 'other/x/script', 'spirit', '', null, 7];
+  const ports = [0, -1, 1.5, '45500', null];
+  return (bad.every(function (m) { return P.url(45500, m) === null; }) && ports.every(function (p) { return P.url(p, MODULE) === null; })) || false;
 }, test.limit.quick);
-test.run('handle answers the mount page of a module as 200 text/html, and a page address with no module file as 404', 0.6, async function () {
-  if (!P) return false;
-  const ok = await P.handle(req('GET', '/page/' + MODULE + '/mount.html'), []);
-  const none = await P.handle(req('GET', '/page/spirit/element/zzNowhere/mount.html'), []);
-  return (ok.status === 200 && /^text\/html/.test(ok.type) && ok.body.indexOf('id="mount-box"') !== -1 && none.status === 404) || false;
+test.run('the mount page is a plain file in testicle\'s pages folder, and the node serves it: its fileServable is true', 0.6, function () {
+  if (!fs.existsSync(path.join(RUN, PAGE))) return false;
+  const files = LOADER.requireScript(FILES);
+  return files.fileServable(PAGE) === true;
 }, test.limit.quick);
-test.run('handle forwards /lab/<slot>/spirit to the held slot\'s node: method, path and body as sent, status and body as answered', 0.8, async function () {
-  if (!P) return false;
-  const lab = await fakeLab();
+test.run('the mount page holds a mount-box, the spirit script and the shell style, reads its module from its query, and names no module of its own', 0.6, function () {
+  const c = read(PAGE);
+  return (/id="mount-box"/.test(c) && /\/spirit\/script\.js/.test(c) && /\/spirit\/shell\/shell\.css/.test(c) && /location\.search|URLSearchParams/.test(c) && !/spirit\/element\//.test(c) && !/DEBUG/.test(c)) || false;
+}, test.limit.quick);
+test.run('the mount page accepts only a spirit path of letters, digits, dot, dash, underscore and slash: it holds the test of it', 0.6, function () {
+  const c = read(PAGE);
+  return (/\^spirit\\\/|\^spirit\//.test(c) && /requireScript/.test(c) && /startPage/.test(c)) || false;
+}, test.limit.quick);
+test.run('the route /DEBUG/ is gone: the folder spirit/DEBUG does not exist, and the core server names no DEBUG script', 0.6, function () {
+  return (!fs.existsSync(path.join(RUN, 'spirit', 'DEBUG')) && !/spirit\/DEBUG|debugFirst/.test(read('spirit/server/script.js'))) || false;
+}, test.limit.quick);
+test.run('the module names neither spirit/DEBUG nor the /DEBUG/ route, and holds no handle, forward or hook of its own', 0.4, function () {
+  const c = read(SUBJECT);
+  return (c.length > 0 && !/spirit\/DEBUG|\/DEBUG\/|handle|forward|http\.request|createServer/.test(c)) || false;
+}, test.limit.quick);
+test.run('a held lab node serves the mount page itself, as 200 text/html, and answers /DEBUG/ with nothing', 0.9, async function () {
+  if (!M || !P) return false;
   try {
-    const r = await P.handle(req('POST', '/lab/lab1/spirit', { body: '{"call":"spirit.branch","args":{}}' }), slots(lab.port));
-    return (r.status === 201 && JSON.parse(r.body).echoed === '{"call":"spirit.branch","args":{}}' && lab.seen.length === 1 && lab.seen[0].method === 'POST' && lab.seen[0].url === '/spirit') || false;
-  } finally { lab.server.close(); }
-}, test.limit.quick);
-test.run('handle forwards nothing to a slot that is free, or not in the lab, and answers 404', 0.8, async function () {
-  if (!P) return false;
-  const lab = await fakeLab();
+    const s = await M.hand({ files: {} }, { pid: process.pid });
+    const page = await get(P.url(s.port, MODULE));
+    const old = await get('http://127.0.0.1:' + s.port + '/DEBUG/' + MODULE.replace(/\/script$/, '') + '/headLessBrowser.html');
+    return (page.status === 200 && /^text\/html/.test(page.type) && /mount-box/.test(page.body) && old.status !== 200) || false;
+  } finally { await drain(); }
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
+
+const opened = async function (wants) {
+  if (!M || !P || !H) return false;
+  const chrome = H.findChrome();
+  if (!chrome) return false;
   try {
-    const free = await P.handle(req('POST', '/lab/lab2/spirit', { body: '{}' }), slots(lab.port));
-    const none = await P.handle(req('POST', '/lab/lab9/spirit', { body: '{}' }), slots(lab.port));
-    return (free.status === 404 && none.status === 404 && lab.seen.length === 0) || false;
-  } finally { lab.server.close(); }
-}, test.limit.quick);
-test.run('handle answers only this machine: a request from another address, or carrying a forwarded header, is refused 403 and forwards nothing', 0.9, async function () {
-  if (!P) return false;
-  const lab = await fakeLab();
-  try {
-    const far = await P.handle(req('POST', '/lab/lab1/spirit', { remoteAddress: '203.0.113.9', body: '{}' }), slots(lab.port));
-    const fwd = await P.handle(req('POST', '/lab/lab1/spirit', { headers: { 'x-forwarded-for': '203.0.113.9' }, body: '{}' }), slots(lab.port));
-    const page = await P.handle(req('GET', '/page/' + MODULE + '/mount.html', { remoteAddress: '203.0.113.9' }), []);
-    return (far.status === 403 && fwd.status === 403 && page.status === 403 && lab.seen.length === 0) || false;
-  } finally { lab.server.close(); }
-}, test.limit.quick);
-test.run('an address that is neither a page nor a lab call is not handle\'s: it answers null, so the server goes on as for any other address', 0.6, async function () {
-  if (!P) return false;
-  return ((await P.handle(req('GET', '/spirit/script.js'), [])) === null && (await P.handle(req('GET', '/lab/lab1'), [])) === null) || false;
-}, test.limit.quick);
-test.run('the module names neither spirit/DEBUG nor the /DEBUG/ route', 0.4, function () {
-  let c = ''; try { c = fs.readFileSync(path.join(RUN, SUBJECT), 'utf8'); } catch (e) { return false; }
-  return (c.length > 0 && !/spirit\/DEBUG|\/DEBUG\//.test(c)) || false;
-}, test.limit.quick);
+    const s = await M.hand({ files: {} }, { pid: process.pid });
+    for (const w of wants) {
+      const page = await H.chromePage(chrome);
+      if (page.error) return false;
+      try {
+        await page.send('Page.navigate', { url: P.url(s.port, w[0]) || ('http://127.0.0.1:' + s.port + '/' + PAGE + '?module=' + w[0]) });
+        const state = function () { return page.evaluate('(function () { var b = document.getElementById("mount-box"); return b && b.report ? b.report.state : ""; }())'); };
+        await H.until(async function () { const v = await state(); return v === 'mounted' || v === 'failed'; }, 30000);
+        if ((await state()) !== w[1]) return false;
+      } finally { try { page.sock.close(); } catch (e) { } try { page.kid.kill(); } catch (e) { } }
+    }
+    return true;
+  } finally { await drain(); }
+};
+test.run('a page opened on a held lab node mounts the module of its query: the box reports mounted', 0.9, function () {
+  return opened([[MODULE, 'mounted']]);
+}, test.limit.slow, { why: 'it starts a real node and a Chrome page' });
+test.run('a page opened with a module that has no file reports failed, and so does one that climbs out of spirit/', 0.9, async function () {
+  return opened([['spirit/element/zzNoSuchElement/script', 'failed'], ['spirit/../server/script', 'failed']]);
+}, test.limit.slow, { why: 'it starts a real node and two Chrome pages' });
