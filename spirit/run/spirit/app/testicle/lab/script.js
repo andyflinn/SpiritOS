@@ -6,8 +6,10 @@ const spirit = require('../../../script.js');
 const LIMITS = spirit.requireScript('spirit/limits/script.js');
 const TEMP = spirit.requireScript('spirit/tempFolder/script.js');
 const JOB = spirit.requireScript('spirit/job/run/script.js');
-const NODE_FILE = path.join(__dirname, 'node', 'script.js');
-const NODE_UP_MS = 30000;
+const LABNODES = spirit.requireScript('spirit/testicle/labNodes/script.js');
+const net = require('net');
+const { execFileSync } = require('child_process');
+const NODE_UP_MS = 90000;
 const WAIT_MS = 200;
 const WAIT_MAX_MS = 600000;
 
@@ -17,14 +19,28 @@ for (let n = 1; n <= LIMITS.MAX_LAB_NODES; n += 1) slots.push({ id: 'lab' + n, s
 
 const nodes = Object.create(null);
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
-function startNode(s) {
-  const h = JOB.run({ job: 'spirit.app.testicle.lab', command: process.execPath, args: [NODE_FILE, s.folder] });
+function freePort() { return new Promise(function (resolve) { const l = net.createServer(); l.listen(0, '127.0.0.1', function () { const p = l.address().port; l.close(function () { resolve(p); }); }); }); }
+function answers(port) {
+  return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; });
+}
+async function startNode(s) {
+  const run = path.join(s.folder, 'spirit', 'run');
+  const config = path.join(run, 'spirit', 'state', 'config.json');
+  let cfg = {};
+  try { cfg = JSON.parse(fs.readFileSync(config, 'utf8')) || {}; } catch (e) { cfg = {}; }
+  if (!cfg.spiritHome) { cfg.spiritHome = path.join(s.folder, '.spiritHome'); fs.mkdirSync(path.dirname(config), { recursive: true }); fs.writeFileSync(config, JSON.stringify(cfg, null, 2)); }
+  const port = await freePort();
+  const h = JOB.run({ job: 'spirit.app.testicle.lab', command: process.execPath, args: ['spirit/server/script.js', '--port', String(port)], cwd: run });
   nodes[s.id] = h;
-  return new Promise(function (resolve, reject) {
-    const timer = setTimeout(function () { endNode(s); reject(refused('node-not-up')); }, NODE_UP_MS);
-    h.onLine(function (l) { const p = Number(l); if (p > 0) { clearTimeout(timer); s.port = p; resolve(); } });
-    h.done.then(function () { clearTimeout(timer); reject(refused('node-not-up')); });
-  });
+  const until = Date.now() + NODE_UP_MS;
+  let ended = false;
+  h.done.then(function () { ended = true; });
+  while (Date.now() < until && !ended) {
+    if (await answers(port)) { s.port = port; return; }
+    await new Promise(function (r) { setTimeout(r, 250); });
+  }
+  await endNode(s);
+  throw refused('node-not-up');
 }
 function endNode(s) {
   const h = nodes[s.id];
@@ -40,12 +56,24 @@ function slotOf(id) {
   if (!s) throw refused('no-such-slot');
   return s;
 }
-function plant(s, files) {
+function gitLab(args) { return execFileSync('git', ['-C', LABNODES.LAB_REPO].concat(args), { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim(); }
+function dropTree(s) {
+  try { gitLab(['worktree', 'remove', '--force', '--force', s.folder]); } catch (e) { }
   fs.rmSync(s.folder, { recursive: true, force: true });
-  fs.mkdirSync(s.folder, { recursive: true });
-  Object.keys(files || {}).forEach(function (rel) {
+  try { gitLab(['worktree', 'prune']); } catch (e) { }
+}
+async function plant(s, files) {
+  const names = Object.keys(files || {});
+  names.forEach(function (rel) {
     const at = path.resolve(s.folder, rel);
     if (at !== s.folder && at.indexOf(s.folder + path.sep) !== 0) throw refused('bad-request');
+  });
+  const sha = await LABNODES.snapshot();
+  dropTree(s);
+  fs.mkdirSync(path.dirname(s.folder), { recursive: true });
+  gitLab(['worktree', 'add', '-q', '--detach', s.folder, sha]);
+  names.forEach(function (rel) {
+    const at = path.resolve(s.folder, rel);
     fs.mkdirSync(path.dirname(at), { recursive: true });
     fs.writeFileSync(at, String(files[rel]));
   });
@@ -61,7 +89,7 @@ async function hand(a, caller) {
   s.state = 'held';
   s.holder = String((caller && (caller.pid || caller.by || caller.key)) || '');
   s.since = Date.now();
-  try { plant(s, a.files); await startNode(s); } catch (e) { await release(s); throw e; }
+  try { await plant(s, a.files); await startNode(s); } catch (e) { await release(s); throw e; }
   return copy(s);
 }
 async function release(s) {
@@ -70,7 +98,7 @@ async function release(s) {
   s.holder = '';
   s.port = 0;
   s.since = 0;
-  fs.rmSync(s.folder, { recursive: true, force: true });
+  dropTree(s);
 }
 async function restart(a) {
   const s = slotOf(a.id);
