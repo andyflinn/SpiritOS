@@ -57,6 +57,22 @@ test.run('raw html in the text is shown as text and never run: no tag of it is m
     ' ok({ tags: !!c.querySelector("b, img, script"), ran: window.zzRan === undefined ? "" : String(window.zzRan), shown: c.textContent.indexOf("<b id=") !== -1 && c.textContent.indexOf("<script>") !== -1 }); }, 500); }); }))');
   return (!!r && r.tags === false && r.ran === '' && r.shown === true) || false;
 }, test.limit.slow, { why: 'it waits for an image that cannot load to fail' });
+const FILLED = function (flex) {
+  return '(function () { var c = document.createElement("div"); c.id = "zzFill' + flex + '"; c.style.cssText = "width:600px;height:400px;display:flex;' + (flex === 'Col' ? 'flex-direction:column;' : '') + '"; document.body.appendChild(c);' +
+    ' return window.spirit.readyPromise.then(function () { return spirit.requireScript(' + JSON.stringify(PLACE) + '); }).then(function (E) { E.create(c, { text: "# short" });' +
+    ' var b = c.querySelector(".md-view"); if (!b) return null; var p = c.getBoundingClientRect(), q = b.getBoundingClientRect();' +
+    ' return { below: Math.round(p.bottom - q.bottom), right: Math.round(p.right - q.right) }; }); }())';
+};
+test.run('it takes all the room its container gives, however short its text: in a row container its box reaches the bottom and the right edge', 0.8, async function () {
+  if (!X.ready) return false;
+  const r = await ev(FILLED('Row'));
+  return (!!r && Math.abs(r.below) <= 2 && Math.abs(r.right) <= 2) || false;
+}, test.limit.quick);
+test.run('it takes all the room its container gives, however short its text: in a column container its box reaches the bottom and the right edge', 0.8, async function () {
+  if (!X.ready) return false;
+  const r = await ev(FILLED('Col'));
+  return (!!r && Math.abs(r.below) <= 2 && Math.abs(r.right) <= 2) || false;
+}, test.limit.quick);
 test.run('setText replaces what is shown', 0.2, async function () {
   if (!X.ready) return false;
   const r = await ev('(function () { window.v_zzA.setText("## Second text"); var c = document.getElementById("zzA"); return { h2: c.querySelector("h2") ? c.querySelector("h2").textContent.trim() : "", h1: !!c.querySelector("h1") }; }())');
