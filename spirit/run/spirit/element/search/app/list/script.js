@@ -12,6 +12,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/app/row/script.js');
   ['spirit/element/search/script.js', 'spirit/element/search/app/row/script.js', 'spirit/element/search/app/tile/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
   keepAnswer('spirit/app/script.js');
+  var OWNED = /^spirit\.app\.[^.]+\./;
   function APPS() { return ANSWER['spirit/app/script.js'].client; }
 
   function create(host, opts) {
@@ -37,6 +38,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       args: function (text) { return { text: text }; },
       filters: (o.servers === true ? [{ name: 'servers', word: 'servers', toggle: true,
         test: function (row, on) { return !on || (row && row.active === true && row.nodeMount === true) ? 1 : 0; } }] : [])
+        .concat([{ name: 'jobs', word: 'jobs of apps', toggle: true, when: function () { return face !== 'tiles'; },
+          test: function (row, on) { return face === 'tiles' || on || !OWNED.test(String((row && row.key) || '')) ? 1 : 0; } }])
         .concat([{ name: 'tiles', when: function () { return false; }, test: function (row) {
           var held = row && APPS().rows()[row.key];
           return face !== 'tiles' || !!(held && held.shellMount === true) ? 1 : 0;

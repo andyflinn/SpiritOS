@@ -84,7 +84,7 @@ test.run('the tree has an app that runs on the node, and apps that do not', 0.2,
   return MOUNT && own.length > mounted.length ? true : false;
 }, test.limit.quick);
 let plainB, serversB;
-test.run('without the servers option it shows no filter', 0.2, async function () {
+test.run('without the servers option it shows the jobs of apps filter only', 0.2, async function () {
   if (!text) return false;
   if (!MOUNT) return false;
   drawnIn = function (id) { return chrome.evaluate('(function () { var want = ' + JSON.stringify(own.map(function (a) { return a.label; })) + '; var out = []; var all = document.getElementById(' + JSON.stringify(id) + ').querySelectorAll("*"); for (var i = 0; i < all.length; i++) { if (!all[i].getClientRects().length) continue; var t = String(all[i].innerText || "").trim(); if (!all[i].children.length && want.indexOf(t) !== -1 && out.indexOf(t) === -1) out.push(t); } return out.sort(); }())'); };
@@ -96,11 +96,11 @@ test.run('without the servers option it shows no filter', 0.2, async function ()
   plainB = await filterButtons('plain');
   serversB = await filterButtons('servers');
   press = function () { return chrome.evaluate('(function () { var b = document.getElementById("servers").querySelector("button[data-filter]"); if (!b) return false; b.click(); return true; }())'); };
-  return plainB === 0 ? true : false;
+  return plainB === 1 ? true : false;
 }, test.limit.slow, { why: 'it waits for two lists to draw' });
-test.run('with the servers option set to true it shows the one filter', 0.2, function () {
+test.run('with the servers option set to true it shows the servers filter beside the jobs of apps one', 0.2, function () {
   if (serversB === undefined) return false;
-  return serversB === 1 ? true : false;
+  return serversB === 2 ? true : false;
 }, test.limit.quick);
 
 test.run('the app that runs on the node is switched on', 0.2, async function () {
