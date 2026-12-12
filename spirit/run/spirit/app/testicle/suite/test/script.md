@@ -1,0 +1,10 @@
+# spirit/app/testicle/suite/script.js — its own test
+
+The suite branch, the fourth of the engine's table branches (goal/G49.60, issue 11), the way the exposed, dependency and script branches were.
+
+- `open(db)` makes `suite (script, suite, test, deleted, hash, outcome, changed, reason, ms)` when it is not there, adds `reason` and `ms` to a table of the older shape that lacks them, and answers `put`, `get`, `ofScript`, `ofSuite`, `goneOfScript`, `goneOfSuite`, `drop`, `judge`, `reason`, `ms`, `reds`, `everySuite`, `flagged`, `owed`, `liveNames`, `live`, `named`, `goneRows`, `purge` and `dropNamed`. The columns are the engine's own, the rows are read as stored.
+- `put(script, suite, hash, changed)` files the pair as live and owing a run; filed again it owes the run again, brings a dropped row back and keeps the outcome, reason and ms of the last run. `judge(script, suite, outcome, changed)` ends the owed run and empties the reason; `reason` and `ms` set one field of one row.
+- `goneOfScript`, `goneOfSuite` and `drop` mark rows deleted and move `changed`; a row already dropped keeps its `changed`.
+- The reads: `reds` (live, judged, red), `everySuite` (one row per suite name, outcome red if any row is red, green only if all are), `flagged` and `owed` (live rows owing a run, the suite names counted once), `liveNames`, `live`, `named`, `ofScript`, `ofSuite`, `goneRows`.
+- `purge(scripts)` deletes the rows marked deleted and every row of the given gone scripts, and answers the pairs it deleted, so the engine drops the test rows of each itself; `dropNamed(name)` deletes every row whose script or suite is the name. The branch reads no file; which suites a script has, and what a suite's file holds, stay with their owners.
+- The names are this test's suggestion; the engine's statements it takes over are putSuite, goneSuitesOfScript, goneRowsOfSuite, suitesOfScript, redRows, everySuite, rowsOfSuite, suiteRow, judgeSuite, setReason, setMs, flaggedRows, dropRow, owedSuites, everySuiteRow and the inline ones of purgeGone, purgeMissing, startScan and the stale-row sweep.
