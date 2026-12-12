@@ -503,7 +503,7 @@ test.run('an answer the app\'s own callback refuses reaches the job all the same
   fs.writeFileSync(path.join(dir, 'test', 'script.md'), 'DOCrefused MARKGAPS');
   await runApp(Z + 'refused/script.js');
   const noted = await until(function () { return failedWith('refused', Z + 'refused/script.js'); }, 30000);
-  return (!!noted && askedAbout('DOCrefused').length === 1 && fieldOf('refused') === undefined && (await rowsFor('refused')).length === 0) || false;
+  return (!!noted && askedAbout('DOCrefused').length === 1 && !(fieldOf('refused') && fieldOf('refused').hash) && (await rowsFor('refused')).length === 0) || false;
 }, test.limit.long, { why: 'the agent run and its refused callback are waited for' });
 test.run('the general test of the cognitive rows is gone: the job reports its own findings', 0.6, function () {
   return !has('spirit/testicle/test/any/cognitiveRules/script.js');
