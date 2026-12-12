@@ -63,7 +63,7 @@ const CLASSIFIER_FAKE = function (paths) {
     "  const req = (C.requires || {})[rel];\n" +
     "  await f['script.set'](Object.assign({ script: rel }, classOf(rel), req ? { requires: JSON.stringify(req) } : {}));\n" +
     "  return true;\n" +
-    "}, test.limit.quick, { script: rel }); });\n";
+    "}, (C.wait ? test.limit.slow : test.limit.quick), { script: rel }); });\n";
 };
 
 const RUNNERS = ['none', 'node', 'browser'].map(function (r) { return 'spirit/app/testicle/temp/spirit/testicle/run/' + r + '/script.js'; });
