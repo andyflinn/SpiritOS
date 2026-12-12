@@ -7,3 +7,10 @@ The lab module (goal/G49.60, issue 13): the slots of the lab, `hand`, `restart`,
 - `give({id})` frees the slot and empties its folder; `give` and `restart` of a slot not in the lab are refused `no-such-slot`, `restart` of a free slot `slot-free`.
 - The lease: `reap()` takes back the slot of a holder whose process has ended, ends its node and empties its folder, and leaves a living holder its slot. `reap` is a function of the module, no verb.
 - The node: a held slot has a node up on its port; `restart` keeps folder and files and gives a new process on a new port, the old port closed; `give` and `reap` end the node. Nodes are started by `spirit.job.run`. What the node is (the lab's snapshot of the tree) is the lab module's to decide; the tests ask only that a port answers.
+
+## The real node (Andy, goal/G49.60: "yes")
+
+- A held slot runs a real spirit node, `node spirit/server/script.js --port <port>` in the slot's `spirit/run`; the port answers `spirit.branch` over POST /spirit.
+- The planted files are put on a snapshot of the checkout's tree, so the slot folder holds `spirit/run/spirit/server/script.js` and the planted files; the checkout is not touched.
+- `restart` answers on a new port with the old one closed; `give` ends the node.
+- The small stand-in server may stay only where a test uses it.

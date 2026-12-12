@@ -128,3 +128,47 @@ test.run('reap ends the node of a slot it takes back', 0.8, async function () {
     return (was && !(await listening(s.port))) || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'it waits for processes and ports' });
+
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const SPIRIT_CALL = function (port, call) {
+  return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: {} }) }).then(function (r) { return r.status; }, function () { return 0; });
+};
+const answers = async function (port, call) {
+  for (let i = 0; i < 120; i++) { if ((await SPIRIT_CALL(port, call)) === 200) return true; await sleep(250); }
+  return false;
+};
+test.run('a held slot runs a real spirit node: its port answers the spirit verb spirit.branch', 0.9, async function () {
+  if (!M) return false;
+  try {
+    const s = await M.hand({ files: {} }, { pid: process.pid });
+    return (s.port > 0 && await answers(s.port, 'spirit.branch')) || false;
+  } finally { await drain(); }
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
+test.run('the planted files are the tree the node runs: the slot holds the checkout tree with the planted files on it, and the checkout itself is not touched', 0.9, async function () {
+  if (!M) return false;
+  const rel = 'spirit/run/spirit/zzLabMarker/script.js';
+  try {
+    const s = await M.hand({ files: { [rel]: 'module.exports = { marker: 1 };\n' } }, { pid: process.pid });
+    const tree = fs.existsSync(path.join(s.folder, 'spirit', 'run', 'spirit', 'server', 'script.js')) && fs.existsSync(path.join(s.folder, 'spirit', 'run', 'spirit', 'script.js'));
+    const marked = fs.readFileSync(path.join(s.folder, rel), 'utf8') === 'module.exports = { marker: 1 };\n';
+    return (tree && marked && !fs.existsSync(path.join(RUN, 'spirit', 'zzLabMarker')) && s.port > 0 && await answers(s.port, 'spirit.branch')) || false;
+  } finally { await drain(); }
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
+test.run('restart of a real node answers spirit.branch on the new port, and the old port is closed', 0.9, async function () {
+  if (!M) return false;
+  try {
+    const s = await M.hand({ files: {} }, { pid: process.pid });
+    const r = await M.restart({ id: s.id });
+    return (r.port > 0 && r.port !== s.port && await answers(r.port, 'spirit.branch') && !(await listening(s.port))) || false;
+  } finally { await drain(); }
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
+test.run('give ends the real node: its port no longer answers', 0.9, async function () {
+  if (!M) return false;
+  try {
+    const s = await M.hand({ files: {} }, { pid: process.pid });
+    const up = await answers(s.port, 'spirit.branch');
+    await M.give({ id: s.id });
+    await sleep(500);
+    return (up && !(await listening(s.port))) || false;
+  } finally { await drain(); }
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
