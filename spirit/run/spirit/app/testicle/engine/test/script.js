@@ -1473,9 +1473,10 @@ test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no cha
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
+  const planted = runlog().length;
   RUNNERS.forEach(function (r, i) { put(r, RUNNER_FAKE(PATHS(r), ['none', 'node', 'browser'][i], false)); });
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
-  await until(function () { return Promise.resolve(wholeStarts(0).filter(function (l) { return !l.given.length; }).length >= 3); }, 30000);
+  await until(function () { return Promise.resolve(wholeStarts(planted).filter(function (l) { return !l.given.length; }).length >= 3); }, 30000);
   await idle(60000);
   const from = runlog().length;
   put(T + 'test/script.json', JSON.stringify({ fact: { exposed: ['zz'] } }));
