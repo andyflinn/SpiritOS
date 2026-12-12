@@ -108,7 +108,7 @@ const TESTICLE_DB = path.join(__dirname, '..', '..', '..', '..', '..', 'state', 
 function newestGaps(script) {
   try {
     const said = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', '..', '..', path.dirname(script), 'test', 'script.json'), 'utf8'));
-    return said.gaps.documentationJudged.runs[0].gaps || [];
+    return said.cognitive.gaps || [];
   } catch (e) { return []; }
 }
 function cognitiveTables(cognitive) {

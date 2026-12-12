@@ -50,7 +50,7 @@ function mergeText(was, parts) {
   if (held === null || typeof held !== 'object' || Array.isArray(held)) held = {};
   const given = parts && typeof parts === 'object' ? parts : {};
   if (given.spec !== undefined) held.spec = given.spec;
-  if (given.gaps !== undefined) held.gaps = given.gaps;
+  if (given.cognitive !== undefined) held.cognitive = given.cognitive;
   if (given.fact !== undefined) held.fact = Object.assign({}, held.fact && typeof held.fact === 'object' ? held.fact : {}, given.fact);
   return JSON.stringify(held, null, 2) + '\n';
 }

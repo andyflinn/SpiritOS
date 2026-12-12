@@ -102,7 +102,7 @@ function plantTree() {
   PLANTED_GAPS.forEach(function (g) {
     const file = path.join(TREE_RUN, path.dirname(g[0]), 'test', 'script.json');
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ gaps: { documentationJudged: { runs: g[1].map(function (gaps) { return { gaps: gaps }; }) } } }));
+    fs.writeFileSync(file, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: g[1][0] } }));
   });
   fs.mkdirSync(path.dirname(PD_FILE), { recursive: true });
   fs.copyFileSync(FILE, PD_FILE);
@@ -141,9 +141,9 @@ const STUB = [
   "  log({ verb: 'busy', args: a, answer: b });",
   "  return Promise.resolve(b);",
   "}, preferences: function (a) {",
-  "  if (a && typeof a.interactive === 'boolean') interactive = a.interactive;",
-  "  log({ verb: 'preferences', args: a, answer: { interactive: interactive } });",
-  "  return Promise.resolve({ interactive: interactive });",
+  "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') interactive = a.preferences.interactive;",
+  "  log({ verb: 'preferences', args: a, answer: { preferences: { interactive: interactive, scriptJson: false } } });",
+  "  return Promise.resolve({ preferences: { interactive: interactive, scriptJson: false } });",
   "} };",
   "const SPIRIT_JS = path.join(" + JSON.stringify(RUN) + ", 'spirit', 'script.js');",
   "const realLoad = Module._load;",
@@ -951,7 +951,7 @@ const look = function (name, env) {
 };
 const firstAt = function (all, pick) { for (let i = 0; i < all.length; i++) if (pick(all[i])) return i; return -1; };
 const lastAt = function (all, pick) { for (let i = all.length - 1; i >= 0; i--) if (pick(all[i])) return i; return -1; };
-const setsInteractive = function (v) { return function (x) { return x.verb === 'preferences' && !!x.args && x.args.interactive === v; }; };
+const setsInteractive = function (v) { return function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && x.args.preferences.interactive === v; }; };
 const isMeasure = function (x) { return !!x.measure; };
 test.run('found in auto with nothing running, a look asks testicle to go interactive before it measures', 0.4, function () {
   if (!WR.ready) return false;
@@ -964,7 +964,7 @@ test.run('found in auto, it sets testicle back to auto after it has measured', 0
   if (!PAUSE.auto) return false;
   const all = PAUSE.auto.all || [];
   const back = lastAt(all, setsInteractive(false)), m = firstAt(all, isMeasure);
-  return (m !== -1 && back > m && lastAt(all, function (x) { return x.verb === 'preferences' && !!x.args && typeof x.args.interactive === 'boolean'; }) === back) || false;
+  return (m !== -1 && back > m && lastAt(all, function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; }) === back) || false;
 }, test.limit.quick);
 test.run('with a run in progress, it measures only once testicle has stopped being busy', 0.4, function () {
   if (!WR.ready) return false;

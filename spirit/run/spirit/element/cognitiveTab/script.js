@@ -6,7 +6,6 @@
   var FILE_ROW = 'spirit/element/search/file/row/script.js';
   var SURE = 0.75;
   var SURE_TITLE = '> 75%: gaps of the latest run with a confidence above 75%';
-  var FIELD = 'documentationJudged';
   var COLUMNS = [{ word: 'Severity', field: 'severity' }, { word: 'Confidence', field: 'confidence' }, { word: 'Quote and gap', field: '' }];
   var ANSWER = {};
   function keepAnswer(p) {
@@ -106,9 +105,8 @@
   function newestRun(text) {
     var value = null;
     try { value = JSON.parse(text); } catch (e) { return null; }
-    var said = value && typeof value === 'object' && value.gaps && typeof value.gaps === 'object' ? value.gaps[FIELD] : null;
-    var runs = said && typeof said === 'object' && Array.isArray(said.runs) ? said.runs : [];
-    return runs[0] && typeof runs[0] === 'object' ? runs[0] : null;
+    var said = value && typeof value === 'object' ? value.cognitive : null;
+    return said && typeof said === 'object' && !Array.isArray(said) && typeof said.hash === 'string' && Array.isArray(said.gaps) ? said : null;
   }
 
   function runLines(head) {
