@@ -12,6 +12,7 @@ const { scratchNode, until } = NODE;
 const DIR = 'spirit/app/testicle/cognitive/job/gaps';
 const APP = 'spirit.app.testicle.cognitive.job.gaps';
 const JOBFILE = DIR + '/cognitive/job/gaps.json';
+const HEADOK = { job: JOBFILE, model: 'm', provider: 'p', mode: 'answered', startTime: 1, executionTime: 1 };
 const FIELD = 'cognitive';
 const OLDFIELD = 'documentationJudged';
 const STATE = 'test/script.json';
@@ -142,23 +143,23 @@ const plant = function (run) {
     if (json0 === 'dir') fs.mkdirSync(state, { recursive: true });
     else if (json0 !== null) fs.writeFileSync(state, json0);
   };
-  one('stale', 'DOCstale MARKGAPS', JSON.stringify({ other: 'keepme' }));
-  one('fine', 'DOCfine MARKFINE', JSON.stringify({ other: 'keepme', staleDocumentation: 'an old complaint' }));
+  one('stale', 'DOCstale MARKGAPS', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
+  one('fine', 'DOCfine MARKFINE', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
   one('bare', 'DOCbare MARKGAPS', null);
-  one('failing', 'DOCfailing MARKFAIL', JSON.stringify({ other: 'keepme', [FIELD]: { job: APP, hash: 'h', head: {}, gaps: [] } }));
+  one('failing', 'DOCfailing MARKFAIL', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' }, [FIELD]: { job: APP, hash: 'h', head: HEADOK, gaps: [] } }));
   one('locked', 'DOClocked MARKGAPS', 'dir');
-  one('direct', 'DOCdirect', JSON.stringify({ other: 'keepme' }));
-  one('badjson', 'DOCbadjson MARKBAD', JSON.stringify({ other: 'keepme' }));
-  one('badrange', 'DOCbadrange MARKRANGE', JSON.stringify({ other: 'keepme' }));
-  one('badconf', 'DOCbadconf MARKCONFRANGE', JSON.stringify({ other: 'keepme' }));
-  one('noconf', 'DOCnoconf MARKNOCONF', JSON.stringify({ other: 'keepme' }));
+  one('direct', 'DOCdirect', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
+  one('badjson', 'DOCbadjson MARKBAD', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
+  one('badrange', 'DOCbadrange MARKRANGE', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
+  one('badconf', 'DOCbadconf MARKCONFRANGE', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
+  one('noconf', 'DOCnoconf MARKNOCONF', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
   one('noquote', 'DOCnoquote MARKNOQUOTE', null);
   one('invent', 'DOCinvent MARKINVENT', null);
   one('tie', 'DOCtie MARKTIE', null);
   one('sameconf', 'DOCsameconf MARKSAMECONF', null);
   one('oldshape', 'DOColdshape MARKGAPS', JSON.stringify({ gaps: { [OLDFIELD]: { hash: 'old', gaps: [{ sentence: 'an old-shape gap', severity: 0.5 }] } } }));
   one('repeat', 'DOCrepeat MARKREPEAT', null);
-  one('slow', 'DOCslow MARKSLOW', JSON.stringify({ other: 'keepme' }));
+  one('slow', 'DOCslow MARKSLOW', JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
   one('sorted', 'DOCsorted MARKSORT', null);
   one('judged', 'DOCjudged MARKGAPS', null);
   one('changed', 'DOCchanged MARKGAPS', null);
@@ -166,14 +167,14 @@ const plant = function (run) {
     const name = 'y' + String(k).padStart(2, '0');
     one(name, 'DOC' + name + ' MARKFINE', null);
   }
-  one('batches', 'DOCbatches MARKBATCH', JSON.stringify({ [FIELD]: { job: APP, hash: 'h', head: {}, gaps: [0.5, 0.4, 0.3].map(function (v) { return { sentence: 'gapword: earlier ' + v, severity: v, confidence: 0.5, quote: 'DOC' }; }) } }));
+  one('batches', 'DOCbatches MARKBATCH', JSON.stringify({ [FIELD]: { job: APP, hash: 'h', head: HEADOK, gaps: [0.5, 0.4, 0.3].map(function (v) { return { sentence: 'gapword: earlier ' + v, severity: v, confidence: 0.5, quote: 'DOC' }; }) } }));
   one('filed', 'DOCfiled MARKFINE', null);
-  fs.writeFileSync(path.join(ZRUN(run), 'filed', 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: hashOf(Z + 'filed/script.js', run), head: {}, gaps: [] } }));
+  fs.writeFileSync(path.join(ZRUN(run), 'filed', 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: hashOf(Z + 'filed/script.js', run), head: HEADOK, gaps: [] } }));
   one('zzlast', 'DOCzzlast MARKFINE', null);
   const judged = hashOf(Z + 'judged/script.js', run);
   const put = function (name, value) { const f = path.join(ZRUN(run), name, 'test', 'script.json'); fs.writeFileSync(f, JSON.stringify(value)); };
-  put('judged', { [FIELD]: { job: APP, hash: judged, head: {}, gaps: [] } });
-  put('changed', { [FIELD]: { job: APP, hash: 'e'.repeat(64), head: {}, gaps: [{ sentence: 'an old gap', severity: 0.5, confidence: 0.5, quote: 'DOC' }] } });
+  put('judged', { [FIELD]: { job: APP, hash: judged, head: HEADOK, gaps: [] } });
+  put('changed', { [FIELD]: { job: APP, hash: 'e'.repeat(64), head: HEADOK, gaps: [{ sentence: 'an old gap', severity: 0.5, confidence: 0.5, quote: 'DOC' }] } });
 };
 const N = { node: null };
 const door = async function (name, args) {
@@ -224,7 +225,7 @@ test.run('a script is judged: its test/script.json holds cognitive, one object w
   return (!!got && !!f && f.job === APP && f.hash === hashOf(Z + 'stale/script.js', N.node.run) && /^[0-9a-f]{64}$/.test(f.hash) &&
     JSON.stringify(f.gaps[0]) === JSON.stringify({ sentence: G1, severity: 0.9, confidence: 0.8, quote: 'var marker' }) &&
     JSON.stringify(f.gaps[1]) === JSON.stringify({ sentence: G2, severity: 0.1, confidence: 0.4, quote: 'DOC' }) &&
-    jsonOf('stale').other === 'keepme') || false;
+    jsonOf('stale').spec.title === 'keepme') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('the cognitive object holds no prompt field: the prompt is the job file\'s, not repeated in the file', 0.4, function () {
   const f = fieldOf('stale');
@@ -252,7 +253,7 @@ test.run('a script the model finds nothing wrong with is filed as the cognitive 
   const got = await filedGaps('fine', 0);
   const f = fieldOf('fine');
   const j = jsonOf('fine');
-  return (!!got && !!f && f.hash === hashOf(Z + 'fine/script.js', N.node.run) && !!j && j.other === 'keepme' && j.staleDocumentation === 'an old complaint') || false;
+  return (!!got && !!f && f.hash === hashOf(Z + 'fine/script.js', N.node.run) && !!j && j.spec.title === 'keepme') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a script with no test/script.json gets one holding only cognitive', 0.4, async function () {
   await runApp(Z + 'bare/script.js');
@@ -379,7 +380,7 @@ test.run('a script whose test/script.json cannot be written does not stop the ap
   await runApp(Z + 'locked/script.js');
   await until(function () { return askedAbout('DOClocked').length >= 1; }, 30000);
   await settle();
-  fs.writeFileSync(path.join(ZRUN(N.node.run), 'stale', STATE), JSON.stringify({ other: 'keepme' }));
+  fs.writeFileSync(path.join(ZRUN(N.node.run), 'stale', STATE), JSON.stringify({ spec: { title: 'keepme', paragraph: 'p' } }));
   await runApp(Z + 'stale/script.js');
   return !!(await filedGaps('stale', 2)) || false;
 }, test.limit.slow, { why: 'two agent runs are waited for' });
