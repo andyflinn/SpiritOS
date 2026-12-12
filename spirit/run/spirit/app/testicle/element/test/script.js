@@ -397,8 +397,8 @@ test.run('a click on one opens another tab named \u{1F9E0} and the script\'s fol
 }, test.limit.slow, { why: 'it waits for the tab to open' });
 const PANEFILL = '(function () { var b = document.getElementById("zzBox"); var c = b ? b.querySelector("[id$=\\"center\\"]") : null; if (!c) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; };' +
   ' var t = Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(seen)[0]; if (!t) return null;' +
-  ' var box = Array.prototype.slice.call(t.children).filter(seen)[0]; if (!box) return null; var p = t.getBoundingClientRect(), q = box.getBoundingClientRect();' +
-  ' return { pane: Math.round(p.height), below: Math.round(p.bottom - q.bottom), right: Math.round(p.right - q.right) }; }())';
+  ' var box = Array.prototype.slice.call(t.children).filter(seen)[0]; if (!box) return null; var p = t.getBoundingClientRect(), q = box.getBoundingClientRect(), st = getComputedStyle(t);' +
+  ' return { pane: Math.round(p.height), below: Math.round(p.bottom - parseFloat(st.paddingBottom) - q.bottom), right: Math.round(p.right - parseFloat(st.paddingRight) - q.right) }; }())';
 const paneFills = async function () { const f = await c.evaluate(PANEFILL); return !!f && f.pane > 50 && Math.abs(f.below) <= 2 && Math.abs(f.right) <= 2; };
 test.run('the 🧠 folder tab fills its pane: what it shows reaches the pane\'s bottom and right edge', 0.6, async function () {
   if (!cogTab) return false;
