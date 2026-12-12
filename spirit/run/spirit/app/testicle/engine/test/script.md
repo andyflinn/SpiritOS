@@ -476,3 +476,11 @@ Andy: *"the classifer run never changes. it always classifies everything outstan
 - Interactive (manual), nothing pressed: no run of any kind starts, the classifier included.
 - A job started by hand (a `run` of a suite) starts the classifier first, which classifies everything outstanding, and the job runs after it.
 - In auto the classifier starts by itself as before (the tests of auto stay as they are).
+
+## The exposed side table and its two verbs (goal/G49.60, box v46)
+
+Andy: *"the exposed side table needs a second verb spirit.app.testicle.exposed.set(script,exposed.spirit.path)"*, and one verb `exposed.get(script)`. Both are named in the box as verb changes of the item, each declared in its own json beside `runAll.json`, kept to the caller by the standard call and grant rules.
+
+- `exposed.set` takes `script` (name, hash, size, as the classifier loaded it) and `exposed` (the whole list of exact spirit paths), replaces that script's rows with it and keeps the hash it was given, answering `{}`. An entry that is no spirit path, a list that is no list and a script that is not there are refused, and nothing changes.
+- `exposed.get` takes `script`, a script's file, and answers `script`, `exposed` and `stale`: stale is true when the hash filed is not the script's hash now (the sha256 of the file's bytes); a script never classified answers an empty list and stale true, so an empty list with stale false means it exposes nothing; a script changed since answers its old list with stale true.
+- The rows of a script are dropped with the script: no table of the database holds an entry of a deleted script.

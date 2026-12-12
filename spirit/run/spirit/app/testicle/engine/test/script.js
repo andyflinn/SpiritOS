@@ -1557,3 +1557,72 @@ test.run('scriptJson.clear leaves a classification run in flight as it is: that 
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (!!began && !!ended && !!e && e.at - k.at >= 5000 && kept && cl.status === 200) || false;
 }, test.limit.slow, { why: 'it clears during a slow classification and waits for its end' });
+
+const sha = function (rel) { try { return require('crypto').createHash('sha256').update(fs.readFileSync(abs(rel))).digest('hex'); } catch (e) { return ''; } };
+const scriptArg = function (rel) { return { name: rel, hash: sha(rel), size: fs.statSync(abs(rel)).size }; };
+const ZEXP = T + 'zzExposed/script.js';
+test.run('exposed.set.json and exposed.get.json sit beside runAll.json: set takes script and exposed, get takes script and answers script, exposed and stale', 0.6, function () {
+  const read = function (n) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', n), 'utf8')); } catch (e) { return null; } };
+  const set = read('exposed.set.json'), get = read('exposed.get.json');
+  let m = null; try { m = require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { m = null; }
+  const keys = function (o) { return JSON.stringify(Object.keys((o && o.request) || {}).sort()); };
+  return (!!set && !!get && !!m && m.verbs.indexOf('exposed.set') !== -1 && m.verbs.indexOf('exposed.get') !== -1 &&
+    keys(set) === '["exposed","script"]' && keys(get) === '["script"]' && JSON.stringify(Object.keys((get && get.reply) || {}).sort()) === '["exposed","script","stale"]') || false;
+}, test.limit.quick);
+test.run('exposed.get of a script the classifier never loaded answers an empty list and stale true', 0.8, async function () {
+  if (!up()) return false;
+  const r = await ask('exposed.get', { script: BR });
+  return (r.status === 200 && !!r.body && r.body.script === BR && Array.isArray(r.body.exposed) && r.body.exposed.length === 0 && r.body.stale === true) || false;
+}, test.limit.slow, { why: 'it asks the node' });
+test.run('exposed.set files a script\'s list under its hash and answers {}, and exposed.get answers the same list as exact spirit paths with stale false', 0.8, async function () {
+  if (!up()) return false;
+  const set = await ask('exposed.set', { script: scriptArg(NONE), exposed: ['spirit.zz.one', 'spirit.zz.two'] });
+  const got = await ask('exposed.get', { script: NONE });
+  return (set.status === 200 && JSON.stringify(set.body) === '{}' && got.status === 200 && !!got.body && got.body.script === NONE && sameSet(got.body.exposed, ['spirit.zz.one', 'spirit.zz.two']) && got.body.stale === false) || false;
+}, test.limit.slow, { why: 'it asks the node twice' });
+test.run('exposed.set again replaces the list of that script and no other: the old entries are gone, another script\'s list stays', 0.8, async function () {
+  if (!up()) return false;
+  await ask('exposed.set', { script: scriptArg(ND), exposed: ['spirit.zz.node'] });
+  const set = await ask('exposed.set', { script: scriptArg(NONE), exposed: ['spirit.zz.three'] });
+  const none = await ask('exposed.get', { script: NONE });
+  const node = await ask('exposed.get', { script: ND });
+  return (set.status === 200 && sameSet(none.body && none.body.exposed, ['spirit.zz.three']) && sameSet(node.body && node.body.exposed, ['spirit.zz.node'])) || false;
+}, test.limit.slow, { why: 'it asks the node four times' });
+test.run('a script changed since its list was filed answers its old list with stale true, and a list filed again for its new hash is stale false', 0.8, async function () {
+  if (!up()) return false;
+  touch(NONE);
+  await sleep(1500);
+  const old = await ask('exposed.get', { script: NONE });
+  const again = await ask('exposed.set', { script: scriptArg(NONE), exposed: ['spirit.zz.four'] });
+  const now = await ask('exposed.get', { script: NONE });
+  return (!!old.body && old.body.stale === true && sameSet(old.body.exposed, ['spirit.zz.three']) && again.status === 200 && !!now.body && now.body.stale === false && sameSet(now.body.exposed, ['spirit.zz.four'])) || false;
+}, test.limit.slow, { why: 'it changes a script and asks the node' });
+test.run('exposed.set refuses an entry that is not a spirit path, a list that is no list, and a script that is not there, and changes nothing', 0.6, async function () {
+  if (!up()) return false;
+  const bare = await ask('exposed.set', { script: scriptArg(NONE), exposed: ['loadFile'] });
+  const notList = await ask('exposed.set', { script: scriptArg(NONE), exposed: 'spirit.zz.x' });
+  const gone = await ask('exposed.set', { script: { name: T + 'zzNoSuch/script.js', hash: 'h', size: 1 }, exposed: ['spirit.zz.x'] });
+  const now = await ask('exposed.get', { script: NONE });
+  return (bare.status >= 400 && notList.status >= 400 && gone.status >= 400 && sameSet(now.body && now.body.exposed, ['spirit.zz.four'])) || false;
+}, test.limit.slow, { why: 'it asks the node four times' });
+const anywhere = function (word) {
+  let d = null;
+  try {
+    d = db();
+    return d.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().some(function (t) {
+      return d.prepare('SELECT * FROM "' + t.name + '"').all().some(function (r) { return Object.keys(r).some(function (k) { return String(r[k]).indexOf(word) !== -1; }); });
+    });
+  } catch (e) { return true; } finally { try { if (d) d.close(); } catch (e) { } }
+};
+test.run('a script deleted takes its exposed rows with it: no table of the database holds an entry of it, and exposed.get of it is refused', 0.8, async function () {
+  if (!up()) return false;
+  put(ZEXP, "'use strict';\n// zz exposed\n");
+  const there = await until(function () { return Promise.resolve(!!scriptRow(tables(), ZEXP)); }, 20000);
+  const set = await ask('exposed.set', { script: scriptArg(ZEXP), exposed: ['spirit.zz.dropword'] });
+  const held = anywhere('spirit.zz.dropword');
+  fs.rmSync(abs(ZEXP), { force: true });
+  const gone = await until(function () { return Promise.resolve(!scriptRow(tables(), ZEXP) || yes(scriptRow(tables(), ZEXP).deleted)); }, 20000);
+  await sleep(1500);
+  const after = await ask('exposed.get', { script: ZEXP });
+  return (!!there && set.status === 200 && held && !!gone && !anywhere('spirit.zz.dropword') && after.status >= 400) || false;
+}, test.limit.slow, { why: 'it plants a script, files its list, deletes it and looks through the tables' });
