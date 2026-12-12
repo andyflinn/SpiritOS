@@ -48,23 +48,9 @@ const TEST_MODULE = path.join(RUN, 'spirit/testicle/testModule/script.js');
 const db = new DatabaseSync(path.join(STATE, 'testicle.db'));
 db.exec('PRAGMA busy_timeout = 5000');
 const scripts = spirit.requireScript('spirit/app/testicle/script/script.js').open(db);
-db.exec('CREATE TABLE IF NOT EXISTS suite (script TEXT NOT NULL, suite TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, ' +
-  'hash TEXT NOT NULL DEFAULT \'\', outcome TEXT NOT NULL DEFAULT \'\', changed INTEGER NOT NULL, PRIMARY KEY (script, suite))');
-if (!db.prepare('PRAGMA table_info(suite)').all().some(function (c) { return c.name === 'reason'; })) db.exec("ALTER TABLE suite ADD COLUMN reason TEXT NOT NULL DEFAULT ''");
-if (!db.prepare('PRAGMA table_info(suite)').all().some(function (c) { return c.name === 'ms'; })) db.exec('ALTER TABLE suite ADD COLUMN ms INTEGER NOT NULL DEFAULT 0');
+const suiteTable = spirit.requireScript('spirit/app/testicle/suite/script.js').open(db);
 const dependency = spirit.requireScript('spirit/app/testicle/dependency/script.js').open(db);
 const exposed = spirit.requireScript('spirit/app/testicle/exposed/script.js').open(db);
-const Q = {
-  putSuite: db.prepare('INSERT INTO suite (script, suite, test, deleted, hash, outcome, changed) VALUES (?, ?, 1, 0, ?, \'\', ?) ' +
-    'ON CONFLICT(script, suite) DO UPDATE SET test = 1, deleted = 0, hash = excluded.hash, changed = excluded.changed'),
-  goneSuitesOfScript: db.prepare('UPDATE suite SET deleted = 1, changed = ? WHERE script = ? AND deleted = 0'),
-  goneRowsOfSuite: db.prepare('UPDATE suite SET deleted = 1, changed = ? WHERE suite = ? AND deleted = 0'),
-  suitesOfScript: db.prepare('SELECT * FROM suite WHERE script = ? ORDER BY suite'),
-  redRows: db.prepare("SELECT script, suite FROM suite WHERE deleted = 0 AND test = 0 AND outcome = 'red'"),
-  everySuite: db.prepare("SELECT suite, MAX(test) AS test, MIN(deleted) AS deleted, MAX(changed) AS changed, CASE WHEN SUM(outcome = 'red') > 0 THEN 'red' WHEN SUM(outcome = 'green') = COUNT(*) THEN 'green' ELSE '' END AS outcome FROM suite GROUP BY suite ORDER BY suite"),
-  rowsOfSuite: db.prepare('SELECT * FROM suite WHERE suite = ?'),
-  suiteRow: db.prepare('SELECT * FROM suite WHERE script = ? AND suite = ?'),
-};
 
 db.exec('CREATE TABLE IF NOT EXISTS testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, ' +
   'current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT \'\', ' +
@@ -101,9 +87,6 @@ const T = {
   retitle: db.prepare('UPDATE testicle SET test = ? WHERE suite = ? AND test = ?'),
 };
 function titleProblem(v) { try { spirit.requireScript('spirit/type/string/description/script.js').isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }
-const judgeSuite = db.prepare('UPDATE suite SET test = 0, outcome = ?, changed = ?, reason = \'\' WHERE script = ? AND suite = ?');
-const setReason = db.prepare('UPDATE suite SET reason = ? WHERE script = ? AND suite = ?');
-const setMs = db.prepare('UPDATE suite SET ms = ? WHERE script = ? AND suite = ?');
 function dropStale() { dependency.named().forEach(function (name) { let on = false; try { on = fs.statSync(path.join(RUN, name)).isFile(); } catch (e) { on = false; } if (!on) dependency.gone(name); }); }
 function requiresOf(script, sent) {
   let list = null;
@@ -147,7 +130,6 @@ function armLimit(j, ms) {
   j.limitMs = ms || (j.batch ? generalLimitMs() : jobLimitMs());
   j.timer = setTimeout(function () { j.timedOut = true; killJob(j); }, j.limitMs);
 }
-const flaggedRows = db.prepare('SELECT script, suite, outcome, ms FROM suite WHERE test = 1 AND deleted = 0');
 let job = null;
 const front = [];
 let quiet = null;
@@ -223,7 +205,6 @@ const CLASSIFY_RETRY_MS = 60000;
 let classifyAfter = 0;
 const classifiedBy = db.prepare('SELECT DISTINCT script FROM testicle WHERE suite = ? AND current = 1 AND suiteHash <> ?');
 function blocked(script) { const r = T.current.get(script, CLASSIFY, CLASSIFYABLE); return !!r && !r.verified; }
-const dropRow = db.prepare('UPDATE suite SET deleted = 1, changed = ? WHERE script = ? AND suite = ? AND deleted = 0');
 function fits(script, suite) {
   const kind = (RUNNER.exec(String(suite)) || [])[1];
   if (!kind || kind === 'none') return true;
@@ -233,8 +214,8 @@ function fits(script, suite) {
 }
 function unfit(script, suite) {
   if (fits(script, suite)) return false;
-  if (dropRow.run(Date.now(), script, suite).changes) {
-    tell('suite', suiteServed(Q.suiteRow.get(script, suite)), 'deleted');
+  if (suiteTable.drop(script, suite, Date.now())) {
+    tell('suite', suiteServed(suiteTable.get(script, suite)), 'deleted');
     T.ofSuite.all(script, suite).forEach(function (t) {
       T.retire.run(t.id);
       tell('testicle', testServed(T.row.get(t.id)), 'updated');
@@ -246,11 +227,10 @@ function unfit(script, suite) {
 function purgeGone() {
   db.exec('BEGIN');
   try {
-    db.exec('DELETE FROM testicle WHERE EXISTS (SELECT 1 FROM suite s WHERE s.script = testicle.script AND s.suite = testicle.suite AND s.deleted = 1)');
-    db.exec('DELETE FROM suite WHERE deleted = 1');
-    scripts.purge().forEach(function (name) {
+    const names = scripts.purge();
+    suiteTable.purge(names).forEach(function (p) { db.prepare('DELETE FROM testicle WHERE script = ? AND suite = ?').run(p.script, p.suite); });
+    names.forEach(function (name) {
       db.prepare('DELETE FROM testicle WHERE script = ?').run(name);
-      db.prepare('DELETE FROM suite WHERE script = ?').run(name);
       exposed.drop(name);
     });
     db.exec('COMMIT');
@@ -259,7 +239,7 @@ function purgeGone() {
 function purgeMissing() {
   const names = new Set();
   db.prepare('SELECT script, suite FROM testicle GROUP BY script, suite').all().forEach(function (r) { names.add(r.script); names.add(r.suite); });
-  db.prepare('SELECT script, suite FROM suite').all().forEach(function (r) { names.add(r.script); if (r.suite) names.add(r.suite); });
+  suiteTable.named().forEach(function (name) { names.add(name); });
   scripts.names().forEach(function (name) { names.add(name); });
   const gone = Array.from(names).filter(function (n) { if (VENDORED_FOLDERS.holds(path.join(RUN, n))) return true; try { return !fs.statSync(path.join(RUN, n)).isFile(); } catch (e) { return true; } });
   if (!gone.length) return;
@@ -267,14 +247,14 @@ function purgeMissing() {
   try {
     gone.forEach(function (n) {
       db.prepare('DELETE FROM testicle WHERE script = ? OR suite = ?').run(n, n);
-      db.prepare('DELETE FROM suite WHERE script = ? OR suite = ?').run(n, n);
+      suiteTable.dropNamed(n);
       exposed.drop(n);
       scripts.drop(n);
     });
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); logError('purgeMissing', e); }
 }
-function pruneUnfit(script) { Q.suitesOfScript.all(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
+function pruneUnfit(script) { suiteTable.ofScript(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
 function chooseJob() {
   if (prefs.labsHeld) return null;
   if ((!prefs.interactive || front.length > 0) && there(CLASSIFY) && Date.now() >= classifyAfter) {
@@ -291,7 +271,7 @@ function chooseJob() {
     if (there(f.script) && there(f.suite) && !ownSuite(f.suite) && !blocked(f.script) && !unfit(f.script, f.suite)) return f;
   }
   if (prefs.interactive) return null;
-  const rows = flaggedRows.all().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
+  const rows = suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
   const red = function (r) { return r.outcome === 'red' ? 1 : 0; };
   rows.sort(function (a, b) { return (isGeneral(b.suite) - isGeneral(a.suite)) || (runnerRank(a.suite) - runnerRank(b.suite)) || (red(b) - red(a)) || ((Number(a.ms) || 0) - (Number(b.ms) || 0)) || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
   if (!rows.length) { const whole = wholeOwed(); if (!whole) startCognitive(); return whole; }
@@ -301,8 +281,8 @@ function chooseJob() {
 const cognitiveStarted = Object.create(null);
 function startCognitive() {
   const newest = Object.create(null);
-  flaggedRows.all().filter(function (r) { return isCognitive(r.suite) && there(r.script) && there(r.suite); }).forEach(function (r) {
-    const row = Q.suiteRow.get(r.script, r.suite);
+  suiteTable.flagged().filter(function (r) { return isCognitive(r.suite) && there(r.script) && there(r.suite); }).forEach(function (r) {
+    const row = suiteTable.get(r.script, r.suite);
     newest[r.suite] = Math.max(newest[r.suite] || 0, Number(row && row.changed) || 0);
   });
   Object.keys(newest).forEach(function (suite) {
@@ -313,7 +293,7 @@ function startCognitive() {
   });
 }
 function batchOf(suite) {
-  const mine = flaggedRows.all().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
+  const mine = suiteTable.flagged().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
     .sort(function (a, b) { return a.script < b.script ? -1 : a.script > b.script ? 1 : 0; });
   if (!mine.length) return null;
   const hashes = Object.create(null);
@@ -420,7 +400,7 @@ function nextJob() {
   if (n.classify) logError('runner: classifying ' + n.scripts.length + ' scripts (' + (prefs.interactive ? 'interactive' : 'auto') + ')', null);
   const many = !!(n.classify || n.batch);
   const sr = many ? null : scripts.get(n.script);
-  const ur = many ? null : Q.suiteRow.get(n.script, n.suite);
+  const ur = many ? null : suiteTable.get(n.script, n.suite);
   const j = { script: n.script, suite: n.suite, title: n.title || '', scriptHash: (sr && sr.hash) || (many ? '' : hashOf(n.script)),
     suiteHash: (ur && ur.hash) || hashOf(n.suite), started: Date.now(), kid: null, timer: null, killed: false,
     classify: !!n.classify, batch: !!n.batch, scripts: n.scripts || [], hashes: n.hashes || null, done: 0, seen: Object.create(null),
@@ -625,22 +605,22 @@ function jobEnded(j) {
     return;
   }
   if (j.title) return;
-  const row = Q.suiteRow.get(j.script, j.suite);
+  const row = suiteTable.get(j.script, j.suite);
   const sr = scripts.get(j.script);
   if (!row || row.deleted || !sr || row.hash !== j.suiteHash || sr.hash !== j.scriptHash) {
     if (j.killed) logError('jobEnded: killed ' + j.script + ' ' + j.suite + ' left flagged: ' + (!row ? 'no suite row' : row.deleted ? 'deleted' : !sr ? 'no script row' : 'hashes moved'), null);
     return;
   }
   if (!row.test && j.gotVerdict) return;
-  judgeSuite.run('red', Date.now(), j.script, j.suite);
-  setReason.run(j.timedOut ? 'hung' : 'crashed', j.script, j.suite);
-  tell('suite', suiteServed(Q.suiteRow.get(j.script, j.suite)), 'updated');
+  suiteTable.judge(j.script, j.suite, 'red', Date.now());
+  suiteTable.reason(j.script, j.suite, j.timedOut ? 'hung' : 'crashed');
+  tell('suite', suiteServed(suiteTable.get(j.script, j.suite)), 'updated');
 }
 function classifierRow(script, suiteHash) {
-  const was = Q.suiteRow.get(script, CLASSIFY);
+  const was = suiteTable.get(script, CLASSIFY);
   if (was && !was.deleted && was.hash === suiteHash) return;
-  Q.putSuite.run(script, CLASSIFY, suiteHash, Date.now());
-  tell('suite', suiteServed(Q.suiteRow.get(script, CLASSIFY)), was && !was.deleted ? 'updated' : 'added');
+  suiteTable.put(script, CLASSIFY, suiteHash, Date.now());
+  tell('suite', suiteServed(suiteTable.get(script, CLASSIFY)), was && !was.deleted ? 'updated' : 'added');
 }
 function classifyEnded(j) {
   const now = Date.now();
@@ -655,8 +635,8 @@ function classifyEnded(j) {
     if (unjudged) {
       classifierRow(name, j.suiteHash);
       setResult(name, CLASSIFY, CLASSIFYABLE, false, CLASSIFY_SEVERITY, j.hashes[name], j.suiteHash);
-      judgeSuite.run('red', now, name, CLASSIFY);
-      tell('suite', suiteServed(Q.suiteRow.get(name, CLASSIFY)), 'updated');
+      suiteTable.judge(name, CLASSIFY, 'red', now);
+      tell('suite', suiteServed(suiteTable.get(name, CLASSIFY)), 'updated');
     }
     if (scripts.classified(name, j.hashes[name], now)) tell('script', served(scripts.get(name)), 'updated');
   });
@@ -779,7 +759,7 @@ function judgeLeftovers(j) {
   setTimeout(function () {
     processesOf(j).then(function (pids) {
       if (pids.length) { logError('runner: ' + j.suite + ' for ' + j.script + ' left ' + pids.length + ' process(es) running: ' + pids.join(' '), null); endPids(pids); }
-      const row = Q.suiteRow.get(j.script, j.suite);
+      const row = suiteTable.get(j.script, j.suite);
       if (!row || row.deleted) return;
       try { setResult(j.script, j.suite, LEFTOVER, !pids.length, LEFTOVER_SEVERITY, j.scriptHash, j.suiteHash); }
       catch (e) { logError('judgeLeftovers ' + j.script + ' ' + j.suite, e); }
@@ -845,7 +825,7 @@ function stopJob(j, why, later) {
   logError('runner: stopped ' + (j.classify ? 'classifying' : j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts)' : ' for ' + j.script)) + ': ' + why, null);
   if (j.kid) killTree(j, 'stopJob');
   if (j.whole) delete wholeAt[j.suite];
-  else if (later) { if (!j.batch && !j.classify && there(j.suite)) Q.putSuite.run(j.script, j.suite, hashOf(j.suite), Date.now()); }
+  else if (later) { if (!j.batch && !j.classify && there(j.suite)) suiteTable.put(j.script, j.suite, hashOf(j.suite), Date.now()); }
   else if (j.batch) front.push({ resume: true, script: '', suite: j.suite, title: '' });
   else if (!j.classify) front.push({ script: j.script, suite: j.suite, title: j.title || '' });
 }
@@ -887,18 +867,18 @@ function apply(changed, P) {
   let wake = false;
   const had = Object.create(null);
   const before = function (k, get) { if (!(k in had)) had[k] = !!get(); };
-  const touched = function (file, suite) { before('suite|' + file + '|' + suite, function () { return Q.suiteRow.get(file, suite); }); written.set(file + '|' + suite, [file, suite]); };
+  const touched = function (file, suite) { before('suite|' + file + '|' + suite, function () { return suiteTable.get(file, suite); }); written.set(file + '|' + suite, [file, suite]); };
   const fileUp = function (file) { before('script|' + file, function () { return scripts.get(file); }); scripts.put(file, hash(file), now); files.add(file); };
-  const suiteUp = function (file, suite) { if (!fits(file, suite)) return; touched(file, suite); Q.putSuite.run(file, suite, hash(suite), now); };
-  const suiteChanged = function (file, suite) { const was = Q.suiteRow.get(file, suite); return !was || !!was.deleted || was.hash !== hash(suite); };
+  const suiteUp = function (file, suite) { if (!fits(file, suite)) return; touched(file, suite); suiteTable.put(file, suite, hash(suite), now); };
+  const suiteChanged = function (file, suite) { const was = suiteTable.get(file, suite); return !was || !!was.deleted || was.hash !== hash(suite); };
   const scriptUp = function (rel) {
     fileUp(rel);
     const suites = (P.byFile[rel] || []).slice();
     const own = ownTestOf(rel);
     if (there(own) && suites.indexOf(own) === -1) suites.push(own);
-    Q.suitesOfScript.all(rel).forEach(function (r) { if (!r.deleted && isCognitive(r.suite) && there(r.suite) && suites.indexOf(r.suite) === -1) suites.push(r.suite); });
+    suiteTable.ofScript(rel).forEach(function (r) { if (!r.deleted && isCognitive(r.suite) && there(r.suite) && suites.indexOf(r.suite) === -1) suites.push(r.suite); });
     suites.forEach(function (suite) { suiteUp(rel, suite); });
-    if (there(CLASSIFY)) { touched(rel, CLASSIFY); Q.putSuite.run(rel, CLASSIFY, hash(CLASSIFY), now); }
+    if (there(CLASSIFY)) { touched(rel, CLASSIFY); suiteTable.put(rel, CLASSIFY, hash(CLASSIFY), now); }
   };
   let shaped = false;
   db.exec('BEGIN');
@@ -907,21 +887,21 @@ function apply(changed, P) {
       if (!/\.js$/.test(rel)) { shaped = true; return; }
       if (rel === CLASSIFY && there(rel)) {
         const stale = new Set(classifiedBy.all(rel, hash(rel)).map(function (r) { return r.script; }));
-        Q.rowsOfSuite.all(rel).forEach(function (r) { if (!r.deleted && r.hash !== hash(rel)) stale.add(r.script); });
+        suiteTable.ofSuite(rel).forEach(function (r) { if (!r.deleted && r.hash !== hash(rel)) stale.add(r.script); });
         stale.forEach(function (name) {
           if (!scripts.get(name)) return;
           touched(name, rel);
-          Q.putSuite.run(name, rel, hash(rel), now);
+          suiteTable.put(name, rel, hash(rel), now);
           before('script|' + name, function () { return scripts.get(name); });
           if (scripts.reclassify(name, now)) files.add(name);
         });
         if (stale.size) wake = true;
       }
       if (isSuite(rel)) {
-        if (!there(rel) || !Q.rowsOfSuite.all(rel).length) shaped = true;
+        if (!there(rel) || !suiteTable.ofSuite(rel).length) shaped = true;
         if (!there(rel)) {
-          Q.rowsOfSuite.all(rel).forEach(function (r) { touched(r.script, r.suite); });
-          Q.goneRowsOfSuite.run(now, rel);
+          suiteTable.ofSuite(rel).forEach(function (r) { touched(r.script, r.suite); });
+          suiteTable.goneOfSuite(rel, now);
           const asScript = scripts.get(rel);
           if (asScript && !asScript.deleted) { before('script|' + rel, function () { return asScript; }); scripts.gone(rel, now); files.add(rel); }
           return;
@@ -935,16 +915,16 @@ function apply(changed, P) {
       if (DEBUG && rel === CLASSIFY) return;
       const known = scripts.get(rel);
       if (!there(rel) || !known || known.deleted) shaped = true;
-      if (!there(rel)) { before('script|' + rel, function () { return scripts.get(rel); }); scripts.gone(rel, now); files.add(rel); Q.suitesOfScript.all(rel).forEach(function (r) { touched(r.script, r.suite); }); Q.goneSuitesOfScript.run(now, rel); return; }
+      if (!there(rel)) { before('script|' + rel, function () { return scripts.get(rel); }); scripts.gone(rel, now); files.add(rel); suiteTable.ofScript(rel).forEach(function (r) { touched(r.script, r.suite); }); suiteTable.goneOfScript(rel, now); return; }
       const row = scripts.get(rel);
       if (row && !row.deleted && row.hash === hash(rel)) return;
       scriptUp(rel);
       if (rel !== 'spirit/script.js') dependency.dependents(rel).forEach(function (d) { const own = ownTestOf(d); if (d !== rel && there(d) && there(own)) suiteUp(d, own); });
     });
-    if (shaped) Q.redRows.all().forEach(function (r) { if (isGeneral(r.suite) && there(r.script) && there(r.suite)) suiteUp(r.script, r.suite); });
+    if (shaped) suiteTable.reds().forEach(function (r) { if (isGeneral(r.suite) && there(r.script) && there(r.suite)) suiteUp(r.script, r.suite); });
     if (shaped) dropStale();
     written.forEach(function (p) {
-      const r = Q.suiteRow.get(p[0], p[1]);
+      const r = suiteTable.get(p[0], p[1]);
       if (!r || !r.deleted) return;
       T.ofSuite.all(p[0], p[1]).forEach(function (t) { T.retire.run(t.id); retired.push(t.id); });
     });
@@ -954,7 +934,7 @@ function apply(changed, P) {
     throw e;
   }
   files.forEach(function (file) { const r = scripts.get(file); if (r) tell('script', served(r), r.deleted ? 'deleted' : had['script|' + file] ? 'updated' : 'added'); });
-  written.forEach(function (p) { const r = Q.suiteRow.get(p[0], p[1]); if (r) tell('suite', suiteServed(r), r.deleted ? 'deleted' : had['suite|' + p[0] + '|' + p[1]] ? 'updated' : 'added'); });
+  written.forEach(function (p) { const r = suiteTable.get(p[0], p[1]); if (r) tell('suite', suiteServed(r), r.deleted ? 'deleted' : had['suite|' + p[0] + '|' + p[1]] ? 'updated' : 'added'); });
   retired.forEach(function (id) { tell('testicle', testServed(T.row.get(id)), 'updated'); });
   purgeGone();
   if (written.size || wake) soon();
@@ -966,7 +946,6 @@ function runningNow() {
   if (job.classify) return JSON.stringify({ classifier: job.suite, total: job.scripts.length, classified: job.done || 0, script: job.lastClassified || '' });
   return JSON.stringify({ suite: job.suite, scripts: job.batch ? job.scripts.slice() : [job.script], started: job.started, tested: job.tested || 0, script: (job.last && job.last.script) || (job.batch ? job.scripts[0] : job.script) || '' });
 }
-const owedSuites = db.prepare('SELECT COUNT(DISTINCT suite) AS n FROM suite WHERE test = 1 AND deleted = 0');
 const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE);
 const blueCount = db.prepare('SELECT COUNT(DISTINCT script) AS n FROM testicle WHERE current = 1 AND verified = 0 AND NOT (' + NOT_COGNITIVE + ')');
 const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
@@ -979,7 +958,7 @@ function leadersNow() {
 let owedTold = '';
 let leadersAt = -1;
 let leaders = { test: null, script: null };
-function owedNow() { return { suites: Number(owedSuites.get().n) || 0, classifications: scripts.owed() }; }
+function owedNow() { return { suites: suiteTable.owed(), classifications: scripts.owed() }; }
 function toldOwed() {
   let o = null;
   let reds = 0;
@@ -1070,10 +1049,10 @@ function startScan() {
   db.prepare('SELECT DISTINCT script FROM testicle WHERE suite = ? AND current = 1 AND verified = 0').all(CLASSIFY).forEach(function (r) { scripts.reclassify(r.script, Date.now()); });
   const names = new Set(treeScripts());
   scripts.all().forEach(function (r) { names.add(r.name); });
-  db.prepare('SELECT DISTINCT suite FROM suite WHERE deleted = 0').all().forEach(function (r) { names.add(r.suite); });
+  suiteTable.liveNames().forEach(function (name) { names.add(name); });
   names.forEach(function (n) { pending.add(n); });
   dropStale();
-  db.prepare('UPDATE testicle SET current = 0 WHERE current = 1 AND EXISTS (SELECT 1 FROM suite s WHERE s.script = testicle.script AND s.suite = testicle.suite AND s.deleted = 1)').run();
+  suiteTable.goneRows().forEach(function (p) { db.prepare('UPDATE testicle SET current = 0 WHERE current = 1 AND script = ? AND suite = ?').run(p.script, p.suite); });
   purgeMissing();
   purgeGone();
   kick();
@@ -1100,7 +1079,7 @@ function run(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
   if (!/\.js$/.test(script) || isSuite(script) || script.indexOf('..') !== -1 || ignored(path.join(RUN, script))) throw refused('not-a-production-script');
-  if (!/\.js$/.test(suite) || suite.indexOf('..') !== -1 || !(isSuite(suite) || Q.suiteRow.get(script, suite))) throw refused('not-a-suite');
+  if (!/\.js$/.test(suite) || suite.indexOf('..') !== -1 || !(isSuite(suite) || suiteTable.get(script, suite))) throw refused('not-a-suite');
   if (!there(script) || !there(suite)) throw refused('no-such-file');
   if (suite === CLASSIFY) {
     if (scripts.reclassify(script, Date.now())) tell('script', served(scripts.get(script)), 'updated');
@@ -1112,7 +1091,6 @@ function run(a) {
 }
 const RUNALL_FILE = path.join(STATE, 'runAllResults.json');
 const RUNALL_KEPT = 10;
-const everySuiteRow = db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0');
 const testsSince = db.prepare('SELECT verified FROM testicle WHERE current = 1 AND tested >= ?');
 let runAllNow = null;
 function runAllResultsRead() {
@@ -1122,7 +1100,7 @@ function runAllEnds() {
   const was = runAllNow;
   runAllNow = null;
   if (!was) return;
-  const rows = was.rows.map(function (r) { return Q.suiteRow.get(r.script, r.suite); }).filter(Boolean);
+  const rows = was.rows.map(function (r) { return suiteTable.get(r.script, r.suite); }).filter(Boolean);
   const tests = testsSince.all(was.started);
   const entry = {
     suites: { run: rows.length, red: rows.filter(function (r) { return r.outcome === 'red'; }).length, green: rows.filter(function (r) { return r.outcome === 'green'; }).length },
@@ -1175,7 +1153,7 @@ function clearScriptJson() {
 function startRunAll() {
   const now = Date.now();
   const runnable = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
-  const rows = everySuiteRow.all().filter(runnable);
+  const rows = suiteTable.live().filter(runnable);
   const held = Object.create(null);
   rows.forEach(function (r) { held[r.script + '|' + r.suite] = true; });
   scripts.all().forEach(function (sr) {
@@ -1186,8 +1164,8 @@ function startRunAll() {
   const queue = [];
   const general = Object.create(null);
   rows.forEach(function (r) {
-    Q.putSuite.run(r.script, r.suite, hashOf(r.suite), now);
-    tell('suite', suiteServed(Q.suiteRow.get(r.script, r.suite)), 'updated');
+    suiteTable.put(r.script, r.suite, hashOf(r.suite), now);
+    tell('suite', suiteServed(suiteTable.get(r.script, r.suite)), 'updated');
     if (isGeneral(r.suite)) {
       if (!general[r.suite]) { general[r.suite] = { resume: true, script: '', suite: r.suite, title: '', ms: 0 }; queue.push(general[r.suite]); }
       general[r.suite].ms += Number(r.ms) || 0;
@@ -1259,9 +1237,9 @@ function scriptGet(a) {
   if (!there(name)) throw refused('no-such-file');
   const row = scripts.get(name);
   const own = ownTestOf(name);
-  if (row && there(own) && !Q.suiteRow.get(name, own)) {
-    Q.putSuite.run(name, own, hashOf(own), Date.now());
-    tell('suite', suiteServed(Q.suiteRow.get(name, own)), 'added');
+  if (row && there(own) && !suiteTable.get(name, own)) {
+    suiteTable.put(name, own, hashOf(own), Date.now());
+    tell('suite', suiteServed(suiteTable.get(name, own)), 'added');
     soon();
   }
   if (row) return served(row);
@@ -1275,7 +1253,7 @@ function suiteSearch(a) {
   const bucket = createProbabilityBucket(Infinity);
   const script = String(a.script || '');
   let n = 0;
-  (script ? Q.suitesOfScript.all(script) : Q.everySuite.all().map(function (r) { return Object.assign({ script: '', outcome: '' }, r); })).forEach(function (r) {
+  (script ? suiteTable.ofScript(script) : suiteTable.everySuite().map(function (r) { return Object.assign({ script: '', outcome: '' }, r); })).forEach(function (r) {
     if (r.deleted) return;
     const row = suiteServed(r);
     if (a.result !== undefined && row.outcome !== (a.result === 'red' ? 'red' : 'green')) return;
@@ -1313,24 +1291,24 @@ function suiteSuccess(a) {
   const sr = scripts.get(script);
   if (ran && sr && sr.hash !== ran) return { script: script, suite: suite, success: a.success };
   if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : hashOf(suite));
-  else if (there(suite) && !Q.suiteRow.get(script, suite)) Q.putSuite.run(script, suite, hashOf(suite), Date.now());
-  if (!Q.suiteRow.get(script, suite)) throw refused('no-such-file');
+  else if (there(suite) && !suiteTable.get(script, suite)) suiteTable.put(script, suite, hashOf(suite), Date.now());
+  if (!suiteTable.get(script, suite)) throw refused('no-such-file');
   if (ran && job && job.suite === suite && job.reported) { job.reported[script] = true; if (job.batch && job.timer) armLimit(job); }
   if (ran && job && job.suite === suite) judgeLitter(job, script, ran);
-  judgeSuite.run(a.success ? 'green' : 'red', Date.now(), script, suite);
+  suiteTable.judge(script, suite, a.success ? 'green' : 'red', Date.now());
   if (ran && job && job.suite === suite) {
     const now = Date.now();
-    setMs.run(Math.max(0, now - (job.lastVerdict || job.started || now)), script, suite);
+    suiteTable.ms(script, suite, Math.max(0, now - (job.lastVerdict || job.started || now)));
     job.lastVerdict = now;
     if (job.script === script) job.gotVerdict = true;
   }
   const broke = !a.success && (a.reason === 'crashed' || a.reason === 'hung');
-  if (broke) setReason.run(a.reason, script, suite);
-  if (!a.success && a.reason === 'duplicateTitles') setReason.run('duplicate titles', script, suite);
+  if (broke) suiteTable.reason(script, suite, a.reason);
+  if (!a.success && a.reason === 'duplicateTitles') suiteTable.reason(script, suite, 'duplicate titles');
   if (ran && job && job.suite === suite && job.started && !job.killed && !broke && suite !== CLASSIFY) eraseUnreported(script, suite, job.started);
   if (job && job.whole && job.suite === suite && script === suite) { if (broke) job.wholeBroke = true; else job.wholeSuccess = true; }
   if (suite === ownTestOf(script)) requiresOf(script, a.requires).forEach(function (r) { dependency.add(script, r); });
-  tell('suite', suiteServed(Q.suiteRow.get(script, suite)), 'updated');
+  tell('suite', suiteServed(suiteTable.get(script, suite)), 'updated');
   return { script: script, suite: suite, success: a.success };
 }
 function testTitle(a) {
@@ -1364,9 +1342,9 @@ function testSet(a) {
   told();
   return Promise.resolve(stale && there(script) ? pairs().then(function (P) { apply([script], P); }) : null).then(function () {
     if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : hashOf(suite));
-    else if (there(suite) && !Q.suiteRow.get(script, suite)) {
-      Q.putSuite.run(script, suite, hashOf(suite), Date.now());
-      tell('suite', suiteServed(Q.suiteRow.get(script, suite)), 'added');
+    else if (there(suite) && !suiteTable.get(script, suite)) {
+      suiteTable.put(script, suite, hashOf(suite), Date.now());
+      tell('suite', suiteServed(suiteTable.get(script, suite)), 'added');
       soon();
     }
     const asClassified = job && job.classify && suite === CLASSIFY && job.hashes && job.hashes[script] !== undefined ? job : null;
@@ -1374,14 +1352,14 @@ function testSet(a) {
     const listed = asClassified || inBatch;
     const own = listed || (job && job.script === script && job.suite === suite ? job : null);
     let scriptHash = listed ? listed.hashes[script] : own ? own.scriptHash : ((scripts.get(script) || {}).hash || hashOf(script));
-    let suiteHash = own ? own.suiteHash : ((Q.suiteRow.get(script, suite) || {}).hash || hashOf(suite));
+    let suiteHash = own ? own.suiteHash : ((suiteTable.get(script, suite) || {}).hash || hashOf(suite));
     const late = own ? null : killed.get(script + '|' + suite);
     const isLate = !!late && late.scriptHash === scriptHash && late.suiteHash === suiteHash;
     if (late && !isLate) killed.delete(script + '|' + suite);
     const out = setResult(script, suite, name, isLate ? false : !!a.verified, severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
-    if (isCognitive(suite) && Q.suiteRow.get(script, suite)) {
-      judgeSuite.run(a.verified === true ? 'green' : 'red', Date.now(), script, suite);
-      tell('suite', suiteServed(Q.suiteRow.get(script, suite)), 'updated');
+    if (isCognitive(suite) && suiteTable.get(script, suite)) {
+      suiteTable.judge(script, suite, a.verified === true ? 'green' : 'red', Date.now());
+      tell('suite', suiteServed(suiteTable.get(script, suite)), 'updated');
     }
     if (asClassified && !asClassified.seen[script]) { asClassified.seen[script] = true; asClassified.done += 1; asClassified.lastClassified = script; told(); }
     return out;
@@ -1423,7 +1401,7 @@ function testSearch(a) {
 function reds() { return mostSevereFirst(T.reds.all().map(testServed), true); }
 const RED_FIRST = 10;
 function redVerb() {
-  const sure = T.reds.all().filter(function (r) { const sr = Q.suiteRow.get(r.script, r.suite); return !(sr && sr.test && !sr.deleted); });
+  const sure = T.reds.all().filter(function (r) { const sr = suiteTable.get(r.script, r.suite); return !(sr && sr.test && !sr.deleted); });
   return mostSevereFirst(sure.slice(0, RED_FIRST).map(testServed), true);
 }
 function hold(a, caller) {
