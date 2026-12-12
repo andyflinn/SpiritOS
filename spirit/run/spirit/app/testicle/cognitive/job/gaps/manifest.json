@@ -1,6 +1,6 @@
 {
   "icon": "🔎",
-  "label": "Doc staleness",
-  "intrinsic": false,
+  "label": "Gaps",
+  "intrinsic": true,
   "runArguments": true
 }

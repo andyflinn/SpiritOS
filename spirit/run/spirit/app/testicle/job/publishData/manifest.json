@@ -1,5 +1,5 @@
 {
   "icon": "📝",
   "label": "Publish Data",
-  "intrinsic": false
+  "intrinsic": true
 }

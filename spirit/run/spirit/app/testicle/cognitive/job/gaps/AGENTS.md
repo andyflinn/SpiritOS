@@ -1,4 +1,4 @@
-# gaps: Doc staleness, for agents
+# gaps, for agents
 
 The first cognitive job (goal/G49.58, made a judgement in goal/G49.65): it judges a script's documentation against its test and its code, and files what the model finds as gaps.
 
