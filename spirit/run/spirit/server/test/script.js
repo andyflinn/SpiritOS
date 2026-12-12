@@ -49,6 +49,33 @@ test.run('the launcher, spirit/server/script.js, with no mode and --port, starts
 test.run('the launcher, spirit/server/script.js, with --node and --port, starts a node on that port', 0.4, async function () {
   return (await nodeComesUp(['--node'])) || false;
 }, test.limit.long, { why: 'it launches a node in a lab tree and waits for it' });
+const debugCall = function (port, on) {
+  return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: on === undefined ? {} : { on: on } } }) })
+    .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
+};
+test.run('a node started with --no-debug refuses spirit.debug turning debug on, and a read still answers debug false', 0.9, async function () {
+  const t = labTree();
+  const port = await H.freePort();
+  const r = launch(t.run, ['--no-debug', '--port', String(port)]);
+  const up = await H.until(function () { return r.code !== null ? Promise.resolve(false) : answers(port); }, 60000);
+  const on = up ? await debugCall(port, true) : null;
+  const read = up ? await debugCall(port) : null;
+  await done(t, r);
+  return (!!up && !!on && !(on.status === 200 && on.body && on.body.debug === true) && !!read && read.status === 200 && read.body && read.body.debug === false) || false;
+}, test.limit.long, { why: 'it launches a node in a lab tree and waits for it' });
+test.run('a node started without --no-debug still turns debug on when asked', 0.9, async function () {
+  const t = labTree();
+  const port = await H.freePort();
+  const r = launch(t.run, ['--port', String(port)]);
+  const up = await H.until(function () { return r.code !== null ? Promise.resolve(false) : answers(port); }, 60000);
+  const on = up ? await debugCall(port, true) : null;
+  await done(t, r);
+  return (!!up && !!on && on.status === 200 && !!on.body && on.body.debug === true) || false;
+}, test.limit.long, { why: 'it launches a node in a lab tree and waits for it' });
+test.run('--no-debug is a known option: the launcher accepts it, and --help names it', 0.6, function () {
+  const out = require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--help'], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
+  return (out.status === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
+}, test.limit.slow, { why: 'it starts the launcher for its help text' });
 test.run('the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing', 0.8, async function () {
   const t = labTree();
   const port = await H.freePort();

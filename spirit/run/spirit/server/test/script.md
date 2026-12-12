@@ -218,3 +218,7 @@ words; its node work hands a handler only, answering `{ said: <the word> }`, or 
 - A caller of its own (a lab tree, the branch planted alike, its node a stand-in answering as the handler does) takes the good
   reply and refuses the bad one as it arrives.
 - The node and the caller refuse the bad reply with the same code and the same words.
+
+## --no-debug (Andy, goal/G49.60: "the node may take a start argument", named by the agents)
+
+- A node started with `--no-debug` refuses `spirit.debug` turning debug on (the verb's request and reply as they are: a read still answers `debug: false`), so a lab node stays closed to the old DEBUG door; started without it, debug still turns on when asked. `--help` names the option.
