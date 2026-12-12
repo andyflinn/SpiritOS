@@ -172,3 +172,22 @@ test.run('give ends the real node: its port no longer answers', 0.9, async funct
     return (up && !(await listening(s.port))) || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'a real node takes seconds to start' });
+test.run('the node of a slot runs without debug mode: asked to turn it on, it does not answer debug true', 0.9, async function () {
+  if (!M) return false;
+  try {
+    const s = await M.hand({ files: {} }, { pid: process.pid });
+    if (!(await answers(s.port, 'spirit.branch'))) return false;
+    const r = await fetch('http://127.0.0.1:' + s.port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: { on: true } } }) });
+    let body = null; try { body = await r.json(); } catch (e) { body = null; }
+    return !(r.status === 200 && body && body.debug === true) || false;
+  } finally { await drain(); }
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
+test.run('the node of a slot is closed to every origin: a call carrying an Origin header is answered with no allow-origin header', 0.9, async function () {
+  if (!M) return false;
+  try {
+    const s = await M.hand({ files: {} }, { pid: process.pid });
+    if (!(await answers(s.port, 'spirit.branch'))) return false;
+    const r = await fetch('http://127.0.0.1:' + s.port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1:9' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) });
+    return r.headers.get('access-control-allow-origin') === null || false;
+  } finally { await drain(); }
+}, test.limit.slow, { why: 'a real node takes seconds to start' });

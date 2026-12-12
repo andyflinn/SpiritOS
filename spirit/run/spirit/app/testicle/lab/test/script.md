@@ -14,3 +14,5 @@ The lab module (goal/G49.60, issue 13): the slots of the lab, `hand`, `restart`,
 - The planted files are put on a snapshot of the checkout's tree, so the slot folder holds `spirit/run/spirit/server/script.js` and the planted files; the checkout is not touched.
 - `restart` answers on a new port with the old one closed; `give` ends the node.
 - The small stand-in server may stay only where a test uses it.
+
+- The node of a slot runs without debug mode (asked for it, it does not answer debug true) and is closed to every origin (a call with an Origin header gets no allow-origin header): testicle's pages module reaches it by forwarding, from this machine, not from the page's own origin.
