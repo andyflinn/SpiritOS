@@ -195,3 +195,20 @@ test.run("no production file of the tree names testicle's old paths", 0.4, funct
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;
 }, test.limit.slow, { why: 'it reads every file of the tree' });
+const manifestsUnder = function (dir) {
+  const out = [];
+  const walk = function (d) {
+    let names = [];
+    try { names = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (e) {
+      if (e.isDirectory()) { if (e.name !== 'test' && e.name !== 'node_modules') walk(path.join(d, e.name)); } else if (e.name === 'manifest.json') out.push(path.join(d, e.name));
+    });
+  };
+  walk(dir);
+  return out;
+};
+test.run('every app testicle owns, its jobs among them, is intrinsic: every manifest.json under spirit/app/testicle says intrinsic true (Andy: if owned by testicle, it is intrinsic)', 0.8, function () {
+  const all = manifestsUnder(path.join(RUN, 'spirit', 'app', 'testicle'));
+  const mine = all.map(function (f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } });
+  return (all.length >= 3 && mine.every(function (m) { return !!m && m.intrinsic === true; })) || false;
+}, test.limit.quick);

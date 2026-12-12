@@ -26,3 +26,5 @@ every verb it serves, each argument with its rule. Owed since the rule *"every p
 
 An old verb or its .json left behind; a table verb still taking an op; a caller still sending one;
 an old file left, a moved file missing, the engine left inside the server.
+
+- Every manifest.json under spirit/app/testicle (testicle and each job it owns: gaps, publishData) says `intrinsic: true` (Andy, goal/G49.60: *"if owned by fucking testicle, it's fucking intrinsic"*).
