@@ -34,3 +34,9 @@ The record of one script, test/script.json (goal/G49.60, issue 2; Andy: *"./test
 ## The root is cognitive (goal/G49.60, box v46)
 
 The three roots of the file are `spec`, `fact` and `cognitive` (Andy: *"ONE FUCKING object cognitive"*). `writeRecord` takes the parts `spec`, `fact` and `cognitive`, keeps what the others hold, and writes no `gaps` root: a part named `gaps` is no part of the file any more.
+
+## The file is one scriptJson (goal/G49.60, issue 15)
+
+`writeRecord` writes only a file that `spirit.type.object.scriptJson` accepts: a part that is no doc (`spec`), no scriptFact (`fact`, merged onto the fact already held) or no judgement (`cognitive`) writes nothing and leaves the file as it was, whether the refusal is a throw or an answer. A file that would hold a root the type does not hold is refused too. A bad part for a script with no file creates no file.
+
+The fixtures `FACT` and `GAPS` are now whole, valid parts. The old test that the writer keeps a foreign root (`documentationJudged`) is replaced by the refusal above, because the whole file is one type.

@@ -143,8 +143,8 @@ test.run('factOf: a script with no general suite has an empty generalTests', 0.2
 }, test.limit.quick);
 
 const SPEC = { title: 'x', paragraph: 'what x is', detail: [{ title: 'y', paragraph: 'a part' }] };
-const FACT = { scriptFile: { name: X, hash: 'hx', size: 11 }, reds: 2 };
-const GAPS = { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'hx', head: {}, gaps: [] };
+const FACT = { scriptFile: { name: X, hash: 'hx', size: 11 }, reds: 2, browser: true, node: true, exposed: [], requires: [], requiredBy: [], testFile: { hash: 'hxt', size: 22 }, tests: [], generalTests: [] };
+const GAPS = { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'hx', head: { job: 'spirit/app/testicle/cognitive/job/gaps/cognitive/job/gaps.json', model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 }, gaps: [] };
 const write = async function (script, parts) { return W0.mod.writeRecord(W0.root, script, parts); };
 test.run('writeRecord writes spec, fact and cognitive as the three roots of the script\'s test json', 0.2, async function () {
   if (!W0.mod) return false;
@@ -171,15 +171,19 @@ test.run('writeRecord given a fact key already there replaces that key and no ot
   const r = readRecord(W0.root, X);
   return r.fact.reds === 9 && same(r.fact.exposed, ['create', 'refresh']) && same(r.fact.scriptFile, FACT.scriptFile);
 }, test.limit.quick);
-test.run('writeRecord leaves any other root of the file as it is', 0.2, async function () {
+const attempt = async function (fn) { try { await fn(); return true; } catch (e) { return false; } };
+test.run('writeRecord refuses a file that would hold a root scriptJson does not hold, and the file stays as it was', 0.2, async function () {
   if (!W0.mod) return false;
   const p = recordPath(W0.root, X);
   const held = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const clean = JSON.stringify(held, null, 2) + '\n';
   held.documentationJudged = { runs: [{ hash: 'old' }] };
-  fs.writeFileSync(p, JSON.stringify(held, null, 2) + '\n');
-  await write(X, { fact: FACT });
-  const r = readRecord(W0.root, X);
-  return same(r.documentationJudged, { runs: [{ hash: 'old' }] }) && same(r.fact.scriptFile, FACT.scriptFile) && r.fact.reds === FACT.reds;
+  const dirty = JSON.stringify(held, null, 2) + '\n';
+  fs.writeFileSync(p, dirty);
+  await attempt(function () { return write(X, { fact: Object.assign({}, FACT, { reds: 7 }) }); });
+  const after = fs.readFileSync(p, 'utf8');
+  fs.writeFileSync(p, clean);
+  return after === dirty;
 }, test.limit.quick);
 test.run('writeRecord creates the file for a script that has none, with only the parts given', 0.2, async function () {
   if (!W0.mod) return false;
@@ -246,4 +250,30 @@ test.run('writeRecord given a part named gaps writes no gaps root: the old name 
   if (!W0.mod) return false;
   await write(LONE, { gaps: { documentationJudged: { runs: [] } } });
   return !('gaps' in readRecord(W0.root, LONE)) || false;
+}, test.limit.quick);
+const bytesOf = function (script) { try { return fs.readFileSync(recordPath(W0.root, script), 'utf8'); } catch (e) { return null; } };
+const refused = async function (script, parts) {
+  const before = bytesOf(script);
+  await attempt(function () { return write(script, parts); });
+  return bytesOf(script) === before;
+};
+test.run('writeRecord given a fact that is no scriptFact writes nothing: a wrong type of reds and a missing member', 0.4, async function () {
+  if (!W0.mod) return false;
+  await write(X, { fact: FACT });
+  return (await refused(X, { fact: { reds: 'many' } })) && (await refused(X, { fact: { tests: [{ title: 'x' }] } })) && JSON.parse(bytesOf(X)).fact.reds === FACT.reds;
+}, test.limit.quick);
+test.run('writeRecord given a spec that is no doc writes nothing', 0.4, async function () {
+  if (!W0.mod) return false;
+  await write(X, { spec: SPEC });
+  return (await refused(X, { spec: { title: 5, paragraph: 'p' } })) && (await refused(X, { spec: { paragraph: 'p' } })) && same(JSON.parse(bytesOf(X)).spec, SPEC);
+}, test.limit.quick);
+test.run('writeRecord given a cognitive that is no judgement writes nothing', 0.4, async function () {
+  if (!W0.mod) return false;
+  await write(X, { cognitive: GAPS });
+  return (await refused(X, { cognitive: Object.assign({}, GAPS, { gaps: [{ sentence: 's', severity: 2, confidence: 0.5, quote: 'q' }] }) })) && same(JSON.parse(bytesOf(X)).cognitive, GAPS);
+}, test.limit.quick);
+test.run('writeRecord given a bad part for a script with no file creates no file', 0.4, async function () {
+  if (!W0.mod) return false;
+  const none = 'spirit/zz/never.js';
+  return (await refused(none, { fact: { reds: 'many' } })) && bytesOf(none) === null;
 }, test.limit.quick);
