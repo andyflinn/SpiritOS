@@ -329,7 +329,7 @@ function sweep(when) {
   const beside = [];
   pairs.forEach(function (p) { if (p[1] === process.ppid && p[0] !== process.pid && records.some(function (r) { return r.pid === p[0]; })) beside.push.apply(beside, treeOf(p[0], pairs)); });
   const spare = mine.concat(beside);
-  const spared = function (pid) { return pid === process.pid || spare.indexOf(pid) !== -1; };
+  const spared = function (pid) { return pid === process.pid || pid === process.ppid || spare.indexOf(pid) !== -1; };
   let pids = [];
   records.forEach(function (r) {
     if (r.pid && spared(r.pid)) return;
