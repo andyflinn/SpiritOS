@@ -395,6 +395,17 @@ test.run('a click on one opens another tab named \u{1F9E0} and the script\'s fol
   cogTab = ((await T('tabs()')) || []).filter(function (t) { return /^\u{1F9E0}\s*cogfolder$/u.test(t.label); })[0] || null;
   return (!!opened && !!cogTab && cogTab.selected === true && cogTab.closable === true) || false;
 }, test.limit.slow, { why: 'it waits for the tab to open' });
+const PANEFILL = '(function () { var b = document.getElementById("zzBox"); var c = b ? b.querySelector("[id$=\\"center\\"]") : null; if (!c) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; };' +
+  ' var t = Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(seen)[0]; if (!t) return null;' +
+  ' var box = Array.prototype.slice.call(t.children).filter(seen)[0]; if (!box) return null; var p = t.getBoundingClientRect(), q = box.getBoundingClientRect();' +
+  ' return { pane: Math.round(p.height), below: Math.round(p.bottom - q.bottom), right: Math.round(p.right - q.right) }; }())';
+const paneFills = async function () { const f = await c.evaluate(PANEFILL); return !!f && f.pane > 50 && Math.abs(f.below) <= 2 && Math.abs(f.right) <= 2; };
+test.run('the 🧠 folder tab fills its pane: what it shows reaches the pane\'s bottom and right edge', 0.6, async function () {
+  if (!cogTab) return false;
+  if (!(await T('selectTab(' + JSON.stringify(cogTab.name) + ')'))) return false;
+  await sleep(500);
+  return await paneFills();
+}, test.limit.slow, { why: 'it selects the tab and measures it' });
 const gapRows = async function () { return (await T('table()')) || []; };
 const rowOf = function (rows, sentence) { return rows.filter(function (r) { return String(r[2] || '').indexOf('gap: ' + sentence) !== -1; })[0] || []; };
 const judged = function (gaps, older) { fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ gaps: { documentationJudged: { runs: [{ hash: 'c'.repeat(64), head: {}, gaps: gaps }, { hash: 'b'.repeat(64), head: {}, gaps: older || [cogGap('cogtab gap older', 0.5, 0.5, 'cogquote older')] }] } } })); };
@@ -1080,6 +1091,12 @@ test.run('a branch folder pressed in that panel opens a tab 📖 with its dotted
   const ok = await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r && r.text === WANT; }); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it searches the panel, presses the folder and waits for CodeMirror' });
+test.run('the 📖 tab of a branch folder fills its pane: the CodeMirror of test/script.json reaches the pane\'s bottom and right edge', 0.6, async function () {
+  if (!face()) return false;
+  if (!(await waitFor('tabs().some(function (t) { return /^📖\\s*spirit\\.fs$/.test(t.label) && t.selected; })', 5000))) return false;
+  await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r; }); }, 10000);
+  return (await fills()) && (await paneFills());
+}, test.limit.slow, { why: 'it waits for CodeMirror and measures it' });
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!face()) return false;
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');
