@@ -76,13 +76,16 @@
       var dir = String(folder).replace(/\/+$/, '');
       tabs.add({ name: dir + '|documentation', label: '📖 ' + window.spirit.dottedPath(dir), closable: true, mount: function (box) {
         box.className = 'fill';
+        var place = document.createElement('div');
+        place.className = 'text-view fill';
+        box.appendChild(place);
         var made = null;
         var off = false;
         Promise.all([window.spirit.requireScript('spirit/fs/script.js'), window.spirit.requireScript('spirit/element/codeMirror.js')]).then(function (m) {
           return Promise.resolve(m[0].loadFile(dir + '/test/script.json')).then(function (text) {
             if (off) return null;
-            if (text === null) { box.textContent = 'no such file'; return null; }
-            return m[1].create(box, { mode: 'read', text: text, path: dir + '/test/script.json' }).then(function (c) { made = c; });
+            if (text === null) { place.textContent = 'no such file'; return null; }
+            return m[1].create(place, { mode: 'read', text: text, path: dir + '/test/script.json' }).then(function (c) { made = c; });
           });
         }).then(null, function (e) { if (!off) box.textContent = String((e && e.message) || e || 'the file could not be shown'); });
         return { destroy: function () { off = true; if (made && typeof made.destroy === 'function') made.destroy(); made = null; box.innerHTML = ''; } };
