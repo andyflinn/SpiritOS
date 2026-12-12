@@ -9,6 +9,15 @@ function endTree(pid) {
   try { process.kill(pid, 'SIGKILL'); } catch (e) { }
 }
 
+function guard(parent, child, remove) {
+  const code = 'const cp = require("child_process"); const fs = require("fs"); const parent = Number(process.argv[1]); const child = Number(process.argv[2]); const remove = JSON.parse(process.argv[3]);' +
+    'const alive = function (p) { try { process.kill(p, 0); return true; } catch (e) { return e.code === "EPERM"; } };' +
+    'const endTree = ' + endTree.toString() + ';' +
+    'const clean = function (n) { remove.forEach(function (d) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} }); if (n < 20 && remove.some(function (d) { return fs.existsSync(d); })) setTimeout(function () { clean(n + 1); }, 500); };' +
+    'const t = setInterval(function () { if (!alive(child)) { clearInterval(t); clean(0); return; } if (alive(parent)) return; clearInterval(t); endTree(child); setTimeout(function () { clean(0); }, 500); }, 500);';
+  try { cp.spawn(process.execPath, ['-e', code, String(parent), String(child), JSON.stringify(remove || [])], { stdio: 'ignore', detached: true, windowsHide: true }).unref(); } catch (e) { }
+}
+
 function run(options) {
   const o = options || {};
   const began = Date.now();
@@ -20,6 +29,7 @@ function run(options) {
   let resolveDone = null;
   const done = new Promise(function (r) { resolveDone = r; });
   const child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe', 'ipc'] });
+  if (o.watch && child.pid) guard(process.pid, child.pid, o.watch.remove);
   const finish = function (code) {
     if (finished) return;
     finished = true;

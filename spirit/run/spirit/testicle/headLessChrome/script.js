@@ -5,8 +5,6 @@ const SPIRIT = require('../../script.js');
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
-const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
-const PROFILES = 'spirit/test/headLessChrome';
 const { spawn, execSync } = require('child_process');
 
 const RUN = path.join(__dirname, '..', '..', '..');
@@ -279,110 +277,18 @@ async function scratchFaceRelay(o) {
     stop: function () { try { child.kill(); } catch (e) {  } lab.release(); } };
 }
 
-function watchChrome(kid, profile, scratch) {
-  if (!kid || !kid.pid) return;
-  const code = 'const [test, chrome, profile, scratch] = process.argv.slice(1); const fs = require("fs"); const alive = function (p) { try { process.kill(Number(p), 0); return true; } catch (e) { return false; } };' +
-    ' const rm = function (n) { [profile, scratch].forEach(function (d) { if (d) try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} }); if ((fs.existsSync(profile) || (scratch && fs.existsSync(scratch))) && n < 20) setTimeout(function () { rm(n + 1); }, 500); };' +
-    ' const t = setInterval(function () { if (!alive(chrome)) { clearInterval(t); rm(0); return; } if (alive(test)) return; clearInterval(t);' +
-    ' try { process.kill(Number(chrome), "SIGTERM"); } catch (e) {}' +
-    ' setTimeout(function () { try { process.kill(Number(chrome), "SIGKILL"); } catch (e) {} rm(0); }, 2000); }, 500);';
-  try {
-    const w = spawn(process.execPath, ['-e', code, String(process.pid), String(kid.pid), profile, scratch || ''], { stdio: 'ignore', detached: true, windowsHide: true });
-    w.unref();
-  } catch (e) {  }
-}
-let swept = false;
-function sweepProfiles() {
-  if (swept) return;
-  swept = true;
-  const code = 'const fs = require("fs"); const path = require("path"); const dir = process.argv[1]; const old = Date.now() - 3600000;' +
-    ' let names = []; try { names = fs.readdirSync(dir); } catch (e) {}' +
-    ' names.forEach(function (n) { if (n.indexOf("chrome-") !== 0) return; const p = path.join(dir, n);' +
-    ' try { if (fs.statSync(p).mtimeMs < old) fs.rmSync(p, { recursive: true, force: true }); } catch (e) {} });';
-  try {
-    const w = spawn(process.execPath, ['-e', code, tempFolder.path(PROFILES)], { stdio: 'ignore', detached: true, windowsHide: true });
-    w.unref();
-  } catch (e) {  }
-  const chromeScratch = 'const fs = require("fs"); const path = require("path"); const dir = process.argv[1]; const old = Date.now() - 3600000;' +
-    ' let names = []; try { names = fs.readdirSync(dir); } catch (e) {}' +
-    ' names.forEach(function (n) { if (n.indexOf("spirit-chrome-") !== 0) return;' +
-    ' const p = path.join(dir, n); try { if (fs.lstatSync(p).mtimeMs < old) fs.rmSync(p, { recursive: true, force: true }); } catch (e) {} });';
-  try {
-    const w = spawn(process.execPath, ['-e', chromeScratch, require('os').tmpdir()], { stdio: 'ignore', detached: true, windowsHide: true });
-    w.unref();
-  } catch (e) {  }
-  try {
-    const base = path.resolve(tempFolder.path(PROFILES), '..', '..', '..', '..');
-    const w = spawn(process.execPath, ['-e', '(' + endOrphans.toString() + ')(process.argv[1], process.argv[2])', base, PROFILES], { stdio: 'ignore', detached: true, windowsHide: true });
-    w.unref();
-  } catch (e) {  }
-}
-function endOrphans(base, route) {
-  const fs = require('fs');
-  const path = require('path');
-  const cp = require('child_process');
-  const marker = ('--user-data-dir=' + path.join(base, '')).toLowerCase();
-  const sep = route.split('/').join(path.sep).toLowerCase() + path.sep + 'chrome-';
-  let rows = [];
-  try {
-    if (process.platform === 'linux') {
-      rows = fs.readdirSync('/proc').filter(function (d) { return /^\d+$/.test(d); }).map(function (d) {
-        let args = ''; let ppid = 0; let parent = null;
-        try { args = fs.readFileSync('/proc/' + d + '/cmdline', 'utf8').split('\0').join(' '); } catch (e) { return null; }
-        try { ppid = Number(/^PPid:\s*(\d+)/m.exec(fs.readFileSync('/proc/' + d + '/status', 'utf8'))[1]); } catch (e) { ppid = 0; }
-        try { parent = fs.readFileSync('/proc/' + ppid + '/cmdline', 'utf8').split('\0')[0]; } catch (e) { parent = null; }
-        return { pid: Number(d), args: args, orphan: ppid <= 1 || parent === null || parent === '/init' || parent === '/sbin/init' };
-      }).filter(Boolean);
-    } else if (process.platform === 'win32') {
-      const out = cp.execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', '$a = @{}; Get-CimInstance Win32_Process | ForEach-Object { $a[[int]$_.ProcessId] = 1 }; Get-CimInstance Win32_Process -Filter "Name=\'chrome.exe\'" | ForEach-Object { "$($_.ProcessId) $(if ($a.ContainsKey([int]$_.ParentProcessId)) {1} else {0}) $($_.CommandLine)" }'], { encoding: 'utf8', windowsHide: true, timeout: 60000, maxBuffer: 1 << 24 });
-      rows = out.split(/\r?\n/).map(function (l) { const m = /^\s*(\d+)\s+([01])\s+(.*)$/.exec(l); return m ? { pid: Number(m[1]), args: m[3], orphan: m[2] === '0' } : null; }).filter(Boolean);
-    }
-  } catch (e) { rows = []; }
-  rows.forEach(function (r) {
-    const low = r.args.toLowerCase();
-    const at = low.indexOf(marker);
-    if (at === -1 || low.indexOf('--type=') !== -1 || low.indexOf(sep) === -1 || !r.orphan) return;
-    const profile = r.args.slice(at + '--user-data-dir='.length).split(/\s+--/)[0].replace(/^"|"$/g, '').trim();
-    try { process.kill(r.pid, 'SIGKILL'); } catch (e) {  }
-    if (profile.toLowerCase().indexOf(sep) !== -1) setTimeout(function () { try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) {  } }, 1500);
-  });
-  let nodes = [];
-  try { nodes = fs.readdirSync(base); } catch (e) { nodes = []; }
-  const old = Date.now() - 3600000;
-  const inUse = rows.map(function (r) { return r.args.toLowerCase(); }).join('\n');
-  nodes.forEach(function (n) {
-    const at = path.join(base, n, route.split('/').join(path.sep));
-    let names = [];
-    try { names = fs.readdirSync(at); } catch (e) { names = []; }
-    names.forEach(function (c) {
-      if (c.indexOf('chrome-') !== 0) return;
-      const p = path.join(at, c);
-      if (inUse.indexOf(p.toLowerCase()) !== -1) return;
-      try { if (fs.statSync(p).mtimeMs < old) fs.rmSync(p, { recursive: true, force: true }); } catch (e) {  }
-    });
-  });
-  nodes.forEach(function (n) {
-    let dir = path.join(base, n, route.split('/').join(path.sep));
-    while (dir.length > base.length + 1) {
-      try { if (fs.readdirSync(dir).length) break; fs.rmdirSync(dir); } catch (e) { break; }
-      dir = path.dirname(dir);
-    }
-  });
-}
+const browserJob = SPIRIT.requireScript('spirit/app/testicle/job/headLessBrowser/script.js');
 let ownShared = null;
 async function sharedChrome(chrome) {
-  const was = process.env.SPIRIT_CHROME_PORT;
-  delete process.env.SPIRIT_CHROME_PORT;
-  const first = await chromePage(chrome);
-  if (was !== undefined) process.env.SPIRIT_CHROME_PORT = was;
-  if (first.error) return first;
-  ownShared = { kid: first.kid, profile: first.profile, port: first.port, chrome: chrome, close: function () { try { first.sock.close(); } catch (e) {  } try { first.kid.kill(); } catch (e) {  } } };
+  let b = null;
+  try { b = await browserJob.ensure(); } catch (e) { return { error: String((e && e.message) || e) }; }
+  ownShared = { kid: { pid: b.pid, kill: function () { return browserJob.stop(); } }, profile: '', port: b.port, chrome: chrome, close: function () { return browserJob.stop(); } };
   return ownShared;
 }
 async function renewChrome() {
   const old = ownShared;
   if (!old) return '';
-  old.close();
+  await old.close();
   const fresh = await sharedChrome(old.chrome);
   if (fresh.error) { delete process.env.SPIRIT_CHROME_PORT; return ''; }
   process.env.SPIRIT_CHROME_PORT = String(fresh.port);
@@ -434,28 +340,11 @@ async function attach(url) {
 }
 async function chromePage(chrome) {
   if (process.env.SPIRIT_CHROME_PORT) return pageOf(process.env.SPIRIT_CHROME_PORT);
-  sweepProfiles();
-  const profile = tempFolder(PROFILES + '/chrome-' + require('crypto').randomBytes(6).toString('hex'));
-  const scratch = process.platform === 'win32' ? path.join(profile, 'tmp') : path.join(require('os').tmpdir(), 'spirit-chrome-' + path.basename(profile).slice('chrome-'.length));
-  fs.mkdirSync(scratch, { recursive: true });
-  const env = Object.assign({}, process.env, { TEMP: scratch, TMP: scratch, TMPDIR: scratch });
-  const args = ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check',
-    '--disable-breakpad', '--disable-crash-reporter', '--window-size=1280,800', 'about:blank'];
-  const how = { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true, env: env };
-  const kid = process.platform === 'linux' ? spawn(fs.existsSync('/usr/bin/prlimit') ? '/usr/bin/prlimit' : 'prlimit', ['--core=1', chrome].concat(args), how) : spawn(chrome, args, how);
-  watchChrome(kid, profile, scratch);
-  let err = '';
-  kid.stderr.on('data', function (d) { err += String(d); });
-  let ws = '';
-  await until(function () { const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ws = m[1]; return !!ws; }, WAIT);
-  if (!ws) return { kid: kid, profile: profile, error: 'Chrome gave no debugging address: ' + err.slice(-200) };
-  const port = new URL(ws).port;
-  let target = null;
-  await until(function () {
-    return fetch('http://127.0.0.1:' + port + '/json/list').then(function (r) { return r.json(); }).then(function (list) { target = list.filter(function (t) { return t.type === 'page'; })[0]; return !!target; });
-  }, WAIT);
-  if (!target) return { kid: kid, profile: profile, error: 'Chrome opened no page' };
-  return Object.assign(await attach(target.webSocketDebuggerUrl), { kid: kid, profile: profile, port: port });
+  let b = null;
+  try { b = await browserJob.ensure(); } catch (e) { return { error: String((e && e.message) || e) }; }
+  const page = await pageOf(b.port);
+  if (!page.error && page.kid) page.kid = { pid: b.pid, kill: page.kid.kill };
+  return page;
 }
 
 function pageSpirit(s, loaded, o) {

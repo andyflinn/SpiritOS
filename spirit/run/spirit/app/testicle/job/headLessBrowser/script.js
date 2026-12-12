@@ -51,7 +51,7 @@ async function start() {
   if (!chrome) throw new Error('no Chrome on this machine');
   const profile = tempFolder.path(ROUTE + '/chrome-' + crypto.randomBytes(6).toString('hex'));
   fs.mkdirSync(profile, { recursive: true });
-  const h = JOB.run({ job: 'spirit.app.testicle.job.headLessBrowser', command: chrome, args: ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check', '--disable-breakpad', '--disable-crash-reporter', '--window-size=1280,800', 'about:blank'] });
+  const h = JOB.run({ job: 'spirit.app.testicle.job.headLessBrowser', command: chrome, args: ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check', '--disable-breakpad', '--disable-crash-reporter', '--window-size=1280,800', 'about:blank'], watch: { remove: [profile] } });
   const b = { handle: h, profile: profile, ws: '', port: 0, pid: h.pid, control: null, dead: false };
   h.done.then(function () { b.dead = true; if (browser === b) browser = null; });
   h.onLine(function (l) { const m = /DevTools listening on (ws:\/\/\S+)/.exec(l); if (m && !b.ws) b.ws = m[1]; });
