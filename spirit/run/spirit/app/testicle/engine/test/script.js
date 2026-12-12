@@ -1503,7 +1503,8 @@ test.run('scriptJson.clear.json sits beside runAll.json in testicle\'s folder, n
 }, test.limit.quick);
 test.run('testicle declares scriptJson.clear among its verbs, beside runAll', 0.4, function () {
   let m = null; try { m = require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { m = null; }
-  return (!!m && Array.isArray(m.verbs) && m.verbs.indexOf('scriptJson.clear') !== -1 && m.verbs.indexOf('runAll') !== -1) || false;
+  const names = !m ? [] : Array.isArray(m.verbs) ? m.verbs : Object.keys(m.verbs || {});
+  return (names.indexOf('scriptJson.clear') !== -1 && names.indexOf('runAll') !== -1) || false;
 }, test.limit.quick);
 const CLEARED = T + 'test/script.json', CLEAREDBR = T + 'browser/test/script.json';
 const planted = function (rel) { try { return JSON.parse(fs.readFileSync(abs(rel), 'utf8')); } catch (e) { return undefined; } };
@@ -1566,7 +1567,8 @@ test.run('exposed.set.json and exposed.get.json sit beside runAll.json: set take
   const set = read('exposed.set.json'), get = read('exposed.get.json');
   let m = null; try { m = require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { m = null; }
   const keys = function (o) { return JSON.stringify(Object.keys((o && o.request) || {}).sort()); };
-  return (!!set && !!get && !!m && m.verbs.indexOf('exposed.set') !== -1 && m.verbs.indexOf('exposed.get') !== -1 &&
+  const names = !m ? [] : Array.isArray(m.verbs) ? m.verbs : Object.keys(m.verbs || {});
+  return (!!set && !!get && names.indexOf('exposed.set') !== -1 && names.indexOf('exposed.get') !== -1 &&
     keys(set) === '["exposed","script"]' && keys(get) === '["script"]' && JSON.stringify(Object.keys((get && get.reply) || {}).sort()) === '["exposed","script","stale"]') || false;
 }, test.limit.quick);
 test.run('exposed.get of a script the classifier never loaded answers an empty list and stale true', 0.8, async function () {
