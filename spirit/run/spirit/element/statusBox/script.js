@@ -99,7 +99,7 @@
     parts.then(function () {
       if (gone) return;
       var D = ANSWER['spirit/app/testicle/script.js'].client;
-      Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { if (!gone) D.preferences.keep(p); }, function () {});
+      Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { if (!gone) D.preferences.keep(p && p.preferences); }, function () {});
       draw();
       release = D.monitor.watch(draw);
       drawMode(D.preferences.get());

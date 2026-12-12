@@ -126,7 +126,7 @@ const plant = function (run) {
   fs.writeFileSync(verb, JSON.stringify(said, null, 2) + '\n');
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
   fs.mkdirSync(on, { recursive: true });
-  fs.writeFileSync(path.join(on, 'preferences.json'), JSON.stringify({ debug: true }));
+  fs.writeFileSync(path.join(on, 'preferences.json'), JSON.stringify({ debug: true, scriptJson: true }));
   const one = function (name, md, json0, code) {
     const dir = path.join(ZRUN(run), name);
     fs.mkdirSync(path.join(dir, 'test'), { recursive: true });

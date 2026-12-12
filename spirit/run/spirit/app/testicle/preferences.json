@@ -1,9 +1,9 @@
 {
-  "description": "testicle's preferences, got and set by one verb, multiplexed. {} answers them all; a preference given sets it and answers them all. For now the one preference is interactive, true by default: interactive, every run is the user's, through the UI or an api call (a 🏃‍♂️ press, testicle.run); false is auto, the server runs every flagged suite by itself. In both modes the server flags changed suites and scripts. A preference it does not know, or a value of the wrong type, is refused. Kept in spirit/state/testicle/data/preferences.json; a set is streamed, {testicle: {preferences}}, so every page follows it. Set to auto, the flagged suites run; a run already going finishes either way.",
+  "description": "testicle's preferences, got and set by one verb. {} answers them all; a preference object given sets the preferences it names and answers them all. The preferences are one object of the testiclePreferences type: interactive, true by default (interactive, every run is the user's, through the UI or an api call: a 🏃‍♂️ press, testicle.run; false is auto, the server runs every flagged suite by itself), and scriptJson, false by default (while off nothing of testicle writes a test/script.json, neither the classifier nor the doc job; the publish step may). In both modes the server flags changed suites and scripts. A preference it does not know, or a value of the wrong type, is refused. Kept in spirit/state/testicle/data/preferences.json; a set is streamed, {testicle: {preferences}}, so every page follows it. Set to auto, the flagged suites run; a run already going finishes either way. Set to interactive, every run going ends at once.",
   "request": {
-    "interactive": "spirit/type/boolean/script.js?"
+    "preferences": "spirit/type/object/testiclePreferences/script.js?"
   },
   "reply": {
-    "interactive": "spirit/type/boolean/script.js"
+    "preferences": "spirit/type/object/testiclePreferences/script.js"
   }
 }

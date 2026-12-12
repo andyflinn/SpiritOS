@@ -346,10 +346,10 @@ async function main() {
   } catch (e) { say('testState not written: ' + ((e && e.message) || e)); }
   await step(3, 'measuring on lab nodes');
   const prefsBefore = await ask('testicle.preferences', {});
-  const wasInteractive = !prefsBefore || !(prefsBefore.body && prefsBefore.body.interactive === false);
+  const wasInteractive = !prefsBefore || !(prefsBefore.body && prefsBefore.body.preferences && prefsBefore.body.preferences.interactive === false);
   if (!wasInteractive) {
-    await ask('testicle.preferences', { interactive: true });
-    undoTesticle = function () { undoTesticle = null; return ask('testicle.preferences', { interactive: false }); };
+    await ask('testicle.preferences', { preferences: { interactive: true } });
+    undoTesticle = function () { undoTesticle = null; return ask('testicle.preferences', { preferences: { interactive: false } }); };
     await step(3, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
     const until = Date.now() + TESTICLE_IDLE_MS;
     const from = Date.now();

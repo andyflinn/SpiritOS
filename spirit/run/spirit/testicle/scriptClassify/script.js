@@ -175,6 +175,15 @@ function tell(row) {
   return Promise.resolve(testicle).then(function (f) { return f['script.set'](Object.assign({}, row)); });
 }
 
+async function jsonOn() {
+  try {
+    testicle = testicle || spirit.requireScript('spirit/app/testicle/script.js');
+    const f = await Promise.resolve(testicle);
+    const got = await f.preferences({});
+    return !!(got && got.preferences && got.preferences.scriptJson === true);
+  } catch (e) { return false; }
+}
+
 function recordFact(rel, told, exposed) {
   try {
     let size = 0;
@@ -209,7 +218,7 @@ function classify(rel, broken) {
     if (!k) return false;
     let told = null;
     try { told = await tell(Object.assign({ script: rel }, k, (node && Array.isArray(node.requires)) ? { requires: JSON.stringify(node.requires) } : {})); } catch (e) { return false; }
-    if (node && !node.err && Array.isArray(node.exposed)) recordFact(rel, told, node.exposed);
+    if (node && !node.err && Array.isArray(node.exposed) && await jsonOn()) recordFact(rel, told, node.exposed);
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
 }

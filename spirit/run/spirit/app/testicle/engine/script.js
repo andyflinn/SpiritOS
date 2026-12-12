@@ -149,11 +149,11 @@ const RUNNER = /^spirit\/testicle\/run\/(none|node|browser)\/script\.js$/;
 function isGeneral(suite) { return /-(child|sibling)-/.test(path.posix.basename(suite)) || RUNNER.test(String(suite)); }
 function runnerRank(suite) { const m = RUNNER.exec(String(suite)); return m ? ['none', 'node', 'browser'].indexOf(m[1]) : 0; }
 const PREFS_FILE = path.join(STATE, 'preferences.json');
-const PREFS_DEFAULT = { interactive: true };
+const PREFS_DEFAULT = { interactive: true, scriptJson: false };
 function readPrefs() {
   try {
     const p = JSON.parse(fs.readFileSync(PREFS_FILE, 'utf8'));
-    return { interactive: typeof (p && p.interactive) === 'boolean' ? p.interactive : PREFS_DEFAULT.interactive };
+    return { interactive: typeof (p && p.interactive) === 'boolean' ? p.interactive : PREFS_DEFAULT.interactive, scriptJson: typeof (p && p.scriptJson) === 'boolean' ? p.scriptJson : PREFS_DEFAULT.scriptJson };
   } catch (e) { return Object.assign({}, PREFS_DEFAULT); }
 }
 let prefs = readPrefs();
@@ -1172,15 +1172,23 @@ function timeLimit(a) {
   return out;
 }
 function setPreferences(a) {
-  if (typeof a.interactive === 'boolean' && a.interactive !== prefs.interactive) {
-    const next = Object.assign({}, prefs, { interactive: a.interactive });
-    fs.writeFileSync(PREFS_FILE, JSON.stringify(Object.assign(DEBUG ? { debug: true } : {}, next), null, 2) + '\n');
-    prefs = next;
-    appServer.publish({ testicle: { preferences: Object.assign({}, prefs), busy: busyNow() } });
-    if (!prefs.interactive) { classifyHeld = false; soon(); }
-    else if (job) { if (job.classify) classifyHeld = true; stopJob(job, 'switched to interactive', true); }
+  const given = a && a.preferences;
+  if (given !== undefined) {
+    if (given === null || typeof given !== 'object' || Array.isArray(given)) throw refused('no-such-argument');
+    Object.keys(given).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(PREFS_DEFAULT, k) || typeof given[k] !== 'boolean') throw refused('no-such-argument'); });
+    const next = Object.assign({}, prefs, given);
+    if (next.interactive !== prefs.interactive || next.scriptJson !== prefs.scriptJson) {
+      const wasInteractive = prefs.interactive;
+      fs.writeFileSync(PREFS_FILE, JSON.stringify(Object.assign(DEBUG ? { debug: true } : {}, next), null, 2) + '\n');
+      prefs = next;
+      appServer.publish({ testicle: { preferences: Object.assign({}, prefs), busy: busyNow() } });
+      if (prefs.interactive !== wasInteractive) {
+        if (!prefs.interactive) { classifyHeld = false; soon(); }
+        else if (job) { if (job.classify) classifyHeld = true; stopJob(job, 'switched to interactive', true); }
+      }
+    }
   }
-  return Object.assign({}, prefs);
+  return { preferences: Object.assign({}, prefs) };
 }
 function classify(a) {
   const name = posix(String(a.script || '')).replace(/^\.?\//, '');

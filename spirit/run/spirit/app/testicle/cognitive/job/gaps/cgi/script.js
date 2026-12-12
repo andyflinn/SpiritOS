@@ -44,6 +44,16 @@ function severityOf(script) {
   return top.length ? top.reduce(function (a, b) { return a + b; }, 0) / top.length : 0;
 }
 
+let jsonOn = false;
+async function refreshSwitch() {
+  try {
+    const testicle = await spirit.requireScript('spirit/app/testicle/script.js');
+    const got = await testicle.preferences({});
+    jsonOn = !!(got && got.preferences && got.preferences.scriptJson === true);
+  } catch (e) { jsonOn = false; }
+  return jsonOn;
+}
+
 const reporting = {};
 
 function report(script, verified, ms) {
@@ -149,6 +159,7 @@ function lasting(ms) {
 
 async function goThrough(given) {
   hearAgent();
+  await refreshSwitch();
   const tried = {};
   const sum = { asked: 0, failed: 0, skipped: 0, reasons: [] };
   for (;;) {
@@ -176,6 +187,7 @@ async function judge(list, sum) {
   let done = 0;
   for (let k = 0; k < list.length; k += 1) {
     if (await cancelled()) { tell('done', 'cancelled before ' + list[k]); break; }
+    await refreshSwitch();
     let estimate = '';
     if (k > 0) done += weights[k - 1];
     if (list.length > 1) estimate = k === 0 || done === 0 ? ', estimating' : ', about ' + lasting((Date.now() - began) / done * (total - done)) + ' left';
@@ -226,8 +238,10 @@ function note(script, entry) {
   try {
     const here = fileObject(script);
     if (entry) here.value.gaps.documentationAttempt = Object.assign({ script: script, at: Date.now() }, entry); else delete here.value.gaps.documentationAttempt;
-    fs.mkdirSync(path.dirname(here.file), { recursive: true });
-    fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
+    if (jsonOn) {
+      fs.mkdirSync(path.dirname(here.file), { recursive: true });
+      fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
+    }
   } catch (e) { tell('progress', script + ': the attempt could not be noted: ' + why(e)); }
 }
 
@@ -251,7 +265,8 @@ function gapsOf(text) {
   return order.map(function (sentence, at) { return { gap: kept[sentence], at: at }; }).sort(function (x, y) { return y.gap.confidence - x.gap.confidence || x.at - y.at; }).map(function (x) { return x.gap; });
 }
 
-function complain(args) {
+async function complain(args) {
+  await refreshSwitch();
   try { return complained(args); } finally { heard[String(args && args.script)] = Date.now(); }
 }
 
@@ -269,8 +284,10 @@ function complained(args) {
     const run = { script: args.script, hash: hashOf(args.script), head: answer.head, gaps: gaps };
     here.value.gaps[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
     delete here.value.gaps.documentationAttempt;
-    fs.mkdirSync(path.dirname(here.file), { recursive: true });
-    fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
+    if (jsonOn) {
+      fs.mkdirSync(path.dirname(here.file), { recursive: true });
+      fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
+    }
     const head = answer.head || {};
     tell('progress', args.script + ' answered by ' + String(head.model || 'a model') + (head.tokensIn !== undefined ? ', ' + head.tokensIn + ' tokens in, ' + head.tokensOut + ' out' : ''));
     tell('progress', args.script + (gaps.length ? ': ' + gaps.length + ' gap' + (gaps.length === 1 ? '' : 's') + ' filed' : ': nothing wrong'));
