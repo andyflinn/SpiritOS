@@ -229,7 +229,7 @@ test.run('a run already filed with a prompt field has it dropped when the job ne
   if (!r.ok) return false;
   const got = await filedGaps('oldprompt', 2);
   const runs = runsOf('oldprompt');
-  return (!!got && Array.isArray(runs) && runs.length === 2 && runs.every(function (x) { return !('prompt' in x); })) || false;
+  return (!!got && Array.isArray(runs) && runs.length === 1 && runs.every(function (x) { return !('prompt' in x); })) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a run holds no prompt field: the prompt is the job file\'s, not repeated in every run', 0.4, function () {
   const f = fieldOf('stale');
@@ -265,12 +265,12 @@ test.run('a script with no test/script.json gets one holding only gaps, and gaps
   const j = jsonOf('bare');
   return (!!got && !!j && JSON.stringify(Object.keys(j)) === '["gaps"]' && JSON.stringify(Object.keys(j.gaps)) === '["documentationJudged"]') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a script whose file still holds documentationJudged at the root has it moved under gaps when the job next writes: no such key stays at the root, and the old run is kept', 0.4, async function () {
+test.run('a script whose file still holds documentationJudged at the root has it moved under gaps when the job next writes: no such key stays at the root, and only the newest run is kept', 0.4, async function () {
   await runApp(Z + 'rooted/script.js');
   const got = await filedGaps('rooted', 2);
   const j = jsonOf('rooted');
   const r = runsOf('rooted');
-  return (!!got && !!j && !('documentationJudged' in j) && j.other === 'keepme' && Array.isArray(r) && r.some(function (x) { return x.hash === 'rootedold'; })) || false;
+  return (!!got && !!j && !('documentationJudged' in j) && j.other === 'keepme' && Array.isArray(r) && r.length === 1 && r[0].hash !== 'rootedold') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 const rowsFor = async function (name) {
   const of = { script: Z + name + '/script.js', suite: JOBFILE, text: '' };
@@ -426,7 +426,7 @@ test.run('complain refuses a script that is no script, naming nothing written', 
   const r = await door(APP + '.complain', { script: Z + 'direct/script.md', answer: REPLY('answered', JSON.stringify({ gaps: [] })) });
   return (!r.ok && fileOf('direct', 'test/script.md') === 'DOCdirect') || false;
 }, test.limit.long, { why: 'a node is asked' });
-test.run('a script keeps its newest four runs, newest first: after more judgements the oldest are gone', 0.4, async function () {
+test.run('a script keeps only its newest run: after more judgements the older ones are gone (Andy: the latest run is good enough for the script.json file)', 0.4, async function () {
   const spec = path.join(ZRUN(N.node.run), 'direct', 'test', 'script.md');
   for (let k = 1; k <= 5; k += 1) {
     fs.writeFileSync(spec, 'DOCdirect text ' + k);
@@ -434,7 +434,7 @@ test.run('a script keeps its newest four runs, newest first: after more judgemen
   }
   fs.writeFileSync(spec, 'DOCdirect');
   const r = runsOf('direct');
-  return (Array.isArray(r) && r.length === 4 && [5, 4, 3, 2].every(function (n, at) { return r[at].gaps[0].sentence === 'capword' + n; })) || false;
+  return (Array.isArray(r) && r.length === 1 && r[0].gaps[0].sentence === 'capword5') || false;
 }, test.limit.long, { why: 'a node is asked five times' });
 test.run('a failed judging leaves no row in testicle, so the script stays due', 0.8, async function () {
   const before = askedAbout('DOCfailing').length;
@@ -469,10 +469,10 @@ test.run('run with an empty script asks the model nothing for a script testicle 
 test.run('run with an empty script takes its scripts from testicle, not from the files: one whose test/script.json is up to date but has no row in testicle is judged', 0.6, async function () {
   return !!(await until(function () { return askedAbout('DOCfiled').length >= 1; }, 60000)) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('run with an empty script judges again a script whose hash is stale: the new run is the newest and the old run stays after it', 0.4, async function () {
+test.run('run with an empty script judges again a script whose hash is stale: the new run is the only one kept and the old run is gone', 0.4, async function () {
   const got = await filedGaps('changed', 2);
   const r = runsOf('changed');
-  return (!!got && Array.isArray(r) && r.length === 2 && r[0].hash === hashOf(Z + 'changed/script.js', N.node.run) && r[0].gaps[0].sentence !== 'an old gap' && r[1].gaps[0].sentence === 'an old gap') || false;
+  return (!!got && Array.isArray(r) && r.length === 1 && r[0].hash === hashOf(Z + 'changed/script.js', N.node.run) && r[0].gaps[0].sentence !== 'an old gap') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('run with an empty script asks for a script whose file is in the old shape, hash and gaps straight under the field: it was never judged, and it is filed as a run, the old gaps not kept', 0.4, async function () {
   const got = await filedGaps('oldshape', 2);
