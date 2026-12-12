@@ -15,6 +15,7 @@ const SCHEMA = [
   "CREATE TABLE script (name TEXT PRIMARY KEY, hash TEXT NOT NULL DEFAULT '', deleted INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL, reClassify INTEGER NOT NULL DEFAULT 1, browserOnly INTEGER NOT NULL DEFAULT 0, nodeOnly INTEGER NOT NULL DEFAULT 0)",
   "CREATE TABLE suite (script TEXT NOT NULL, suite TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, hash TEXT NOT NULL DEFAULT '', outcome TEXT NOT NULL DEFAULT '', changed INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', ms INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (script, suite))",
   'CREATE TABLE dependency (script TEXT NOT NULL, requires TEXT NOT NULL, PRIMARY KEY (script, requires))',
+  'CREATE TABLE exposed (script TEXT NOT NULL, hash TEXT NOT NULL, entry TEXT NOT NULL, PRIMARY KEY (script, entry))',
   "CREATE TABLE testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT '', severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT '', testHash TEXT NOT NULL DEFAULT '')"
 ];
 const TESTS = [
@@ -36,6 +37,7 @@ function plant(root) {
   SCHEMA.forEach(function (s) { db.exec(s); });
   [[X, 'hx', 0, 1], [Y, 'hy', 0, 0], [Z, 'hz', 0, 0], [V, 'hv', 1, 0], [W, 'hw', 0, 0], [LONE, 'hl', 0, 0]].forEach(function (r) {
     db.prepare('INSERT INTO script (name, hash, changed, browserOnly, nodeOnly) VALUES (?, ?, 1, ?, ?)').run(r[0], r[1], r[2], r[3]);
+    db.prepare('INSERT INTO exposed (script, hash, entry) VALUES (?, ?, ?)').run(r[0], r[1], '');
   });
   [[X, XT, 'hxt'], [X, GA, 'hga'], [X, GB, 'hgb']].forEach(function (r) {
     db.prepare("INSERT INTO suite (script, suite, hash, changed) VALUES (?, ?, ?, 1)").run(r[0], r[1], r[2]);

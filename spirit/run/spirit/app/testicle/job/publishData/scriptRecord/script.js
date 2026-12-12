@@ -18,6 +18,13 @@ function testsOf(rows) {
   return rows.map(function (r) { return { title: r.test, green: r.verified === 1, severity: r.severity }; });
 }
 
+function exposedOf(db, script) {
+  try { return db.prepare("SELECT entry FROM exposed WHERE script = ? AND entry <> '' ORDER BY entry").all(script).map(function (r) { return r.entry; }); } catch (e) { return []; }
+}
+function exposedStale(db, script, hash) {
+  try { const r = db.prepare('SELECT hash FROM exposed WHERE script = ? LIMIT 1').get(script); return !r || r.hash !== hash; } catch (e) { return true; }
+}
+
 function factOf(db, script, run) {
   const row = db.prepare('SELECT hash, browserOnly, nodeOnly FROM script WHERE name = ?').get(script) || { hash: '', browserOnly: 0, nodeOnly: 0 };
   const own = ownTestOf(script);
@@ -36,6 +43,7 @@ function factOf(db, script, run) {
     reds: current.filter(function (r) { return r.verified !== 1; }).length,
     browser: row.nodeOnly !== 1,
     node: row.browserOnly !== 1,
+    exposed: exposedOf(db, script),
     requires: db.prepare('SELECT requires AS name FROM dependency WHERE script = ? ORDER BY requires').all(script).map(function (d) { return d.name; }),
     requiredBy: db.prepare('SELECT script AS name FROM dependency WHERE requires = ? ORDER BY script').all(script).map(function (d) { return d.name; }),
     testFile: { hash: hashes[own] || '', size: sizeOf(run, own) },
@@ -75,6 +83,8 @@ function writeAll(dbFile, run, out) {
   try {
     db.prepare('SELECT name, reClassify FROM script WHERE deleted = 0 ORDER BY name').all().forEach(function (row) {
       if (row.reClassify === 1) { told.left += 1; return; }
+      const own = db.prepare('SELECT hash FROM script WHERE name = ?').get(row.name);
+      if (exposedStale(db, row.name, own ? own.hash : '')) { told.left += 1; return; }
       if (writeRecord(out, row.name, { fact: factOf(db, row.name, run) }).written) told.written += 1;
     });
   } finally { db.close(); }

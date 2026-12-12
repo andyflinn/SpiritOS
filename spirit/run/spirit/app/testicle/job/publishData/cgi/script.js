@@ -71,7 +71,19 @@ function ask(verb, args) {
   return Promise.race([asked, late]).then(function (r) { return r && r.status === 200 ? r : null; }, function () { return null; });
 }
 
+const NODE_STATE = path.join(__dirname, '..', '..', '..', '..', '..', 'state');
+function ownerHolds(clone) {
+  let owner = '';
+  let mine = '';
+  try { owner = String(JSON.parse(fs.readFileSync(path.join(clone, 'spirit', 'run', 'spirit', 'repo', 'owner.json'), 'utf8')).key || ''); } catch (e) { return { ok: false, why: 'the repo has no spirit/repo/owner.json with a key' }; }
+  try { mine = String(JSON.parse(fs.readFileSync(path.join(NODE_STATE, 'identity.json'), 'utf8')).publicKey || ''); } catch (e) { return { ok: false, why: 'this node has no identity key' }; }
+  if (!owner || owner !== mine) return { ok: false, why: 'this node\'s key is not the repo owner\'s' };
+  return { ok: true, why: '' };
+}
+
 function filedRecords(clone) {
+  const own = ownerHolds(clone);
+  if (!own.ok) { say('script records: not filed, ' + own.why); return { told: { written: 0, left: 0 }, dir: '', files: [], notOwner: true }; }
   if (!fs.existsSync(TESTICLE_DB)) return { told: { written: 0, left: 0 }, dir: '', files: [] };
   const tmp = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishData/records-' + process.pid);
   const copy = path.join(tmp, 'testicle.db');
@@ -377,7 +389,7 @@ async function main() {
   if (!packets.posts) say('the testicle asks counted 0 posts; published as measured (is the node\'s testicle answering?)');
   let records = { told: { written: 0, left: 0 }, dir: '', files: [] };
   try { records = filedRecords(clone); } catch (e) { say('script records: not filed: ' + ((e && e.message) || e)); }
-  say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified');
+  if (!records.notOwner) say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified');
   await step(4, 'committing and pushing platform/' + platform + '/');
   const rel = 'platform/' + platform;
   const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');
