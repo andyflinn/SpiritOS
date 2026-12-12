@@ -210,5 +210,6 @@ const manifestsUnder = function (dir) {
 test.run('every app testicle owns, its jobs among them, is intrinsic: every manifest.json under spirit/app/testicle says intrinsic true (Andy: if owned by testicle, it is intrinsic)', 0.8, function () {
   const all = manifestsUnder(path.join(RUN, 'spirit', 'app', 'testicle'));
   const mine = all.map(function (f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } });
-  return (all.length >= 3 && mine.every(function (m) { return !!m && m.intrinsic === true; })) || false;
+  const names = all.map(function (f) { return path.basename(path.dirname(f)); });
+  return (['testicle', 'publishData', 'gaps'].every(function (n) { return names.indexOf(n) !== -1; }) && mine.every(function (m) { return !!m && m.intrinsic === true; })) || false;
 }, test.limit.quick);
