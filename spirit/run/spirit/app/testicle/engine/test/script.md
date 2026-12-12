@@ -456,3 +456,7 @@ Andy: *"ALL FUCKING FIX"*, after testicle ran without end because the classifier
 ## Switching to manual ends the classification run too (goal/G49.60)
 
 - Andy: *"switching to manual MUST FUCKING KILL BOTH JOBS IMMEDIATELY WITH NO FUCKING GARBAGE LEFT BEHIND"*. A classification run in flight is ended at once when testicle is switched to interactive, its process gone within four seconds and not started again while interactive.
+
+## One preferences object (goal/G49.60)
+
+Andy: *"change the motherfucking preference verb to one fucking object (spirit.type.object.testiclePreferences)"*. The verb `preferences` takes `{preferences: {…}}` and answers `{preferences: {interactive, scriptJson}}`: `scriptJson` is false by default, set and answered like `interactive`, a name the object does not hold or a value of the wrong type is refused and nothing changes. Every call here sets `interactive` through that object.

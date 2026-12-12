@@ -25,6 +25,7 @@ and `script.classify`; testicle's interface is read from disc, never asked of th
 - The node script's `test/nodeSide.json` (written beside it by `scriptRecord`'s `writeRecord`) holds `fact.exposed`, the two members it exports, and `fact.scriptFile.hash`, the hash the node answered `script.set` with; the `spec` root it already held is still there (Andy, goal/G49.60 issue 2: the classifier writes this into script.json).
 - The script that fails to load gets no such file, and the page script has no `fact.exposed`.
 - Nothing is reported, and no class told, for any script it was not handed.
+- The stand-in answers `preferences` with `{preferences: {interactive, scriptJson}}`. With `scriptJson` off the classifier leaves the script's test json byte for byte as it was; with it on it writes `fact.exposed` there (Andy, goal/G49.60: *"THERE NEEDS TO BE A CONFIGURATION SWITCH IN TESTICLE THAT NEEDS TO BE ON FOR script.json files to get touched"*).
 
 ## What it must catch
 

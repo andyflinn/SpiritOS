@@ -113,8 +113,8 @@ Vendored libraries' scripts are no production scripts either; the fs branch's mi
 ## Box v79/v80, 2 and 4: the ⚙ Configuration panel, and the mode in the monitor row
 
 - The left strip holds two icons, 📁 then ⚙ below it.
-- ⚙ pressed opens a panel in the left pane titled "⚙ Configuration". Its switch is the app's toggle form
-  (`rowFormToggle`): one toggle, no Save button, no select; its words say what it switches; on, 🟢, at the start
+- ⚙ pressed opens a panel in the left pane titled "⚙ Configuration". Its switches are the app's toggle form
+  (`rowFormToggle`): two toggles, interactive and scriptJson (goal/G49.60), no Save button, no select; its words say what it switches; on, 🟢, at the start
   (interactive, the default).
 - One press of the toggle sends it at once: the node's preference `interactive` turns false with nothing else pressed;
   the stream sets the switch (🔴) and the monitor row's mode icon (🤖).
@@ -168,3 +168,5 @@ shows a prettily decorated test/script.md in spirit.element.mdViewer"*; the docu
 A button with no icon; a view that stops short of its box, a gap left under it.
 
 goal/G49.65 (box v44), the Cognitive tab: a file search panel showing `test/script.json` files and no other file; a click on one opens a closable tab "🧠 script-folder-name" with a table, one row per gap of the newest run (severity, confidence, the gap, the quote); an older run's gaps are not shown.
+
+- The panel's second switch is scriptJson, off at the start; one press sets it true at the node and leaves interactive as it was (goal/G49.60).

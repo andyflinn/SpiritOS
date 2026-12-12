@@ -25,3 +25,5 @@ nothing by itself.
 
 A verb served that the interface does not declare, or an old verb still answering; a verb wired to the wrong action
 (a rename taken for a hold, a hold for a result); red filtering the wrong outcome; an op slipping through.
+
+- preferences asked with nothing answers one object, `preferences`: `interactive` true and `scriptJson` false by default (goal/G49.60).

@@ -148,8 +148,9 @@ test.run('busy answers a boolean', 0.2, async function () {
   const r = await call(W.base, 'spirit.app.testicle.busy', {});
   return (r.status === 200 && (typeof r.body === 'boolean' || (!!r.body && typeof r.body.busy === 'boolean'))) || false;
 }, test.limit.quick);
-test.run('preferences asked with nothing answers interactive, true by default', 0.2, async function () {
+test.run('preferences asked with nothing answers one object, preferences: interactive true and scriptJson false by default', 0.2, async function () {
   if (!W.up) return false;
   const r = await call(W.base, 'spirit.app.testicle.preferences', {});
-  return (r.status === 200 && !!r.body && r.body.interactive === true) || false;
+  const p = r.body && r.body.preferences;
+  return (r.status === 200 && !!p && p.interactive === true && p.scriptJson === false) || false;
 }, test.limit.quick);

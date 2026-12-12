@@ -13,7 +13,7 @@ every verb it serves, each argument with its rule. Owed since the rule *"every p
   None of the old verbs is left: `script`, `suite`, `testicle`, `red`, `hold`,
   `script.classify`, `suite.success`, `testicle.set`, `testicle.title`; the testicle op type is gone.
 - Each is declared field by field in its own `<verb>.json`, request and reply as the box lists them, with no `op`.
-- `busy {}`, `preferences { interactive? }` and `run { script, suite, testicle? }` as before. `subscribe` and
+- `busy {}`, `preferences { preferences? }`, one object of the testiclePreferences type (goal/G49.60), and `run { script, suite, testicle? }` as before. `subscribe` and
   `unsubscribe` are the app server's, described in `spirit/server/app/verbs` (goal/G49.68).
 - No .json of an old verb is left; the others stay.
 - The callers move with the verbs: spirit/testicle/testReport (testicle.result, suite.set) and
