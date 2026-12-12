@@ -1414,3 +1414,25 @@ test.run('runAllResults.json keeps the last ten runs: past ten, the oldest is go
   const kept = Array.isArray(all) ? all.filter(function (r) { return r && r.tests && r.tests.run >= 1 && r.tests.run <= 10 && r.ms <= 10; }).length : -1;
   return (Array.isArray(all) && all.length === 10 && kept === 9) || false;
 }, test.limit.long, { why: 'it seeds ten runs, runs one more and waits for the end' });
+test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no change of the tree: no whole-tree run is owed by it, while a change to a script still owes them', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await idle(30000);
+  RUNNERS.forEach(function (r, i) { put(r, RUNNER_FAKE(PATHS(r), ['none', 'node', 'browser'][i], false)); });
+  await call('spirit.app.testicle.preferences', { interactive: false });
+  await until(function () { return Promise.resolve(wholeStarts(0).filter(function (l) { return !l.given.length; }).length >= 3); }, 30000);
+  await idle(60000);
+  const from = runlog().length;
+  put(T + 'test/script.json', JSON.stringify({ fact: { exposed: ['zz'] } }));
+  await sleep(8000);
+  await idle(30000);
+  const stayed = wholeStarts(from).length === 0;
+  const again = runlog().length;
+  touch(NONE);
+  const owed = await until(function () { return Promise.resolve(wholeStarts(again).filter(function (l) { return !l.given.length; }).length >= 3); }, 30000);
+  await idle(60000);
+  fs.rmSync(abs('spirit/app/testicle/temp/spirit/testicle/run'), { recursive: true, force: true });
+  fs.rmSync(abs(T + 'test/script.json'), { force: true });
+  await idle(30000);
+  return (stayed && !!owed) || false;
+}, test.limit.long, { why: 'it plants the runners, writes a test json, waits, then changes a script and waits for the runs' });
