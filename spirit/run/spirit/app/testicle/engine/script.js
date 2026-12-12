@@ -6,9 +6,27 @@ const spiritTime = spirit.requireScript('spirit/time/script.js');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { execFile, execFileSync, spawn } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
+const EventEmitter = require('events');
 const { DatabaseSync } = require('node:sqlite');
 const appServer = spirit.requireScript('spirit/server/app/script.js');
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
+const suiteJob = spirit.requireScript('spirit/app/testicle/job/run/script.js');
+const classifyJob = spirit.requireScript('spirit/app/testicle/job/classify/script.js');
+const turn = spirit.requireScript('spirit/app/testicle/turn/script.js').open();
+function kidOf(h) {
+  const k = new EventEmitter();
+  k.pid = h.pid;
+  k.exitCode = null;
+  k.signalCode = null;
+  k.connected = !!h.pid;
+  k.stdin = { end: function () { h.closeInput(); } };
+  k.send = function (m) { h.send(m); };
+  k.kill = function () { h.kill(); };
+  h.done.then(function (d) { k.exitCode = d.exitCode; k.connected = false; k.emit('exit', d.exitCode); });
+  k.handle = h;
+  return k;
+}
 const { VENDORED_FOLDERS } = spirit.requireScript('spirit/fs/fileSystem/script.js');
 const { createProbabilityBucket } = spirit.requireScript('spirit/listLimiter/script.js');
 const { probabilityStringObjectMatch } = spirit.requireScript('spirit/search/object/script.js');
@@ -423,10 +441,12 @@ function nextJob() {
   job = j;
   told();
   let done = false;
+  const held = turn.take(j.classify ? 'classify' : 'run').then(function (release) { j.release = release; if (done) release(); });
   const end = function () {
     if (done) return;
     done = true;
     j.endedAt = Date.now();
+    if (j.release) j.release();
     clearTimeout(j.timer);
     if (job === j) job = null;
     dropTimes(j);
@@ -442,14 +462,16 @@ function nextJob() {
     if (!j.classify) j.runNames = runNames();
     j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     j.launchedAt = Date.now();
-    j.kid = spawn(process.execPath, args, { cwd: RUN, env: suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, timesEnv(j))), stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true });
-    j.kid.on('error', end);
+    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, timesEnv(j)));
+    j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: RUN, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: RUN, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
     if (j.batch) armLimit(j);
   };
-  if (DEBUG) launch(null);
-  else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(null); }
-  else handWorld().then(function (w) { launch(w.env); }, function () { launch(null); });
+  held.then(function () {
+    if (DEBUG) launch(null);
+    else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(null); }
+    else handWorld().then(function (w) { launch(w.env); }, function () { launch(null); });
+  });
   armLimit(j, jobLimitMs());
 }
 let world = null;
@@ -463,21 +485,18 @@ function handWorld() {
   if (!worldBoot) {
     const since = Date.now();
     worldBoot = new Promise(function (resolve) {
-      const kid = spawn(process.execPath, [WORLD_TOOL, '--world'], { cwd: RUN, env: suiteEnv(Object.assign({}, process.env)), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
-      let out = '';
+      const kid = kidOf(jobRun.run({ job: 'spirit.app.testicle.engine', command: process.execPath, args: [WORLD_TOOL, '--world'], cwd: RUN, env: suiteEnv(Object.assign({}, process.env)) }));
       let said = false;
       const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); if (worldDrop) { worldDrop = false; dropWorld(); } };
-      kid.stdout.on('data', function (d) {
-        out += d;
-        const m = /@@WORLD (.*)\r?\n/.exec(out);
-        if (!m) return;
+      kid.handle.onLine(function (line) {
+        const m = /^@@WORLD (.*)$/.exec(line);
+        if (!m || said) return;
         let w = null; try { w = JSON.parse(m[1]); } catch (e) { w = null; }
         const env = {};
         if (w && w.base) { env.SPIRIT_MOUNT_BASE = w.base; env.SPIRIT_MOUNT_RUN = w.run; }
         if (w && w.chromePort) env.SPIRIT_CHROME_PORT = w.chromePort;
         say(env);
       });
-      kid.on('error', function (e) { logError('runner: no node and Chrome to hand out', e); say({}); });
       kid.on('exit', function () { if (world && world.kid === kid) { world = null; worldBoot = null; } say({}); });
     });
   }

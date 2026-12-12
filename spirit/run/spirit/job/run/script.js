@@ -12,8 +12,6 @@ function endTree(pid) {
 function run(options) {
   const o = options || {};
   const began = Date.now();
-  const lines = [];
-  const messages = [];
   const lineFns = [];
   const messageFns = [];
   let ended = 'exit';
@@ -38,14 +36,14 @@ function run(options) {
     pending += text;
     const parts = pending.split('\n');
     pending = parts.pop();
-    parts.forEach(function (l) { const line = l.replace(/\r$/, ''); lines.push(line); lineFns.forEach(function (f) { f(line); }); });
+    parts.forEach(function (l) { const line = l.replace(/\r$/, ''); lineFns.forEach(function (f) { f(line); }); });
   };
   child.stdout.on('data', function (d) { feed(d.toString('utf8')); });
   child.stderr.on('data', function (d) { feed(d.toString('utf8')); });
-  child.on('message', function (m) { messages.push(m); messageFns.forEach(function (f) { f(m); }); });
+  child.on('message', function (m) { messageFns.forEach(function (f) { f(m); }); });
   child.on('error', function () { finish(-1); });
   child.on('close', function (code) {
-    if (pending) { const rest = pending; pending = ''; lines.push(rest); lineFns.forEach(function (f) { f(rest); }); }
+    if (pending) { const rest = pending; pending = ''; lineFns.forEach(function (f) { f(rest); }); }
     finish(code);
   });
   if (o.limitMs > 0) timer = setTimeout(function () { stop('limit'); }, o.limitMs);
@@ -53,8 +51,9 @@ function run(options) {
     pid: child.pid,
     kill: function () { stop('cancelled'); },
     write: function (text) { try { child.stdin.write(text); } catch (e) { } },
-    onLine: function (fn) { lines.forEach(fn); lineFns.push(fn); },
-    onMessage: function (fn) { messages.forEach(fn); messageFns.push(fn); },
+    closeInput: function () { try { child.stdin.end(); } catch (e) { } },
+    onLine: function (fn) { lineFns.push(fn); },
+    onMessage: function (fn) { messageFns.push(fn); },
     send: function (message) { try { if (child.connected) child.send(message); } catch (e) { } },
     done: done
   };
