@@ -57,7 +57,8 @@ const CLASSIFIER_FAKE = function (paths) {
     'const spirit = require(' + JSON.stringify(paths.spirit) + ');\n' +
     "function classOf(rel) { return /\\/browser\\/script\\.js$/.test(rel) ? { browserOnly: true, nodeOnly: false } : /\\/node\\/script\\.js$/.test(rel) ? { browserOnly: false, nodeOnly: true } : { browserOnly: false, nodeOnly: false }; }\n" +
     "given.forEach(function (rel) { test.run(" + JSON.stringify(CLASSIFYABLE) + ", 0.8, async function () {\n" +
-    "  if ((C.unclassifyable || []).indexOf(rel) !== -1) return false;\n" +
+    "  if (C.wait) await new Promise(function (r) { setTimeout(r, C.wait); });\n" +
+"  if ((C.unclassifyable || []).indexOf(rel) !== -1) return false;\n" +
     "  const f = await Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js'));\n" +
     "  const req = (C.requires || {})[rel];\n" +
     "  await f['script.set'](Object.assign({ script: rel }, classOf(rel), req ? { requires: JSON.stringify(req) } : {}));\n" +
@@ -383,6 +384,29 @@ test.run('switched to interactive during a run it started itself, testicle stops
   say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
   return (!!e && e.at - n.at < 1700 && whileInteractive === 1 && !!again) || false;
 }, test.limit.slow, { why: 'it waits out a stopped run, a quiet spell and its re-run' });
+
+test.run('switched to interactive during a classification run, testicle ends that run at once as well: its process is gone within four seconds, and the classifier is not started again while interactive', 0.8, async function () {
+  if (!slowRan) return false;
+  await call('spirit.app.testicle.preferences', { interactive: false });
+  await idle(20000);
+  say(CLS, { wait: 40000 });
+  const from = runlog().length;
+  touch(BR);
+  if (!(await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000))) { say(CLS, {}); return false; }
+  await sleep(500);
+  await call('spirit.app.testicle.preferences', { interactive: true });
+  await sleep(4000);
+  const k = startOf(CLS, from)[0];
+  let alive = false;
+  try { process.kill(k.pid, 0); alive = true; } catch (e) { alive = false; }
+  const e = endOf(k);
+  await sleep(6000);
+  const again = startOf(CLS, from).length;
+  say(CLS, {});
+  await call('spirit.app.testicle.preferences', { interactive: false });
+  await idle(20000);
+  return (!alive && !!e && e.at - k.at < 4500 && again === 1) || false;
+}, test.limit.slow, { why: 'it waits out a classification run, its stop and a quiet spell' });
 
 const severityNow = function (title) { const c = current(tables(), ND, NDS, title); return c ? Number(c.severity) : null; };
 const reported = async function (what, title, sev) {

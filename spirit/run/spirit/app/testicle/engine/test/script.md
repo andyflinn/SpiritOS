@@ -452,3 +452,7 @@ Andy's box: *"new verb runAll … produces a full run of all mechanical tests, f
 ## A test json is no change of the tree (goal/G49.60)
 
 Andy: *"ALL FUCKING FIX"*, after testicle ran without end because the classifier writes a `test/<name>.json` beside every script it classifies: a write to such a file is no change of the tree, so no whole-tree run (none, node, browser) is owed by it; a change to a script still owes them. Judged with the three runners planted: a test json written, none starts; a script touched, all three start.
+
+## Switching to manual ends the classification run too (goal/G49.60)
+
+- Andy: *"switching to manual MUST FUCKING KILL BOTH JOBS IMMEDIATELY WITH NO FUCKING GARBAGE LEFT BEHIND"*. A classification run in flight is ended at once when testicle is switched to interactive, its process gone within four seconds and not started again while interactive.
