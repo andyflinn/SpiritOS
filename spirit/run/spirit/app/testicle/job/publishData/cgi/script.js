@@ -424,7 +424,8 @@ async function main() {
       const repoPath = 'spirit/run/' + f;
       const held = git(['show', base + ':' + repoPath], clone);
       const was = held.status === 0 ? held.stdout : '';
-      const text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact });
+      let text = was;
+      try { text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact }); } catch (e) { return; }
       if (text !== was) put(repoPath, text);
     });
     const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')

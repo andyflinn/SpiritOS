@@ -60,6 +60,7 @@ function mergeText(was, parts) {
   if (given.spec !== undefined) held.spec = given.spec;
   if (given.cognitive !== undefined) held.cognitive = given.cognitive;
   if (given.fact !== undefined) held.fact = Object.assign({}, held.fact && typeof held.fact === 'object' ? held.fact : {}, given.fact);
+  spirit.requireScript('spirit/type/object/scriptJson/script.js').isValid(held);
   return JSON.stringify(held, null, 2) + '\n';
 }
 
