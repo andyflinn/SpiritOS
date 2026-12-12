@@ -4,6 +4,7 @@ require('../../../script.js');
 
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const engine = spirit.requireScript('spirit/app/testicle/engine/script.js');
+const lab = spirit.requireScript('spirit/app/testicle/lab/script.js');
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 const anObject = function (a) { return isPlain(a); };
@@ -34,6 +35,9 @@ appServer.serve({
   },
   'exposed.set': verb(function (a) { return engine.exposedSet(a); }),
   'exposed.get': verb(function (a) { return engine.exposedGet(a); }),
+  'lab.hand': { accepts: anObject, handler: function (a, caller) { return lab.hand(a, caller); } },
+  'lab.restart': verb(function (a) { return lab.restart(a); }),
+  'lab.give': verb(function (a) { return lab.give(a); }),
   'scriptJson.clear': {
     accepts: anObject,
     handler: function () { return engine.clearScriptJson(); },

@@ -1,0 +1,14 @@
+{
+  "description": "Restart the node of a held slot: id, the slot. Refuses a slot that is not in the lab (no-such-slot) and one that is free (slot-free). Answers the slot.",
+  "request": {
+    "id": "spirit/type/string/word/script.js"
+  },
+  "reply": {
+    "id": "spirit/type/string/word/script.js",
+    "state": "spirit/type/string/word/script.js",
+    "holder": "spirit/type/string/fileContent/script.js",
+    "port": "spirit/type/number/count/script.js",
+    "folder": "spirit/type/string/fileContent/script.js",
+    "since": "spirit/type/number/UTC/script.js"
+  }
+}

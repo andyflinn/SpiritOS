@@ -1448,6 +1448,9 @@ function hold(a, caller) {
   return { holder: asker };
 }
 const CODES = {
+  'no-such-slot': { status: 404, text: 'no such slot in the lab' },
+  'slot-free': { status: 409, text: 'that slot of the lab is free' },
+  'lab-full': { status: 409, text: 'every slot of the lab is held' },
   'not-a-production-script': { status: 400, text: 'not a production script' },
   'not-a-suite': { status: 400, text: 'not a suite' },
   'no-such-file': { status: 404, text: 'no such file' },

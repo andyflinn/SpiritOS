@@ -1,0 +1,14 @@
+{
+  "description": "Take a free slot of the lab and plant files into its folder: files, a textMap of paths below the folder and their texts, an old content of the folder going. Waits while every slot is held. Answers the slot, held by the caller.",
+  "request": {
+    "files": "spirit/type/object/textMap/script.js"
+  },
+  "reply": {
+    "id": "spirit/type/string/word/script.js",
+    "state": "spirit/type/string/word/script.js",
+    "holder": "spirit/type/string/fileContent/script.js",
+    "port": "spirit/type/number/count/script.js",
+    "folder": "spirit/type/string/fileContent/script.js",
+    "since": "spirit/type/number/UTC/script.js"
+  }
+}
