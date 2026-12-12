@@ -414,6 +414,18 @@ test.run('complain refuses a script that is no script, naming nothing written', 
   const r = await door(APP + '.complain', { script: Z + 'direct/script.md', answer: REPLY('answered', JSON.stringify({ gaps: [] })) });
   return (!r.ok && fileOf('direct', 'test/script.md') === 'DOCdirect') || false;
 }, test.limit.long, { why: 'a node is asked' });
+test.run('complain files nothing into a script.json that is no scriptJson, a fact with reds as a word: the file stays as it was', 0.4, async function () {
+  const file = path.join(ZRUN(N.node.run), 'direct', STATE);
+  const was = fs.readFileSync(file, 'utf8');
+  const held = JSON.parse(was);
+  held.fact = { reds: 'many' };
+  const planted = JSON.stringify(held, null, 2) + '\n';
+  fs.writeFileSync(file, planted);
+  await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('answered', JSON.stringify({ gaps: [{ sentence: 'plantedword', severity: 0.5, confidence: 0.5, quote: 'DOCdirect' }] })) });
+  const after = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, was);
+  return after === planted;
+}, test.limit.long, { why: 'a node is asked' });
 test.run('a script holds only its newest judgement: after more of them the older ones are gone, one object (Andy: ONE object cognitive)', 0.4, async function () {
   const spec = path.join(ZRUN(N.node.run), 'direct', 'test', 'script.md');
   for (let k = 1; k <= 5; k += 1) {

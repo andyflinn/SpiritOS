@@ -24,3 +24,7 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 - Its manifest label is `Gaps` (Andy: *"IT's MOTHERFUCKING G.A.P.S"*), the word the Run panel shows.
 
 - Pressing Run on a node where testicle runs and the gaps job was never switched on is answered, never `app-not-served` (Andy: *"no app by that name runs a server here"*; *"LOTS OF FUCKING GAPS IN THE TESTS"*): the earlier tests all started the app by naming it in the scratch node's servers.
+
+## The file is one scriptJson (goal/G49.60, issue 15)
+
+`complain` files into a `test/script.json` only if the file stays a `spirit.type.object.scriptJson`: planted with a fact that is no scriptFact (`reds` a word), a valid answer files nothing and the file stays as it was. The attempt note, which the job files beside a judgement, goes through the same check, so for such a file the failure is told in the job's progress and not noted in the file.
