@@ -277,3 +277,48 @@ test.run('writeRecord given a bad part for a script with no file creates no file
   const none = 'spirit/zz/never.js';
   return (await refused(none, { fact: { reds: 'many' } })) && bytesOf(none) === null;
 }, test.limit.quick);
+
+const E = { root: null, db: null, out: null, told: null };
+const EA = 'spirit/zz/ea.js', EB = 'spirit/zz/eb.js', EC = 'spirit/zz/ec.js', ED = 'spirit/zz/ed.js', EE = 'spirit/zz/ee.js';
+test.run('a scratch database holds five scripts, each with the exposed rows of its own case', 0.2, function () {
+  if (!W0.mod) return false;
+  E.root = tempFolder('spirit/app/testicle/job/publishData/scriptRecord/exposedWorld');
+  E.db = path.join(E.root, 'testicle.db');
+  const db = new DatabaseSync(E.db);
+  SCHEMA.forEach(function (s) { db.exec(s); });
+  [[EA, 'ha'], [EB, 'hb'], [EC, 'hc'], [ED, 'hd'], [EE, 'he']].forEach(function (r) {
+    db.prepare('INSERT INTO script (name, hash, changed, reClassify) VALUES (?, ?, 1, 0)').run(r[0], r[1]);
+  });
+  [[EA, 'ha', 'zeta'], [EA, 'ha', 'alpha'], [ED, 'hd', 'dee'], [EB, 'OLD', 'bee'], [EE, 'he', '']].forEach(function (r) {
+    db.prepare('INSERT INTO exposed (script, hash, entry) VALUES (?, ?, ?)').run(r[0], r[1], r[2]);
+  });
+  db.close();
+  return fs.existsSync(E.db) || false;
+}, test.limit.quick);
+test.run('factOf: exposed is the entries of the exposed table for that script, in order, and no other script\'s', 0.4, async function () {
+  if (!E.db) return false;
+  const a = await withDbOf(E.db, function (db) { return W0.mod.factOf(db, EA, E.root); });
+  const d = await withDbOf(E.db, function (db) { return W0.mod.factOf(db, ED, E.root); });
+  return (same(a.exposed, ['alpha', 'zeta']) && same(d.exposed, ['dee'])) || false;
+}, test.limit.quick);
+test.run('factOf: a script whose exposed table holds only the empty entry of its hash has exposed []', 0.4, async function () {
+  if (!E.db) return false;
+  const e = await withDbOf(E.db, function (db) { return W0.mod.factOf(db, EE, E.root); });
+  return same(e.exposed, []) || false;
+}, test.limit.quick);
+test.run('writeAll: a script whose exposed rows carry another hash than its own, and one with no exposed row, are left out and counted; the others are written', 0.6, async function () {
+  if (!E.db || typeof W0.mod.writeAll !== 'function') return false;
+  E.out = tempFolder('spirit/app/testicle/job/publishData/scriptRecord/exposedOut');
+  E.told = await W0.mod.writeAll(E.db, E.root, E.out);
+  const has = function (s) { return fs.existsSync(recordPath(E.out, s)); };
+  return (!!E.told && E.told.written === 3 && E.told.left === 2 && has(EA) && has(ED) && has(EE) && !has(EB) && !has(EC)) || false;
+}, test.limit.quick);
+test.run('writeAll: the file of a script it writes holds the entries of the exposed table in fact.exposed', 0.4, function () {
+  if (!E.told) return false;
+  const r = JSON.parse(fs.readFileSync(recordPath(E.out, EA), 'utf8'));
+  return same(r.fact.exposed, ['alpha', 'zeta']) || false;
+}, test.limit.quick);
+function withDbOf(file, fn) {
+  const db = new DatabaseSync(file, { readOnly: true });
+  return Promise.resolve().then(function () { return fn(db); }).then(function (v) { db.close(); return v; }, function (e) { db.close(); throw e; });
+}
