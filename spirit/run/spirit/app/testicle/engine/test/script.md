@@ -468,3 +468,11 @@ Andy: *"give me an arming button to delete ALL fucking script.json files"*, then
 - Every `test/script.json` keeps its `spec` root and loses all else it holds (`fact`, `cognitive`, an old `gaps` root, anything else); a file with no `spec` root has nothing left and is deleted.
 - It touches only the files: no suite is flagged, no script is owed a classification it was not owed, so in auto no run starts for it.
 - It never gets in the classifier's way: a classification run in flight ends by itself and its answer is kept.
+
+## In manual the classifier never starts by itself (goal/G49.60, box v46)
+
+Andy: *"the classifer run never changes. it always classifies everything outstanding. it just doesn't start automatically in manual mode"*, and *"in manual classifier should just run as start of a manual test-run"*.
+
+- Interactive (manual), nothing pressed: no run of any kind starts, the classifier included.
+- A job started by hand (a `run` of a suite) starts the classifier first, which classifies everything outstanding, and the job runs after it.
+- In auto the classifier starts by itself as before (the tests of auto stay as they are).

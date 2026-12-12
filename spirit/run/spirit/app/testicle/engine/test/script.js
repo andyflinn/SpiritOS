@@ -199,6 +199,24 @@ test.run('preferences refuses a name the object does not hold and a value of the
   return (a.status !== 200 && b.status !== 200 && !!p && p.scriptJson === false && p.interactive === true) || false;
 }, test.limit.quick);
 let classified = false;
+let quietAtStart = false;
+test.run('manual at the start, nothing pressed: no run of any kind starts, the classifier included, for a quarter minute', 0.8, async function () {
+  if (!up()) return false;
+  await sleep(15000);
+  quietAtStart = starts().length === 0;
+  return quietAtStart || false;
+}, test.limit.slow, { why: 'it waits to see whether anything starts by itself' });
+let firstPress = null;
+test.run('a job started by hand in manual starts the classifier first, which classifies everything outstanding, and the job runs after it', 0.8, async function () {
+  if (!up()) return false;
+  const from = runlog().length;
+  const r = await press(NONE, NONES);
+  const began = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 30000);
+  const cls = startOf(CLS, from)[0], own = startOf(NONES, from)[0];
+  firstPress = { r: r, cls: cls, own: own };
+  const all = await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { const row = scriptRow(t, f); return !!row && !yes(row.reClassify); })); }, 30000);
+  return (r.status === 200 && !!began && !!cls && !!own && cls.at <= own.at && !!all) || false;
+}, test.limit.slow, { why: 'it presses one suite and waits for the classifier and the run' });
 test.run('at the start the three are classified: browser browser only, node node only, none neither', 0.8, async function () {
   if (!up()) return false;
   classified = !!(await until(function () {
@@ -216,10 +234,10 @@ test.run('each fake has its own test, the classifier and the general test; -node
   return (sameSet(suitesOf(t, NONE), base(NONE).concat([GNODE, GBR])) && sameSet(suitesOf(t, BR), base(BR).concat([GBR])) &&
     sameSet(suitesOf(t, ND), base(ND).concat([GNODE]))) || false;
 }, test.limit.quick);
-test.run('interactive, nothing pressed: no fake test runs, only the classifier', 0.8, async function () {
-  if (!classified) return false;
+test.run('manual, only one job pressed: no fake test runs but the one pressed, and the classifier ran once for it', 0.8, async function () {
+  if (!classified || !firstPress) return false;
   await idle(15000);
-  return (starts().every(function (l) { return l.suite === CLS; }) && starts().length > 0) || false;
+  return (starts().every(function (l) { return l.suite === CLS || l.suite === NONES; }) && startOf(CLS).length >= 1 && startOf(NONES).length >= 1 && quietAtStart) || false;
 }, test.limit.slow, { why: 'it waits for testicle to come to rest' });
 test.run('a change shows one second later: the script row has the new bytes, its suites flagged needs running', 0.8, async function () {
   if (!classified) return false;
