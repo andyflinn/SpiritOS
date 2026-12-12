@@ -35,7 +35,7 @@ db.exec('CREATE TABLE IF NOT EXISTS suite (script TEXT NOT NULL, suite TEXT NOT 
   'hash TEXT NOT NULL DEFAULT \'\', outcome TEXT NOT NULL DEFAULT \'\', changed INTEGER NOT NULL, PRIMARY KEY (script, suite))');
 if (!db.prepare('PRAGMA table_info(suite)').all().some(function (c) { return c.name === 'reason'; })) db.exec("ALTER TABLE suite ADD COLUMN reason TEXT NOT NULL DEFAULT ''");
 if (!db.prepare('PRAGMA table_info(suite)').all().some(function (c) { return c.name === 'ms'; })) db.exec('ALTER TABLE suite ADD COLUMN ms INTEGER NOT NULL DEFAULT 0');
-db.exec('CREATE TABLE IF NOT EXISTS dependency (script TEXT NOT NULL, requires TEXT NOT NULL, PRIMARY KEY (script, requires))');
+const dependency = spirit.requireScript('spirit/app/testicle/dependency/script.js').open(db);
 const exposed = spirit.requireScript('spirit/app/testicle/exposed/script.js').open(db);
 const Q = {
   script: db.prepare('SELECT * FROM script WHERE name = ?'),
@@ -92,14 +92,7 @@ function titleProblem(v) { try { spirit.requireScript('spirit/type/string/descri
 const judgeSuite = db.prepare('UPDATE suite SET test = 0, outcome = ?, changed = ?, reason = \'\' WHERE script = ? AND suite = ?');
 const setReason = db.prepare('UPDATE suite SET reason = ? WHERE script = ? AND suite = ?');
 const setMs = db.prepare('UPDATE suite SET ms = ? WHERE script = ? AND suite = ?');
-const D = {
-  drop: db.prepare('DELETE FROM dependency WHERE script = ?'),
-  add: db.prepare('INSERT OR IGNORE INTO dependency (script, requires) VALUES (?, ?)'),
-  dependents: db.prepare('SELECT DISTINCT script FROM dependency WHERE requires = ?'),
-  named: db.prepare('SELECT script AS name FROM dependency UNION SELECT requires FROM dependency'),
-  gone: db.prepare('DELETE FROM dependency WHERE script = ? OR requires = ?'),
-};
-function dropStale() { D.named.all().forEach(function (r) { let on = false; try { on = fs.statSync(path.join(RUN, r.name)).isFile(); } catch (e) { on = false; } if (!on) D.gone.run(r.name, r.name); }); }
+function dropStale() { dependency.named().forEach(function (name) { let on = false; try { on = fs.statSync(path.join(RUN, name)).isFile(); } catch (e) { on = false; } if (!on) dependency.gone(name); }); }
 function requiresOf(script, sent) {
   let list = null;
   try { list = typeof sent === 'string' ? JSON.parse(sent) : null; } catch (e) { list = null; }
@@ -931,7 +924,7 @@ function apply(changed, P) {
       const row = Q.script.get(rel);
       if (row && !row.deleted && row.hash === hash(rel)) return;
       scriptUp(rel);
-      if (rel !== 'spirit/script.js') D.dependents.all(rel).forEach(function (d) { const own = ownTestOf(d.script); if (d.script !== rel && there(d.script) && there(own)) suiteUp(d.script, own); });
+      if (rel !== 'spirit/script.js') dependency.dependents(rel).forEach(function (d) { const own = ownTestOf(d); if (d !== rel && there(d) && there(own)) suiteUp(d, own); });
     });
     if (shaped) Q.redRows.all().forEach(function (r) { if (isGeneral(r.suite) && there(r.script) && there(r.suite)) suiteUp(r.script, r.suite); });
     if (shaped) dropStale();
@@ -1239,7 +1232,7 @@ function classify(a) {
   if (!row || row.deleted) throw refused('no-such-file');
   const stale = !!(job && job.classify && job.hashes && job.hashes[name] !== undefined && job.hashes[name] !== row.hash);
   setClass.run(a.browserOnly === true ? 1 : 0, a.nodeOnly === true ? 1 : 0, stale ? 1 : 0, Date.now(), name);
-  if (typeof a.requires === 'string') { D.drop.run(name); requiresOf(name, a.requires).forEach(function (r) { D.add.run(name, r); }); }
+  if (typeof a.requires === 'string') { dependency.set(name, requiresOf(name, a.requires)); }
   const now = served(Q.script.get(name));
   tell('script', now, 'updated');
   pruneUnfit(name);
@@ -1322,7 +1315,7 @@ function suiteSuccess(a) {
   if (!a.success && a.reason === 'duplicateTitles') setReason.run('duplicate titles', script, suite);
   if (ran && job && job.suite === suite && job.started && !job.killed && !broke && suite !== CLASSIFY) eraseUnreported(script, suite, job.started);
   if (job && job.whole && job.suite === suite && script === suite) { if (broke) job.wholeBroke = true; else job.wholeSuccess = true; }
-  if (suite === ownTestOf(script)) requiresOf(script, a.requires).forEach(function (r) { D.add.run(script, r); });
+  if (suite === ownTestOf(script)) requiresOf(script, a.requires).forEach(function (r) { dependency.add(script, r); });
   tell('suite', suiteServed(Q.suiteRow.get(script, suite)), 'updated');
   return { script: script, suite: suite, success: a.success };
 }
