@@ -166,6 +166,7 @@ const plant = function (run) {
   for (let k = 0; k < 60; k += 1) {
     const name = 'y' + String(k).padStart(2, '0');
     one(name, 'DOC' + name + ' MARKFINE', null);
+    fs.writeFileSync(path.join(ZRUN(run), name, 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: hashOf(Z + name + '/script.js', run), head: HEADOK, gaps: [] } }));
   }
   one('batches', 'DOCbatches MARKBATCH', JSON.stringify({ [FIELD]: { job: APP, hash: 'h', head: HEADOK, gaps: [0.5, 0.4, 0.3].map(function (v) { return { sentence: 'gapword: earlier ' + v, severity: v, confidence: 0.5, quote: 'DOC' }; }) } }));
   one('filed', 'DOCfiled MARKFINE', null);
