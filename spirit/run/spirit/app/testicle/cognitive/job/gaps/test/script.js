@@ -239,10 +239,10 @@ test.run('a run of the job names the script it judged, as its path, first of its
   const a = fieldOf('stale');
   return (!!a && a.script === Z + 'stale/script.js' && Object.keys(a)[0] === 'script') || false;
 }, test.limit.quick);
-test.run('a run keeps the callback\'s own head as it came: the job, the model that answered, the mode and the tokens', 0.4, function () {
+test.run('a run keeps the callback\'s own head as it came: the job as its spirit path, the model that answered, the mode and the tokens', 0.4, function () {
   const f = fieldOf('stale');
   const h = f && f.head;
-  return (!!h && h.model === 'm-doc' && h.mode === 'answered' && typeof h.job === 'string' && h.job.indexOf('gaps') !== -1 && typeof h.startTime === 'number' && typeof h.executionTime === 'number' && h.tokensIn === 7 && h.tokensOut === 3) || false;
+  return (!!h && h.model === 'm-doc' && h.mode === 'answered' && h.job === JOBFILE && typeof h.startTime === 'number' && typeof h.executionTime === 'number' && h.tokensIn === 7 && h.tokensOut === 3) || false;
 }, test.limit.quick);
 test.run('the model is handed the three files whole in one prompt: @script, @test and @doc are the script\'s text, its test\'s text and its spec\'s text', 0.4, function () {
   const a = askedAbout('DOCstale');
