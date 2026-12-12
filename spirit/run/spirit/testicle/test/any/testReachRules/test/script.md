@@ -36,8 +36,6 @@ that one; given none, every tracked production `.js` file.
   there is no dependence and breaks nothing.
 - **Running a suite is not loading it**: a suite started as its own process (spawn, execFile, fork), as the desk and its
   verifier start suites by their path, loads nothing into the module and is not asked.
-- **DEBUG.js is the one exception** (`spirit/DEBUG/script.js` and `spirit/DEBUG/`): its test routes serve a test folder's
-  pages.
 - Each call that breaks the rule is its own check, named by its file and line, quoting the box.
 - **Never vacuous**: run over the whole tree, the scan must have read more than 100 production files, or it is red.
 

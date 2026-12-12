@@ -11,8 +11,7 @@ and this file.
 - Andy: *"the script MUST be classified by loading it."* Each script given (none given: every tracked product script of
   `spirit/run/`) is loaded twice: once as a node script, in a worker thread of its own (eight at a time;
   goal/G49.8, a worker in place of a process: its own module cache and globals, twice as fast), and once in a page, a
-  fresh bare page for each script (spirit.js alone, served by its scratch node from a test folder of the copy at
-  /DEBUG/<path>; plain scripts share a page's top-level scope, so one page for all would let one break the next), of
+  fresh bare page for each script (spirit.js alone, served by its scratch node from a test folder of the copy; plain scripts share a page's top-level scope, so one page for all would let one break the next), of
   its own scratch node (*"it ... runs where all tests run, in its own scratch node (booted once per run)"*), in headless
   Chrome. Run by testicle, it takes the node and Chrome testicle hands every run in place of its own (goal/G49.8; wsl:
   "handed testicle's world instead (as suites already are)"; Andy: "do it."): its scripts and bare page planted in that

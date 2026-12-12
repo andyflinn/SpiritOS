@@ -39,7 +39,7 @@ Every GET that is no file is an exception with a document of its own (goal/G49.4
 equivalent of /folder/file.ext paths ... with a few exceptions like "/""*, *"explain all the deviations as exceptions in documents
 like spirit/face/allowed.md or something????"*, *"do those things! GO!"*). A document is a tracked .md under spirit/ whose first
 line starts `GET /` and names its addresses. At least one stands; every address the servers' code compares a request's path with
-(after `===` or `!==`, in `startsWith`, or as a `PREFIX`, in spirit/server/script.js, spirit/DEBUG/script.js and the relay's
+(after `===` or `!==`, in `startsWith`, or as a `PREFIX`, in spirit/server/script.js and the relay's
 scripts) is the one door, `/spirit`, or named in exactly one document; every address a document names is in a product script's
 code.
 

@@ -30,7 +30,7 @@ tab's file detail)"*). It was `fileDetail` in `../element.js`. Its test: `./scri
 
 ## What its test judges
 
-On a scratch lab node with its DEBUG on and testicle on, the element loaded by itself on a page: it exists; with no script
+On a scratch lab node with testicle on, the element loaded by itself on a page: it exists; with no script
 the empty box and no ask; with a production script its title, then the suite search below once `script.get` answered; a name
 that is no production script, the error below and no search; a script planted with no own test, the own test's name in red
 right under its title, gone by itself once that test is written (box v143: *"all of testicle's elements must subscribe to

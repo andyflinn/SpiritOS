@@ -24,7 +24,7 @@ test: `./script.js`.
 
 ## What its test judges
 
-On a scratch lab node with its DEBUG on and testicle on, the panel loaded by itself and mounted: its title *"⚙
+On a scratch lab node with testicle on, the panel loaded by itself and mounted: its title *"⚙
 Configuration"*; the switch at interactive at the start, as the node's preference; a press sends auto, the node is auto and
 the switch follows the stream; a second press sends interactive back; overflow not visible; destroyed, an empty container.
 

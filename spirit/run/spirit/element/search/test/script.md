@@ -178,7 +178,7 @@ Andy, on G41.26: *"why do the icons in the probabilitySearch row have different 
 element? I'd like it, if the controls in the search bubble look better aligned."*
 
 Asked of a real browser, since widths and places are layout: `./search-bubble-laid.html`, opened at
-`/DEBUG/spirit/element/search/test/search-bubble-laid.html` on a scratch node with its DEBUG on
+`/spirit/element/search/test/search-bubble-laid.html` on a scratch node
 (`spirit/testicle/headLessChrome/script.js`), a pane and a dropdown, each with a filter.
 
 ### Requirements

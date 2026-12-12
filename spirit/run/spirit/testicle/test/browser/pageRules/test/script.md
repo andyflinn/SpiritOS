@@ -110,15 +110,13 @@ Andy, on G41.18:
   agent branch's cache, which is there only while that server runs, so they are judged as they are used, not refused.
 - Headless Chrome, found where the machine keeps it (by name on Linux, in its usual folders on Windows, or
   `SPIRIT_CHROME`). It is driven over its debugging port with node's own WebSocket: no package.
-- Its node's DEBUG is switched on (`node.debug { debug: { on: true } }`), and it opens the node's **DEBUG page** for
-  the file, `/DEBUG/<path>/<module>/headLessBrowser.html` (goal/G41.19; `../DEBUG/test/script.md`). Andy: *"i want
-  to specify that wsl's element mount tests must be the first user of this DEBUG feature."* It judges what the page
+- It opens the **mount page** of the file on the node, `spirit/app/testicle/pages/mount.html?module=<module>` (the address `pages.url` gives; goal/G49.60). It judges what the page
   reports and the real layout it drew. It takes seconds per file, so it belongs to the general rules and not to an
   item's red.
 
-#### The page it needs: the DEBUG page, `headLessBrowser`
+#### The page it needs: the mount page
 
-Made by the node from the address (`spirit/run/spirit/DEBUG/headLessBrowser/script.js`); there is no page file of its own, and
+A plain file, `spirit/app/testicle/pages/mount.html`, which the node serves as it serves any file; it reads its module from its query and
 it names no element (Andy, of the `shell/mount.html` it replaces: *"why are there elements hard-coded in there?"*).
 
 - It loads `/spirit.js` and nothing else of the shell by a tag. Its body holds one box of the whole page, of class

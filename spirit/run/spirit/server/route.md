@@ -12,4 +12,4 @@ GET /
 
 The face page stays reachable at its own path, `/spirit/shell/face.html`, whatever "/" serves. Every other GET is the file at
 that path, through the one static route, `serveStatic` in `spirit/server/script.js`; `/face/allowed` is explained in
-`spirit/face/allowed.md`, the debug addresses in `spirit/DEBUG/route.md`.
+`spirit/face/allowed.md`.

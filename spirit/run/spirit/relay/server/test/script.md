@@ -54,7 +54,7 @@ dammit!"*
   `spirit/run`, a relay identity planted and an owner written as a relay is installed, a face domain
   (`spirit/state/face.json`), `spirit/server/script.js --relay` on a free port with DEBUG on. Never a live relay.
 - **Introspect, then throw garbage** (the box: *"1) introspect ... 2) then throw garbage"*): the relay's own api, as its
-  garbage list (`/DEBUG/spirit/relay/processor/garbageArguments.json`), each entry an ask's body `{ body: { <verb>: args } }`.
+  garbage list (`spirit/testicle/garbageArguments/script.js`, made from the relay's verb files), each entry an ask's body `{ body: { <verb>: args } }`.
 - **Every relay verb takes bad arguments** (the box: *"all servers (node and relay, or serveCommon) are tested by throwing
   malformed paths at them, and malformed, invalid arguments"*): every entry called by its verb's name, `spirit.relay.<verb>`, today's signed packet with no to (goal/G49.25), signed by the
   relay's owner, so it passes the door and reaches the verb, and again by a stranger, as anybody may send it; batches of
