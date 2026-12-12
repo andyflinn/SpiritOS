@@ -39,11 +39,11 @@ TREE_PLANT[JOB_FILLS] = '\'use strict\';\nvar T = window.spirit.requireScript(\'
 TREE_PLANT[JOB_DRAWS] = '\'use strict\';\nvar T = window.spirit.requireScript(\'spirit/element/oneShotJobElement/script.js\');\nmodule.exports = { create: function (host) { var b = document.createElement(\'button\'); b.textContent = \'Go\'; host.appendChild(b); return Promise.resolve(T).then(function (t) { return t.create(host, { app: \'spirit/app/cognitive/job/zzdraws/script.js\', widgets: {} }); }); } };\n';
 TREE_PLANT[JOB_ALONE] = '\'use strict\';\nmodule.exports = { create: function (host) { var d = document.createElement(\'div\'); d.textContent = \'my own form\'; host.appendChild(d); return { destroy: function () {} }; } };\n';
 
-const CM_TITLE = 'its CodeMirror stands in a text-view fill place: made in a bare host it keeps its own 300 px height';
-const CM_FILLS = 'spirit/element/zzCodeMirror/fills.js';
-const CM_BARE = 'spirit/element/zzCodeMirror/bare.js';
-TREE_PLANT[CM_FILLS] = '\'use strict\';\nvar M = window.spirit.requireScript(\'spirit/element/codeMirror.js\');\nmodule.exports = { create: function (host) { var place = document.createElement(\'div\'); place.className = \'text-view fill\'; host.appendChild(place); return Promise.resolve(M).then(function (m) { return m.create(place, { mode: \'read\', text: \'x\', path: \'x.json\' }); }); } };\n';
-TREE_PLANT[CM_BARE] = '\'use strict\';\nvar M = window.spirit.requireScript(\'spirit/element/codeMirror.js\');\nmodule.exports = { create: function (host) { var place = document.createElement(\'div\'); host.appendChild(place); return Promise.resolve(M).then(function (m) { return m.create(place, { mode: \'read\', text: \'x\', path: \'x.json\' }); }); } };\n';
+const CM_TITLE = 'it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one';
+const CM_VIA = 'spirit/element/zzCodeMirror/via.js';
+const CM_DIRECT = 'spirit/element/zzCodeMirror/direct.js';
+TREE_PLANT[CM_VIA] = '\'use strict\';\nvar M = window.spirit.requireScript(\'spirit/element/codeMirror.js\');\nmodule.exports = { create: function (host) { return Promise.resolve(M).then(function (m) { return m.create(host, { mode: \'read\', text: \'x\', path: \'x.json\' }); }); } };\n';
+TREE_PLANT[CM_DIRECT] = '\'use strict\';\nmodule.exports = { create: function (host) { var cm = window.CodeMirror(host, { value: \'x\', readOnly: true }); return { destroy: function () {} }; } };\n';
 
 let root = null, run = null;
 function lineOf(arg, check, env) {
@@ -107,13 +107,13 @@ test.run('a one-shot job app\'s element that draws a button of its own is red on
   const l = lineOf(JOB_DRAWS, JOB_OWN_TITLE);
   return (!!l && l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
-test.run('an element that makes its CodeMirror in a place of class text-view fill keeps the CodeMirror check green', 0.4, function () {
+test.run('an element that draws through the CodeMirror element keeps the CodeMirror check green', 0.4, function () {
   if (!run) return false;
-  const l = lineOf(CM_FILLS, CM_TITLE);
+  const l = lineOf(CM_VIA, CM_TITLE);
   return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
-test.run('an element that makes its CodeMirror in a bare div, which keeps its own 300 px height, is red on the CodeMirror check', 0.4, function () {
+test.run('an element that calls CodeMirror itself, window.CodeMirror(host, ...), is red on the CodeMirror check', 0.4, function () {
   if (!run) return false;
-  const l = lineOf(CM_BARE, CM_TITLE);
+  const l = lineOf(CM_DIRECT, CM_TITLE);
   return (!!l && l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });

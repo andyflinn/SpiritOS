@@ -54,3 +54,5 @@ goal/G43.5: `spirit/element/codeMirror.js`'s part of the element move. Its test 
   `spirit/shell/face.html` and `spirit/fs/fileSystem/script.js` (its one list of vendored folders) names the library's folder.
 
 The rest of the element move is the elementMove part of `spirit/test/script.md`.
+
+- **It takes all the room** (Andy, goal/G49.60: *"codeMirror is the exact type of element that ALWAYS should take all available space"*): it makes its own place of class `text-view fill` (shell.css, rule 16) in the host it is handed and draws CodeMirror there, so no caller wraps it and a bare host never leaves CodeMirror its own 300 px.

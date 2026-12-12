@@ -296,3 +296,16 @@ test.run('a view made in a hidden box is refreshed again when its box becomes vi
   delete S.win.IntersectionObserver; delete S.win.ResizeObserver;
   return (!!cm && watched.length > 0 && cm.refreshed > before) || false;
 }, test.limit.quick);
+
+test.run('it makes its own place of class text-view fill in the host it is handed, and draws CodeMirror in that place: a caller wraps nothing and the view takes all the room', 0.8, async function () {
+  if (!S.E) return false;
+  const placed = [];
+  const host = { id: 'host-fill', appendChild: function (e) { placed.push(e); return e; } };
+  const before = S.w.made.length;
+  await S.E.create(host, { mode: 'read', text: 'fills', path: 'fills.json' });
+  await settle();
+  const cm = S.w.made[S.w.made.length - 1];
+  const place = placed[0];
+  const named = !!place && /(^|\s)text-view(\s|$)/.test(String(place.className || '')) && /(^|\s)fill(\s|$)/.test(String(place.className || ''));
+  return (S.w.made.length === before + 1 && !!cm && placed.length === 1 && named && cm.host === place) || false;
+}, test.limit.quick);
