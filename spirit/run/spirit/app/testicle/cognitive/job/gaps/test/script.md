@@ -28,3 +28,5 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 ## The file is one scriptJson (goal/G49.60, issue 15)
 
 `complain` files into a `test/script.json` only if the file stays a `spirit.type.object.scriptJson`: planted with a fact that is no scriptFact (`reds` a word), a valid answer files nothing and the file stays as it was. The attempt note, which the job files beside a judgement, goes through the same check, so for such a file the failure is told in the job's progress and not noted in the file.
+
+A `test/script.json` that holds only an old `gaps` root is no `scriptJson`, so a run files nothing into it and leaves it as it was; the user presses Clear to be rid of it. The old test that such a script was judged and refilled is replaced by this one.

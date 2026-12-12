@@ -460,7 +460,7 @@ test.run('run with an empty script judges the scripts testicle has no current ro
   for (const s of others) await door('spirit.app.testicle.testicle.result', { script: s, suite: JOBFILE, test: TITLE, verified: true, severity: 0 });
   STAND.maxInFlight = 0;
   await runApp('');
-  const several = await until(function () { return askedAbout('DOCchanged').length >= 1 && askedAbout('DOColdshape').length >= 1; }, 60000);
+  const several = await until(function () { return askedAbout('DOCchanged').length >= 1; }, 60000);
   await settle();
   return (!!several && STAND.maxInFlight === 1) || false;
 }, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
@@ -475,10 +475,10 @@ test.run('run with an empty script judges again a script whose hash is stale: th
   const f = fieldOf('changed');
   return (!!got && !!f && f.hash === hashOf(Z + 'changed/script.js', N.node.run) && f.gaps[0].sentence !== 'an old gap') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('run with an empty script asks for a script whose file holds no cognitive object, only an old gaps root: it was never judged, and it is filed as the cognitive object, the old gaps not kept', 0.4, async function () {
-  const got = await filedGaps('oldshape', 2);
-  const f = fieldOf('oldshape');
-  return (askedAbout('DOColdshape').length >= 1 && !!got && !!f && f.gaps[0].sentence !== 'an old-shape gap') || false;
+test.run('run with an empty script files nothing into a script.json holding an old gaps root, which scriptJson does not hold: the file stays as it was, for the user to clear', 0.4, async function () {
+  await settle();
+  const j = jsonOf('oldshape');
+  return (!!j && !!j.gaps && Object.keys(j).length === 1 && fieldOf('oldshape') === undefined && JSON.stringify(j.gaps[OLDFIELD].gaps) === JSON.stringify([{ sentence: 'an old-shape gap', severity: 0.5 }])) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('scripts already judged do not use up the search answer: one that sorts after sixty judged ones is asked in the same run', 0.6, async function () {
   return !!(await until(function () { return askedAbout('DOCzzlast').length >= 1; }, 60000)) || false;
