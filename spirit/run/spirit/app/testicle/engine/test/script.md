@@ -486,3 +486,6 @@ Andy: *"the exposed side table needs a second verb spirit.app.testicle.exposed.s
 - The rows of a script are dropped with the script: no table of the database holds an entry of a deleted script.
 
 - Lab nodes (goal/G49.60, box v50, Andy: *"testicle has to make sure that publishData and the test processes do not compete for lab nodes"*): while the preference `labsHeld` is true, testicle starts no run, a press by hand waits and runs when it is false, and in auto the flagged suite starts when it is false; none is refused.
+
+- labsHeld is false at every start of the node (box v51).
+- Issue 11, the split, exposed first: `spirit/app/testicle/exposed/` with its own `script.js` and `test/script.js`, and the engine's source holds no SQL on the `exposed` table (the table's create, reads and writes live in the branch); the engine's own tests stay green around it.

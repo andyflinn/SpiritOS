@@ -1654,4 +1654,21 @@ test.run('while labsHeld is true testicle in auto starts nothing by itself, and 
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (quiet && !!ran) || false;
 }, test.limit.slow, { why: 'it holds the lab nodes in auto, changes a script, waits, lets go and waits for the run' });
+test.run('labsHeld is false again at every start of the node: a publishData that died holding the lab nodes cannot hold testicle for good', 0.9, async function () {
+  if (!s) return false;
+  const h = await hold(true);
+  if (h.status !== 200) return false;
+  for (const k of live) await stop(k);
+  live.length = 0;
+  const ok = await boot(); live.push(N.child);
+  if (!ok) return false;
+  const after = await call('spirit.app.testicle.preferences', {});
+  return (after.status === 200 && !!after.body && !!after.body.preferences && after.body.preferences.labsHeld === false) || false;
+}, test.limit.slow, { why: 'it holds the lab nodes, restarts the scratch node and reads the preferences' });
+const ENGINE_FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'engine', 'script.js');
+const ownSql = function (table) { let t = ''; try { t = fs.readFileSync(ENGINE_FILE, 'utf8'); } catch (e) { return null; } return new RegExp('(FROM|INTO|UPDATE|TABLE( IF NOT EXISTS)?|JOIN)\\s+' + table + '\\b', 'i').test(t); };
+test.run('the exposed table has a branch of its own: spirit/app/testicle/exposed with a script.js and a test/script.js, and the engine holds no SQL on it (issue 11)', 0.9, function () {
+  const dir = path.join(RUN, 'spirit', 'app', 'testicle', 'exposed');
+  return (fs.existsSync(path.join(dir, 'script.js')) && fs.existsSync(path.join(dir, 'test', 'script.js')) && ownSql('exposed') === false) || false;
+}, test.limit.quick);
 
