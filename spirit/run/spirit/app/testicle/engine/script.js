@@ -328,8 +328,11 @@ function sweep(when) {
   const mine = world && world.kid && world.kid.pid ? treeOf(world.kid.pid, pairs) : [];
   const beside = [];
   pairs.forEach(function (p) { if (p[1] === process.ppid && p[0] !== process.pid && records.some(function (r) { return r.pid === p[0]; })) beside.push.apply(beside, treeOf(p[0], pairs)); });
-  const spare = mine.concat(beside);
-  const spared = function (pid) { return pid === process.pid || pid === process.ppid || spare.indexOf(pid) !== -1; };
+  const above = [];
+  for (let at = process.pid, step = 0; step < 64; step += 1) { const up = pairs.filter(function (p) { return p[0] === at; })[0]; if (!up || !up[1] || above.indexOf(up[1]) !== -1) break; above.push(up[1]); at = up[1]; }
+  above.push(process.ppid);
+  const spare = mine.concat(beside, above);
+  const spared = function (pid) { return pid === process.pid || spare.indexOf(pid) !== -1; };
   let pids = [];
   records.forEach(function (r) {
     if (r.pid && spared(r.pid)) return;
