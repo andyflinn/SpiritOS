@@ -167,7 +167,7 @@ shows a prettily decorated test/script.md in spirit.element.mdViewer"*; the docu
 
 A button with no icon; a view that stops short of its box, a gap left under it.
 
-goal/G49.65 (box v44), the Cognitive tab: a file search panel showing `test/script.json` files and no other file; a click on one opens a closable tab "🧠 script-folder-name" with a table, one row per gap of the newest run (severity, confidence, the gap, the quote); an older run's gaps are not shown.
+goal/G49.65 (box v44), the Cognitive tab: a file search panel showing `test/script.json` files and no other file; a click on one opens a closable tab "🧠 script-folder-name" with a table, one row per gap of the file's `cognitive` object (severity, confidence, the gap, the quote); there is one object, no older run.
 
 - The panel's second switch is scriptJson, off at the start; one press sets it true at the node and leaves interactive as it was (goal/G49.60).
 
