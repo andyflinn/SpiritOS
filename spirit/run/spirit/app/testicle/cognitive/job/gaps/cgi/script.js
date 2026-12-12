@@ -182,6 +182,7 @@ function under(value) {
   ['documentationJudged', 'documentationAttempt'].forEach(function (key) {
     if (key in value) { if (!(key in gaps)) gaps[key] = value[key]; delete value[key]; }
   });
+  if (gaps.documentationJudged && Array.isArray(gaps.documentationJudged.runs)) gaps.documentationJudged.runs.forEach(function (run) { if (run && typeof run === 'object') delete run.prompt; });
   value.gaps = gaps;
   return value;
 }
@@ -235,10 +236,6 @@ function gapsOf(text) {
   return order.map(function (sentence, at) { return { gap: kept[sentence], at: at }; }).sort(function (x, y) { return y.gap.confidence - x.gap.confidence || x.at - y.at; }).map(function (x) { return x.gap; });
 }
 
-function promptOf() {
-  return JSON.parse(fs.readFileSync(path.join(RUN, JOB_FILE), 'utf8')).prompt;
-}
-
 function complain(args) {
   try { return complained(args); } finally { heard[String(args && args.script)] = Date.now(); }
 }
@@ -254,7 +251,7 @@ function complained(args) {
   try {
     const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
-    const run = { script: args.script, hash: hashOf(args.script), head: answer.head, prompt: promptOf(), gaps: gaps };
+    const run = { script: args.script, hash: hashOf(args.script), head: answer.head, gaps: gaps };
     here.value.gaps[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
     delete here.value.gaps.documentationAttempt;
     fs.mkdirSync(path.dirname(here.file), { recursive: true });
