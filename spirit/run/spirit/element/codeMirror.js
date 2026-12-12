@@ -17,6 +17,7 @@
     var mode = modeOf(o.path);
     return Promise.resolve(window.CodeMirror).then(function (CodeMirror) {
       if (typeof CodeMirror !== 'function') throw new Error('CodeMirror is not on this page');
+      if (host && host.classList) host.classList.add('fill');
       var cm = CodeMirror(host, {
         value: String(o.text == null ? '' : o.text),
         readOnly: !editing,
