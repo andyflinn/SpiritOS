@@ -1070,6 +1070,13 @@ test.run('pressing the run icon opens a panel in the left pane holding two row f
   if (!(await T('pressIcon("🏃‍♂️")'))) return false;
   return !!(await waitFor('leftForms() === 2', 10000)) || false;
 }, test.limit.slow, { why: 'it presses the icon and waits for the panel' });
+test.run('the run panel as drawn: the button of the one gaps job named Gaps beside Run all, and no dropdown, no select, no field to choose a job or a script (Andy: "A BUTTON TO RUN A SPECIFIC JOB")', 0.9, async function () {
+  if (!face()) return false;
+  if (!(await T('pressIcon("🏃‍♂️")'))) return false;
+  if (!(await waitFor('leftForms() === 2', 10000))) return false;
+  const r = await c.evaluate('(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return e.getClientRects().length > 0; }; var q = function (sel) { return Array.prototype.slice.call(l.querySelectorAll(sel)).filter(seen); }; var words = q("button").map(function (b) { return String(b.innerText || b.textContent || "").trim(); }); return { fields: q("select, input, textarea, [role=combobox], [role=listbox], [class*=dropdown], [class*=search]").length, words: words, text: String(l.innerText || "") }; }())');
+  return (!!r && r.fields === 0 && r.words.indexOf('Run') !== -1 && r.words.indexOf('Run all') !== -1 && r.text.indexOf('Gaps') !== -1 && r.text.indexOf('Doc staleness') === -1 && r.text.indexOf('choose a script') === -1) || false;
+}, test.limit.slow, { why: 'it presses the icon and reads the panel' });
 test.run('pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file', 0.4, async function () {
   if (!face()) return false;
   if (!(await T('pressIcon("📖")'))) return false;

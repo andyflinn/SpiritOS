@@ -182,3 +182,5 @@ Andy: *"in testicle ui where the runAll button is"*, *"must only appear in manua
 - The first press disarms after ten seconds: a press after them only arms again.
 
 - Clear generated info is a rowForm like the rows above it (Andy: *"forget how to make a fucking rowForm?"*): the panel has three `shell-row-form` rows with it in manual, its button inside the form, with an icon and a line of words.
+
+- The run panel as drawn (Andy: *"IF THE SPEC SAYS: A BUTTON TO RUN A SPECIFIC JOB, WHY ON MOTHERFUCKING EARTH WOULD A DROPDOWN BE ALLOWED?"*): the button Run of the job named Gaps beside Run all, and not one select, input, textarea, combobox or search field in the pane, nothing saying choose a script, no Doc staleness.
