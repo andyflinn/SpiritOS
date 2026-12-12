@@ -1477,3 +1477,65 @@ test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no cha
   await idle(30000);
   return (stayed && !!owed) || false;
 }, test.limit.long, { why: 'it plants the runners, writes a test json, waits, then changes a script and waits for the runs' });
+test.run('scriptJson.clear.json sits beside runAll.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'scriptJson.clear.json'), 'utf8'));
+    return (typeof d.description === 'string' && d.description.length > 0 && JSON.stringify(d.request || {}) === '{}') || false;
+  } catch (e) { return false; }
+}, test.limit.quick);
+test.run('testicle declares scriptJson.clear among its verbs, beside runAll', 0.4, function () {
+  let m = null; try { m = require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { m = null; }
+  return (!!m && Array.isArray(m.verbs) && m.verbs.indexOf('scriptJson.clear') !== -1 && m.verbs.indexOf('runAll') !== -1) || false;
+}, test.limit.quick);
+const CLEARED = T + 'test/script.json', CLEAREDBR = T + 'browser/test/script.json';
+const planted = function (rel) { try { return JSON.parse(fs.readFileSync(abs(rel), 'utf8')); } catch (e) { return undefined; } };
+let cleared = null;
+test.run('scriptJson.clear keeps the spec root of every test/script.json and drops all else it holds, fact, cognitive and an old gaps root; a file with no spec root is deleted', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  put(CLEARED, JSON.stringify({ spec: { title: 'zz spec', paragraph: 'kept' }, fact: { exposed: ['spirit.fs.loadFile'] }, cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: [] }, gaps: { documentationJudged: { hash: 'old' } }, other: 'zz' }));
+  put(CLEAREDBR, JSON.stringify({ fact: { exposed: ['zz'] }, cognitive: { job: 'j' } }));
+  const r = await ask('scriptJson.clear', {});
+  cleared = r;
+  return (r.status === 200 && JSON.stringify(planted(CLEARED)) === JSON.stringify({ spec: { title: 'zz spec', paragraph: 'kept' } }) && !fs.existsSync(abs(CLEAREDBR))) || false;
+}, test.limit.slow, { why: 'it waits for a quiet testicle and clears' });
+test.run('scriptJson.clear takes no argument and answers {}', 0.4, function () {
+  return (!!cleared && cleared.status === 200 && JSON.stringify(cleared.body) === '{}') || false;
+}, test.limit.quick);
+test.run('scriptJson.clear flags no suite and owes no classification: the script rows and suite rows are as they were, and in auto no run starts for a quarter minute after it', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(60000);
+  put(CLEARED, JSON.stringify({ spec: { title: 'zz spec' }, fact: { exposed: ['zz'] }, cognitive: { job: 'j' } }));
+  await sleep(3000);
+  await idle(60000);
+  const before = tables();
+  const from = runlog().length;
+  const r = await ask('scriptJson.clear', {});
+  await sleep(12000);
+  const after = tables();
+  const rows = function (t) { return JSON.stringify([t.script.map(function (x) { return [x.name, x.hash, x.reClassify]; }), t.suite.map(function (x) { return [x.script, x.suite, x.test]; })]); };
+  const quiet = starts(from).length === 0;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  return (r.status === 200 && quiet && rows(before) === rows(after)) || false;
+}, test.limit.long, { why: 'it clears in auto and waits to see whether anything is owed' });
+test.run('scriptJson.clear leaves a classification run in flight as it is: that run ends by itself and the classifier\'s answer is kept', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(30000);
+  say(CLS, { wait: 6000 });
+  const from = runlog().length;
+  touch(BR);
+  const began = await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000);
+  if (!began) { say(CLS, {}); return false; }
+  const k = startOf(CLS, from)[0];
+  const cl = await ask('scriptJson.clear', {});
+  const ended = await until(function () { return Promise.resolve(!!endOf(k)); }, 20000);
+  const e = endOf(k);
+  const kept = !!(await until(function () { const r = scriptRow(tables(), BR); return Promise.resolve(!!r && !yes(r.reClassify)); }, 15000));
+  say(CLS, {});
+  await idle(30000);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  return (!!began && !!ended && !!e && e.at - k.at >= 5000 && kept && cl.status === 200) || false;
+}, test.limit.slow, { why: 'it clears during a slow classification and waits for its end' });

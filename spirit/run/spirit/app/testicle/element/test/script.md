@@ -172,3 +172,11 @@ goal/G49.65 (box v44), the Cognitive tab: a file search panel showing `test/scri
 - The panel's second switch is scriptJson, off at the start; one press sets it true at the node and leaves interactive as it was (goal/G49.60).
 
 - The two views of a script.json fill their pane (Andy, goal/G49.60: *"the script.json tabs don't fill up their container"*): the 🧠 folder tab's content and the 📖 branch folder tab's CodeMirror reach the pane's bottom and right edge, within 2 px, as the Test, Document and Source tabs do.
+
+## Clear generated info (goal/G49.60, box v46)
+
+Andy: *"in testicle ui where the runAll button is"*, *"must only appear in manual mode"*, two presses.
+
+- The run panel (the 🏃‍♂️ icon) holds a button Clear generated info in manual mode, and none in auto.
+- One press clears nothing: it arms the button, its words change; a second press within ten seconds has the node clear (`scriptJson.clear`): every `test/script.json` keeps only its spec root.
+- The first press disarms after ten seconds: a press after them only arms again.

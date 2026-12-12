@@ -1097,6 +1097,59 @@ test.run('the 📖 tab of a branch folder fills its pane: the CodeMirror of test
   await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r; }); }, 10000);
   return (await fills()) && (await paneFills());
 }, test.limit.slow, { why: 'it waits for CodeMirror and measures it' });
+const CLEARBTN = '(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0; }; var bs = Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen); var b = bs.filter(function (x) { return /clear generated info/i.test(String(x.innerText || x.textContent || "")); })[0]; if (!b) return null; window.__zzClear = b; return String(b.innerText || b.textContent || "").trim(); }())';
+const CLEARCLICK = '(function () { var b = window.__zzClear; var l = window.__t.left(); if (!b || !b.isConnected) { b = l ? Array.prototype.slice.call(l.querySelectorAll("button")).filter(function (x) { return /clear/i.test(String(x.innerText || x.textContent || "")); })[0] : null; } if (!b) return false; b.click(); return true; }())';
+const clearFile = function () { return path.join(s.run, 'spirit', 'fs', 'test', 'script.json'); };
+const plantFile = function () { fs.writeFileSync(clearFile(), JSON.stringify({ spec: { title: 'zz spec' }, fact: { exposed: ['zz'] }, cognitive: { job: 'j' } })); };
+const fileNow = function () { try { return fs.readFileSync(clearFile(), 'utf8'); } catch (e) { return null; } };
+let runPanel = false;
+test.run('in manual, the run panel holds a button Clear generated info beside the runAll form, in the same panel', 0.6, async function () {
+  if (!face()) return false;
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  if (!(await T('pressIcon("🏃‍♂️")'))) return false;
+  runPanel = !!(await waitFor('leftForms() === 2', 10000));
+  if (!runPanel) return false;
+  const ok = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it opens the run panel and waits for the button' });
+let armedText = null;
+test.run('one press of Clear generated info clears nothing: the files are as they were, and the button says it is armed, its words changed', 0.6, async function () {
+  if (!runPanel) return false;
+  plantFile();
+  const was = fileNow();
+  const before = await c.evaluate(CLEARBTN);
+  if (!(await c.evaluate(CLEARCLICK))) return false;
+  await sleep(2500);
+  armedText = await c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())');
+  return (fileNow() === was && !!armedText && armedText !== before) || false;
+}, test.limit.slow, { why: 'it presses once and looks at the files and the button' });
+test.run('a second press within the ten seconds clears: the file keeps only its spec root', 0.6, async function () {
+  if (!armedText) return false;
+  if (!(await c.evaluate(CLEARCLICK))) return false;
+  const ok = await until(function () { return Promise.resolve(fileNow() === JSON.stringify({ spec: { title: 'zz spec' } })); }, 10000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it presses again and waits for the node to clear' });
+test.run('the first press disarms after ten seconds: a press after them only arms again and clears nothing', 0.6, async function () {
+  if (!runPanel) return false;
+  await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
+  plantFile();
+  const was = fileNow();
+  const before = await c.evaluate(CLEARBTN);
+  await c.evaluate(CLEARCLICK);
+  await sleep(11500);
+  const back = await c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())');
+  await c.evaluate(CLEARCLICK);
+  await sleep(2500);
+  return (!!before && back === before && fileNow() === was) || false;
+}, test.limit.long, { why: 'it arms, waits out the ten seconds and presses once more' });
+test.run('in auto the run panel shows no Clear generated info button, and in manual it is back', 0.6, async function () {
+  if (!runPanel) return false;
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  const gone = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return r === null; }); }, 10000);
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  const back = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
+  return (!!gone && !!back) || false;
+}, test.limit.slow, { why: 'it switches to auto and back and looks at the panel' });
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!face()) return false;
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');

@@ -460,3 +460,11 @@ Andy: *"ALL FUCKING FIX"*, after testicle ran without end because the classifier
 ## One preferences object (goal/G49.60)
 
 Andy: *"change the motherfucking preference verb to one fucking object (spirit.type.object.testiclePreferences)"*. The verb `preferences` takes `{preferences: {…}}` and answers `{preferences: {interactive, scriptJson}}`: `scriptJson` is false by default, set and answered like `interactive`, a name the object does not hold or a value of the wrong type is refused and nothing changes. Every call here sets `interactive` through that object.
+
+## Clear generated info (goal/G49.60, box v46)
+
+Andy: *"give me an arming button to delete ALL fucking script.json files"*, then *"a clear-generated-info button"* that keeps the spec. Its verb is `scriptJson.clear` (named in the box as one of the three verb changes of the item), declared in its own `scriptJson.clear.json` beside `runAll.json`, no argument, answering `{}`, kept to its caller by the standard call and grant rules, no check of its own.
+
+- Every `test/script.json` keeps its `spec` root and loses all else it holds (`fact`, `cognitive`, an old `gaps` root, anything else); a file with no `spec` root has nothing left and is deleted.
+- It touches only the files: no suite is flagged, no script is owed a classification it was not owed, so in auto no run starts for it.
+- It never gets in the classifier's way: a classification run in flight ends by itself and its answer is kept.
