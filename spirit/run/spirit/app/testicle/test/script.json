@@ -274,8 +274,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/script.js",
-      "hash": "bcd73dfd0338f36cd9c6bf0dd5f157bdc395732d3225701cd060d4854f559358",
-      "size": 678
+      "hash": "0efd59b6f5ab667371c611d8f5450dc4f7bfcdf4760ae4b6fff095acaa600c0f",
+      "size": 672
     },
     "exposed": []
   }
