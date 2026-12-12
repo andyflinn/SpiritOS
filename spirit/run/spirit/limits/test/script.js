@@ -115,3 +115,6 @@ test.run('membersFor answers null with no RAM figure, and never a negative count
   if (typeof L.membersFor !== 'function') return false;
   return (L.membersFor(0, 10) === null && L.membersFor(undefined, 10) === null && L.membersFor(10, 20) === 0) || false;
 }, test.limit.quick);
+test.run('MAX_LAB_NODES is a whole number above zero, the most lab nodes testicle holds at once', 0.4, function () {
+  return (Number.isInteger(L.MAX_LAB_NODES) && L.MAX_LAB_NODES >= 1) || false;
+}, test.limit.quick);

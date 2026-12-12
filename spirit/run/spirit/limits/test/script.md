@@ -30,3 +30,7 @@ too generous); a byte cap measured in characters; an answer cut instead of refus
   every member at full blast, its idle cost plus `3 x STREAM_BACKLOG_MAX` (Andy: *"the relay must assume all members running
   full blast to compute how many members it allows"*); `idleMembersFor` at its idle cost alone; null with no RAM figure, never
   negative.
+
+## MAX_LAB_NODES (goal/G49.60, issue 13)
+
+The most lab nodes testicle holds at once: a whole number above zero, one number in this script. `spirit.type.object.lab` refuses a list of more slots than this number.
