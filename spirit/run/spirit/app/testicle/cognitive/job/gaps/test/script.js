@@ -25,6 +25,10 @@ test.run('its folder is a cgi app and a branch: cgi/script.js, script.js, client
   return (has(p.cgi) && has(p.script) && has(p.client) && has(p.manifest) && has(p.face) && !has(p.server) &&
     SPIRIT.isAppPath(DIR, has, read) === true && SPIRIT.isBranchPath(DIR, has) === true) || false;
 }, test.limit.quick);
+test.run('its manifest names the job Gaps, as Andy says it: the Run panel shows Gaps, never Doc staleness', 0.6, function () {
+  const j = json(DIR + '/manifest.json');
+  return (!!j && j.label === 'Gaps') || false;
+}, test.limit.quick);
 test.run('its script.js declares the verbs run and complain, and no other', 0.4, function () {
   let m = null; try { m = require(path.join(RUN, DIR, 'script.js')); } catch (e) { m = null; }
   return (!!m && JSON.stringify(m.verbs) === '["run","complain"]') || false;

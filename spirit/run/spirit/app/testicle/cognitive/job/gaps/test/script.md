@@ -20,3 +20,5 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 - `spirit.job.cancel` on the job's own id, `spirit.app.testicle.cognitive.job.gaps`, ends its loop over the scripts (Andy, goal/G49.60: *"no way to turn it off"*): of four scripts owed, a request already out may answer, but the model is asked for at most one more.
 
 - Its run.json marks script optional with a trailing ? on the type (as testicle/run.json does), so the Run panel draws a button alone and no dropdown (Andy: *"testicle fucking well knows that it should only start spirit.app.testicle.cognitive.job.gaps"*).
+
+- Its manifest label is `Gaps` (Andy: *"IT's MOTHERFUCKING G.A.P.S"*), the word the Run panel shows.
