@@ -239,7 +239,7 @@ test.run('the detail loads changeAppIcon.js and changeAppLabel.js', 0.2, async f
 }, test.limit.quick);
 test.run('the DEBUG row comes right after the Deactivate row', 0.2, async function () {
   if (detail !== true) return false;
-  return (await until(function () { return order().then(function (o) { const a = o.findIndex(function (t) { return /Deactivate/.test(t); }); return a !== -1 && /DEBUG/.test(o[a + 1] || ''); }); }, 10000)) ? true : false;
+  return (await until(function () { return order().then(function (o) { const a = o.findIndex(function (t) { return /Deactivate/.test(t); }); return a !== -1 && /\bDEBUG/.test(o[a + 1] || ''); }); }, 10000)) ? true : false;
 }, test.limit.quick);
 
 test.run('every row of the detail carries its own 1em above it', 0.2, async function () {

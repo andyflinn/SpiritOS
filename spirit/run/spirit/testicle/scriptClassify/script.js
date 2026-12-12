@@ -147,7 +147,7 @@ async function loadOnPage(rel) {
     w.page = await chromePage(findChrome());
     if (!w.page || w.page.error) { w.page = null; return { err: true, tool: true }; }
   }
-  await w.page.send('Page.navigate', { url: w.node.base + '/DEBUG/spirit/test/' + BARE });
+  await w.page.send('Page.navigate', { url: w.node.base + '/spirit/test/' + BARE });
   const ready = await until(function () { return w.page.evaluate('!!(window.spirit && typeof window.spirit.requireScript === "function")').then(Boolean); }, WAIT);
   if (!ready) return { err: true, tool: true };
   await w.page.evaluate('window.scriptToClassify = ' + JSON.stringify(rel));

@@ -12,7 +12,7 @@
 // exclusive, both can be off, but only one of them can be active at once. so [Current Goal only] is the only filter On by
 // default, and it MUST show the current goal when the page opens."): the Desk page opened in the home page's app area, on a
 // desk that is a stand-in answering the reads, with nothing on the stream. Opened by ./desk.js at
-// /DEBUG/spirit/app/desk/element/desk/test/desk-opened.html. The filter buttons are the search element's own, read as it draws them.
+// /spirit/app/desk/element/desk/test/desk-opened.html. The filter buttons are the search element's own, read as it draws them.
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function rowOf(id, goal, title) { return { key: id, label: JSON.stringify({ id: id, goal: goal, title: title, status: 'running', buttons: [], blocking: goal ? [goal] : [], blocked: [], verified: 'none', asks: 0, alert: false, with: '', names: {} }) }; }
 var CURRENT = [rowOf('goal/G9', '', 'The current goal'), rowOf('goal/G9.1', 'goal/G9', 'An open item')];

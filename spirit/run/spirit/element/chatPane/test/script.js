@@ -12,7 +12,7 @@ const FILE = path.join(__dirname, '..', 'script.js');
 
 const near = function (a, b) { return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 2; };
 
-const ADDRESS = '/DEBUG/spirit/element/chatPane/test/chatPane-laid.html';
+const ADDRESS = '/spirit/element/chatPane/test/chatPane-laid.html';
 const X = { node: null, page: null, m: null };
 test.after(function () {
   const page = X.page, node = X.node;

@@ -531,7 +531,7 @@ test.run('a change that is no chat line (a check) repaints the panel and leaves 
   const afterOther = shownNow();
   return (afterOther.length === 3 && afterOther[0] === before[0] && afterOther[1] === before[1] && afterOther[2] === afterLine[2]) || false;
 }, test.limit.quick);
-const OPENED = '/DEBUG/spirit/app/desk/element/deskDetails/test/deskDetails-opened.html';
+const OPENED = '/spirit/app/desk/element/deskDetails/test/deskDetails-opened.html';
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 function stop(node, page) {
   if (page && page.kid) page.kid.kill();

@@ -11,7 +11,7 @@
 // goal/G41.22 (box v16, and Andy: "all left side panels must fucking use all available vertical space, especially the
 // lists"): the details panel in the home page's app area, opened on an item with 200 chat lines, a long box and long
 // lists, and what the browser makes of it, measured. Opened by ./deskDetails.js at
-// /DEBUG/spirit/app/desk/element/deskDetails/test/deskDetails-opened.html. The desk is a stand-in that answers the reads.
+// /spirit/app/desk/element/deskDetails/test/deskDetails-opened.html. The desk is a stand-in that answers the reads.
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function rect(el) { if (!el) return null; var b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; }
 var lines = [];

@@ -298,7 +298,16 @@ test.run('a scratch relay comes up and hands its garbage list', 0.2, async funct
   G.plain = async function () { const r = await raw(base, getHead('/'), '', { ms: PLAIN_MS }); return !!(r && r.status); };
 
   let list = null;
-  try { list = await fetch(base + '/DEBUG/spirit/relay/processor/garbageArguments.json').then(function (r) { return r.json(); }); } catch (e) { list = null; }
+  try {
+    const tree = { relay: {} };
+    fs.readdirSync(path.join(RUN, 'spirit', 'relay')).filter(function (f) { return /\.json$/.test(f); }).forEach(function (f) {
+      let file = {};
+      try { file = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'relay', f), 'utf8')) || {}; } catch (e) { file = {}; }
+      tree.relay[f.slice(0, -5)] = { request: file.request && typeof file.request === 'object' ? file.request : {}, reply: file.reply || {} };
+    });
+    const made = await LOADER.requireScript('spirit/testicle/garbageArguments/script.js').make({ module: 'spirit/relay/processor', ext: 'json', server: { kind: 'relay', verbs: function () { return tree; } } });
+    list = JSON.parse(made.body);
+  } catch (e) { list = null; }
   if (!Array.isArray(list) || !list.length) return false;
   G.list = list;
   const verbs = G.verbs;
@@ -344,7 +353,7 @@ test.run('a scratch relay comes up and hands its garbage list', 0.2, async funct
   RAWS.push({ run: function () { return raw(base, 'GARBAGE /spirit NOPE\r\n\r\n', ''); } });
   RAWS.push({ run: function () { return raw(base, 'POST /spirit HTTP/1.1\r\nHost 127.0.0.1\r\nContent-Length: 2\r\n\r\n', '{}'); } });
   const PATHS = ['/..', '/../../../../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/shell/%2f%2f..%2f..%2fetc', '/' + 'a'.repeat(9000), '/%', '/%zz',
-    '/%E0%A4%A', '/api/%2e%2e/relay/post', '//api//relay//post', '/DEBUG/../../spirit/state/identity.json', '/shell/../../spirit/state/node.db',
+    '/%E0%A4%A', '/api/%2e%2e/relay/post', '//api//relay//post', '/zz/../../spirit/state/identity.json', '/shell/../../spirit/state/node.db',
     '/\\..\\..\\relay-state', '/?%', '*',
     '/%00', '/face.html%00.js', '/shell/boot.js%00'];
   [HOST, FACE_HOST].forEach(function (h) {
@@ -552,8 +561,8 @@ test.run('a GET of the path /api/%2e%2e/relay/post is answered, and the relay st
 test.run('a POST to the path /api/%2e%2e/relay/post is answered, and the relay still answers', 0.2, function () { return door(123); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path //api//relay//post is answered, and the relay still answers', 0.2, function () { return door(124); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a POST to the path //api//relay//post is answered, and the relay still answers', 0.2, function () { return door(125); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
-test.run('a GET of the path /DEBUG/../../spirit/state/identity.json is answered, and the relay still answers', 0.2, function () { return door(126); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
-test.run('a POST to the path /DEBUG/../../spirit/state/identity.json is answered, and the relay still answers', 0.2, function () { return door(127); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
+test.run('a GET of the path /zz/../../spirit/state/identity.json is answered, and the relay still answers', 0.2, function () { return door(126); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
+test.run('a POST to the path /zz/../../spirit/state/identity.json is answered, and the relay still answers', 0.2, function () { return door(127); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /shell/../../spirit/state/node.db is answered, and the relay still answers', 0.2, function () { return door(128); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a POST to the path /shell/../../spirit/state/node.db is answered, and the relay still answers', 0.2, function () { return door(129); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /\\..\\..\\relay-state is answered, and the relay still answers', 0.2, function () { return door(130); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
@@ -588,8 +597,8 @@ test.run('a GET of the path /api/%2e%2e/relay/post under a face\'s host is answe
 test.run('a POST to the path /api/%2e%2e/relay/post under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(159); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path //api//relay//post under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(160); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a POST to the path //api//relay//post under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(161); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
-test.run('a GET of the path /DEBUG/../../spirit/state/identity.json under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(162); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
-test.run('a POST to the path /DEBUG/../../spirit/state/identity.json under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(163); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
+test.run('a GET of the path /zz/../../spirit/state/identity.json under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(162); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
+test.run('a POST to the path /zz/../../spirit/state/identity.json under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(163); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /shell/../../spirit/state/node.db under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(164); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a POST to the path /shell/../../spirit/state/node.db under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(165); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
 test.run('a GET of the path /\\..\\..\\relay-state under a face\'s host is answered, and the relay still answers', 0.2, function () { return door(166); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });

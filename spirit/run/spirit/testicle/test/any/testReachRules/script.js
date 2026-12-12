@@ -25,7 +25,7 @@ if (underTest(arg.replace(/\\/g, '/'))) return;
 function production(rel) {
   return /\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel);
 }
-function excepted(rel) { return rel === 'spirit/DEBUG/script.js' || rel.indexOf('spirit/DEBUG/') === 0; }
+function excepted(rel) { return false; }
 
 function code(src) {
   let out = '';
@@ -82,7 +82,7 @@ function read() {
     files = execFileSync('git', ['ls-files', '--', '.'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean)
       .filter(function (f) { return production(f) && fs.existsSync(path.join(RUN, f)); });
   }
-  judged = files.filter(function (f) { return !excepted(f); });
+  judged = files;
   return judged;
 }
 if (!arg) {

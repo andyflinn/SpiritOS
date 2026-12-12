@@ -4,7 +4,7 @@ require('../../script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
 
 const DEPTH = 64;
-const EXTRA = 'noSuchArgumentFromDEBUG';
+const EXTRA = 'noSuchArgumentFromGarbage';
 const KINDS = ['string', 'number', 'boolean', 'null', 'object', 'array', 'missing'];
 const VALUE = { string: 'garbage', number: 12345, boolean: true, null: null, object: { x: 'garbage' }, array: [1, 2, 3] };
 const SIZES = [0, 1, 100, Math.floor(limits.PAYLOAD_MAX * 3 / 4)];
@@ -53,7 +53,7 @@ function garbageFor(request) {
     'garbage',
     12345,
     [1, 2, 3],
-    { noSuchArgumentFromDEBUG: 1 },
+    { noSuchArgumentFromGarbage: 1 },
   ];
   if (!keys.length) return out;
   const own = keys.map(function (k) { return kindOf(request[k]); });

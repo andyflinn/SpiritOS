@@ -11,7 +11,7 @@ const FILE = path.join(__dirname, '..', 'script.js');
 
 function square(b, side) { return !!b && Math.abs(b.w - side) <= 0.5 && Math.abs(b.h - side) <= 0.5; }
 
-const ADDRESS = '/DEBUG/spirit/element/icon/test/icon-sized.html';
+const ADDRESS = '/spirit/element/icon/test/icon-sized.html';
 const W = {};
 let m = null;
 let tol;

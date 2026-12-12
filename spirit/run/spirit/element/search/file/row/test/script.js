@@ -218,7 +218,7 @@ test.run('a scratch node comes up with its DEBUG on, and Chrome opens the words 
   del = function (rel) { fs.rmSync(path.join(node.root, 'spirit', 'run', rel), { force: true }); };
   const p = node.up && node.debug ? await H.chromePage(chrome) : null;
   if (p && !p.error) page = p; else { if (p && p.kid) page = p; return false; }
-  await page.send('Page.navigate', { url: node.base + '/DEBUG/spirit/element/search/file/row/test/row-words.html' });
+  await page.send('Page.navigate', { url: node.base + '/spirit/element/search/file/row/test/row-words.html' });
   await H.until(function () { return page.evaluate('typeof window.ready === "function" && !!window.spirit').then(Boolean); }, H.WAIT);
   await page.evaluate('window.ready()');
   await page.evaluate('Promise.all([window.spirit.requireScript("spirit/app/script.js"), window.spirit.requireScript("spirit/contact/script.js")]).then(function () { return true; }, function () { return false; })');

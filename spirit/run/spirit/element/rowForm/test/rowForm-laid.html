@@ -14,7 +14,7 @@
 // takes the (top-) left position", "the last element is always a button that is positioned at the (bottom-) right",
 // "between the icon and the button is a span, into which the form elements can be dropped."): rowForms in containers of
 // stated widths, and a probabilitySearch beside them, and what the browser makes of them, measured. Opened by
-// ./script.js at /DEBUG/spirit/element/rowForm/test/rowForm-laid.html.
+// ./script.js at /spirit/element/rowForm/test/rowForm-laid.html.
 window.laid = function () {
   return Promise.all([spirit.requireScript('spirit/element/rowForm/script.js').catch(function () { return null; }), spirit.requireScript('spirit/element/search/script.js').catch(function () { return null; })]).then(function (got) {
     // goal/G49.23: what spirit.requireScript handed back, no spirit.required.

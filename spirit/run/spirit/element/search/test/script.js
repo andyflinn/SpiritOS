@@ -1310,7 +1310,7 @@ async function bubblePart() {
 
   const same =function (a, b) { return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 0.5; };
 
-  const ADDRESS = '/DEBUG/spirit/element/search/test/search-bubble-laid.html';
+  const ADDRESS = '/spirit/element/search/test/search-bubble-laid.html';
   let chrome, node, page, s, m, rPane, rDrop;
   test.run('Chrome is on this machine', 0.2, function () {
     chrome = H.findChrome();

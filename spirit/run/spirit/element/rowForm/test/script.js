@@ -14,7 +14,7 @@ const SEARCH = path.join(__dirname, '..', '..', 'probabilitySearch.js');
 const near = function (a, b, t) { return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= (t || 1); };
 const clear = function (c) { return c === 'transparent' || /^rgba\(\s*0,\s*0,\s*0,\s*0\s*\)$/.test(String(c)); };
 
-const ADDRESS = '/DEBUG/spirit/element/rowForm/test/rowForm-laid.html';
+const ADDRESS = '/spirit/element/rowForm/test/rowForm-laid.html';
 const W = {};
 let m = null;
 let one, wr, shared, css, rule, ps, tops, t1, t2, sp;

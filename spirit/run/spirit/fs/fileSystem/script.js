@@ -53,8 +53,8 @@ function isCoreFile(canonical) {
 }
 const SIDECAR_SUFFIX = '.sidecar.json';
 
-const UNSERVABLE_FILES = ['spirit/fs/fileSystem/script.js', 'spirit/fs/server/script.js', 'spirit/job/engine/script.js', 'spirit/server/script.js', 'spirit/relay/configHelper/script.js', 'spirit/relay/processor/script.js', 'spirit/contact/hub/script.js', 'spirit/relayAuth/script.js', 'spirit/DEBUG/script.js'].map(function (p) { return p.toLowerCase(); });
-const UNSERVABLE_FOLDERS = ['spirit/DEBUG/', 'spirit/state/', 'spirit/server/'].map(function (p) { return p.toLowerCase(); });
+const UNSERVABLE_FILES = ['spirit/fs/fileSystem/script.js', 'spirit/fs/server/script.js', 'spirit/job/engine/script.js', 'spirit/server/script.js', 'spirit/relay/configHelper/script.js', 'spirit/relay/processor/script.js', 'spirit/contact/hub/script.js', 'spirit/relayAuth/script.js'].map(function (p) { return p.toLowerCase(); });
+const UNSERVABLE_FOLDERS = ['spirit/state/', 'spirit/server/'].map(function (p) { return p.toLowerCase(); });
 const SHARED_DESCRIPTION = /^spirit\/server\/app\/verbs\/[^/]+$/;
 const APP_SERVER_FOLDER = /^spirit\/app\/[^/]+\/server\//;
 const BRANCH_SERVER_FOLDER = /^spirit\/[^/]+\/server\//;

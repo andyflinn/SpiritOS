@@ -370,7 +370,7 @@ const noF1 = function () { return !F1.o; };
 test.run('the List draws its filter buttons', 0.2, async function () {
   if (!(await bootPage(F1, true))) return false;
   const page = F1.page;
-  await page.send('Page.navigate', { url: F1.node.base + '/DEBUG/spirit/app/desk/element/desk/test/desk-opened.html' });
+  await page.send('Page.navigate', { url: F1.node.base + '/spirit/app/desk/element/desk/test/desk-opened.html' });
   await H.until(function () { return page.evaluate('typeof window.opened === "function" && !!window.spirit').then(Boolean); }, H.WAIT);
   const o = await read1('window.opened()');
   if (o.found === true) F1.o = o;

@@ -18,7 +18,7 @@ function useScript(a) {
   full = '';
   for (const p of [path.resolve(a), path.join(RUN, a), path.join(REPO, a)]) { if (a && fs.existsSync(p) && fs.statSync(p).isFile()) { full = p; break; } }
   rel = full ? path.relative(RUN, full).split(path.sep).join('/') : a;
-  ADDRESS = '/DEBUG/' + rel.replace(/\.js$/, '') + '/headLessBrowser.html';
+  ADDRESS = '/spirit/app/testicle/element/mount.html?module=' + rel.replace(/\.js$/, '');
 }
 function pageScript(file) {
   const f = String(file || '');

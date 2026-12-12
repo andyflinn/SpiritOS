@@ -11,7 +11,6 @@ const http = require('http');
 const Readable = require('stream').Readable;
 const childProcess = require('child_process');
 const limits = spirit.requireScript('spirit/limits/script.js');
-const DEBUG = spirit.requireScript('spirit/DEBUG/script.js');
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 const relayAuth = spirit.requireScript('spirit/relayAuth/script.js');
 const fsWatcher = spirit.requireScript('spirit/fs/server/script.js');
@@ -394,7 +393,6 @@ module.exports = {
   parseRequestPath: parseRequestPath,
   answerClientErrors: answerClientErrors,
   refuseListenError: refuseListenError,
-  debugFirst: DEBUG.answer,
 };
 
 if (require.main === module) setImmediate(launch);
@@ -794,11 +792,6 @@ const server = http.createServer((req, res) => {
     res.end('Forbidden: a request from another site is refused');
     return;
   }
-
-  if (common.debugFirst(req, res, {
-    kind: 'node',
-    verbs: function () { return nodeDoor ? servedTree() : {}; },
-  })) return;
 
   if (String(req.url || '').split('?')[0] !== '/spirit' && common.refuseTooBig(req, res)) return;
 
@@ -1454,19 +1447,7 @@ function relayDoor(req, res) {
   }, function () { refuse(400, { ok: false, code: 'bad-request', error: 'the body is not JSON' }); });
 }
 
-function relayVerbTree() {
-  const dir = path.join(__dirname, '..', 'relay');
-  const out = {};
-  fs.readdirSync(dir).filter(function (f) { return /\.json$/.test(f); }).forEach(function (f) {
-    let file = {};
-    try { file = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) || {}; } catch (e) { file = {}; }
-    out[f.slice(0, -5)] = { request: file.request && typeof file.request === 'object' ? file.request : {}, reply: file.reply || {} };
-  });
-  return { relay: out };
-}
-
 function handle(req, res) {
-  if (common.debugFirst(req, res, { kind: 'relay', verbs: relayVerbTree })) return;
   const upload = req.method === 'POST' && UPLOADS.indexOf(String(req.headers['x-spirit-call'] || '')) !== -1;
   if (!upload && common.refuseTooBig(req, res)) return;
   const parsed = common.parseRequestPath(req, res);

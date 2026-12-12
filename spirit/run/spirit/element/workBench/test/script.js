@@ -229,7 +229,7 @@ test.run('a press after destroy does nothing and throws nothing', 0.2, function 
   return (!threw) ? true : false;
 }, test.limit.quick);
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-const ADDRESS = '/DEBUG/spirit/element/workBench/test/workBench-contained.html';
+const ADDRESS = '/spirit/element/workBench/test/workBench-contained.html';
 const CH = { m: {} };
 const kept = function (m) { return m.bench.bottom <= m.room + 1 && m.bench.height <= m.roomHeight + 1 && !m.spilt && !m.pageScrolls; };
 const loose = function (m) { return Object.keys(m.panes).filter(function (k) { return !m.panes[k].scrolls || m.panes[k].bottom > m.room + 1; }); };

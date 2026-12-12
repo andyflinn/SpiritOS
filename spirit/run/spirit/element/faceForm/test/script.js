@@ -8,7 +8,7 @@ const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-const ADDRESS = '/DEBUG/spirit/element/faceForm/test/faceForm-laid.html';
+const ADDRESS = '/spirit/element/faceForm/test/faceForm-laid.html';
 const W = {};
 let m = null;
 let code, rPane, rFixed, of, n;

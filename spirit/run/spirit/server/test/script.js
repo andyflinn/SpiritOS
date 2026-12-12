@@ -354,7 +354,7 @@ function routeMds() {
 }
 function addressBase(a) { return String(a).split('?')[0].split('<')[0]; }
 function comparedAddresses() {
-  let files = ['spirit/run/spirit/server/script.js', 'spirit/run/spirit/DEBUG/script.js'];
+  let files = ['spirit/run/spirit/server/script.js'];
   try { files = files.concat(execL('git', ['ls-files', '--', 'spirit/run/spirit/relay/**/script.js', 'spirit/run/spirit/relay/script.js'], { cwd: REPO_ROOT, encoding: 'utf8' }).split('\n').filter(function (f) { return f && !/\/test\//.test(f); })); } catch (e) {  }
   const found = [];
   files.forEach(function (rel) {
@@ -666,10 +666,6 @@ test.run('writeEnvironment writes the port to spirit/state/environment.json, mak
 
 test.run('it holds no page address map: no PAGE_FILES and no pageFile', 0.2, function () {
   return (!!C && typeof C.writeEnvironment === 'function' && C.PAGE_FILES === undefined && C.pageFile === undefined) || false;
-}, test.limit.quick);
-
-test.run('debugFirst is DEBUG.js\'s answer, handed every request first', 0.2, function () {
-  return C.debugFirst === spirit.requireScript('spirit/DEBUG/script.js').answer || false;
 }, test.limit.quick);
 
 const FACE = path.join(RUN, 'spirit', 'shell', 'face.html');
@@ -1013,7 +1009,7 @@ test.run('the scratch node for the garbage comes up, with every app server it tu
     { head: 'POST /spirit HTTP/1.1\r\nHost 127.0.0.1\r\nContent-Length: 2\r\n\r\n', body: '{}' },
   ];
   const PATHS = ['/..', '/../../../../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/shell/%2f%2f..%2f..%2fetc', 
-    '/' + 'a'.repeat(9000), '/%', '/%zz', '/%E0%A4%A', '/api/%2e%2e/spirit', '//api//spirit', '/DEBUG/../../spirit/state/node.json',
+    '/' + 'a'.repeat(9000), '/%', '/%zz', '/%E0%A4%A', '/api/%2e%2e/spirit', '//api//spirit', '/zz/../../spirit/state/node.json',
     '/spirit/element/../../../spirit/state/identity.json', '/spirit/../../spirit/state/node.json', '/\\..\\..\\relay-state', '/?%', '/#x', '*',
     '/%00', '/index.html%00.js'];
   PATHS.forEach(function (p) {
@@ -1057,7 +1053,7 @@ test.run('after every batch thrown at /spirit, the node answered a plain call in
 
 const CLIMBING = ['/../../../../etc/passwd', '/%2e%2e/%2e%2e/%2e%2e/%2e%2e/etc/passwd', '/shell/..%2f..%2f..%2f..%2fetc/passwd',
   '/spirit/element/../../../spirit/state/identity.json', '/spirit/element/%2e%2e/%2e%2e/%2e%2e/spirit/state/identity.json',
-  '/spirit/%2e%2e%2fspirit%2fstate%2fidentity.json', '/DEBUG/../../spirit/state/node.json', '/DEBUG/%2e%2e/%2e%2e/spirit/state/node.json',
+  '/spirit/%2e%2e%2fspirit%2fstate%2fidentity.json', '/zz/../../spirit/state/node.json', '/zz/%2e%2e/%2e%2e/spirit/state/node.json',
   '/spirit/../../spirit/state/node.json', '/spirit/element/..%5c..%5c..%5cspirit%5cstate%5cidentity.json'];
 test.run('no climbing address, plain or encoded, brings back the node\'s identity, its node.json or the machine\'s passwd', 0.8, async function () {
   if (!G.node || !G.node.run || G.killer) return false;
@@ -1131,8 +1127,8 @@ test.run('a GET of /api/%2e%2e/spirit is answered, and the node still answers', 
 test.run('a POST to /api/%2e%2e/spirit is answered, and the node still answers', 0.2, function () { return door(35); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a GET of //api//spirit is answered, and the node still answers', 0.2, function () { return door(36); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a POST to //api//spirit is answered, and the node still answers', 0.2, function () { return door(37); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /DEBUG/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(38); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /DEBUG/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(39); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /zz/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(38); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /zz/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(39); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a GET of /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers', 0.2, function () { return door(40); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a POST to /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers', 0.2, function () { return door(41); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a GET of /spirit/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(42); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });

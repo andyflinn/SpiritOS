@@ -67,7 +67,7 @@ async function world() {
     W.page = await chromePage(chrome);
     if (W.page.error) { W.reports[rel] = { fail: true }; continue; }
     const app = appOf(rel);
-    W.page.send('Page.navigate', { url: W.node.base + '/DEBUG/' + rel.replace(/\.js$/, '') + '/headLessBrowser.html' });
+    W.page.send('Page.navigate', { url: W.node.base + '/spirit/app/testicle/element/mount.html?module=' + rel.replace(/\.js$/, '') });
     let report = null;
     let hung = false;
     await until(async function () {

@@ -9,7 +9,7 @@ const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-const ADDRESS = '/DEBUG/spirit/element/joinForm/test/joinForm-laid.html';
+const ADDRESS = '/spirit/element/joinForm/test/joinForm-laid.html';
 const W = {};
 let m = null;
 let code, rJoin, rChange, rFixed, f;

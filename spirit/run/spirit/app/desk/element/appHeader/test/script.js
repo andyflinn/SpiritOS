@@ -8,7 +8,7 @@ const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-const ADDRESS = '/DEBUG/spirit/app/desk/element/appHeader/test/appHeader-pinned.html';
+const ADDRESS = '/spirit/app/desk/element/appHeader/test/appHeader-pinned.html';
 const W = {};
 
 test.run('Chrome is on this machine', 0.2, function () {
