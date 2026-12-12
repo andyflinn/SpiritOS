@@ -219,16 +219,21 @@ function modelOf(head) {
   return out;
 }
 
+function keep(here) {
+  spirit.requireScript('spirit/type/object/scriptJson/script.js').isValid(here.value);
+  if (jsonOn) {
+    fs.mkdirSync(path.dirname(here.file), { recursive: true });
+    fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
+  }
+}
+
 function note(script, entry) {
   try {
     const here = fileObject(script);
     const said = judgementOf(here.value) || {};
-    if (entry) said.attempt = Object.assign({ script: script, at: Date.now() }, entry); else delete said.attempt;
+    if (entry) { said.attempt = { script: script, at: Date.now(), state: String(entry.state), by: String(entry.by) }; if (entry.why !== undefined) said.attempt.why = String(entry.why); } else delete said.attempt;
     if (Object.keys(said).length) here.value[FIELD] = said; else delete here.value[FIELD];
-    if (jsonOn) {
-      fs.mkdirSync(path.dirname(here.file), { recursive: true });
-      fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
-    }
+    keep(here);
   } catch (e) { tell('progress', script + ': the attempt could not be noted: ' + why(e)); }
 }
 
@@ -269,10 +274,7 @@ function complained(args) {
     const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
     here.value[FIELD] = { job: APP, hash: hashOf(args.script), head: answer.head, gaps: gaps };
-    if (jsonOn) {
-      fs.mkdirSync(path.dirname(here.file), { recursive: true });
-      fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
-    }
+    keep(here);
     const head = answer.head || {};
     tell('progress', args.script + ' answered by ' + String(head.model || 'a model') + (head.tokensIn !== undefined ? ', ' + head.tokensIn + ' tokens in, ' + head.tokensOut + ' out' : ''));
     tell('progress', args.script + (gaps.length ? ': ' + gaps.length + ' gap' + (gaps.length === 1 ? '' : 's') + ' filed' : ': nothing wrong'));
