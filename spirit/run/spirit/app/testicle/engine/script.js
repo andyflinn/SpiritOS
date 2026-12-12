@@ -236,8 +236,7 @@ function blocked(script) { const r = T.current.get(script, CLASSIFY, CLASSIFYABL
 const dropRow = db.prepare('UPDATE suite SET deleted = 1, changed = ? WHERE script = ? AND suite = ? AND deleted = 0');
 function fits(script, suite) {
   const kind = (RUNNER.exec(String(suite)) || [])[1];
-  if (kind === 'none') return true;
-  if (!kind) return true;
+  if (!kind || kind === 'none') return true;
   const sr = Q.script.get(script);
   if (!sr) return true;
   return kind === 'node' ? !sr.browserOnly : !sr.nodeOnly;

@@ -45,7 +45,6 @@ function garbage(rel) {
   const modules = modulesIn(dir);
   if (!modules.length) return true;
   if (m) {
-    if (modules.indexOf(stem) === -1 && named && modules.indexOf(named) !== -1) return true;
     if (modules.indexOf(stem) === -1) return true;
     return !exists(twin);
   }
