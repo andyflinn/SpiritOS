@@ -37,8 +37,12 @@ plant('words', 'spirit/run/spirit/zzApp/script.js', CLEAN);
 plant('words', 'spirit/run/spirit/zzApp/test/script.js', "const note = 'a -child- or -sibling- word in a file is not a file name';\n");
 plant('named', 'spirit/run/spirit/zzApp/script.js', CLEAN);
 plant('named', 'spirit/run/spirit/zzApp/test/script-child-node.json', '{}');
-const MADE = { clean: gitTree('clean'), sibling: gitTree('sibling'), child: gitTree('child'), words: gitTree('words'), named: gitTree('named') };
+plant('prod', 'spirit/run/spirit/zzTool/script.js', "const GENERAL = /-(child|sibling)-(general|node)\\.js$/;\n");
+plant('prodLiteral', 'spirit/run/spirit/zzTool/script.js', "const m = name.indexOf('-sibling-');\n");
+plant('prodTest', 'spirit/run/spirit/zzTool/test/script.js', "const f = 'x-sibling-general.js';\n");
+const MADE = { prod: gitTree('prod'), prodLiteral: gitTree('prodLiteral'), prodTest: gitTree('prodTest'), clean: gitTree('clean'), sibling: gitTree('sibling'), child: gitTree('child'), words: gitTree('words'), named: gitTree('named') };
 
+const READ = 'no production script tells a twig general test by its name: none holds -(child|sibling)-, -child- or -sibling-';
 const TITLE = 'no file is a twig general test: none is named -child- or -sibling-, so every general test is a rule module of the product';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
@@ -57,4 +61,10 @@ test.run('a suite named -child- under a test folder is red', 0.8, async function
 }, test.limit.quick);
 test.run('a file of any kind whose name carries -child- or -sibling- under a test folder is red', 0.8, async function () {
   return (await verdict('named', TITLE)) === false;
+}, test.limit.quick);
+test.run('a production script that holds the pattern -(child|sibling)- or the text -sibling- is red on the reading rule', 0.8, async function () {
+  return ((await verdict('prod', READ)) === false && (await verdict('prodLiteral', READ)) === false) || false;
+}, test.limit.quick);
+test.run('a clean repository, and a test that only names such a file, keep the reading rule', 0.8, async function () {
+  return ((await verdict('clean', READ)) === true && (await verdict('prodTest', READ)) === true && (await verdict('words', READ)) === true) || false;
 }, test.limit.quick);
