@@ -40,12 +40,26 @@ test.run('a reply that is no text is refused, naming the member', 0.4, function 
   const r = fault(v);
   return (!!r && r.code === 'bad-request' && /v\.reply/.test(r.message)) || false;
 }, test.limit.quick);
-test.run('a missing reply is refused, and a member the type does not name is refused', 0.4, function () {
+const holds = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };
+test.run('a reply with a head and an answer object and no reply text passes, so does a head with a reply text and no answer', 0.4, function () {
   if (!T) return false;
-  const missing = fault({ head: Object.assign({}, HEAD) });
-  const extra = Object.assign(good(), { zzExtra: 1 });
-  const r = fault(extra);
-  return (!!missing && missing.code === 'bad-request' && !!r && r.code === 'no-such-argument') || false;
+  const answered = { head: Object.assign({}, HEAD), answer: { gaps: [] } };
+  return (fault(answered) === null && holds(answered) && fault(good()) === null && holds(good())) || false;
+}, test.limit.quick);
+test.run('a reply with both the reply text and an answer is refused, and so is one with neither', 0.4, function () {
+  if (!T) return false;
+  const both = Object.assign(good(), { answer: { gaps: [] } });
+  const neither = { head: Object.assign({}, HEAD) };
+  return (!holds(both) && !holds(neither)) || false;
+}, test.limit.quick);
+test.run('an answer that is no object is refused: a string, a number, a list', 0.4, function () {
+  if (!T) return false;
+  return fault({ head: Object.assign({}, HEAD), answer: { gaps: [] } }) === null && ['text', 5, [1]].every(function (a) { const r = fault({ head: Object.assign({}, HEAD), answer: a }); return !!r && r.code === 'bad-request'; }) || false;
+}, test.limit.quick);
+test.run('a member the type does not name is refused', 0.4, function () {
+  if (!T) return false;
+  const r = fault(Object.assign(good(), { zzExtra: 1 }));
+  return (!!r && r.code === 'no-such-argument') || false;
 }, test.limit.quick);
 test.run('what is no object is refused: null, a list, a string, a number', 0.4, function () {
   if (!T) return false;

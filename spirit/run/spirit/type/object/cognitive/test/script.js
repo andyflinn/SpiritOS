@@ -48,3 +48,20 @@ test.run('a head that is no object and a member the judgement does not hold are 
   if (!T) return false;
   return (throws(Object.assign(said(), { head: 'answered' })) && throws(Object.assign(said(), { extra: 1 })) && throws(null) && throws([said()])) || false;
 }, test.limit.quick);
+test.run('a head lacking the model, the provider or the time it took, or holding a time that is a word, is refused', 0.4, function () {
+  if (!T) return false;
+  const lacking = ['model', 'provider', 'executionTime', 'mode'].every(function (k) { const j = said(); delete j.head[k]; return throws(j); });
+  return (valid(said()) && lacking && throws(Object.assign(said(), { head: Object.assign(head(), { executionTime: 'slow' }) }))) || false;
+}, test.limit.quick);
+const attempt = function () { return { script: 'spirit/fs/script.js', at: 1797000000000, state: 'failed', by: 'the agent app, refusing the run', why: 'busy' }; };
+test.run('a failed try noted beside a judgement passes, and so does one noted alone, with the why left out', 0.4, function () {
+  if (!T) return false;
+  const bare = attempt();
+  delete bare.why;
+  return (valid(Object.assign(said(), { attempt: attempt() })) && valid({ attempt: attempt() }) && valid({ attempt: bare })) || false;
+}, test.limit.quick);
+test.run('an attempt lacking its script, its time, its state or who refused is refused, so is one holding a member it does not hold, and an attempt that is no object', 0.4, function () {
+  if (!T) return false;
+  const lacking = ['script', 'at', 'state', 'by'].every(function (k) { const a = attempt(); delete a[k]; return throws({ attempt: a }); });
+  return (lacking && throws({ attempt: Object.assign(attempt(), { extra: 1 }) }) && throws({ attempt: Object.assign(attempt(), { at: 'now' }) }) && throws({ attempt: 'failed' })) || false;
+}, test.limit.quick);
