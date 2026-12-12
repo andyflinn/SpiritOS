@@ -142,19 +142,19 @@ test.run('factOf: a script with no general suite has an empty generalTests', 0.2
 
 const SPEC = { title: 'x', paragraph: 'what x is', detail: [{ title: 'y', paragraph: 'a part' }] };
 const FACT = { scriptFile: { name: X, hash: 'hx', size: 11 }, reds: 2 };
-const GAPS = { documentationJudged: { runs: [] } };
+const GAPS = { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'hx', head: {}, gaps: [] };
 const write = async function (script, parts) { return W0.mod.writeRecord(W0.root, script, parts); };
-test.run('writeRecord writes spec, fact and gaps as the three roots of the script\'s test json', 0.2, async function () {
+test.run('writeRecord writes spec, fact and cognitive as the three roots of the script\'s test json', 0.2, async function () {
   if (!W0.mod) return false;
-  await write(X, { spec: SPEC, fact: FACT, gaps: GAPS });
+  await write(X, { spec: SPEC, fact: FACT, cognitive: GAPS });
   const r = readRecord(W0.root, X);
-  return same(Object.keys(r).sort(), ['fact', 'gaps', 'spec']) && same(r.spec, SPEC) && same(r.fact, FACT) && same(r.gaps, GAPS);
+  return same(Object.keys(r).sort(), ['cognitive', 'fact', 'spec']) && same(r.spec, SPEC) && same(r.fact, FACT) && same(r.cognitive, GAPS);
 }, test.limit.quick);
-test.run('writeRecord given only fact leaves the spec and gaps already there as they are', 0.2, async function () {
+test.run('writeRecord given only fact leaves the spec and cognitive already there as they are', 0.2, async function () {
   if (!W0.mod) return false;
   await write(X, { fact: { scriptFile: { name: X, hash: 'hx2', size: 11 }, reds: 0 } });
   const r = readRecord(W0.root, X);
-  return r.fact.scriptFile.hash === 'hx2' && same(r.spec, SPEC) && same(r.gaps, GAPS);
+  return r.fact.scriptFile.hash === 'hx2' && same(r.spec, SPEC) && same(r.cognitive, GAPS);
 }, test.limit.quick);
 test.run('writeRecord given a fact with one key, exposed, keeps the other keys of the fact already there', 0.2, async function () {
   if (!W0.mod) return false;
@@ -187,11 +187,11 @@ test.run('writeRecord creates the file for a script that has none, with only the
 test.run('writeRecord writes nothing when the bytes would be the same', 0.2, async function () {
   if (!W0.mod) return false;
   const p = recordPath(W0.root, X);
-  await write(X, { spec: SPEC, fact: FACT, gaps: GAPS });
+  await write(X, { spec: SPEC, fact: FACT, cognitive: GAPS });
   const old = new Date(Date.now() - 3600000);
   fs.utimesSync(p, old, old);
   const before = fs.statSync(p).mtimeMs;
-  await write(X, { spec: SPEC, fact: FACT, gaps: GAPS });
+  await write(X, { spec: SPEC, fact: FACT, cognitive: GAPS });
   return fs.statSync(p).mtimeMs === before;
 }, test.limit.quick);
 test.run('writeRecord writes again when a part has changed', 0.2, async function () {
@@ -239,4 +239,9 @@ test.run('writeAll run again on the same database writes none: the bytes are the
   if (!W1.told) return false;
   const again = await W0.mod.writeAll(W1.db, W0.root, W1.out);
   return !!again && again.written === 0 && again.left === 1;
+}, test.limit.quick);
+test.run('writeRecord given a part named gaps writes no gaps root: the old name is no part of the file any more', 0.4, async function () {
+  if (!W0.mod) return false;
+  await write(LONE, { gaps: { documentationJudged: { runs: [] } } });
+  return !('gaps' in readRecord(W0.root, LONE)) || false;
 }, test.limit.quick);

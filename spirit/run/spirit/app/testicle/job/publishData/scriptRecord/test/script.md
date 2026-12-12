@@ -30,3 +30,7 @@ The record of one script, test/script.json (goal/G49.60, issue 2; Andy: *"./test
 - A deleted script, and a script still flagged `reClassify` (its facts would be stale), get no file; `left` counts the flagged ones.
 - The fact it files is what `factOf` gives against `run`.
 - Run again on the same database it writes none (`written` 0).
+
+## The root is cognitive (goal/G49.60, box v46)
+
+The three roots of the file are `spec`, `fact` and `cognitive` (Andy: *"ONE FUCKING object cognitive"*). `writeRecord` takes the parts `spec`, `fact` and `cognitive`, keeps what the others hold, and writes no `gaps` root: a part named `gaps` is no part of the file any more.

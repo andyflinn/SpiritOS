@@ -16,3 +16,11 @@ goal/G49.65, box v44: *"the Cognitive tab is a search.file:pane filtered for /te
 What is seen in the page, the list, the click and the table, is judged in testicle's element test (`spirit/app/testicle/element/test/script.js`).
 
 goal/G49.65 (Andy: the meta information of the last run, above the table): the gap tab shows the newest run's head as lines of text, class cognitive-run: model, provider and mode, when it ran, how long it took, the tokens in and out, and the job.
+
+## It reads the cognitive object (goal/G49.60, box v46)
+
+The gaps tab reads the root `cognitive` of the script's `test/script.json`, one object of `job`, `hash`, `head` and `gaps` (Andy: *"ONE FUCKING object cognitive, that contains one gaps array"*), not the old runs of `gaps.documentationJudged`:
+
+- it draws each gap's sentence and quote and the model that answered (the object's `head`);
+- an object whose `gaps` is empty says "nothing wrong";
+- a file with no `cognitive` object, an old `gaps` root included, or one holding only an `attempt`, says "not judged", and the old runs are not read.
