@@ -7,7 +7,7 @@ const appServer = spirit.requireScript('spirit/server/app/script.js');
 const APP_DIR = 'spirit/app/testicle/cognitive/job/gaps';
 const APP = 'spirit.app.testicle.cognitive.job.gaps';
 const JOB_FILE = APP_DIR + '/cognitive/job/gaps.json';
-const FIELD = 'documentationJudged';
+const FIELD = 'cognitive';
 const TITLE = 'its documentation says what it does and what its test checks';
 const TOP = 3;
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
@@ -19,12 +19,11 @@ function tell(state, text) { spirit.requireScript('spirit/server/app/script.js')
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
 function hashOf(script) { return spirit.requireScript('spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js').judgedHash(script, RUN); }
 const STATE = 'test/script.json';
-const KEPT_RUNS = 4;
 function stateFile(script) { return path.join(RUN, path.dirname(script), STATE); }
 
-function runsOf(value) {
-  const said = value && typeof value === 'object' && value.gaps && typeof value.gaps === 'object' ? value.gaps[FIELD] : null;
-  return said && typeof said === 'object' && !Array.isArray(said) && Array.isArray(said.runs) ? said.runs : [];
+function judgementOf(value) {
+  const said = value && typeof value === 'object' ? value[FIELD] : null;
+  return said && typeof said === 'object' && !Array.isArray(said) ? said : null;
 }
 
 async function dueScripts() {
@@ -34,13 +33,9 @@ async function dueScripts() {
 }
 
 function severityOf(script) {
-  let runs = [];
-  try { runs = runsOf(fileObject(script).value); } catch (e) { return 0; }
-  const top = [];
-  runs.forEach(function (r) {
-    const of = ((r && r.gaps) || []).map(function (g) { return Number(g && g.severity) || 0; }).sort(function (a, b) { return b - a; });
-    of.slice(0, TOP).forEach(function (n) { top.push(n); });
-  });
+  let said = null;
+  try { said = judgementOf(fileObject(script).value); } catch (e) { return 0; }
+  const top = ((said && said.gaps) || []).map(function (g) { return Number(g && g.severity) || 0; }).sort(function (a, b) { return b - a; }).slice(0, TOP);
   return top.length ? top.reduce(function (a, b) { return a + b; }, 0) / top.length : 0;
 }
 
@@ -100,9 +95,9 @@ function arrived(script, since) {
   if (heard[script] >= since) return true;
   try {
     const value = fileObject(script).value;
-    const runs = runsOf(value);
-    const attempt = value.gaps.documentationAttempt;
-    return !!(runs.length && runs[0] && runs[0].head && runs[0].head.startTime >= since) || !!(attempt && typeof attempt.at === 'number' && attempt.at >= since);
+    const said = judgementOf(value);
+    const attempt = said && said.attempt;
+    return !!(said && said.head && said.head.startTime >= since) || !!(attempt && typeof attempt.at === 'number' && attempt.at >= since);
   } catch (e) { return false; }
 }
 
@@ -204,23 +199,13 @@ async function judge(list, sum) {
   return true;
 }
 
-function under(value) {
-  const gaps = value.gaps && typeof value.gaps === 'object' && !Array.isArray(value.gaps) ? value.gaps : {};
-  ['documentationJudged', 'documentationAttempt'].forEach(function (key) {
-    if (key in value) { if (!(key in gaps)) gaps[key] = value[key]; delete value[key]; }
-  });
-  if (gaps.documentationJudged && Array.isArray(gaps.documentationJudged.runs)) gaps.documentationJudged.runs.forEach(function (run) { if (run && typeof run === 'object') delete run.prompt; });
-  value.gaps = gaps;
-  return value;
-}
-
 function fileObject(script) {
   const file = stateFile(script);
   let text = null;
-  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e && e.code === 'ENOENT') return { file: file, value: { gaps: {} } }; throw e; }
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e && e.code === 'ENOENT') return { file: file, value: {} }; throw e; }
   const value = JSON.parse(text);
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('script.json is no object');
-  return { file: file, value: under(value) };
+  return { file: file, value: value };
 }
 
 function modelOf(head) {
@@ -237,7 +222,9 @@ function modelOf(head) {
 function note(script, entry) {
   try {
     const here = fileObject(script);
-    if (entry) here.value.gaps.documentationAttempt = Object.assign({ script: script, at: Date.now() }, entry); else delete here.value.gaps.documentationAttempt;
+    const said = judgementOf(here.value) || {};
+    if (entry) said.attempt = Object.assign({ script: script, at: Date.now() }, entry); else delete said.attempt;
+    if (Object.keys(said).length) here.value[FIELD] = said; else delete here.value[FIELD];
     if (jsonOn) {
       fs.mkdirSync(path.dirname(here.file), { recursive: true });
       fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
@@ -281,9 +268,7 @@ function complained(args) {
   try {
     const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
-    const run = { script: args.script, hash: hashOf(args.script), head: answer.head, gaps: gaps };
-    here.value.gaps[FIELD] = { runs: [run].concat(runsOf(here.value)).slice(0, KEPT_RUNS) };
-    delete here.value.gaps.documentationAttempt;
+    here.value[FIELD] = { job: APP, hash: hashOf(args.script), head: answer.head, gaps: gaps };
     if (jsonOn) {
       fs.mkdirSync(path.dirname(here.file), { recursive: true });
       fs.writeFileSync(here.file, JSON.stringify(here.value, null, 2) + '\n');
