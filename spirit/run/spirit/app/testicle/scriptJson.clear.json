@@ -1,0 +1,5 @@
+{
+  "description": "Clear what testicle generated from every test/script.json of the tree: each file keeps only its spec root, written as {spec}, and a file with no spec root is deleted. Takes no argument and answers {}. It touches the files only: no suite is flagged, no script is owed a classification, and a classification run in flight is left alone. The button Clear generated info of the run panel, shown in manual mode, calls it on its second press.",
+  "request": {},
+  "reply": {}
+}

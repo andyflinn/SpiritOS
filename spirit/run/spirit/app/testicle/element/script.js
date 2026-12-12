@@ -7,7 +7,7 @@
     return a;
   }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/workBench/script.js');
-  ['spirit/element/rowForm/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer(p); });
+  ['spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer(p); });
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/tabContainer/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script/detail/script.js');
@@ -17,7 +17,7 @@
   var parts = Promise.all(['spirit/element/workBench/script.js', 'spirit/element/search/app/rowFormToggle/script.js', 'spirit/element/search/script/script.js', 'spirit/element/tabContainer/script.js',
     'spirit/element/search/suite/script.js', 'spirit/element/search/testicle/script.js', 'spirit/element/search/testicle/detail/script.js',
     'spirit/app/testicle/script.js',
-    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js'].map(function (p) { return keepAnswer(p); }));
+    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js'].map(function (p) { return keepAnswer(p); }));
   parts.catch(function () {});
 
 
@@ -59,7 +59,7 @@
     }
     function makeRun(box) {
       box.className = 'fill';
-      box.innerHTML = '<div data-run="all"></div><div data-run="gaps"></div>';
+      box.innerHTML = '<div data-run="all"></div><div data-run="gaps"></div><div data-run="clear"></div>';
       var said = null;
       var all = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('[data-run="all"]'), { icon: '🏃‍♂️', button: 'Run all', press: function () {
         Promise.resolve(ANSWER['spirit/app/testicle/script.js'].runAll({})).then(function () { if (said) said.textContent = 'every suite is marked, and runs'; }, function (e) { if (said) said.textContent = 'not started: ' + String((e && (e.message || e.code)) || 'refused'); });
@@ -69,7 +69,20 @@
       said.style.marginLeft = '0.5em';
       all.span.appendChild(said);
       var gaps = ANSWER['spirit/app/testicle/cognitive/job/gaps/element/script.js'].create(box.querySelector('[data-run="gaps"]'), { id: 'spirit.app.testicle.cognitive.job.gaps', app: 'spirit/app/testicle/cognitive/job/gaps/script.js' });
-      return { destroy: function () { if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
+      var clearBox = box.querySelector('[data-run="clear"]');
+      var clearBtn = null;
+      var prefs = ANSWER['spirit/app/testicle/script.js'].client.preferences;
+      function drawClear(p) {
+        var manual = !!(p && p.interactive === true);
+        if (manual && !clearBtn) {
+          clearBtn = ANSWER['spirit/element/armingButton/script.js'].create(clearBox, { label: 'Clear generated info', armedLabel: 'Clear generated info? Press again', disarmAfter: 10000,
+            run: function () { return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['scriptJson.clear']({})); } });
+        } else if (!manual && clearBtn) { clearBox.innerHTML = ''; clearBtn = null; }
+      }
+      Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { prefs.keep(p && p.preferences); }, function () {});
+      drawClear(prefs.get());
+      var stopWatching = prefs.watch(drawClear);
+      return { destroy: function () { if (typeof stopWatching === 'function') stopWatching(); if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
     }
     function openDoc(folder) {
       if (gone || !tabs || !folder) return;

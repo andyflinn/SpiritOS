@@ -1125,6 +1125,23 @@ function runAllEnds() {
   fs.writeFileSync(tmp, JSON.stringify(runAllResultsRead().concat([entry]).slice(-RUNALL_KEPT)));
   fs.renameSync(tmp, RUNALL_FILE);
 }
+function clearScriptJson() {
+  const skip = function (name, full) { return name === 'state' || name === 'app-state' || name === '.git' || name === 'node_modules' || VENDORED_FOLDERS.holds(full); };
+  const clearOne = function (file) {
+    let kept = null;
+    try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); kept = j && typeof j === 'object' && !Array.isArray(j) && j.spec !== undefined ? { spec: j.spec } : null; } catch (e) { kept = null; }
+    if (kept) fs.writeFileSync(file, JSON.stringify(kept)); else fs.unlinkSync(file);
+  };
+  (function walk(dir) {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (d) {
+      const full = path.join(dir, d.name);
+      if (d.isDirectory()) { if (!skip(d.name, full)) walk(full); } else if (d.name === 'script.json' && path.basename(dir) === 'test') { try { clearOne(full); } catch (e) { logError('scriptJson.clear ' + full, e); } }
+    });
+  })(RUN);
+  return {};
+}
 function startRunAll() {
   const now = Date.now();
   const runnable = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
@@ -1418,5 +1435,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

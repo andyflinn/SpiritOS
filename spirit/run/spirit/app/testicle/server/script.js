@@ -32,6 +32,10 @@ appServer.serve({
     accepts: anObject,
     handler: function (a) { return engine.run(a); },
   },
+  'scriptJson.clear': {
+    accepts: anObject,
+    handler: function () { return engine.clearScriptJson(); },
+  },
   runAll: {
     accepts: anObject,
     handler: function () { return engine.runAll(); },

@@ -10,6 +10,7 @@
     button.textContent = label;
 
     var armedBy = null;
+    var timer = null;
     function elsewhere(e) {
       if (!on || e === armedBy) return;
       var t = e && e.target;
@@ -20,6 +21,7 @@
       if (!on) return;
       on = false;
       armedBy = null;
+      if (timer) { clearTimeout(timer); timer = null; }
       if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('click', elsewhere);
       if (loaded === button) loaded = null;
       button.removeAttribute('data-armed');
@@ -32,6 +34,7 @@
       armedBy = e || null;
       button.setAttribute('data-armed', 'true');
       button.textContent = armedLabel;
+      if (Number(o.disarmAfter) > 0) timer = setTimeout(disarm, Number(o.disarmAfter));
       if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('click', elsewhere);
     }
     button.addEventListener('click', function (e) {
