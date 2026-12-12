@@ -150,11 +150,11 @@ const RUNNER = /^spirit\/testicle\/run\/(none|node|browser)\/script\.js$/;
 function isGeneral(suite) { return /-(child|sibling)-/.test(path.posix.basename(suite)) || RUNNER.test(String(suite)); }
 function runnerRank(suite) { const m = RUNNER.exec(String(suite)); return m ? ['none', 'node', 'browser'].indexOf(m[1]) : 0; }
 const PREFS_FILE = path.join(STATE, 'preferences.json');
-const PREFS_DEFAULT = { interactive: true, scriptJson: false };
+const PREFS_DEFAULT = { interactive: true, scriptJson: false, labsHeld: false };
 function readPrefs() {
   try {
     const p = JSON.parse(fs.readFileSync(PREFS_FILE, 'utf8'));
-    return { interactive: typeof (p && p.interactive) === 'boolean' ? p.interactive : PREFS_DEFAULT.interactive, scriptJson: typeof (p && p.scriptJson) === 'boolean' ? p.scriptJson : PREFS_DEFAULT.scriptJson };
+    return { interactive: typeof (p && p.interactive) === 'boolean' ? p.interactive : PREFS_DEFAULT.interactive, scriptJson: typeof (p && p.scriptJson) === 'boolean' ? p.scriptJson : PREFS_DEFAULT.scriptJson, labsHeld: false };
   } catch (e) { return Object.assign({}, PREFS_DEFAULT); }
 }
 let prefs = readPrefs();
@@ -272,6 +272,7 @@ function purgeMissing() {
 }
 function pruneUnfit(script) { Q.suitesOfScript.all(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
 function chooseJob() {
+  if (prefs.labsHeld) return null;
   if ((!prefs.interactive || front.length > 0) && there(CLASSIFY) && Date.now() >= classifyAfter) {
     const owed = toClassify.all().filter(function (r) { return there(r.name); });
     if (owed.length) {
@@ -1222,11 +1223,12 @@ function setPreferences(a) {
     if (given === null || typeof given !== 'object' || Array.isArray(given)) throw refused('no-such-argument');
     Object.keys(given).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(PREFS_DEFAULT, k) || typeof given[k] !== 'boolean') throw refused('no-such-argument'); });
     const next = Object.assign({}, prefs, given);
-    if (next.interactive !== prefs.interactive || next.scriptJson !== prefs.scriptJson) {
+    if (next.interactive !== prefs.interactive || next.scriptJson !== prefs.scriptJson || next.labsHeld !== prefs.labsHeld) {
       const wasInteractive = prefs.interactive;
-      fs.writeFileSync(PREFS_FILE, JSON.stringify(Object.assign(DEBUG ? { debug: true } : {}, next), null, 2) + '\n');
+      fs.writeFileSync(PREFS_FILE, JSON.stringify(Object.assign(DEBUG ? { debug: true } : {}, { interactive: next.interactive, scriptJson: next.scriptJson }), null, 2) + '\n');
       prefs = next;
       appServer.publish({ testicle: { preferences: Object.assign({}, prefs), busy: busyNow() } });
+      if (!prefs.labsHeld && next.labsHeld !== undefined) soon();
       if (prefs.interactive !== wasInteractive) {
         if (!prefs.interactive) soon();
         else if (job) stopJob(job, 'switched to interactive', true);

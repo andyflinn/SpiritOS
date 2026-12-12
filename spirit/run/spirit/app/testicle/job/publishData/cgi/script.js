@@ -374,11 +374,13 @@ async function main() {
       await new Promise(function (r) { setTimeout(r, 2000); });
     }
   }
+  await ask('testicle.preferences', { preferences: { labsHeld: true } });
   let measured = null;
   let failed = null;
   const measuring = function (text) { say(text); return step(3, 'measuring on lab nodes: ' + text); };
   try { measured = await spirit.requireScript('spirit/app/testicle/job/publishData/measure/script.js').measure(measuring, divide ? { divisor: divide } : {}); }
   catch (e) { failed = e; }
+  await ask('testicle.preferences', { preferences: { labsHeld: false } });
   if (undoTesticle) await undoTesticle();
   if (failed) end(1, 'publishData: the measurements failed: ' + ((failed && failed.message) || failed));
   writeIndex(out, platform, commit, measured, state);

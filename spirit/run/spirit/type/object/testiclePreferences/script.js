@@ -3,13 +3,14 @@
   var MEMBERS = {
     interactive: 'spirit/type/boolean/script.js?',
     scriptJson: 'spirit/type/boolean/script.js?',
+    labsHeld: 'spirit/type/boolean/script.js?',
   };
   function no(why) { throw new Error(why); }
   function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }
   var T = {
     members: MEMBERS,
-    defaultValue: function () { return { interactive: true, scriptJson: false }; },
-    ruleDescription: function () { return 'testicle\'s preferences: interactive and scriptJson, each a boolean, and nothing else'; },
+    defaultValue: function () { return { interactive: true, scriptJson: false, labsHeld: false }; },
+    ruleDescription: function () { return 'testicle\'s preferences: interactive, scriptJson and labsHeld, each a boolean, and nothing else'; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no('testicle\'s preferences are an object');
       var sp = spiritOf();
