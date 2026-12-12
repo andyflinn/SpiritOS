@@ -102,6 +102,12 @@ test.run('drop marks one live row deleted and moves changed; a row already dropp
   f.x.drop(A, AT, 9);
   return (f.x.get(A, AT).deleted === 1 && f.x.get(A, AT).changed === 2 && f.x.get(A, G1).deleted === 0) || false;
 }, test.limit.quick);
+test.run('drop answers true when it dropped a live row, and false for a row already dropped and for a pair never filed', 0.4, function () {
+  if (!E) return false;
+  const f = fresh();
+  f.x.put(A, AT, 'h', 1);
+  return (f.x.drop(A, AT, 2) === true && f.x.drop(A, AT, 3) === false && f.x.drop(B, BT, 3) === false) || false;
+}, test.limit.quick);
 test.run('reds answers {script, suite} of every live row judged red, sorted, and no row still owing a run', 0.4, function () {
   if (!E) return false;
   const f = fresh();
