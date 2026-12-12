@@ -60,7 +60,7 @@ test.run('a page loads the box by itself and mounts it alone', 0.2, async functi
   if (!W.chrome || !W.node || !W.node.up) return false;
   W.page = await H.chromePage(W.chrome);
   if (W.page.error) return false;
-  await W.page.send('Page.navigate', { url: W.node.base + '/spirit/app/testicle/element/mount.html?module=' + REL.replace(/\.js$/, '') });
+  await W.page.send('Page.navigate', { url: W.node.base + '/spirit/app/testicle/pages/mount.html?module=' + REL.replace(/\.js$/, '') });
   W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.element && window.spirit.element.statusBox)').then(function (v) { return v === true; }); }, H.WAIT);
   if (W.ok) { await ev(HANDS); W.ok = (await ev('window.zz.mount()')) === true; }
   return !!W.ok || false;

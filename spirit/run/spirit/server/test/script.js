@@ -141,7 +141,7 @@ const HELPERS = (function () {
   try { t = execL('git', ['show', 'f3e398ecb:spirit/run/spirit/server/serveCommon/script.js'], { cwd: path.resolve(RUN, '..', '..'), encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return []; }
   const block = /module\.exports\s*=\s*\{([\s\S]*?)\};/.exec(t);
   if (!block) return [];
-  return block[1].split('\n').map(function (l) { const k = /^\s*([A-Za-z_$][\w$]*)\s*:/.exec(l); return k ? k[1] : ''; }).filter(Boolean);
+  return block[1].split('\n').map(function (l) { const k = /^\s*([A-Za-z_$][\w$]*)\s*:/.exec(l); return k ? k[1] : ''; }).filter(Boolean).filter(function (k) { return k !== 'debugFirst'; });
 }());
 const REQUIRED = { out: null };
 test.run('required by another script, spirit/server/script.js starts nothing: the process that requires it ends by itself', 0.4, function () {

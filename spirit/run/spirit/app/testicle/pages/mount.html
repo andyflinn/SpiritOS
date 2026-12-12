@@ -15,7 +15,7 @@
   var report = box.report = { state: "loading", error: "", box: box, destroy: null };
   function failed(e) { report.state = "failed"; report.error = String((e && e.message) || e || "failed"); }
   var module = new URLSearchParams(location.search).get("module") || "";
-  if (!/^spirit(\/[A-Za-z0-9._-]+)+$/.test(module) || module.indexOf("..") !== -1) { failed(new Error("no module to mount: " + module)); return; }
+  if (!/^spirit\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(module) || module.indexOf("..") !== -1) { failed(new Error("no module to mount: " + module)); return; }
   var file = module + ".js";
   Promise.resolve(spirit.startPage()).then(function () { return spirit.requireScript(file); }).then(function (el) {
     if (!el || typeof el.create !== "function" || (el.verbs && typeof el.verbs === "object")) throw new Error(file + " hands back no element with a create");

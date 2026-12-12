@@ -36,7 +36,7 @@ test.run('a page loads the element by itself, and the panel is mounted', 0.2, as
   if (!W.chrome || !W.node || !W.node.up) return false;
   W.page = await H.chromePage(W.chrome);
   if (W.page.error) return false;
-  await W.page.send('Page.navigate', { url: W.node.base + '/spirit/app/testicle/element/mount.html?module=' + REL.replace(/\.js$/, '') });
+  await W.page.send('Page.navigate', { url: W.node.base + '/spirit/app/testicle/pages/mount.html?module=' + REL.replace(/\.js$/, '') });
   W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.element && window.spirit.element.testicleSetting)').then(function (v) { return v === true; }); }, H.WAIT);
   if (W.ok) { await ev(HANDS); await ev('window.zz.mount()'); }
   return !!W.ok || false;
