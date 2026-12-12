@@ -211,7 +211,8 @@ function freeTree(x) {
   const lab = trees.get(run);
   if (lab) { trees.delete(run); lab.release(); return; }
   const root = path.resolve(String(x.root || ''));
-  const inLab = root.split(path.sep).join('/').indexOf('/lab/node/') !== -1;
+  const labNodes = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES;
+  const inLab = root === labNodes || root.indexOf(labNodes + path.sep) === 0;
   if (x.root && !inLab) {
     try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) {  }
   }

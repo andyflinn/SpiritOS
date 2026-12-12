@@ -30,9 +30,9 @@ if (!String(ARGS[0] || '')) {
       .concat(all.filter(function (f) { return /^spirit\/test\/(tools|fixtures|visual)\//.test(f); }));
     return !bad.length;
   }, test.limit.quick);
-  test.run('.gitignore keeps repo://lab/node/ out of git, and git holds nothing under it', 0.4, function () {
+  test.run('.gitignore keeps the lab nodes folder out of git, and git holds nothing under it', 0.4, function () {
     let ignored = false;
-    try { require('child_process').execFileSync('git', ['check-ignore', '-q', 'lab/node/zzProbe/x.js'], { cwd: top() }); ignored = true; } catch (e) { ignored = false; }
+    try { require('child_process').execFileSync('git', ['check-ignore', '-q', path.relative(top(), path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES, 'zzProbe', 'x.js')).split(path.sep).join('/')], { cwd: top() }); ignored = true; } catch (e) { ignored = false; }
     const held = trackedAll().filter(function (f) { return /^lab\/node\//.test(f); });
     return (ignored && !held.length) || false;
   }, test.limit.quick);

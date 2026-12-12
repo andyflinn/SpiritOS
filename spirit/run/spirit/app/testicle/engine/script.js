@@ -318,7 +318,7 @@ function batchOf(suite) {
 }
 let waitedFor = '';
 let idle = true;
-const LAB_NODES = path.join(RUN, '..', '..', 'lab', 'node');
+const LAB_NODES = spirit.requireScript('spirit/testicle/labNodes/script.js').NODES;
 function sweep(when) {
   const records = [];
   try {
