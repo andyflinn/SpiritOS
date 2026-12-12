@@ -129,5 +129,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/file/script.js",
+      "hash": "42572a5d8510e0f7ce23b04b825c5cef05bca652bdc8c2773573dd2d3f7129cc",
+      "size": 2630
+    },
+    "exposed": [
+      "PREFIX",
+      "nameFromKey",
+      "keyFromName",
+      "fileName",
+      "keyFromFileName"
+    ]
   }
 }

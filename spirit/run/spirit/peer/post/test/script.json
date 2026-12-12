@@ -195,5 +195,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/post/script.js",
+      "hash": "08a17e75ef7b42989f3cf9e28610358f19ddb40d75281a86054e5b98b541cd0d",
+      "size": 44769
+    },
+    "exposed": [
+      "createPeerPost",
+      "queue"
+    ]
   }
 }

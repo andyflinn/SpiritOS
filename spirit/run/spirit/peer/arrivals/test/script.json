@@ -183,5 +183,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/arrivals/script.js",
+      "hash": "19acf935df2faa8f816a585c3ca225930403ff80b67c561e6e4d6288c954d566",
+      "size": 4260
+    },
+    "exposed": [
+      "createArrivals",
+      "createFanOut",
+      "envelopeOf",
+      "relayWordOf"
+    ]
   }
 }

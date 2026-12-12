@@ -177,5 +177,22 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/packet/script.js",
+      "hash": "6d0357d9f9a78b6c81b71830183375a4aa1c5b3de31c7953c36fd5565772f112",
+      "size": 5807
+    },
+    "exposed": [
+      "VERSION",
+      "MAX_TEXT",
+      "ID_BYTES",
+      "randomId",
+      "encode",
+      "decode",
+      "decorate",
+      "isEnvelope"
+    ]
   }
 }

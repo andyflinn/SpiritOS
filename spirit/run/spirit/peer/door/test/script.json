@@ -189,5 +189,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/door/script.js",
+      "hash": "d1b60f878a5ba08bd31381a53a61dd4f8bfa1156a90f8a5fe4d1b0506e3c456f",
+      "size": 7476
+    },
+    "exposed": [
+      "createCallDoor",
+      "answer",
+      "branchTable"
+    ]
   }
 }

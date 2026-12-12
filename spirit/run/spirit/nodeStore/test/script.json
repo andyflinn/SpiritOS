@@ -189,5 +189,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/nodeStore/script.js",
+      "hash": "74ee0aa0bfc2ad7732c11f812d3b43351ddf8cbea251b2d566a4d4612a0dbecc",
+      "size": 34743
+    },
+    "exposed": [
+      "open",
+      "MAX_DB_BYTES",
+      "MAX_NEVER_SHED",
+      "available",
+      "dbPath"
+    ]
   }
 }

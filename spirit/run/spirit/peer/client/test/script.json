@@ -171,5 +171,20 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/client/script.js",
+      "hash": "9440b44796d0ced3860537a3e6bbf05fe96e0f4f5aea04049472574adcbaeb02",
+      "size": 3794
+    },
+    "exposed": [
+      "post",
+      "status",
+      "close",
+      "watch",
+      "whenFree",
+      "LIFE_MAX_MS"
+    ]
   }
 }

@@ -189,5 +189,33 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/relay/key/script.js",
+      "hash": "f7da4a413f9ff8d2c67bccc36a8abe4f89b52d56e2b0dbf0d438ea1eb5fd249d",
+      "size": 5997
+    },
+    "exposed": [
+      "normalizeUrl",
+      "byUrl",
+      "byKey",
+      "pinned",
+      "check",
+      "accept",
+      "acceptedKeys",
+      "seat",
+      "unseat",
+      "setSeated",
+      "ownerSeat",
+      "seatedUrls",
+      "seatLabel",
+      "listed",
+      "list",
+      "unlist",
+      "assertSeeds",
+      "keepFace",
+      "faceOf"
+    ]
   }
 }

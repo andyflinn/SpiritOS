@@ -141,5 +141,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/relay/key/seal/script.js",
+      "hash": "caa0dacb5212d4b86b0721324f5d2df4131a577e740670c4d8ae380404673943",
+      "size": 1698
+    },
+    "exposed": [
+      "createAnswerer"
+    ]
   }
 }

@@ -141,5 +141,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/listLimiter/script.js",
+      "hash": "fc07ad432ceed568221222342606a3e4ddccd214ae58a4b01a2bbd804c1f09ab",
+      "size": 4196
+    },
+    "exposed": [
+      "createProbabilityBucket"
+    ]
   }
 }

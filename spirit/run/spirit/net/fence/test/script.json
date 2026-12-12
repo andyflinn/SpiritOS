@@ -153,5 +153,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/net/fence/script.js",
+      "hash": "2e661afabbfc3f38d450ded1d98109209b63606f0c646385daeec9b2a2cb6cf9",
+      "size": 2637
+    },
+    "exposed": [
+      "isThisMachine",
+      "lookup"
+    ]
   }
 }

@@ -189,5 +189,23 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/nodeCard/script.js",
+      "hash": "54bbd235011a59f88c860e6c2cf243d22d8770c0010dead1272dbac41cc6b93e",
+      "size": 4808
+    },
+    "exposed": [
+      "asks",
+      "rotate",
+      "describe",
+      "cardFrom",
+      "verify",
+      "signable",
+      "read",
+      "setName",
+      "setDescription"
+    ]
   }
 }

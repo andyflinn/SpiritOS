@@ -171,5 +171,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/nodeSettings/script.js",
+      "hash": "ddb0a28b0d3044dabbb2640d81b6260efc733132451b0b59a211309c15ebfe59",
+      "size": 1698
+    },
+    "exposed": [
+      "load",
+      "cacheMaxBytes",
+      "filePath",
+      "DEFAULT_CACHE_MAX_MB",
+      "MIN_CACHE_MAX_MB"
+    ]
   }
 }

@@ -195,5 +195,24 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/peer/post/queue/script.js",
+      "hash": "8e32e29b52531d563e96a9c8eac85e784e0f5906cfdb9b1c8c1a058bb364415f",
+      "size": 7961
+    },
+    "exposed": [
+      "createQueue",
+      "IN_FLIGHT_PER_RELAY",
+      "BACKOFF_START_MS",
+      "BACKOFF_MAX_MS",
+      "LIFE_MAX_MS",
+      "LIFE_DEFAULT_MS",
+      "DELIBERATE",
+      "BACKGROUND",
+      "QUEUE_BYTES_MAX",
+      "BACKGROUND_SHARE"
+    ]
   }
 }
