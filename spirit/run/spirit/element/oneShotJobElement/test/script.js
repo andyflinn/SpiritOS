@@ -17,11 +17,11 @@ function plant(run) {
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🎲', label: 'Zz One', intrinsic: false }));
   fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
   fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify({ description: 'Publishes the word it is given.',
-    request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js?' }, reply: { started: 'spirit/type/boolean/script.js' } }));
+    request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js' }, reply: { started: 'spirit/type/boolean/script.js' } }));
   fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
-    "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js?' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) + ' pick=' + String((args || {}).pick) } }); setTimeout(function () { process.exit(0); }, 3000); return { started: true }; } },",
+    "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) + ' pick=' + String((args || {}).pick) } }); setTimeout(function () { process.exit(0); }, 3000); return { started: true }; } },",
     '}, {});', ''].join('\n'));
   const state = path.join(run, 'spirit', 'state', 'app', 'zzone');
   fs.mkdirSync(state, { recursive: true });

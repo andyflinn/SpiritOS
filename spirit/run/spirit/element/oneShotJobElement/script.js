@@ -75,7 +75,7 @@
       var spec = null;
       try { spec = JSON.parse(String(text)); } catch (e) { spec = null; }
       var request = (spec && spec.request) || {};
-      fields = ANSWER['spirit/element/introSpector/script.js'].fieldsOf(request);
+      fields = ANSWER['spirit/element/introSpector/script.js'].fieldsOf(request).filter(function (f) { return !/\?$/.test(String(request[f.key])); });
       if (gone) return null;
       task = ANSWER['spirit/element/monitor/task/script.js'].create(taskBox, { id: dir.split('/').join('.'), args: args, fields: fieldsBox });
       return Promise.all(fields.map(function (f) { return drawField(f, request[f.key]); }));
