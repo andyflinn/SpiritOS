@@ -100,6 +100,13 @@ test.run('reclassify makes a live script owe its classification again and moves 
   f.x.reclassify(A, 4); f.x.reclassify(B, 4);
   return (f.x.get(A).reClassify === 1 && f.x.get(A).changed === 4 && f.x.get(B).reClassify === 0 && f.x.get(B).changed === 3) || false;
 }, test.limit.quick);
+test.run('reclassify answers true when it made a live script owe its classification, and false for a gone script and for one never filed', 0.4, function () {
+  if (!E) return false;
+  const f = fresh();
+  f.x.put(A, 'a', 1); f.x.put(B, 'b', 1);
+  f.x.gone(B, 2);
+  return (f.x.reclassify(A, 3) === true && f.x.reclassify(B, 3) === false && f.x.reclassify(X, 3) === false) || false;
+}, test.limit.quick);
 test.run('restricted answers the names of live, classified scripts that run in the browser only or in node only, sorted', 0.4, function () {
   if (!E) return false;
   const f = fresh();
