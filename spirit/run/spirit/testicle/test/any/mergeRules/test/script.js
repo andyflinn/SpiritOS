@@ -76,7 +76,7 @@ const merged = (function () {
     write(path.join(ROOT, side, FILE), body('from a'));
     git(side, ['commit', '-q', '-am', 'a edits']);
     git(side, ['merge', '-q', '--no-edit', 'b']);
-    return fs.readFileSync(path.join(ROOT, side, FILE), 'utf8');
+    return fs.readFileSync(path.join(ROOT, side, FILE), 'utf8').replace(/\r\n/g, '\n');
   } catch (e) { return null; }
 }());
 test.run('the .gitattributes of the repository, with the theirs driver set in the test repository\'s own config, merges branch b into a: two edits of a test/script.json end as b had it', 0.8, function () {
