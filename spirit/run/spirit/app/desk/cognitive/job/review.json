@@ -1,3 +1,3 @@
 {
-  "prompt": "Review this item of a project. Say what is wrong, unclear or missing in it, in short plain words, one finding to a line. If nothing is wrong, say so in one line. DO not complain about profanity or vacabulary. ever. keep you response brief. maximim 400 tokens, and cite the most glaring isses only. \n\n- do NOT review the title, it is also disregarded for implementation.\n- diregard profanity, it's just a communication style.\n\nTitle: &title\n\nBox:\n&box"
+  "prompt": "Review this item of a project. Say what is wrong, unclear or missing in it, in short plain words, one finding to a line. If nothing is wrong, say so in one line. DO not complain about profanity or vacabulary. ever. keep you response brief. maximim 400 tokens, and cite the most glaring isses only. \n\n- do NOT review the title, it is also disregarded for implementation.\n- disregard profanity, it's just a communication style.\n\nTitle: &title\n\nBox:\n&box"
 }
