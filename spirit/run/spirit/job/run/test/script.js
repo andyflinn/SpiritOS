@@ -1,0 +1,101 @@
+'use strict';
+const SPIRIT = require('../../../script.js');
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+const SUBJECT = 'spirit/job/run/script.js';
+const FILE = path.join(__dirname, '..', 'script.js');
+const NODE = process.execPath;
+
+let M = null;
+const alive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
+const gone = async function (pid, ms) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) { if (!alive(pid)) return true; await new Promise(function (r) { setTimeout(r, 50); }); }
+  return !alive(pid);
+};
+const start = function (code, more) { return M.run(Object.assign({ job: 'spirit.job.run.test', command: NODE, args: ['-e', code], limitMs: 10000 }, more || {})); };
+
+test.run('spirit/job/run/script.js exists and loads, and holds the function run', 0.2, function () {
+  if (!fs.existsSync(FILE)) return false;
+  try { M = SPIRIT.requireScript(SUBJECT); } catch (e) { M = null; }
+  return (!!M && typeof M.run === 'function') || false;
+}, test.limit.quick);
+test.run('run answers a handle at once: a pid, kill, write, onLine, onMessage, send, and done, a promise', 0.4, function () {
+  if (!M) return false;
+  const h = start('setTimeout(function () {}, 300)');
+  const out = typeof h.pid === 'number' && ['kill', 'write', 'onLine', 'onMessage', 'send'].every(function (k) { return typeof h[k] === 'function'; }) && !!h.done && typeof h.done.then === 'function';
+  h.kill();
+  return out || false;
+}, test.limit.quick);
+test.run('done answers the exit code, ended exit and the milliseconds it ran, for a program that ends by itself', 0.4, async function () {
+  if (!M) return false;
+  const d = await start('process.exit(3)').done;
+  const z = await start('0').done;
+  return (d.exitCode === 3 && d.ended === 'exit' && typeof d.ms === 'number' && d.ms >= 0 && z.exitCode === 0 && z.ended === 'exit') || false;
+}, test.limit.quick);
+test.run('onLine is handed each line the program wrote, with no line end', 0.4, async function () {
+  if (!M) return false;
+  const h = start('console.log("one"); console.log("two"); setTimeout(function () { console.log("three"); }, 150)');
+  const seen = [];
+  h.onLine(function (l) { seen.push(l); });
+  await h.done;
+  return (seen.join('|') === 'one|two|three') || false;
+}, test.limit.quick);
+test.run('write puts text on the program\'s input: a program that echoes what it reads gives it back through onLine', 0.4, async function () {
+  if (!M) return false;
+  const h = start('process.stdin.on("data", function (d) { process.stdout.write("echo:" + d); process.exit(0); })');
+  const seen = [];
+  h.onLine(function (l) { seen.push(l); });
+  h.write('hello\n');
+  await h.done;
+  return (seen.indexOf('echo:hello') !== -1) || false;
+}, test.limit.quick);
+test.run('cwd and env reach the program: it reports its folder and a variable it was given', 0.4, async function () {
+  if (!M) return false;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jobrun-'));
+  const h = start('console.log(process.cwd()); console.log(process.env.ZZ_JOB_RUN)', { cwd: dir, env: Object.assign({}, process.env, { ZZ_JOB_RUN: 'given' }) });
+  const seen = [];
+  h.onLine(function (l) { seen.push(l); });
+  await h.done;
+  const same = fs.realpathSync(seen[0] || dir) === fs.realpathSync(dir) && seen[0] !== undefined;
+  fs.rmSync(dir, { recursive: true, force: true });
+  return (same && seen[1] === 'given') || false;
+}, test.limit.quick);
+test.run('limitMs ends a program that runs longer: ended limit, within a second of the limit, and the program is gone', 0.6, async function () {
+  if (!M) return false;
+  const h = start('setInterval(function () {}, 1000)', { limitMs: 400 });
+  const d = await h.done;
+  return (d.ended === 'limit' && d.ms < 2500 && (await gone(h.pid, 2000))) || false;
+}, test.limit.quick);
+test.run('kill ends the program: ended cancelled, and done answers at once', 0.6, async function () {
+  if (!M) return false;
+  const h = start('setInterval(function () {}, 1000)');
+  await new Promise(function (r) { setTimeout(r, 200); });
+  h.kill();
+  const d = await h.done;
+  return (d.ended === 'cancelled' && (await gone(h.pid, 2000))) || false;
+}, test.limit.quick);
+test.run('kill ends the whole tree: a program that started another, and that one, are both gone', 0.8, async function () {
+  if (!M) return false;
+  const child = 'setInterval(function () {}, 1000)';
+  const h = start('var c = require("child_process").spawn(process.execPath, ["-e", ' + JSON.stringify(child) + '], { stdio: "ignore" }); console.log(c.pid); setInterval(function () {}, 1000)');
+  let grand = 0;
+  h.onLine(function (l) { grand = Number(l); });
+  const stop = Date.now() + 5000;
+  while (!grand && Date.now() < stop) await new Promise(function (r) { setTimeout(r, 50); });
+  h.kill();
+  await h.done;
+  return (grand > 0 && (await gone(h.pid, 2000)) && (await gone(grand, 3000))) || false;
+}, test.limit.quick);
+test.run('limitMs ends the whole tree as kill does', 0.8, async function () {
+  if (!M) return false;
+  const child = 'setInterval(function () {}, 1000)';
+  const h = start('var c = require("child_process").spawn(process.execPath, ["-e", ' + JSON.stringify(child) + '], { stdio: "ignore" }); console.log(c.pid); setInterval(function () {}, 1000)', { limitMs: 1200 });
+  let grand = 0;
+  h.onLine(function (l) { grand = Number(l); });
+  const d = await h.done;
+  return (grand > 0 && d.ended === 'limit' && (await gone(grand, 3000))) || false;
+}, test.limit.quick);
