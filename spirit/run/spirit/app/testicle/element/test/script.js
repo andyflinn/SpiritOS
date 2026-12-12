@@ -1105,11 +1105,16 @@ test.run('in manual, the run panel holds a button Clear generated info beside th
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
   if (!(await T('pressIcon("🏃‍♂️")'))) return false;
-  runPanel = !!(await waitFor('leftForms() === 2', 10000));
+  runPanel = !!(await waitFor('leftForms() === 3', 10000));
   if (!runPanel) return false;
   const ok = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it opens the run panel and waits for the button' });
+test.run('Clear generated info is a rowForm like the Run rows: an icon, a line of words saying what it clears, and the button, all in one shell-row-form', 0.8, async function () {
+  if (!runPanel) return false;
+  const r = await c.evaluate('(function () { var b = window.__zzClear; if (!b || !b.isConnected) return null; var f = b.closest(".shell-row-form"); if (!f) return { form: false }; var span = f.querySelector(".shell-row-form-span"); return { form: true, words: String((span && span.textContent) || "").trim().length, icon: !!f.querySelector(".shell-icon, [class*=icon]") }; }())');
+  return (!!r && r.form === true && r.words > 0 && r.icon === true) || false;
+}, test.limit.quick);
 let armedText = null;
 test.run('one press of Clear generated info clears nothing: the files are as they were, and the button says it is armed, its words changed', 0.6, async function () {
   if (!runPanel) return false;
