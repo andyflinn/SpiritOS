@@ -29,9 +29,9 @@ test.run('its script.js declares the verbs run and complain, and no other', 0.4,
   let m = null; try { m = require(path.join(RUN, DIR, 'script.js')); } catch (e) { m = null; }
   return (!!m && JSON.stringify(m.verbs) === '["run","complain"]') || false;
 }, test.limit.quick);
-test.run('its run.json takes script, a scriptSelect (empty for all), and answers nothing', 0.4, function () {
+test.run('its run.json takes script, an optional scriptSelect (the ? ends its type, so the Run panel draws a button and no dropdown), and answers nothing', 0.4, function () {
   const j = json(DIR + '/run.json');
-  return (!!j && typeof j.description === 'string' && !!j.description.trim() && JSON.stringify(j.request) === '{"script":"spirit/type/string/file/scriptSelect/script.js"}' &&
+  return (!!j && typeof j.description === 'string' && !!j.description.trim() && JSON.stringify(j.request) === '{"script":"spirit/type/string/file/scriptSelect/script.js?"}' &&
     JSON.stringify(j.reply || {}) === '{}') || false;
 }, test.limit.quick);
 test.run('its complain.json takes script, a script, and answer, an agentReply, and answers nothing', 0.4, function () {
