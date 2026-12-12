@@ -52,40 +52,9 @@ const suiteTable = spirit.requireScript('spirit/app/testicle/suite/script.js').o
 const dependency = spirit.requireScript('spirit/app/testicle/dependency/script.js').open(db);
 const exposed = spirit.requireScript('spirit/app/testicle/exposed/script.js').open(db);
 
-db.exec('CREATE TABLE IF NOT EXISTS testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, ' +
-  'current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT \'\', ' +
-  'severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT \'\')');
-if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'testHash'; })) db.exec("ALTER TABLE testicle ADD COLUMN testHash TEXT NOT NULL DEFAULT ''");
-if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'heldBy'; })) db.exec("ALTER TABLE testicle ADD COLUMN heldBy TEXT NOT NULL DEFAULT ''");
-if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'heldSince'; })) db.exec('ALTER TABLE testicle ADD COLUMN heldSince INTEGER NOT NULL DEFAULT 0');
-if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'ms'; })) db.exec('ALTER TABLE testicle ADD COLUMN ms INTEGER NOT NULL DEFAULT 0');
-if (!db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === 'limitMs'; })) db.exec('ALTER TABLE testicle ADD COLUMN limitMs INTEGER NOT NULL DEFAULT 0');
+const testTable = spirit.requireScript('spirit/app/testicle/testicle/script.js').open(db);
 const HOLD_MS = 60 * 60000;
-db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, severity DESC, tested DESC) WHERE current = 1');
-db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
 function isCognitive(suite) { return spirit.requireScript('spirit/type/object/cognitiveJob/script.js').isPlace(suite); }
-const NOT_COGNITIVE = "NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')";
-const T = {
-  current: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
-  add: db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)'),
-  tested: db.prepare('UPDATE testicle SET tested = ?, judged = ?, severity = ?, suiteHash = ?, testHash = ?, ms = ? WHERE id = ?'),
-  limitSet: db.prepare('UPDATE testicle SET limitMs = ? WHERE id = ?'),
-  timed: db.prepare('SELECT script, test, ms, limitMs FROM testicle WHERE suite = ? AND current = 1 AND (ms > 0 OR limitMs > 0)'),
-  retire: db.prepare('UPDATE testicle SET current = 0 WHERE id = ?'),
-  currents: db.prepare('SELECT * FROM testicle WHERE current = 1 ORDER BY verified, severity DESC, tested DESC'),
-  reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' ORDER BY severity DESC, tested DESC'),
-  row: db.prepare('SELECT * FROM testicle WHERE id = ?'),
-  hold: db.prepare('UPDATE testicle SET heldBy = ?, heldSince = ? WHERE id = ?'),
-  history: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? ORDER BY id DESC'),
-  ofSuite: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND current = 1'),
-  titlesOf: db.prepare('SELECT test, MAX(tested) AS last FROM testicle WHERE script = ? AND suite = ? GROUP BY test'),
-  rowsOf: db.prepare('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ?'),
-  erase: db.prepare('DELETE FROM testicle WHERE script = ? AND suite = ? AND test = ?'),
-  titlesElsewhere: db.prepare('SELECT script, test, MAX(tested) AS last FROM testicle WHERE suite = ? AND script <> ? GROUP BY script, test'),
-  titleInSuite: db.prepare('SELECT 1 AS there FROM testicle WHERE suite = ? AND test = ? LIMIT 1'),
-  ofTitle: db.prepare('SELECT * FROM testicle WHERE suite = ? AND test = ?'),
-  retitle: db.prepare('UPDATE testicle SET test = ? WHERE suite = ? AND test = ?'),
-};
 function titleProblem(v) { try { spirit.requireScript('spirit/type/string/description/script.js').isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }
 function dropStale() { dependency.named().forEach(function (name) { let on = false; try { on = fs.statSync(path.join(RUN, name)).isFile(); } catch (e) { on = false; } if (!on) dependency.gone(name); }); }
 function requiresOf(script, sent) {
@@ -203,8 +172,7 @@ const CLASSIFY_SEVERITY = 0.8;
 const TOOL_DOWN = 3;
 const CLASSIFY_RETRY_MS = 60000;
 let classifyAfter = 0;
-const classifiedBy = db.prepare('SELECT DISTINCT script FROM testicle WHERE suite = ? AND current = 1 AND suiteHash <> ?');
-function blocked(script) { const r = T.current.get(script, CLASSIFY, CLASSIFYABLE); return !!r && !r.verified; }
+function blocked(script) { const r = testTable.current(script, CLASSIFY, CLASSIFYABLE); return !!r && !r.verified; }
 function fits(script, suite) {
   const kind = (RUNNER.exec(String(suite)) || [])[1];
   if (!kind || kind === 'none') return true;
@@ -216,9 +184,9 @@ function unfit(script, suite) {
   if (fits(script, suite)) return false;
   if (suiteTable.drop(script, suite, Date.now())) {
     tell('suite', suiteServed(suiteTable.get(script, suite)), 'deleted');
-    T.ofSuite.all(script, suite).forEach(function (t) {
-      T.retire.run(t.id);
-      tell('testicle', testServed(T.row.get(t.id)), 'updated');
+    testTable.ofSuite(script, suite).forEach(function (t) {
+      testTable.retire(t.id);
+      tell('testicle', testServed(testTable.row(t.id)), 'updated');
     });
     purgeGone();
   }
@@ -228,9 +196,9 @@ function purgeGone() {
   db.exec('BEGIN');
   try {
     const names = scripts.purge();
-    suiteTable.purge(names).forEach(function (p) { db.prepare('DELETE FROM testicle WHERE script = ? AND suite = ?').run(p.script, p.suite); });
+    suiteTable.purge(names).forEach(function (p) { testTable.dropPair(p.script, p.suite); });
     names.forEach(function (name) {
-      db.prepare('DELETE FROM testicle WHERE script = ?').run(name);
+      testTable.dropScript(name);
       exposed.drop(name);
     });
     db.exec('COMMIT');
@@ -238,7 +206,7 @@ function purgeGone() {
 }
 function purgeMissing() {
   const names = new Set();
-  db.prepare('SELECT script, suite FROM testicle GROUP BY script, suite').all().forEach(function (r) { names.add(r.script); names.add(r.suite); });
+  testTable.named().forEach(function (name) { names.add(name); });
   suiteTable.named().forEach(function (name) { names.add(name); });
   scripts.names().forEach(function (name) { names.add(name); });
   const gone = Array.from(names).filter(function (n) { if (VENDORED_FOLDERS.holds(path.join(RUN, n))) return true; try { return !fs.statSync(path.join(RUN, n)).isFile(); } catch (e) { return true; } });
@@ -246,7 +214,7 @@ function purgeMissing() {
   db.exec('BEGIN');
   try {
     gone.forEach(function (n) {
-      db.prepare('DELETE FROM testicle WHERE script = ? OR suite = ?').run(n, n);
+      testTable.dropNamed(n);
       suiteTable.dropNamed(n);
       exposed.drop(n);
       scripts.drop(n);
@@ -500,7 +468,7 @@ function killJob(j) {
     const scriptHash = j.batch ? j.hashes[at] : j.scriptHash;
     killed.set(at + '|' + j.suite, { scriptHash: scriptHash, suiteHash: j.suiteHash });
     try {
-      T.ofSuite.all(at, j.suite).filter(function (r) { return !(Number(r.tested) >= j.started) && OWN_JUDGED.indexOf(r.test) === -1; })
+      testTable.ofSuite(at, j.suite).filter(function (r) { return !(Number(r.tested) >= j.started) && OWN_JUDGED.indexOf(r.test) === -1; })
         .forEach(function (r) { setResult(at, j.suite, r.test, false, Number(r.severity) || 0, scriptHash, j.suiteHash); });
     } catch (e) { logError('killJob: failing ' + at + ' ' + j.suite, e); }
     judgeLitter(j, at, scriptHash);
@@ -567,27 +535,27 @@ function renameTitle(script, suite, old, title) {
           .then(function () { putBack(); throw refused('push-failed'); });
       });
   }).then(function () {
-    const rows = T.ofTitle.all(suite, old);
+    const rows = testTable.ofTitle(suite, old);
     db.exec('BEGIN');
-    try { T.retitle.run(title, suite, old); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+    try { testTable.retitle(suite, old, title); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
     rows.forEach(function (r) {
       tell('testicle', testServed(r), 'deleted');
-      tell('testicle', testServed(T.row.get(Number(r.id))), 'added');
+      tell('testicle', testServed(testTable.row(Number(r.id))), 'added');
     });
     return { renamed: rows.length };
   });
 }
 function eraseUnreported(script, suite, started) {
-  T.titlesOf.all(script, suite).filter(function (t) { return Number(t.last) < started; }).forEach(function (t) {
-    const rows = T.rowsOf.all(script, suite, t.test);
-    T.erase.run(script, suite, t.test);
+  testTable.titlesOf(script, suite).filter(function (t) { return Number(t.last) < started; }).forEach(function (t) {
+    const rows = testTable.rowsOf(script, suite, t.test);
+    testTable.erase(script, suite, t.test);
     rows.forEach(function (r) { tell('testicle', testServed(r), 'deleted'); });
   });
 }
 function eraseUnreportedElsewhere(suite, started) {
-  T.titlesElsewhere.all(suite, suite).filter(function (t) { return Number(t.last) < started; }).forEach(function (t) {
-    const rows = T.rowsOf.all(t.script, suite, t.test);
-    T.erase.run(t.script, suite, t.test);
+  testTable.titlesElsewhere(suite, suite).filter(function (t) { return Number(t.last) < started; }).forEach(function (t) {
+    const rows = testTable.rowsOf(t.script, suite, t.test);
+    testTable.erase(t.script, suite, t.test);
     rows.forEach(function (r) { tell('testicle', testServed(r), 'deleted'); });
   });
 }
@@ -629,7 +597,7 @@ function classifyEnded(j) {
   j.scripts.forEach(function (name) {
     const sr = scripts.get(name);
     if (!sr || sr.deleted || sr.hash !== j.hashes[name]) return;
-    const row = T.current.get(name, CLASSIFY, CLASSIFYABLE);
+    const row = testTable.current(name, CLASSIFY, CLASSIFYABLE);
     const unjudged = !row || Number(row.tested) < j.started || row.judged !== j.hashes[name];
     if (unjudged && toolDown) return;
     if (unjudged) {
@@ -676,7 +644,7 @@ function timesEnv(j) {
   const scripts = j.batch ? j.scripts : [j.script];
   const times = Object.create(null);
   const limits = Object.create(null);
-  T.timed.all(j.suite).forEach(function (r) {
+  testTable.timed(j.suite).forEach(function (r) {
     if (scripts.indexOf(r.script) === -1) return;
     if (Number(r.ms) > 0) times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
     if (Number(r.limitMs) > 0) limits[r.test] = Math.max(Number(limits[r.test]) || 0, Number(r.limitMs));
@@ -769,7 +737,7 @@ function judgeLeftovers(j) {
 function setResult(script, suite, name, verified, severity, scriptHash, suiteHash, testHash, runMs) {
   const ownHash = String(testHash || '');
   const now = Date.now();
-  const was = T.current.get(script, suite, name);
+  const was = testTable.current(script, suite, name);
   const same = !!was && !!was.verified === !!verified;
   const had = was && !(ownHash && was.testHash && was.testHash !== ownHash) ? Number(was.ms) || 0 : 0;
   const took = Math.floor(Number(runMs)) || 0;
@@ -778,27 +746,26 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   let id = 0;
   db.exec('BEGIN');
   try {
-    if (same) { id = Number(was.id); T.tested.run(now, scriptHash, severity, suiteHash, ownHash, ms, id); }
+    if (same) { id = Number(was.id); testTable.tested(id, { tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms }); }
     else {
-      if (was) T.retire.run(Number(was.id));
-      id = Number(T.add.run(script, suite, name, verified ? 1 : 0, now, scriptHash, severity, suiteHash, ownHash, ms, limitMs).lastInsertRowid);
+      if (was) testTable.retire(Number(was.id));
+      id = testTable.add(script, suite, name, { verified: verified ? 1 : 0, tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms, limitMs: limitMs });
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
-  if (was && !same) tell('testicle', testServed(T.row.get(Number(was.id))), 'updated');
-  const out = testServed(T.row.get(id));
+  if (was && !same) tell('testicle', testServed(testTable.row(Number(was.id))), 'updated');
+  const out = testServed(testTable.row(id));
   tell('testicle', out, same ? 'updated' : 'added');
   return out;
 }
 const TOP_SCRIPTS = 10;
 const TOP_WALK = 500;
-const redsBySeverity = db.prepare('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' ORDER BY severity DESC, tested DESC LIMIT ' + TOP_WALK);
 const topScripts = {
   all: function () {
     const out = [];
     const scripts = Object.create(null);
     const suites = Object.create(null);
-    for (const r of redsBySeverity.iterate()) {
+    for (const r of testTable.redsBySeverity(TOP_WALK)) {
       if (out.length >= TOP_SCRIPTS) break;
       if (scripts[r.script] || suites[r.suite]) continue;
       scripts[r.script] = true;
@@ -808,10 +775,9 @@ const topScripts = {
     return out;
   },
 };
-const redSuitesOf = db.prepare('SELECT suite, MAX(severity) AS worst FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' AND script = ? GROUP BY suite ORDER BY worst DESC, suite');
 function topFix(rel) {
   if (isSuite(rel) || !topScripts.all().some(function (r) { return r.script === rel; })) return;
-  const suites = redSuitesOf.all(rel).map(function (r) { return r.suite; }).filter(function (s) { return s !== CLASSIFY; });
+  const suites = testTable.redSuitesOf(rel).map(function (r) { return r.suite; }).filter(function (s) { return s !== CLASSIFY; });
   for (let k = suites.length - 1; k >= 0; k--) {
     for (let i = front.length - 1; i >= 0; i--) if (front[i].script === rel && front[i].suite === suites[k]) front.splice(i, 1);
     front.unshift({ script: rel, suite: suites[k], title: '' });
@@ -886,7 +852,7 @@ function apply(changed, P) {
     changed.forEach(function (rel) {
       if (!/\.js$/.test(rel)) { shaped = true; return; }
       if (rel === CLASSIFY && there(rel)) {
-        const stale = new Set(classifiedBy.all(rel, hash(rel)).map(function (r) { return r.script; }));
+        const stale = new Set(testTable.classifiedBy(rel, hash(rel)));
         suiteTable.ofSuite(rel).forEach(function (r) { if (!r.deleted && r.hash !== hash(rel)) stale.add(r.script); });
         stale.forEach(function (name) {
           if (!scripts.get(name)) return;
@@ -926,7 +892,7 @@ function apply(changed, P) {
     written.forEach(function (p) {
       const r = suiteTable.get(p[0], p[1]);
       if (!r || !r.deleted) return;
-      T.ofSuite.all(p[0], p[1]).forEach(function (t) { T.retire.run(t.id); retired.push(t.id); });
+      testTable.ofSuite(p[0], p[1]).forEach(function (t) { testTable.retire(t.id); retired.push(t.id); });
     });
     db.exec('COMMIT');
   } catch (e) {
@@ -935,7 +901,7 @@ function apply(changed, P) {
   }
   files.forEach(function (file) { const r = scripts.get(file); if (r) tell('script', served(r), r.deleted ? 'deleted' : had['script|' + file] ? 'updated' : 'added'); });
   written.forEach(function (p) { const r = suiteTable.get(p[0], p[1]); if (r) tell('suite', suiteServed(r), r.deleted ? 'deleted' : had['suite|' + p[0] + '|' + p[1]] ? 'updated' : 'added'); });
-  retired.forEach(function (id) { tell('testicle', testServed(T.row.get(id)), 'updated'); });
+  retired.forEach(function (id) { tell('testicle', testServed(testTable.row(id)), 'updated'); });
   purgeGone();
   if (written.size || wake) soon();
 }
@@ -946,14 +912,8 @@ function runningNow() {
   if (job.classify) return JSON.stringify({ classifier: job.suite, total: job.scripts.length, classified: job.done || 0, script: job.lastClassified || '' });
   return JSON.stringify({ suite: job.suite, scripts: job.batch ? job.scripts.slice() : [job.script], started: job.started, tested: job.tested || 0, script: (job.last && job.last.script) || (job.batch ? job.scripts[0] : job.script) || '' });
 }
-const redCount = db.prepare('SELECT COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE);
-const blueCount = db.prepare('SELECT COUNT(DISTINCT script) AS n FROM testicle WHERE current = 1 AND verified = 0 AND NOT (' + NOT_COGNITIVE + ')');
-const topTest = db.prepare('SELECT suite, test, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' GROUP BY suite, test ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
-const topScript = db.prepare('SELECT script, COUNT(*) AS n FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' GROUP BY script ORDER BY n DESC, MAX(severity) DESC LIMIT 1');
 function leadersNow() {
-  const t = topTest.get();
-  const s = topScript.get();
-  return { test: t ? { suite: t.suite, test: t.test, n: Number(t.n) } : null, script: s ? { script: s.script, n: Number(s.n) } : null };
+  return { test: testTable.topTest(), script: testTable.topScript() };
 }
 let owedTold = '';
 let leadersAt = -1;
@@ -965,8 +925,8 @@ function toldOwed() {
   let blues = 0;
   try {
     o = owedNow();
-    reds = Number(redCount.get().n) || 0;
-    blues = Number(blueCount.get().n) || 0;
+    reds = testTable.redCount();
+    blues = testTable.blueCount();
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
   const top = leaders;
@@ -1046,13 +1006,13 @@ function treeScripts() {
 }
 scripts.restricted().forEach(function (name) { pruneUnfit(name); });
 function startScan() {
-  db.prepare('SELECT DISTINCT script FROM testicle WHERE suite = ? AND current = 1 AND verified = 0').all(CLASSIFY).forEach(function (r) { scripts.reclassify(r.script, Date.now()); });
+  testTable.redScriptsOf(CLASSIFY).forEach(function (name) { scripts.reclassify(name, Date.now()); });
   const names = new Set(treeScripts());
   scripts.all().forEach(function (r) { names.add(r.name); });
   suiteTable.liveNames().forEach(function (name) { names.add(name); });
   names.forEach(function (n) { pending.add(n); });
   dropStale();
-  suiteTable.goneRows().forEach(function (p) { db.prepare('UPDATE testicle SET current = 0 WHERE current = 1 AND script = ? AND suite = ?').run(p.script, p.suite); });
+  suiteTable.goneRows().forEach(function (p) { testTable.retireOfPair(p.script, p.suite); });
   purgeMissing();
   purgeGone();
   kick();
@@ -1091,7 +1051,6 @@ function run(a) {
 }
 const RUNALL_FILE = path.join(STATE, 'runAllResults.json');
 const RUNALL_KEPT = 10;
-const testsSince = db.prepare('SELECT verified FROM testicle WHERE current = 1 AND tested >= ?');
 let runAllNow = null;
 function runAllResultsRead() {
   try { const kept = JSON.parse(fs.readFileSync(RUNALL_FILE, 'utf8')); return Array.isArray(kept) ? kept : []; } catch (e) { return []; }
@@ -1101,7 +1060,7 @@ function runAllEnds() {
   runAllNow = null;
   if (!was) return;
   const rows = was.rows.map(function (r) { return suiteTable.get(r.script, r.suite); }).filter(Boolean);
-  const tests = testsSince.all(was.started);
+  const tests = testTable.testsSince(was.started);
   const entry = {
     suites: { run: rows.length, red: rows.filter(function (r) { return r.outcome === 'red'; }).length, green: rows.filter(function (r) { return r.outcome === 'green'; }).length },
     tests: { run: tests.length, red: tests.filter(function (t) { return t.verified !== 1; }).length, green: tests.filter(function (t) { return t.verified === 1; }).length },
@@ -1188,10 +1147,10 @@ function runAll() {
 function timeLimit(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
-  const row = T.current.get(script, suite, String(a.test || ''));
+  const row = testTable.current(script, suite, String(a.test || ''));
   if (!row) throw refused('no-such-test');
-  T.limitSet.run(Math.floor(Number(a.ms)) || 0, Number(row.id));
-  const out = testServed(T.row.get(Number(row.id)));
+  testTable.setLimit(Number(row.id), Math.floor(Number(a.ms)) || 0);
+  const out = testServed(testTable.row(Number(row.id)));
   tell('testicle', out, 'updated');
   if (there(script) && there(suite) && isSuite(suite) && suite !== CLASSIFY) press(script, suite, '');
   return out;
@@ -1316,12 +1275,12 @@ function testTitle(a) {
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
   const old = String(a.oldTitle || '');
   if (!script || !suite || !old || script.indexOf('..') !== -1 || suite.indexOf('..') !== -1 || !/\.js$/.test(suite) || !isSuite(suite)) throw refused('bad-request');
-  if (!T.rowsOf.all(script, suite, old).length) throw refused('no-such-test');
+  if (!testTable.rowsOf(script, suite, old).length) throw refused('no-such-test');
   const bad = titleProblem(a.title);
   if (bad) throw Object.assign(refused('bad-title'), { extra: { why: bad } });
   const title = spirit.normalizeString(a.title);
   if (title === old) throw refused('same-title');
-  if (T.titleInSuite.get(suite, title)) throw refused('duplicate-title');
+  if (testTable.titleInSuite(suite, title)) throw refused('duplicate-title');
   if (!there(suite)) throw refused('no-such-file');
   return renameTitle(script, suite, old, title);
 }
@@ -1369,7 +1328,7 @@ function dueSearch(a, words) {
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
   const title = String(a.test || '');
   if (!suite || !title) throw refused('bad-request');
-  const judged = new Map(T.ofTitle.all(suite, title).filter(function (r) { return !!r.current; }).map(function (r) { return [r.script, r.judged]; }));
+  const judged = new Map(testTable.ofTitle(suite, title).filter(function (r) { return !!r.current; }).map(function (r) { return [r.script, r.judged]; }));
   const bucket = createProbabilityBucket(Infinity);
   let n = 0;
   scripts.all().forEach(function (r) {
@@ -1389,8 +1348,8 @@ function testSearch(a) {
   const kept = function (row) {
     return a.result === undefined || row.verified === (a.result === 'green');
   };
-  if (a.test !== undefined) return mostSevereFirst(T.history.all(a.script, a.suite, a.test).map(testServed).filter(kept));
-  const rows = T.currents.all().filter(function (r) { return (a.script === undefined || r.script === a.script) && (a.suite === undefined || r.suite === a.suite); })
+  if (a.test !== undefined) return mostSevereFirst(testTable.history(a.script, a.suite, a.test).map(testServed).filter(kept));
+  const rows = testTable.currents().filter(function (r) { return (a.script === undefined || r.script === a.script) && (a.suite === undefined || r.suite === a.suite); })
     .map(testServed).filter(kept);
   if (words) {
     const score = new Map(rows.map(function (r) { return [r, Number(probabilityStringObjectMatch(words, r)) || 0]; }));
@@ -1398,10 +1357,10 @@ function testSearch(a) {
   }
   return mostSevereFirst(rows, true);
 }
-function reds() { return mostSevereFirst(T.reds.all().map(testServed), true); }
+function reds() { return mostSevereFirst(testTable.reds().map(testServed), true); }
 const RED_FIRST = 10;
 function redVerb() {
-  const sure = T.reds.all().filter(function (r) { const sr = suiteTable.get(r.script, r.suite); return !(sr && sr.test && !sr.deleted); });
+  const sure = testTable.reds().filter(function (r) { const sr = suiteTable.get(r.script, r.suite); return !(sr && sr.test && !sr.deleted); });
   return mostSevereFirst(sure.slice(0, RED_FIRST).map(testServed), true);
 }
 function hold(a, caller) {
@@ -1410,20 +1369,20 @@ function hold(a, caller) {
   const name = String(a.test || '');
   if (!script || !suite || !name) throw refused('key-missing');
   const asker = String((caller && caller.key) || '');
-  const row = T.current.get(script, suite, name);
+  const row = testTable.current(script, suite, name);
   if (!row || row.verified) throw refused('no-current-red');
   const now = Date.now();
   const by = String(row.heldBy || '');
   const standing = !!by && now - Number(row.heldSince || 0) < HOLD_MS;
-  if (by && !standing) T.hold.run('', 0, Number(row.id));
+  if (by && !standing) testTable.hold(Number(row.id), '', 0);
   if (a.holder === undefined) {
     if (!standing) return { holder: '' };
-    if (by === asker) { T.hold.run('', 0, Number(row.id)); return { holder: '' }; }
+    if (by === asker) { testTable.hold(Number(row.id), '', 0); return { holder: '' }; }
     return { holder: by };
   }
   if (String(a.holder) !== asker) throw refused('not-the-asker');
   if (standing) throw Object.assign(refused('held'), { extra: { heldBy: by, heldSince: Number(row.heldSince) } });
-  T.hold.run(asker, now, Number(row.id));
+  testTable.hold(Number(row.id), asker, now);
   return { holder: asker };
 }
 const CODES = {
