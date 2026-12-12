@@ -175,21 +175,18 @@ function tell(row) {
   return Promise.resolve(testicle).then(function (f) { return f['script.set'](Object.assign({}, row)); });
 }
 
-async function jsonOn() {
-  try {
-    testicle = testicle || spirit.requireScript('spirit/app/testicle/script.js');
-    const f = await Promise.resolve(testicle);
-    const got = await f.preferences({});
-    return !!(got && got.preferences && got.preferences.scriptJson === true);
-  } catch (e) { return false; }
+function pathOf(rel, member) {
+  const stem = /\/script\.js$/.test(rel) ? rel.replace(/\/script\.js$/, '') : rel.replace(/\.js$/, '');
+  return stem.split('/').join('.') + '.' + member;
 }
 
-function recordFact(rel, told, exposed) {
+async function handExposed(rel, told, exposed) {
   try {
     let size = 0;
     try { size = fs.statSync(path.join(RUN, rel)).size; } catch (e) {  }
-    const record = spirit.requireScript('spirit/app/testicle/job/publishData/scriptRecord/script.js');
-    record.writeRecord(RUN, rel, { fact: { scriptFile: { name: rel, hash: String((told && told.hash) || ''), size: size }, exposed: exposed } });
+    testicle = testicle || spirit.requireScript('spirit/app/testicle/script.js');
+    const f = await Promise.resolve(testicle);
+    await f['exposed.set']({ script: { name: rel, hash: String((told && told.hash) || ''), size: size }, exposed: exposed.map(function (m) { return pathOf(rel, m); }) });
   } catch (e) {  }
 }
 
@@ -218,7 +215,7 @@ function classify(rel, broken) {
     if (!k) return false;
     let told = null;
     try { told = await tell(Object.assign({ script: rel }, k, (node && Array.isArray(node.requires)) ? { requires: JSON.stringify(node.requires) } : {})); } catch (e) { return false; }
-    if (node && !node.err && Array.isArray(node.exposed) && await jsonOn()) recordFact(rel, told, node.exposed);
+    if (node && !node.err && Array.isArray(node.exposed)) await handExposed(rel, told, node.exposed);
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
 }

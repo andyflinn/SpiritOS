@@ -32,6 +32,8 @@ appServer.serve({
     accepts: anObject,
     handler: function (a) { return engine.run(a); },
   },
+  'exposed.set': verb(function (a) { return engine.exposedSet(a); }),
+  'exposed.get': verb(function (a) { return engine.exposedGet(a); }),
   'scriptJson.clear': {
     accepts: anObject,
     handler: function () { return engine.clearScriptJson(); },

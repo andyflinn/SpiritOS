@@ -1,0 +1,13 @@
+{
+  "description": "The list a script exposes, as exact spirit paths, from the table exposed.set fills. Answers script, exposed, and stale: true when the hash stored with the list is not the script's hash now. A script never classified answers an empty list and stale true; an empty list with stale false means the script exposes nothing. A script that is not there is refused (no-such-file).",
+  "request": {
+    "script": "spirit/type/string/file/script.js"
+  },
+  "reply": {
+    "script": "spirit/type/string/file/script.js",
+    "exposed": [
+      "spirit/type/string/path/script.js"
+    ],
+    "stale": "spirit/type/boolean/script.js"
+  }
+}

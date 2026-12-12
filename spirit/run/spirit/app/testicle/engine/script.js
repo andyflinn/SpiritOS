@@ -36,6 +36,7 @@ db.exec('CREATE TABLE IF NOT EXISTS suite (script TEXT NOT NULL, suite TEXT NOT 
 if (!db.prepare('PRAGMA table_info(suite)').all().some(function (c) { return c.name === 'reason'; })) db.exec("ALTER TABLE suite ADD COLUMN reason TEXT NOT NULL DEFAULT ''");
 if (!db.prepare('PRAGMA table_info(suite)').all().some(function (c) { return c.name === 'ms'; })) db.exec('ALTER TABLE suite ADD COLUMN ms INTEGER NOT NULL DEFAULT 0');
 db.exec('CREATE TABLE IF NOT EXISTS dependency (script TEXT NOT NULL, requires TEXT NOT NULL, PRIMARY KEY (script, requires))');
+db.exec('CREATE TABLE IF NOT EXISTS exposed (script TEXT NOT NULL, hash TEXT NOT NULL, entry TEXT NOT NULL, PRIMARY KEY (script, entry))');
 const Q = {
   script: db.prepare('SELECT * FROM script WHERE name = ?'),
   allScripts: db.prepare('SELECT * FROM script WHERE deleted = 0 ORDER BY name'),
@@ -246,6 +247,7 @@ function purgeGone() {
   try {
     db.exec('DELETE FROM testicle WHERE EXISTS (SELECT 1 FROM suite s WHERE s.script = testicle.script AND s.suite = testicle.suite AND s.deleted = 1) OR EXISTS (SELECT 1 FROM script c WHERE c.name = testicle.script AND c.deleted = 1)');
     db.exec('DELETE FROM suite WHERE deleted = 1 OR EXISTS (SELECT 1 FROM script c WHERE c.name = suite.script AND c.deleted = 1)');
+    db.exec('DELETE FROM exposed WHERE script IN (SELECT name FROM script WHERE deleted = 1)');
     db.exec('DELETE FROM script WHERE deleted = 1');
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); logError('purgeGone', e); }
@@ -262,6 +264,7 @@ function purgeMissing() {
     gone.forEach(function (n) {
       db.prepare('DELETE FROM testicle WHERE script = ? OR suite = ?').run(n, n);
       db.prepare('DELETE FROM suite WHERE script = ? OR suite = ?').run(n, n);
+      db.prepare('DELETE FROM exposed WHERE script = ?').run(n);
       db.prepare('DELETE FROM script WHERE name = ?').run(n);
     });
     db.exec('COMMIT');
@@ -1124,6 +1127,32 @@ function runAllEnds() {
   fs.writeFileSync(tmp, JSON.stringify(runAllResultsRead().concat([entry]).slice(-RUNALL_KEPT)));
   fs.renameSync(tmp, RUNALL_FILE);
 }
+const SPIRIT_PATH = /^spirit(\.[A-Za-z0-9_-]+)*$/;
+function exposedName(a) {
+  const name = posix(String(a || '')).replace(/^\.?\//, '');
+  if (!/\.js$/.test(name) || isSuite(name) || name.indexOf('..') !== -1 || ignored(path.join(RUN, name))) throw refused('not-a-production-script');
+  if (!there(name)) throw refused('no-such-file');
+  return name;
+}
+function exposedSet(a) {
+  const given = a && a.script;
+  if (!given || typeof given !== 'object' || typeof given.name !== 'string' || typeof given.hash !== 'string') throw refused('bad-request');
+  if (!Array.isArray(a.exposed) || a.exposed.some(function (e) { return typeof e !== 'string' || !SPIRIT_PATH.test(e) || e === 'spirit' || Buffer.byteLength(e) > 107; })) throw refused('bad-request');
+  const name = exposedName(given.name);
+  db.exec('BEGIN');
+  try {
+    db.prepare('DELETE FROM exposed WHERE script = ?').run(name);
+    const put = db.prepare('INSERT OR REPLACE INTO exposed (script, hash, entry) VALUES (?, ?, ?)');
+    if (a.exposed.length) a.exposed.forEach(function (e) { put.run(name, given.hash, e); }); else put.run(name, given.hash, '');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  return {};
+}
+function exposedGet(a) {
+  const name = exposedName(a && a.script);
+  const rows = db.prepare('SELECT hash, entry FROM exposed WHERE script = ? ORDER BY entry').all(name);
+  return { script: name, exposed: rows.map(function (r) { return r.entry; }).filter(Boolean), stale: !rows.length || rows[0].hash !== hashOf(name) };
+}
 function clearScriptJson() {
   const skip = function (name, full) { return name === 'state' || name === 'app-state' || name === '.git' || name === 'node_modules' || VENDORED_FOLDERS.holds(full); };
   const clearOne = function (file) {
@@ -1434,5 +1463,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

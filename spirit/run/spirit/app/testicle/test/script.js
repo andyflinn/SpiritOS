@@ -26,7 +26,7 @@ const SHAPES = {
   'testicle.hold': ['script suite test holder?', 'holder'],
 };
 const TABLE_VERBS = Object.keys(SHAPES);
-const VERBS = TABLE_VERBS.concat(['testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'runAll', 'scriptJson.clear', 'busy', 'preferences']);
+const VERBS = TABLE_VERBS.concat(['testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'runAll', 'scriptJson.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences']);
 const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
@@ -57,7 +57,7 @@ test.run("every rule is one of spirit.js's standard rules or a type's path, a tr
   });
   return bad === 0 || false;
 }, test.limit.quick);
-test.run('script.js names exactly the nine table verbs, the run limits, red, run, runAll, scriptJson.clear, busy and preferences', 0.2, function () {
+test.run('script.js names exactly the nine table verbs, the run limits, red, run, runAll, scriptJson.clear, exposed.set, exposed.get, busy and preferences', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === VERBS.slice().sort().join() || false;
 }, test.limit.quick);

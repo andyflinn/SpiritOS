@@ -1,0 +1,10 @@
+{
+  "description": "File the list a script exposes, as the classifier found it when it loaded the script: exposed, every entry the exact spirit path of one member (spirit.fs.loadFile), replaces the whole list of that script and no other, and the hash of the script argument, name, hash and size as loaded, is stored with it, replacing the old one. Refuses an entry that is no spirit path, a list that is no list and a script that is not there (no-such-file), and changes nothing then. Answers {}. The rows go when the script goes.",
+  "request": {
+    "script": "spirit/type/object/scriptFile/script.js",
+    "exposed": [
+      "spirit/type/string/path/script.js"
+    ]
+  },
+  "reply": {}
+}
