@@ -30,7 +30,7 @@ async function startNode(s) {
   try { cfg = JSON.parse(fs.readFileSync(config, 'utf8')) || {}; } catch (e) { cfg = {}; }
   if (!cfg.spiritHome) { cfg.spiritHome = path.join(s.folder, '.spiritHome'); fs.mkdirSync(path.dirname(config), { recursive: true }); fs.writeFileSync(config, JSON.stringify(cfg, null, 2)); }
   const port = await freePort();
-  const h = JOB.run({ job: 'spirit.app.testicle.lab', command: process.execPath, args: ['spirit/server/script.js', '--port', String(port)], cwd: run });
+  const h = JOB.run({ job: 'spirit.app.testicle.lab', command: process.execPath, args: ['spirit/server/script.js', '--port', String(port), '--no-debug'], cwd: run });
   nodes[s.id] = h;
   const until = Date.now() + NODE_UP_MS;
   let ended = false;

@@ -436,7 +436,7 @@ const providerServer = !spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spi
 const memberBundle = spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/relay/server/script.js').MEMBER : [];
 
 const MODES = ['--node', '--relay', '--app'];
-const OPTIONS = ['--port', '--email', '--help', '-h', '--ram', '--disc'];
+const OPTIONS = ['--port', '--email', '--help', '-h', '--ram', '--disc', '--no-debug'];
 
 function refuse(why) {
   console.error('spirit/server/script.js: ' + why + '. Modes: ' + MODES.join(', ') + ' (none is --node).');
@@ -495,6 +495,8 @@ if (process.argv.includes('--help') || process.argv.includes('-h')) {
     '                    Same effect as the PORT environment variable; --port wins if both are given.\n' +
     '  --email <address> Join the kept relay by your email while this node holds no seat: a mail\n' +
     '                    arrives with a link that connects the node. Optional; ignored once seated.\n' +
+    '  --no-debug        Never turn debug mode on: spirit.debug answers debug false whatever it is asked.\n' +
+    '                    The lab starts its nodes so.\n' +
     '  --help, -h        Show this message and exit.\n\n' +
     'Examples:\n' +
     '  node spirit/server/script.js\n' +

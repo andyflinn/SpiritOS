@@ -777,7 +777,7 @@
   var VERSION = '0.0.1';
   var DEFAULT_SPIRIT_PORT = 65432;
   var DEBUG = false;
-  function debug(on) { if (typeof on === 'boolean') DEBUG = on; return DEBUG; }
+  function debug(on) { if (typeof on === 'boolean') DEBUG = on && !(typeof process !== 'undefined' && process.argv && process.argv.indexOf('--no-debug') !== -1); return DEBUG; }
 
   self.isNode = isNode;
   self.isBrowser = isBrowser;
