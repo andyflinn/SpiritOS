@@ -42,6 +42,7 @@ var SEALED_MAX = 3 * Math.floor((PAYLOAD_MAX - SEAL_ENVELOPE) / 4);
 var ANSWER_MAX = Math.floor(SEALED_MAX / 2);
 
 var CACHE_MAX = 1024 * 1024;
+var MAX_LAB_NODES = 8;
 
 
 function fitsSealed(text) {
@@ -101,6 +102,7 @@ var limitsApi = {
   SEALED_MAX: SEALED_MAX,
   ANSWER_MAX: ANSWER_MAX,
   CACHE_MAX: CACHE_MAX,
+  MAX_LAB_NODES: MAX_LAB_NODES,
   fitsSealed: fitsSealed,
   WIRE_OVERHEAD: WIRE_OVERHEAD,
   WIRE_HEADROOM: WIRE_HEADROOM,
