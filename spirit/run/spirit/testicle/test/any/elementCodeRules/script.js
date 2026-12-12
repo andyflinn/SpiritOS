@@ -107,6 +107,11 @@ function oneFile() {
       }, test.limit.quick);
     }
   }
+  if (rel !== 'spirit/element/codeMirror.js') {
+    test.run('it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one', 0.4, function () {
+      return !/\bCodeMirror\s*\(/.test(ownCode) || false;
+    }, test.limit.quick);
+  }
   test.run('it takes no api from what it is handed', 0.4, function () {
     const own = ownCode;
     const handed = own.match(/\b(?:opts|options|o|op)\s*\.\s*api\b|(?<![.\w$])api\s*\.\s*(?:verb|escapeHtml)\b/g) || [];

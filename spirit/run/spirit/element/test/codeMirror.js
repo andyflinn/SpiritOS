@@ -98,7 +98,7 @@ test.run('it puts itself on window.spirit.element as codeMirror, with create', 0
 
 test.run('it makes a read view with the CodeMirror face.html put on the page', 0.2, async function () {
   if (!S.E) return false;
-  S.read = await S.E.create({ id: 'host-1' }, { mode: 'read', text: 'alpha beta\ngamma beta', words: 'beta', path: 'notes.md' });
+  S.read = await S.E.create({ id: 'host-1', appendChild: function (e) { return e; } }, { mode: 'read', text: 'alpha beta\ngamma beta', words: 'beta', path: 'notes.md' });
   await settle();
   return (!!S.w && S.w.made.length > 0) || false;
 }, test.limit.quick);
@@ -163,7 +163,7 @@ test.run('mark, handed new words, marks again with the old marks cleared, and an
 }, test.limit.quick);
 test.run('a line asked for wins over the first match (line 4 is put in view)', 0.2, async function () {
   if (!S.E) return false;
-  S.atLine = await S.E.create({ id: 'host-2' }, { mode: 'read', text: 'one\ntwo beta\nthree\nfour', words: 'beta', line: 4, path: 'a.txt' });
+  S.atLine = await S.E.create({ id: 'host-2', appendChild: function (e) { return e; } }, { mode: 'read', text: 'one\ntwo beta\nthree\nfour', words: 'beta', line: 4, path: 'a.txt' });
   await settle();
   const l = S.w.made[1];
   return (!!S.atLine && !!l && !!l.cursor && l.cursor.line === 3) || false;
@@ -175,7 +175,7 @@ test.run('a .txt file has no mode', 0.2, function () {
 
 test.run('an edit view is an editable CodeMirror', 0.2, async function () {
   if (!S.E) return false;
-  S.edit = await S.E.create({ id: 'host-3' }, { mode: 'edit', text: '{"a":1}', path: 'x.json' });
+  S.edit = await S.E.create({ id: 'host-3', appendChild: function (e) { return e; } }, { mode: 'edit', text: '{"a":1}', path: 'x.json' });
   await settle();
   const e3 = S.w.made[2];
   return (!!S.edit && S.edit.mode === 'edit' && !!e3 && e3.cfg.readOnly !== true) || false;
@@ -196,7 +196,7 @@ test.run('the view hands its CodeMirror as cm', 0.2, function () {
 }, test.limit.quick);
 test.run('a view given no mode is a read view, and one given no text shows the empty string', 0.2, async function () {
   if (!S.E) return false;
-  S.bare = await S.E.create({ id: 'host-4' }, { path: 'y.js' });
+  S.bare = await S.E.create({ id: 'host-4', appendChild: function (e) { return e; } }, { path: 'y.js' });
   await settle();
   const b = S.w.made[3];
   return (!!S.bare && S.bare.mode === 'read' && !!b && b.cfg.readOnly === true && b.cfg.value === '') || false;
@@ -207,7 +207,7 @@ test.run('a .js file is coloured as javascript', 0.2, function () {
 }, test.limit.quick);
 const colouredAs = async function (p, mode) {
   if (!S.E) return false;
-  const v = await S.E.create({ id: p }, { mode: 'read', text: '', path: p });
+  const v = await S.E.create({ id: p, appendChild: function (e) { return e; } }, { mode: 'read', text: '', path: p });
   const c = v && v.cm;
   return (!!c && c.cfg.mode === mode) || false;
 };
@@ -282,7 +282,7 @@ test.run('a view made in a hidden box is refreshed again when its box becomes vi
   const Recorder = function (kind) { return function (fn) { const o = { kind: kind, fn: fn, targets: [], observe: function (t) { o.targets.push(t); }, unobserve: function () {}, disconnect: function () {} }; watched.push(o); return o; }; };
   S.win.IntersectionObserver = Recorder('intersection');
   S.win.ResizeObserver = Recorder('resize');
-  const host = { id: 'host-hidden', offsetWidth: 0, offsetHeight: 0, getClientRects: function () { return []; } };
+  const host = { id: 'host-hidden', appendChild: function (e) { return e; }, offsetWidth: 0, offsetHeight: 0, getClientRects: function () { return []; } };
   await S.E.create(host, { mode: 'read', text: 'one\ntwo', path: 'shown.md' });
   await settle();
   const cm = S.w.made[S.w.made.length - 1];

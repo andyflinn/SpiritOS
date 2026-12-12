@@ -21,6 +21,10 @@
     box.className = 'md-view';
     box.style.overflow = 'auto';
     box.style.height = '100%';
+    box.style.width = '100%';
+    box.style.flex = '1 1 auto';
+    box.style.minWidth = '0';
+    box.style.minHeight = '0';
     box.style.maxWidth = '100%';
     box.style.boxSizing = 'border-box';
     container.appendChild(box);

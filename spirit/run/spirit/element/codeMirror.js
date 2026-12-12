@@ -17,8 +17,11 @@
     var mode = modeOf(o.path);
     return Promise.resolve(window.CodeMirror).then(function (CodeMirror) {
       if (typeof CodeMirror !== 'function') throw new Error('CodeMirror is not on this page');
-      if (host && host.classList) host.classList.add('fill');
-      var cm = CodeMirror(host, {
+      var place = document.createElement('div');
+      place.className = 'text-view fill';
+      if (place.style) place.style.marginTop = '0';
+      host.appendChild(place);
+      var cm = CodeMirror(place, {
         value: String(o.text == null ? '' : o.text),
         readOnly: !editing,
         lineNumbers: true,
@@ -52,7 +55,7 @@
         cm.refresh();
         if (firstAt) cm.scrollIntoView({ line: firstAt.line, ch: firstAt.ch }, 80);
       }, 0);
-      var wrapper = host;
+      var wrapper = place;
       var shown = false;
       function redraw() { cm.refresh(); }
       if (typeof IntersectionObserver === 'function') {
