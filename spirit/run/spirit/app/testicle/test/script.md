@@ -28,3 +28,8 @@ An old verb or its .json left behind; a table verb still taking an op; a caller 
 an old file left, a moved file missing, the engine left inside the server.
 
 - Every manifest.json under spirit/app/testicle (testicle and each job it owns: gaps, publishData) says `intrinsic: true` (Andy, goal/G49.60: *"if owned by fucking testicle, it's fucking intrinsic"*).
+
+## The lab verbs (goal/G49.60, issue 13)
+
+- `lab.hand { files }` (a textMap of the files to plant), `lab.restart { id }` and `lab.give { id }` (a word, the slot) each answer one slot: id, state, holder, port, folder, since, typed as the lab type holds them. No `op`, no other member; `lab.get` is not a verb.
+- Owner only until granted, and the lease, the wait when the lab is full and the refusal of a slot not in the lab object are the lab module's tests, not this one's.
