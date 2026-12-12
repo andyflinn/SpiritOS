@@ -1,37 +1,22 @@
 'use strict';
-require('../../script.js');
+const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..');
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
-const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { sleep, until, findChrome, scratchNode, chromePage } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-
-function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 400); }
-function isFile(rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } }
-function runRel(a) {
-  const abs = path.isAbsolute(String(a)) ? String(a) : path.resolve(String(a));
-  const r = path.relative(RUN, abs).split(path.sep).join('/');
-  if (r && r.indexOf('..') !== 0 && !path.isAbsolute(r) && fs.existsSync(abs)) return r;
-  return String(a).split(path.sep).join('/').replace(/^\.?\//, '').replace(/^spirit\/run\//, '');
-}
-const GIVEN = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; }).map(runRel);
+const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const SEARCH = 'spirit/element/search';
-const TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' })
-  .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
-const NAMES = TREE.map(function (f) { const m = new RegExp('^' + SEARCH + '/([^/]+)/script\\.js$').exec(f); return m ? m[1] : ''; })
-  .filter(function (n) { return n && n !== 'test'; }).sort();
+const SELF = 'spirit/element/search/script.js';
+const SCOPE = /^spirit\/element\/search(\/(?!test\/)[^/]+)*(\/script)?\.js$/;
 const selectorOf = function (n) { return SEARCH + '/' + n + '/script.js'; };
 const nameOf = function (f) { const n = (new RegExp('^' + SEARCH + '/([^/.]+)/').exec(f) || [])[1] || ''; return n === 'test' ? '' : n; };
-const SELF = 'spirit/element/search/script.js';
-const ALL = !GIVEN.length;
-const HANDED = NAMES.filter(function (n) { return GIVEN.some(function (f) { return nameOf(f) === n; }); });
-const PROXY = !ALL && GIVEN.indexOf(SELF) !== -1 ? NAMES[0] || '' : '';
-const TARGETS = ALL ? NAMES : HANDED.concat(PROXY && HANDED.indexOf(PROXY) === -1 ? [PROXY] : []);
-const linesFor = function (n) { return (ALL || HANDED.indexOf(n) !== -1 ? [selectorOf(n)] : []).concat(n === PROXY ? [SELF] : []); };
-test.hold();
+function namesOf(run) {
+  const isFile = function (rel) { try { return fs.statSync(path.join(run, rel)).isFile(); } catch (e) { return false; } };
+  return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: run, encoding: 'utf8' })
+    .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile)
+    .map(function (f) { const m = new RegExp('^' + SEARCH + '/([^/]+)/script\\.js$').exec(f); return m ? m[1] : ''; })
+    .filter(function (n) { return n && n !== 'test'; }).sort();
+}
 
 const PANE_W = 640;
 const PANE_H = 420;
@@ -46,6 +31,7 @@ const FORCE = { testicle: { current: true, verified: false }, suite: { script: O
 const LONG = 'zzLongValue' + 'W'.repeat(300);
 const NAMED = { api: 'name' };
 const ENDING = { script: { path: '.js' } };
+
 
 const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, OPTIONS, SHAPES, KEEP, FORCE, NAMED, ENDING) {
   var S = window.spirit;
@@ -281,69 +267,9 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
   }).then(function () { delete R.made; return R; }, function () { delete R.made; R.fail = true; return R; });
 })`;
 
-const REPORTS = {};
-let world = false;
-test.after(async function () {
-  if (W.page) { try { W.page.sock.close(); } catch (e) {  } try { W.page.kid.kill(); } catch (e) {  } try { fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) {  } }
-  if (W.node && !W.node.shared) { try { W.node.child.kill(); } catch (e) {  } await sleep(300); try { LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W.node); } catch (e) {  } }
-});
-const W = {};
-test.run('there are searches to judge, a scratch node and a Chrome page', 0.2, async function () {
-  if (!TARGETS.length) { world = true; return false; }
-  const chrome = findChrome();
-  if (!chrome) { world = true; return false; }
-  W.node = await scratchNode(SERVERS);
-  if (!W.node.up) { world = true; return false; }
-  W.page = await chromePage(chrome);
-  if (W.page.error) { world = true; return false; }
-  return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
-test.run('each search is mounted, planted and opened on a page of its own', 0.2, async function () {
-  try { return await openEach(); } finally { judgeAll(); test.release(); }
-}, test.limit.long, { why: 'it opens every search on a page of its own' });
-async function openEach() {
-  if (world) return false;
-  const failed = [];
-  for (const n of TARGETS) {
-    await W.page.send('Page.navigate', { url: W.node.base + '/' });
-    await until(function () { return W.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, 20000);
-    let got = null;
-    try { got = await Promise.race([W.page.evaluate('Promise.resolve(' + PAGE + '(' + JSON.stringify(n) + ',' + ROWS + ',' + JSON.stringify(LONG) + ',' + PANE_W + ',' + PANE_H + ',' + JSON.stringify(VIA_LIST) + ',' + JSON.stringify(OPTIONS) + ',' + JSON.stringify(SHAPES) + ',' + JSON.stringify(KEEP) + ',' + JSON.stringify(FORCE) + ',' + JSON.stringify(NAMED) + ',' + JSON.stringify(ENDING) + ')).then(function (r) { return JSON.stringify(r); })'), sleep(60000).then(function () { return null; })]); } catch (e) { got = null; }
-    let r = null; try { r = JSON.parse(got); } catch (e) { r = null; }
-    REPORTS[n] = r || { name: n, fail: true };
-    if (REPORTS[n].fail) failed.push(n);
-  }
-  return !failed.length || false;
-}
 
+let test = null;
 const CHECKS = [];
-const PARTS = GIVEN.filter(function (f) { const n = nameOf(f); return n && f !== selectorOf(n) && TARGETS.indexOf(n) !== -1; });
-function judgeAll() {
-  const redIn = {};
-  CHECKS.forEach(function (c) {
-    let judged = false;
-    TARGETS.forEach(function (n) {
-      const r = REPORTS[n];
-      let red = true;
-      if (!world && r && !r.fail) {
-        const w = c.why(r);
-        if (w && typeof w === 'object' && w.skip) return;
-        red = !!w;
-      }
-      judged = true;
-      if (red) redIn[n] = true;
-      linesFor(n).forEach(function (f) { test.forScript(f, function () { c.say(red); }); });
-    });
-    if (!judged && ALL) c.say(true);
-  });
-  PARTS.forEach(function (f) {
-    const n = nameOf(f);
-    const red = !!world || !REPORTS[n] || !!REPORTS[n].fail || !!redIn[n];
-    test.forScript(f, function () {
-      test.run('its search keeps the search rules', 0.4, function () { return !red; }, test.limit.quick);
-    });
-  });
-}
 const listOf = function (r) { return r.noList ? { skip: true } : r.noData ? { skip: true } : null; };
 const plantedOf = function (r) { return listOf(r) || !r.drawn; };
 
@@ -395,3 +321,69 @@ CHECKS.push({ say: function (red) { test.run('with two details open and one clos
     const pre = detailOf(r); if (pre) return pre;
     return !r.secondDrew || !!r.firstTouched;
   } });
+
+
+function titleOf(c) {
+  const real = test;
+  let title = '';
+  test = { run: function (t) { title = t; }, limit: real.limit };
+  try { c.say(false); } finally { test = real; }
+  return title;
+}
+async function openOne(tools, name) {
+  const node = tools.node && tools.node.node;
+  if (!node || !node.base) return { name: name, fail: true, world: true };
+  const chrome = H.findChrome();
+  if (!chrome) return { name: name, fail: true, world: true };
+  const page = await H.chromePage(chrome);
+  if (page.error) return { name: name, fail: true, world: true };
+  try {
+    await page.send('Page.navigate', { url: node.base + '/' });
+    await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, 20000);
+    let got = null;
+    try { got = await Promise.race([page.evaluate('Promise.resolve(' + PAGE + '(' + JSON.stringify(name) + ',' + ROWS + ',' + JSON.stringify(LONG) + ',' + PANE_W + ',' + PANE_H + ',' + JSON.stringify(VIA_LIST) + ',' + JSON.stringify(OPTIONS) + ',' + JSON.stringify(SHAPES) + ',' + JSON.stringify(KEEP) + ',' + JSON.stringify(FORCE) + ',' + JSON.stringify(NAMED) + ',' + JSON.stringify(ENDING) + ')).then(function (r) { return JSON.stringify(r); })'), H.sleep(60000).then(function () { return null; })]); } catch (e) { got = null; }
+    let r = null; try { r = JSON.parse(got); } catch (e) { r = null; }
+    return r || { name: name, fail: true };
+  } finally {
+    try { page.sock.close(); } catch (e) { }
+    try { page.kid.kill(); } catch (e) { }
+  }
+}
+
+function appliesTo(scriptPath) {
+  return SCOPE.test(String(scriptPath || ''));
+}
+
+function checks(scriptPath, tools) {
+  const rel = String(scriptPath || '');
+  if (!rel) return;
+  test = tools.test;
+  const names = namesOf(tools.run);
+  const isSelf = rel === SELF;
+  const name = isSelf ? names[0] || '' : nameOf(rel);
+  if (!name || names.indexOf(name) === -1) return;
+  const world = tools.searchWorld || (tools.searchWorld = { reports: {} });
+  const reportOf = function () { return world.reports[name] || (world.reports[name] = openOne(tools, name)); };
+  const WHY = { why: 'it opens the search on a page of its own' };
+  const redOf = function (r, c) {
+    if (!r || r.fail) return true;
+    const w = c.why(r);
+    if (w && typeof w === 'object' && w.skip) return false;
+    return !!w;
+  };
+  if (isSelf || rel === selectorOf(name)) {
+    const T = tools.test;
+    T.run('there are searches to judge, a scratch node and a Chrome page', 0.2, async function () { const r = await reportOf(); return !(r && r.world) || false; }, T.limit.slow, WHY);
+    T.run('each search is mounted, planted and opened on a page of its own', 0.2, async function () { const r = await reportOf(); return !(!r || r.fail) || false; }, T.limit.slow, WHY);
+    CHECKS.forEach(function (c) {
+      T.run(titleOf(c), 0.4, async function () { return !redOf(await reportOf(), c) || false; }, T.limit.slow, WHY);
+    });
+    return;
+  }
+  tools.test.run('its search keeps the search rules', 0.4, async function () {
+    const r = await reportOf();
+    return !(!r || r.fail || CHECKS.some(function (c) { return redOf(r, c); })) || false;
+  }, tools.test.limit.slow, WHY);
+}
+
+module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: [], checks: checks };
