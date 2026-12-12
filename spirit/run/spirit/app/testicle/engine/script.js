@@ -215,7 +215,6 @@ const CLASSIFY_SEVERITY = 0.8;
 const TOOL_DOWN = 3;
 const CLASSIFY_RETRY_MS = 60000;
 let classifyAfter = 0;
-let classifyHeld = false;
 const toClassify = db.prepare('SELECT name, hash FROM script WHERE reClassify = 1 AND deleted = 0 ORDER BY name');
 const setClass = db.prepare('UPDATE script SET browserOnly = ?, nodeOnly = ?, reClassify = ?, changed = ? WHERE name = ?');
 const classified = db.prepare('UPDATE script SET reClassify = 0, changed = ? WHERE name = ? AND hash = ? AND reClassify = 1');
@@ -270,7 +269,7 @@ function purgeMissing() {
 }
 function pruneUnfit(script) { Q.suitesOfScript.all(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
 function chooseJob() {
-  if (!classifyHeld && there(CLASSIFY) && Date.now() >= classifyAfter) {
+  if ((!prefs.interactive || front.length > 0) && there(CLASSIFY) && Date.now() >= classifyAfter) {
     const owed = toClassify.all().filter(function (r) { return there(r.name); });
     if (owed.length) {
       const hashes = Object.create(null);
@@ -1200,8 +1199,8 @@ function setPreferences(a) {
       prefs = next;
       appServer.publish({ testicle: { preferences: Object.assign({}, prefs), busy: busyNow() } });
       if (prefs.interactive !== wasInteractive) {
-        if (!prefs.interactive) { classifyHeld = false; soon(); }
-        else if (job) { if (job.classify) classifyHeld = true; stopJob(job, 'switched to interactive', true); }
+        if (!prefs.interactive) soon();
+        else if (job) stopJob(job, 'switched to interactive', true);
       }
     }
   }
