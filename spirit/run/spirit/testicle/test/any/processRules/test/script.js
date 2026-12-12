@@ -32,17 +32,18 @@ plant('outside', 'spirit/zzOutside/script.js', CP);
 plant('inJob', 'spirit/job/zzJob/script.js', CP);
 plant('inTest', 'spirit/zzTest/script.js', CLEAN);
 plant('inTest', 'spirit/zzTest/test/script.js', CP);
+plant('prefixed', 'spirit/zzPrefixed/script.js', CP.replace("'child_process'", "'node:child_process'"));
 plant('plain', 'spirit/zzPlain/script.js', CLEAN);
-const MADE = { outside: gitTree('outside'), inJob: gitTree('inJob'), inTest: gitTree('inTest'), plain: gitTree('plain') };
+const MADE = { outside: gitTree('outside'), inJob: gitTree('inJob'), inTest: gitTree('inTest'), prefixed: gitTree('prefixed'), plain: gitTree('plain') };
 
-const TITLE = 'no production file outside spirit/job starts or times a process by itself: child_process stays in spirit/job, in tests, and on the short list Andy approved';
+const TITLE = 'only the job system spins processes: no production file outside spirit/job requires child_process, with no list and no exception';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
 test.run('the planted repositories are git trees', 0.2, function () {
-  return (MADE.outside && MADE.inJob && MADE.inTest && MADE.plain) || false;
+  return (MADE.outside && MADE.inJob && MADE.inTest && MADE.prefixed && MADE.plain) || false;
 }, test.limit.quick);
-test.run('a production file outside spirit/job that requires child_process and is on no list is red', 0.9, async function () {
+test.run('a production file outside spirit/job that requires child_process and is red, whatever else it is', 0.9, async function () {
   return (await verdict('outside', '', TITLE)) === false;
 }, test.limit.quick);
 test.run('the same file under spirit/job keeps the rule', 0.9, async function () {
@@ -50,6 +51,9 @@ test.run('the same file under spirit/job keeps the rule', 0.9, async function ()
 }, test.limit.quick);
 test.run('a test file that requires child_process keeps the rule', 0.9, async function () {
   return (await verdict('inTest', '', TITLE)) === true;
+}, test.limit.quick);
+test.run('a production file requiring node:child_process outside spirit/job is red too', 0.9, async function () {
+  return (await verdict('prefixed', '', TITLE)) === false;
 }, test.limit.quick);
 test.run('a repository with no child_process anywhere keeps the rule', 0.9, async function () {
   return (await verdict('plain', '', TITLE)) === true;

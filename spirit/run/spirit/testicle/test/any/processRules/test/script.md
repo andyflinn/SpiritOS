@@ -5,8 +5,8 @@ goal/G49.60. Andy: *"HOW MANY MOTHERFUCKING JOB SYSTEMS DOES SPIRITOS NEED?"* an
 ## Requirements
 
 - The general rule hands out `appliesTo`, `resource` none, `own` false, `forbids` and `checks`, like the other general rules.
-- Its one check, titled *no production file outside spirit/job starts or times a process by itself*, is red when a production `.js` outside `spirit/job/` requires `child_process` and is on no list; green for the same file under `spirit/job/`, for a test file, and for a tree with no `child_process` at all.
-- The short list of files that stay is Andy's to approve; the rule carries it as data and the testicle engine is not on it.
+- Its one check, titled *only the job system spins processes*, is red when a production `.js` outside `spirit/job/` requires `child_process` or `node:child_process`, with no list and no exception (Andy: *"ASSERT THAT ONLY THE SpiritOS job system may fucking spin processes"*); green for the same file under `spirit/job/`, for a test file, and for a tree with no `child_process` at all.
+- There is no list: whoever needs a process asks spirit/job for it.
 
 ## What it must catch
 
