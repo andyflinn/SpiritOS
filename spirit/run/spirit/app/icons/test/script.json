@@ -254,5 +254,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/icons/script.js",
+      "hash": "bf44adb4986f7201a41012bc84d5f3c043f6820ac6ec3530f27579d56a499bcf",
+      "size": 489
+    },
+    "exposed": []
   }
 }

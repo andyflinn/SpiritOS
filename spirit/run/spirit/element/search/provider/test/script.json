@@ -141,5 +141,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/search/provider/script.js",
+      "hash": "100161169bdb7951f40b39316ef81088f2bb4e690e13ba283a68526b4e3ded6d",
+      "size": 1580
+    },
+    "exposed": [
+      "create"
+    ]
   }
 }

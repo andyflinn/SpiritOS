@@ -153,5 +153,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/type/string/checkState/script.js",
+      "hash": "2024e17d6d4b4fa8cbd912458162e73b004ba8e6a8472d89beaafbe2289b6fcc",
+      "size": 627
+    },
+    "exposed": [
+      "OPTIONS",
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

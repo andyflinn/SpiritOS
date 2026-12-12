@@ -117,5 +117,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/bundle/script.js",
+      "hash": "911e13a86eb4d45e960b7f759209c9f7756a38e38e6663471e16b8e5e006bedf",
+      "size": 262
+    },
+    "exposed": []
   }
 }

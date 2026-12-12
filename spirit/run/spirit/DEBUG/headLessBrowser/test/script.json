@@ -362,5 +362,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/DEBUG/headLessBrowser/script.js",
+      "hash": "ae7c18fbc7a13168a4b32929aed6312c385109291666738f0c1d7c95b1c545da",
+      "size": 1772
+    },
+    "exposed": [
+      "make"
+    ]
   }
 }

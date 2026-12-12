@@ -1,0 +1,12 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/codeMirror.js",
+      "hash": "1f782e975de47922ef7076e1ea9ead50f062b229f8ef7fe68c7a59ee2c3eae00",
+      "size": 2956
+    },
+    "exposed": [
+      "create"
+    ]
+  }
+}

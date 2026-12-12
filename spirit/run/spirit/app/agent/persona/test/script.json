@@ -302,5 +302,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/agent/persona/script.js",
+      "hash": "ccd43d383688733fe1561805c1e2de605162417c035c7cad254d2ae6d0953875",
+      "size": 446
+    },
+    "exposed": [
+      "table"
+    ]
   }
 }

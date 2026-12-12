@@ -570,5 +570,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/adapter/script.js",
+      "hash": "dc3b5b4b447bf1ecd04a65349efb959444769a02ee47b65efa988860d05d6be4",
+      "size": 8892
+    },
+    "exposed": [
+      "createAppClient",
+      "pipePathFor",
+      "DOOR_WAIT_MS",
+      "ANSWER_MAX",
+      "STATUS"
+    ]
   }
 }

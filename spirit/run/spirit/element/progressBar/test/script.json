@@ -141,5 +141,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/progressBar/script.js",
+      "hash": "370f93375b1a4b6294b92dba7b891a0b0cb0fbab212c99377eccc15852e02146",
+      "size": 773
+    },
+    "exposed": [
+      "progressBar"
+    ]
   }
 }

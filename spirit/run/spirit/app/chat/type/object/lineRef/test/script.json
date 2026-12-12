@@ -290,5 +290,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/chat/type/object/lineRef/script.js",
+      "hash": "ac6ff603e44703fe9ef73e658e97e9cd0a62cdbb41cafa0aa32b36f52e8d19c4",
+      "size": 866
+    },
+    "exposed": [
+      "members",
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

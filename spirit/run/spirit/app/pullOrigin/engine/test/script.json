@@ -159,5 +159,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/pullOrigin/engine/script.js",
+      "hash": "2a9c8c63203eaa749d6a008fddc9a285615d7551a344b2480efba789d3452234",
+      "size": 5756
+    },
+    "exposed": [
+      "pullOrigin"
+    ]
   }
 }

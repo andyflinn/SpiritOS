@@ -189,5 +189,32 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/contact/engine/script.js",
+      "hash": "9e678ef22c186d372c27bd982ca65bf7d11138bb093b9e62d34f653bdc6a03ad",
+      "size": 6496
+    },
+    "exposed": [
+      "pushOwnNames",
+      "forget",
+      "load",
+      "contacts",
+      "addressBook",
+      "listens",
+      "isBlocked",
+      "setBlocked",
+      "accept",
+      "acquire",
+      "noteLabel",
+      "setCard",
+      "cardOf",
+      "sealKeyOf",
+      "setMyLabel",
+      "byMyLabel",
+      "byPublicKey",
+      "labelForKey"
+    ]
   }
 }

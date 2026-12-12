@@ -165,5 +165,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/fieldInput/script.js",
+      "hash": "05e6c9a6056e45ed9b79e852dc5bd21139f1a51c4a6f3ac8df10ce8b072d445c",
+      "size": 2380
+    },
+    "exposed": [
+      "fits",
+      "attach"
+    ]
   }
 }

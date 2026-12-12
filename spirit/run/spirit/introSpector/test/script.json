@@ -183,5 +183,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/introSpector/script.js",
+      "hash": "263aa763c4418bf5a3f52b39506835c6cf95dd543efe8936be1faad1f053f54b",
+      "size": 6111
+    },
+    "exposed": [
+      "branch",
+      "stale",
+      "AGENTS_FILE"
+    ]
   }
 }

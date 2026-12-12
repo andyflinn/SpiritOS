@@ -487,5 +487,22 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/job/publishData/agentReadme/script.js",
+      "hash": "fa7748459187afd651a4fd049bcf8b2c36c1ffa18ec763d392aa15e101bf780d",
+      "size": 8823
+    },
+    "exposed": [
+      "nodeLabel",
+      "dayOf",
+      "fine",
+      "write",
+      "writeList",
+      "listOf",
+      "summaryOf",
+      "machineOf"
+    ]
   }
 }

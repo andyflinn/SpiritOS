@@ -189,5 +189,22 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/job/client/script.js",
+      "hash": "509fba0cd2aa5449990e368cb326ae7d41e4feaede233a74418741b3cb953676",
+      "size": 3333
+    },
+    "exposed": [
+      "hear",
+      "job",
+      "jobs",
+      "events",
+      "eventWindow",
+      "find",
+      "watch",
+      "branch"
+    ]
   }
 }

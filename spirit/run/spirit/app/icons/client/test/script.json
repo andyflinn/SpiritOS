@@ -153,5 +153,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/icons/client/script.js",
+      "hash": "c0ca82aa66ba7e0c0f1497c1e13c992eb8a1d450ead21b7a3dc3ed216d85c81c",
+      "size": 1397
+    },
+    "exposed": [
+      "rows",
+      "row",
+      "watch",
+      "branch"
+    ]
   }
 }

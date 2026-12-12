@@ -135,5 +135,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/type/string/deskId/script.js",
+      "hash": "cace79e5fd857da828b7ef9faffea1ca01954d64c8c9e1d37984bed49695822f",
+      "size": 609
+    },
+    "exposed": [
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

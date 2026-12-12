@@ -391,5 +391,36 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/client/script.js",
+      "hash": "4a654d67b35eb59117a21e542645d051a2db1ccfc224f64da4ded47bac938efe",
+      "size": 18050
+    },
+    "exposed": [
+      "makeStore",
+      "getPath",
+      "setPath",
+      "mergePath",
+      "delPath",
+      "watchPath",
+      "rowsOf",
+      "seatRows",
+      "addTranslator",
+      "setQuietly",
+      "readyBranch",
+      "byteCap",
+      "recordPaths",
+      "nodeId",
+      "viewAt",
+      "storeView",
+      "clearStore",
+      "takeJob",
+      "takeRename",
+      "whenReconnected",
+      "followStream",
+      "card"
+    ]
   }
 }

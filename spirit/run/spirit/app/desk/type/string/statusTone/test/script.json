@@ -171,5 +171,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/type/string/statusTone/script.js",
+      "hash": "bbf45729732cbb64928df272e4d2a0bd078e4d46bd949489609d4ac783b9da21",
+      "size": 605
+    },
+    "exposed": [
+      "OPTIONS",
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

@@ -159,5 +159,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/probabilitySlider/script.js",
+      "hash": "c9bf562fcd4054b168277e83946d3be694c8a1107e8bdbac5a5acaf34137c88d",
+      "size": 2093
+    },
+    "exposed": [
+      "create"
+    ]
   }
 }

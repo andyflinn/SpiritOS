@@ -165,5 +165,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/mdViewer/script.js",
+      "hash": "4a74c2907ca524e5ff01b3939b0cb57df94856c48cfe1164305b401cd91d0978",
+      "size": 2732
+    },
+    "exposed": [
+      "create"
+    ]
   }
 }

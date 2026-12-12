@@ -201,5 +201,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/eventEngine/script.js",
+      "hash": "59132e0290d610be9a65e4d2b57677b0f59f46bd3f388b171faec2db9f9e9fdd",
+      "size": 5232
+    },
+    "exposed": [
+      "createEvents"
+    ]
   }
 }

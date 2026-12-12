@@ -314,5 +314,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/DEBUG/script.js",
+      "hash": "563f5c93cc3368148eb8219a61f2941f83806170c3bef04f2ea090d9a1e6bc37",
+      "size": 3510
+    },
+    "exposed": [
+      "answer"
+    ]
   }
 }

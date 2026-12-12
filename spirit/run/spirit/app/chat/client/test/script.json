@@ -368,5 +368,24 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/chat/client/script.js",
+      "hash": "66d6229087383b33838ec9b0a336721d4c21f30bf3c4b2e98599f9760f63079b",
+      "size": 3248
+    },
+    "exposed": [
+      "keep",
+      "keepChats",
+      "chat",
+      "line",
+      "lines",
+      "watch",
+      "forgot",
+      "published",
+      "branch",
+      "keyOf"
+    ]
   }
 }

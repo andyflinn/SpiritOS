@@ -147,5 +147,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/git/push/script.js",
+      "hash": "f6b6e22ef66f202ff826228f77f388d157cefbb5d3ca85233a1449bf768cf8e0",
+      "size": 3795
+    },
+    "exposed": [
+      "push"
+    ]
   }
 }

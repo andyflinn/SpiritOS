@@ -344,5 +344,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/element/appHeader/script.js",
+      "hash": "f2dbd06d4e877a946d9d102c2989caeb01a774f507f7c1f1c5a848e6920e8c18",
+      "size": 437
+    },
+    "exposed": [
+      "create"
+    ]
   }
 }

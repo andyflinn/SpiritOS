@@ -153,5 +153,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/job/publishData/client/script.js",
+      "hash": "a6fa7e11ef89b86d47a9761e4b4a17036edf65be5c4118d83a5ac46e238f154e",
+      "size": 504
+    },
+    "exposed": []
   }
 }

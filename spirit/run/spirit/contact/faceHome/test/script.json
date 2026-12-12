@@ -177,5 +177,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/contact/faceHome/script.js",
+      "hash": "3509ba6ed41da6d0d1e373a0ec448bcb74842c20eb0d735ecc878ddb5e69629b",
+      "size": 18638
+    },
+    "exposed": [
+      "createFaceHome",
+      "createFaceQueue",
+      "faceRefuses",
+      "FACE_PRIORITY",
+      "FACE_PIECE"
+    ]
   }
 }

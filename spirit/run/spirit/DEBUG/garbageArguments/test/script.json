@@ -266,5 +266,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/DEBUG/garbageArguments/script.js",
+      "hash": "0e1f504f954ac1461765a7dc2fecfbe85116790ac98e8d62a4451e5b3baac838",
+      "size": 4917
+    },
+    "exposed": [
+      "make"
+    ]
   }
 }

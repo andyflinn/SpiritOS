@@ -492,5 +492,35 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/limits/script.js",
+      "hash": "fac0e445cbbae399a7a8c475c6e69558e79800e0b3d7c24240fbed5dced761f8",
+      "size": 4013
+    },
+    "exposed": [
+      "SEAT_STREAMS",
+      "MEMBER_IDLE_BYTES",
+      "platformName",
+      "ownIdleBytes",
+      "membersFor",
+      "idleMembersFor",
+      "boundedGet",
+      "PAYLOAD_MAX",
+      "PLAINTEXT_MAX",
+      "SEAL_ENVELOPE",
+      "SEALED_MAX",
+      "ANSWER_MAX",
+      "CACHE_MAX",
+      "fitsSealed",
+      "WIRE_OVERHEAD",
+      "WIRE_HEADROOM",
+      "BODY_MAX",
+      "STREAM_EVENT_MAX",
+      "STREAM_BACKLOG_MAX",
+      "fitsWrapped",
+      "fitsWrappedReply"
+    ]
   }
 }

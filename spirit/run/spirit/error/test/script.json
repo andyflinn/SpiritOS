@@ -171,5 +171,20 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/error/script.js",
+      "hash": "41fcf0f2b2117baa9277de156b451aac658fb7bb5b8da21f75f6ff07ece8477e",
+      "size": 26032
+    },
+    "exposed": [
+      "define",
+      "classify",
+      "classifyAnswer",
+      "byCode",
+      "all",
+      "UNKNOWN"
+    ]
   }
 }

@@ -350,5 +350,20 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/console/command/script.js",
+      "hash": "be43fd7d93b35b9ac5cc089176b89516af8b36a6f240485b18c376cd6add2169",
+      "size": 17359
+    },
+    "exposed": [
+      "run",
+      "state",
+      "verbsAt",
+      "relative",
+      "ROOT",
+      "HISTORY_MAX"
+    ]
   }
 }

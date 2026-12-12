@@ -195,5 +195,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/job/joinStepsJob/script.js",
+      "hash": "8f7ae115e23de071450572b3568c7e2fd74b9a47365c41ea4191de3c83c5b892",
+      "size": 2025
+    },
+    "exposed": [
+      "create",
+      "facts"
+    ]
   }
 }

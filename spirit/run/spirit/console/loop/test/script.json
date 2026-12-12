@@ -183,5 +183,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/console/loop/script.js",
+      "hash": "52e41fe837bc11ec6f96cd7c4f273cbe9dccda252799177b6fdb4e6bd9ea6926",
+      "size": 1795
+    },
+    "exposed": [
+      "start",
+      "inScope"
+    ]
   }
 }

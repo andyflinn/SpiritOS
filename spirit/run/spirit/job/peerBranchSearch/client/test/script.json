@@ -1,0 +1,10 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/job/peerBranchSearch/client/script.js",
+      "hash": "b82a2235fc7a8c9886069b61b7656999c14c871927c4884e3b73d935bc77b52b",
+      "size": 490
+    },
+    "exposed": []
+  }
+}

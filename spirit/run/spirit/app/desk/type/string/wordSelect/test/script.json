@@ -153,5 +153,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/type/string/wordSelect/script.js",
+      "hash": "4949e12bd99185b8194d57f519b92dd9b6fe979b697e2465159a6a6a0163549c",
+      "size": 1171
+    },
+    "exposed": [
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

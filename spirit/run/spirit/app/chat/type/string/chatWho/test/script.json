@@ -242,5 +242,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/chat/type/string/chatWho/script.js",
+      "hash": "56f93d2bb4640a346d1540a091a8631a1239f9d958386eaa3e95b5827665ee46",
+      "size": 583
+    },
+    "exposed": [
+      "OPTIONS",
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

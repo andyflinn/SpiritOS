@@ -159,5 +159,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/fs/coreFiles/script.js",
+      "hash": "f49cd921e44c1f086181569941f113be109b2dea4b4598999c486942497a63ed",
+      "size": 2339
+    },
+    "exposed": [
+      "isCore",
+      "appIntrinsic",
+      "appFacts"
+    ]
   }
 }

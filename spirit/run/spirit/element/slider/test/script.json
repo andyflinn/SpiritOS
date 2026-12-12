@@ -207,5 +207,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/slider/script.js",
+      "hash": "b3b230108c44bae14e2c862281cd90c5110c08b18cc85c1fa294b70233fc70b8",
+      "size": 2836
+    },
+    "exposed": [
+      "create"
+    ]
   }
 }

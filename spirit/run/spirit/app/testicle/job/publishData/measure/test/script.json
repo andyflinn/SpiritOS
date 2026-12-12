@@ -171,5 +171,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/job/publishData/measure/script.js",
+      "hash": "d6d588288c3185c04a303843dc36ac3a923f6dd6dd0f1cd31760211c03447430",
+      "size": 20936
+    },
+    "exposed": [
+      "measure",
+      "rssOf",
+      "memberCost",
+      "plan"
+    ]
   }
 }

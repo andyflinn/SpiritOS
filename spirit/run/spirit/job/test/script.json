@@ -141,5 +141,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/job/script.js",
+      "hash": "2c7a9e1ae5ccf5a6e875eaaddf75867ab822c142640c7766ef6a36a0d9c17fd0",
+      "size": 269
+    },
+    "exposed": []
   }
 }

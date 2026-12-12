@@ -201,5 +201,24 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/contact/hub/script.js",
+      "hash": "05b676b720f26d2f28afdcff05e63729c2356b5361ec31fa7e173257403a13a9",
+      "size": 41342
+    },
+    "exposed": [
+      "createHub",
+      "relayRequest",
+      "relayKeyAsk",
+      "buildPeople",
+      "contactLabel",
+      "searchPeople",
+      "frontDoor",
+      "remember",
+      "shadow",
+      "learnPresence"
+    ]
   }
 }

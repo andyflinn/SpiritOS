@@ -147,5 +147,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/grant/auth/script.js",
+      "hash": "a85fb9e2d7d56d13ae84cb848f9e12e0cd79a215120f699a5495ed5efee1c20a",
+      "size": 10834
+    },
+    "exposed": [
+      "createApiAuth",
+      "PATH"
+    ]
   }
 }

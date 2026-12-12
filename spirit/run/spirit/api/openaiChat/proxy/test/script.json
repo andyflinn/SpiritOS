@@ -344,5 +344,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/api/openaiChat/proxy/script.js",
+      "hash": "1bd278d0f142e42d6a2cde1ab0a37d6c378cfd38a056eccfdd9592f3eceb60a0",
+      "size": 994
+    },
+    "exposed": [
+      "api",
+      "request"
+    ]
   }
 }

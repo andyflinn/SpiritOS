@@ -302,5 +302,29 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/fs/fileSystem/script.js",
+      "hash": "0615bddc9ad7176d9106f89d0a57627e5b0bbd5e4005551d28b628d2588622a7",
+      "size": 10001
+    },
+    "exposed": [
+      "ROOT_DIR",
+      "VENDORED_FOLDERS",
+      "VENDORED_LOADERS",
+      "fsPath",
+      "fileWritable",
+      "fileServable",
+      "loadFile",
+      "statFile",
+      "saveFile",
+      "loadJsonValue",
+      "saveJsonValue",
+      "deleteFile",
+      "annotateFace",
+      "getAnnotations",
+      "scanFolder"
+    ]
   }
 }

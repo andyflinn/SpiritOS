@@ -183,5 +183,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/contact/nodePresence/script.js",
+      "hash": "ba5ed329aa0272c68f3092b7d36ef16af924b1180089a866c8725c6c6a003650",
+      "size": 10973
+    },
+    "exposed": [
+      "createPresence",
+      "doorUrl"
+    ]
   }
 }

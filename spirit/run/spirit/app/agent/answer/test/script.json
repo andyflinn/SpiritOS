@@ -332,5 +332,22 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/agent/answer/script.js",
+      "hash": "30ec30fb5c2237c13d676ec37006f5671db19a80b96a794ea4047f5aa4aa5347",
+      "size": 2978
+    },
+    "exposed": [
+      "onNode",
+      "whyOf",
+      "within",
+      "loadedIn",
+      "saidBy",
+      "wordsOf",
+      "atTokenLimit",
+      "usageOf"
+    ]
   }
 }

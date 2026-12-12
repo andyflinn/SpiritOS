@@ -456,5 +456,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/cognitiveTab/script.js",
+      "hash": "c28340d0d339c3b8ca8277b8e9d2412a9710b8498f6f32754932e76e164931de",
+      "size": 9180
+    },
+    "exposed": [
+      "create",
+      "gaps"
+    ]
   }
 }

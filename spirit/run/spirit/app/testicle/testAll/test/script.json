@@ -99,5 +99,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/testAll/script.js",
+      "hash": "c4d093354466d7d17222ddde81c19bc7ccf500c43f01c081bc78892c556cb247",
+      "size": 3913
+    },
+    "exposed": []
   }
 }

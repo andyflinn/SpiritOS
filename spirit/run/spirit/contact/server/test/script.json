@@ -153,5 +153,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/contact/server/script.js",
+      "hash": "d0e86127b571b2ff556c805fa74ad08baba46a1eb2d80ce98a08000f8c9b562c",
+      "size": 2243
+    },
+    "exposed": [
+      "verbs"
+    ]
   }
 }

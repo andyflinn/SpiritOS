@@ -368,5 +368,25 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/job/processJob/script.js",
+      "hash": "10da3316a9732b079c6a269b0a449bdfc2cdb4f80d3d45c348f825a49d934158",
+      "size": 3241
+    },
+    "exposed": [
+      "watch",
+      "settled",
+      "report",
+      "log",
+      "complete",
+      "fail",
+      "publish",
+      "cycle",
+      "start",
+      "progress",
+      "end"
+    ]
   }
 }

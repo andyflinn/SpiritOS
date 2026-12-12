@@ -153,5 +153,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/contact/client/script.js",
+      "hash": "34f7936490ed5a64cbe3258e5180f440d5fa68e3b4314d03c455ecd143e9c4f1",
+      "size": 2657
+    },
+    "exposed": [
+      "hear",
+      "contact",
+      "contacts",
+      "watch",
+      "branch"
+    ]
   }
 }

@@ -320,5 +320,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/api/openaiChat/script.js",
+      "hash": "631776e4f501bde74c82243821813880cebba0fb00672d1f8d8d425f3d60f71d",
+      "size": 269
+    },
+    "exposed": []
   }
 }

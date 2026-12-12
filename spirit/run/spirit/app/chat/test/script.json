@@ -331,5 +331,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/chat/script.js",
+      "hash": "210c8d4d412656ceae8d21853d2f11a9bd3befc7292c3fc3561978dce93e3e06",
+      "size": 495
+    },
+    "exposed": []
   }
 }

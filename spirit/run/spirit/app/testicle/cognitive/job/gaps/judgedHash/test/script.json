@@ -296,5 +296,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js",
+      "hash": "40af4ee3d00ad3631c55cd65f1c163cfdc728d8b86991903b8598735a8763585",
+      "size": 835
+    },
+    "exposed": [
+      "judgedHash"
+    ]
   }
 }

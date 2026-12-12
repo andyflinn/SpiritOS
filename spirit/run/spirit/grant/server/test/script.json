@@ -189,5 +189,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/grant/server/script.js",
+      "hash": "f25d67763236a15919ddb5b12fb03b7c02e4fbcc72639cfd96ca032b13e50ab3",
+      "size": 375
+    },
+    "exposed": [
+      "verbs"
+    ]
   }
 }

@@ -171,5 +171,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/fs/server/script.js",
+      "hash": "55a3ffed47abb1a856675da377a109484dd759eae31c9db39308f36604068285",
+      "size": 13374
+    },
+    "exposed": [
+      "start",
+      "verbs"
+    ]
   }
 }

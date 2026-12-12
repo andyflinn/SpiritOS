@@ -451,5 +451,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/cognitive/job/gaps/script.js",
+      "hash": "a3299fb085c8920bc2dd4e9b65bb6c5c38359010521e5edae5d8e44236768561",
+      "size": 504
+    },
+    "exposed": []
   }
 }

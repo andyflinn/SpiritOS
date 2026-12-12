@@ -290,5 +290,23 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/client/script.js",
+      "hash": "719c33e312539a4be9c896e90471fc103c7b1c4fcb157c2ad35717fcdbd8ca02",
+      "size": 6210
+    },
+    "exposed": [
+      "tables",
+      "branch",
+      "rows",
+      "keep",
+      "script",
+      "suite",
+      "testicle",
+      "monitor",
+      "preferences"
+    ]
   }
 }

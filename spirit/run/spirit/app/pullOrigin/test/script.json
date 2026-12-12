@@ -296,5 +296,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/pullOrigin/script.js",
+      "hash": "8bd03091632016b5bf98e4bc199971cbce061bed712133ba47cd644a59305703",
+      "size": 440
+    },
+    "exposed": []
   }
 }

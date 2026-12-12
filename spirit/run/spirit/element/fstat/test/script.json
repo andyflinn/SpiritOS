@@ -165,5 +165,19 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/fstat/script.js",
+      "hash": "4ef5f0b7e784ba248693474c377d767e81030b5429002b86098c6e6a702dc54d",
+      "size": 4316
+    },
+    "exposed": [
+      "create",
+      "read",
+      "mimeOf",
+      "kindOf",
+      "iconOf"
+    ]
   }
 }

@@ -314,5 +314,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/agent/model/script.js",
+      "hash": "0ae39c85ceaf1983271ac2c035fde1abb5a4273384dd4094839ff229edd2a484",
+      "size": 7088
+    },
+    "exposed": [
+      "table"
+    ]
   }
 }

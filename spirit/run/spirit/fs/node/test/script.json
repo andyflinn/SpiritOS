@@ -177,5 +177,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/fs/node/script.js",
+      "hash": "9bf1d61174ff1fe88dbac05bcdf01b193b686144a88f9e80ea55e7419e60db4c",
+      "size": 1325
+    },
+    "exposed": [
+      "answer"
+    ]
   }
 }

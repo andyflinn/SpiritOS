@@ -326,5 +326,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/agent/row/script.js",
+      "hash": "ed8f1bc84f574e4391a489b030b93acc52a8a89e8f925d6f84a52db993112c3d",
+      "size": 7734
+    },
+    "exposed": [
+      "rowTable"
+    ]
   }
 }

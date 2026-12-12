@@ -272,5 +272,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/script.js",
+      "hash": "2eebb5e8c99330dd6e2e4f4dc89abd1218a75dc7d37e7221f5715e27e41b249c",
+      "size": 837
+    },
+    "exposed": []
   }
 }

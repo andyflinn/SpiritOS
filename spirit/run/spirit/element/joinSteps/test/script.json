@@ -171,5 +171,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/joinSteps/script.js",
+      "hash": "f94cbedc87dd9d4f9c23c00786a1f943f248bc08b25707116cba70534f65855a",
+      "size": 1280
+    },
+    "exposed": [
+      "fromJob",
+      "done",
+      "current",
+      "linkRelay"
+    ]
   }
 }

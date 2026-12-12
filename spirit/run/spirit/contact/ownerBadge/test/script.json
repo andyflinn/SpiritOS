@@ -189,5 +189,28 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/contact/ownerBadge/script.js",
+      "hash": "b2944c93af50c2c2c1e8a09f0a47a6474bd6f35c9a64c724db8947fc29552849",
+      "size": 6694
+    },
+    "exposed": [
+      "normalizeUrl",
+      "removalRefusal",
+      "isPublicRelay",
+      "loadRelays",
+      "ensureRelays",
+      "addRelay",
+      "removeRelay",
+      "configuredUrls",
+      "KEPT_RELAY",
+      "SEED_RELAYS",
+      "summarize",
+      "ownedBy",
+      "probe",
+      "chooseUrl"
+    ]
   }
 }

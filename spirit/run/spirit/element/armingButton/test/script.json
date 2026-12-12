@@ -159,5 +159,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/armingButton/script.js",
+      "hash": "7be524c854d05021d8e1bec340481c05673ae1ecf468790c2e759821d9f288f5",
+      "size": 2694
+    },
+    "exposed": [
+      "create",
+      "attach"
+    ]
   }
 }

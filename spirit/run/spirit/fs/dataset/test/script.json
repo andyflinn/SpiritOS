@@ -189,5 +189,23 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/fs/dataset/script.js",
+      "hash": "c677b57f9690191ab2e667e2aec2526b573e2950c09c114bc53c6d1ff7216a6c",
+      "size": 1776
+    },
+    "exposed": [
+      "file",
+      "files",
+      "ready",
+      "watch",
+      "branch",
+      "commands",
+      "entries",
+      "CommandOf",
+      "FedHere"
+    ]
   }
 }

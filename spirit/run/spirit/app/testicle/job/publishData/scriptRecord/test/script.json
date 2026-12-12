@@ -1,0 +1,16 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/job/publishData/scriptRecord/script.js",
+      "hash": "3539aab756b4a8139049484954af66600347ceeba53544e596c415eb956dd45d",
+      "size": 4271
+    },
+    "exposed": [
+      "factOf",
+      "writeRecord",
+      "writeAll",
+      "mergeText",
+      "recordFile"
+    ]
+  }
+}

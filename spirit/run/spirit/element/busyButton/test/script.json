@@ -153,5 +153,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/busyButton/script.js",
+      "hash": "b557f262ab299bcb6ade5d5b9d8ff7dee6a96886f159b7594f596a9feb927e71",
+      "size": 1399
+    },
+    "exposed": [
+      "create",
+      "attach"
+    ]
   }
 }

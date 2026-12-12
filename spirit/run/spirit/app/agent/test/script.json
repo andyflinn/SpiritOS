@@ -439,5 +439,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/agent/script.js",
+      "hash": "d0e39aaafbe23fbcc8f3bb71e9512a9c58475ef7f62bcb78f2ceb7cfbe2a3e16",
+      "size": 600
+    },
+    "exposed": []
   }
 }

@@ -129,5 +129,16 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/row/script.js",
+      "hash": "0a87b20023b32d5842e94b41d12395845a882c7b700af7d8f1d7ba023bb30c21",
+      "size": 3141
+    },
+    "exposed": [
+      "create",
+      "index"
+    ]
   }
 }

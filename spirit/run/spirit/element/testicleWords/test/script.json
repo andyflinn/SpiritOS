@@ -183,5 +183,20 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/testicleWords/script.js",
+      "hash": "8c369a1a5beb2b8eee86eee7a1b642a7da6186ce27992edcf572dfcacc41b6b9",
+      "size": 1004
+    },
+    "exposed": [
+      "name",
+      "result",
+      "counted",
+      "classified",
+      "leadTest",
+      "leadScript"
+    ]
   }
 }

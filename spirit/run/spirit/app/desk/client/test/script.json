@@ -404,5 +404,33 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/client/script.js",
+      "hash": "dd63f859c056e240e671cc6c7a8435d963f280afb69ffdc48de4cbc2769b7884",
+      "size": 6843
+    },
+    "exposed": [
+      "seat",
+      "hear",
+      "parts",
+      "doors",
+      "doorRuns",
+      "published",
+      "took",
+      "branch",
+      "item",
+      "items",
+      "part",
+      "keepPart",
+      "forget",
+      "forgetAll",
+      "current",
+      "change",
+      "answer",
+      "cache",
+      "cacheRules"
+    ]
   }
 }

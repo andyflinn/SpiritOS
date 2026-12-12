@@ -171,5 +171,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/manager/script.js",
+      "hash": "014fd8d526ee2a6d9f22680f95bcaba32263253a7893218dcdf98e8496f6087f",
+      "size": 6090
+    },
+    "exposed": [
+      "createApp"
+    ]
   }
 }

@@ -344,5 +344,21 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/agent/client/script.js",
+      "hash": "e7ebf7a1438c57c2b85063032bee0fdffe1dc0506b9cebf486fa700c115b8433",
+      "size": 1975
+    },
+    "exposed": [
+      "tables",
+      "branch",
+      "row",
+      "set",
+      "merge",
+      "model",
+      "persona"
+    ]
   }
 }

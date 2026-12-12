@@ -159,5 +159,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/fs/filter/live/script.js",
+      "hash": "72e8e70fb04879cef864aea492bfb552e45be2c36aa49c89957796ebcbc71d65",
+      "size": 364
+    },
+    "exposed": [
+      "live"
+    ]
   }
 }

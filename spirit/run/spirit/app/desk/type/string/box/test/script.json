@@ -201,5 +201,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/type/string/box/script.js",
+      "hash": "09df3bdb9e767fbbd6024e4e942a841456715fb66b4db4a8d415d321ef82e633",
+      "size": 1237
+    },
+    "exposed": [
+      "MAX_BYTES",
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

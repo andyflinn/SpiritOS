@@ -314,5 +314,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/cognitiveJob/element/script.js",
+      "hash": "1062d2796ace7b5fd21da1188470dd5cddbb4e8ef7ad0ea78ec19564fdac0aa5",
+      "size": 677
+    },
+    "exposed": [
+      "create"
+    ]
   }
 }

@@ -159,5 +159,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/pushOrigin/client/script.js",
+      "hash": "c61bd592809fff2a1f16ee1a717194736bbb0a7ce1be8b103c6045fccc419701",
+      "size": 484
+    },
+    "exposed": []
   }
 }

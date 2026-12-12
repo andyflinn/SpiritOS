@@ -111,5 +111,17 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/type/string/replyMode/script.js",
+      "hash": "cf5179d77cc5b31ab9a90734fbf7af440ed04747f3f736e1446facaa4636c2bc",
+      "size": 571
+    },
+    "exposed": [
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

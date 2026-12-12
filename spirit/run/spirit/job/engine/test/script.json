@@ -338,5 +338,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/job/engine/script.js",
+      "hash": "055801c5d3d64c163fa2c3ac477adf6a023d743b24c32d6d4a010339ac5f9ea1",
+      "size": 19519
+    },
+    "exposed": [
+      "installJobs"
+    ]
   }
 }

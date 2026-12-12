@@ -153,5 +153,20 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/fs/client/script.js",
+      "hash": "f2be4000c1713623163f146695d16c8272db4ccc88fa4d0e5f37bd7312f532cc",
+      "size": 2855
+    },
+    "exposed": [
+      "file",
+      "files",
+      "ready",
+      "watch",
+      "branch",
+      "icons"
+    ]
   }
 }

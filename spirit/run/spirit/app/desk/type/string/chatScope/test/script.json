@@ -153,5 +153,18 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/type/string/chatScope/script.js",
+      "hash": "14420ac4a6a3f086ee5476525189a96a02cf3593df431599d06cca7f0321628f",
+      "size": 595
+    },
+    "exposed": [
+      "OPTIONS",
+      "defaultValue",
+      "ruleDescription",
+      "isValid"
+    ]
   }
 }

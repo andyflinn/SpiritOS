@@ -171,5 +171,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/providerMark/script.js",
+      "hash": "df964282aef7c109531159c953643753070ce71b1c5dd61ffb248f740c06bc48",
+      "size": 1283
+    },
+    "exposed": [
+      "load"
+    ]
   }
 }

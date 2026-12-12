@@ -308,5 +308,15 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/client/cacheRules/script.js",
+      "hash": "57e01d207192f37c127e3e1b30dfb570bce5d7fa33c7fe9f21e0087ae5e50b14",
+      "size": 4028
+    },
+    "exposed": [
+      "rules"
+    ]
   }
 }

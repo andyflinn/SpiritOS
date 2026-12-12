@@ -338,5 +338,13 @@
         }
       ]
     }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/backup/client/script.js",
+      "hash": "46df2e55e07ce51948f8807784910a57889c1a0ebe46220d78b33724bfe95559",
+      "size": 480
+    },
+    "exposed": []
   }
 }
