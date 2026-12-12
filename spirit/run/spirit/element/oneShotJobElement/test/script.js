@@ -36,6 +36,22 @@ function plant(run) {
   });
 }
 
+function plantTwo(run) {
+  const dir = path.join(run, 'spirit', 'app', 'zztwo');
+  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🎲', label: 'Zz Two', intrinsic: false }));
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
+  fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify({ description: 'Runs with an optional argument only.', request: { only: 'spirit/type/string/word/script.js?' }, reply: { started: 'spirit/type/boolean/script.js' } }));
+  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
+    "spirit.requireScript('spirit/server/app/script.js').serve({",
+    "  run: { request: { only: 'spirit/type/string/word/script.js?' }, reply: { started: true }, handler: function () { return { started: true }; } },",
+    '}, {});', ''].join('\n'));
+  const state = path.join(run, 'spirit', 'state', 'app', 'zztwo');
+  fs.mkdirSync(state, { recursive: true });
+  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+}
 let node, chrome, loaded;
 test.after(function () {
   try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
@@ -62,7 +78,7 @@ const pressRun = function (name) {
 
 test.run('a scratch node comes up with a one-shot job app and a type with a face planted, and Chrome opens its face page', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
-  node = await scratchNode({ before: plant });
+  node = await scratchNode({ before: function (run) { plant(run); plantTwo(run); } });
   chrome = await chromePage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
@@ -82,6 +98,14 @@ test.run('given an app, it draws a field for each argument of the app\'s run ver
   drawn = await look('plain');
   return (!!drawn.word && drawn.word.there && !!drawn.pick && drawn.pick.there) || false;
 }, test.limit.long, { why: 'the element reads the app and draws its form' });
+test.run('an app whose run takes only optional arguments, the types named with a trailing ?, is drawn a Run button and no field: it is a button (Andy, goal/G49.60: "why the fuck would i have to schose a script, it\'s the same as the box review. it\'s a fucking button")', 0.8, async function () {
+  if (loaded !== 'loaded') return false;
+  await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "one-two"; document.body.appendChild(c); window.o_two = spirit.element.oneShotJobElement.create(c, { app: "spirit/app/zztwo/script.js" }); return true; }())');
+  const l = await until(function () { return chrome.evaluate('(function () { var c = document.getElementById("one-two"); return !!c.querySelector("[data-part=run]"); }())'); }, 10000);
+  if (!l) return false;
+  const r = await chrome.evaluate('(function () { var c = document.getElementById("one-two"); return { fields: c.querySelectorAll("[data-part^=field]").length, inputs: c.querySelectorAll("input,textarea,select").length, runs: c.querySelectorAll("[data-part=run]").length }; }())');
+  return (!!r && r.fields === 0 && r.inputs === 0 && r.runs === 1) || false;
+}, test.limit.slow, { why: 'the element reads the app and draws its form' });
 test.run('an argument whose type names no face is drawn as a plain input', 0.4, async function () {
   if (!drawn) return false;
   return (drawn.word.inputs === 1 && drawn.word.widgets.length === 0) || false;

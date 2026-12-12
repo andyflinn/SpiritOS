@@ -11,3 +11,5 @@ The tests of spirit/element/oneShotJobElement/script.js (goal/G49.58, step 5; An
 - Pressed, Run calls the app's run with the argument typed into its field, and the status line shows what the app published of it.
 - A widgets exception of the call draws that element for its argument, in place of the type's face and of the plain input.
 - Destroyed, it leaves its container empty.
+
+- An app whose `run` takes only optional arguments (types named with a trailing `?`) is drawn a Run button and no field (Andy, goal/G49.60, of the Doc staleness job: *"why the fuck would i have to schose a script, it's the same as the box review. it's a fucking button"*). Planted as `zztwo`. The fields tests of `zzone`, whose `pick` is optional, are `spirit/type/string/zzFaced` with a face: the build that draws no optional field must plant `pick` as required there.
