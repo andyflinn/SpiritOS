@@ -1,13 +1,11 @@
 'use strict';
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 
 function appliesTo(scriptPath) {
   return /^spirit\/element\/search(\/|\.js$)/.test(String(scriptPath || ''));
 }
 
-function folderRules(ARGS, test) {
+function folderRules(ARGS, test, RUN) {
 
 
 const fs = require('fs');
@@ -103,7 +101,7 @@ test.run('a contact row opens the contact detail alone, whatever the contact is'
 }, test.limit.quick);
 }
 
-function listRowsOwnTheirPanel(ARGS, test) {
+function listRowsOwnTheirPanel(ARGS, test, RUN) {
 
 
 const fs = require('fs');
@@ -144,7 +142,7 @@ function inReach(rel) { return rel === MODULE || (rel.indexOf(BELOW) === 0 && /\
 
 let files = [];
 if (arg) {
-  files = [path.relative(RUN, path.resolve(fs.existsSync(path.resolve(arg)) ? arg : path.join(RUN, arg))).split(path.sep).join('/')];
+  files = [path.relative(RUN, (fs.existsSync(path.join(RUN, arg)) ? path.join(RUN, arg) : path.resolve(arg))).split(path.sep).join('/')];
 } else {
   files = execFileSync('git', ['ls-files', '--', MODULE, BELOW], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean)
     .map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(function (f) { return inReach(f) && fs.existsSync(path.join(RUN, f)); });
@@ -169,7 +167,7 @@ test.run('an element finds its parts inside its own container, never by id acros
 
 function checks(scriptPath, tools) {
   const ARGS = scriptPath ? [scriptPath] : [];
-  [folderRules, listRowsOwnTheirPanel].forEach(function (part) { part(ARGS, tools.test); });
+  [folderRules, listRowsOwnTheirPanel].forEach(function (part) { part(ARGS, tools.test, tools.run); });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };
