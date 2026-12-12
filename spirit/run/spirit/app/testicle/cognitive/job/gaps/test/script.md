@@ -22,3 +22,5 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 - Its run.json marks script optional with a trailing ? on the type (as testicle/run.json does), so the Run panel draws a button alone and no dropdown (Andy: *"testicle fucking well knows that it should only start spirit.app.testicle.cognitive.job.gaps"*).
 
 - Its manifest label is `Gaps` (Andy: *"IT's MOTHERFUCKING G.A.P.S"*), the word the Run panel shows.
+
+- Pressing Run on a node where testicle runs and the gaps job was never switched on is answered, never `app-not-served` (Andy: *"no app by that name runs a server here"*; *"LOTS OF FUCKING GAPS IN THE TESTS"*): the earlier tests all started the app by naming it in the scratch node's servers.

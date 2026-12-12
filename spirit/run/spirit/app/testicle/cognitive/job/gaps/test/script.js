@@ -527,3 +527,14 @@ test.run('spirit.job.cancel of the job ends its loop: after the cancel the model
   await new Promise(function (r) { setTimeout(r, 20000); });
   return (atCancel >= 1 && seen() <= atCancel + 1 && seen() < 4) || false;
 }, test.limit.long, { why: 'it starts a batch, cancels it after the first request and waits to see whether more are asked' });
+test.run('on a node where testicle runs and nobody switched the gaps job on, pressing its Run is answered, not refused as an app that runs no server (Andy: the Run button answered "no app by that name runs a server here")', 0.9, async function () {
+  const bare = await scratchNode({ servers: ['spirit.app.testicle'] });
+  if (!bare || !bare.up) return false;
+  let r = null;
+  try {
+    const x = await fetch(bare.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: APP + '.run', args: {} }) });
+    r = { status: x.status, body: await x.json().catch(function () { return {}; }) };
+  } catch (e) { r = null; }
+  try { await bare.release(); } catch (e) {  }
+  return (!!r && r.status === 200 && !(r.body && r.body.code === 'app-not-served')) || false;
+}, test.limit.long, { why: 'a second scratch node is started and released' });
