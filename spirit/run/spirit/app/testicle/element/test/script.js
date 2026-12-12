@@ -757,7 +757,9 @@ const TOGGLE = '(function () { var l = window.__t.left(); if (!l) return { none:
   ' var txt = function (e) { return String(e.innerText || e.textContent || "").trim(); };' +
   ' var tb = buttons.filter(function (x) { return /🟢|🔴/.test(txt(x)); });' +
   ' var all = txt(l); var bt = tb.length ? txt(tb[0]) : "";' +
-  ' var rest = all.replace(bt, ""); var state = /🟢/.test(rest) ? "🟢" : /🔴/.test(rest) ? "🔴" : null;' +
+  ' var own = tb.length ? tb[0] : null; while (own && own.parentElement && own.parentElement !== l && Array.prototype.filter.call(own.parentElement.querySelectorAll("button"), function (x) { return /🟢|🔴/.test(txt(x)); }).length === 1) own = own.parentElement;' +
+  ' var mine = own && own !== tb[0] ? txt(own) : all;' +
+  ' var rest = all.replace(bt, ""); var state = (function () { var r = mine.replace(bt, ""); return /🟢/.test(r) ? "🟢" : /🔴/.test(r) ? "🔴" : null; }());' +
   ' return { toggles: tb.length, state: state, button: bt, save: buttons.some(function (x) { return /^save$/i.test(txt(x)); }), selects: l.querySelectorAll("select").length, words: rest.replace("⚙ Configuration", "").replace(/🟢|🔴/g, "").trim().toLowerCase() }; }())';
 const PRESS = '(function () { var l = window.__t.left(); var b = l ? Array.prototype.slice.call(l.querySelectorAll("button")).filter(function (x) { return /🟢|🔴/.test(String(x.innerText || x.textContent || "")); })[0] : null; if (!b) return false; b.click(); return true; }())';
 const prefsNow = async function () { const r = await call(N.base, 'spirit.app.testicle.preferences', {}); const b = r && r.body; return (b && typeof b.preferences === 'object' && b.preferences) || b || {}; };
