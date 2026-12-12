@@ -45,7 +45,7 @@ test.run('hand answers a held slot of the lab: the caller as holder, a time, the
     await M.give({ id: s.id });
     return ok || false;
   } finally { await drain(); }
-}, test.limit.quick);
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
 test.run('each hand answers a slot of its own, and give frees it and empties its folder', 0.4, async function () {
   if (!M) return false;
   try {
@@ -55,7 +55,7 @@ test.run('each hand answers a slot of its own, and give frees it and empties its
     const freed = await M.give({ id: a.id });
     return (apart && freed.state === 'free' && freed.holder === '' && freed.port === 0 && freed.since === 0 && !fs.existsSync(a.folder) && fs.existsSync(b.folder)) || false;
   } finally { await drain(); }
-}, test.limit.quick);
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
 test.run('a hand with every slot held waits, and is answered the slot a give frees', 0.8, async function () {
   if (!M) return false;
   try {
@@ -70,7 +70,7 @@ test.run('a hand with every slot held waits, and is answered the slot a give fre
     const s = await waiting;
     return (stillWaiting && s.id === held[2].id && s.state === 'held' && fs.existsSync(path.join(s.folder, 'late.txt'))) || false;
   } finally { await drain(); }
-}, test.limit.slow, { why: 'it waits for processes and ports' });
+}, test.limit.long, { why: 'it starts one real node per slot, about five seconds each' });
 test.run('give and restart of a slot not in the lab are refused no-such-slot', 0.4, async function () {
   if (!M) return false;
   return ((await code(function () { return M.give({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.restart({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.give({ id: 'elsewhere' }); })) === 'no-such-slot') || false;
@@ -97,7 +97,7 @@ test.run('reap takes back the slot of a holder whose process has ended, and leav
     const m = after.filter(function (s) { return s.id === mine.id; })[0];
     return (g.state === 'free' && !fs.existsSync(gone.folder) && m.state === 'held' && fs.existsSync(mine.folder)) || false;
   } finally { await drain(); }
-}, test.limit.quick);
+}, test.limit.slow, { why: 'a real node takes seconds to start' });
 test.run('a held slot has a node up: a port that answers, and give ends it', 0.8, async function () {
   if (!M) return false;
   try {
