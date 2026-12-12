@@ -240,7 +240,7 @@ function purgeGone() {
   try {
     db.exec('DELETE FROM testicle WHERE EXISTS (SELECT 1 FROM suite s WHERE s.script = testicle.script AND s.suite = testicle.suite AND s.deleted = 1) OR EXISTS (SELECT 1 FROM script c WHERE c.name = testicle.script AND c.deleted = 1)');
     db.exec('DELETE FROM suite WHERE deleted = 1 OR EXISTS (SELECT 1 FROM script c WHERE c.name = suite.script AND c.deleted = 1)');
-    db.exec('DELETE FROM exposed WHERE script IN (SELECT name FROM script WHERE deleted = 1)');
+    db.prepare('SELECT name FROM script WHERE deleted = 1').all().forEach(function (r) { exposed.drop(r.name); });
     db.exec('DELETE FROM script WHERE deleted = 1');
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); logError('purgeGone', e); }
