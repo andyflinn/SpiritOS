@@ -57,7 +57,8 @@ const CLASSIFIER_FAKE = function (paths) {
     'const spirit = require(' + JSON.stringify(paths.spirit) + ');\n' +
     "function classOf(rel) { return /\\/browser\\/script\\.js$/.test(rel) ? { browserOnly: true, nodeOnly: false } : /\\/node\\/script\\.js$/.test(rel) ? { browserOnly: false, nodeOnly: true } : { browserOnly: false, nodeOnly: false }; }\n" +
     "given.forEach(function (rel) { test.run(" + JSON.stringify(CLASSIFYABLE) + ", 0.8, async function () {\n" +
-    "  if ((C.unclassifyable || []).indexOf(rel) !== -1) return false;\n" +
+    "  if (C.wait) await new Promise(function (r) { setTimeout(r, C.wait); });\n" +
+"  if ((C.unclassifyable || []).indexOf(rel) !== -1) return false;\n" +
     "  const f = await Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js'));\n" +
     "  const req = (C.requires || {})[rel];\n" +
     "  await f['script.set'](Object.assign({ script: rel }, classOf(rel), req ? { requires: JSON.stringify(req) } : {}));\n" +
@@ -175,10 +176,27 @@ test.run('a scratch node comes up, testicle on in debug mode', 0.2, async functi
   return ok || false;
 }, test.limit.slow, { why: 'it starts a scratch node' });
 
-test.run('interactive is the default: preferences answers interactive true', 0.4, async function () {
+test.run('preferences answers one object, preferences: interactive true and scriptJson false by default', 0.4, async function () {
   if (!up()) return false;
   const r = await call('spirit.app.testicle.preferences', {});
-  return (r.status === 200 && !!r.body && r.body.interactive === true) || false;
+  const p = r.body && r.body.preferences;
+  return (r.status === 200 && !!p && p.interactive === true && p.scriptJson === false) || false;
+}, test.limit.quick);
+test.run('preferences given scriptJson true sets it and answers it, interactive unchanged, and sets it back to false', 0.4, async function () {
+  if (!up()) return false;
+  const on = await call('spirit.app.testicle.preferences', { preferences: { scriptJson: true } });
+  const again = await call('spirit.app.testicle.preferences', {});
+  const off = await call('spirit.app.testicle.preferences', { preferences: { scriptJson: false } });
+  const p = function (r) { return r.body && r.body.preferences; };
+  return (!!p(on) && p(on).scriptJson === true && p(on).interactive === true && !!p(again) && p(again).scriptJson === true && !!p(off) && p(off).scriptJson === false) || false;
+}, test.limit.quick);
+test.run('preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing', 0.4, async function () {
+  if (!up()) return false;
+  const a = await call('spirit.app.testicle.preferences', { preferences: { auto: true } });
+  const b = await call('spirit.app.testicle.preferences', { preferences: { scriptJson: 'yes' } });
+  const now = await call('spirit.app.testicle.preferences', {});
+  const p = now.body && now.body.preferences;
+  return (a.status !== 200 && b.status !== 200 && !!p && p.scriptJson === false && p.interactive === true) || false;
 }, test.limit.quick);
 let classified = false;
 test.run('at the start the three are classified: browser browser only, node node only, none neither', 0.8, async function () {
@@ -220,10 +238,10 @@ test.run('set to auto, preferences answers interactive false, and every owed fak
   say(BRS, { tests: [{ title: 'browser answers', outcome: 'red' }] });
   say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
   autoFrom = runlog().length;
-  const r = await call('spirit.app.testicle.preferences', { interactive: false });
+  const r = await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await until(function () { return Promise.resolve(ownStarts(autoFrom).length >= 3); }, 20000);
   rested = !!(await idle(30000));
-  return (r.status === 200 && !!r.body && r.body.interactive === false && rested) || false;
+  return (r.status === 200 && !!r.body && !!r.body.preferences && r.body.preferences.interactive === false && rested) || false;
 }, test.limit.slow, { why: 'it waits for every owed fake to run' });
 test.run('the -general fake runs once, handed all three', 0.6, function () {
   if (!rested) return false;
@@ -304,7 +322,7 @@ test.run('a press stops the general run waiting on node: it ends early, and the 
   await sleep(700);
   pressAt = runlog().length;
   const r = await press(NONE, NONES);
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await until(function () { return Promise.resolve(starts(pressAt).some(function (l) { return l.suite === NONES; })); }, 10000);
   const g = genStarts(reFrom)[0];
   const end = runlog().filter(function (l) { return l.ev === 'end' && l.pid === g.pid; })[0];
@@ -317,7 +335,7 @@ test.run('the stopped run is re-assembled from the flags, interactive too: the n
   const next = await until(function () { return Promise.resolve(genStarts(reFrom).length >= 2); }, 15000);
   await idle(20000);
   say(GEN, {});
-  await call('spirit.app.testicle.preferences', { interactive: false });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await idle(20000);
   const g = genStarts(reFrom)[1];
   return (!!next && !!g && g.given.indexOf(ND) !== -1 && g.given.indexOf(BR) === -1) || false;
@@ -373,16 +391,39 @@ test.run('switched to interactive during a run it started itself, testicle stops
   touch(NONE);
   if (!(await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 15000))) return false;
   await sleep(300);
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await sleep(4000);
   const n = startOf(NONES, from)[0], e = endOf(n);
   const whileInteractive = startOf(NONES, from).length;
-  await call('spirit.app.testicle.preferences', { interactive: false });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   const again = await until(function () { return Promise.resolve(startOf(NONES, from).length >= 2); }, 15000);
   await idle(20000);
   say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
   return (!!e && e.at - n.at < 1700 && whileInteractive === 1 && !!again) || false;
 }, test.limit.slow, { why: 'it waits out a stopped run, a quiet spell and its re-run' });
+
+test.run('switched to interactive during a classification run, testicle ends that run at once as well: its process is gone within four seconds, and the classifier is not started again while interactive', 0.8, async function () {
+  if (!slowRan) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(20000);
+  say(CLS, { wait: 40000 });
+  const from = runlog().length;
+  touch(BR);
+  if (!(await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000))) { say(CLS, {}); return false; }
+  await sleep(500);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await sleep(4000);
+  const k = startOf(CLS, from)[0];
+  let alive = false;
+  try { process.kill(k.pid, 0); alive = true; } catch (e) { alive = false; }
+  const e = endOf(k);
+  await sleep(6000);
+  const again = startOf(CLS, from).length;
+  say(CLS, {});
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(20000);
+  return (!alive && !!e && e.at - k.at < 4500 && again === 1) || false;
+}, test.limit.slow, { why: 'it waits out a classification run, its stop and a quiet spell' });
 
 const severityNow = function (title) { const c = current(tables(), ND, NDS, title); return c ? Number(c.severity) : null; };
 const reported = async function (what, title, sev) {
@@ -990,7 +1031,7 @@ test.run('testicle.timeLimit has the suite run again for that script', 0.6, asyn
 
 test.run('a failed row whose suite is flagged to run again is still in the red answer of testicle.search, which holds no pending word', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   const title = 'none is red and then flagged';
   await ask('testicle.result', { script: NONE, suite: NONES, test: title, verified: false, severity: 0.5 });
   const redBefore = items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === title; });
@@ -1009,7 +1050,7 @@ test.run('a search for green leaves a failed row out, and a red answer of a suit
 
 test.run('red answers at most 10 failed rows, the most severe first, and leaves out the two least severe of twelve planted', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   for (let i = 0; i < 12; i++) await ask('testicle.result', { script: NONE, suite: NONES, test: 'node is red for the verb ' + i, verified: false, severity: 0.95 + i * 0.004 });
   await ask('suite.set', { script: NONE, suite: NONES, success: false });
@@ -1023,7 +1064,7 @@ test.run('red answers at most 10 failed rows, the most severe first, and leaves 
 }, test.limit.slow, { why: 'it plants twelve rows through the node' });
 test.run('red leaves out a failed row whose suite is flagged to run again, though testicle.search still answers it', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   const title = 'none is red and flagged for the verb';
   await ask('testicle.result', { script: NONE, suite: NONES, test: title, verified: false, severity: 0.999 });
@@ -1048,7 +1089,7 @@ test.run('a row of testicle.search holds its key and the fields the testicle lis
 }, test.limit.slow, { why: 'it plants a row and asks for it' });
 test.run('a row of the red verb holds its key and the fields the testicle list draws, no hashes, no ids', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is drawn lean for red', verified: false, severity: 0.9995 });
   await ask('suite.set', { script: NONE, suite: NONES, success: false });
@@ -1100,7 +1141,7 @@ test.run('runLimit.set with a runLimit that is no count is refused', 0.4, async 
 const redsIn = function (text) { const out = []; const re = /"reds":(\d+)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
 test.run('flagging the suite of a failed row to run again leaves the error count the stream tells as it was', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   const heard = listen();
   await sleep(500);
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is red for the count', verified: false, severity: 0.5 });
@@ -1116,7 +1157,7 @@ test.run('flagging the suite of a failed row to run again leaves the error count
 const COGNITIVE = 'spirit/app/testicle/zzjob/cognitive/job/zzjob.json';
 test.run('a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, and a failed row of a code suite raises the count by one', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(60000);
   await sleep(3000);
   await idle(60000);
@@ -1150,7 +1191,7 @@ test.run('the red verb leaves out the rows of the cognitive suite, however sever
 const bluesIn = function (text) { const out = []; const re = /"blues":(\d+)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
 test.run('the stream tells as blues how many scripts hold a failed row of the cognitive suite: two on one script count once, passed ones leave it, and the red count never moves', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(60000);
   const heard = listen();
   await sleep(500);
@@ -1175,7 +1216,7 @@ function listen() {
 const alarmsIn = function (text) { const out = []; const re = /"alarm":"((?:[^"\\]|\\.)*)"/g; let m; while ((m = re.exec(text))) out.push(m[1]); return out; };
 test.run('a run that ends past the whole run\'s limit has the engine tell "running everything took X ms, past its limit Y" in the stream', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   say(NONES, { tests: [{ title: 'none is slow for the alarm', outcome: 'slow', ms: 700 }] });
   const heard = listen();
@@ -1253,7 +1294,7 @@ test.run('a node restarts with a stand-in cognitive job app planted, and the sta
   plantJob();
   const ok = await boot(); live.push(N.child);
   if (!ok) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   const r = await call('spirit.app.testicle.zzjob.run', {});
   const heard = await until(function () { return Promise.resolve(jobCalls().length >= 1); }, 20000);
   await idle(30000);
@@ -1291,14 +1332,14 @@ test.run('a judged script is due again once its script changes, and one that did
 let started = false;
 test.run('a change of a judged script has testicle start the job\'s run with no script, in auto and not while interactive', 0.8, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await ask('testicle.result', { script: NONE, suite: JOB, test: JUDGES, verified: true, severity: 0 });
   await idle(30000);
   fs.writeFileSync(CALLS, '');
   touch(NONE);
   await sleep(3000);
   const quietOne = jobCalls().length === 0;
-  await call('spirit.app.testicle.preferences', { interactive: false });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   const heard = await until(function () { return Promise.resolve(jobCalls().length >= 1); }, 60000);
   started = !!heard;
   return (quietOne && started && jobCalls().every(function (c) { return !!c && c.script === ''; })) || false;
@@ -1309,7 +1350,7 @@ test.run('once the job has reported, testicle does not start it again while noth
   const n = jobCalls().length;
   await sleep(5000);
   const after = jobCalls().length;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (n >= 1 && n <= 2 && after === n) || false;
 }, test.limit.slow, { why: 'it waits to see that no further run starts' });
 test.run('due answers a script deeper under a test folder, a rule module, and never a file directly in one', 0.8, async function () {
@@ -1336,7 +1377,7 @@ test.run('the three fakes and their own tests are planted again, as earlier chec
     if (!fs.existsSync(abs(f))) put(f, "'use strict';\n// " + f + '\n');
     if (!fs.existsSync(abs(OWN[f]))) put(OWN[f], OWN_FAKE(PATHS(OWN[f]), path.posix.basename(path.posix.dirname(f))));
   });
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(60000);
   const held = await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { return !!suiteRow(t, f, OWN[f]); })); }, 60000);
   await idle(60000);
@@ -1344,7 +1385,7 @@ test.run('the three fakes and their own tests are planted again, as earlier chec
 }, test.limit.long, { why: 'it plants two fakes and waits for the engine to register them and run them' });
 test.run('runAll is a verb testicle serves: it is not refused as a verb it has not', 0.6, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { interactive: true });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   const r = await ask('runAll', {});
   RA.first = r;
@@ -1414,3 +1455,25 @@ test.run('runAllResults.json keeps the last ten runs: past ten, the oldest is go
   const kept = Array.isArray(all) ? all.filter(function (r) { return r && r.tests && r.tests.run >= 1 && r.tests.run <= 10 && r.ms <= 10; }).length : -1;
   return (Array.isArray(all) && all.length === 10 && kept === 9) || false;
 }, test.limit.long, { why: 'it seeds ten runs, runs one more and waits for the end' });
+test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no change of the tree: no whole-tree run is owed by it, while a change to a script still owes them', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  RUNNERS.forEach(function (r, i) { put(r, RUNNER_FAKE(PATHS(r), ['none', 'node', 'browser'][i], false)); });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await until(function () { return Promise.resolve(wholeStarts(0).filter(function (l) { return !l.given.length; }).length >= 3); }, 30000);
+  await idle(60000);
+  const from = runlog().length;
+  put(T + 'test/script.json', JSON.stringify({ fact: { exposed: ['zz'] } }));
+  await sleep(8000);
+  await idle(30000);
+  const stayed = wholeStarts(from).length === 0;
+  const again = runlog().length;
+  touch(NONE);
+  const owed = await until(function () { return Promise.resolve(wholeStarts(again).filter(function (l) { return !l.given.length; }).length >= 3); }, 30000);
+  await idle(60000);
+  fs.rmSync(abs('spirit/app/testicle/temp/spirit/testicle/run'), { recursive: true, force: true });
+  fs.rmSync(abs(T + 'test/script.json'), { force: true });
+  await idle(30000);
+  return (stayed && !!owed) || false;
+}, test.limit.long, { why: 'it plants the runners, writes a test json, waits, then changes a script and waits for the runs' });

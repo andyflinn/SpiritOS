@@ -138,6 +138,7 @@ const plant = function (run) {
     else if (json0 !== null) fs.writeFileSync(state, json0);
   };
   one('stale', 'DOCstale MARKGAPS', JSON.stringify({ other: 'keepme' }));
+  one('oldprompt', 'DOColdprompt MARKGAPS', JSON.stringify({ other: 'keepme', gaps: { [FIELD]: { runs: [{ hash: 'oldprompthash', head: {}, gaps: [], prompt: 'a prompt text an old run still holds' }] } } }));
   one('fine', 'DOCfine MARKFINE', JSON.stringify({ other: 'keepme', staleDocumentation: 'an old complaint' }));
   one('bare', 'DOCbare MARKGAPS', null);
   one('rooted', 'DOCrooted MARKGAPS', JSON.stringify({ other: 'keepme', [FIELD]: { runs: [{ hash: 'rootedold', head: {}, gaps: [] }] } }));
@@ -222,6 +223,13 @@ test.run('a script is judged: its test/script.json holds documentationJudged wit
     JSON.stringify(f.gaps[0]) === JSON.stringify({ sentence: G1, severity: 0.9, confidence: 0.8, quote: 'var marker' }) &&
     JSON.stringify(f.gaps[1]) === JSON.stringify({ sentence: G2, severity: 0.1, confidence: 0.4, quote: 'DOC' }) &&
     jsonOf('stale').other === 'keepme') || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('a run already filed with a prompt field has it dropped when the job next writes that file: no run of it holds one', 0.4, async function () {
+  const r = await runApp(Z + 'oldprompt/script.js');
+  if (!r.ok) return false;
+  const got = await filedGaps('oldprompt', 2);
+  const runs = runsOf('oldprompt');
+  return (!!got && Array.isArray(runs) && runs.length === 2 && runs.every(function (x) { return !('prompt' in x); })) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a run holds no prompt field: the prompt is the job file\'s, not repeated in every run', 0.4, function () {
   const f = fieldOf('stale');
@@ -516,3 +524,18 @@ test.run('an answer the app\'s own callback refuses reaches the job all the same
 test.run('the general test of the cognitive rows is gone: the job reports its own findings', 0.6, function () {
   return !has('spirit/testicle/test/any/cognitiveRules/script.js');
 }, test.limit.quick);
+test.run('spirit.job.cancel of the job ends its loop: after the cancel the model is asked for at most one more of four scripts owed, a request already out answering', 0.8, async function () {
+  const owed = OWED.slice();
+  owed.forEach(function (rel) { fs.appendFileSync(path.join(N.node.run, rel), '// changed again ' + Date.now() + '\n'); });
+  await settle();
+  const marks = ['DOCchanged', 'DOColdshape', 'DOCfiled', 'DOCzzlast'];
+  const before = marks.map(function (m) { return askedAbout(m).length; });
+  await runApp('');
+  const begun = await until(function () { return marks.some(function (m, i) { return askedAbout(m).length > before[i]; }); }, 60000);
+  if (!begun) return false;
+  await door('spirit.job.cancel', { id: APP });
+  const seen = function () { return marks.filter(function (m, i) { return askedAbout(m).length > before[i]; }).length; };
+  const atCancel = seen();
+  await new Promise(function (r) { setTimeout(r, 20000); });
+  return (atCancel >= 1 && seen() <= atCancel + 1 && seen() < 4) || false;
+}, test.limit.long, { why: 'it starts a batch, cancels it after the first request and waits to see whether more are asked' });

@@ -107,9 +107,14 @@ test.run('busy takes nothing', 0.2, function () {
   if (!W.api) return false;
   return (passes('busy', {}) && refusedAs('busy', { now: true }) === 'no-such-argument') || false;
 }, test.limit.quick);
-test.run('preferences takes nothing, or interactive as a boolean, and no other name', 0.2, function () {
+test.run('preferences takes nothing, or one object, preferences, of the testiclePreferences type, and no other name', 0.2, function () {
   if (!W.api) return false;
-  return (passes('preferences', {}) && passes('preferences', { interactive: false }) && refusedAs('preferences', { interactive: 'no' }) !== '' && refusedAs('preferences', { auto: true }) === 'no-such-argument') || false;
+  return (passes('preferences', {}) && passes('preferences', { preferences: { interactive: false } }) && passes('preferences', { preferences: { scriptJson: true } }) && refusedAs('preferences', { preferences: { interactive: 'no' } }) !== '' && refusedAs('preferences', { interactive: false }) === 'no-such-argument' && refusedAs('preferences', { auto: true }) === 'no-such-argument') || false;
+}, test.limit.quick);
+test.run('preferences.json holds one request member and one reply member, both preferences, of spirit/type/object/testiclePreferences/script.js', 0.4, function () {
+  const j = jsonOf('preferences');
+  return (!!j && JSON.stringify(Object.keys(j.request || {})) === '["preferences"]' && JSON.stringify(Object.keys(j.reply || {})) === '["preferences"]' &&
+    j.request.preferences === 'spirit/type/object/testiclePreferences/script.js?' && j.reply.preferences === 'spirit/type/object/testiclePreferences/script.js') || false;
 }, test.limit.quick);
 test.run("run takes a script and a suite, required, and a test's title, optional", 0.2, function () {
   if (!W.api) return false;

@@ -448,3 +448,15 @@ Andy's box: *"new verb runAll … produces a full run of all mechanical tests, f
 - Asked while a run goes on, that run's process is ended and the suite runs again whole.
 - A finished runAll is in `data/runAllResults.json`, a list of runs oldest first, each `{suites:{run,red,green}, tests:{run,red,green}, hangs, crashes, ms}`: the names `hangs`, `crashes` and `ms` and the order are this test's reading of the box, to be corrected if the build names them otherwise.
 - Past ten runs the oldest is dropped.
+
+## A test json is no change of the tree (goal/G49.60)
+
+Andy: *"ALL FUCKING FIX"*, after testicle ran without end because the classifier writes a `test/<name>.json` beside every script it classifies: a write to such a file is no change of the tree, so no whole-tree run (none, node, browser) is owed by it; a change to a script still owes them. Judged with the three runners planted: a test json written, none starts; a script touched, all three start.
+
+## Switching to manual ends the classification run too (goal/G49.60)
+
+- Andy: *"switching to manual MUST FUCKING KILL BOTH JOBS IMMEDIATELY WITH NO FUCKING GARBAGE LEFT BEHIND"*. A classification run in flight is ended at once when testicle is switched to interactive, its process gone within four seconds and not started again while interactive.
+
+## One preferences object (goal/G49.60)
+
+Andy: *"change the motherfucking preference verb to one fucking object (spirit.type.object.testiclePreferences)"*. The verb `preferences` takes `{preferences: {…}}` and answers `{preferences: {interactive, scriptJson}}`: `scriptJson` is false by default, set and answered like `interactive`, a name the object does not hold or a value of the wrong type is refused and nothing changes. Every call here sets `interactive` through that object.

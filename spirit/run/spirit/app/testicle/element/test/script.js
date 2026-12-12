@@ -771,11 +771,11 @@ test.run('it opens a panel in the left pane, titled "⚙ Configuration"', 0.2, a
   if (!gear) return false;
   return !!(await waitFor('leftSays().shown && left().innerText.indexOf("⚙ Configuration") !== -1', 10000)) || false;
 }, test.limit.slow, { why: 'it waits for the panel to open' });
-test.run('its switch is the app\'s toggle form: one toggle, no Save button, no select', 0.2, async function () {
+test.run('its switches are the app\'s toggle form: two toggles, interactive and scriptJson, no Save button, no select', 0.2, async function () {
   if (!gear) return false;
   await waitFor('left().innerText.indexOf("🟢") !== -1 || left().innerText.indexOf("🔴") !== -1', 10000);
   const t = await c.evaluate(TOGGLE);
-  return (!!t && t.toggles === 1 && t.save === false && t.selects === 0) || false;
+  return (!!t && t.toggles === 2 && t.save === false && t.selects === 0) || false;
 }, test.limit.slow, { why: 'it waits for the toggle to be drawn' });
 test.run('its words say what it switches: interactive or auto', 0.2, async function () {
   if (!gear) return false;
@@ -806,11 +806,33 @@ test.run('the monitor row\'s first icon follows the switch to 🤖 auto', 0.2, a
 }, test.limit.slow, { why: 'it waits for the mode icon to follow' });
 test.run('a set by the verb elsewhere is followed: interactive true shows the toggle on, 🟢, and the monitor 🖖', 0.2, async function () {
   if (!gear) return false;
-  await call(N.base, 'spirit.app.testicle.preferences', { interactive: true });
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
   const ok = await until(function () { return c.evaluate(TOGGLE).then(function (t) { return !!t && t.state === '🟢'; }); }, 10000);
   const m = await waitFor('monitor() && monitor().mode === "🖖"', 10000);
   return (!!ok && !!m) || false;
 }, test.limit.slow, { why: 'it sets the node and waits for the toggle' });
+
+const PRESS2 = '(function () { var l = window.__t.left(); var bs = l ? Array.prototype.slice.call(l.querySelectorAll("button")).filter(function (x) { return /🟢|🔴/.test(String(x.innerText || x.textContent || "")); }) : []; if (bs.length < 2) return false; bs[1].click(); return true; }())';
+const WORDS2 = '(function () { var l = window.__t.left(); return l ? String(l.innerText || "").toLowerCase() : ""; }())';
+test.run('the panel names the second switch, scriptJson: the words script and json stand in it', 0.2, async function () {
+  if (!gear) return false;
+  const w = String(await c.evaluate(WORDS2));
+  return (/script/.test(w) && /json/.test(w)) || false;
+}, test.limit.quick);
+test.run('scriptJson is off at the start, the default: the node answers scriptJson false', 0.2, async function () {
+  if (!gear) return false;
+  const p = await prefsNow();
+  return (p.scriptJson === false) || false;
+}, test.limit.quick);
+let pressed2 = false;
+test.run('one press of the second toggle sets scriptJson true at the node, and interactive stays as it was', 0.2, async function () {
+  if (!gear) return false;
+  const was = await prefsNow();
+  pressed2 = !!(await c.evaluate(PRESS2));
+  if (!pressed2) return false;
+  const ok = await until(function () { return prefsNow().then(function (p) { return p.scriptJson === true && p.interactive === was.interactive; }); }, 5000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it presses the second toggle and waits for the node' });
 
 const ZM = Z + 'zzMonitorRun.js', ZMS = Z + 'test/zzMonitorRun.js';
 let msgsAt = false;

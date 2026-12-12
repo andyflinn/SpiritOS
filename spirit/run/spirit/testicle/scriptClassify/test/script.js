@@ -31,7 +31,7 @@ const TESTICLE = 'spirit.app.testicle';
 const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity, ms: 0, limitMs: 0 }; };
 const successOf = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 function standInNode() {
-  const kept = { set: [], success: [], classify: [] };
+  const kept = { set: [], success: [], classify: [], scriptJson: true };
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -42,6 +42,7 @@ function standInNode() {
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
       const verb = String(msg.call || '').indexOf(TESTICLE + '.') === 0 ? String(msg.call).slice(TESTICLE.length + 1) : '';
       const row = function () { return Object.assign({}, msg.args); };
+      if (verb === 'preferences') return send(200, { preferences: { interactive: true, scriptJson: kept.scriptJson } });
       if (verb === 'testicle.result') { kept.set.push(row()); return send(200, rowOf(msg.args)); }
       if (verb === 'suite.set') { kept.success.push(row()); return send(200, successOf(msg.args)); }
       if (verb === 'script.set') { const kind = row(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'zzhash', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }
@@ -138,3 +139,22 @@ test.run('nothing is reported for a script it was not handed', 0.4, function () 
   return (!!W.ran && all.length > 0 && all.every(function (r) { return r && HANDED.indexOf(r.script) !== -1; })) || false;
 }, test.limit.quick);
 
+
+test.run('testicle\'s scriptJson switch off: the node script classified again leaves its test/<name>.json as it was, not written to', 0.8, async function () {
+  if (!W.tree || !W.node) return false;
+  const file = recordOf(W.tree.run, NODE);
+  fs.writeFileSync(file, JSON.stringify({ spec: { title: 'kept' } }));
+  const was = fs.readFileSync(file, 'utf8');
+  W.node.scriptJson = false;
+  const r = await classify(W.tree.run, [NODE]);
+  return (/Test completed\./.test(r.out) && fs.readFileSync(file, 'utf8') === was) || false;
+}, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads the script twice' });
+
+test.run('testicle\'s scriptJson switch on: the node script classified again has fact.exposed written to its test/<name>.json', 0.8, async function () {
+  if (!W.tree || !W.node) return false;
+  const file = recordOf(W.tree.run, NODE);
+  W.node.scriptJson = true;
+  const r = await classify(W.tree.run, [NODE]);
+  const j = jsonOf(file);
+  return (/Test completed\./.test(r.out) && !!j && !!j.fact && Array.isArray(j.fact.exposed) && j.spec.title === 'kept') || false;
+}, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads the script twice' });

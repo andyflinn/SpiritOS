@@ -17,3 +17,4 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 - The general test `cognitiveRules` is gone.
 - `complain` refuses what is no script.
 - A run holds no `prompt` field, whether the job or `complain` filed it (Andy, goal/G49.60: *"remove the prompt field from the runs it repeats"*): the prompt is the job file's, not repeated in every run.
+- `spirit.job.cancel` on the job's own id, `spirit.app.testicle.cognitive.job.gaps`, ends its loop over the scripts (Andy, goal/G49.60: *"no way to turn it off"*): of four scripts owed, a request already out may answer, but the model is asked for at most one more.

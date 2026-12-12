@@ -64,12 +64,30 @@ test.run('create, given a host and options, answers an object holding list, refr
   made = await make('pane', '{ face: "pane", pick: function (row, key) { window.picks.push({ row: row, key: key }); } }');
   return made === true || false;
 }, test.limit.quick);
-test.run('as a pane it lists every app of the tree', 0.2, async function () {
+const owned = function (a) { return /^spirit\.app\.[^.]+\./.test(a.key); };
+const JOBS = '(function () { var bs = Array.prototype.slice.call(document.getElementById("pane").querySelectorAll("button[data-filter]")).filter(function (b) { return /jobs of apps/i.test(String(b.innerText || b.textContent || "")); }); return bs.length ? bs[0] : null; }())';
+test.run('as a pane it lists the apps of the tree that belong to no other app: those with more than one name after spirit.app are left out', 0.2, async function () {
   if (made !== true) return false;
-  const want = keysOf(function () { return true; });
+  const want = keysOf(function (a) { return !owned(a); });
   const ok = await until(function () { return shown('pane').then(function (k) { return JSON.stringify(k) === JSON.stringify(want); }); }, 10000);
-  return ok || false;
-}, test.limit.slow, { why: 'it waits for the pane to list every app' });
+  return (!!ok && want.length < TREE.length && TREE.some(owned)) || false;
+}, test.limit.slow, { why: 'it waits for the pane to list the apps' });
+test.run('the pane has a toggle, "jobs of apps", off at the start', 0.2, async function () {
+  if (made !== true) return false;
+  const on = await chrome.evaluate('(function () { var b = ' + JOBS + '; return b ? { found: true, text: String(b.innerText || b.textContent || ""), pressed: b.getAttribute("aria-pressed") } : { found: false }; }())');
+  return (!!on && on.found === true && on.pressed !== 'true' && !/🟢/.test(on.text)) || false;
+}, test.limit.quick);
+test.run('pressing "jobs of apps" lists every app of the tree, owned ones too; pressing it again takes them out', 0.2, async function () {
+  if (made !== true) return false;
+  const all = keysOf(function () { return true; });
+  const top = keysOf(function (a) { return !owned(a); });
+  const press = function () { return chrome.evaluate('(function () { var b = ' + JOBS + '; if (!b) return false; b.click(); return true; }())'); };
+  if (!(await press())) return false;
+  const shownAll = await until(function () { return shown('pane').then(function (k) { return JSON.stringify(k) === JSON.stringify(all); }); }, 10000);
+  if (!(await press())) return false;
+  const backTop = await until(function () { return shown('pane').then(function (k) { return JSON.stringify(k) === JSON.stringify(top); }); }, 10000);
+  return (!!shownAll && !!backTop) || false;
+}, test.limit.slow, { why: 'it presses the toggle twice and waits for the list each time' });
 test.run('it asks app.search with a search string and nothing more', 0.2, async function () {
   if (made !== true) return false;
   const asked = JSON.parse(await chrome.evaluate('JSON.stringify(window.asked)'));
@@ -113,12 +131,12 @@ test.run('as a dropdown each row shows the icon and the label only', 0.2, async 
   const f = await fieldsOf('drop');
   return JSON.stringify(f) === JSON.stringify(['icon', 'label']) || false;
 }, test.limit.quick);
-test.run('the server filter is hidden by default, and shown by servers: true', 0.2, async function () {
+test.run('the server filter is hidden by default, and shown by servers: true; the jobs of apps toggle stands in both', 0.2, async function () {
   if (loaded !== true) return false;
   await make('servers', '{ face: "pane", servers: true }');
   await until(function () { return shown('servers').then(function (k) { return k.length > 1; }); }, 10000);
   const n = await chrome.evaluate('[document.getElementById("pane").querySelectorAll("button[data-filter]").length, document.getElementById("servers").querySelectorAll("button[data-filter]").length]');
-  return JSON.stringify(n) === '[0,1]' || false;
+  return JSON.stringify(n) === '[1,2]' || false;
 }, test.limit.slow, { why: 'it waits for the list with servers to draw' });
 test.run('destroy leaves its host empty', 0.2, async function () {
   if (made !== true) return false;
