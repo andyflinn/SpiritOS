@@ -93,12 +93,21 @@ function jobFile(name) {
   try { value = JSON.parse(FS.readFileSync(PATH.join(RUN_ROOT, rel), 'utf8')); } catch (e) { throw refuse('bad-request', 'job: run: the job file ' + rel + ' cannot be read as JSON'); }
   const fault = spirit.checkArgs('job', { job: 'spirit/type/object/cognitiveJob/script.js' }, { job: value });
   if (fault) throw refuse('bad-request', 'job: run: ' + rel + ' is no job: ' + (fault.message || 'refused'));
-  return { label: m[1], job: value.prompt, temperature: value.temperature === undefined ? -1 : value.temperature, maxTokens: value.maxTokens || 0 };
+  return { label: m[1], job: value.prompt, temperature: value.temperature === undefined ? -1 : value.temperature, maxTokens: value.maxTokens || 0, replyType: value.replyType || '' };
 }
 
 function readsAsJson(text) {
   const body = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   try { const v = JSON.parse(body); return !!v && typeof v === 'object'; } catch (e) { return false; }
+}
+
+function answerOf(text, replyType) {
+  const body = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try {
+    const v = JSON.parse(body);
+    spirit.requireScript(replyType).isValid(v);
+    return { answer: v };
+  } catch (e) { return { why: String((e && e.message) || e) }; }
 }
 
 function escapedBytes(v) { return Buffer.byteLength(JSON.stringify(JSON.stringify(v))) - 2; }
@@ -171,10 +180,10 @@ function surelyNotArrived(e) {
 function runs(ctx) {
   let made = 0;
   function gaveUp(callback, why) { ctx.publish({ agentGaveUp: { call: callback.call, why: why } }); }
-  function callBack(callback, head, text) {
+  function callBack(callback, head, text, answer) {
     function made(sent) {
       const args = Object.assign({}, callback.args);
-      args[callback.into] = { head: sent.head, reply: visible(sent.reply) };
+      args[callback.into] = sent.answer ? { head: sent.head, answer: sent.answer } : { head: sent.head, reply: visible(sent.reply) };
       return verbNamed(callback.call).then(function (found) {
         if (!found) throw new Error('there is no verb ' + callback.call);
         return found.branch[found.verb](args);
@@ -183,7 +192,7 @@ function runs(ctx) {
     function whyOf(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
     const until = Date.now() + RETRY_FOR_MS;
     function once() {
-      return made({ head: head, reply: text }).then(function () {}, function (e) {
+      return made({ head: head, reply: text, answer: answer }).then(function () {}, function (e) {
         if (surelyNotArrived(e) && Date.now() < until) return new Promise(function (r) { setTimeout(r, RETRY_MS); }).then(once);
         gaveUp(callback, whyOf(e));
         if (refused(e) && !surelyNotArrived(e)) return made({ head: Object.assign({}, head, { mode: 'not answered', why: 'Not delivered: ' + whyOf(e) }), reply: '' }).then(function () {}, function (again) { gaveUp(callback, whyOf(again)); });
@@ -220,7 +229,7 @@ function runs(ctx) {
   async function asked(job, prompt, spare, json) {
     const got = await askedOnce(job, prompt, json);
     const room = LIMITS.PAYLOAD_MAX - Buffer.byteLength(JSON.stringify(got.head)) - spare;
-    if (got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= room) return got;
+    if (got.answer || got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= room) return got;
     const trimmed = trimmedJson(got.reply, room);
     if (trimmed !== null) return { head: got.head, reply: trimmed };
     if (got.first) {
@@ -237,6 +246,7 @@ function runs(ctx) {
     try { rated = ctx.db.prepare('SELECT id, label, offer FROM "model" WHERE useProbability > 0 ORDER BY useProbability DESC, label ASC, id ASC').all(); } catch (e) { head.why = 'the models could not be read: ' + String((e && e.message) || e); }
     const tried = [];
     let reply = '';
+    let answer;
     if (!rated.length && head.why === undefined) head.why = 'no model is rated above 0';
     for (let k = 0; k < rated.length; k += 1) {
       const got = await askedOf(rated[k], job, prompt, json);
@@ -244,12 +254,21 @@ function runs(ctx) {
         tried.push(got.answered.model + ': its reply is no JSON object or array');
         continue;
       }
+      let typed = null;
+      if (got.answered && json === true && job.replyType) {
+        typed = answerOf(got.answered.text, job.replyType);
+        if (typed.why !== undefined) {
+          tried.push(got.answered.model + ': its answer is not a ' + job.replyType + ': ' + typed.why);
+          continue;
+        }
+      }
       if (got.answered) {
         head.model = got.answered.model;
         head.provider = got.answered.provider;
         head.mode = got.answered.mode;
         if (got.answered.tokensIn !== undefined) { head.tokensIn = got.answered.tokensIn; head.tokensOut = got.answered.tokensOut; }
         reply = got.answered.text;
+        answer = typed ? typed.answer : undefined;
         break;
       }
       if (got.busy) { head.model = got.busy.model; head.provider = got.busy.provider; head.why = 'busy'; break; }
@@ -257,7 +276,7 @@ function runs(ctx) {
     }
     if (head.mode === 'not answered' && head.why === undefined) head.why = 'no rated model answered; ' + tried.join('; ');
     head.executionTime = Date.now() - start;
-    return { head: head, reply: reply, first: rated[0] || null };
+    return { head: head, reply: reply, answer: answer, first: rated[0] || null };
   }
 
   const active = {};
@@ -284,7 +303,7 @@ function runs(ctx) {
     pending.then(function (got) {
       if (over) return null;
       clearTimeout(timer);
-      return callBack(a.callback, got.head, got.reply).then(free, free);
+      return callBack(a.callback, got.head, got.reply, got.answer).then(free, free);
     }).catch(function (e) {
       const why = String((e && e.message) || e);
       gaveUp(a.callback, why);
