@@ -97,3 +97,9 @@ test.run('the module knows nothing of the engine: its script requires no app ser
   let c = ''; try { c = fs.readFileSync(path.join(RUN, SUBJECT), 'utf8'); } catch (e) { return false; }
   return (c.length > 0 && !/appServer|node:sqlite|testicle\/engine/.test(c)) || false;
 }, test.limit.quick);
+test.run('debug is true when the file holds debug true, and false for a file without it, a file where it is not true, and a file that is not there', 0.4, function () {
+  if (!E) return false;
+  const yes = open(JSON.stringify({ debug: true }));
+  const no = [open(JSON.stringify({ interactive: true })), open(JSON.stringify({ debug: 'true' })), open(JSON.stringify({ debug: 1 })), open()];
+  return (yes.p.debug === true && no.every(function (o) { return o.p.debug === false; })) || false;
+}, test.limit.quick);
