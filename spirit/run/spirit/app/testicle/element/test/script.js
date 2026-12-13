@@ -1109,12 +1109,13 @@ test.run('one press of Publish data calls the publishdata run verb once, with no
   return (Array.isArray(calls) && calls.length === 1 && (calls[0] === 'none' || calls[0] === '{}')) || false;
 }, test.limit.slow, { why: 'it presses the button and counts the calls' });
 const PUBJOB = 'spirit.app.testicle.job.publishdata';
-const PUBTEXT = '(function () { var b = window.__zzPub; if (!b || !b.isConnected) return null; var f = b.closest(".shell-row-form"); var span = f && f.querySelector(".shell-row-form-span"); return span ? String(span.textContent || "") : null; }())';
+const PUBROW = '(function () { var l = window.__t.left(); if (!l) return null; var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83d\udcdd") !== -1; })[0]; if (!f) return null; var span = f.querySelector(".shell-row-form-span"); var seen = function (e) { return e.getClientRects().length > 0; }; return { text: String((span && span.textContent) || ""), buttons: Array.prototype.slice.call(f.querySelectorAll("button")).filter(seen).map(function (b) { return String(b.innerText || b.textContent || "").trim(); }) }; }())';
+const PUBTEXT = '(function () { var r = ' + PUBROW + '; return r ? r.text : null; }())';
 async function pubRowSays(job, want) {
   if (!face()) return false;
   if (!(await openRunPanel())) return false;
   if (!(await waitFor('leftForms() >= 3', 10000))) return false;
-  if (!(await until(function () { return c.evaluate(PUBBTN).then(function (r) { return !!r; }); }, 10000))) return false;
+  if (!(await until(function () { return c.evaluate(PUBROW).then(function (r) { return !!r; }); }, 10000))) return false;
   await c.evaluate('(function () { var D = window.spirit.requireScript("spirit/client/script.js"); Promise.resolve(D).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__pubFed = true; }); window.__pubFed = false; return true; }())');
   if (!(await until(function () { return c.evaluate('window.__pubFed === true'); }, 10000))) return false;
   return await until(function () { return c.evaluate(PUBTEXT).then(function (t) { return typeof t === 'string' && t.indexOf(want) !== -1; }); }, 10000) || false;
@@ -1134,6 +1135,65 @@ test.run('the Publish data row says cancelled, and no step of 3 of 4, when the p
 test.run('the Publish data row says cancelled when the publishdata job is stopped', 0.8, async function () {
   return pubRowSays({ id: PUBJOB, status: 'stopped', updatedAt: Date.now() + 4, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzstopped' } } }, 'cancelled');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
+const START_WORDS = 'Measures this platform';
+const feedPub = async function (job) {
+  await c.evaluate('(function () { window.__pubFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__pubFed = true; }); return true; }())');
+  return !!(await until(function () { return c.evaluate('window.__pubFed === true'); }, 10000));
+};
+const pubRow = function () { return c.evaluate(PUBROW); };
+const runningPub = function (text) { return { id: PUBJOB, status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 1, total: 4, text: text || 'zzrunning' } } }; };
+const CANCELLING = /^(cancel|abort)/i;
+async function startedPub() {
+  if (!face()) return false;
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() >= 3', 10000))) return false;
+  if (!(await until(function () { return pubRow().then(function (r) { return !!r; }); }, 10000))) return false;
+  return await feedPub(runningPub()) || false;
+}
+test.run('while the publishdata job runs, its row form offers a Cancel button', 0.8, async function () {
+  if (!(await startedPub())) return false;
+  return await until(function () { return pubRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000) || false;
+}, test.limit.slow, { why: 'it feeds a running job to the page and reads the row' });
+test.run('while the publishdata job runs, the row form shows no start button beside its Cancel', 0.8, async function () {
+  if (!(await startedPub())) return false;
+  if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
+  const r = await pubRow();
+  return (!!r && r.buttons.every(function (b) { return !/^publish/i.test(b); })) || false;
+}, test.limit.slow, { why: 'it feeds a running job to the page and reads the row' });
+test.run('one press of that Cancel calls spirit.job.cancel once, with the publishdata job\'s id', 0.8, async function () {
+  if (!(await startedPub())) return false;
+  await c.evaluate('(function () { window.__cancels = []; window.__cancelReady = false; Promise.resolve(window.spirit.requireScript("spirit/job/script.js")).then(function (m) { m.cancel = function (a) { window.__cancels.push(JSON.stringify(a)); return Promise.resolve({}); }; window.__cancelReady = true; }); return true; }())');
+  if (!(await until(function () { return c.evaluate('window.__cancelReady === true'); }, 10000))) return false;
+  if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
+  await c.evaluate('(function () { var l = window.__t.left(); var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83d\udcdd") !== -1; })[0]; var b = Array.prototype.slice.call(f.querySelectorAll("button")).filter(function (x) { return /^(cancel|abort)/i.test(String(x.innerText || x.textContent || "").trim()); })[0]; b.click(); return true; }())');
+  await until(function () { return c.evaluate('window.__cancels.length > 0'); }, 10000);
+  await sleep(500);
+  const calls = await c.evaluate('window.__cancels');
+  return (Array.isArray(calls) && calls.length === 1 && JSON.parse(calls[0]).id === PUBJOB) || false;
+}, test.limit.slow, { why: 'it presses the Cancel and counts the calls' });
+async function endsAfterFive(job, want) {
+  if (!(await startedPub())) return false;
+  if (!(await feedPub(job))) return false;
+  const began = Date.now();
+  if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 10000))) return false;
+  const shownAt = Date.now() - began;
+  await sleep(2000);
+  const still = await pubRow();
+  if (!still || still.text.indexOf(want) === -1) return false;
+  const gone = await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
+  const total = Date.now() - began;
+  const back = await pubRow();
+  return (!!gone && total >= 4000 && total <= 8000 && !!back && back.text.indexOf(START_WORDS) !== -1 && back.buttons.some(function (b) { return /^publish/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
+}
+test.run('a finished publishdata job shows finished for five seconds, then the row form is as it was before the run', 0.8, function () {
+  return endsAfterFive({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 10, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
+}, test.limit.slow, { why: 'it waits out the five seconds' });
+test.run('a cancelled publishdata job shows cancelled for five seconds, then the row form is as it was before the run', 0.8, function () {
+  return endsAfterFive({ id: PUBJOB, status: 'cancelled', updatedAt: Date.now() + 20, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzcut' } } }, 'cancelled');
+}, test.limit.slow, { why: 'it waits out the five seconds' });
+test.run('a failed publishdata job shows failed and its reason for five seconds, then the row form is as it was before the run', 0.8, function () {
+  return endsAfterFive({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 30, error: 'zzbroke', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzbroke' } } }, 'failed: zzbroke');
+}, test.limit.slow, { why: 'it waits out the five seconds' });
 test.run('the Publish data row says finished when the publishdata job completes', 0.8, async function () {
   return pubRowSays({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 2, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
