@@ -358,3 +358,86 @@ function withDbOf(file, fn) {
   const db = new DatabaseSync(file, { readOnly: true });
   return Promise.resolve().then(function () { return fn(db); }).then(function (v) { db.close(); return v; }, function (e) { db.close(); throw e; });
 }
+
+const MDX = ['# The x', '', 'What x is.', '', '## What it is for', '', 'It is for x.', '', '### Why the second part', '', 'A part.', '', '## What it is not', '', '## What it is not', '', '### A heading that is far too long to be a title of a section in a doc because it goes on and on past the cut'].join('\n') + '\n';
+const mdFile = function (script) { return path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script, '.js') + '.md'); };
+const DOC = function () { return S.requireScript('spirit/type/object/doc/script.js'); };
+const spec = function (md, script) { return typeof W0.mod.specOf === 'function' ? W0.mod.specOf(md, script) : null; };
+const kid = function (d, n) { return d && Array.isArray(d.detail) ? d.detail[n] : undefined; };
+test.run('specOf is exported: the doc a script.md outlines, its headings the titles and their depth the nesting', 0.2, function () {
+  return (!!W0.mod && typeof W0.mod.specOf === 'function') || false;
+}, test.limit.quick);
+test.run('specOf: the root segment is the last folder of the script, lower case letters only, and its title the first heading', 0.2, function () {
+  const a = spec(MDX, X);
+  const b = spec(MDX, 'spirit/element/rowForm/script.js');
+  return (!!a && a.segment === 'zz' && a.title === 'The x' && !!b && b.segment === 'rowform') || false;
+}, test.limit.quick);
+test.run('specOf: a heading under the first is a section, and a lower heading is a section of the nearest heading above it', 0.2, function () {
+  const a = spec(MDX, X);
+  const first = kid(a, 0);
+  return (!!first && first.title === 'What it is for' && Array.isArray(first.detail) && first.detail.length === 1 && first.detail[0].title === 'Why the second part') || false;
+}, test.limit.quick);
+test.run('specOf: a section\'s segment is the first three words of its heading, letters only, lower case', 0.2, function () {
+  const a = spec(MDX, X);
+  const first = kid(a, 0);
+  return (!!first && first.segment === 'whatitis' && first.detail[0].segment === 'whythesecond') || false;
+}, test.limit.quick);
+test.run('specOf: two headings with the same segment under one parent get a letter: the first keeps its segment, the next ones get a and b', 0.2, function () {
+  const a = spec(MDX, X);
+  const segs = (a && a.detail ? a.detail : []).map(function (d) { return d.segment; });
+  return (segs.length === 3 && segs[0] === 'whatitis' && segs[1] === 'whatitisa' && segs[2] === 'whatitisb') || false;
+}, test.limit.quick);
+test.run('specOf: a title is cut to 64 bytes', 0.2, function () {
+  const a = spec(MDX, X);
+  const last = kid(a, 2) && kid(kid(a, 2), 0);
+  return (!!last && Buffer.byteLength(last.title) <= 64 && last.title.length > 40) || false;
+}, test.limit.quick);
+test.run('specOf: every paragraph is a paragraph the doc type accepts, none empty', 0.2, function () {
+  const a = spec(MDX, X);
+  const walk = function (d) { return typeof d.paragraph === 'string' && d.paragraph.length > 0 && (d.detail || []).every(walk); };
+  return (!!a && walk(a)) || false;
+}, test.limit.quick);
+test.run('specOf: the whole outline is a valid spirit.type.object.doc', 0.2, function () {
+  const a = spec(MDX, X);
+  return (!!a && DOC().isValid(a) === true) || false;
+}, test.limit.quick);
+test.run('specOf: a script.md with no heading gives no doc', 0.2, function () {
+  return (!!W0.mod && typeof W0.mod.specOf === 'function' && W0.mod.specOf('just words\n', X) === null) || false;
+}, test.limit.quick);
+const W2 = {};
+test.run('writeAll with a script.md beside a script files its spec in out: specOf of that markdown', 0.4, async function () {
+  if (!W0.mod || typeof W0.mod.writeAll !== 'function') return false;
+  fs.mkdirSync(path.dirname(path.join(W0.root, mdFile(X))), { recursive: true });
+  fs.writeFileSync(path.join(W0.root, mdFile(X)), MDX);
+  W2.db = path.join(tempFolder('spirit/app/testicle/job/publishdata/scriptRecord/specdb'), 'testicle.db');
+  fs.copyFileSync(W0.dbFile, W2.db);
+  const db = new DatabaseSync(W2.db);
+  db.prepare('UPDATE script SET reClassify = 0 WHERE 1 = 1').run();
+  db.close();
+  W2.out = tempFolder('spirit/app/testicle/job/publishdata/scriptRecord/specout');
+  await W0.mod.writeAll(W2.db, W0.root, W2.out);
+  const r = readRecord(W2.out, X);
+  return !!r && same(r.spec, spec(MDX, X)) && !!r.fact;
+}, test.limit.quick);
+test.run('writeAll: a script with no script.md gets no spec in out, only its fact', 0.2, function () {
+  if (!W2.out) return false;
+  let r = null;
+  try { r = readRecord(W2.out, Y); } catch (e) { r = null; }
+  return (!!r && r.spec === undefined && !!r.fact) || false;
+}, test.limit.quick);
+test.run('writeAll: a spec already in out that is a valid doc is kept as it is, not made again from the markdown', 0.4, async function () {
+  if (!W2.out) return false;
+  const keep = { segment: 'zz', title: 'Kept', paragraph: 'by hand' };
+  await W0.mod.writeRecord(W2.out, X, { spec: keep });
+  await W0.mod.writeAll(W2.db, W0.root, W2.out);
+  return same(readRecord(W2.out, X).spec, keep);
+}, test.limit.quick);
+test.run('writeAll: a spec in out that is no valid doc (no segment) is made again from the markdown', 0.4, async function () {
+  if (!W2.out) return false;
+  const file = recordPath(W2.out, X);
+  const held = JSON.parse(fs.readFileSync(file, 'utf8'));
+  held.spec = { title: 'old', paragraph: 'no segment' };
+  fs.writeFileSync(file, JSON.stringify(held, null, 2) + '\n');
+  await W0.mod.writeAll(W2.db, W0.root, W2.out);
+  return same(readRecord(W2.out, X).spec, spec(MDX, X));
+}, test.limit.quick);
