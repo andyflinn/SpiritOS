@@ -44,9 +44,10 @@ async function withLabLock(fn) {
 }
 
 function ensureRepo() {
-  if (fs.existsSync(path.join(LAB_REPO, '.git'))) return;
+  if (fs.existsSync(path.join(LAB_REPO, '.git'))) { git(['-C', LAB_REPO, 'config', 'core.ignorecase', 'false']); return; }
   fs.mkdirSync(LAB_REPO, { recursive: true });
   git(['init', '-q', '-b', 'lab/base', LAB_REPO]);
+  git(['-C', LAB_REPO, 'config', 'core.ignorecase', 'false']);
   git(['-C', LAB_REPO, 'config', 'core.autocrlf', 'false']);
   git(['-C', LAB_REPO, 'config', 'core.safecrlf', 'false']);
   git(['-C', LAB_REPO, 'config', 'user.name', 'lab']);
@@ -61,10 +62,23 @@ function nodeGitDir(dir) {
   try { const m = /^gitdir:\s*(.+)$/m.exec(fs.readFileSync(path.join(dir, '.git'), 'utf8')); return m ? path.resolve(dir, m[1].trim()) : ''; } catch (e) { return ''; }
 }
 
+function recasedTwice(names) {
+  const seen = new Map();
+  for (let i = 0; i < names.length; i++) {
+    const low = names[i].toLowerCase();
+    if (seen.has(low) && seen.get(low) !== names[i]) return true;
+    seen.set(low, names[i]);
+  }
+  return false;
+}
 function snapshotUnlocked() {
   ensureRepo();
   clearGitLocks(path.join(LAB_REPO, '.git'), ['index.lock', 'HEAD.lock', path.join('refs', 'heads', BRANCH + '.lock')]);
   labGit(['add', '-A', '--', 'spirit/run']);
+  if (recasedTwice(labGit(['ls-files', '-z', '--', 'spirit/run']).split('\0').filter(Boolean))) {
+    try { fs.rmSync(path.join(LAB_REPO, '.git', 'index'), { force: true }); } catch (e) {  }
+    labGit(['add', '-A', '--', 'spirit/run']);
+  }
   const tree = labGit(['write-tree']);
   let parent = '';
   try { parent = labGit(['rev-parse', '-q', '--verify', 'refs/heads/' + BRANCH]); } catch (e) { parent = ''; }
@@ -140,12 +154,34 @@ function cleanTree(dir) {
     if (still) throw new Error('still there after the clean: ' + still.slice(0, 200));
   }
 }
+function dropRecasedFolders(dir, sha) {
+  let list = [];
+  try { list = git(['-C', dir, '-c', 'core.quotepath=false', 'ls-tree', '-r', '--name-only', sha]).split('\n').filter(Boolean); } catch (e) { return; }
+  const kids = new Map();
+  list.forEach(function (p) {
+    const parts = p.split('/');
+    for (let i = 1; i < parts.length; i++) {
+      const parent = parts.slice(0, i - 1).join('/');
+      if (!kids.has(parent)) kids.set(parent, new Map());
+      kids.get(parent).set(parts[i - 1].toLowerCase(), parts[i - 1]);
+    }
+  });
+  kids.forEach(function (want, parent) {
+    let actual = [];
+    try { actual = fs.readdirSync(path.join(dir, parent)); } catch (e) { return; }
+    actual.forEach(function (name) {
+      const right = want.get(name.toLowerCase());
+      if (right !== undefined && right !== name) { try { fs.rmSync(path.join(dir, parent, name), { recursive: true, force: true }); } catch (x) {  } }
+    });
+  });
+}
 function resetTree(name, dir, sha) {
   const own = nodeGitDir(dir);
   if (own) clearGitLocks(own, ['index.lock', 'HEAD.lock']);
   let last = null;
   for (let i = 0; i < 20; i++) {
     try {
+      dropRecasedFolders(dir, sha);
       git(['-C', dir, '-c', 'core.longpaths=true', 'checkout', '-q', '-f', '--detach', sha]);
       cleanTree(dir);
       return dir;

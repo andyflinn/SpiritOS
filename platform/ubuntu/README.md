@@ -44,7 +44,7 @@ Through one relay, a request:
 <sub>Refused: requests the relay turned away, or that needed a second try.</sub><br>
 
 - The product tree, right now, has 215 outstanding issues in the test database.
-- The leading module responsible for that count is spirit/app/publishData/measure/script.js, with 21 of them.
+- The leading module responsible for that count is spirit/app/publishdata/measure/script.js, with 21 of them.
 - The leading test suite contributing to the error count is spirit/testicle/run/none/script.js, with 103 of them.
 
 ## Details

@@ -1,6 +1,6 @@
 # The general tests
 
-**Written Friday, December 11, 2026, 05:08 UTC on Andy Flinn, the Monster by publishData at `528b1c4ac`.**
+**Written Friday, December 11, 2026, 05:08 UTC on Andy Flinn, the Monster by publishdata at `528b1c4ac`.**
 
 | test | reach | slowest | fastest | average | green | red | probability of failure |
 |---|---|---|---|---|---|---|---|

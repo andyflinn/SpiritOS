@@ -1,6 +1,6 @@
 # The general tests
 
-**Written Friday, December 11, 2026, 13:35 UTC on WSL Andy VSCode by publishData at `24ce71f24`.**
+**Written Friday, December 11, 2026, 13:35 UTC on WSL Andy VSCode by publishdata at `24ce71f24`.**
 
 | test | reach | slowest | fastest | average | green | red | probability of failure |
 |---|---|---|---|---|---|---|---|

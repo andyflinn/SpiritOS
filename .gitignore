@@ -102,7 +102,7 @@ node.err
 /run/spirit/**/test/**/state.json
 
 # A test's plant, a script that never ends, written and taken away by the pageRules and mountRules tests (goal/G49.40):
-# never a file of the tree, so neither a run nor pullOrigin commits it.
+# never a file of the tree, so neither a run nor pullorigin commits it.
 spirit/run/spirit/element/zzBrowserHang.js
 spirit/run/spirit/app/testicle/zzBrowserHang.js
 

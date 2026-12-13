@@ -12,12 +12,12 @@ A red is a check that failed. Each row is one file: how many reds it has, and it
 | ❌ | `spirit/fs/readdirp/index.js` | 1 | 0.80 | `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified | Friday, December 11, 2026, 12:30 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 39 | 0.70 | `spirit/app/file/element/test/script.js` Save sits in a bubble of the kind rowForm uses | Friday, December 11, 2026, 11:49 UTC |
 | ❌ | `spirit/app/backup/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 13:34 UTC |
-| ❌ | `spirit/app/publishData/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:53 UTC |
-| ❌ | `spirit/app/pullOrigin/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:54 UTC |
-| ❌ | `spirit/app/pushOrigin/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:54 UTC |
+| ❌ | `spirit/app/publishdata/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:53 UTC |
+| ❌ | `spirit/app/pullorigin/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:54 UTC |
+| ❌ | `spirit/app/pushorigin/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:54 UTC |
 | ❌ | `spirit/relay/server/script.js` | 1 | 0.60 | `spirit/relay/server/test/script.js` a stranger's search on the relay is neither matched nor answered by the owner's own name, the face logins, the email or emailVer | Friday, December 11, 2026, 11:45 UTC |
 
-**Written Friday, December 11, 2026, 13:35 UTC on WSL Andy VSCode by publishData at `24ce71f24`, from this node's testicle.db; no suite was re-run.**
+**Written Friday, December 11, 2026, 13:35 UTC on WSL Andy VSCode by publishdata at `24ce71f24`, from this node's testicle.db; no suite was re-run.**
 
 49216 tests, 49136 green, 80 red.
 
@@ -60,11 +60,11 @@ Every other red, one row each, the most severe first. The ones in the table abov
 | ❌ | `spirit/element/cognitiveJobEditor/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Friday, December 11, 2026, 12:55 UTC |
 | ❌ | `spirit/element/cognitiveJobEditor/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Friday, December 11, 2026, 12:55 UTC |
 | ❌ | `spirit/element/search/branch/selector/script.js` | 0.40 | `spirit/element/test/search-child-general.js` a search whose detail is never opened has no detail | Friday, December 4, 2026, 11:53 UTC |
-| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
-| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every general test is <file>-<child \| sibling>-<general \| node \| browser>.js, and no other | Friday, December 11, 2026, 13:24 UTC |
-| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
-| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every general test is <file>-<child \| sibling>-<general \| node \| browser>.js, and no other | Friday, December 11, 2026, 13:24 UTC |
-| ❌ | `spirit/job/peerBranchSearch/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every general test is <file>-<child \| sibling>-<general \| node \| browser>.js, and no other | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every general test is <file>-<child \| sibling>-<general \| node \| browser>.js, and no other | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:24 UTC |
 | ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` each input field it makes is handed to fieldInput.attach with the full path of its field's type file | Friday, December 11, 2026, 13:27 UTC |
 | ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 11, 2026, 13:27 UTC |
 | ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires, by its full path, the type file of every field it hands to fieldInput.attach | Friday, December 11, 2026, 13:27 UTC |
@@ -94,12 +94,12 @@ Every other red, one row each, the most severe first. The ones in the table abov
 | ❌ | `spirit/element/search/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every title is one plain string, nothing built into it | Friday, December 11, 2026, 13:22 UTC |
 | ❌ | `spirit/element/search/suite/row/script.js` | 0.20 | `spirit/element/search/suite/row/test/script.js` the suite cell names the suite by the folder it tests, escaped: spirit/<a> for spirit/<a>/test/script.js | Friday, December 11, 2026, 12:05 UTC |
 | ❌ | `spirit/element/search/suite/script.js` | 0.20 | `spirit/element/search/suite/test/script.js` its list in its root shows the suites of the script it is given, and of no other | Friday, December 11, 2026, 13:08 UTC |
-| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every production script has its own test | Friday, December 11, 2026, 13:27 UTC |
-| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Friday, December 11, 2026, 13:24 UTC |
-| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Friday, December 11, 2026, 13:24 UTC |
-| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every production script has its own test | Friday, December 11, 2026, 13:27 UTC |
-| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Friday, December 11, 2026, 13:24 UTC |
-| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every production script has its own test | Friday, December 11, 2026, 13:27 UTC |
+| ❌ | `spirit/job/peerbranchsearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every production script has its own test | Friday, December 11, 2026, 13:27 UTC |
+| ❌ | `spirit/job/peerbranchsearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Friday, December 11, 2026, 13:24 UTC |
+| ❌ | `spirit/job/peerbranchsearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Friday, December 11, 2026, 13:24 UTC |
 | ❌ | `spirit/provider/script.js` | 0.20 | `spirit/provider/test/script.js` search answers items and more, and finds a row by text of its label | Friday, December 11, 2026, 12:05 UTC |
 | ❌ | `spirit/server/script.js` | 0.20 | `spirit/server/test/script.js` the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync | Friday, December 11, 2026, 12:57 UTC |
 | ❌ | `spirit/server/script.js` | 0.20 | `spirit/server/test/script.js` the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging | Friday, December 11, 2026, 12:57 UTC |

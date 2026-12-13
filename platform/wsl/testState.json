@@ -36,8 +36,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/DEBUG/headLessBrowser/script.js",
-      "suite": "spirit/DEBUG/headLessBrowser/test/script.js",
+      "script": "spirit/DEBUG/headlessbrowser/script.js",
+      "suite": "spirit/DEBUG/headlessbrowser/test/script.js",
       "tests": 17,
       "green": 17,
       "red": 0,
@@ -45,7 +45,7 @@
       "ms": 918
     },
     {
-      "script": "spirit/DEBUG/headLessBrowser/script.js",
+      "script": "spirit/DEBUG/headlessbrowser/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 70,
       "green": 70,
@@ -54,7 +54,7 @@
       "ms": 1583
     },
     {
-      "script": "spirit/DEBUG/headLessBrowser/script.js",
+      "script": "spirit/DEBUG/headlessbrowser/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -90,8 +90,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/api/openaiChat/client/script.js",
-      "suite": "spirit/api/openaiChat/client/test/script.js",
+      "script": "spirit/api/openaichat/client/script.js",
+      "suite": "spirit/api/openaichat/client/test/script.js",
       "tests": 5,
       "green": 5,
       "red": 0,
@@ -99,7 +99,7 @@
       "ms": 452
     },
     {
-      "script": "spirit/api/openaiChat/client/script.js",
+      "script": "spirit/api/openaichat/client/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 9,
       "green": 9,
@@ -108,7 +108,7 @@
       "ms": 3756
     },
     {
-      "script": "spirit/api/openaiChat/client/script.js",
+      "script": "spirit/api/openaichat/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 70,
       "green": 70,
@@ -117,7 +117,7 @@
       "ms": 1411
     },
     {
-      "script": "spirit/api/openaiChat/client/script.js",
+      "script": "spirit/api/openaichat/client/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -126,8 +126,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/api/openaiChat/proxy/script.js",
-      "suite": "spirit/api/openaiChat/proxy/test/script.js",
+      "script": "spirit/api/openaichat/proxy/script.js",
+      "suite": "spirit/api/openaichat/proxy/test/script.js",
       "tests": 7,
       "green": 7,
       "red": 0,
@@ -135,7 +135,7 @@
       "ms": 326
     },
     {
-      "script": "spirit/api/openaiChat/proxy/script.js",
+      "script": "spirit/api/openaichat/proxy/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 70,
       "green": 70,
@@ -144,7 +144,7 @@
       "ms": 1223
     },
     {
-      "script": "spirit/api/openaiChat/proxy/script.js",
+      "script": "spirit/api/openaichat/proxy/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -153,8 +153,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/api/openaiChat/script.js",
-      "suite": "spirit/api/openaiChat/test/script.js",
+      "script": "spirit/api/openaichat/script.js",
+      "suite": "spirit/api/openaichat/test/script.js",
       "tests": 33,
       "green": 33,
       "red": 0,
@@ -162,7 +162,7 @@
       "ms": 3520
     },
     {
-      "script": "spirit/api/openaiChat/script.js",
+      "script": "spirit/api/openaichat/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 9,
       "green": 9,
@@ -171,7 +171,7 @@
       "ms": 21556
     },
     {
-      "script": "spirit/api/openaiChat/script.js",
+      "script": "spirit/api/openaichat/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 71,
       "green": 71,
@@ -180,7 +180,7 @@
       "ms": 1562
     },
     {
-      "script": "spirit/api/openaiChat/script.js",
+      "script": "spirit/api/openaichat/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -189,8 +189,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/api/openaiChat/server/script.js",
-      "suite": "spirit/api/openaiChat/server/test/script.js",
+      "script": "spirit/api/openaichat/server/script.js",
+      "suite": "spirit/api/openaichat/server/test/script.js",
       "tests": 8,
       "green": 8,
       "red": 0,
@@ -198,7 +198,7 @@
       "ms": 1528
     },
     {
-      "script": "spirit/api/openaiChat/server/script.js",
+      "script": "spirit/api/openaichat/server/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 70,
       "green": 70,
@@ -207,7 +207,7 @@
       "ms": 1453
     },
     {
-      "script": "spirit/api/openaiChat/server/script.js",
+      "script": "spirit/api/openaichat/server/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2565,8 +2565,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/publishData/agentReadme/script.js",
-      "suite": "spirit/app/publishData/agentReadme/test/script.js",
+      "script": "spirit/app/publishdata/agentReadme/script.js",
+      "suite": "spirit/app/publishdata/agentReadme/test/script.js",
       "tests": 35,
       "green": 35,
       "red": 0,
@@ -2574,7 +2574,7 @@
       "ms": 940
     },
     {
-      "script": "spirit/app/publishData/agentReadme/script.js",
+      "script": "spirit/app/publishdata/agentReadme/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 12,
       "green": 12,
@@ -2583,7 +2583,7 @@
       "ms": 471
     },
     {
-      "script": "spirit/app/publishData/agentReadme/script.js",
+      "script": "spirit/app/publishdata/agentReadme/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2592,7 +2592,7 @@
       "ms": 2571
     },
     {
-      "script": "spirit/app/publishData/agentReadme/script.js",
+      "script": "spirit/app/publishdata/agentReadme/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2601,8 +2601,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/publishData/cgi/script.js",
-      "suite": "spirit/app/publishData/cgi/test/script.js",
+      "script": "spirit/app/publishdata/cgi/script.js",
+      "suite": "spirit/app/publishdata/cgi/test/script.js",
       "tests": 139,
       "green": 139,
       "red": 0,
@@ -2610,7 +2610,7 @@
       "ms": 62275
     },
     {
-      "script": "spirit/app/publishData/cgi/script.js",
+      "script": "spirit/app/publishdata/cgi/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 12,
       "green": 12,
@@ -2619,7 +2619,7 @@
       "ms": 494
     },
     {
-      "script": "spirit/app/publishData/cgi/script.js",
+      "script": "spirit/app/publishdata/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2628,7 +2628,7 @@
       "ms": 2452
     },
     {
-      "script": "spirit/app/publishData/cgi/script.js",
+      "script": "spirit/app/publishdata/cgi/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2637,8 +2637,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/publishData/client/script.js",
-      "suite": "spirit/app/publishData/client/test/script.js",
+      "script": "spirit/app/publishdata/client/script.js",
+      "suite": "spirit/app/publishdata/client/test/script.js",
       "tests": 8,
       "green": 8,
       "red": 0,
@@ -2646,7 +2646,7 @@
       "ms": 644
     },
     {
-      "script": "spirit/app/publishData/client/script.js",
+      "script": "spirit/app/publishdata/client/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 9,
       "green": 9,
@@ -2655,7 +2655,7 @@
       "ms": 500
     },
     {
-      "script": "spirit/app/publishData/client/script.js",
+      "script": "spirit/app/publishdata/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2664,7 +2664,7 @@
       "ms": 2150
     },
     {
-      "script": "spirit/app/publishData/client/script.js",
+      "script": "spirit/app/publishdata/client/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2673,8 +2673,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/publishData/measure/script.js",
-      "suite": "spirit/app/publishData/measure/test/script.js",
+      "script": "spirit/app/publishdata/measure/script.js",
+      "suite": "spirit/app/publishdata/measure/test/script.js",
       "tests": 27,
       "green": 27,
       "red": 0,
@@ -2682,7 +2682,7 @@
       "ms": 106942
     },
     {
-      "script": "spirit/app/publishData/measure/script.js",
+      "script": "spirit/app/publishdata/measure/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2691,7 +2691,7 @@
       "ms": 2636
     },
     {
-      "script": "spirit/app/publishData/measure/script.js",
+      "script": "spirit/app/publishdata/measure/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2700,8 +2700,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/publishData/script.js",
-      "suite": "spirit/app/publishData/test/script.js",
+      "script": "spirit/app/publishdata/script.js",
+      "suite": "spirit/app/publishdata/test/script.js",
       "tests": 9,
       "green": 9,
       "red": 0,
@@ -2709,7 +2709,7 @@
       "ms": 508
     },
     {
-      "script": "spirit/app/publishData/script.js",
+      "script": "spirit/app/publishdata/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 8,
       "green": 8,
@@ -2718,7 +2718,7 @@
       "ms": 677
     },
     {
-      "script": "spirit/app/publishData/script.js",
+      "script": "spirit/app/publishdata/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 31,
       "green": 30,
@@ -2727,7 +2727,7 @@
       "ms": 28927
     },
     {
-      "script": "spirit/app/publishData/script.js",
+      "script": "spirit/app/publishdata/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 96,
       "green": 96,
@@ -2736,7 +2736,7 @@
       "ms": 2748
     },
     {
-      "script": "spirit/app/publishData/script.js",
+      "script": "spirit/app/publishdata/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2745,8 +2745,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/pullOrigin/cgi/script.js",
-      "suite": "spirit/app/pullOrigin/cgi/test/script.js",
+      "script": "spirit/app/pullorigin/cgi/script.js",
+      "suite": "spirit/app/pullorigin/cgi/test/script.js",
       "tests": 10,
       "green": 10,
       "red": 0,
@@ -2754,7 +2754,7 @@
       "ms": 4138
     },
     {
-      "script": "spirit/app/pullOrigin/cgi/script.js",
+      "script": "spirit/app/pullorigin/cgi/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 12,
       "green": 12,
@@ -2763,7 +2763,7 @@
       "ms": 332
     },
     {
-      "script": "spirit/app/pullOrigin/cgi/script.js",
+      "script": "spirit/app/pullorigin/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2772,7 +2772,7 @@
       "ms": 2286
     },
     {
-      "script": "spirit/app/pullOrigin/cgi/script.js",
+      "script": "spirit/app/pullorigin/cgi/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2781,8 +2781,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/pullOrigin/client/script.js",
-      "suite": "spirit/app/pullOrigin/client/test/script.js",
+      "script": "spirit/app/pullorigin/client/script.js",
+      "suite": "spirit/app/pullorigin/client/test/script.js",
       "tests": 8,
       "green": 8,
       "red": 0,
@@ -2790,7 +2790,7 @@
       "ms": 345
     },
     {
-      "script": "spirit/app/pullOrigin/client/script.js",
+      "script": "spirit/app/pullorigin/client/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 9,
       "green": 9,
@@ -2799,7 +2799,7 @@
       "ms": 489
     },
     {
-      "script": "spirit/app/pullOrigin/client/script.js",
+      "script": "spirit/app/pullorigin/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2808,7 +2808,7 @@
       "ms": 2114
     },
     {
-      "script": "spirit/app/pullOrigin/client/script.js",
+      "script": "spirit/app/pullorigin/client/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2817,8 +2817,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/pullOrigin/engine/script.js",
-      "suite": "spirit/app/pullOrigin/engine/test/script.js",
+      "script": "spirit/app/pullorigin/engine/script.js",
+      "suite": "spirit/app/pullorigin/engine/test/script.js",
       "tests": 13,
       "green": 13,
       "red": 0,
@@ -2826,7 +2826,7 @@
       "ms": 4462
     },
     {
-      "script": "spirit/app/pullOrigin/engine/script.js",
+      "script": "spirit/app/pullorigin/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2835,7 +2835,7 @@
       "ms": 2289
     },
     {
-      "script": "spirit/app/pullOrigin/engine/script.js",
+      "script": "spirit/app/pullorigin/engine/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2844,8 +2844,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/pullOrigin/script.js",
-      "suite": "spirit/app/pullOrigin/test/script.js",
+      "script": "spirit/app/pullorigin/script.js",
+      "suite": "spirit/app/pullorigin/test/script.js",
       "tests": 9,
       "green": 9,
       "red": 0,
@@ -2853,7 +2853,7 @@
       "ms": 666
     },
     {
-      "script": "spirit/app/pullOrigin/script.js",
+      "script": "spirit/app/pullorigin/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 8,
       "green": 8,
@@ -2862,7 +2862,7 @@
       "ms": 553
     },
     {
-      "script": "spirit/app/pullOrigin/script.js",
+      "script": "spirit/app/pullorigin/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 29,
       "green": 28,
@@ -2871,7 +2871,7 @@
       "ms": 27896
     },
     {
-      "script": "spirit/app/pullOrigin/script.js",
+      "script": "spirit/app/pullorigin/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 96,
       "green": 96,
@@ -2880,7 +2880,7 @@
       "ms": 2324
     },
     {
-      "script": "spirit/app/pullOrigin/script.js",
+      "script": "spirit/app/pullorigin/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2889,8 +2889,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/pushOrigin/cgi/script.js",
-      "suite": "spirit/app/pushOrigin/cgi/test/script.js",
+      "script": "spirit/app/pushorigin/cgi/script.js",
+      "suite": "spirit/app/pushorigin/cgi/test/script.js",
       "tests": 10,
       "green": 10,
       "red": 0,
@@ -2898,7 +2898,7 @@
       "ms": 3997
     },
     {
-      "script": "spirit/app/pushOrigin/cgi/script.js",
+      "script": "spirit/app/pushorigin/cgi/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 12,
       "green": 12,
@@ -2907,7 +2907,7 @@
       "ms": 307
     },
     {
-      "script": "spirit/app/pushOrigin/cgi/script.js",
+      "script": "spirit/app/pushorigin/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2916,7 +2916,7 @@
       "ms": 2370
     },
     {
-      "script": "spirit/app/pushOrigin/cgi/script.js",
+      "script": "spirit/app/pushorigin/cgi/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2925,8 +2925,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/pushOrigin/client/script.js",
-      "suite": "spirit/app/pushOrigin/client/test/script.js",
+      "script": "spirit/app/pushorigin/client/script.js",
+      "suite": "spirit/app/pushorigin/client/test/script.js",
       "tests": 8,
       "green": 8,
       "red": 0,
@@ -2934,7 +2934,7 @@
       "ms": 628
     },
     {
-      "script": "spirit/app/pushOrigin/client/script.js",
+      "script": "spirit/app/pushorigin/client/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 9,
       "green": 9,
@@ -2943,7 +2943,7 @@
       "ms": 478
     },
     {
-      "script": "spirit/app/pushOrigin/client/script.js",
+      "script": "spirit/app/pushorigin/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2952,7 +2952,7 @@
       "ms": 2327
     },
     {
-      "script": "spirit/app/pushOrigin/client/script.js",
+      "script": "spirit/app/pushorigin/client/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2961,8 +2961,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/pushOrigin/engine/script.js",
-      "suite": "spirit/app/pushOrigin/engine/test/script.js",
+      "script": "spirit/app/pushorigin/engine/script.js",
+      "suite": "spirit/app/pushorigin/engine/test/script.js",
       "tests": 24,
       "green": 24,
       "red": 0,
@@ -2970,7 +2970,7 @@
       "ms": 4176
     },
     {
-      "script": "spirit/app/pushOrigin/engine/script.js",
+      "script": "spirit/app/pushorigin/engine/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2979,7 +2979,7 @@
       "ms": 2254
     },
     {
-      "script": "spirit/app/pushOrigin/engine/script.js",
+      "script": "spirit/app/pushorigin/engine/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2988,8 +2988,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/pushOrigin/script.js",
-      "suite": "spirit/app/pushOrigin/test/script.js",
+      "script": "spirit/app/pushorigin/script.js",
+      "suite": "spirit/app/pushorigin/test/script.js",
       "tests": 9,
       "green": 9,
       "red": 0,
@@ -2997,7 +2997,7 @@
       "ms": 577
     },
     {
-      "script": "spirit/app/pushOrigin/script.js",
+      "script": "spirit/app/pushorigin/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 8,
       "green": 8,
@@ -3006,7 +3006,7 @@
       "ms": 652
     },
     {
-      "script": "spirit/app/pushOrigin/script.js",
+      "script": "spirit/app/pushorigin/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 29,
       "green": 28,
@@ -3015,7 +3015,7 @@
       "ms": 27883
     },
     {
-      "script": "spirit/app/pushOrigin/script.js",
+      "script": "spirit/app/pushorigin/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 96,
       "green": 96,
@@ -3024,7 +3024,7 @@
       "ms": 2667
     },
     {
-      "script": "spirit/app/pushOrigin/script.js",
+      "script": "spirit/app/pushorigin/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -9657,7 +9657,7 @@
       "ms": 0
     },
     {
-      "script": "spirit/job/peerBranchSearch/cgi/script.js",
+      "script": "spirit/job/peerbranchsearch/cgi/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 8,
       "green": 8,
@@ -9666,7 +9666,7 @@
       "ms": 380
     },
     {
-      "script": "spirit/job/peerBranchSearch/cgi/script.js",
+      "script": "spirit/job/peerbranchsearch/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 69,
       "green": 64,
@@ -9675,7 +9675,7 @@
       "ms": 1315
     },
     {
-      "script": "spirit/job/peerBranchSearch/cgi/script.js",
+      "script": "spirit/job/peerbranchsearch/cgi/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -9684,7 +9684,7 @@
       "ms": 0
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 8,
       "green": 8,
@@ -9693,7 +9693,7 @@
       "ms": 1283
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 8,
       "green": 8,
@@ -9702,7 +9702,7 @@
       "ms": 476
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 69,
       "green": 64,
@@ -9711,7 +9711,7 @@
       "ms": 119
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -9720,8 +9720,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/job/peerBranchSearch/script.js",
-      "suite": "spirit/job/peerBranchSearch/test/script.js",
+      "script": "spirit/job/peerbranchsearch/script.js",
+      "suite": "spirit/job/peerbranchsearch/test/script.js",
       "tests": 12,
       "green": 12,
       "red": 0,
@@ -9729,7 +9729,7 @@
       "ms": 10818
     },
     {
-      "script": "spirit/job/peerBranchSearch/script.js",
+      "script": "spirit/job/peerbranchsearch/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 8,
       "green": 8,
@@ -9738,7 +9738,7 @@
       "ms": 406
     },
     {
-      "script": "spirit/job/peerBranchSearch/script.js",
+      "script": "spirit/job/peerbranchsearch/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 12,
       "green": 12,
@@ -9747,7 +9747,7 @@
       "ms": 0
     },
     {
-      "script": "spirit/job/peerBranchSearch/script.js",
+      "script": "spirit/job/peerbranchsearch/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 71,
       "green": 70,
@@ -9756,7 +9756,7 @@
       "ms": 3062
     },
     {
-      "script": "spirit/job/peerBranchSearch/script.js",
+      "script": "spirit/job/peerbranchsearch/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -15682,21 +15682,21 @@
       "at": 1796989712716
     },
     {
-      "script": "spirit/app/publishData/script.js",
+      "script": "spirit/app/publishdata/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "title": "every garbage call to its branch is refused by the sender and by the node with the same code and the same words",
       "severity": 0.6,
       "at": 1796993613466
     },
     {
-      "script": "spirit/app/pullOrigin/script.js",
+      "script": "spirit/app/pullorigin/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "title": "every garbage call to its branch is refused by the sender and by the node with the same code and the same words",
       "severity": 0.6,
       "at": 1796993642086
     },
     {
-      "script": "spirit/app/pushOrigin/script.js",
+      "script": "spirit/app/pushorigin/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "title": "every garbage call to its branch is refused by the sender and by the node with the same code and the same words",
       "severity": 0.6,
@@ -15773,77 +15773,77 @@
       "at": 1796992247434
     },
     {
-      "script": "spirit/job/peerBranchSearch/cgi/script.js",
+      "script": "spirit/job/peerbranchsearch/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "every file in a test folder matches a production file: none is garbage",
       "severity": 0.4,
       "at": 1796995474910
     },
     {
-      "script": "spirit/job/peerBranchSearch/cgi/script.js",
+      "script": "spirit/job/peerbranchsearch/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "every general test is <file>-<child | sibling>-<general | node | browser>.js, and no other",
       "severity": 0.4,
       "at": 1796995474877
     },
     {
-      "script": "spirit/job/peerBranchSearch/cgi/script.js",
+      "script": "spirit/job/peerbranchsearch/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "every production script has its own test",
       "severity": 0.2,
       "at": 1796995627140
     },
     {
-      "script": "spirit/job/peerBranchSearch/cgi/script.js",
+      "script": "spirit/job/peerbranchsearch/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "the module handed has test files of its own, and they are read",
       "severity": 0.2,
       "at": 1796995474740
     },
     {
-      "script": "spirit/job/peerBranchSearch/cgi/script.js",
+      "script": "spirit/job/peerbranchsearch/cgi/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "there are suites to judge",
       "severity": 0.2,
       "at": 1796995475678
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "every file in a test folder matches a production file: none is garbage",
       "severity": 0.4,
       "at": 1796995477751
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "every general test is <file>-<child | sibling>-<general | node | browser>.js, and no other",
       "severity": 0.4,
       "at": 1796995477716
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "every production script has its own test",
       "severity": 0.2,
       "at": 1796995627186
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "the module handed has test files of its own, and they are read",
       "severity": 0.2,
       "at": 1796995477572
     },
     {
-      "script": "spirit/job/peerBranchSearch/client/script.js",
+      "script": "spirit/job/peerbranchsearch/client/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "there are suites to judge",
       "severity": 0.2,
       "at": 1796995478523
     },
     {
-      "script": "spirit/job/peerBranchSearch/script.js",
+      "script": "spirit/job/peerbranchsearch/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "every file in a test folder matches a production file: none is garbage",
       "severity": 0.4,
