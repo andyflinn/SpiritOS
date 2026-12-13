@@ -346,6 +346,10 @@ test.run('the crashed run\'s job says its non-zero exit code', 0.2, function () 
   const j = J.r2 && J.r2.job;
   return !!j && !!j.data && typeof j.data.exitCode === 'number' && j.data.exitCode !== 0 ? true : false;
 }, test.limit.quick);
+test.run('the engine writes the length of an ended job with spirit.formatTime and keeps no formatter of its own', 0.2, function () {
+  const code = fs.readFileSync(path.join(RUN, 'spirit', 'job', 'engine', 'script.js'), 'utf8');
+  return (/\bformatTime\(/.test(code) && !/\bformatDuration\b/.test(code)) || false;
+}, test.limit.quick);
 test.run('a cgi app\'s run that floods its console with 3 MB as it starts still answers started: it does not hang', 0.2, async function () {
   J.r3 = await runOf('zzflood', '');
   return (J.r3.answer.status === 200 && !!J.r3.answer.body && J.r3.answer.body.started === true) || false;

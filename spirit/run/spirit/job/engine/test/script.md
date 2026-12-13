@@ -177,6 +177,10 @@ Andy: *"JUST loading functional server and associating the <name> as "branch" na
 - A server app whose `<name>.json` says `identity.intrinsic` true does not run from the boot, and nothing is written to its `node.json` (goal/G49.36: an intrinsic app server is installed but off by default).
 - `app.active` with true starts it; with false it stops.
 
+### The length of an ended job
+
+goal/G49.70 (Andy: *"all time formatters will switch to that"*): the closing line of a job's log, `Job <status> at <time>, running for <duration>`, writes its duration with `spirit.formatTime`: milliseconds below a second (`'12 ms'`), the two largest units from a second up (`'1h 2m'`, `'0m 5s'`). The engine keeps no formatter of its own: `formatDuration` is gone and its old reading (`'5s'`, `'1h 2m 3s'`) with it. The test is `./script.js`, one test on the engine's own file: it calls `formatTime` and holds no `formatDuration`. A job that ends, to read the line itself, is not reached by the cgi runs of this file: a crashed process leaves its job running with an exit code.
+
 ### Not judged here
 
 - What the box puts out of this item: bundles, the process-less face-app, the app key, faces and puppets, and a name in both places.
