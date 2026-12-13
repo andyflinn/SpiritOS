@@ -3,7 +3,66 @@ require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 
-const specCut = spirit.requireScript('spirit/app/testicle/job/publishdata/specCut/script.js');
+const LABEL_MAX = 64;
+const NOTHING = 'nothing written yet';
+
+function letters(text) { return String(text).toLowerCase().replace(/[^a-z]/g, ''); }
+function firstWords(text) {
+  return String(text).toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z]+/).filter(Boolean).slice(0, 3).join('');
+}
+function label(text) {
+  let t = String(text).replace(/`/g, '').replace(/\s+/g, ' ').trim();
+  while (Buffer.byteLength(t) > LABEL_MAX) t = t.slice(0, -1);
+  return t.trim();
+}
+function headingsOf(md) {
+  const found = [];
+  let fenced = false;
+  String(md).replace(/\r\n/g, '\n').split('\n').forEach(function (line) {
+    if (/^```/.test(line)) { fenced = !fenced; return; }
+    if (fenced) return;
+    const m = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (m) found.push({ level: m[1].length, text: m[2] });
+  });
+  return found;
+}
+
+function specOf(md, script) {
+  const heads = headingsOf(md);
+  if (!heads.length) return null;
+  const root = { segment: letters(path.posix.basename(path.posix.dirname(String(script)))).slice(0, 32) || 'doc', title: label(heads[0].text) || 'untitled', paragraph: NOTHING };
+  const stack = [{ level: heads[0].level, node: root }];
+  heads.slice(1).forEach(function (h) {
+    while (stack.length > 1 && stack[stack.length - 1].level >= h.level) stack.pop();
+    const parent = stack[stack.length - 1].node;
+    const siblings = parent.detail = parent.detail || [];
+    const base = firstWords(h.text).slice(0, 30) || 'part';
+    let segment = base;
+    let n = 0;
+    while (siblings.some(function (s) { return s.segment === segment; })) { n += 1; segment = base + String.fromCharCode(96 + n); }
+    const node = { segment: segment, title: label(h.text) || 'part', paragraph: NOTHING };
+    siblings.push(node);
+    stack.push({ level: h.level, node: node });
+  });
+  return root;
+}
+
+function spelledOtherwise(run, script) {
+  const file = path.join(run, script);
+  if (!fs.existsSync(file)) return false;
+  let real = '';
+  try { real = fs.realpathSync.native(file); } catch (e) { return false; }
+  return path.relative(fs.realpathSync.native(run), real).split(path.sep).join('/') !== script;
+}
+
+function specFor(run, script) {
+  let md = '';
+  try { md = fs.readFileSync(path.join(run, path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script, '.js') + '.md')), 'utf8'); } catch (e) { return null; }
+  const doc = specOf(md, script);
+  if (!doc) return null;
+  try { spirit.requireScript('spirit/type/object/doc/script.js').isValid(doc); } catch (e) { return null; }
+  return doc;
+}
 
 const NOT_COGNITIVE = "NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')";
 
@@ -54,13 +113,18 @@ function factOf(db, script, run) {
   };
 }
 
+function specStands(spec) {
+  if (spec === undefined) return false;
+  try { return spirit.requireScript('spirit/type/object/doc/script.js').isValid(spec) === true; } catch (e) { return false; }
+}
+
 function mergeText(was, parts) {
   let held = {};
   try { held = JSON.parse(was); } catch (e) { held = {}; }
   if (held === null || typeof held !== 'object' || Array.isArray(held)) held = {};
   const given = parts && typeof parts === 'object' ? parts : {};
   if (given.spec !== undefined) held.spec = given.spec;
-  else if (held.spec === undefined && given.specIfNone) held.spec = given.specIfNone;
+  else if (given.specMake && !specStands(held.spec)) held.spec = given.specMake;
   if (given.cognitive !== undefined) held.cognitive = given.cognitive;
   if (given.fact !== undefined) held.fact = Object.assign({}, held.fact && typeof held.fact === 'object' ? held.fact : {}, given.fact);
   spirit.requireScript('spirit/type/object/scriptJson/script.js').isValid(held);
@@ -87,14 +151,15 @@ function writeAll(dbFile, run, out) {
   try {
     db.prepare('SELECT name, reClassify FROM script WHERE deleted = 0 ORDER BY name').all().forEach(function (row) {
       if (row.reClassify === 1) { told.left += 1; return; }
+      if (spelledOtherwise(run, row.name)) { told.left += 1; return; }
       const own = db.prepare('SELECT hash FROM script WHERE name = ?').get(row.name);
       if (exposedStale(db, row.name, own ? own.hash : '')) { told.left += 1; return; }
       try {
-        if (writeRecord(out, row.name, { fact: factOf(db, row.name, run), specIfNone: specCut.specFor(run, row.name) }).written) told.written += 1;
+        if (writeRecord(out, row.name, { fact: factOf(db, row.name, run), specMake: specFor(run, row.name) }).written) told.written += 1;
       } catch (e) { told.refused = (told.refused || 0) + 1; }
     });
   } finally { db.close(); }
   return told;
 }
 
-module.exports = { factOf: factOf, writeRecord: writeRecord, writeAll: writeAll, mergeText: mergeText, recordFile: recordFile };
+module.exports = { specOf: specOf, factOf: factOf, writeRecord: writeRecord, writeAll: writeAll, mergeText: mergeText, recordFile: recordFile };
