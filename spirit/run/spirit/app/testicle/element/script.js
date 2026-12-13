@@ -18,7 +18,7 @@
   var parts = Promise.all(['spirit/element/workBench/script.js', 'spirit/element/search/app/rowFormToggle/script.js', 'spirit/element/search/script/script.js', 'spirit/element/tabContainer/script.js',
     'spirit/element/search/suite/script.js', 'spirit/element/search/testicle/script.js', 'spirit/element/search/testicle/detail/script.js',
     'spirit/app/testicle/script.js',
-    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js'].map(function (p) { return keepAnswer(p); }));
+    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/element/monitor/value/script.js'].map(function (p) { return keepAnswer(p); }));
   parts.catch(function () {});
 
 
@@ -51,8 +51,47 @@
       });
       tabs = ANSWER['spirit/element/tabContainer/script.js'].create(bench.center, { tabs: [{ name: 'testicle search', label: 'Testicle search', closable: false,
         mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/search/testicle/script.js'].create(box, { pick: function (row) { openTest(row); } }); } },
-        { name: 'cognitive', label: '🔵Cognitive', closable: false, mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/cognitiveTab/script.js'].create(box, { open: openGaps }); } }] });
+        { name: 'cognitive', label: '🔵Cognitive', closable: false, mount: function (box) { box.className = 'fill'; return ANSWER['spirit/element/cognitiveTab/script.js'].create(box, { open: openGaps }); } },
+        { name: 'status', label: '🕵 status', closable: false, mount: function (box) { box.className = 'fill'; return statusTab(box); } }] });
     }, function () { if (!gone) container.textContent = 'testicle could not be loaded.'; });
+    function statusTab(box) {
+      var D = ANSWER['spirit/app/testicle/script.js'].client;
+      var V = ANSWER['spirit/element/monitor/value/script.js'];
+      var jobsNow = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
+      var grid = document.createElement('div');
+      grid.className = 'stats-grid';
+      var rows = document.createElement('div');
+      box.appendChild(grid);
+      box.appendChild(rows);
+      var count = function (n) { return typeof n === 'number' ? String(n) : '–'; };
+      var tiles = [
+        { label: 'Unclassified', icon: '❓', of: function (m) { return m && m.owed && m.owed.classifications; } },
+        { label: 'Red', icon: '🔴', of: function (m) { return m && m.reds; } },
+        { label: 'Blue', icon: '🔵', of: function (m) { return m && m.blues; } },
+        { label: 'Need running', icon: '📋', of: function (m) { return m && m.owed && m.owed.suites; } },
+      ].map(function (d) { return { of: d.of, tile: V.create(grid, { icon: d.icon, label: d.label }) }; });
+      var jobsShown = [
+        { id: 'spirit.app.testicle.job.publishdata', label: 'Publish data', words: function (c) { return c && c.state === 'progress' ? 'step ' + (Number(c.done) || 0) + ' of ' + (Number(c.total) || 0) + ': ' + String(c.text || '') : 'started'; } },
+        { id: 'spirit.app.testicle.cognitive.job.gaps', label: 'Gaps', words: function (c) { return String((c && c.text) || 'started'); } },
+      ];
+      function paintTiles() { var m = D.monitor.get(); tiles.forEach(function (x) { x.tile.set(count(x.of(m))); }); }
+      function paintRows() {
+        rows.textContent = '';
+        jobsShown.forEach(function (d) {
+          var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(d.id) : null;
+          if (!j || ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) !== -1) return;
+          var row = document.createElement('div');
+          row.className = 'shell-bubble';
+          row.textContent = d.label + ': ' + d.words(j.app && typeof j.app === 'object' ? j.app.job : null);
+          rows.appendChild(row);
+        });
+      }
+      paintTiles();
+      paintRows();
+      var offTiles = D.monitor.watch(paintTiles);
+      var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); }) : null;
+      return { destroy: function () { if (typeof offTiles === 'function') offTiles(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+    }
     function open(file) {
       if (gone || !tabs) return;
       var W = ANSWER['spirit/element/testicleWords/script.js'];
