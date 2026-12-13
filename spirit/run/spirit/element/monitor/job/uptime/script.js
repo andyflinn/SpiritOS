@@ -10,12 +10,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all([keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/monitor/value/script.js'), Promise.resolve(window.spirit.readyPromise)]);
   function jobs() { var b = ANSWER['spirit/job/script.js']; return (b && b.client) || null; }
-  function uptime(seconds) {
-    var total = Math.floor(Number(seconds) || 0);
-    var d = Math.floor(total / 86400), h = Math.floor((total % 86400) / 3600), m = Math.floor((total % 3600) / 60);
-    return d ? d + 'd ' + h + 'h' : h ? h + 'h ' + m + 'm' : m + 'm ' + (total % 60) + 's';
-  }
-  function valueOf(d) { return uptime(d.uptimeSeconds); }
+  function valueOf(d) { return window.spirit.formatTime(d.uptimeSeconds * 1000); }
 
   function create(container, options) {
     var o = options || {};

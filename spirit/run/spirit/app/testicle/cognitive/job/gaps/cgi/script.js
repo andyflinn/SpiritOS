@@ -144,14 +144,6 @@ function weightOf(script) {
   return sizeOf(script) + sizeOf(dir + '/test/script.js') + sizeOf(dir + '/test/script.md');
 }
 
-function lasting(ms) {
-  const seconds = Math.max(1, Math.round(ms / 1000));
-  if (seconds < 90) return seconds + ' s';
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 90) return minutes + ' min';
-  return Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
-}
-
 async function goThrough(given) {
   hearAgent();
   await refreshSwitch();
@@ -185,7 +177,7 @@ async function judge(list, sum) {
     await refreshSwitch();
     let estimate = '';
     if (k > 0) done += weights[k - 1];
-    if (list.length > 1) estimate = k === 0 || done === 0 ? ', estimating' : ', about ' + lasting((Date.now() - began) / done * (total - done)) + ' left';
+    if (list.length > 1) estimate = k === 0 || done === 0 ? ', estimating' : ', about ' + spirit.formatTime((Date.now() - began) / done * (total - done)) + ' left';
     tell('progress', list[k] + ' (' + (k + 1) + ' of ' + list.length + ')' + estimate);
     gaveUp = '';
     const askedAt = Date.now();

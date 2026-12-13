@@ -17,16 +17,6 @@ const DEFAULT_STATS_INTERVAL_MS = 2000;
 
 const TERMINAL_STATUSES = new Set(['completed', 'failed', 'cancelled', 'stopped']);
 
-function formatDuration(ms) {
-  const totalSeconds = Math.round(ms / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  if (hours > 0) return hours + 'h ' + minutes + 'm ' + seconds + 's';
-  if (minutes > 0) return minutes + 'm ' + seconds + 's';
-  return seconds + 's';
-}
-
 function installJobs(port) {
 
   const jobsMap = new Map();
@@ -115,7 +105,7 @@ function installJobs(port) {
     if (patch.status && TERMINAL_STATUSES.has(patch.status)) {
       const durationMs = job.updatedAt - job.createdAt;
       appendLog(job, 'Job ' + job.status + ' at ' + time.local(job.updatedAt) +
-        ', running for ' + formatDuration(durationMs));
+        ', running for ' + spirit.formatTime(durationMs));
     }
 
     events.emit('job-updated', job);

@@ -19,6 +19,13 @@
     var i = Math.floor(Math.log(bytes) / Math.log(1024));
     return parseFloat((bytes / Math.pow(1024, i)).toFixed(dm)) + ' ' + sizes[i];
   }
+  function formatTime(ms) {
+    if (typeof ms !== 'number' || !isFinite(ms) || ms < 0) return '–';
+    if (ms < 1000) return Math.floor(ms) + ' ms';
+    var total = Math.floor(ms / 1000);
+    var d = Math.floor(total / 86400), h = Math.floor((total % 86400) / 3600), m = Math.floor((total % 3600) / 60);
+    return d ? d + 'd ' + h + 'h' : h ? h + 'h ' + m + 'm' : m + 'm ' + (total % 60) + 's';
+  }
   function escapeHtml(str) {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
@@ -842,6 +849,7 @@
   self.isLoopback = isLoopback;
   self.logError = error;
   self.formatBytes = formatBytes;
+  self.formatTime = formatTime;
   self.escapeHtml = escapeHtml;
   self.normalizeString = normalizeString;
   self.normalizeParagraph = normalizeParagraph;
