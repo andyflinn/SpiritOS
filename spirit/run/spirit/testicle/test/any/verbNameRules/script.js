@@ -37,12 +37,35 @@ function checks(scriptPath, tools) {
     const base = rel.split('/').pop().replace(/\.json$/, '');
     return base.split('.').every(function (step) { try { return WORD.isValid(step) === true; } catch (e) { return false; } });
   };
+  const folders = function (rel) {
+    return rel.split('/').slice(0, -1).every(function (step) { try { return WORD.isValid(step) === true; } catch (e) { return false; } });
+  };
+  const holders = function () {
+    if (asked) return null;
+    const out = [];
+    const subs = function (rel) {
+      let names = [];
+      try { names = fs.readdirSync(path.join(RUN, ...rel.split('/')), { withFileTypes: true }); } catch (e) { return []; }
+      return names.filter(function (d) { return d.isDirectory() && d.name !== 'test' && d.name !== 'state' && !VENDORED.holds(rel + '/' + d.name); }).map(function (d) { return d.name; });
+    };
+    (function walk(dir) {
+      subs(dir).forEach(function (name) {
+        const rel = dir + '/' + name;
+        if (dir === 'spirit/app' || path.posix.basename(dir) === 'job') out.push(rel);
+        if (name !== 'lab') walk(rel);
+      });
+    }('spirit'));
+    return out.length ? out.sort() : null;
+  };
+  const stepIsWord = function (rel) { try { return WORD.isValid(rel.split('/').pop()) === true; } catch (e) { return false; } };
   const ownerRoute = function (rel) {
     const request = requestOf(rel);
     if (!request) return true;
     return !(typeof request.owner === 'string' && request.owner.replace(/\?$/, '') === 'spirit/type/string/word/script.js');
   };
   test.over('every verb file is named by a route: each step of its name, split at the dots, is a word, a to z', 0.5, files, named, test.limit.quick);
+  test.over('every folder on the way down to a verb file is a word, a to z', 0.5, files, folders, test.limit.quick);
+  if (!asked) test.over('every app folder and every job folder is a word, a to z', 0.5, holders, stepIsWord, test.limit.quick);
   test.over('no verb file types its owner argument as a word: an owner is a route', 0.5, files, ownerRoute, test.limit.quick);
   if (!asked) {
     const retired = ['spirit/type/string/', 'verb', 'Name'].join('');

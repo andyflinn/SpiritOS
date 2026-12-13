@@ -9,8 +9,10 @@ The box: "a verb name is a spirit.type.string.route ... A verb name that is not 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
 - A verb file is a `.json` file outside any test, state or vendored folder whose `request` is an object. Any other json is not judged. Given a file it judges that file; given none, every verb file of the tree.
 - Test one, *every verb file is named by a route: each step of its name, split at the dots, is a word, a to z*: red for runAll, bring-back, DEBUG, runLimit.get and lab1; green for run.all and add. On the tree as it stands it is red.
-- Test two, *no verb file types its owner argument as a word: an owner is a route*: red for an owner typed as the word type, optional or not; green for the route type; other arguments (name, type) are not judged. On the tree as it stands it is red (the bundle verbs).
-- Test three, given no file only, *the verb name type is gone, its folder and every tracked file naming its path*: red while the folder of the retired type stands or any tracked file names its path; the module and its test build that path from parts, so neither names it whole.
+- Test two, *every folder on the way down to a verb file is a word, a to z*: red for a verb file under a folder with a capital (cognitiveJob, introSpector), at any depth; green for folders of words. The box: "every folder and every name on the way down to a verb ... is a word".
+- Test three, given no file only, *every app folder and every job folder is a word, a to z*: a folder directly under spirit/app, and a folder directly under any folder named job, outside test, state and vendored folders and lab. Red for introSpector, cognitiveJob, joinStepsJob and the like. The box: "every app or job id named as a route is a word".
+- Test four, *no verb file types its owner argument as a word: an owner is a route*: red for an owner typed as the word type, optional or not; green for the route type; other arguments (name, type) are not judged. On the tree as it stands it is red (the bundle verbs).
+- Test five, given no file only, *the verb name type is gone, its folder and every tracked file naming its path*: red while the folder of the retired type stands or any tracked file names its path; the module and its test build that path from parts, so neither names it whole.
 
 ## What its test must try to break
 

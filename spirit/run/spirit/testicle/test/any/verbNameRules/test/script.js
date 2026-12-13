@@ -25,11 +25,15 @@ const DOTTED_CAPITAL = plant('spirit/zz/bad/runLimit.get.json', verb({ id: WORD 
 const DIGIT = plant('spirit/zz/bad/lab1.json', verb({ id: WORD }));
 const NOT_A_VERB = plant('spirit/zz/data/someRows.json', { id: 'x' });
 const IN_TEST = plant('spirit/zz/ok/test/runAll.json', verb({ id: WORD }));
+const CAMEL_FOLDER = plant('spirit/zz/cognitiveJob/add.json', verb({ id: WORD }));
+const DEEP_CAMEL = plant('spirit/zz/ok2/introSpector/deep/get.json', verb({ id: WORD }));
 const OWNER_WORD = plant('spirit/zz/own/get.json', verb({ owner: WORD, label: 'spirit/type/string/label/script.js' }));
 const OWNER_OPTIONAL = plant('spirit/zz/own/search.json', verb({ owner: WORD + '?' }));
 const OWNER_ROUTE = plant('spirit/zz/own/add.json', verb({ owner: ROUTE_T, label: 'spirit/type/string/label/script.js' }));
 const OTHER_WORD = plant('spirit/zz/own/create.json', verb({ name: WORD, type: WORD + '?' }));
 
+const FOLDERS = 'every folder on the way down to a verb file is a word, a to z';
+const HOLDERS = 'every app folder and every job folder is a word, a to z';
 const NAMES = 'every verb file is named by a route: each step of its name, split at the dots, is a word, a to z';
 const OWNER = 'no verb file types its owner argument as a word: an owner is a route';
 const GONE = 'the verb name type is gone, its folder and every tracked file naming its path';
@@ -52,13 +56,13 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
-test.run('handed a verb file it says the names test and the owner test, and no other', 0.4, function () {
+test.run('handed a verb file it says the names test, the folders test and the owner test, and no other', 0.4, function () {
   const list = kept(GOOD);
-  return (!!list && list.length === 2 && list[0].title === NAMES && list[1].title === OWNER) || false;
+  return (!!list && list.length === 3 && list[0].title === NAMES && list[1].title === FOLDERS && list[2].title === OWNER) || false;
 }, test.limit.quick);
-test.run('handed no file it says a third test, that the verb name type is gone', 0.4, function () {
+test.run('handed no file it says the holders test and the gone test too', 0.4, function () {
   const list = kept('');
-  return (!!list && list.length === 3 && list[2].title === GONE) || false;
+  return (!!list && list.length === 5 && list[2].title === HOLDERS && list[4].title === GONE) || false;
 }, test.limit.quick);
 test.run('a verb file named run.all or add is green for the names test', 0.4, async function () {
   return ((await verdict(GOOD, NAMES)) === true && (await verdict(GOOD_PLAIN, NAMES)) === true) || false;
@@ -86,3 +90,32 @@ test.run('the verb name type test is red while the folder of the type stands, an
   const green = await verdict('', GONE);
   return (red === false && green === true) || false;
 }, test.limit.quick);
+test.run('a verb file under a folder with a capital, at any depth, is red for the folders test; a folder of words is green', 0.4, async function () {
+  return ((await verdict(CAMEL_FOLDER, FOLDERS)) === false && (await verdict(DEEP_CAMEL, FOLDERS)) === false && (await verdict(GOOD, FOLDERS)) === true && (await verdict(GOOD_PLAIN, FOLDERS)) === true) || false;
+}, test.limit.quick);
+test.run('handed no file the folders test judges every verb file of the tree: red while one sits under a folder that is no word', 0.4, async function () { return (await verdict('', FOLDERS)) === false; }, test.limit.quick);
+const APPS = path.join(ROOT, 'apps', 'spirit', 'run');
+function plantApp(root, rel) { const at = path.join(root, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, "'use strict';\n"); }
+const holdersVerdict = async function (root) {
+  const RULE = module_();
+  if (!RULE) return null;
+  const list = [];
+  const T = { limit: test.limit, run: function (t, severity, body) { list.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { list.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l || []) { if ((await judge(f)) !== true) return false; } return true; } }); } };
+  RULE.checks('', { test: T, run: root, spirit: SPIRIT, node: { node: null } });
+  const one = list.filter(function (t) { return t.title === HOLDERS; })[0];
+  if (!one) return null;
+  try { return (await one.body()) === true; } catch (e) { return null; }
+};
+const GOODAPPS = path.join(ROOT, 'goodapps', 'spirit', 'run');
+const BADAPP = path.join(ROOT, 'badapp', 'spirit', 'run');
+const BADJOB = path.join(ROOT, 'badjob', 'spirit', 'run');
+const TESTDIR = path.join(ROOT, 'testdir', 'spirit', 'run');
+plantApp(GOODAPPS, 'spirit/app/desk/script.js'); plantApp(GOODAPPS, 'spirit/app/testicle/job/publishdata/script.js'); plantApp(GOODAPPS, 'spirit/app/desk/clientSide/script.js');
+plantApp(BADAPP, 'spirit/app/introSpector/script.js'); plantApp(BADAPP, 'spirit/app/desk/script.js');
+plantApp(BADJOB, 'spirit/app/testicle/job/joinStepsJob/script.js'); plantApp(BADJOB, 'spirit/app/desk/script.js');
+plantApp(TESTDIR, 'spirit/app/desk/script.js'); plantApp(TESTDIR, 'spirit/app/desk/test/scratchPad/script.js'); plantApp(TESTDIR, 'spirit/app/desk/state/oldJob/script.js');
+test.run('apps and jobs in words, with a folder below an app that is no word, are green for the holders test', 0.4, async function () { return (await holdersVerdict(GOODAPPS)) === true; }, test.limit.quick);
+test.run('an app folder with a capital is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADAPP)) === false; }, test.limit.quick);
+test.run('a job folder with a capital, below any app, is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADJOB)) === false; }, test.limit.quick);
+test.run('a test folder and a state folder are not judged by the holders test', 0.4, async function () { return (await holdersVerdict(TESTDIR)) === true; }, test.limit.quick);
+test.run('on the real tree the holders test is red while an app folder or a job folder holds a capital', 0.4, async function () { return (await holdersVerdict(path.resolve(__dirname, '..', '..', '..', '..', '..', '..'))) === false; }, test.limit.quick);
