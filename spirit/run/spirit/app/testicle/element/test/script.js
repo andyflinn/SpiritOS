@@ -1065,18 +1065,49 @@ test.run('the Document tab\'s markdown is readable: its text, headings and links
   return (Array.isArray(r) && r.length >= 1 && r.every(function (x) { return x.ratio >= 4.5; })) || false;
 }, test.limit.slow, { why: 'it selects the tab and measures the colours as drawn' });
 
-test.run('pressing the run icon opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive tests', 0.4, async function () {
+async function openRunPanel() {
+  if (((await T('leftForms()')) || 0) > 0) return true;
+  return !!(await T('pressIcon("🏃‍♂️")'));
+}
+test.run('pressing the run icon opens a panel in the left pane in auto holding three row forms, one to start runAll, one to start the cognitive tests and one to publish data', 0.4, async function () {
   if (!face()) return false;
-  if (!(await T('pressIcon("🏃‍♂️")'))) return false;
-  return !!(await waitFor('leftForms() === 2', 10000)) || false;
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  if (!(await openRunPanel())) return false;
+  return !!(await waitFor('leftForms() === 3', 10000)) || false;
 }, test.limit.slow, { why: 'it presses the icon and waits for the panel' });
 test.run('the run panel as drawn: the button of the one gaps job named Gaps beside Run all, and no dropdown, no select, no field to choose a job or a script (Andy: "A BUTTON TO RUN A SPECIFIC JOB")', 0.9, async function () {
   if (!face()) return false;
-  if (!(await T('pressIcon("🏃‍♂️")'))) return false;
-  if (!(await waitFor('leftForms() === 2', 10000))) return false;
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() === 3', 10000))) return false;
   const r = await c.evaluate('(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return e.getClientRects().length > 0; }; var q = function (sel) { return Array.prototype.slice.call(l.querySelectorAll(sel)).filter(seen); }; var words = q("button").map(function (b) { return String(b.innerText || b.textContent || "").trim(); }); return { fields: q("select, input, textarea, [role=combobox], [role=listbox], [class*=dropdown], [class*=search]").length, words: words, text: String(l.innerText || "") }; }())');
   return (!!r && r.fields === 0 && r.words.indexOf('Run') !== -1 && r.words.indexOf('Run all') !== -1 && r.text.indexOf('Gaps') !== -1 && r.text.indexOf('Doc staleness') === -1 && r.text.indexOf('choose a script') === -1) || false;
 }, test.limit.slow, { why: 'it presses the icon and reads the panel' });
+const PUBBTN = '(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0; }; var bs = Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen); var b = bs.filter(function (x) { return /publish/i.test(String(x.innerText || x.textContent || "")); })[0]; if (!b) return null; window.__zzPub = b; return String(b.innerText || b.textContent || "").trim(); }())';
+test.run('the run panel holds a button Publish data in a row form like the Run rows: an icon, a line of words saying what it does, and the button, beside Run all', 0.8, async function () {
+  if (!face()) return false;
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() === 3', 10000))) return false;
+  const ok = await until(function () { return c.evaluate(PUBBTN).then(function (r) { return !!r; }); }, 10000);
+  if (!ok) return false;
+  const r = await c.evaluate('(function () { var b = window.__zzPub; if (!b || !b.isConnected) return null; var f = b.closest(".shell-row-form"); if (!f) return { form: false }; var span = f.querySelector(".shell-row-form-span"); var l = window.__t.left(); return { form: true, words: String((span && span.textContent) || "").trim().length, icon: !!f.querySelector(".shell-icon, [class*=icon]"), beside: !!l && l.contains(f) && Array.prototype.slice.call(l.querySelectorAll("button")).some(function (x) { return /^run all$/i.test(String(x.innerText || x.textContent || "").trim()); }) }; }())');
+  return (!!r && r.form === true && r.words > 0 && r.icon === true && r.beside === true) || false;
+}, test.limit.slow, { why: 'it opens the run panel and reads the form' });
+test.run('one press of Publish data calls the publishdata run verb once, with no arguments, and the page shows no field to fill first', 0.8, async function () {
+  if (!face()) return false;
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() >= 3', 10000))) return false;
+  await c.evaluate('(function () { window.__pubCalls = []; window.__pubReady = false; var p = window.spirit.requireScript("spirit/app/testicle/job/publishdata/script.js"); Promise.resolve(p).then(function (m) { m.run = function (a) { window.__pubCalls.push(a === undefined ? "none" : JSON.stringify(a)); return Promise.resolve({ started: true }); }; window.__pubReady = true; }); return true; }())');
+  if (!(await until(function () { return c.evaluate('window.__pubReady === true'); }, 10000))) return false;
+  const named = await c.evaluate(PUBBTN);
+  if (!named) return false;
+  await c.evaluate('(function () { var b = window.__zzPub; if (b && b.isConnected) b.click(); return true; }())');
+  await until(function () { return c.evaluate('window.__pubCalls.length > 0'); }, 10000);
+  await new Promise(function (r) { setTimeout(r, 500); });
+  const calls = await c.evaluate('window.__pubCalls');
+  return (Array.isArray(calls) && calls.length === 1 && (calls[0] === 'none' || calls[0] === '{}')) || false;
+}, test.limit.slow, { why: 'it presses the button and counts the calls' });
 test.run('pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file', 0.4, async function () {
   if (!face()) return false;
   if (!(await T('pressIcon("📖")'))) return false;
@@ -1111,8 +1142,8 @@ let runPanel = false;
 test.run('in manual, the run panel holds a button Clear generated info beside the runAll form, in the same panel', 0.6, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
-  if (!(await T('pressIcon("🏃‍♂️")'))) return false;
-  runPanel = !!(await waitFor('leftForms() === 3', 10000));
+  if (!(await openRunPanel())) return false;
+  runPanel = !!(await waitFor('leftForms() === 4', 10000));
   if (!runPanel) return false;
   const ok = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
   return !!ok || false;

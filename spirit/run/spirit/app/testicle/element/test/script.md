@@ -178,6 +178,7 @@ goal/G49.65 (box v44), the Cognitive tab: a file search panel showing `test/scri
 Andy: *"in testicle ui where the runAll button is"*, *"must only appear in manual mode"*, two presses.
 
 - The run panel (the 🏃‍♂️ icon) holds a button Clear generated info in manual mode, and none in auto.
+- The run panel holds a button Publish data (goal/G49.60, issue 3; Andy: *"give me access to a fixed publishdata in the testicle ui in the run panel of the testicle workbench"*) in a row form of its own beside Run all, in both modes: three row forms in auto, four in manual. One press calls the publishdata run verb once, with no arguments; the test stands in for the verb on the page, so no real run starts. The tests open the panel only when it is closed, since the icon toggles it.
 - One press clears nothing: it arms the button, its words change; a second press within ten seconds has the node clear (`script.json.clear`): every `test/script.json` keeps only its spec root.
 - The first press disarms after ten seconds: a press after them only arms again.
 
