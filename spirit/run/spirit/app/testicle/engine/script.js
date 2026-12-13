@@ -106,36 +106,14 @@ const RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/(none|
 function isGeneral(suite) { return RUNNER.test(String(suite)); }
 function runnerRank(suite) { const m = RUNNER.exec(String(suite)); return m ? ['none', 'node', 'browser'].indexOf(m[1]) : 0; }
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
-const RUNLIMIT_FILE = path.join(STATE, 'runLimit.json');
-function readRunLimit() {
-  try { const n = Number(JSON.parse(fs.readFileSync(RUNLIMIT_FILE, 'utf8')).runLimit); return Number.isInteger(n) && n >= 0 ? n : 0; } catch (e) { return 0; }
-}
-let runLimit = readRunLimit();
-let runStarted = 0;
-let runAlarm = '';
-let runAlarmTimer = null;
-function alarmSay(text) {
-  if (text === runAlarm) return;
-  runAlarm = text;
-  appServer.publish({ testicle: { alarm: runAlarm } });
-}
-function wholeRunStarts() {
-  runStarted = Date.now();
-  clearTimeout(runAlarmTimer);
-  alarmSay('');
-  if (runLimit > 0) runAlarmTimer = setTimeout(function () { alarmSay('running everything took ' + (Date.now() - runStarted) + ' ms and runs on, past its limit ' + runLimit); }, runLimit);
-}
-function wholeRunEnds() {
-  clearTimeout(runAlarmTimer);
-  const took = Date.now() - runStarted;
-  alarmSay(runLimit > 0 && took > runLimit ? 'running everything took ' + took + ' ms, past its limit ' + runLimit : '');
-}
-function runLimitGet() { return { runLimit: runLimit }; }
+const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
+function wholeRunStarts() { runLimits.start(); }
+function wholeRunEnds() { runLimits.end(); }
+function runLimitGet() { return { runLimit: runLimits.get() }; }
 function runLimitSet(a) {
-  runLimit = Math.floor(Number(a.runLimit)) || 0;
-  fs.writeFileSync(RUNLIMIT_FILE, JSON.stringify({ runLimit: runLimit }) + '\n');
-  appServer.publish({ testicle: { runLimit: runLimit } });
-  return { runLimit: runLimit };
+  const n = runLimits.set(a.runLimit);
+  appServer.publish({ testicle: { runLimit: n } });
+  return { runLimit: n };
 }
 const DEBUG_SCOPE = 'spirit/app/testicle/';
 const DEBUG = preferences.debug;
