@@ -22,3 +22,4 @@ Its test is `./script.js`: a real Chrome on a scratch node's face page, with thr
 - Run not busy after its press; a run's published text not on the line, or another button than Run.
 - A second run let through, or its refusal not said.
 - Anything left in the container after destroy.
+- When its job ends the line says *finished*, *cancelled* or *failed* for five seconds, then the row is as it was before the run, the label alone and Run (goal/G49.70, Andy: *"when a job ends, the row form displays canceled|finished|failed for 5 seconds"*; the gaps and classify rows are this one). Its tests feed a running and an ended job to the page and wait out the five seconds: between four and eight in the test. A line that keeps the last words, or goes at once, or comes back with the same ended job, is what they try to break.

@@ -144,6 +144,33 @@ test.run('given a function that gives its args, a press calls run with them: the
   const got = await waitFor('zzargtask', function (l) { return l.line === 'Zz Arg Task: got zzvalue'; }, 15000);
   return !!got || false;
 }, test.limit.long, { why: 'it presses Run and waits for the text run published' });
+const TASKJOB = 'spirit.app.zznewtask';
+const feedTask = function (job) { return chrome.evaluate('(function () { window.__fedTask = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__fedTask = true; }); return true; }())').then(function () { return until(function () { return chrome.evaluate('window.__fedTask === true'); }, 10000); }); };
+async function taskEndsAfterFive(status, want) {
+  if (!newShown) return false;
+  const base = Date.now() + 100000 * (status.length);
+  if (!(await feedTask({ id: TASKJOB, status: 'running', updatedAt: base, app: { job: { state: 'progress', done: 1, total: 2, text: 'zzmid' } } }))) return false;
+  if (!(await waitFor('zznewtask', function (l) { return l.line.indexOf('zzmid') !== -1; }, 10000))) return false;
+  if (!(await feedTask({ id: TASKJOB, status: status, updatedAt: base + 1, error: 'zzwhy', app: { job: { state: 'progress', done: 2, total: 2, text: 'zzwhy' } } }))) return false;
+  const began = Date.now();
+  if (!(await waitFor('zznewtask', function (l) { return l.line.indexOf(want) !== -1; }, 10000))) return false;
+  await new Promise(function (r) { setTimeout(r, 2000); });
+  const still = await look('zznewtask');
+  if (still.line.indexOf(want) === -1) return false;
+  const gone = await waitFor('zznewtask', function (l) { return l.line.indexOf(want) === -1; }, 10000);
+  const total = Date.now() - began;
+  const back = await look('zznewtask');
+  return (!!gone && total >= 4000 && total <= 8000 && back.line === NEW_TASK.label && back.button === 'Run') || false;
+}
+test.run('a job that finished shows finished on the line for five seconds, then the row is as it was before the run: the label and Run', 0.6, function () {
+  return taskEndsAfterFive('completed', 'finished');
+}, test.limit.long, { why: 'it feeds a running and an ended job and waits out the five seconds' });
+test.run('a job that was cancelled shows cancelled on the line for five seconds, then the row is as it was before the run', 0.6, function () {
+  return taskEndsAfterFive('cancelled', 'cancelled');
+}, test.limit.long, { why: 'it feeds a running and an ended job and waits out the five seconds' });
+test.run('a job that failed shows failed on the line for five seconds, then the row is as it was before the run', 0.6, function () {
+  return taskEndsAfterFive('failed', 'failed');
+}, test.limit.long, { why: 'it feeds a running and an ended job and waits out the five seconds' });
 test.run('destroyed, it leaves its container empty', 0.2, async function () {
   if (!newShown) return false;
   const html = await chrome.evaluate('(function () { window.t_zznewtask.destroy(); return document.getElementById("task-zznewtask").innerHTML; }())');
