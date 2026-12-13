@@ -24,3 +24,7 @@ test.run('it keeps no store of its own: no database and no file of its own is op
   const writes = own.match(/writeFileSync\([^,]*,/g) || [];
   return (!/node:sqlite|DatabaseSync/.test(own) && writes.length > 0 && writes.every(function (w) { return w === 'writeFileSync(here.file,'; })) || false;
 }, test.limit.quick);
+test.run('its time left is written with spirit.formatTime and it keeps no time formatter of its own', 0.4, function () {
+  const own = code();
+  return (/\bformatTime\(/.test(own) && !/\blasting\b/.test(own)) || false;
+}, test.limit.quick);
