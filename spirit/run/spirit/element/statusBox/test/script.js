@@ -112,11 +112,11 @@ test.run('when the stream says idle, the box shows 🛌', 0.2, async function ()
   if (!W.ok) return false;
   return (await W.pub.play([{ app: { testicle: { busy: false, running: '', leaders: NO_LEADERS } }, landed: function () { return lastIcon().then(function (g) { return /🛌/.test(g); }); } }]))[0] || false;
 }, test.limit.slow, { why: 'it publishes and waits for the box' });
-const EMPTY_ROWS = function () { return rowsNow().then(function (r) { return Array.isArray(r) && r.length === 2 && r.every(function (x) { return x === ''; }); }); };
-test.run('when idle with no reds to lead, both rows are empty', 0.4, async function () {
+const FINISHED_ROWS = function () { return rowsNow().then(function (r) { return Array.isArray(r) && r.length === 2 && r[0] === '' && /classif/i.test(String(r[1])) && /(finished|done|every script)/i.test(String(r[1])) && !/^\d/.test(String(r[1])); }); };
+test.run('when idle with no reds to lead and nothing waiting to be classified, row 1 is empty and row 2 says classify is finished', 0.4, async function () {
   if (!W.ok) return false;
-  return (await H.until(EMPTY_ROWS, H.WAIT)) || false;
-}, test.limit.slow, { why: 'it waits for both rows to empty' });
+  return (await H.until(FINISHED_ROWS, H.WAIT)) || false;
+}, test.limit.slow, { why: 'it waits for the two rows' });
 
 test.run('while the stream says testicle classifies, the box shows its walking icon', 0.2, async function () {
   if (!W.ok) return false;
