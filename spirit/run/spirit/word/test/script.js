@@ -53,12 +53,12 @@ function plant(dir, words) {
   fs.writeFileSync(path.join(at, 'word.json'), JSON.stringify(o));
 }
 const cases = [
-  ['the box\'s example: the file at the path itself', 'spirit.app.table.add', 'Item', 'item'],
-  ['one level up', 'spirit.app.table.add', 'THING', 'thing'],
-  ['two levels up', 'spirit.app.table.add', 'aCtIvAtE', 'activate'],
+  ['the box\'s example: the file at the path itself', 'spirit.app.table.add', 'item', 'item'],
+  ['one level up', 'spirit.app.table.add', 'thing', 'thing'],
+  ['two levels up', 'spirit.app.table.add', 'activate', 'activate'],
   ['a level with no word.json of its own still looks up', 'spirit.app.table.none', 'thing', 'thing'],
-  ['a hard-coded word, from any path, lower-cased', 'spirit.app.table.add', mixed(A_HARD), A_HARD],
-  ['a hard-coded word, at the root', 'spirit', A_HARD.toUpperCase(), A_HARD],
+  ['a hard-coded word in mixed case is refused, a capital is no word', 'spirit.app.table.add', mixed(A_HARD), null],
+  ['a hard-coded word in upper case is refused, at the root', 'spirit', A_HARD.toUpperCase(), null],
   ['a word lower down is not seen from above', 'spirit.app', 'thing', null],
   ['a word in another branch is not seen', 'spirit.app.table.add', 'sibling', null],
   ['a word no level holds', 'spirit.app.table.add', 'nothing', null],
@@ -91,12 +91,12 @@ function checked(i) {
   const c = cases[i]; const a = W.got.answers[i];
   return a === c[3] || false;
 }
-test.run('checking Item at spirit.app.table.add answers item, from the word.json at the path itself', 0.2, function () { return checked(0); }, test.limit.quick);
-test.run('checking THING at spirit.app.table.add answers thing, from one level up', 0.2, function () { return checked(1); }, test.limit.quick);
-test.run('checking aCtIvAtE at spirit.app.table.add answers activate, from two levels up', 0.2, function () { return checked(2); }, test.limit.quick);
+test.run('checking item at spirit.app.table.add answers item, from the word.json at the path itself', 0.2, function () { return checked(0); }, test.limit.quick);
+test.run('checking thing at spirit.app.table.add answers thing, from one level up', 0.2, function () { return checked(1); }, test.limit.quick);
+test.run('checking activate at spirit.app.table.add answers activate, from two levels up', 0.2, function () { return checked(2); }, test.limit.quick);
 test.run('checking thing at spirit.app.table.none answers thing, as a level with no word.json of its own still looks up', 0.2, function () { return checked(3); }, test.limit.quick);
-test.run('checking a hard-coded word in mixed case at spirit.app.table.add answers it lower-cased, from any path', 0.2, function () { return checked(4); }, test.limit.quick);
-test.run('checking a hard-coded word in upper case at spirit answers it lower-cased, at the root', 0.2, function () { return checked(5); }, test.limit.quick);
+test.run('checking a hard-coded word in mixed case at spirit.app.table.add answers null, a capital is no word', 0.2, function () { return checked(4); }, test.limit.quick);
+test.run('checking a hard-coded word in upper case at spirit answers null, a capital is no word', 0.2, function () { return checked(5); }, test.limit.quick);
 test.run('checking thing at spirit.app answers null, as a word lower down is not seen from above', 0.2, function () { return checked(6); }, test.limit.quick);
 test.run('checking sibling at spirit.app.table.add answers null, as a word in another branch is not seen', 0.2, function () { return checked(7); }, test.limit.quick);
 test.run('checking nothing at spirit.app.table.add answers null, as no level holds that word', 0.2, function () { return checked(8); }, test.limit.quick);
@@ -200,9 +200,9 @@ test.run('adding an empty word at spirit.app answers false', 0.2, function () { 
 test.run('adding "a b", which holds a space, at spirit.app answers false', 0.2, function () { return added('noWord', 2, false); }, test.limit.quick);
 test.run('adding new-word, which holds a dash, at spirit.app answers false', 0.2, function () { return added('noWord', 3, false); }, test.limit.quick);
 test.run('adding a hard-coded word in mixed case at spirit.app.table answers false', 0.2, function () {
-  return firstOf('rootward', [['spirit.app.table', mixed(A_HARD)], ['spirit.app.table.add', 'THING'], ['spirit.app.table.add', 'later']], false);
+  return firstOf('rootward', [['spirit.app.table', mixed(A_HARD)], ['spirit.app.table.add', 'thing'], ['spirit.app.table.add', 'later']], false);
 }, test.limit.quick);
-test.run('adding THING at spirit.app.table.add answers false, as the word stands one level toward the root', 0.2, function () { return added('rootward', 1, false); }, test.limit.quick);
+test.run('adding thing at spirit.app.table.add answers false, as the word stands one level toward the root', 0.2, function () { return added('rootward', 1, false); }, test.limit.quick);
 test.run('adding later at spirit.app.table.add answers false, as the word stands two levels toward the root', 0.2, function () { return added('rootward', 2, false); }, test.limit.quick);
 test.run('adding thing at spirit.app answers false, as the word stands one level below', 0.2, function () {
   return firstOf('below', [['spirit.app', 'thing'], ['spirit.app', 'item']], false);
