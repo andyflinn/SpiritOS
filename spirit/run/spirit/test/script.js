@@ -336,7 +336,7 @@ test.run('the source sets the global before its first require', 0.2, function ()
 test.run('nothing in spirit.js but isNode() and isBrowser() asks where it runs', 0.2, function () {
   return !/typeof (window|module|process|require|TextDecoder|Buffer)/.test(code.replace(/function isNode\(\)[^\n]*\n|function isBrowser\(\)[^\n]*\n/g, '')) || false;
 }, test.limit.quick);
-const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'base26ToNumber', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'childPath', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'jsonPath', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'numberToBase26', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath', 'verbNamesOf'];
+const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'base26ToNumber', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'childPath', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'formatTime', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'jsonPath', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'numberToBase26', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath', 'verbNamesOf'];
 test.run('in node the instance holds exactly its members, and the branches it binds', 0.2, function () {
   return JSON.stringify(Object.keys(s).filter(function (k) { return typeof s[k] !== 'object' || ['MIME_TYPES', 'eventStream', 'nodeFacts'].indexOf(k) !== -1 || Array.isArray(s[k]); }).sort()) === JSON.stringify(MEMBERS) || false;
 }, test.limit.quick);
@@ -522,6 +522,20 @@ test.run('in node, spirit.normalizeString makes one form of each letter, one spa
 test.run('on a page, spirit.normalizeString answers the same', 0.2, function () { return T.w && T.w.spirit ? tidies(T.w.spirit) || false : false; }, test.limit.quick);
 test.run('in node, error, formatBytes and escapeHtml answer as specified', 0.2, function () { return helpers('node', s); }, test.limit.quick);
 test.run('on a page, error, formatBytes and escapeHtml answer as specified', 0.2, function () { return T.w && T.w.spirit ? helpers('page', T.w.spirit) : false; }, test.limit.quick);
+const TIMES = [[0, '0 ms'], [250, '250 ms'], [250.7, '250 ms'], [999, '999 ms'], [1000, '0m 1s'], [1999, '0m 1s'], [5000, '0m 5s'], [59000, '0m 59s'], [60000, '1m 0s'], [200000, '3m 20s'], [3599000, '59m 59s'], [3600000, '1h 0m'], [7500000, '2h 5m'], [3723000, '1h 2m'], [86400000, '1d 0h'], [270000000, '3d 3h'], [356400000, '4d 3h']];
+function times(o) {
+  if (typeof o.formatTime !== 'function') return false;
+  const wrong = TIMES.filter(function (r) { return o.formatTime(r[0]) !== r[1]; });
+  return !wrong.length || false;
+}
+function timesNone(o) {
+  if (typeof o.formatTime !== 'function') return false;
+  return [o.formatTime(-1), o.formatTime(-0.5), o.formatTime(), o.formatTime(null)].every(function (r) { return r === '–'; }) || false;
+}
+test.run('in node, spirit.formatTime writes milliseconds as the uptime tile writes time: whole milliseconds below a second, then the two largest units', 0.2, function () { return times(s); }, test.limit.quick);
+test.run('on a page, spirit.formatTime answers the same', 0.2, function () { return T.w && T.w.spirit ? times(T.w.spirit) : false; }, test.limit.quick);
+test.run('in node, spirit.formatTime writes a dash for a negative or a missing number', 0.2, function () { return timesNone(s); }, test.limit.quick);
+test.run('on a page, spirit.formatTime writes the same dash', 0.2, function () { return T.w && T.w.spirit ? timesNone(T.w.spirit) : false; }, test.limit.quick);
 
 const KEY = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
 const rules = { text: ['a', 1], id: ['a', ''], flag: ['yes', 'no'], number: [1, Infinity], bool: [true, 'true'], object: [{}, []], list: [[], {}],

@@ -170,6 +170,16 @@ caller may call.
   up to TB.
 - `escapeHtml(text)`: the text with `& < > " '` escaped for HTML.
 
+### `formatTime(ms)`
+
+goal/G49.70 (Andy: *"new function spirit.formatTime() ordered. all time formatters will switch to that."*; *"anyting below one second should be formatted as ms"*; *"below one second (milliseconds) obviously is an integer"*).
+
+- The one input is milliseconds; a caller holding seconds multiplies by 1000 first.
+- Below one second, zero included: whole milliseconds rounded down, `'0 ms'`, `'250 ms'` (for 250.7), `'999 ms'`.
+- From one second up: whole seconds rounded down, the two largest units as the uptime tile writes them: `'0m 1s'`, `'3m 20s'`, `'59m 59s'`, `'1h 0m'`, `'2h 5m'`, `'1d 0h'`, `'4d 3h'`; the seconds are dropped from an hour up, the minutes from a day up.
+- A negative or a missing number: a dash, the one the monitor tiles show (`'–'`).
+- It answers the same in node and on a page. Its tests: `./script.js`, four of them, node and page for the readings and for the dash.
+
 ### `isNode()`, `isBrowser()`, `isLoopback()`
 
 No arguments; true or false. The only place anything asks where it runs.
