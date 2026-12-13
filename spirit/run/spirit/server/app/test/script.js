@@ -1183,11 +1183,11 @@ function sharedVerbsPart() {
   }, test.limit.slow, { why: 'it starts a planted app server' });
   test.run('DEBUG with a wrong argument is refused in the words of spirit/server/app/verbs', 0.6, async function () {
     let rule = null;
-    try { rule = JSON.parse(fs.readFileSync(path.join(TREE, 'spirit', 'server', 'app', 'verbs', 'DEBUG.json'), 'utf8')).request; } catch (e) { return false; }
+    try { rule = JSON.parse(fs.readFileSync(path.join(TREE, 'spirit', 'server', 'app', 'verbs', 'debug.json'), 'utf8')).request; } catch (e) { return false; }
     plantApp('zzshared', ['go'], {}, '({})');
     const run = start('zzshared');
     await answered(run, { go: {} });
-    const got = await ask(run, { DEBUG: { on: 'yes' } });
+    const got = await ask(run, { debug: { on: 'yes' } });
     const said = LOADER.checkArgs(idOf('zzshared') + '.debug', rule, { on: 'yes' });
     return !!said && got.status === 400 && !!got.body && got.body.error === said.message;
   }, test.limit.slow, { why: 'it starts a planted app server' });
