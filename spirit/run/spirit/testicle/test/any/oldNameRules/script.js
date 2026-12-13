@@ -73,6 +73,18 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     verifierHits = grepped(['-i', '-I', word]);
     return repoFiles().map(asRun);
   }, function (f) { return !verifierHits.has(f) && f.toLowerCase().indexOf(word.toLowerCase()) === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  const SIX = [['openai', 'Chat'], ['pull', 'Origin'], ['push', 'Origin'], ['publish', 'Data'], ['peer', 'Branch', 'Search'], ['head', 'Less', 'Browser']].map(function (p) { return p.join(''); });
+  let sixHits = new Set();
+  let sixPaths = null;
+  test.over('no tracked file names one of the six folders in mixed case, by path or by content', 0.4, function () {
+    sixHits = grepped(['-I', '-F'].concat(SIX.reduce(function (a, n) { return a.concat(['-e', n]); }, [])));
+    const vendoredFolders = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+    return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });
+  }, function (f) { return !sixHits.has(f) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  test.run('the six folders stand in lower case, each a folder of the repository', 0.4, function () {
+    sixPaths = repoFiles().map(asRun);
+    return SIX.every(function (n) { return sixPaths.some(function (f) { return ('/' + f).indexOf('/' + n.toLowerCase() + '/') !== -1; }); }) || false;
+  }, test.limit.quick);
 }
 }
 

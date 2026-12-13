@@ -45,3 +45,33 @@ test.run('a planted repository with no <verb>.warning.txt keeps the rule', 0.4, 
 test.run('a planted repository holding a <verb>.warning.txt is red', 0.4, async function () {
   return (await verdict('breaks', '', RULE_TITLE)) === false;
 }, test.limit.quick);
+
+const SIX = [['openai', 'Chat'], ['pull', 'Origin'], ['push', 'Origin'], ['publish', 'Data'], ['peer', 'Branch', 'Search'], ['head', 'Less', 'Browser']].map(function (p) { return p.join(''); });
+SIX.forEach(function (n) {
+  plant('sixKeeps', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
+  plant('sixPath', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
+  plant('sixContent', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
+  plant('sixMissing', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
+});
+fs.rmSync(path.join(runOf('sixMissing'), 'spirit', 'app', SIX[3].toLowerCase()), { recursive: true, force: true });
+plant('sixPath', 'spirit/app/' + SIX[1] + '/script.js', "'use strict';\nmodule.exports = {};\n");
+plant('sixContent', 'spirit/app/' + SIX[3].toLowerCase() + '/script.js', "'use strict';\nrequire('spirit/app/" + SIX[3] + "/script.js');\n");
+const SIX_MADE = ['sixKeeps', 'sixPath', 'sixContent', 'sixMissing'].every(gitTree);
+const NAMES_TITLE = 'no tracked file names one of the six folders in mixed case, by path or by content';
+const STAND_TITLE = 'the six folders stand in lower case, each a folder of the repository';
+test.run('the six-folder planted repositories are git trees', 0.2, function () { return SIX_MADE || false; }, test.limit.quick);
+test.run('six lower-case folders and no mixed-case name keep the names rule green', 0.4, async function () {
+  return (await verdict('sixKeeps', '', NAMES_TITLE)) === true;
+}, test.limit.quick);
+test.run('a mixed-case folder in a planted repository is red for the names rule', 0.4, async function () {
+  return (await verdict('sixPath', '', NAMES_TITLE)) === false;
+}, test.limit.quick);
+test.run('a mixed-case name inside a file in a planted repository is red for the names rule', 0.4, async function () {
+  return (await verdict('sixContent', '', NAMES_TITLE)) === false;
+}, test.limit.quick);
+test.run('six lower-case folders keep the stand-in-lower-case rule green', 0.4, async function () {
+  return (await verdict('sixKeeps', '', STAND_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted repository missing one lower-case folder is red for the stand-in-lower-case rule', 0.4, async function () {
+  return (await verdict('sixMissing', '', STAND_TITLE)) === false;
+}, test.limit.quick);
