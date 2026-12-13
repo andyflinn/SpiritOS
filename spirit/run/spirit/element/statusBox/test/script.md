@@ -46,35 +46,28 @@ the mode interactive and does nothing else), and every event of testicle's strea
 (`app.testicle`: busy, running, owed, reds, leaders, preferences, a table row), through `spirit.publish` (`publisher`, `play`:
 each step waited for until the box shows it). What testicle streams and when is judged in testicle's own tests.
 
-It judges: the box mounted alone on a page that loaded it by itself; one box with the mode and the busy icon; the icons in a block
-on the left and two rows stacked right of it; the whole block one shared bubble, the icons vertically centred in it, at twice the
-container's font size; the mode testicle answers (🖖); 🛌 and both rows empty when the stream says idle with no leaders; 🚶‍➡️ while
-the stream says the classifier runs, row 1 naming the classifier and row 2 counting *"<n> of <total>"* up; two suite runs streamed
-with their test rows, title and verdict included: row 1 the suite, row 2 the tests reported (1) and the script, never the title or
-a result; every row drawn beginning with its number in an element of its own, 4em wide, right aligned, a zero never seen and any
-other number seen; when idle, row 1 the test red for the most scripts and row 2 the script with the most reds, each with its count,
-as the stream's leaders name them; overflow hidden, each row one line, ellipsed; the mode streamed to auto and back, 🤖 then 🖖 by
-itself (box v143); row 1's number the suites owed the stream brings, following it down; the number of reds in a red box at the
-bar's right edge, its number 2em, the box 3em wide, raised and lowered as the stream's count moves, unseen at zero; destroyed, an
-empty container.
+It judges: the box mounted alone on a page that loaded it by itself; one box with the mode and the busy icon; no text row at all (goal/G49.70, Andy: the status bar *"stays as it is minus its two text lines"*); the icons in a block on the left, the whole block one shared bubble, the icons vertically centred in it, at twice the container's font size; the mode testicle answers (🖖); 🛌 when the stream says idle; 🚶‍➡️ while the stream says the classifier runs; the mode streamed to auto and back, 🤖 then 🖖 by itself (box v143); the number of reds in a red box at the bar's right edge, its number 2em, the box 3em wide, raised and lowered as the stream's count moves, unseen at zero; destroyed, an empty container.
+
+The job icons (goal/G49.70): one large icon, 2em, centred, right of the mode and busy icons, for each job that runs, each once, taken from the job rows the page holds (the test feeds them with `takeJob`): Run ▶️, classify 🔎, gaps 🔎, publishdata 📝, each with a title naming the job (`data-job` holds the job's path); none with no job running; the icon of a job that ends goes and the others stay.
+
+The counts on the right: the unclassified count (`data-unclassified`, owed.classifications) and the need running count (`data-needrun`, owed.suites), each titled with its words, following the stream by themselves, and right to left the bar ends with red, blue, need running, unclassified, all right of the job icons.
+
+The alarm: an alarm in the stream puts a red outline on the busy icon and its words in that icon's title (the second text row that told it is gone); an empty alarm takes both away.
 
 The cognitive count (goal/G49.65, box v54: *"the red-count in testicle subtracts cognitive reds and puts them in a \"blue\"
 box, just to the right of the big red box."*) comes on the stream as `blues`: shown in a blue box just left of the red one, which
 keeps the bar's right edge (Andy after v54: *"the red and the blue box must switch places."*), sized as the red one, unseen at zero, each box with its own number.
 
-A long running path never widens the bar (Andy: *"on ubuntu the red box floats of the right windows edge...."*): in a 520 px
+Big counts never widen the bar (Andy: *"on ubuntu the red box floats of the right windows edge...."*): in a 520 px
 space that lets its content size it, the bar stays 520 px wide with both boxes inside.
 
 Left to testicle's own tests (they judged testicle, not the box): that classifying planted scripts streams a running classifier;
 that the stream's leaders, reds and owed match testicle's database; that the stream never brings a doing text; that a page loaded
 anew is handed owed from the job's data (testicle's client).
 
-## The classify line (goal/G49.60)
+## The classify count (goal/G49.60, then goal/G49.70)
 
-Andy: *"without knowing the classification status, i'll never know if it makes sense to run publishdata"*, *"it's like being blind"*. The monitor row already carries `owed.classifications`, the scripts still flagged for classify; the box did not show it when idle.
+Andy: *"without knowing the classification status, i'll never know if it makes sense to run publishdata"*, *"it's like being blind"*. The monitor row carries `owed.classifications`; under goal/G49.70 the bar shows it as the unclassified count on its right, no longer as words in a second row.
 
-- Idle, with scripts waiting to be classified: row 2 says how many, the number first and the word classified, and follows the stream as the count goes down.
-- Idle, with none waiting and no leaders to show: row 2 says classify is finished, with no number. The leaders row of the reds stays as it is when the stream names leaders.
-- While a classify runs: row 2 still reads "n of total" and the script.
-- Mutations it must catch: a number that does not follow the stream; a number on the finished line.
+- Mutations it must catch: a job icon kept after its job ended; the unclassified count showing the suites owed; a job icon with another job's title.
 - Two older tests are red here and not part of this: the icons centred in the bubble, and the mode 🖖.
