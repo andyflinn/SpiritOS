@@ -57,7 +57,7 @@ const PUBLISHER = 'MCowBQYDK2VwAyEA' + ('KEYDESK+/+/' + 'A'.repeat(43)).slice(0,
 const SELF = 'MCowBQYDK2VwAyEAKEYCLIENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
 const TMP = CHILD ? String(process.argv[4]) : ownTemp('appServer-test-');
-const NAME = CHILD ? String(process.argv[5]) : 'streamProbe';
+const NAME = CHILD ? String(process.argv[5]) : 'streamprobe';
 const ID = idOf(NAME);
 const stateOf = function (name) { return path.join(TMP, 'state', 'app', name); };
 let PIPE = path.join(TMP, NAME + '.sock');
