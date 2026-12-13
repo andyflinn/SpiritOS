@@ -79,7 +79,7 @@ test.run('--no-debug is a known option: the launcher accepts it, and --help name
 test.run('the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing', 0.8, async function () {
   const t = labTree();
   const port = await H.freePort();
-  const r = launch(t.run, ['--zzNoSuchMode', '--port', String(port)]);
+  const r = launch(t.run, ['--zznosuchmode', '--port', String(port)]);
   await H.until(function () { return Promise.resolve(r.code !== null); }, 15000);
   const served = await answers(port);
   await done(t, r);
@@ -173,32 +173,32 @@ function clientOf(name) {
 const ZZ_REPLY_SAY = { description: 'Says a word back.', request: { word: 'spirit/type/string/word/script.js' }, reply: { said: 'spirit/type/string/word/script.js' } };
 function plantBranches(run) {
   const put = function (rel, text) { const f = path.join(run, rel); if (fs.existsSync(f)) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
-  ['zzLoaded', 'relay'].forEach(function (b) {
+  ['zzloaded', 'relay'].forEach(function (b) {
     put('spirit/' + b + '/script.js', "'use strict';\n// a planted trunk branch, new shape (goal/G49.25's test)\n" +
       "if (typeof require === 'function') require('../script.js').requireScript('spirit/" + b + "/client/script.js'); else window.spirit.requireScript('spirit/" + b + "/client/script.js');\n" +
       "module.exports = { verbs: { get: { id: 'spirit/type/number/integer/script.js' } } };\n");
     put('spirit/' + b + '/client/script.js', clientOf('spirit.' + b));
   });
-  put('spirit/zzLoaded/get.json', JSON.stringify({ description: 'One row by its number.', request: { id: 'spirit/type/number/integer/script.js' } }, null, 2) + '\n');
-  put('spirit/zzLoaded/server/script.js', "'use strict';\n// its node work (goal/G49.25's test): never served\nmodule.exports = {};\n");
-  put('spirit/zzReply/script.js', "'use strict';\n// a planted trunk branch, its verb described in its <verb>.json alone (goal/G49.42's test)\n" +
-    "if (typeof require === 'function') require('../script.js').requireScript('spirit/zzReply/client/script.js'); else window.spirit.requireScript('spirit/zzReply/client/script.js');\n" +
+  put('spirit/zzloaded/get.json', JSON.stringify({ description: 'One row by its number.', request: { id: 'spirit/type/number/integer/script.js' } }, null, 2) + '\n');
+  put('spirit/zzloaded/server/script.js', "'use strict';\n// its node work (goal/G49.25's test): never served\nmodule.exports = {};\n");
+  put('spirit/zzreply/script.js', "'use strict';\n// a planted trunk branch, its verb described in its <verb>.json alone (goal/G49.42's test)\n" +
+    "if (typeof require === 'function') require('../script.js').requireScript('spirit/zzreply/client/script.js'); else window.spirit.requireScript('spirit/zzreply/client/script.js');\n" +
     "module.exports = { verbs: { say: require('./say.json').request } };\n");
-  put('spirit/zzReply/client/script.js', clientOf('spirit.zzReply'));
-  put('spirit/zzReply/say.json', JSON.stringify(ZZ_REPLY_SAY, null, 2) + '\n');
-  put('spirit/zzReply/server/script.js', "'use strict';\n// its node work (goal/G49.42's test): a handler only\n" +
+  put('spirit/zzreply/client/script.js', clientOf('spirit.zzreply'));
+  put('spirit/zzreply/say.json', JSON.stringify(ZZ_REPLY_SAY, null, 2) + '\n');
+  put('spirit/zzreply/server/script.js', "'use strict';\n// its node work (goal/G49.42's test): a handler only\n" +
     "function verbs(node) {\n  return { say: { handler: function (req, res) { node.readJsonBody(req).then(function (a) {\n" +
     "    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\n" +
     "    res.end(JSON.stringify({ said: a && a.word === 'bad' ? 12345 : String(a && a.word) }));\n" +
     "  }, function (e) { node.bodyRefused(req, res, e); }); } } };\n}\nmodule.exports = { verbs: verbs };\n");
-  put('spirit/zzOld/api.js', "'use strict';\n// a planted trunk branch, old shape (goal/G49.25's test)\n" +
-    "if (typeof require === 'function') require('../script.js').requireScript('spirit/zzOld/data.js'); else window.spirit.requireScript('spirit/zzOld/data.js');\n" +
+  put('spirit/zzold/api.js', "'use strict';\n// a planted trunk branch, old shape (goal/G49.25's test)\n" +
+    "if (typeof require === 'function') require('../script.js').requireScript('spirit/zzold/data.js'); else window.spirit.requireScript('spirit/zzold/data.js');\n" +
     "module.exports = { verbs: {} };\n");
-  put('spirit/zzOld/data.js', "'use strict';\n// its data (goal/G49.25's test)\n(function branch(given, out) {\n  var OUT = out || {};\n" +
+  put('spirit/zzold/data.js', "'use strict';\n// its data (goal/G49.25's test)\n(function branch(given, out) {\n  var OUT = out || {};\n" +
     "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n" +
     "  var D = typeof require === 'function' ? require('../script.js').requireScript('spirit/client/script.js') : given;\n" +
     "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) branch(got, OUT); }); return; }\n" +
-    "  D.makeStore(OUT, 'spirit.zzOld', function () { return {}; });\n}());\n");
+    "  D.makeStore(OUT, 'spirit.zzold', function () { return {}; });\n}());\n");
 }
 const PLANTED = { node: null, tree: null };
 function askNode(call, args) {
@@ -208,7 +208,7 @@ function askNode(call, args) {
 function branchList(b) { return b && Array.isArray(b.branches) ? b.branches : null; }
 function verbList(b) { return b && Array.isArray(b.verbs) ? b.verbs : null; }
 function statusOf(rel) { return fetch(PLANTED.node.base + '/' + rel).then(function (r) { return r.status; }, function () { return 0; }); }
-test.run('a scratch node comes up on a tree with planted trunk branches: spirit/zzLoaded, a folder of the old shape spirit/zzOld, and a marked spirit/relay', 0.4, async function () {
+test.run('a scratch node comes up on a tree with planted trunk branches: spirit/zzloaded, a folder of the old shape spirit/zzold, and a marked spirit/relay', 0.4, async function () {
   PLANTED.node = await H.scratchNode({ own: true, before: plantBranches });
   L.kids.push({ kill: function () { try { PLANTED.node.release(); } catch (e) {  } } });
   if (!PLANTED.node || !PLANTED.node.up) return false;
@@ -224,13 +224,13 @@ const REPLY = { node: {}, sender: null, standIn: null };
 test.after(function () { try { if (REPLY.standIn) REPLY.standIn.close(); } catch (e) {  } });
 test.run('a reply its <verb>.json describes goes out from the node as the handler made it', 0.6, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
-  const r = await fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.zzReply.say', args: { word: 'fine' } }) })
+  const r = await fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.zzreply.say', args: { word: 'fine' } }) })
     .then(function (x) { return x.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: x.status, body: b }; }); }, function () { return { status: 0, body: null }; });
   return (r.status === 200 && !!r.body && r.body.said === 'fine' && Object.keys(r.body).length === 1) || false;
 }, test.limit.quick);
 test.run('a reply its <verb>.json refuses is not sent by the node: it answers a refusal with a code', 0.6, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
-  const r = await fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.zzReply.say', args: { word: 'bad' } }) })
+  const r = await fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.zzreply.say', args: { word: 'bad' } }) })
     .then(function (x) { return x.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: x.status, body: b }; }); }, function () { return { status: 0, body: null }; });
   REPLY.node = r;
   return (r.status >= 400 && !!r.body && typeof r.body.code === 'string' && r.body.code !== '' && typeof r.body.error === 'string' && r.body.said === undefined) || false;
@@ -255,9 +255,9 @@ test.run('a caller of its own, its node a stand-in answering as the handler does
   cur.PORT = REPLY.standIn.address().port;
   fs.mkdirSync(path.dirname(env), { recursive: true });
   fs.writeFileSync(env, JSON.stringify(cur));
-  const outAt = path.join(path.dirname(path.dirname(t.run)), 'zzReplyCaller.json');
+  const outAt = path.join(path.dirname(path.dirname(t.run)), 'zzreplycaller.json');
   const CALLER = "const fs = require('fs');\nconst s = require(process.argv[1] + '/spirit/script.js');\n" +
-    "Promise.resolve(s.requireScript('spirit/zzReply/script.js')).then(function (b) { return Promise.all(['fine', 'bad'].map(function (w) { return Promise.resolve().then(function () { return b.say({ word: w }); }).then(function (r) { return { word: w, reply: r }; }, function (e) { return { word: w, code: e && e.code, words: e && e.message }; }); })); })" +
+    "Promise.resolve(s.requireScript('spirit/zzreply/script.js')).then(function (b) { return Promise.all(['fine', 'bad'].map(function (w) { return Promise.resolve().then(function () { return b.say({ word: w }); }).then(function (r) { return { word: w, reply: r }; }, function (e) { return { word: w, code: e && e.code, words: e && e.message }; }); })); })" +
     ".then(function (out) { fs.writeFileSync(process.argv[2], JSON.stringify(out)); }, function (e) { fs.writeFileSync(process.argv[2], JSON.stringify({ threw: String(e) })); }).then(function () { process.exit(0); });\n";
   await new Promise(function (resolve) {
     const kid = require('child_process').spawn(process.execPath, ['-e', CALLER, t.run, outAt], { cwd: t.run, stdio: 'ignore' });
@@ -313,22 +313,22 @@ test.run('with an app switched off, asked spirit.verb with that branch, the node
   if (!SMALL.offBranches) return false;
   return (!Array.isArray(SMALL.offVerbs) || SMALL.offVerbs.length === 0) || false;
 }, test.limit.quick);
-test.run('its spirit.branch answer leaves out spirit.zzLoaded, a branch with no node work, whose verbs no call reaches', 0.4, function () {
+test.run('its spirit.branch answer leaves out spirit.zzloaded, a branch with no node work, whose verbs no call reaches', 0.4, function () {
   const t = PLANTED.tree;
-  return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzLoaded') === -1) || false;
+  return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzloaded') === -1) || false;
 }, test.limit.quick);
-test.run('its spirit.branch answer names no zzOld: a folder of the old branch shape, api.js and data.js and no script.js, is no branch', 0.4, function () {
+test.run('its spirit.branch answer names no zzold: a folder of the old branch shape, api.js and data.js and no script.js, is no branch', 0.4, function () {
   const t = PLANTED.tree;
-  return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzOld') === -1 && t.indexOf('zzOld') === -1) || false;
+  return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzold') === -1 && t.indexOf('zzold') === -1) || false;
 }, test.limit.quick);
 test.run('its spirit.branch answer names no spirit.relay: a node does not serve the relay branch', 0.4, function () {
   const t = PLANTED.tree;
   return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.relay') === -1 && t.indexOf('relay') === -1) || false;
 }, test.limit.quick);
-test.run('it serves spirit/zzLoaded/script.js, and never spirit/zzLoaded/server/script.js', 0.4, async function () {
+test.run('it serves spirit/zzloaded/script.js, and never spirit/zzloaded/server/script.js', 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
-  const open = await statusOf('spirit/zzLoaded/script.js');
-  const hidden = await statusOf('spirit/zzLoaded/server/script.js');
+  const open = await statusOf('spirit/zzloaded/script.js');
+  const hidden = await statusOf('spirit/zzloaded/server/script.js');
   return (open === 200 && hidden !== 200 && hidden !== 0) || false;
 }, test.limit.quick);
 
@@ -752,21 +752,21 @@ test.run('a raw GET of /media/%2e%2e/spirit/state/identity.json, its dots encode
 }, test.limit.quick);
 test.run('a link outside spirit/ to spirit/state/ does not serve identity.json through it', 0.8, async function () {
   if (!stateThere()) return false;
-  const link = path.join(W.node.run, 'zzStateLink');
+  const link = path.join(W.node.run, 'zzstatelink');
   try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join(W.node.run, 'spirit', 'state'), link, 'junction'); } catch (e) { return false; }
-  try { return refused(await rawGet('/zzStateLink/identity.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
+  try { return refused(await rawGet('/zzstatelink/identity.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
 }, test.limit.quick);
 test.run('a link outside spirit/ to spirit/state/identity.json itself cannot be planted, or does not serve it', 0.8, async function () {
   if (!stateThere()) return false;
-  const link = path.join(W.node.run, 'zzStateFile.json');
+  const link = path.join(W.node.run, 'zzstatefile.json');
   try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join('spirit', 'state', 'identity.json'), link, 'file'); } catch (e) { return (!!e && e.code === 'EPERM') || false; }
-  try { return refused(await rawGet('/zzStateFile.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
+  try { return refused(await rawGet('/zzstatefile.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
 }, test.limit.quick);
 test.run('a second name outside spirit/ of spirit/state/identity.json, a hard link, does not serve it', 0.8, async function () {
   if (!stateThere()) return false;
-  const link = path.join(W.node.run, 'zzStateHard.json');
+  const link = path.join(W.node.run, 'zzstatehard.json');
   try { fs.rmSync(link, { force: true }); fs.linkSync(path.join(W.node.run, 'spirit', 'state', 'identity.json'), link); } catch (e) { return false; }
-  try { return refused(await rawGet('/zzStateHard.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
+  try { return refused(await rawGet('/zzstatehard.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
 }, test.limit.quick);
 
 const OLD_DOOR = '/' + 'api' + '/spirit';
@@ -1239,7 +1239,7 @@ test.run('who owns a node stays: relayAuth.loadOwner reads the key owner.json na
   const t = H.scratchTree();
   try {
     const auth = S.requireScript('spirit/relayAuth/script.js');
-    const owner = auth.generateIdentity('zzOwner');
+    const owner = auth.generateIdentity('zzowner');
     auth.writeOwner(t.run, owner.publicKey);
     return auth.loadOwner(t.run, function () {}) === owner.publicKey || false;
   } finally { H.freeTree(t); }
@@ -1284,8 +1284,9 @@ test.run('spirit/relayStatus/script.js moved to spirit/relay/status/script.js, a
 test.run('spirit/relayDump/script.js moved to spirit/relay/dump/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/relay/dump/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayDump/script.js')) && productHits(['-F', "'spirit/relayDump/script.js'"]).length === 0) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+const RENAMED_VERB_FILES = { 'faceAnswer.json': 'face.answer.json', 'faceCall.json': 'face.call.json', 'faceEvents.json': 'face.events.json', 'faceFeed.json': 'face.feed.json', 'faceLogin.json': 'face.login.json', 'faceLogout.json': 'face.logout.json', 'faceState.json': 'face.state.json', 'joinConfirm.json': 'join.confirm.json', 'relayLabel.json': 'relay.label.json', 'removePeer.json': 'remove.peer.json' };
 const SELF_FILES = (function () {
-  try { return execL('git', ['ls-tree', '--name-only', '69e84b672', 'spirit/run/spirit/relaySelf/'], { cwd: REPO_ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).map(function (p) { return p.slice(p.lastIndexOf('/') + 1); }); } catch (e) { return []; }
+  try { return execL('git', ['ls-tree', '--name-only', '69e84b672', 'spirit/run/spirit/relaySelf/'], { cwd: REPO_ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).map(function (p) { return p.slice(p.lastIndexOf('/') + 1); }).map(function (n) { return RENAMED_VERB_FILES[n] || n; }); } catch (e) { return []; }
 }());
 test.run('spirit/relaySelf/ is gone, and each file it held stands in spirit/relay/', 0.4, function () {
   return (SELF_FILES.length > 5 && !fs.existsSync(path.join(RUN, 'spirit', 'relaySelf')) && SELF_FILES.every(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'relay', n)); })) || false;

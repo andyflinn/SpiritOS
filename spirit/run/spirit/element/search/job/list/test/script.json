@@ -113,7 +113,7 @@
               "quote": "if (typeof off === 'function') off();"
             },
             {
-              "sentence": "The spec claims every job of the node is a row, but tests only check spirit.fs and zzFail; no test verifies all jobs are present.",
+              "sentence": "The spec claims every job of the node is a row, but tests only check spirit.fs and zzfail; no test verifies all jobs are present.",
               "severity": 0.4,
               "confidence": 0.6,
               "quote": "return /\\bnode\\b/.test(fsRow) && /running/.test(fsRow) ? true : false;"
@@ -161,7 +161,7 @@
               "quote": "J().row.mark(was);"
             },
             {
-              "sentence": "The spec's 'Every job of the node is a row' is not verified because the test list only compares against spirit.fs and zzFail rows.",
+              "sentence": "The spec's 'Every job of the node is a row' is not verified because the test list only compares against spirit.fs and zzfail rows.",
               "severity": 0.25,
               "confidence": 0.4,
               "quote": "return there ? true : false;"

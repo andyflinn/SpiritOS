@@ -80,7 +80,7 @@
               "sentence": "The test for the unhanded script is only vacuously defended because it depends on W.ran. The planted UNHANDED script is never itself asserted against, so the doc line about 'one it is not handed' is only weakly verified",
               "severity": 0.3,
               "confidence": 0.3,
-              "quote": "const UNHANDED = 'spirit/zzClassify/unhanded.js';"
+              "quote": "const UNHANDED = 'spirit/zzclassify/unhanded.js';"
             },
             {
               "sentence": "The doc says the classifier runs with launch from testicle server with 'a message channel', but the test only spawns it with an ipc stdio, and the disconnect→TOOL_DOWN exit path is untested",
@@ -192,7 +192,7 @@
               "sentence": "Scripts that are not handed are not exercised as classifier inputs: the UNHANDED planted file is never passed in, so the 'not handed' check is trivially satisfied by absence of reports.",
               "severity": 0.4,
               "confidence": 0.5,
-              "quote": "const UNHANDED = 'spirit/zzClassify/unhanded.js';"
+              "quote": "const UNHANDED = 'spirit/zzclassify/unhanded.js';"
             },
             {
               "sentence": "The test's kill timer uses a magic number (test.limit.long - 20000) that the doc does not mention, so a slow classifier is killed silently.",

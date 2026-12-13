@@ -36,8 +36,8 @@ function plantCgi(run, name, work) {
     ''].join('\n'));
 }
 function plant(run) {
-  plantCgi(run, 'zzFail', "Promise.resolve(JOB.fail('zzFail failed on purpose')).then(function () { process.exit(3); }, function () { process.exit(3); });");
-  plantCgi(run, 'zzSleep', 'setTimeout(function () {}, 60000);');
+  plantCgi(run, 'zzfail', "Promise.resolve(JOB.fail('zzfail failed on purpose')).then(function () { process.exit(3); }, function () { process.exit(3); });");
+  plantCgi(run, 'zzsleep', 'setTimeout(function () {}, 60000);');
 }
 
 let node, chrome, call, made, rows, text, rowOf, t0, press, dotted;
@@ -60,17 +60,17 @@ test.run('a scratch node of its own comes up with two planted apps, and Chrome o
   };
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and Chrome' });
-test.run('zzFail is switched on and run', 0.2, async function () {
+test.run('zzfail is switched on and run', 0.2, async function () {
   if (!call) return false;
-  await until(function () { return call('spirit.app.search', { q: '' }).then(function (r) { const keys = ((r.body && r.body.items) || []).map(function (i) { return i.key; }); return keys.indexOf('spirit.app.zzFail') !== -1 && keys.indexOf('spirit.app.zzSleep') !== -1; }); }, 30000);
-  const on = await call('spirit.app.active', { key: 'spirit.app.zzFail', active: true });
-  await until(function () { return call('spirit.job.get', { key: 'spirit.app.zzFail' }).then(function (j) { return !!(j.body && j.body.job); }); }, 15000);
-  const ran = await call('spirit.app.zzFail.run', {});
+  await until(function () { return call('spirit.app.search', { q: '' }).then(function (r) { const keys = ((r.body && r.body.items) || []).map(function (i) { return i.key; }); return keys.indexOf('spirit.app.zzfail') !== -1 && keys.indexOf('spirit.app.zzsleep') !== -1; }); }, 30000);
+  const on = await call('spirit.app.active', { key: 'spirit.app.zzfail', active: true });
+  await until(function () { return call('spirit.job.get', { key: 'spirit.app.zzfail' }).then(function (j) { return !!(j.body && j.body.job); }); }, 15000);
+  const ran = await call('spirit.app.zzfail.run', {});
   return on.status === 200 && ran.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it waits for the apps to be listed, then starts one' });
 test.run('it loads through requireScript and mounts with spirit.element.search.job.list.create, given container and open', 0.2, async function () {
   if (!call) return false;
-  await until(function () { return call('spirit.job.get', { key: 'spirit.app.zzFail' }).then(function (j) { return !!(j.body && j.body.job && j.body.job.status === 'failed'); }); }, 15000);
+  await until(function () { return call('spirit.job.get', { key: 'spirit.app.zzfail' }).then(function (j) { return !!(j.body && j.body.job && j.body.job.status === 'failed'); }); }, 15000);
   await chrome.send('Page.navigate', { url: node.base + '/' });
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
   made = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/job/list/script.js"); }).then(function () { window.pageErrors = []; window.addEventListener("error", function () { window.pageErrors.push(1); }); var c = document.createElement("div"); c.id = "box"; c.style.cssText = "position:fixed;left:0;top:0;width:1100px;height:700px;display:flex;flex-direction:column;background:#111;z-index:9"; document.body.appendChild(c); window.opened = []; var J = spirit.element.search.job.list; if (!J || typeof J.create !== "function") return ""; window.made = J.create(c, { open: function (k, spec) { window.opened.push({ key: String(k), spec: spec ? Object.keys(spec) : [], fill: !!(spec && typeof spec.fill === "function") }); return Promise.resolve(null); } }); return "made"; }, function () { return ""; })');
@@ -114,7 +114,7 @@ test.run('spirit.fs, the node\'s own, is of kind node, running', 0.2, async func
 }, test.limit.quick);
 test.run('a failed job shows ❌ failed', 0.2, async function () {
   if (made !== 'made') return false;
-  const failRow = await rowOf('zzFail');
+  const failRow = await rowOf('zzfail');
   return /failed/.test(failRow) && failRow.indexOf('❌') !== -1 || /failed/.test(failRow) && await chrome.evaluate('document.getElementById("box").innerHTML.indexOf("❌") !== -1') ? true : false;
 }, test.limit.quick);
 
@@ -133,28 +133,28 @@ test.run('failed lists the failed jobs only', 0.2, async function () {
 test.run('node lists the node\'s own jobs only', 0.2, async function () {
   if (made !== 'made') return false;
   await press('node');
-  return (await until(function () { return rows().then(function (r) { return r.length >= 1 && r.every(function (t) { return /\bnode\b/.test(t); }) && !r.some(function (t) { return t.indexOf('zzFail') !== -1; }); }); }, 5000)) ? true : false;
+  return (await until(function () { return rows().then(function (r) { return r.length >= 1 && r.every(function (t) { return /\bnode\b/.test(t); }) && !r.some(function (t) { return t.indexOf('zzfail') !== -1; }); }); }, 5000)) ? true : false;
 }, test.limit.slow, { why: 'it waits for the filter to repaint the rows' });
 test.run('all lists them all again', 0.2, async function () {
   if (made !== 'made') return false;
   await press('all');
-  return (await until(function () { return rows().then(function (r) { return r.some(function (t) { return t.indexOf('zzFail') !== -1; }) && r.some(function (t) { return t.indexOf('spirit.fs') !== -1; }); }); }, 5000)) ? true : false;
+  return (await until(function () { return rows().then(function (r) { return r.some(function (t) { return t.indexOf('zzfail') !== -1; }) && r.some(function (t) { return t.indexOf('spirit.fs') !== -1; }); }); }, 5000)) ? true : false;
 }, test.limit.slow, { why: 'it waits for the filter to repaint the rows' });
 
-test.run('zzSleep is switched on', 0.2, async function () {
+test.run('zzsleep is switched on', 0.2, async function () {
   if (!call) return false;
-  const on = await call('spirit.app.active', { key: 'spirit.app.zzSleep', active: true });
+  const on = await call('spirit.app.active', { key: 'spirit.app.zzsleep', active: true });
   return on.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it asks the node to switch an app on' });
-test.run('the one dot is on zzSleep, the job that changed last', 0.2, async function () {
+test.run('the one dot is on zzsleep, the job that changed last', 0.2, async function () {
   if (made !== 'made') return false;
   dotted = function () { return chrome.evaluate('Array.prototype.map.call(document.querySelectorAll("#box tr, #box .list-row"), function (r) { return r.innerHTML.indexOf("●") !== -1 ? String(r.innerText || "") : ""; }).filter(Boolean)'); };
-  return (await until(function () { return dotted().then(function (d) { return d.length === 1 && d[0].indexOf('zzSleep') !== -1; }); }, 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the dot to move to zzSleep' });
+  return (await until(function () { return dotted().then(function (d) { return d.length === 1 && d[0].indexOf('zzsleep') !== -1; }); }, 10000)) ? true : false;
+}, test.limit.slow, { why: 'it waits for the dot to move to zzsleep' });
 test.run('a job cancelled on the node repaints its row, no reload', 0.2, async function () {
   if (made !== 'made') return false;
-  await call('spirit.job.cancel', { id: 'spirit.app.zzSleep' });
-  return (await until(function () { return rowOf('zzSleep').then(function (r) { return /cancelled|stopped/.test(r) || r === ''; }); }, 10000)) ? true : false;
+  await call('spirit.job.cancel', { id: 'spirit.app.zzsleep' });
+  return (await until(function () { return rowOf('zzsleep').then(function (r) { return /cancelled|stopped/.test(r) || r === ''; }); }, 10000)) ? true : false;
 }, test.limit.slow, { why: 'it cancels the job on the node and waits' });
 
 const PRESS_FS = '(function () { var r = Array.prototype.filter.call(document.querySelectorAll("#box tr, #box .list-row"), function (x) { return x.getClientRects().length && String(x.textContent).indexOf("spirit.fs") !== -1; })[0]; if (!r) return false; var leaf = Array.prototype.filter.call(r.querySelectorAll("*"), function (e) { return !e.children.length && e.getClientRects().length; })[0] || r; leaf.click(); return true; }())';

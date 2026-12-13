@@ -78,9 +78,9 @@ function world(answer) {
   if (fs.existsSync(FILE)) pageRequire(SUBJECT);
   win.spirit.escapeHtml = function (s) { return String(s).replace(/</g, '&lt;'); };
   win.spirit.callOutcome = function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; }); };
-  w.nodeApi.setDescription = function (args) {
-    w.calls.push({ name: 'spirit.setDescription', args: args });
-    const a = answer('spirit.setDescription', args);
+  w.nodeApi['set.description'] = function (args) {
+    w.calls.push({ name: 'spirit.set.description', args: args });
+    const a = answer('spirit.set.description', args);
     return a && a.status === 200 ? Promise.resolve(a.body) : Promise.reject({ status: (a && a.status) || 0, body: a && a.body });
   };
   win.spirit.readyPromise = Promise.resolve(win.spirit);
@@ -151,7 +151,7 @@ test.run('Save asks spirit.setDescription with the field as typed', 0.2, async f
   save.fire('click');
   await settle();
   c = w.calls[0];
-  return (c && c.name === 'spirit.setDescription' && c.args.description === '  Bob  ') ? true : false;
+  return (c && c.name === 'spirit.set.description' && c.args.description === '  Bob  ') ? true : false;
 }, test.limit.quick);
 test.run('the field then shows the description the node stored', 0.2, function () {
   return (input.value === 'Bob') ? true : false;

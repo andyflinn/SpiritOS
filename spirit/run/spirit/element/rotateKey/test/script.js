@@ -91,7 +91,7 @@ function world(answer) {
     callOutcome: function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; }); },
     zzSpiritBranch: {
       'rotate.cipher': function (args) {
-        w.calls.push({ name: 'spirit.rotateCipher', args: args });
+        w.calls.push({ name: 'spirit.rotate.cipher', args: args });
         const a = answer(args);
         if (a && a.wait) return new Promise(function (r) { w.release = function () { r(a.body); }; });
         return a && a.status === 200 ? Promise.resolve(a.body) : Promise.reject({ status: (a && a.status) || 0, body: a && a.body });
@@ -126,7 +126,7 @@ test.run('rotateKey.js uses no spirit.shell.activateApp and no dialog of the old
 test.run('rotateKey asks the node through the spirit object, by the spirit branch\'s rotateCipher, and never by api.verb', 0.2, function () {
   const asks = /requireScript\(\s*['"]spirit\/script\.js['"]\s*\)/.test(CODE) ||
     (/function keepAnswer\(p\)[\s\S]*?requireScript\(p\)/.test(CODE) && /keepAnswer\(\s*['"]spirit\/script\.js['"]\s*\)/.test(CODE));
-  return (!/\.verb\s*\(/.test(CODE) && asks && /\.rotateCipher\s*\(/.test(CODE)) ? true : false;
+  return (!/\.verb\s*\(/.test(CODE) && asks && /\['rotate\.cipher'\]\s*\(/.test(CODE)) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey loads spirit/element/armingButton/script.js itself, through spirit.requireScript', 0.2, function () {
   return (w.required.indexOf('spirit/element/armingButton/script.js') !== -1) ? true : false;
@@ -195,7 +195,7 @@ test.run('after a disarm the next press only arms the button again: two presses 
 test.run('the second press asks the spirit branch\'s rotateCipher once, with no arguments', 0.2, async function () {
   b.fire('click', { preventDefault: function () {} });
   await settle();
-  rot = w.calls.filter(function (c) { return c.name === 'spirit.rotateCipher'; });
+  rot = w.calls.filter(function (c) { return c.name === 'spirit.rotate.cipher'; });
   return (rot.length === 1 && rot[0].args && JSON.stringify(rot[0].args) === '{}') ? true : false;
 }, test.limit.quick);
 test.run('rotateKey says what the node answered: Rotated, the card\'s number, and how many relays it went to', 0.2, function () {

@@ -14,10 +14,10 @@ const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
 const RECORD = 'spirit/app/testicle/job/publishdata/scriptRecord/script.js';
 const OWN = [SUBJECT, 'spirit/testicle/scriptClassify/nodeLoad/script.js', RECORD];
 const TITLE = 'it loads, so it can be classified';
-const NODE = 'spirit/zzClassify/nodeSide/script.js';
-const PAGE = 'spirit/zzClassify/pageSide.js';
-const BROKEN = 'spirit/zzClassify/broken.js';
-const UNHANDED = 'spirit/zzClassify/unhanded.js';
+const NODE = 'spirit/zzclassify/nodeside/script.js';
+const PAGE = 'spirit/zzclassify/pageSide.js';
+const BROKEN = 'spirit/zzclassify/broken.js';
+const UNHANDED = 'spirit/zzclassify/unhanded.js';
 const PLANTED = {};
 PLANTED[NODE] = "'use strict';\nconst os = require('os');\nmodule.exports = { cpus: os.cpus().length, pid: process.pid };\n";
 PLANTED[PAGE] = "'use strict';\nmodule.exports = { title: window.document.title };\n";
@@ -28,7 +28,7 @@ const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
 const TESTICLE = 'spirit.app.testicle';
-const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity, ms: 0, limitMs: 0 }; };
+const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'abc123', suiteHash: 'abc123', severity: a.severity, ms: 0, limitMs: 0 }; };
 const successOf = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 function standInNode() {
   const kept = { set: [], success: [], classify: [], exposed: [], scriptJson: true };
@@ -46,7 +46,7 @@ function standInNode() {
       if (verb === 'testicle.result') { kept.set.push(row()); return send(200, rowOf(msg.args)); }
       if (verb === 'exposed.set') { kept.exposed.push(row()); return send(200, {}); }
       if (verb === 'suite.set') { kept.success.push(row()); return send(200, successOf(msg.args)); }
-      if (verb === 'script.set') { const kind = row(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'zzhash', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }
+      if (verb === 'script.set') { const kind = row(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'abc123', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
   });
@@ -114,16 +114,16 @@ test.run('the script that fails to load is reported not classifyable and told no
   return (reportedOnce(BROKEN, false) && classOf(BROKEN).length === 0) || false;
 }, test.limit.quick);
 
-test.run('the node script\'s members, cpus and pid, are handed to testicle by exposed.set as exact spirit paths: spirit.zzClassify.nodeSide.cpus and spirit.zzClassify.nodeSide.pid, once', 0.8, function () {
+test.run('the node script\'s members, cpus and pid, are handed to testicle by exposed.set as exact spirit paths: spirit.zzclassify.nodeside.cpus and spirit.zzclassify.nodeside.pid, once', 0.8, function () {
   const e = exposedOf(NODE);
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
-  return (!!list && JSON.stringify(list) === JSON.stringify(['spirit.zzClassify.nodeSide.cpus', 'spirit.zzClassify.nodeSide.pid'])) || false;
+  return (!!list && JSON.stringify(list) === JSON.stringify(['spirit.zzclassify.nodeside.cpus', 'spirit.zzclassify.nodeside.pid'])) || false;
 }, test.limit.quick);
 
 test.run('exposed.set is told the script as it was loaded: its name, the hash the node named for that file, and its size in bytes', 0.8, function () {
   const e = exposedOf(NODE);
   const sz = W.tree ? fs.statSync(path.join(W.tree.run, NODE)).size : -1;
-  return (e.length === 1 && e[0].script.name === NODE && e[0].script.hash === 'zzhash' && e[0].script.size === sz) || false;
+  return (e.length === 1 && e[0].script.name === NODE && e[0].script.hash === 'abc123' && e[0].script.size === sz) || false;
 }, test.limit.quick);
 
 test.run('the classifier writes no file: the node script\'s test/<name>.json is as it was planted, spec only, byte for byte', 0.8, function () {

@@ -62,7 +62,7 @@
       box.innerHTML = '<div data-run="all"></div><div data-run="gaps"></div><div data-run="clear"></div>';
       var said = null;
       var all = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('[data-run="all"]'), { icon: '🏃‍♂️', button: 'Run all', press: function () {
-        Promise.resolve(ANSWER['spirit/app/testicle/script.js'].runAll({})).then(function () { if (said) said.textContent = 'every suite is marked, and runs'; }, function (e) { if (said) said.textContent = 'not started: ' + String((e && (e.message || e.code)) || 'refused'); });
+        Promise.resolve(ANSWER['spirit/app/testicle/script.js']['run.all']({})).then(function () { if (said) said.textContent = 'every suite is marked, and runs'; }, function (e) { if (said) said.textContent = 'not started: ' + String((e && (e.message || e.code)) || 'refused'); });
       } });
       all.span.textContent = 'Every suite, fastest of last time first';
       said = document.createElement('span');

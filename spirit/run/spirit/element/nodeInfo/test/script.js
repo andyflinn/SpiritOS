@@ -678,7 +678,7 @@ function rotatePart() {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
-    spy = await c.evaluate('window.spirit.readyPromise.then(function () { var S = window.spirit; window.__rotations = 0; if (!S.nodeFacts) return false; return S.requireScript("spirit/script.js").then(function (N) { if (!N || typeof N.rotateCipher !== "function") return false; N.rotateCipher = function () { window.__rotations += 1; return Promise.resolve({ status: 403, body: { ok: false, error: "refused by the test" } }); }; return "spied"; }); })');
+    spy = await c.evaluate('window.spirit.readyPromise.then(function () { var S = window.spirit; window.__rotations = 0; if (!S.nodeFacts) return false; return S.requireScript("spirit/script.js").then(function (N) { if (!N || typeof N["rotate.cipher"] !== "function") return false; N["rotate.cipher"] = function () { window.__rotations += 1; return Promise.resolve({ status: 403, body: { ok: false, error: "refused by the test" } }); }; return "spied"; }); })');
     return (spy === 'spied') ? true : false;
   }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   const T = function (expr) { return c.evaluate('window.__t.' + expr); };

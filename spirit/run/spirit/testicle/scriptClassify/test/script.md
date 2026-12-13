@@ -8,7 +8,7 @@ The test of `spirit/testicle/scriptClassify/script.js`, the classifier, and of n
 As testicle runs it (`spirit/app/testicle/server/script.js`, launch): a process of its own, its file and the scripts as
 arguments, the run folder its working folder, a message channel, nothing handed, so it boots its own scratch node and
 Chrome. It runs in a lab tree (headLessChrome's `scratchTree`) holding this tree's classifier and four planted scripts
-(`spirit/zzClassify/`): one that needs the node (`require`, `process`), one that needs a page (`window`), one that throws as
+(`spirit/zzclassify/`): one that needs the node (`require`, `process`), one that needs a page (`window`), one that throws as
 it loads anywhere, and one it is not handed. The tree's `spirit/state/environment.json` names a stand-in node this test
 stands up, as `../../testReport/test/script.js` does: it keeps every `testicle.result`, `suite.set`
 and `script.classify`; testicle's interface is read from disc, never asked of the node (goal/G49.41, goal/G49.45). No live node is touched.
@@ -22,7 +22,7 @@ and `script.classify`; testicle's interface is read from disc, never asked of th
   `script.classify` once, node-only and not browser-only.
 - The page script: the same, told browser-only and not node-only.
 - The script that fails to load: its test reported once, at 0.8, failed; told no class.
-- The node script's members, `cpus` and `pid`, are handed to testicle by the verb `exposed.set` (goal/G49.60, box v46) as exact spirit paths, `spirit.zzClassify.nodeSide.cpus` and `spirit.zzClassify.nodeSide.pid`, once, with the script as it was loaded: its name, the hash the node answered `script.set` with, and its size in bytes.
+- The node script's members, `cpus` and `pid`, are handed to testicle by the verb `exposed.set` (goal/G49.60, box v46) as exact spirit paths, `spirit.zzclassify.nodeside.cpus` and `spirit.zzclassify.nodeside.pid`, once, with the script as it was loaded: its name, the hash the node answered `script.set` with, and its size in bytes.
 - The classifier writes no file, whatever the `scriptJson` switch says: the node script's `test/script.json` stays as it was planted, byte for byte. The script that fails to load gets no file and no `exposed.set`, and the page script no `exposed.set`.
 - Nothing is reported, and no class told, for any script it was not handed.
 - The stand-in answers `preferences` with `{preferences: {interactive, scriptJson}}`; with the switch off or on the classifier leaves the script's test json byte for byte as it was, and `exposed.set` is told the list each time it classifies (Andy, goal/G49.60: the classifier hands exposed to the database and nothing else; only publish writes the file).

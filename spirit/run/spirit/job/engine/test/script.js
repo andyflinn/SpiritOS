@@ -158,12 +158,12 @@ test.run('a path climbing out of spirit/app is refused with a code', 0.8, async 
 }, test.limit.slow, { why: 'it asks the node' });
 
 const plantRunApp = function (m) {
-  plant('spirit/app/zzRun/cgi/script.js', m);
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/manifest.json'), JSON.stringify({ icon: 'Z', label: 'zz', intrinsic: false }));
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
-  fs.mkdirSync(path.join(J.run, 'spirit/app/zzRun/client'), { recursive: true });
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzRun/client/script.js'), "'use strict';\nmodule.exports = {};\n");
-  return 'spirit/app/zzRun/cgi/script.js';
+  plant('spirit/app/zzrun/cgi/script.js', m);
+  fs.writeFileSync(path.join(J.run, 'spirit/app/zzrun/manifest.json'), JSON.stringify({ icon: 'Z', label: 'zz', intrinsic: false }));
+  fs.writeFileSync(path.join(J.run, 'spirit/app/zzrun/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  fs.mkdirSync(path.join(J.run, 'spirit/app/zzrun/client'), { recursive: true });
+  fs.writeFileSync(path.join(J.run, 'spirit/app/zzrun/client/script.js'), "'use strict';\nmodule.exports = {};\n");
+  return 'spirit/app/zzrun/cgi/script.js';
 };
 const notIncluded = async function (k, m, args) {
   const a = await call(args);
@@ -172,7 +172,7 @@ const notIncluded = async function (k, m, args) {
 };
 test.run('a cgi app\'s own cgi/script.js is refused, process-not-included', 0.2, async function () {
   const own = plantRunApp(mark('run'));
-  await untilApp(J.node.base, 'zzRun');
+  await untilApp(J.node.base, 'zzrun');
   return notIncluded('run', mark('run'), { command: process.execPath, args: [own] });
 }, test.limit.slow, { why: 'it waits for the app list' });
 test.run('plain node with a cgi app\'s own cgi/script.js is refused, process-not-included', 0.2, async function () {
@@ -227,7 +227,7 @@ test.run('a new app server whose manifest says remote false refuses remote, no-r
   return (r.status >= 400 && !!b && JSON.stringify(b).indexOf('no-remote-support') !== -1) || false;
 }, test.limit.quick);
 test.run('a second script in a cgi app\'s folder is refused with a code', 0.8, async function () {
-  const helper = plant('spirit/app/zzRun/zzHelper.js', mark('helper'));
+  const helper = plant('spirit/app/zzrun/zzhelper.js', mark('helper'));
   RC.helper = await refusedCase("a second script in a cgi app's folder", mark('helper'), { command: process.execPath, args: [helper] });
   return refused('helper');
 }, test.limit.slow, { why: 'it asks the node' });
@@ -240,7 +240,7 @@ test.run('a spirit/server/app/script.js outside this node\'s tree, given before 
   return refused('fakeOutside');
 }, test.limit.slow, { why: 'it asks the node' });
 test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, is refused with a code', 0.8, async function () {
-  const fake = plant('spirit/app/zzRun/spirit/server/app/script.js', mark('fakeInside'));
+  const fake = plant('spirit/app/zzrun/spirit/server/app/script.js', mark('fakeInside'));
   RC.fakeInside = await refusedCase('a spirit/server/app/script.js planted inside an app folder', mark('fakeInside'), { command: process.execPath, args: [fake, ownRunApp()] });
   return refused('fakeInside');
 }, test.limit.slow, { why: 'it asks the node' });
@@ -257,7 +257,7 @@ test.run('a spirit/server/script.js outside this node\'s tree, then --app, then 
   return refused('fakeServerOut');
 }, test.limit.slow, { why: 'it asks the node' });
 test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, is refused with a code', 0.8, async function () {
-  const fake = plant('spirit/app/zzRun/spirit/server/script.js', mark('fakeServerIn'));
+  const fake = plant('spirit/app/zzrun/spirit/server/script.js', mark('fakeServerIn'));
   RC.fakeServerIn = await refusedCase('a spirit/server/script.js planted inside an app folder', mark('fakeServerIn'), { command: process.execPath, args: [fake, '--app', ownRunApp()] });
   return refused('fakeServerIn');
 }, test.limit.slow, { why: 'it asks the node' });
@@ -310,14 +310,14 @@ const PUBLISH = 'const u = process.env.SPIRIT_CALLBACK_URL, id = process.env.SPI
 const WRITES = 'console.log("zzOutLine"); console.error("zzErrLine"); process.stdout.write("zzRawOut\\n"); process.stderr.write("zzRawErr\\n");' + PUBLISH;
 
 test.run('the scratch node\'s DEBUG is switched off', 0.2, async function () {
-  cgiApp('zzNoisy', WRITES);
-  cgiApp('zzLoud', WRITES);
-  cgiApp('zzCrash', 'console.log("zzBeforeCrash"); throw new Error("zzCrashLine");');
-  cgiApp('zzFlood', 'const line = "zzFlood".repeat(1000) + "\\n"; for (let n = 0; n < 3000; n++) process.stdout.write(line);');
+  cgiApp('zznoisy', WRITES);
+  cgiApp('zzloud', WRITES);
+  cgiApp('zzcrash', 'console.log("zzBeforeCrash"); throw new Error("zzCrashLine");');
+  cgiApp('zzflood', 'const line = "zzflood".repeat(1000) + "\\n"; for (let n = 0; n < 3000; n++) process.stdout.write(line);');
   return (await setDebug(false)) ? true : false;
 }, test.limit.quick);
 test.run('a cgi app\'s run that writes to its console starts, its run answering started', 0.2, async function () {
-  J.r1 = await runOf('zzNoisy', 'zzPublishedLine');
+  J.r1 = await runOf('zznoisy', 'zzPublishedLine');
   return (J.r1.answer.status === 200 && !!J.r1.answer.body && J.r1.answer.body.started === true) || false;
 }, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its log' });
 const noisyLog = function () { return !!J.r1 && !!J.r1.job; };
@@ -328,9 +328,9 @@ test.run('with DEBUG off, zzRawErr is not in the job\'s log', 0.2, function () {
 test.run('with DEBUG off, the node\'s own line stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('job created') !== -1 ? true : false; }, test.limit.quick);
 test.run('with DEBUG off, a line the process published stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzPublishedLine') !== -1 ? true : false; }, test.limit.quick);
 test.run('a cgi app\'s run that crashes as it starts is called', 0.2, async function () {
-  J.r2 = await runOf('zzCrash', '');
-  await until(function () { return jobOf(appId('zzCrash')).then(function (j) { return !!j && !!j.data && typeof j.data.exitCode === 'number'; }); }, 5000);
-  J.r2.job = await jobOf(appId('zzCrash'));
+  J.r2 = await runOf('zzcrash', '');
+  await until(function () { return jobOf(appId('zzcrash')).then(function (j) { return !!j && !!j.data && typeof j.data.exitCode === 'number'; }); }, 5000);
+  J.r2.job = await jobOf(appId('zzcrash'));
   J.r2.said = logText(J.r2.job);
   return !!J.r2.job;
 }, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its job to end' });
@@ -347,7 +347,7 @@ test.run('the crashed run\'s job says its non-zero exit code', 0.2, function () 
   return !!j && !!j.data && typeof j.data.exitCode === 'number' && j.data.exitCode !== 0 ? true : false;
 }, test.limit.quick);
 test.run('a cgi app\'s run that floods its console with 3 MB as it starts still answers started: it does not hang', 0.2, async function () {
-  J.r3 = await runOf('zzFlood', '');
+  J.r3 = await runOf('zzflood', '');
   return (J.r3.answer.status === 200 && !!J.r3.answer.body && J.r3.answer.body.started === true) || false;
 }, test.limit.slow, { why: 'it switches a cgi app on and runs it' });
 
@@ -355,7 +355,7 @@ test.run('the scratch node\'s DEBUG is switched on', 0.2, async function () {
   return (await setDebug(true)) ? true : false;
 }, test.limit.quick);
 test.run('a console-writing cgi app\'s run starts with DEBUG on', 0.2, async function () {
-  J.r4 = await runOf('zzLoud', 'zzPublishedLine');
+  J.r4 = await runOf('zzloud', 'zzPublishedLine');
   return (!!J.r4.job && J.r4.answer.status === 200) || false;
 }, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its log' });
 test.run('with DEBUG on, zzOutLine is in the job\'s log', 0.2, function () {
@@ -420,9 +420,9 @@ const NO_RUNS = {};
 const startNotOneShot = function () {
   if (NO_RUNS.started) return;
   NO_RUNS.started = true;
-  NO_RUNS.noData = notOneShot('zzNoData', { script: true, client: false });
-  NO_RUNS.noApi = notOneShot('zzNoApi', { script: false, client: true });
-  NO_RUNS.off = notOneShot('zzOff', { script: true, client: true, on: false });
+  NO_RUNS.noData = notOneShot('zznodata', { script: true, client: false });
+  NO_RUNS.noApi = notOneShot('zznoapi', { script: false, client: true });
+  NO_RUNS.off = notOneShot('zzoff', { script: true, client: true, on: false });
 };
 const notServed = function (k) { return NO[k] ? (NO[k].notServed ? true : false) : false; };
 const scriptNeverRan = function (k) { return NO[k] ? (NO[k].neverRan ? true : false) : false; };
@@ -518,12 +518,12 @@ test.run('a job has no type field any more: the id says what it is', 0.2, functi
 }, test.limit.quick);
 
 test.run('another script, in no app folder, is refused', 0.8, async function () {
-  RT.runApp = plantApp(RT.run, 'zzRun', 4000, true);
-  RT.mountApp = plantApp(RT.run, 'zzMount', 4000, false);
+  RT.runApp = plantApp(RT.run, 'zzrun', 4000, true);
+  RT.mountApp = plantApp(RT.run, 'zzmount', 4000, false);
   fs.mkdirSync(path.join(RT.run, 'scratchScripts'), { recursive: true });
-  fs.writeFileSync(path.join(RT.run, 'scratchScripts', 'zzOther.js'), 'setTimeout(function () {}, 100);\n');
-  await untilApp(RT.node.base, 'zzRun'); await untilApp(RT.node.base, 'zzMount');
-  const other = await rask('spirit.job.create', { command: process.execPath, args: [path.join(RT.run, 'scratchScripts', 'zzOther.js')] });
+  fs.writeFileSync(path.join(RT.run, 'scratchScripts', 'zzother.js'), 'setTimeout(function () {}, 100);\n');
+  await untilApp(RT.node.base, 'zzrun'); await untilApp(RT.node.base, 'zzmount');
+  const other = await rask('spirit.job.create', { command: process.execPath, args: [path.join(RT.run, 'scratchScripts', 'zzother.js')] });
   return other.status >= 400 ? true : false;
 }, test.limit.quick);
 test.run('a face app\'s element/script.js is refused', 0.8, async function () {
@@ -536,7 +536,7 @@ test.run('another command is refused', 0.8, async function () {
 }, test.limit.quick);
 test.run('a cgi app\'s own script is refused, process-not-included, and makes no job of its route', 0.2, async function () {
   const first = await rask('spirit.job.create', { command: process.execPath, args: [RT.runApp] });
-  const g = await rask('spirit.job.get', { key: 'spirit.app.zzRun' });
+  const g = await rask('spirit.job.get', { key: 'spirit.app.zzrun' });
   return (first.status >= 400 && first.status < 500 && !!first.body && first.body.code === 'process-not-included' && !(g.body && g.body.job)) || false;
 }, test.limit.quick);
 test.run('ten starts of a cgi app\'s own script at the same moment: none gets in', 0.2, async function () {
@@ -548,15 +548,15 @@ test.run('every crooked way to a cgi app\'s route is refused', 0.8, async functi
   const run = RT.run;
   const runApp = RT.runApp;
   const app = function (n) { return path.join(run, 'spirit', 'app', n); };
-  fs.writeFileSync(path.join(app('zzRun'), 'other.js'), 'setTimeout(function () {}, 100);\n');
-  fs.mkdirSync(path.join(app('zzBare'), 'cgi'), { recursive: true });
-  fs.writeFileSync(path.join(app('zzBare'), 'cgi', 'script.js'), 'setTimeout(function () {}, 100);\n');
-  const link = path.join(run, 'scratchScripts', 'zzLink.js');
+  fs.writeFileSync(path.join(app('zzrun'), 'other.js'), 'setTimeout(function () {}, 100);\n');
+  fs.mkdirSync(path.join(app('zzbare'), 'cgi'), { recursive: true });
+  fs.writeFileSync(path.join(app('zzbare'), 'cgi', 'script.js'), 'setTimeout(function () {}, 100);\n');
+  const link = path.join(run, 'scratchScripts', 'zzlink.js');
   try { fs.symlinkSync(runApp, link); } catch (e) {  }
   const crooked = [
-    [path.join(app('zzRun'), '..', 'zzMount', 'element', 'script.js')],
-    [path.join(app('zzRun'), 'other.js')],
-    [path.join(app('zzBare'), 'cgi', 'script.js')],
+    [path.join(app('zzrun'), '..', 'zzmount', 'element', 'script.js')],
+    [path.join(app('zzrun'), 'other.js')],
+    [path.join(app('zzbare'), 'cgi', 'script.js')],
     [link],
     [runApp + '/'],
     [],
@@ -575,7 +575,7 @@ test.run('the cgi app\'s own script under another command (/bin/sh) is refused',
 }, test.limit.quick);
 
 test.run('every id that is no route is answered as no job, with nothing found and nothing crashed', 0.2, async function () {
-  const bad = ['..', '../spirit', '__proto__', 'constructor', 'spirit.app.', 'spirit..fs', 'spirit.fs/../..', '', 'job_1', 'spirit.app.zzRun.extra'];
+  const bad = ['..', '../spirit', '__proto__', 'constructor', 'spirit.app.', 'spirit..fs', 'spirit.fs/../..', '', 'job_1', 'spirit.app.zzrun.extra'];
   const crashed = [];
   for (const id of bad) {
     const a = await rask('spirit.job.get', { key: id });
@@ -802,16 +802,16 @@ function mountPart() {
     return { root: root, run: run };
   }
   function plantFake(run) {
-    const dir = path.join(run, 'spirit', 'zzElsewhere', 'zzFake');
+    const dir = path.join(run, 'spirit', 'zzelsewhere', 'zzfake');
     ['client', 'server'].forEach(function (d) { fs.mkdirSync(path.join(dir, d), { recursive: true }); });
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'zzFake', intrinsic: false }));
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'zzfake', intrinsic: false }));
     fs.writeFileSync(path.join(dir, 'server', 'script.js'), [
       "'use strict';",
       "require('../../../script.js');",
       "require('../../../server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});",
       "setInterval(function () { spirit.eventStream.publish({ fake: 'streamed' }); }, 300);",
     ].join('\n') + '\n');
-    fs.writeFileSync(path.join(dir, 'script.js'), "if (typeof window !== 'undefined') window.spirit.requireScript('spirit/zzElsewhere/zzFake/client/script.js'); else require('../../script.js').requireScript('spirit/zzElsewhere/zzFake/client/script.js');\nmodule.exports = { verbs: { ping: {} } };\n");
+    fs.writeFileSync(path.join(dir, 'script.js'), "if (typeof window !== 'undefined') window.spirit.requireScript('spirit/zzelsewhere/zzfake/client/script.js'); else require('../../script.js').requireScript('spirit/zzelsewhere/zzfake/client/script.js');\nmodule.exports = { verbs: { ping: {} } };\n");
     fs.writeFileSync(path.join(dir, 'client', 'script.js'), "module.exports = {};\n");
   }
   async function call(base, verb, args) {
@@ -1226,34 +1226,34 @@ function mountPart() {
     N = await boot(s.run); live.push(N.child);
     return (N.up && await until(function () { return pingOf(N.base).then(function (r) { return answers(r) && Number(r.body.pid) !== cutPid; }); }, 30000)) || false;
   }, test.limit.slow, { why: 'it kills and restarts the node and its server' });
-  const FAKE = 'spirit.zzElsewhere.zzFake';
-  test.run('the app planted at spirit/zzElsewhere/zzFake/ is a row of the app branch under spirit.zzElsewhere.zzFake', 0.2, async function () {
+  const FAKE = 'spirit.zzelsewhere.zzfake';
+  test.run('the app planted at spirit/zzelsewhere/zzfake/ is a row of the app branch under spirit.zzelsewhere.zzfake', 0.2, async function () {
     return (!noNode() && !!(await rowOf(N.base, FAKE))) || false;
   }, test.limit.quick);
   let fakeJob = null;
-  test.run('app.active with the key spirit.zzElsewhere.zzFake starts its server under the job id spirit.zzElsewhere.zzFake', 0.4, async function () {
+  test.run('app.active with the key spirit.zzelsewhere.zzfake starts its server under the job id spirit.zzelsewhere.zzfake', 0.4, async function () {
     if (noNode()) return false;
     await call(N.base, 'spirit.app.active', { key: FAKE, active: true });
     fakeJob = await until(function () { return liveJob(N.base, FAKE); }, 30000);
     return !!fakeJob || false;
   }, test.limit.slow, { why: 'it switches a server on and waits for its job' });
-  test.run('its verb is answered as spirit.zzElsewhere.zzFake.ping', 0.2, async function () {
+  test.run('its verb is answered as spirit.zzelsewhere.zzfake.ping', 0.2, async function () {
     if (noNode()) return false;
     return (await until(function () { return call(N.base, FAKE + '.ping', {}).then(answers); }, 30000)) || false;
   }, test.limit.quick);
-  test.run('what it publishes streams under the job id spirit.zzElsewhere.zzFake', 0.2, async function () {
+  test.run('what it publishes streams under the job id spirit.zzelsewhere.zzfake', 0.2, async function () {
     if (!fakeJob) return false;
     const heard = await until(function () { return jobsOf(N.base).then(function (all) { return all.some(function (j) { return j.id === FAKE && !!j.app && j.app.fake === 'streamed'; }); }); }, 15000);
     return !!heard || false;
   }, test.limit.slow, { why: 'it waits for the server to stream its row' });
-  test.run('nothing of it goes by a name: no job spirit.app.zzFake, and spirit.job.get of zzFake finds none', 0.2, async function () {
+  test.run('nothing of it goes by a name: no job spirit.app.zzfake, and spirit.job.get of zzfake finds none', 0.2, async function () {
     if (!fakeJob) return false;
-    const bare = await call(N.base, 'spirit.job.get', { key: 'zzFake' });
-    return (!(await liveJob(N.base, 'spirit.app.zzFake')) && !(bare.body && bare.body.job)) || false;
+    const bare = await call(N.base, 'spirit.job.get', { key: 'zzfake' });
+    return (!(await liveJob(N.base, 'spirit.app.zzfake')) && !(bare.body && bare.body.job)) || false;
   }, test.limit.slow, { why: "it reads the node's jobs from its stream" });
-  test.run('its switch is kept at spirit/state/zzElsewhere/zzFake/node.json', 0.2, function () {
+  test.run('its switch is kept at spirit/state/zzelsewhere/zzfake/node.json', 0.2, function () {
     if (!s) return false;
-    return (readJson(path.join(s.run, 'spirit', 'state', 'zzElsewhere', 'zzFake', 'node.json')) || {}).active === true || false;
+    return (readJson(path.join(s.run, 'spirit', 'state', 'zzelsewhere', 'zzfake', 'node.json')) || {}).active === true || false;
   }, test.limit.quick);
 
   test.run('deactivated, a restarted node does not start it', 0.2, async function () {

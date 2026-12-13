@@ -49,8 +49,8 @@ test.run('a scratch node of its own comes up with two planted apps, and Chrome o
   chrome = await chromePage(findChrome());
   if (!node.up || chrome.error || !node.root) return false;
   const run = path.join(node.root, 'spirit', 'run');
-  plantCgi(run, 'zzSleep', 'setTimeout(function () {}, 60000);');
-  plantCgi(run, 'zzFail', "Promise.resolve(JOB.fail('zzFail failed on purpose')).then(function () { process.exit(3); }, function () { process.exit(3); });");
+  plantCgi(run, 'zzsleep', 'setTimeout(function () {}, 60000);');
+  plantCgi(run, 'zzfail', "Promise.resolve(JOB.fail('zzfail failed on purpose')).then(function () { process.exit(3); }, function () { process.exit(3); });");
   call = async function (name, args) {
     const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
     const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
@@ -122,43 +122,43 @@ test.run('a click puts the event line into the Extract box, written out as JSON 
   return pretty ? true : false;
 }, test.limit.slow, { why: 'it waits for the Extract box to fill' });
 
-test.run('zzSleep is switched on', 0.2, async function () {
+test.run('zzsleep is switched on', 0.2, async function () {
   if (!call) return false;
-  await until(function () { return call('spirit.app.search', { q: 'zzSleep' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzSleep'; }); }); }, 30000);
-  const on = await call('spirit.app.active', { key: 'spirit.app.zzSleep', active: true });
+  await until(function () { return call('spirit.app.search', { q: 'zzsleep' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzsleep'; }); }); }, 30000);
+  const on = await call('spirit.app.active', { key: 'spirit.app.zzsleep', active: true });
   return on.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it waits for the app list, then switches the app on' });
 test.run('a running cgi app\'s job offers neither Cancel nor Delete', 0.2, async function () {
   if (loaded !== 'loaded') return false;
-  const running = await until(function () { return jobOf('spirit.app.zzSleep').then(function (j) { return !!j && j.status === 'running'; }); }, 10000);
+  const running = await until(function () { return jobOf('spirit.app.zzsleep').then(function (j) { return !!j && j.status === 'running'; }); }, 10000);
   if (!running) return false;
-  await mount('spirit.app.zzSleep');
-  const shown = await until(function () { return text().then(function (t) { return t.indexOf('zzSleep') !== -1 && /running/.test(t); }); }, 10000);
+  await mount('spirit.app.zzsleep');
+  const shown = await until(function () { return text().then(function (t) { return t.indexOf('zzsleep') !== -1 && /running/.test(t); }); }, 10000);
   const b = await buttons();
   return (!!shown && b.indexOf('Cancel') === -1 && b.indexOf('Delete') === -1) ? true : false;
 }, test.limit.long, { why: 'it waits for the job to run and the detail to show it' });
 
-test.run('zzFail is switched on and run', 0.2, async function () {
+test.run('zzfail is switched on and run', 0.2, async function () {
   if (!call) return false;
-  await until(function () { return call('spirit.app.search', { q: 'zzFail' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzFail'; }); }); }, 30000);
-  const on = await call('spirit.app.active', { key: 'spirit.app.zzFail', active: true });
-  await until(function () { return jobOf('spirit.app.zzFail').then(function (j) { return !!j; }); }, 15000);
-  const ran = await call('spirit.app.zzFail.run', {});
+  await until(function () { return call('spirit.app.search', { q: 'zzfail' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzfail'; }); }); }, 30000);
+  const on = await call('spirit.app.active', { key: 'spirit.app.zzfail', active: true });
+  await until(function () { return jobOf('spirit.app.zzfail').then(function (j) { return !!j; }); }, 15000);
+  const ran = await call('spirit.app.zzfail.run', {});
   return on.status === 200 && ran.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it waits for the app list, switches the app on and runs it' });
-test.run('zzFail fails and stays listed', 0.2, async function () {
+test.run('zzfail fails and stays listed', 0.2, async function () {
   if (!call) return false;
-  return (await until(function () { return jobOf('spirit.app.zzFail').then(function (j) { return !!j && j.status === 'failed'; }); }, 10000)) ? true : false;
+  return (await until(function () { return jobOf('spirit.app.zzfail').then(function (j) { return !!j && j.status === 'failed'; }); }, 10000)) ? true : false;
 }, test.limit.slow, { why: 'it waits for the job to fail' });
 test.run('a job that has ended offers Delete and no Cancel', 0.2, async function () {
   if (loaded !== 'loaded') return false;
-  await mount('spirit.app.zzFail');
+  await mount('spirit.app.zzfail');
   return (await until(function () { return buttons().then(function (b) { return b.indexOf('Delete') !== -1 && b.indexOf('Cancel') === -1; }); }, 10000)) ? true : false;
 }, test.limit.slow, { why: 'it waits for the Delete button to show' });
 test.run('Delete deletes the job on the node', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   await press('Delete');
-  return (await until(function () { return jobOf('spirit.app.zzFail').then(function (j) { return !j; }); }, 10000)) ? true : false;
+  return (await until(function () { return jobOf('spirit.app.zzfail').then(function (j) { return !j; }); }, 10000)) ? true : false;
 }, test.limit.slow, { why: 'it waits for the node to delete the job' });
 test.run('after Delete the screen goes with the job, as close is called', 0.2, async function () {
   if (loaded !== 'loaded') return false;
