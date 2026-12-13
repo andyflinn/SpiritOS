@@ -391,7 +391,7 @@ async function main() {
   if (!packets.posts) say('the testicle asks counted 0 posts; published as measured (is the node\'s testicle answering?)');
   let records = { told: { written: 0, left: 0 }, dir: '', files: [] };
   try { records = filedRecords(clone); } catch (e) { say('script records: not filed: ' + ((e && e.message) || e)); }
-  if (!records.notOwner) say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified');
+  if (!records.notOwner) say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified' + (records.told.refused ? ', ' + records.told.refused + ' refused: their spec is not a valid doc' : ''));
   await step(4, 'committing and pushing platform/' + platform + '/');
   const rel = 'platform/' + platform;
   const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');

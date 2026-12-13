@@ -3,6 +3,8 @@ require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 
+const specCut = spirit.requireScript('spirit/app/testicle/job/publishdata/specCut/script.js');
+
 const NOT_COGNITIVE = "NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')";
 
 function sizeOf(run, file) {
@@ -58,6 +60,7 @@ function mergeText(was, parts) {
   if (held === null || typeof held !== 'object' || Array.isArray(held)) held = {};
   const given = parts && typeof parts === 'object' ? parts : {};
   if (given.spec !== undefined) held.spec = given.spec;
+  else if (held.spec === undefined && given.specIfNone) held.spec = given.specIfNone;
   if (given.cognitive !== undefined) held.cognitive = given.cognitive;
   if (given.fact !== undefined) held.fact = Object.assign({}, held.fact && typeof held.fact === 'object' ? held.fact : {}, given.fact);
   spirit.requireScript('spirit/type/object/scriptJson/script.js').isValid(held);
@@ -86,7 +89,9 @@ function writeAll(dbFile, run, out) {
       if (row.reClassify === 1) { told.left += 1; return; }
       const own = db.prepare('SELECT hash FROM script WHERE name = ?').get(row.name);
       if (exposedStale(db, row.name, own ? own.hash : '')) { told.left += 1; return; }
-      if (writeRecord(out, row.name, { fact: factOf(db, row.name, run) }).written) told.written += 1;
+      try {
+        if (writeRecord(out, row.name, { fact: factOf(db, row.name, run), specIfNone: specCut.specFor(run, row.name) }).written) told.written += 1;
+      } catch (e) { told.refused = (told.refused || 0) + 1; }
     });
   } finally { db.close(); }
   return told;
