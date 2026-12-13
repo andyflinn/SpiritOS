@@ -307,7 +307,7 @@
         });
       };
     }
-    ['DEBUG', 'listener', 'remote', 'subscribe', 'unsubscribe'].forEach(function (verb) {
+    ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'].forEach(function (verb) {
       if (out[verb]) return;
       out[verb] = function (args) {
         var a = args || {};

@@ -1103,7 +1103,7 @@ function ownPart() {
 
 function sharedVerbsPart() {
   const { spawn } = require('child_process');
-  const FIVE = ['DEBUG', 'listener', 'remote', 'subscribe', 'unsubscribe'];
+  const FIVE = ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'];
   const made = [];
   const kids = [];
   test.after(function () {
@@ -1188,7 +1188,7 @@ function sharedVerbsPart() {
     const run = start('zzshared');
     await answered(run, { go: {} });
     const got = await ask(run, { DEBUG: { on: 'yes' } });
-    const said = LOADER.checkArgs(idOf('zzshared') + '.DEBUG', rule, { on: 'yes' });
+    const said = LOADER.checkArgs(idOf('zzshared') + '.debug', rule, { on: 'yes' });
     return !!said && got.status === 400 && !!got.body && got.body.error === said.message;
   }, test.limit.slow, { why: 'it starts a planted app server' });
   test.run('the spirit object refuses a wrong argument to listener, remote and subscribe in the words of spirit/server/app/verbs', 0.6, function () {

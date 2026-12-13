@@ -203,9 +203,9 @@ function shape(v) {
 
 
 function withDebug(verbs) {
-  if (Object.prototype.hasOwnProperty.call(verbs, 'DEBUG')) return verbs;
+  if (Object.prototype.hasOwnProperty.call(verbs, 'debug')) return verbs;
   const all = Object.assign({}, verbs);
-  all.DEBUG = {
+  all.debug = {
     handler: function (a) {
       const was = spirit.debugLog();
       const now = spirit.debugLog(typeof a.on === 'boolean' ? a.on : undefined);
@@ -779,7 +779,7 @@ function withRemote(verbs, name) {
 }
 function gateRemote(verb, args, caller) {
   if (cgiRun && verb !== 'listener' && clientMode() && !sibling.asking && caller && caller.owner === true) sibling.asking = Promise.resolve(listenToSibling()).then(null, function () {  });
-  if (!clientMode() || verb === 'remote' || verb === 'DEBUG') return null;
+  if (!clientMode() || verb === 'remote' || verb === 'debug') return null;
   const key = String((caller && caller.key) || '');
   if (caller && caller.owner === true) {
     return onePerPeer(remote.current, function () {

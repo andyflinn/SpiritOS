@@ -57,7 +57,7 @@ test.run('every rule is one of spirit.js\'s standard rules, a trailing question 
 }, test.limit.quick);
 test.run('DEBUG is appServer\'s verb and is not listed', 0.2, function () {
   if (!W.api) return false;
-  return W.names.indexOf('DEBUG') === -1 || false;
+  return W.names.indexOf('debug') === -1 || false;
 }, test.limit.quick);
 
 test.run('each verb listed is a handler of desk.js', 0.2, function () {

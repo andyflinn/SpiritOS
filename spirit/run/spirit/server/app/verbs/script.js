@@ -1,4 +1,4 @@
 'use strict';
 module.exports = {
-  verbs: ['DEBUG', 'listener', 'remote', 'subscribe', 'unsubscribe'],
+  verbs: ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'],
 };

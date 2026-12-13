@@ -107,13 +107,13 @@ test.run('once its app is activated, the server answers', 0.2, async function ()
 
 test.run('with DEBUG switched on, the server\'s job data says debug true', 0.2, async function () {
   if (!nodeUp()) return false;
-  await call(N.base, ID + '.DEBUG', { on: true });
+  await call(N.base, ID + '.debug', { on: true });
   const j1 = await jobOf(N.base, ID);
   return !!j1 && j1.data && j1.data.debug === true ? true : false;
 }, test.limit.slow, { why: 'it reads the job stream of the node' });
 test.run('with DEBUG switched off, the server\'s job data says debug false', 0.2, async function () {
   if (!nodeUp()) return false;
-  await call(N.base, ID + '.DEBUG', { on: false });
+  await call(N.base, ID + '.debug', { on: false });
   const j2 = await jobOf(N.base, ID);
   return !!j2 && j2.data && j2.data.debug === false ? true : false;
 }, test.limit.slow, { why: 'it reads the job stream of the node' });
@@ -127,7 +127,7 @@ test.run('the job\'s data keeps debug false past the server\'s next call', 0.2, 
 
 test.run('with DEBUG switched on, node.json says debug true', 0.2, async function () {
   if (!nodeUp()) return false;
-  await call(N.base, ID + '.DEBUG', { on: true });
+  await call(N.base, ID + '.debug', { on: true });
   return (await until(function () { return Promise.resolve(nodeJson().debug === true); }, 8000)) ? true : false;
 }, test.limit.quick);
 test.run('the server, killed, comes back', 0.2, async function () {
@@ -140,7 +140,7 @@ test.run('the server, killed, comes back', 0.2, async function () {
 }, test.limit.slow, { why: 'it kills the server and waits for it back' });
 test.run('the server comes back with DEBUG on, as kept', 0.2, async function () {
   if (!nodeUp()) return false;
-  return (((await call(N.base, ID + '.DEBUG', {})).body) || {}).debug === true ? true : false;
+  return (((await call(N.base, ID + '.debug', {})).body) || {}).debug === true ? true : false;
 }, test.limit.quick);
 test.run('the server starts with DEBUG on after the node restarts too', 0.2, async function () {
   if (!nodeUp()) return false;
@@ -148,11 +148,11 @@ test.run('the server starts with DEBUG on after the node restarts too', 0.2, asy
   N = await boot(s.run); live.push(N.child);
   if (!N.up) return false;
   await until(function () { return call(N.base, ID + '.pid').then(function (r) { return r.status === 200; }); }, 30000);
-  return (((await call(N.base, ID + '.DEBUG', {})).body) || {}).debug === true ? true : false;
+  return (((await call(N.base, ID + '.debug', {})).body) || {}).debug === true ? true : false;
 }, test.limit.slow, { why: 'it restarts the node and waits for the server' });
 test.run('with DEBUG switched off, node.json says debug false', 0.2, async function () {
   if (!nodeUp()) return false;
-  await call(N.base, ID + '.DEBUG', { on: false });
+  await call(N.base, ID + '.debug', { on: false });
   return (await until(function () { return Promise.resolve(nodeJson().debug === false); }, 8000)) ? true : false;
 }, test.limit.quick);
 
@@ -203,7 +203,7 @@ test.run('the row has one button to press', 0.2, async function () {
 test.run('once the button is pressed, the server\'s DEBUG verb says true', 0.2, async function () {
   if (loaded !== true) return false;
   await pressIn(ID);
-  return (await until(function () { return call(N.base, ID + '.DEBUG', {}).then(function (r) { return !!r.body && r.body.debug === true; }); }, 8000)) ? true : false;
+  return (await until(function () { return call(N.base, ID + '.debug', {}).then(function (r) { return !!r.body && r.body.debug === true; }); }, 8000)) ? true : false;
 }, test.limit.quick);
 test.run('the row then says turn off DEBUG Zz Debug', 0.2, async function () {
   if (loaded !== true) return false;
@@ -211,7 +211,7 @@ test.run('the row then says turn off DEBUG Zz Debug', 0.2, async function () {
 }, test.limit.quick);
 test.run('with DEBUG switched off elsewhere, the page follows with no reload and says turn on DEBUG again', 0.2, async function () {
   if (loaded !== true) return false;
-  await call(N.base, ID + '.DEBUG', { on: false });
+  await call(N.base, ID + '.debug', { on: false });
   return (await until(function () { return view(ID).then(function (v) { return !!v && /turn on DEBUG/i.test(v.text); }); }, 8000)) ? true : false;
 }, test.limit.quick);
 

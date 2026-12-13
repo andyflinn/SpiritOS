@@ -220,7 +220,7 @@ test.run('a scratch node with the agent holds two providers with models, and the
   const at = 'http://127.0.0.1:' + R.server.address().port;
   R.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
   if (!R.node || !R.node.up) return false;
-  await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.DEBUG', {})); }, 30000);
+  await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.debug', {})); }, 30000);
   const a = await rCall('spirit.provider.add', { icon: '🅰', label: 'Aprov', url: at + '/a/v1' });
   const b = await rCall('spirit.provider.add', { icon: '🅱', label: 'Bprov', url: at + '/b/v1' });
   await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });

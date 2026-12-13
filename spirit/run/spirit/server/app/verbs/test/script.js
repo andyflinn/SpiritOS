@@ -7,7 +7,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const DIR = 'spirit/server/app/verbs';
-const FIVE = ['DEBUG', 'listener', 'remote', 'subscribe', 'unsubscribe'];
+const FIVE = ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'];
 const at = function (rel) { return path.join(RUN, DIR, rel); };
 function listed() { try { return require(at('script.js')).verbs; } catch (e) { return null; } }
 function described(v) { try { return JSON.parse(fs.readFileSync(at(v + '.json'), 'utf8')); } catch (e) { return null; } }
@@ -33,7 +33,7 @@ test.run('each of the five has its <verb>.json, its request and its reply descri
   });
 }, test.limit.quick);
 test.run('DEBUG takes nothing or on, a true or false', 0.4, function () {
-  return takes('DEBUG', {}) && takes('DEBUG', { on: true }) && refuses('DEBUG', { on: 'yes' }) && refuses('DEBUG', { zz: 1 });
+  return takes('debug', {}) && takes('debug', { on: true }) && refuses('debug', { on: 'yes' }) && refuses('debug', { zz: 1 });
 }, test.limit.quick);
 test.run('listener takes json, a JSON string, and requires it', 0.4, function () {
   return takes('listener', { json: '[]' }) && refuses('listener', {}) && refuses('listener', { json: 5 });

@@ -121,7 +121,7 @@ if (withScript.length) {
 
 const judged = handed ? SERVER_APPS.filter(function (d) { return d === handedApp; }) : SERVER_APPS;
 const SHARED_VERBS = 'spirit/server/app/verbs/script.js';
-const FIVE = ['DEBUG', 'listener', 'subscribe', 'unsubscribe', 'remote'];
+const FIVE = ['debug', 'listener', 'subscribe', 'unsubscribe', 'remote'];
 const PAST_THE_SERVER = [/\beventStream\s*\.\s*publish\b/, /spirit\/job\/processJob\/script\.js/];
 const nodeSide = function (d) {
   return tracked.filter(function (f) { return f.indexOf(d + '/') === 0 && /\.js$/.test(f) && !underTest(f) && !/^(element|client)\//.test(f.slice(d.length + 1)) && has(f); });
@@ -362,7 +362,7 @@ if (onNode.length || relayHere.length) {
     if (!branch) return false;
     const declared = Object.keys(verbsOf(b));
     const offered = branch;
-    const decided = ['DEBUG', 'remote', 'listener', 'subscribe', 'unsubscribe'];
+    const decided = ['debug', 'remote', 'listener', 'subscribe', 'unsubscribe'];
     const extra = offered.filter(function (v) { return declared.indexOf(v) === -1 && decided.indexOf(v) === -1; });
     const missing = declared.filter(function (v) { return offered.indexOf(v) === -1; });
     return (!extra.length && !missing.length) ? true : false;

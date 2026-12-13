@@ -246,7 +246,7 @@ test.run('a scratch node comes up with the agent on and two pairings of a stand-
   const at = 'http://127.0.0.1:' + STAND.server.address().port;
   N.node = await scratchNode({ servers: ['spirit.app.agent'] });
   if (!N.node || !N.node.up) return false;
-  const up = await until(async function () { return ok(await agent('DEBUG', {})); }, 30000);
+  const up = await until(async function () { return ok(await agent('debug', {})); }, 30000);
   const p = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zalpha', url: at + '/v1' }));
   const q = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zbeta', url: at + '/other/v1' }));
   N.p = p; N.q = q;
@@ -255,7 +255,7 @@ test.run('a scratch node comes up with the agent on and two pairings of a stand-
   return (!!up && N.one !== '' && N.other !== '') || false;
 }, test.limit.slow, { why: 'a node and the agent server are started' });
 test.run('the agent answers no provider verb any more', 0.2, async function () {
-  const up = ok(await agent('DEBUG', {}));
+  const up = ok(await agent('debug', {}));
   return (up && refused(await agent('provider.search', { text: '' }))) || false;
 }, test.limit.quick);
 test.run('fill of a picked provider adds its models alone, and answers added, removed and no failure', 0.2, async function () {
@@ -394,7 +394,7 @@ test.run('an agent table made before task gets the column at start, its rows kep
   if (columns(db).indexOf('task') !== -1) db.exec('ALTER TABLE "model" DROP COLUMN task');
   db.close();
   await N.node.start();
-  await until(async function () { return ok(await agent('DEBUG', {})); }, 30000);
+  await until(async function () { return ok(await agent('debug', {})); }, 30000);
   const is = await models();
   db = new DatabaseSync(file, { readOnly: true });
   const has = columns(db).indexOf('task') !== -1;
@@ -473,7 +473,7 @@ const asOld = async function (change) {
   const db = new DatabaseSync(file);
   try { change(db); } finally { db.close(); }
   await N.node.start();
-  return until(async function () { return ok(await agent('DEBUG', {})); }, 30000);
+  return until(async function () { return ok(await agent('debug', {})); }, 30000);
 };
 test.run('an agent model table made before useProbability gets the column at start, its rows kept, at 0', 0.2, async function () {
   const id = idOf(await agent('model.add', { label: 'zz-old-model', useProbability: 0.5 }));

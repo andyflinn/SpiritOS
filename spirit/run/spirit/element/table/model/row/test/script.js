@@ -170,7 +170,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await new Promise(function (r) { B.server.listen(0, '127.0.0.1', r); });
     B.node = await scratchNode({ servers: ['spirit.app.agent'] });
     if (!B.node || !B.node.up) return false;
-    await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
+    await until(async function () { return !!(await call('spirit.app.agent.debug', {})); }, 30000);
     const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });
     await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
     await call('spirit.app.agent.model.fill', {});

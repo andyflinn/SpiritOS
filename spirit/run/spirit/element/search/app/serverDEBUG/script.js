@@ -30,7 +30,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function on() { var j = job(); return j ? !!(j.data && j.data.debug === true) : asked === true; }
     function press() {
       var want = !on();
-      return Promise.resolve(bound()).then(function (fam) { return fam.DEBUG({ on: want }); }).then(null, function () {  });
+      return Promise.resolve(bound()).then(function (fam) { return fam.debug({ on: want }); }).then(null, function () {  });
     }
     var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host, { on: false, words: '', press: press });
     t.root.hidden = true;
@@ -59,7 +59,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       serves = !!(r && r.nodeMount === true);
       paint();
       if (!serves || was) return;
-      Promise.resolve(bound()).then(function (fam) { return fam.DEBUG({}); }).then(function (got) {
+      Promise.resolve(bound()).then(function (fam) { return fam.debug({}); }).then(function (got) {
         if (!job()) asked = !!(got && got.debug === true);
         paint();
       }, function () {  });

@@ -43,7 +43,7 @@ async function liveJob(base) {
   return rows.map(function (r) { return r.body && r.body.job; }).filter(function (j) { return !!j && j.kind === 'server' && j.module === MODULE && (j.status === 'running' || j.status === 'pending'); })[0] || null;
 }
 function answers(r) { return r.status === 200 && !!r.body && typeof r.body.debug === 'boolean'; }
-function serverUp(base) { return until(function () { return call(base, MODULE + '.DEBUG', {}).then(answers); }, 30000); }
+function serverUp(base) { return until(function () { return call(base, MODULE + '.debug', {}).then(answers); }, 30000); }
 function filesUnder(dir) {
   const out = [];
   (function walk(d) { (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []).forEach(function (e) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else out.push(p); }); }(dir));
@@ -107,7 +107,7 @@ function filesUnder(dir) {
   }, test.limit.quick);
   test.run('before the agent is activated, its verbs are not answered', 0.2, async function () {
     if (STOP) return false;
-    return (!answers(await call(N.base, MODULE + '.DEBUG', {}))) ? true : false;
+    return (!answers(await call(N.base, MODULE + '.debug', {}))) ? true : false;
   }, test.limit.quick);
   test.run('the agent\'s row is in the appSelector\'s pane', 0.2, async function () {
     if (STOP) return false;
@@ -134,7 +134,7 @@ function filesUnder(dir) {
   }, test.limit.quick);
   test.run('its server runs as a live job under the agent app\'s id', 0.2, async function () {
     if (STOP) return false;
-    if (!answers(await call(N.base, MODULE + '.DEBUG', {}))) { STOP = true; return false; }
+    if (!answers(await call(N.base, MODULE + '.debug', {}))) { STOP = true; return false; }
     return (!!(await liveJob(N.base))) ? true : false;
   }, test.limit.quick);
   test.run('its rows are kept in spirit/state/app/agent/data/', 0.2, async function () {
@@ -203,7 +203,7 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
   test.run('pressing the DEBUG row turns the agent\'s DEBUG on', 0.2, async function () {
     if (STOP) return false;
     await c.evaluate('(function () { var rows = Array.prototype.slice.call(document.querySelectorAll("#zzBox .shell-row-form")).filter(function (r) { return /\bDEBUG/.test(String(r.innerText || "")); }); if (rows[0]) rows[0].querySelector("button").click(); return 1; }())');
-    return (await until(function () { return call(N.base, MODULE + '.DEBUG', {}).then(function (r) { return !!r.body && r.body.debug === true; }); }, 8000)) ? true : false;
+    return (await until(function () { return call(N.base, MODULE + '.debug', {}).then(function (r) { return !!r.body && r.body.debug === true; }); }, 8000)) ? true : false;
   }, test.limit.quick);
   test.run('the node keeps the agent\'s DEBUG in spirit/state/app/agent/node.json', 0.2, async function () {
     if (STOP) return false;
@@ -248,7 +248,7 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
   }, test.limit.quick);
   test.run('once the agent is deactivated, its verbs are not answered', 0.2, async function () {
     if (STOP) return false;
-    return (!answers(await call(N.base, MODULE + '.DEBUG', {}))) ? true : false;
+    return (!answers(await call(N.base, MODULE + '.debug', {}))) ? true : false;
   }, test.limit.quick);
   test.run('the deactivated agent\'s row stays in the pane', 0.2, async function () {
     if (STOP) return false;

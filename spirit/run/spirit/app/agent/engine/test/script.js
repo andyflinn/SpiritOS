@@ -66,7 +66,7 @@ test.run('the agent server starts and answers on its pipe', 0.2, async function 
   kid.stderr.resume();
   for (let i = 0; i < 60; i++) {
     await sleep(150);
-    const r = await ask('DEBUG', {});
+    const r = await ask('debug', {});
     if (r.status === 200 && r.body && r.body.ok !== false) { X.up = true; break; }
   }
   X.db = path.join(state, 'agent.db');
@@ -84,13 +84,13 @@ test.run('a debug call of the agent\'s own, turning debug on, is no verb any mor
 }, test.limit.quick);
 test.run('appServer\'s DEBUG switches the agent, as for any server', 0.2, async function () {
   if (!X.up) return false;
-  const d1 = await ask('DEBUG', { on: true });
+  const d1 = await ask('debug', { on: true });
   return d1.status === 200 && d1.body && d1.body.debug === true ? true : false;
 }, test.limit.quick);
 test.run('no config.json is written in the agent\'s state folder', 0.2, async function () {
   if (!X.up) return false;
   const verdict = !fs.existsSync(path.join(X.state, 'config.json')) ? true : false;
-  await ask('DEBUG', { on: false });
+  await ask('debug', { on: false });
   return verdict;
 }, test.limit.quick);
 
@@ -155,7 +155,7 @@ test.run('the grant table\'s folder spirit/app/agent/table/grant is gone', 0.2, 
 }, test.limit.quick);
 test.run('the server serves a verb for each action of each table', 0.2, async function () {
   if (!X.up) return false;
-  const served = (await ask('DEBUG', {})).status === 200;
+  const served = (await ask('debug', {})).status === 200;
   const answers = [];
   for (const v of ACTIONS) answers.push(await ask(v, {}));
   return served && answers.every(function (a) { return !(a.body && a.body.code === 'no-such-verb') && !/no.such.verb|unknown verb/i.test(short(a)); }) ? true : false;
@@ -224,7 +224,7 @@ test.run('deleting a persona removes its row', 0.2, async function () {
 }, test.limit.quick);
 test.run('the server serves no verb persona, model or job any more, whatever op it is handed', 0.2, async function () {
   if (!X.up) return false;
-  const served = (await ask('DEBUG', {})).status === 200;
+  const served = (await ask('debug', {})).status === 200;
   const answers = [];
   for (const t of GONE) answers.push(await ask(t, { op: 'search', text: '' }));
   if (R.look2) R.look2.close();

@@ -142,7 +142,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await new Promise(function (r) { B.server.listen(0, '127.0.0.1', r); });
     B.node = await scratchNode({ servers: ['spirit.app.agent'] });
     if (!B.node || !B.node.up) return false;
-    await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
+    await until(async function () { return !!(await call('spirit.app.agent.debug', {})); }, 30000);
     const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });
     await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
     await call('spirit.app.agent.model.fill', {});
@@ -233,7 +233,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const at = 'http://127.0.0.1:' + R.server.address().port;
     R.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
     if (!R.node || !R.node.up) return false;
-    await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.DEBUG', {})); }, 30000);
+    await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.debug', {})); }, 30000);
     const a = await rCall('spirit.provider.add', { icon: '🅰', label: 'Aprov', url: at + '/a/v1' });
     const b = await rCall('spirit.provider.add', { icon: '🅱', label: 'Bprov', url: at + '/b/v1' });
     await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });

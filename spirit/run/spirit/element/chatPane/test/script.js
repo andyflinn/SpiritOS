@@ -182,7 +182,7 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   const at = 'http://127.0.0.1:' + STAND.server.address().port;
   N.node = await scratchNode({ servers: ['spirit.app.agent'] });
   if (!N.node || !N.node.up) return false;
-  await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
+  await until(async function () { return !!(await call('spirit.app.agent.debug', {})); }, 30000);
   const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: at + '/v1' });
   const q = await call('spirit.provider.add', { icon: '🦙', label: 'other', url: at + '/other/v1' });
   await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
