@@ -30,9 +30,9 @@ test.run('isValid throws an error for "", ".", ".a", "a.", "a..b", "a b", "a/b",
   if (!T) return false;
   return ['', '.', '.a', 'a.', 'a..b', 'a b', 'a/b', 'a:b', 'a.b.', 5, null, undefined, {}].every(throws) || false;
 }, test.limit.quick);
-test.run('isValid throws for a capital in any step: "A", "app.Desk", "openaiChat", "spirit.publishData"', 0.4, function () {
+test.run('isValid throws for a capital in any step: "A", "app.Desk", "faceState", "spirit.scriptJson"', 0.4, function () {
   if (!T) return false;
-  return ['A', 'app.Desk', 'openaiChat', 'spirit.publishData'].every(throws) || false;
+  return ['A', 'app.Desk', 'faceState', 'spirit.scriptJson'].every(throws) || false;
 }, test.limit.quick);
 test.run('isValid throws for a digit, a dash or an underscore in any step: "lab1", "a.1", "bring-back", "a_b", "v2.x"', 0.4, function () {
   if (!T) return false;

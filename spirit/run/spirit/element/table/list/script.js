@@ -70,7 +70,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   function providerNarrowing() {
     var P = ANSWER['spirit/element/search/provider/script.js'];
     if (!P || typeof P.create !== 'function') return null;
-    var element = P.create(document.createElement('span'), { ofApi: 'spirit/api/openaiChat', placeholder: 'all providers', all: 'all providers' });
+    var element = P.create(document.createElement('span'), { ofApi: 'spirit/api/openaichat', placeholder: 'all providers', all: 'all providers' });
     var byOffer = {};
     var ofProvider = null;
     var searched = null;

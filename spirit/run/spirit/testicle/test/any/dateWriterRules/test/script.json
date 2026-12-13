@@ -50,7 +50,7 @@
               "sentence": "The doc says no script may call toISOString/toUTCString outside the list, but the 'writers allowed' part is never verified by test for the rule against the other three writers or time script. Only cgi is planted.",
               "severity": 0.3,
               "confidence": 0.4,
-              "quote": "'spirit/app/publishData/cgi/script.js'"
+              "quote": "'spirit/app/publishdata/cgi/script.js'"
             },
             {
               "sentence": "The first test 'there are production scripts to judge' is undocumented and untested. It also always returns true or false and has an unused assignment (`all = all || callers()`).",

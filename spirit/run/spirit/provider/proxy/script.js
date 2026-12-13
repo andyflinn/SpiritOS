@@ -20,7 +20,7 @@ function asked(url, ask, headers) {
   });
 }
 
-const CODES = ['spirit/api/openaiChat/proxy/script.js'].map(function (p) { return spirit.requireScript(p); });
+const CODES = ['spirit/api/openaichat/proxy/script.js'].map(function (p) { return spirit.requireScript(p); });
 function codeOf(api) { return CODES.filter(function (c) { return c.api === api; })[0]; }
 
 const PLUGINS = ['spirit/provider/plugin/anthropic/script.js'].map(function (p) { return spirit.requireScript(p); });

@@ -65,7 +65,7 @@
               "quote": "details: openOne,"
             },
             {
-              "sentence": "The default api of API ('spirit/api/openaiChat') applied when ofApi is unset in pane mode is undocumented and untested.",
+              "sentence": "The default api of API ('spirit/api/openaichat') applied when ofApi is unset in pane mode is undocumented and untested.",
               "severity": 0.5,
               "confidence": 0.65,
               "quote": "var api = String(o.ofApi || API);"

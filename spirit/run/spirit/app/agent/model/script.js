@@ -3,10 +3,10 @@ require('../../../script.js');
 
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 
-const API = 'spirit/api/openaiChat';
+const API = 'spirit/api/openaichat';
 const OFFER = spirit.requireScript('spirit/provider/offer/script.js');
 const PROVIDER = spirit.requireScript('spirit/provider/script.js');
-const CHAT = spirit.requireScript('spirit/api/openaiChat/script.js');
+const CHAT = spirit.requireScript('spirit/api/openaichat/script.js');
 const LIST_WAIT_MS = 8000;
 
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }

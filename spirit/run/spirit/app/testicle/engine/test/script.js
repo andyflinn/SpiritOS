@@ -1651,7 +1651,7 @@ test.run('while labsHeld is true testicle in auto starts nothing by itself, and 
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (quiet && !!ran) || false;
 }, test.limit.slow, { why: 'it holds the lab nodes in auto, changes a script, waits, lets go and waits for the run' });
-test.run('labsHeld is false again at every start of the node: a publishData that died holding the lab nodes cannot hold testicle for good', 0.9, async function () {
+test.run('labsHeld is false again at every start of the node: a publishdata that died holding the lab nodes cannot hold testicle for good', 0.9, async function () {
   if (!s) return false;
   const h = await hold(true);
   if (h.status !== 200) return false;

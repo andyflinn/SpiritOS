@@ -191,7 +191,7 @@ test.run('a scratch node with the agent and the desk on, and a model of each of 
   const offers = {};
   for (let i = 0; i < pairings.length; i++) {
     const p = await door('spirit.provider.add', { icon: '🦙', label: pairings[i][0], url: pairings[i][1], refuseMultipleRequests: pairings[i][2] });
-    const o = await door('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p.body.id, icon: '🅰', label: pairings[i][0], default: i === 0 });
+    const o = await door('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p.body.id, icon: '🅰', label: pairings[i][0], default: i === 0 });
     offers[pairings[i][0]] = o.body.id;
   }
   await door('spirit.app.agent.model.fill', {});
@@ -535,8 +535,8 @@ test.run('json absent or false, the request carries no response_format', 0.6, as
   const y = completions('jsonmodefalse');
   return (!!a && !!b && x.length === 1 && y.length === 1 && !('response_format' in x[0].body) && !('response_format' in y[0].body)) || false;
 }, test.limit.slow, { why: 'two calls go out and back' });
-test.run('the openaiChat complete verb declares response_format in its body', 0.6, function () {
-  const body = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', 'api', 'openaiChat', 'complete.json'), 'utf8')).request.body;
+test.run('the openaichat complete verb declares response_format in its body', 0.6, function () {
+  const body = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', 'api', 'openaichat', 'complete.json'), 'utf8')).request.body;
   return ('response_format' in body) || false;
 }, test.limit.quick);
 test.run('json true, a reply wrapped in a code fence that holds a JSON object is taken, as the model gave it', 0.5, async function () {

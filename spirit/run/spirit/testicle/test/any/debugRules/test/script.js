@@ -31,7 +31,7 @@ plant('clean', 'spirit/run/spirit/zzApp/script.js', CLEAN);
 plant('clean', 'spirit/run/spirit/zzApp/test/script.js', "const page = '/spirit/element/zz/page.html';\n");
 plant('folder', 'spirit/run/spirit/DEBUG/script.js', CLEAN);
 plant('names', 'spirit/run/spirit/zzApp/script.js', "const D = require('x').requireScript('spirit/DEBUG/script.js');\n");
-plant('route', 'spirit/run/spirit/zzApp/test/script.js', "const url = base + '/DEBUG/spirit/element/zz/headLessBrowser.html';\n");
+plant('route', 'spirit/run/spirit/zzApp/test/script.js', "const url = base + '/DEBUG/spirit/element/zz/headlessbrowser.html';\n");
 plant('routePage', 'spirit/run/spirit/zzApp/page.html', "<script src=\"/DEBUG/x.js\"></script>\n");
 plant('rule', 'spirit/run/spirit/testicle/test/any/debugRules/script.js', "const GONE = 'spirit/DEBUG/';\n");
 plant('rule', 'spirit/run/spirit/testicle/test/any/debugRules/test/script.js', "const url = '/DEBUG/x';\n");

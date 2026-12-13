@@ -749,7 +749,7 @@ test.run('a node with agent and desk, the review job file, and an item with a bo
   if (!W.node || !W.node.up) return false;
   await NODE.until(async function () { return !!(await door('spirit.app.agent.model.search', {})).items && !!(await door('spirit.app.desk.items.search', { text: '' })).items; }, 40000);
   const p = await door('spirit.provider.add', { icon: '🦙', label: 'local-rev', url: 'http://127.0.0.1:' + W.server.address().port + '/v1' });
-  await door('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p.id, icon: '🅰', label: 'one', default: true });
+  await door('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p.id, icon: '🅰', label: 'one', default: true });
   await door('spirit.app.agent.model.fill', {});
   const found = await door('spirit.app.agent.model.search', { text: 'm-rev' });
   const model = ((found.items || [])[0] || {}).key;

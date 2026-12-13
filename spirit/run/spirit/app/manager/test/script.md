@@ -63,7 +63,7 @@ contact, file, grants, info, introSpector, job, media, monitor, starter and text
 
 ## The one-shots as cgi apps with a verb run (goal/G49.32)
 
-The box: the remaining one-shot jobs, publishData, pullOrigin and pushOrigin, *"become cgi apps with a verb run"*; *"the old run kind
+The box: the remaining one-shot jobs, publishdata, pullorigin and pushorigin, *"become cgi apps with a verb run"*; *"the old run kind
 goes"*. For each:
 
 - its `manifest.json` is its identity of before alone; no `<app>.json` or `<app>.js` is left;
@@ -72,7 +72,7 @@ goes"*. For each:
 - its `client/script.js` is a branch with no reads;
 - the node takes `app.active` for it, and its row says `cgi` with no `run` and no `runOnly` (goal/G43.21's refusal goes).
 
-And: pullOrigin's and pushOrigin's work stands in `engine/script.js`; the push in `spirit/git/push/script.js`, called by
-pushOrigin's engine and publishData's cgi script, so no production file outside pushOrigin names it; publishData's agentReadme and
+And: pullorigin's and pushorigin's work stands in `engine/script.js`; the push in `spirit/git/push/script.js`, called by
+pushorigin's engine and publishdata's cgi script, so no production file outside pushorigin names it; publishdata's agentReadme and
 measure each `<script>/script.js`; the tests moved with their scripts; and the job engine, the app manager, the app list, the
 monitor task and appFacts read no `node.run` and no `runOnly`.

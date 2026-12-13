@@ -1904,7 +1904,7 @@ test.run('fs delete, fs save and job delete say they answer nothing, an empty re
   return nothing.length === 3 || false;
 }, test.limit.quick);
 test.run('the open fields found today are shaped: no verb file says the payload type, so none but publish and subscribe holds it', 0.2, function () {
-  const names = ['api/openaiChat/complete.json', 'app/agent/job.run.json', 'app/chat/line.receive.json', 'app/chat/line.write.json', 'debug.json', 'job/cancel.json', 'job/create.json', 'job/get.json', 'net/fetch.json', 'provider/add.json', 'provider/offer/add.json', 'provider/offer/get.json', 'provider/offer/set.json', 'provider/set.json', 'relay/faceCall.json'];
+  const names = ['api/openaichat/complete.json', 'app/agent/job.run.json', 'app/chat/line.receive.json', 'app/chat/line.write.json', 'debug.json', 'job/cancel.json', 'job/create.json', 'job/get.json', 'net/fetch.json', 'provider/add.json', 'provider/offer/add.json', 'provider/offer/get.json', 'provider/offer/set.json', 'provider/set.json', 'relay/faceCall.json'];
   const still = names.filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return !v || holdsOpen(v.j.request) || holdsOpen(v.j.reply); });
   return !still.length || false;
 }, test.limit.quick);
@@ -1947,8 +1947,8 @@ test.run('relay faceCall\'s request is the string type sealed, the sealed bytes 
   const r = fieldOf('relay/faceCall.json', 'request', 'request');
   return r === 'spirit/type/string/sealed/script.js' || false;
 }, test.limit.quick);
-test.run('openaiChat complete\'s body says the OpenAI chat request: the optional model, messages (a list of role and content), and the optional max_tokens, temperature, stream and thinking (goal/G49.54) and response_format (goal/G49.65)', 0.2, function () {
-  const b = fieldOf('api/openaiChat/complete.json', 'request', 'body');
+test.run('openaichat complete\'s body says the OpenAI chat request: the optional model, messages (a list of role and content), and the optional max_tokens, temperature, stream and thinking (goal/G49.54) and response_format (goal/G49.65)', 0.2, function () {
+  const b = fieldOf('api/openaichat/complete.json', 'request', 'body');
   return (!!b && typeof b === 'object' && !Array.isArray(b) && JSON.stringify(Object.keys(b).sort()) === '["max_tokens","messages","model","response_format","stream","temperature","thinking"]' && Array.isArray(b.messages) && b.messages.length === 1 && typeof b.messages[0] === 'object' && JSON.stringify(Object.keys(b.messages[0]).sort()) === '["content","role"]' && /\?$/.test(String(b.max_tokens)) && /\?$/.test(String(b.temperature)) && /\?$/.test(String(b.model)) && /\?$/.test(String(b.thinking))) || false;
 }, test.limit.quick);
 const keysDeep = function (v, out) { out = out || []; if (Array.isArray(v)) v.forEach(function (x) { keysDeep(x, out); }); else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { out.push(k); keysDeep(v[k], out); }); return out; };

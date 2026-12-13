@@ -104,7 +104,7 @@
               "sentence": "The doc does not describe the effort.json lookup or its per-plugin file, yet the code depends on it.",
               "severity": 0.35,
               "confidence": 0.5,
-              "quote": "spirit/api/openaiChat/proxy/effort.json"
+              "quote": "spirit/api/openaichat/proxy/effort.json"
             },
             {
               "sentence": "The desk check is a grep for the word 'desk' in the file, a sloppy test of the 'no component of the desk' requirement, and it is not documented as such.",

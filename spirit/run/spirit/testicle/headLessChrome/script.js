@@ -277,7 +277,7 @@ async function scratchFaceRelay(o) {
     stop: function () { try { child.kill(); } catch (e) {  } lab.release(); } };
 }
 
-const browserJob = SPIRIT.requireScript('spirit/app/testicle/job/headLessBrowser/script.js');
+const browserJob = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
 let ownShared = null;
 async function sharedChrome(chrome) {
   let b = null;

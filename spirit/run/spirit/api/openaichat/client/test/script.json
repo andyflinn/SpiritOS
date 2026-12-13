@@ -1,0 +1,240 @@
+{
+  "gaps": {
+    "documentationJudged": {
+      "runs": [
+        {
+          "script": "spirit/api/openaichat/client/script.js",
+          "hash": "b24ea90a4f94118dc2fe37579e28a6baf659807e97a98fc8967410e0ad920ea8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796902835354,
+            "executionTime": 14900,
+            "tokensIn": 1611,
+            "tokensOut": 3153
+          },
+          "gaps": [
+            {
+              "sentence": "Doc says the test must try to break 'a branch loaded without its client', but the test never exercises the window.spirit fallback path when require is unavailable.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js')"
+            },
+            {
+              "sentence": "Doc says the test must try to break 'a client that starts keeping answers', but the test never invokes any store method, so it cannot detect a client that starts keeping answers.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "return (!!C && C.row === undefined && C.rows === undefined && C.watch === undefined) || false;"
+            },
+            {
+              "sentence": "No test calls the script with garbage arguments: given and out are never supplied with invalid values (null, non-object, wrong types).",
+              "severity": 0.5,
+              "confidence": 0.7,
+              "quote": "(function client(given, out) {"
+            },
+            {
+              "sentence": "The exposed object OUT is populated by D.makeStore, but the doc never mentions makeStore or what members the client exposes.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "D.makeStore(OUT, 'spirit.api.openaichat');"
+            },
+            {
+              "sentence": "The test checks only three member names (row, rows, watch) on the exposed client; any other members added by makeStore are neither tested nor documented.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "C.watch === undefined) || false;"
+            },
+            {
+              "sentence": "module.exports is set only when no out argument is given; this conditional export behaviour is undocumented and untested.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+            },
+            {
+              "sentence": "Silent failure: when the asynchronous fallback returns a falsy result, the client is never created and no error is raised; this is neither documented nor provoked by any test.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "if (got) client(got, OUT);"
+            },
+            {
+              "sentence": "The asynchronous window.spirit fallback is reachable but not mentioned in the doc and has no test.",
+              "severity": 0.4,
+              "confidence": 0.5,
+              "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got)"
+            },
+            {
+              "sentence": "The recursive call client(got, OUT) on the fallback path is reachable but untested and undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "client(got, OUT)"
+            },
+            {
+              "sentence": "The first test relies on a side-effecting load of the branch script, which the doc does not mention as a precondition.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "S.requireScript('spirit/api/openaichat/script.js');"
+            },
+            {
+              "sentence": "The first test's check typeof C === 'object' is weak: it does not verify that C is the store produced by makeStore, so a wrong object type would pass only partially checked.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "S.api.openaichat.client === C && typeof C === 'object'"
+            },
+            {
+              "sentence": "The doc does not mention the test's dependence on the testReport branch for test.run and test.limit, an undocumented external dependency.",
+              "severity": 0.2,
+              "confidence": 0.3,
+              "quote": "const test = S.requireScript('spirit/testicle/testReport/script.js');"
+            }
+          ]
+        },
+        {
+          "script": "spirit/api/openaichat/client/script.js",
+          "hash": "b24ea90a4f94118dc2fe37579e28a6baf659807e97a98fc8967410e0ad920ea8",
+          "head": {
+            "job": "identifyDocStaleness",
+            "model": "claude-haiku-5-5",
+            "provider": "Anthropic",
+            "mode": "answered",
+            "startTime": 1796886783372,
+            "executionTime": 16634,
+            "tokensIn": 1611,
+            "tokensOut": 3634
+          },
+          "gaps": [
+            {
+              "sentence": "The doc says the test must try to break a branch loaded without its client, but the test never exercises the `!D` path.",
+              "severity": 0.8,
+              "confidence": 0.85,
+              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+            },
+            {
+              "sentence": "The asynchronous fallback path (window.spirit.requireScript when D is missing) is untested and undocumented.",
+              "severity": 0.7,
+              "confidence": 0.8,
+              "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
+            },
+            {
+              "sentence": "The doc says the test must try to break a client that starts keeping answers, but the test only checks the names row, rows and watch and never looks for answers stored under another key.",
+              "severity": 0.7,
+              "confidence": 0.75,
+              "quote": "return (!!C && C.row === undefined && C.rows === undefined && C.watch === undefined) || false;"
+            },
+            {
+              "sentence": "No test calls the client with garbage arguments (non-object given, non-object out, falsy D).",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "function client(given, out) {"
+            },
+            {
+              "sentence": "The doc lists 'a branch loaded without its client' as a break scenario, yet the test file contains no such scenario, so the doc misrepresents the test.",
+              "severity": 0.6,
+              "confidence": 0.7,
+              "quote": "A branch loaded without its client; a client that starts keeping answers."
+            },
+            {
+              "sentence": "When the promise resolves to a falsy value, the client silently does nothing; this error path is neither tested nor documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (got) client(got, OUT);"
+            },
+            {
+              "sentence": "The doc does not mention the `out` parameter, and the test never checks the behaviour when `out` is supplied (module.exports is then skipped).",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+            },
+            {
+              "sentence": "The module.exports export path is neither tested nor documented.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "module.exports = OUT;"
+            },
+            {
+              "sentence": "The test never verifies that D.makeStore was called with OUT and 'spirit.api.openaichat'; the doc does not describe this dependency.",
+              "severity": 0.5,
+              "confidence": 0.6,
+              "quote": "D.makeStore(OUT, 'spirit.api.openaichat');"
+            },
+            {
+              "sentence": "Functions that makeStore attaches to OUT are reachable through the exposed interface but are neither documented nor tested.",
+              "severity": 0.6,
+              "confidence": 0.6,
+              "quote": "D.makeStore(OUT, 'spirit.api.openaichat');"
+            },
+            {
+              "sentence": "The `given` argument is unreachable when `require` is a function, which is always true in Node, so this branch is dead code not marked for removal in the doc.",
+              "severity": 0.5,
+              "confidence": 0.55,
+              "quote": "var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;"
+            },
+            {
+              "sentence": "A rejected promise from window.spirit.requireScript is unhandled; no test provokes it and the doc does not mention it.",
+              "severity": 0.5,
+              "confidence": 0.5,
+              "quote": ".then(function (got) { if (got) client(got, OUT); });"
+            },
+            {
+              "sentence": "The fallback when window is undefined (no require and no window) throws a ReferenceError; untested and undocumented.",
+              "severity": 0.4,
+              "confidence": 0.45,
+              "quote": "window.spirit.requireScript('spirit/client/script.js')"
+            },
+            {
+              "sentence": "The doc does not describe the script's role of delegating to D.makeStore, so the doc is incomplete about the script's behaviour.",
+              "severity": 0.3,
+              "confidence": 0.45,
+              "quote": "The openaichat branch's client."
+            },
+            {
+              "sentence": "The test checks row/rows/watch only with strict undefined on the object itself, not inherited properties, so a prototype-borne row store would pass unnoticed.",
+              "severity": 0.4,
+              "confidence": 0.4,
+              "quote": "C.row === undefined && C.rows === undefined && C.watch === undefined"
+            },
+            {
+              "sentence": "The test obtains C before loading the branch script, relying on requireScript caching; this ordering dependency is undocumented.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "const C = S.requireScript('spirit/api/openaichat/client/script.js');"
+            },
+            {
+              "sentence": "The doc does not mention the dependency on '../../../script.js' and requireScript, nor the environment assumptions of the script.",
+              "severity": 0.3,
+              "confidence": 0.4,
+              "quote": "# spirit/api/openaichat/client/script.js — its own test"
+            },
+            {
+              "sentence": "The test uses typeof C === 'object', which fails for a function-based store; the doc does not state this constraint.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "typeof C === 'object'"
+            },
+            {
+              "sentence": "The `|| false` fallbacks mask any thrown error in the first test as a plain failure, so errors are not properly provoked or distinguished.",
+              "severity": 0.3,
+              "confidence": 0.35,
+              "quote": "return (!!S.api && !!S.api.openaichat && S.api.openaichat.client === C && typeof C === 'object') || false;"
+            },
+            {
+              "sentence": "Nothing tests that the client is idempotent or safe when loaded twice with the same OUT.",
+              "severity": 0.3,
+              "confidence": 0.3,
+              "quote": "var OUT = out || {};"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/api/openaichat/client/script.js",
+      "hash": "61246ab9f9ad9a293c98af4507c0beda53dce3bde849cd5ddbba48c645223fe5",
+      "size": 456
+    },
+    "exposed": []
+  }
+}

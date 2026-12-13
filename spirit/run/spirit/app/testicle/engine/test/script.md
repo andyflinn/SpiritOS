@@ -435,7 +435,7 @@ again. Owed here: a world with a local bare origin (the lab's repo has none, so 
 
 ## goal/G49.65: switching to interactive stops the run
 
-Andy, *"all, go."* on stopping testicle's run when publishData switches it to manual. A run testicle started itself ends when
+Andy, *"all, go."* on stopping testicle's run when publishdata switches it to manual. A run testicle started itself ends when
 the preference turns interactive, is not started again while interactive, and runs once testicle is back in auto.
 
 ## runAll (goal/G49.60 issue 3)
@@ -485,7 +485,7 @@ Andy: *"the exposed side table needs a second verb spirit.app.testicle.exposed.s
 - `exposed.get` takes `script`, a script's file, and answers `script`, `exposed` and `stale`: stale is true when the hash filed is not the script's hash now (the sha256 of the file's bytes); a script never classified answers an empty list and stale true, so an empty list with stale false means it exposes nothing; a script changed since answers its old list with stale true.
 - The rows of a script are dropped with the script: no table of the database holds an entry of a deleted script.
 
-- Lab nodes (goal/G49.60, box v50, Andy: *"testicle has to make sure that publishData and the test processes do not compete for lab nodes"*): while the preference `labsHeld` is true, testicle starts no run, a press by hand waits and runs when it is false, and in auto the flagged suite starts when it is false; none is refused.
+- Lab nodes (goal/G49.60, box v50, Andy: *"testicle has to make sure that publishdata and the test processes do not compete for lab nodes"*): while the preference `labsHeld` is true, testicle starts no run, a press by hand waits and runs when it is false, and in auto the flagged suite starts when it is false; none is refused.
 
 - labsHeld is false at every start of the node (box v51).
 - Issue 11, the split, exposed first: `spirit/app/testicle/exposed/` with its own `script.js` and `test/script.js`, and the engine's source holds no SQL on the `exposed` table (the table's create, reads and writes live in the branch); the engine's own tests stay green around it.

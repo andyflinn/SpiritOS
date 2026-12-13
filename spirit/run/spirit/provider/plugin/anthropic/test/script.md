@@ -1,7 +1,7 @@
 # spirit/provider/plugin/anthropic — its tests
 
-The Anthropic plugin (goal/G49.54, box v9): a provider row whose plugin is anthropic, paired with `spirit.api.openaiChat`, speaks
-Anthropic's native format; agent sees an openaiChat provider and changes nothing. Judged on a scratch node against a stand-in of
+The Anthropic plugin (goal/G49.54, box v9): a provider row whose plugin is anthropic, paired with `spirit.api.openaichat`, speaks
+Anthropic's native format; agent sees an openaichat provider and changes nothing. Judged on a scratch node against a stand-in of
 the test's own on this machine, which refuses what Anthropic refuses.
 
 ## Requirements
@@ -26,5 +26,5 @@ the test's own on this machine, which refuses what Anthropic refuses.
 
 - Which model names are newer is the plugin's own table: the test holds claude-opus-5-5 as newer and claude-sonnet-4-5 as older.
 - The row's url and the path under it are the build's: the test judges only that the path ends in /messages or /models.
-- Not here: the effort slider in agent's editor, the verb file's own fields (spirit/api/openaiChat), a provider that takes effort
+- Not here: the effort slider in agent's editor, the verb file's own fields (spirit/api/openaichat), a provider that takes effort
   only (the same).

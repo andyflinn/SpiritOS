@@ -1,6 +1,6 @@
 # agent: Agent, for agents
 
-The agent app: its tables of models and personas, kept by its server in agent.db, the face that edits them, and a chat with a persona. Its providers are the node's, spirit.provider; it calls models through spirit.api.openaiChat.
+The agent app: its tables of models and personas, kept by its server in agent.db, the face that edits them, and a chat with a persona. Its providers are the node's, spirit.provider; it calls models through spirit.api.openaichat.
 
 - Its id is spirit.app.agent, its folder spirit/app/agent.
 - It is a face, its tile in the shell; a server the node runs while the app is on.

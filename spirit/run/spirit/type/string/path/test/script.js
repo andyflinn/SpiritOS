@@ -42,7 +42,7 @@ test.run('its MAX_BYTES is 260 and its description says so', 0.4, function () {
 }, test.limit.quick);
 test.run('every step of a path is a word: no capital, digit, dash or underscore, and no step of 33 letters', 0.4, function () {
   if (!T) return false;
-  return ['spirit.openaiChat', 'spirit.publishData', 'spirit.lab1', 'spirit.bring-back', 'spirit.a_b', 'spirit.' + 'a'.repeat(33)].every(throws) || false;
+  return ['spirit.faceState', 'spirit.scriptJson', 'spirit.lab1', 'spirit.bring-back', 'spirit.a_b', 'spirit.' + 'a'.repeat(33)].every(throws) || false;
 }, test.limit.quick);
 test.run('a step of 32 letters is valid', 0.4, function () {
   if (!T) return false;

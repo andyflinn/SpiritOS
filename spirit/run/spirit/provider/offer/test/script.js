@@ -5,7 +5,7 @@ const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-const API = 'spirit/api/openaiChat';
+const API = 'spirit/api/openaichat';
 const W = { node: null, one: '', two: '', first: '', second: '' };
 test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });
 
@@ -58,7 +58,7 @@ test.run('an api has one default row: setting default on another takes it from t
 test.run('add naming a provider row that is not there is refused', 0.2, async function () {
   return (!!W.first && refused(await ask('add', full(W.first)))) || false;
 }, test.limit.quick);
-test.run('a pairing of openaiChat takes no model and no price', 0.2, async function () {
+test.run('a pairing of openaichat takes no model and no price', 0.2, async function () {
   const r = await ask('add', full(W.one, { label: 'sent a model', settings: { model: 'red-model', priceIn: 2, priceOut: 10 } }));
   if (refused(r)) return !!W.first || false;
   const id = idOf(r);

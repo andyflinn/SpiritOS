@@ -23,14 +23,14 @@ function rebaseInProgress(repo) {
 
 const MAX_PUSH_TRIES = 3;
 
-function pushOrigin(opts) {
+function pushorigin(opts) {
   const repo = opts && opts.repo;
   if (!repo) return Promise.resolve({ ok: false, reason: 'repo is required' });
   const branch = currentBranch(repo);
   const target = String((opts && opts.to) || branch);
   if (branch === 'HEAD' && !(opts && opts.to)) return Promise.resolve({ ok: false, reason: 'the clone is on a detached HEAD: there is no branch to push; check one out first' });
   if (rebaseInProgress(repo)) return Promise.resolve({ ok: false, reason: 'a rebase is in progress in the clone; finish or abort it first' });
-  const stashLabel = 'pushOrigin ' + Date.now() + ' ' + process.pid;
+  const stashLabel = 'pushorigin ' + Date.now() + ' ' + process.pid;
   const stash = git(['stash', 'push', '-u', '-m', stashLabel], repo);
   const stashed = stash.status === 0 && (git(['stash', 'list', '--format=%gs'], repo).stdout || '').split('\n').some(function (l) { return l.trim().slice(-(': ' + stashLabel).length) === ': ' + stashLabel; });
   const popStash = function () {
@@ -66,4 +66,4 @@ function pushOrigin(opts) {
   return answer({ ok: false, reason: 'push failed after ' + MAX_PUSH_TRIES + ' tries (likely a persistent race): ' + lastReason });
 }
 
-module.exports = { push: pushOrigin };
+module.exports = { push: pushorigin };

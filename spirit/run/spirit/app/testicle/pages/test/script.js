@@ -70,7 +70,7 @@ test.run('a held lab node serves the mount page itself, as 200 text/html, and an
   try {
     const s = await M.hand({ files: {} }, { pid: process.pid });
     const page = await get(P.url(s.port, MODULE));
-    const old = await get('http://127.0.0.1:' + s.port + '/DEBUG/' + MODULE.replace(/\/script$/, '') + '/headLessBrowser.html');
+    const old = await get('http://127.0.0.1:' + s.port + '/DEBUG/' + MODULE.replace(/\/script$/, '') + '/headlessbrowser.html');
     return (page.status === 200 && /^text\/html/.test(page.type) && /mount-box/.test(page.body) && old.status !== 200) || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'a real node takes seconds to start' });

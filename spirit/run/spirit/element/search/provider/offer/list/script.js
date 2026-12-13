@@ -8,7 +8,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return a;
   }
   var BRANCH = 'spirit/provider/offer/script.js';
-  var API = 'spirit/api/openaiChat';
+  var API = 'spirit/api/openaichat';
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/offer/row/script.js', 'spirit/element/search/provider/offer/detail/script.js',
     'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/search/provider/script.js', BRANCH]

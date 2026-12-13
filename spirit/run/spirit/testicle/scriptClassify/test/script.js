@@ -11,7 +11,7 @@ const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 
 const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
-const RECORD = 'spirit/app/testicle/job/publishData/scriptRecord/script.js';
+const RECORD = 'spirit/app/testicle/job/publishdata/scriptRecord/script.js';
 const OWN = [SUBJECT, 'spirit/testicle/scriptClassify/nodeLoad/script.js', RECORD];
 const TITLE = 'it loads, so it can be classified';
 const NODE = 'spirit/zzClassify/nodeSide/script.js';

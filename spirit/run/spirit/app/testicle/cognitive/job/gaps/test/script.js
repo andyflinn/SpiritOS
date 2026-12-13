@@ -210,7 +210,7 @@ test.run('a scratch node comes up with the agent and the app on, a stand-in mode
   if (!N.node || !N.node.up) return false;
   await until(async function () { return (await door('spirit.app.agent.model.search', {})).ok; }, 30000);
   const p = await door('spirit.provider.add', { icon: '🦙', label: 'doc-run', url: 'http://127.0.0.1:' + STAND.server.address().port + '/v1', refuseMultipleRequests: false });
-  const o = await door('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p.body.id, icon: '🅰', label: 'doc-run', default: true });
+  const o = await door('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p.body.id, icon: '🅰', label: 'doc-run', default: true });
   const m = await door('spirit.app.agent.model.add', { label: 'm-doc', offer: o.body.id, useProbability: 1 });
   return (!!m.ok && !!m.body.id) || false;
 }, test.limit.long, { why: 'a node and two app servers are started' });

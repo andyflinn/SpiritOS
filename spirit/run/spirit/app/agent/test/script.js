@@ -250,8 +250,8 @@ test.run('a scratch node comes up with the agent on and two pairings of a stand-
   const p = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zalpha', url: at + '/v1' }));
   const q = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zbeta', url: at + '/other/v1' }));
   N.p = p; N.q = q;
-  N.one = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: p, icon: '🅰', label: 'one', default: true }));
-  N.other = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: q, icon: '🅱', label: 'two' }));
+  N.one = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p, icon: '🅰', label: 'one', default: true }));
+  N.other = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: q, icon: '🅱', label: 'two' }));
   return (!!up && N.one !== '' && N.other !== '') || false;
 }, test.limit.slow, { why: 'a node and the agent server are started' });
 test.run('the agent answers no provider verb any more', 0.2, async function () {

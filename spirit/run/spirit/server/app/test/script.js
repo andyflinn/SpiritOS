@@ -102,7 +102,7 @@ const fake = {
         search: function () { return Promise.resolve({ items: [], more: false }); },
       });
     }
-    if (/spirit\/job\/peerBranchSearch\/script\.js$/.test(q)) {
+    if (/spirit\/job\/peerbranchsearch\/script\.js$/.test(q)) {
       return Promise.resolve({ run: function (a) { search.runs.push(a); return search.refuse ? Promise.reject({ status: 409, body: { ok: false, code: 'already-running' } }) : Promise.resolve({ ok: true }); } });
     }
     if (/spirit\/contact\/script\.js$/.test(q)) {
@@ -930,7 +930,7 @@ function ownPart() {
     const a = await asOwner('remote', {});
     return a.status === 200 && keysOf(a)[0] === SELF && keysOf(a).indexOf(LATE) !== -1 || false;
   }, test.limit.quick);
-  test.run('remote {} starts spirit.job.peerBranchSearch.run with its own branch as targetBranch', 0.2, async function () {
+  test.run('remote {} starts spirit.job.peerbranchsearch.run with its own branch as targetBranch', 0.2, async function () {
     if (noServer()) return false;
     const at = search.runs.length;
     await asOwner('remote', {});

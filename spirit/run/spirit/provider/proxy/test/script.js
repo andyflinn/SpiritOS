@@ -8,7 +8,7 @@ const http = require('http');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 const nodeStore = S.requireScript('spirit/nodeStore/script.js');
 const P = S.requireScript('spirit/provider/proxy/script.js');
-const API = 'spirit/api/openaiChat';
+const API = 'spirit/api/openaichat';
 const KEY = 'sk-proxy-red-0123456789';
 const W = { root: '', sent: [], proxy: null, server: null, asked: [], status: 200, n: 0 };
 test.after(function () { try { if (W.server) W.server.close(); } catch (e) {  } try { fs.rmSync(W.root, { recursive: true, force: true }); } catch (e) {  } });

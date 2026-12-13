@@ -6,4 +6,4 @@ The test of the rule module `twigRules` (goal/G49.60, issue 14: no twig general 
 - A file that only says the words is not named by them.
 - The engine's own `-child-`/`-sibling-` name rule goes with them: the engine's test.
 
-- A second rule: no production script (not under a test folder) tells a twig general test by its name, holding `-(child|sibling)-`, `-child-` or `-sibling-`. Today that is testModule, testReport, the engine and publishData's cgi; their own tests plant such names as fixtures and move with them.
+- A second rule: no production script (not under a test folder) tells a twig general test by its name, holding `-(child|sibling)-`, `-child-` or `-sibling-`. Today that is testModule, testReport, the engine and publishdata's cgi; their own tests plant such names as fixtures and move with them.

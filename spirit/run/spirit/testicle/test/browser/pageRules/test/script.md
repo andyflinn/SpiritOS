@@ -90,7 +90,7 @@ it opened: green when the file's own run had no red.
 **Every test name starts with the path** (Andy: *"please start the test descriptions always with the exact URL to the
 server, without \"/DEBUG\" service"*; box v13: *"EVERY MOTHERFUCKING TEST NAME in the product three STARTS WITH THE
 MUTHERCUCKING PATH"*): each section is named by the address the file's page is opened at, `/DEBUG` left off, such as
-`/shell/agent/agent/headLessBrowser.html: it loads by itself`.
+`/shell/agent/agent/headlessbrowser.html: it loads by itself`.
 
 Andy, on G41.18:
 
@@ -216,7 +216,7 @@ box is its own check, named by the element's path and the box's id chain."*
   - judged by the layout, not by names: every shown box that scrolls (overflow `auto` or `scroll`, either way) is
     given a child 5000px tall, then one 5000px wide, each taken out again. It keeps its height and its width, inside
     the mount box, the mount box not overflowing. A dropdown's list is hidden until it opens, and is not asked;
-  - **each box is its own check**, titled `<path>/headLessBrowser.html: sized box <its id chain>`, such as
+  - **each box is its own check**, titled `<path>/headlessbrowser.html: sized box <its id chain>`, such as
     `div#agent-bench > div#wb1-strip-left`, so a red names the element and the box at once;
   - the mount box never grows past its height, and the page never scrolls sideways.
 - **Every icon through the icon element** (goal/G41.23; Andy, goal/G41.21: *"this element will replace icons painting

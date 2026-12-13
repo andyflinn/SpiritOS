@@ -6,7 +6,7 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/app/provider/element/script.js';
-const API = 'spirit/api/openaiChat';
+const API = 'spirit/api/openaichat';
 const W = { node: null, chrome: null, alpha: '', beta: '', pair: '', boxes: 0 };
 test.after(async function () {
   try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
@@ -94,7 +94,7 @@ test.run('a scratch node comes up with a provider and a pairing, and Chrome on i
   if (!W.node || !W.node.up) return false;
   const p = await call('spirit.provider.add', { icon: '🦙', label: 'seeded', url: 'http://127.0.0.1:8888/v1', secrets: { key: KEY } });
   W.provider = (p && p.id) || '';
-  const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: W.provider, icon: '💬', label: 'seedchat', default: true });
+  const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: W.provider, icon: '💬', label: 'seedchat', default: true });
   W.offer = (o && o.id) || '';
   W.chrome = await chromePage(findChrome());
   if (!W.chrome || W.chrome.error) return false;

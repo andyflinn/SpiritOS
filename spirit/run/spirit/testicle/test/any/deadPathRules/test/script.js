@@ -30,7 +30,7 @@ const DOCS = {
   'GONEFOLDER.md': 'Helpers sat in spirit/goneFolder/.\n',
   'ESCAPED.md': 'Andy: *"the \\"old\\" one, spirit/gone/script.js, goes"*, and *"a "plain" quote, spirit/alsoGone/x.js, too"*.\n',
   'andy/NOTES.md': 'Andy\'s own notes name spirit/gone/script.js.\n',
-  'platform/wsl/testState.md': 'A report publishData wrote names spirit/gone/script.js.\n',
+  'platform/wsl/testState.md': 'A report publishdata wrote names spirit/gone/script.js.\n',
 };
 const LEFT_OUT = ['andy/NOTES.md', 'platform/wsl/testState.md'];
 Object.keys(DOCS).forEach(function (d) { write(path.join(ROOT, d), DOCS[d]); });
@@ -104,7 +104,7 @@ test.run('what a running node makes, spirit/state/ and the lab\'s trees, is not 
 test.run('a quote of Andy holding escaped or plain quotes inside ends at its "*, so the paths inside it are his and left alone', 0.4, async function () {
   return (await said('ESCAPED.md')) === true;
 }, test.limit.quick);
-test.run('Andy\'s own notes, andy/, and the reports publishData writes into platform/ are not judged', 0.4, async function () {
+test.run('Andy\'s own notes, andy/, and the reports publishdata writes into platform/ are not judged', 0.4, async function () {
   const v = await judged();
   return (Array.isArray(v.docs) && LEFT_OUT.every(function (d) { return v.docs.indexOf(d) === -1; })) || false;
 }, test.limit.quick);

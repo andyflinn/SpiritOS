@@ -19,7 +19,7 @@ A scratch node with Icons switched on, raw calls and a real Chrome on its face p
 
 ## Icons in the new format, a cgi app (goal/G49.35)
 
-The box: *"icons runs once per call, a cgi-style app since G43.19: it moves into the new format as a cgi app, as pushOrigin did
+The box: *"icons runs once per call, a cgi-style app since G43.19: it moves into the new format as a cgi app, as pushorigin did
 (G49.32)."* Judged from the run folder, so this suite says the same wherever it stands:
 
 - each of the box's moves done, nothing left at its old place: `icons.json` to `manifest.json`, `server/server.js` to

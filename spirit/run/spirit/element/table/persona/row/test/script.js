@@ -144,7 +144,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     if (!B.node || !B.node.up) return false;
     await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
     const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });
-    await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
+    await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
     await call('spirit.app.agent.model.fill', {});
     const made = await call('spirit.app.agent.persona.add', { icon: '🧰', label: 'red persona' });
     B.persona = (made || {}).id || '';
@@ -236,8 +236,8 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.DEBUG', {})); }, 30000);
     const a = await rCall('spirit.provider.add', { icon: '🅰', label: 'Aprov', url: at + '/a/v1' });
     const b = await rCall('spirit.provider.add', { icon: '🅱', label: 'Bprov', url: at + '/b/v1' });
-    await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });
-    await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (b || {}).id, icon: '💬', label: 'b' });
+    await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });
+    await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (b || {}).id, icon: '💬', label: 'b' });
     const filled = await rCall('spirit.app.agent.model.fill', {});
     const made = await rCall('spirit.app.agent.persona.add', { icon: '🧙', label: 'Ada', persona: 'x' });
     R.persona = (made || {}).id || '';

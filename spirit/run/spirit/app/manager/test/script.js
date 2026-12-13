@@ -26,7 +26,7 @@ function scratchApp(...p) { return path.join(W.node.root, 'spirit', 'run', 'spir
 const stateFile = function (k) { return path.join(W.node.root, 'spirit', 'run', ...SPIRIT.statePath(SPIRIT.slashedPath(idOf(k))).split('/'), 'node.json'); };
 const activeIn = function (k) { try { return JSON.parse(fs.readFileSync(stateFile(k), 'utf8')).active; } catch (e) { return undefined; } };
 const stateRead = function (k) { try { return JSON.parse(fs.readFileSync(stateFile(k), 'utf8')); } catch (e) { return {}; } };
-const WHERE = { publishData: 'testicle/job/publishData' };
+const WHERE = { publishdata: 'testicle/job/publishdata' };
 const whereOf = function (n) { return WHERE[n] || n; };
 const idOf = function (n) { return 'spirit.app.' + whereOf(n).split('/').join('.'); };
 const identityIn = function (dir) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch (e) { return null; } };
@@ -451,7 +451,7 @@ test.run('a plain GET does not hand it over', 0.8, async function () {
   return (got.status !== 200 && gotText.indexOf('active') === -1) || false;
 }, test.limit.quick);
 
-const ONE_SHOTS = ['publishData', 'pushOrigin'];
+const ONE_SHOTS = ['publishdata', 'pushorigin'];
 async function takesActive(key) {
   if (noNode()) return false;
   const r = await ask(W.node.base, 'spirit.app.active', { key: idOf(key), active: true });
@@ -459,8 +459,8 @@ async function takesActive(key) {
   const o = row ? (parsed(row.label) || {}) : {};
   return (r.status < 400 && o.active === true && o.cgi === true && !('run' in o) && !('runOnly' in o)) || false;
 }
-test.run('the node takes app.active for publishData, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[0]); }, test.limit.quick);
-test.run('the node takes app.active for pushOrigin, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[1]); }, test.limit.quick);
+test.run('the node takes app.active for publishdata, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[0]); }, test.limit.quick);
+test.run('the node takes app.active for pushorigin, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[1]); }, test.limit.quick);
 
 
 const SHELL_ONLY = {
@@ -522,9 +522,9 @@ test.run("no production file of the tree names a shell-only app's old element.js
 }, test.limit.slow, { why: 'it reads every file of the tree' });
 
 const CGI3 = {
-  publishData: { icon: '📝', label: 'Publish Data', intrinsic: false },
-  pushOrigin: { icon: '🚜', label: 'Push Origin', intrinsic: false },
-  pullOrigin: { icon: '🧲', label: 'Pull Origin', intrinsic: false },
+  publishdata: { icon: '📝', label: 'Publish Data', intrinsic: false },
+  pushorigin: { icon: '🚜', label: 'Push Origin', intrinsic: false },
+  pullorigin: { icon: '🧲', label: 'Pull Origin', intrinsic: false },
 };
 const C3 = Object.keys(CGI3);
 const codeOf = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return null; } };
@@ -570,32 +570,32 @@ test.run("each one-shot's client/script.js keeps nothing: a branch with no reads
     return c !== null && /makeStore\(\s*\w+\s*,\s*'spirit\.app\.[\w.]+'\s*,\s*function\s*\(\)\s*\{\s*return\s*\{\s*\}\s*;?\s*\}\s*\)/.test(c);
   }) || false;
 }, test.limit.quick);
-test.run("pullOrigin's and pushOrigin's work stands in engine/script.js, exporting pullOrigin and pushOrigin", 0.4, function () {
+test.run("pullorigin's and pushorigin's work stands in engine/script.js, exporting pullorigin and pushorigin", 0.4, function () {
   let pull = null, push = null;
-  try { pull = require(appFile('pullOrigin', 'engine/script.js')); } catch (e) { pull = null; }
-  try { push = require(appFile('pushOrigin', 'engine/script.js')); } catch (e) { push = null; }
-  return (!!pull && typeof pull.pullOrigin === 'function' && !!push && typeof push.pushOrigin === 'function') || false;
+  try { pull = require(appFile('pullorigin', 'engine/script.js')); } catch (e) { pull = null; }
+  try { push = require(appFile('pushorigin', 'engine/script.js')); } catch (e) { push = null; }
+  return (!!pull && typeof pull.pullorigin === 'function' && !!push && typeof push.pushorigin === 'function') || false;
 }, test.limit.quick);
-test.run("the push stands in spirit/git/push/script.js, and pushOrigin's engine and publishData's cgi script call it", 0.4, function () {
-  const a = codeOf('spirit/app/pushOrigin/engine/script.js') || '';
-  const b = codeOf('spirit/app/testicle/job/publishData/cgi/script.js') || '';
+test.run("the push stands in spirit/git/push/script.js, and pushorigin's engine and publishdata's cgi script call it", 0.4, function () {
+  const a = codeOf('spirit/app/pushorigin/engine/script.js') || '';
+  const b = codeOf('spirit/app/testicle/job/publishdata/cgi/script.js') || '';
   return (isThere(path.join(RUN, 'spirit', 'git', 'push', 'script.js')) && a.indexOf('spirit/git/push/script.js') !== -1 && b.indexOf('spirit/git/push/script.js') !== -1) || false;
 }, test.limit.quick);
-test.run('no app requires another: no production file outside pushOrigin names spirit/app/pushOrigin/', 0.4, function () {
+test.run('no app requires another: no production file outside pushorigin names spirit/app/pushorigin/', 0.4, function () {
   let files = [];
   try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
-  return files.filter(function (f) { return /\.js$/.test(f) && f.indexOf('spirit/app/pushOrigin/') !== 0 && !/(^|\/)test\//.test(f) && isThere(path.join(RUN, f)); }).every(function (f) {
+  return files.filter(function (f) { return /\.js$/.test(f) && f.indexOf('spirit/app/pushorigin/') !== 0 && !/(^|\/)test\//.test(f) && isThere(path.join(RUN, f)); }).every(function (f) {
     const c = codeOf(f) || '';
-    return c.indexOf('spirit/app/pushOrigin/') === -1;
+    return c.indexOf('spirit/app/pushorigin/') === -1;
   }) || false;
 }, test.limit.slow, { why: 'it reads every script of the tree' });
-test.run("publishData's work is its cgi/script.js, its agentReadme and measure each <script>/script.js", 0.4, function () {
-  return (isThere(appFile('publishData', 'cgi/script.js')) && isThere(appFile('publishData', 'agentReadme/script.js')) && isThere(appFile('publishData', 'measure/script.js')) &&
-    !isThere(appFile('publishData', 'agentReadme.js')) && !isThere(appFile('publishData', 'measure.js'))) || false;
+test.run("publishdata's work is its cgi/script.js, its agentReadme and measure each <script>/script.js", 0.4, function () {
+  return (isThere(appFile('publishdata', 'cgi/script.js')) && isThere(appFile('publishdata', 'agentReadme/script.js')) && isThere(appFile('publishdata', 'measure/script.js')) &&
+    !isThere(appFile('publishdata', 'agentReadme.js')) && !isThere(appFile('publishdata', 'measure.js'))) || false;
 }, test.limit.quick);
 test.run("the one-shots' tests moved with their scripts, and none is left under the old names", 0.4, function () {
-  const moved = [['pullOrigin', 'engine'], ['pushOrigin', 'engine'], ['publishData', 'cgi'], ['publishData', 'agentReadme'], ['publishData', 'measure']];
-  const gone = [['pullOrigin', 'pullOrigin'], ['pushOrigin', 'pushOrigin'], ['publishData', 'publishData'], ['publishData', 'agentReadme'], ['publishData', 'measure']];
+  const moved = [['pullorigin', 'engine'], ['pushorigin', 'engine'], ['publishdata', 'cgi'], ['publishdata', 'agentReadme'], ['publishdata', 'measure']];
+  const gone = [['pullorigin', 'pullorigin'], ['pushorigin', 'pushorigin'], ['publishdata', 'publishdata'], ['publishdata', 'agentReadme'], ['publishdata', 'measure']];
   return (moved.every(function (m) { return isThere(appFile(m[0], m[1] + '/test/script.js')) && isThere(appFile(m[0], m[1] + '/test/script.md')); }) &&
     gone.every(function (g) { return !isThere(appFile(g[0], 'test/' + g[1] + '.js')) && !isThere(appFile(g[0], 'test/' + g[1] + '.md')); })) || false;
 }, test.limit.quick);

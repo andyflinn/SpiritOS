@@ -43,10 +43,10 @@ test.run('a secret name that is no word is refused', 0.2, function () {
   return ask('set', { id: W.id, secrets: { 'no word': 'v' } }).refusal === 'bad-request' || false;
 }, test.limit.quick);
 test.run('listed is false for an api with no default pairing, and true once changed is told of one', 0.2, function () {
-  const before = P.listed('spirit.api.openaiChat.complete');
-  nodeStore.open(W.root).offers.add({ id: 'O1', api: 'spirit/api/openaiChat', provider: W.id, icon: 'a', label: 'a', default: 1, settings: '{}' });
+  const before = P.listed('spirit.api.openaichat.complete');
+  nodeStore.open(W.root).offers.add({ id: 'O1', api: 'spirit/api/openaichat', provider: W.id, icon: 'a', label: 'a', default: 1, settings: '{}' });
   P.changed();
-  return (before === false && P.listed('spirit.api.openaiChat.complete') === true) || false;
+  return (before === false && P.listed('spirit.api.openaichat.complete') === true) || false;
 }, test.limit.quick);
 test.run('delete is refused while a pairing names the provider', 0.2, function () {
   return (ask('delete', { id: W.id }).refusal === 'provider-in-use' && !!nodeStore.open(W.root).providers.get(W.id)) || false;
@@ -64,6 +64,6 @@ test.run('table makes a new id each time', 0.2, function () {
 }, test.limit.quick);
 test.run('relay with no proxy running refuses proxy-down', 0.2, function () {
   const res = { head: 0, body: '', writeHead: function (s) { res.head = s; }, end: function (t) { res.body = String(t); } };
-  P.relay('spirit/api/openaiChat', 'models', {}, res);
+  P.relay('spirit/api/openaichat', 'models', {}, res);
   return (res.head >= 400 && JSON.parse(res.body).code === 'proxy-down') || false;
 }, test.limit.quick);

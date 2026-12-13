@@ -5,7 +5,7 @@ const LOADER = require('../../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-const API = 'spirit/api/openaiChat';
+const API = 'spirit/api/openaichat';
 const KEY = 'sk-ant-red-0123456789abcdef';
 const WRONG = 'sk-ant-spoiled-000000000000';
 const NEWER = 'claude-opus-5-5';
@@ -54,7 +54,7 @@ function standIn(q, s) {
 
 function ask(args, verb) {
   const code = "const a = JSON.parse(require('fs').readFileSync(0, 'utf8')); require('./spirit/script.js');" +
-    "Promise.resolve(spirit.requireScript('spirit/api/openaiChat/script.js')).then(function (f) { return spirit.callOutcome(f['" + (verb || 'complete') + "'](a)); })" +
+    "Promise.resolve(spirit.requireScript('spirit/api/openaichat/script.js')).then(function (f) { return spirit.callOutcome(f['" + (verb || 'complete') + "'](a)); })" +
     ".then(function (o) { process.stdout.write(JSON.stringify(o), function () { process.exit(0); }); }, function () { process.exit(1); });";
   return new Promise(function (done) {
     if (!W.node || !W.node.up) { done({ out: null, text: '' }); return; }

@@ -6,7 +6,7 @@ scratch node at its one door. The names are the item's box's.
 ## Requirements
 
 - `add {api, provider, icon, label, default?}` answers `{id}`; the provider row must be there.
-- No model and no price: openaiChat's pairing takes none.
+- No model and no price: openaichat's pairing takes none.
 - The same api and provider may stand in several rows, each with its own id.
 - An api has one default row: setting default on one takes it from the other.
 - No cost is kept: a row holds no `spent` and no `spentSince`.

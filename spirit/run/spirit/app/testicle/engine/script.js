@@ -385,7 +385,7 @@ let world = null;
 let worldBoot = null;
 let treeChangedAt = 0;
 const WORLD_TOOL = 'spirit/testicle/headLessChrome/script.js';
-const WHOLE_LAB = ['spirit/app/testicle/job/publishData/measure/test/script.js'];
+const WHOLE_LAB = ['spirit/app/testicle/job/publishdata/measure/test/script.js'];
 function handWorld() {
   if (world && treeChangedAt >= world.since) dropWorld();
   if (world) return Promise.resolve(world);

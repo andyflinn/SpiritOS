@@ -44,7 +44,7 @@
               "sentence": "Unused variables in the test file (API, sleep, W.other, W.pair, W.second) are dead code left undocumented.",
               "severity": 0.3,
               "confidence": 0.9,
-              "quote": "const API = 'spirit/api/openaiChat';"
+              "quote": "const API = 'spirit/api/openaichat';"
             },
             {
               "sentence": "The test file imports sleep but never uses it, and the W fields other, pair, second are never used.",

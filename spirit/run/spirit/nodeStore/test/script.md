@@ -126,7 +126,7 @@ unchanged, times in ms.
   and past it a keep, an own and a join (`members.put`) are refused, the rows held kept.
 - Point 13: a face name is unique when set; many rows hold none.
 - Points 4, 8, 18: the relay's own store folder is gone; no tracked file (code, tests, docs) names relay.db, or the old table as a
-  table (SQL on it, its indexes, `store.seen`); no tracked script sets synchronous FULL. Not judged: `andy/`, publishData's
+  table (SQL on it, its indexes, `store.seen`); no tracked script sets synchronous FULL. Not judged: `andy/`, publishdata's
   reports in `platform/`, a root `(draft).md`, and this test, which names what it looks for. The store itself is judged: the
   rescue is gone from it (point 9: "After the flag day the rescue code is removed again, in this item").
 

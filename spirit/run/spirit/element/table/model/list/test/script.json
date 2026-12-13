@@ -104,7 +104,7 @@
               "sentence": "The doc does not mention the provider-dropdown 'none' option or the 'all providers' placeholder that the script sets.",
               "severity": 0.3,
               "confidence": 0.5,
-              "quote": "pick = ANSWER['spirit/element/search/provider/script.js'].create(form.span, { ofApi: 'spirit/api/openaiChat', placeholder: 'all providers', all: 'all providers' });"
+              "quote": "pick = ANSWER['spirit/element/search/provider/script.js'].create(form.span, { ofApi: 'spirit/api/openaichat', placeholder: 'all providers', all: 'all providers' });"
             },
             {
               "sentence": "Destroy empties the container but not the said note and form nodes inserted beside the title, which may lie outside the container; the doc claims destroy empties the container only, and no test checks those nodes are removed.",

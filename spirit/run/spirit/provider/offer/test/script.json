@@ -23,7 +23,7 @@
               "quote": "const ask = function (verb, args) { return call('spirit.provider.offer.' + verb, args); };"
             },
             {
-              "sentence": "The openaiChat no-model/no-price test returns true whenever the add is refused, so it passes without checking that model and price are dropped.",
+              "sentence": "The openaichat no-model/no-price test returns true whenever the add is refused, so it passes without checking that model and price are dropped.",
               "severity": 0.7,
               "confidence": 0.8,
               "quote": "if (refused(r)) return !!W.first || false;"

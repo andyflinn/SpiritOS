@@ -698,7 +698,7 @@ function publishRemote() {
 }
 const searching = { asked: null };
 function searchPeers() {
-  searching.asked = Promise.resolve(spirit.requireScript('spirit/job/peerBranchSearch/script.js')).then(function (job) { return job.run({ targetBranch: remote.name }); }).then(null, function () {  });
+  searching.asked = Promise.resolve(spirit.requireScript('spirit/job/peerbranchsearch/script.js')).then(function (job) { return job.run({ targetBranch: remote.name }); }).then(null, function () {  });
 }
 const siblingListener = {
   handler: function (a, caller) {

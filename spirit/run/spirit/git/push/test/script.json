@@ -29,7 +29,7 @@
               "quote": "if (fetched.status !== 0) return answer({ ok: false, reason: 'fetch failed: ' + out(fetched) });"
             },
             {
-              "sentence": "The optional 'to' parameter is exposed through pushOrigin but no test passes it and the spec never documents it.",
+              "sentence": "The optional 'to' parameter is exposed through pushorigin but no test passes it and the spec never documents it.",
               "severity": 0.6,
               "confidence": 0.8,
               "quote": "const target = String((opts && opts.to) || branch);"
@@ -41,7 +41,7 @@
               "quote": "return answer({ ok: false, reason: 'push failed after ' + MAX_PUSH_TRIES + ' tries (likely a persistent race): ' + lastReason });"
             },
             {
-              "sentence": "The 'could not be put back and is kept' path is never exercised, yet the spec claims pushOrigin 'or says it could not'.",
+              "sentence": "The 'could not be put back and is kept' path is never exercised, yet the spec claims pushorigin 'or says it could not'.",
               "severity": 0.7,
               "confidence": 0.75,
               "quote": "if (popped.status !== 0) return 'its stash ' + mine[0] + ' (\"' + stashLabel + '\") could not be put back and is kept: ' + out(popped);"
@@ -89,7 +89,7 @@
               "quote": "the three cases with an unsaved edit were red on Windows alone (goal/G47.1)"
             },
             {
-              "sentence": "Spec claims the 'commits nothing' case backs publishData behaviour (goal/G49.40), but this test does not exercise publishData or any other app.",
+              "sentence": "Spec claims the 'commits nothing' case backs publishdata behaviour (goal/G49.40), but this test does not exercise publishdata or any other app.",
               "severity": 0.4,
               "confidence": 0.6,
               "quote": "it commits nothing: an unsaved edit is still unsaved after the push, and origin does not hold it"
@@ -110,7 +110,7 @@
               "sentence": "The retries promised by the module's goal are not documented in the spec's list of behaviours and are not tested.",
               "severity": 0.5,
               "confidence": 0.5,
-              "quote": "the push itself, pushOrigin's git work with its retries, moves out of both apps"
+              "quote": "the push itself, pushorigin's git work with its retries, moves out of both apps"
             },
             {
               "sentence": "The rebase --abort after a clash ignores its own failure; no test or doc covers an abort that fails.",

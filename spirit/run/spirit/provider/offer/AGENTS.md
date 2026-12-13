@@ -8,6 +8,6 @@ The `spirit.provider.offer` branch holds the node's pairings (goal/G49.47): each
 - `set {id, ...}`: changes the fields it names; default true moves the default here.
 - `delete {id}`: an api's default row is refused while it has other rows.
 
-A call to an api (spirit.api.openaiChat, say) names a pairing, or none for the api's default, and goes by the provider on that row, through the node's proxy. An api with no default pairing is inactive and not listed.
+A call to an api (spirit.api.openaichat, say) names a pairing, or none for the api's default, and goes by the provider on that row, through the node's proxy. An api with no default pairing is inactive and not listed.
 
 Every verb has its `<verb>.json` beside script.js. The owner's alone in this item: nothing here is for a relay.

@@ -5,7 +5,7 @@ const spiritTime = spirit.requireScript('spirit/time/script.js');
 const answers = spirit.requireScript('spirit/app/agent/answer/script.js');
 const OFFER = spirit.requireScript('spirit/provider/offer/script.js');
 const PROVIDER = spirit.requireScript('spirit/provider/script.js');
-const CHAT = spirit.requireScript('spirit/api/openaiChat/script.js');
+const CHAT = spirit.requireScript('spirit/api/openaichat/script.js');
 
 const FS = require('fs');
 const PATH = require('path');

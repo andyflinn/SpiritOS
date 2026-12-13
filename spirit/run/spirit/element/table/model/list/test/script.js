@@ -110,7 +110,7 @@ test.run('under its title stands a row form with a question mark and an Ask butt
   return (!!f && /[?❓]/.test(String(f.o.icon)) && f.o.button === 'Ask' && typeof f.o.press === 'function' && E.box.put.indexOf(f.host) !== -1) || false;
 }, test.limit.quick);
 test.run('in the row is the provider dropdown, its chat api filter set by this screen', 0.2, function () {
-  return (!!E.pick && !!form() && E.pick.host === form().span && E.pick.o.ofApi === 'spirit/api/openaiChat' && E.pick.o.face !== 'pane') || false;
+  return (!!E.pick && !!form() && E.pick.host === form().span && E.pick.o.ofApi === 'spirit/api/openaichat' && E.pick.o.face !== 'pane') || false;
 }, test.limit.quick);
 test.run('the shared table is given no button of its own', 0.2, function () {
   return (!!E.t && !(E.t.o.buttons && E.t.o.buttons.length)) || false;
@@ -223,8 +223,8 @@ test.run('a scratch node with the agent holds two providers with models, and the
   await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.DEBUG', {})); }, 30000);
   const a = await rCall('spirit.provider.add', { icon: '🅰', label: 'Aprov', url: at + '/a/v1' });
   const b = await rCall('spirit.provider.add', { icon: '🅱', label: 'Bprov', url: at + '/b/v1' });
-  await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });
-  await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (b || {}).id, icon: '💬', label: 'b' });
+  await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });
+  await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (b || {}).id, icon: '💬', label: 'b' });
   const filled = await rCall('spirit.app.agent.model.fill', {});
   R.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());
   if (!filled || filled.added !== 3 || !R.chrome || R.chrome.error) return false;

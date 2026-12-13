@@ -118,7 +118,7 @@ test.run('it puts back only its own stash, and a stash somebody made meanwhile s
   fs.chmodSync(hook, 0o755);
   const r = await p({ repo: w.clone });
   const list = git(['stash', 'list', '--format=%gs'], w.clone).stdout || '';
-  const kept = /somebody else/.test(list) && !/pushOrigin/.test(list);
+  const kept = /somebody else/.test(list) && !/pushorigin/.test(list);
   const back = fs.readFileSync(path.join(w.clone, 'mine.txt'), 'utf8') === 'mine, edited unsaved\n';
   const theirs = fs.readFileSync(path.join(w.clone, 'shared.txt'), 'utf8') === 'line one\n';
   return (!!r && r.ok === true && kept && back && theirs) || false;

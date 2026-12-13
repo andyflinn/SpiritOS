@@ -37,7 +37,7 @@ async function plant(call) {
     return null;
   };
   const provider = await did('provider', 'spirit.provider.add', { icon: '🦙', label: 'zz plant', url: 'http://127.0.0.1:1/v1', refuseMultipleRequests: false });
-  const offer = provider && await did('provider offer', 'spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: provider.id, icon: '🅰', label: 'zz plant', default: true });
+  const offer = provider && await did('provider offer', 'spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: provider.id, icon: '🅰', label: 'zz plant', default: true });
   const model = offer && await did('agent model', 'spirit.app.agent.model.add', { label: 'zz plant', offer: offer.id, useProbability: 1 });
   if (model) await did('agent persona', 'spirit.app.agent.persona.add', { icon: '🧙', label: 'zz plant', persona: 'zz', model: model.id });
   await did('grant', 'spirit.grant.add', { key: PEER, path: 'spirit.app.testicle' });

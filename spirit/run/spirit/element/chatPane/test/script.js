@@ -185,8 +185,8 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   await until(async function () { return !!(await call('spirit.app.agent.DEBUG', {})); }, 30000);
   const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: at + '/v1' });
   const q = await call('spirit.provider.add', { icon: '🦙', label: 'other', url: at + '/other/v1' });
-  await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
-  const two = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (q || {}).id, icon: '🅱', label: 'two' });
+  await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (p || {}).id, icon: '🅰', label: 'one', default: true });
+  const two = await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (q || {}).id, icon: '🅱', label: 'two' });
   N.other = (two || {}).id || '';
   await call('spirit.app.agent.model.fill', {});
   const found = await call('spirit.app.agent.model.search', { text: 'm-other' });
@@ -375,7 +375,7 @@ test.run('a second pane, with a persona of a model anew, is drawn for the waitin
   STAND.lists[MODELS] = SIZELESS.map(function (x) { return x.id; });
   const rows = await call('spirit.provider.search', { text: 'other' });
   const q = rows && rows.items && rows.items[0];
-  const made = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: q && (q.key || q.id), icon: '🅲', label: 'three' });
+  const made = await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: q && (q.key || q.id), icon: '🅲', label: 'three' });
   C.offer = (made || {}).id || '';
   await call('spirit.app.agent.model.fill', {});
   const found = await call('spirit.app.agent.model.search', { text: 'm-other' });
@@ -537,7 +537,7 @@ test.run('moved to its second step it is written on, and the next send asks effo
 test.run('a persona on a row whose plugin is anthropic is drawn, with a model of that row', 0.2, async function () {
   STAND.lists['/ant/v1/models'] = ['claude-opus-5-5'];
   const p = await call('spirit.provider.add', { icon: '🅰', label: 'anthropic', url: 'http://127.0.0.1:' + STAND.server.address().port + '/ant/v1', plugin: 'anthropic', secrets: { key: 'sk-think-red-0123456789' } });
-  const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaiChat', provider: (p || {}).id, icon: '💬', label: 'ant chat' });
+  const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (p || {}).id, icon: '💬', label: 'ant chat' });
   await call('spirit.app.agent.model.fill', {});
   const found = await call('spirit.app.agent.model.search', { text: 'claude-opus-5-5' });
   const model = found && found.items && found.items.map(shownRow).filter(function (i) { return i.label === 'claude-opus-5-5'; })[0];

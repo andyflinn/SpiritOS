@@ -80,7 +80,7 @@ Andy: *"the relay must assume all members running full blast to compute how many
 guarantee"*. A relay given a RAM figure and a memory at rest seats floor((RAM - at rest) / (idle cost + 3 x STREAM_BACKLOG_MAX))
 members, its owner counted in the roll, the idle cost its own platform's (windows, wsl or ubuntu; Andy: *"of course these
 measurements must be by platform"*), and refuses the next, by its mint or its claim. The RAM figure is chosen from the limits' own
-numbers, so the check holds whatever idle cost publishData measures.
+numbers, so the check holds whatever idle cost publishdata measures.
 
 ## No limit on a member's posts a minute (goal/G49.40)
 

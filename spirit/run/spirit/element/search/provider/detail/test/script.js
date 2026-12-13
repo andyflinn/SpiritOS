@@ -11,7 +11,7 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/detail/script.js';
-const API = 'spirit/api/openaiChat';
+const API = 'spirit/api/openaichat';
 const W = { node: null, chrome: null, alpha: '', beta: '', pair: '', boxes: 0 };
 test.after(async function () {
   try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }

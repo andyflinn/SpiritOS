@@ -6,7 +6,7 @@
     return a;
   }
   var AGENT = asked('spirit/app/agent/script.js');
-  var CHAT = asked('spirit/api/openaiChat/script.js');
+  var CHAT = asked('spirit/api/openaichat/script.js');
   var LIMITER = asked('spirit/listLimiter/script.js');
   var ANSWERS = asked('spirit/app/agent/answer/script.js');
   var BYTES_PER_TOKEN = 3;
@@ -96,7 +96,7 @@
         return p[2]['get']({ id: m.offer }).then(function (offer) {
           return p[3]['get']({ id: offer.provider });
         }).then(function (provider) {
-          var file = provider.plugin ? 'spirit/provider/plugin/' + provider.plugin + '/effort.json' : 'spirit/api/openaiChat/proxy/effort.json';
+          var file = provider.plugin ? 'spirit/provider/plugin/' + provider.plugin + '/effort.json' : 'spirit/api/openaichat/proxy/effort.json';
           return Promise.resolve(p[1].loadFile(file)).then(function (text) {
             var names = JSON.parse(String(text));
             effort = '';

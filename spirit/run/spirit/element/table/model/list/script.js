@@ -37,7 +37,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         });
         var host = document.createElement('div');
         var form = ANSWER['spirit/element/rowForm/script.js'].create(host, { icon: '❓', button: 'Ask', press: ask });
-        pick = ANSWER['spirit/element/search/provider/script.js'].create(form.span, { ofApi: 'spirit/api/openaiChat', placeholder: 'all providers', all: 'all providers' });
+        pick = ANSWER['spirit/element/search/provider/script.js'].create(form.span, { ofApi: 'spirit/api/openaichat', placeholder: 'all providers', all: 'all providers' });
         var title = container.querySelector('.agent-title');
         if (title) { title.parentNode.insertBefore(said, title.nextSibling); title.parentNode.insertBefore(host, title.nextSibling); }
       });
