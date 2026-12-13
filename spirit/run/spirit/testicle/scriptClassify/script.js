@@ -152,7 +152,7 @@ async function loadOnPage(rel) {
   if (!ready) return { err: true, tool: true };
   await w.page.evaluate('window.scriptToClassify = ' + JSON.stringify(rel));
   const ask = w.page.evaluate('Promise.resolve(window.spirit.startPage()).then(function () { window.pageErrors = [];' +
-    ' return spirit.requireScript(window.scriptToClassify); }).then(function () { return JSON.stringify({ err: (window.pageErrors || []).join("; ") }); },' +
+    ' return spirit.requireScript(window.scriptToClassify); }).then(function (m) { var names = []; try { if (m && (typeof m === "object" || typeof m === "function")) names = Object.keys(m).sort(); } catch (e) { names = []; } return JSON.stringify({ err: (window.pageErrors || []).join("; "), exposed: names }); },' +
     ' function (e) { return JSON.stringify({ err: String(e && e.message || e) }); })');
   const late = new Promise(function (r) { setTimeout(function () { r(null); }, LOAD_MS); });
   const got = await Promise.race([ask, late]);
@@ -203,12 +203,13 @@ function classify(rel, broken) {
     if (broken) return false;
     let k = null;
     let node = null;
+    let page = null;
     try {
       if (neverLoaded(rel)) k = { browserOnly: false, nodeOnly: true };
       else if (fs.existsSync(path.join(RUN, rel))) {
         const w = await world();
         node = w.nodeR[rel] || await loadOnNode(path.join(w.node.root, 'spirit', 'run'), rel);
-        const page = await loadOnPage(rel);
+        page = await loadOnPage(rel);
         k = classOf(node, page);
       }
     } catch (e) { k = null; }
@@ -216,6 +217,7 @@ function classify(rel, broken) {
     let told = null;
     try { told = await tell(Object.assign({ script: rel }, k, (node && Array.isArray(node.requires)) ? { requires: JSON.stringify(node.requires) } : {})); } catch (e) { return false; }
     if (node && !node.err && Array.isArray(node.exposed)) await handExposed(rel, told, node.exposed);
+    else await handExposed(rel, told, page && !page.err && Array.isArray(page.exposed) ? page.exposed : []);
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
 }
