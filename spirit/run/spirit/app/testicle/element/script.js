@@ -7,7 +7,7 @@
     return a;
   }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/workBench/script.js');
-  ['spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/app/testicle/job/publishdata/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer(p); });
+  ['spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/app/testicle/job/publishdata/script.js', 'spirit/job/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer(p); });
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/tabContainer/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script/detail/script.js');
@@ -76,6 +76,19 @@
       pubSaid = document.createElement('span');
       pubSaid.style.marginLeft = '0.5em';
       pub.span.appendChild(pubSaid);
+      var pubJob = 'spirit.app.testicle.job.publishdata';
+      var jobsNow = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
+      function paintPub() {
+        var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(pubJob) : null;
+        var c = j && j.app && typeof j.app === 'object' ? j.app.job : null;
+        if (!j) return;
+        if (j.status === 'failed') pubSaid.textContent = 'failed: ' + String((c && c.text) || j.error || '');
+        else if (j.status === 'completed') pubSaid.textContent = 'finished';
+        else if (c && c.state === 'progress') pubSaid.textContent = 'step ' + (Number(c.done) || 0) + ' of ' + (Number(c.total) || 0) + ': ' + String(c.text || '');
+        else if (c && c.state === 'start') pubSaid.textContent = 'started';
+      }
+      var stopPub = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function (changed) { if (!changed || changed === pubJob) paintPub(); }) : null;
+      paintPub();
       var gaps = ANSWER['spirit/app/testicle/cognitive/job/gaps/element/script.js'].create(box.querySelector('[data-run="gaps"]'), { id: 'spirit.app.testicle.cognitive.job.gaps', app: 'spirit/app/testicle/cognitive/job/gaps/script.js' });
       var clearBox = box.querySelector('[data-run="clear"]');
       var clearBtn = null;
@@ -92,7 +105,7 @@
       Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { prefs.keep(p && p.preferences); }, function () {});
       drawClear(prefs.get());
       var stopWatching = prefs.watch(drawClear);
-      return { destroy: function () { if (typeof stopWatching === 'function') stopWatching(); if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
+      return { destroy: function () { if (typeof stopPub === 'function') stopPub(); if (typeof stopWatching === 'function') stopWatching(); if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
     }
     function openDoc(folder) {
       if (gone || !tabs || !folder) return;
