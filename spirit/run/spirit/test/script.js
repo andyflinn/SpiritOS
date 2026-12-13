@@ -336,7 +336,7 @@ test.run('the source sets the global before its first require', 0.2, function ()
 test.run('nothing in spirit.js but isNode() and isBrowser() asks where it runs', 0.2, function () {
   return !/typeof (window|module|process|require|TextDecoder|Buffer)/.test(code.replace(/function isNode\(\)[^\n]*\n|function isBrowser\(\)[^\n]*\n/g, '')) || false;
 }, test.limit.quick);
-const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'childPath', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath', 'verbNamesOf'];
+const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'base26ToNumber', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'childPath', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'jsonPath', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'numberToBase26', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath', 'verbNamesOf'];
 test.run('in node the instance holds exactly its members, and the branches it binds', 0.2, function () {
   return JSON.stringify(Object.keys(s).filter(function (k) { return typeof s[k] !== 'object' || ['MIME_TYPES', 'eventStream', 'nodeFacts'].indexOf(k) !== -1 || Array.isArray(s[k]); }).sort()) === JSON.stringify(MEMBERS) || false;
 }, test.limit.quick);
@@ -1959,4 +1959,118 @@ test.run('job create, get and cancel give no app and no data back in their reply
     const ks = keysDeep(v.j.reply);
     return ks.indexOf('app') === -1 && ks.indexOf('data') === -1 && !holdsOpen(v.j.reply);
   }) || false;
+}, test.limit.quick);
+
+const B26 = require('../script.js');
+const B26_DIGITS = 'zabcdefghijklmnopqrstuvwxy';
+const base26Of = function (n) {
+  let big = BigInt(n);
+  if (big === 0n) return 'z';
+  let s = '';
+  while (big > 0n) { s = B26_DIGITS[Number(big % 26n)] + s; big /= 26n; }
+  return s;
+};
+const MAXSAFE = Number.MAX_SAFE_INTEGER;
+test.run('spirit.numberToBase26 and spirit.base26ToNumber are functions of the spirit object', 0.2, function () {
+  return (typeof B26.numberToBase26 === 'function' && typeof B26.base26ToNumber === 'function') || false;
+}, test.limit.quick);
+test.run('numberToBase26 writes z for 0, a for 1, b for 2, y for 25, az for 26, aa for 27, bz for 52', 0.4, function () {
+  if (typeof B26.numberToBase26 !== 'function') return false;
+  return [[0, 'z'], [1, 'a'], [2, 'b'], [25, 'y'], [26, 'az'], [27, 'aa'], [52, 'bz'], [676, 'azz'], [677, 'aza']].every(function (c) { return B26.numberToBase26(c[0]) === c[1]; }) || false;
+}, test.limit.quick);
+test.run('base26ToNumber reads z as 0, a as 1, y as 25, az as 26, aa as 27, bz as 52', 0.4, function () {
+  if (typeof B26.base26ToNumber !== 'function') return false;
+  return [['z', 0], ['a', 1], ['y', 25], ['az', 26], ['aa', 27], ['bz', 52], ['azz', 676]].every(function (c) { return B26.base26ToNumber(c[0]) === c[1]; }) || false;
+}, test.limit.quick);
+test.run('numberToBase26 of the largest safe integer is the digits an exact computation gives, and reads back', 0.4, function () {
+  if (typeof B26.numberToBase26 !== 'function') return false;
+  const s = B26.numberToBase26(MAXSAFE);
+  return (s === base26Of(MAXSAFE) && B26.base26ToNumber(s) === MAXSAFE) || false;
+}, test.limit.quick);
+test.run('the last ten safe integers, every power of 26 and its neighbours read back exactly', 0.4, function () {
+  if (typeof B26.numberToBase26 !== 'function' || typeof B26.base26ToNumber !== 'function') return false;
+  const values = [];
+  for (let i = 0; i < 10; i++) values.push(MAXSAFE - i);
+  for (let e = 0; e <= 11; e++) { const p = Math.pow(26, e); [p - 1, p, p + 1].forEach(function (v) { if (v >= 0 && v <= MAXSAFE) values.push(v); }); }
+  return values.every(function (v) { const s = B26.numberToBase26(v); return s === base26Of(v) && B26.base26ToNumber(s) === v; }) || false;
+}, test.limit.quick);
+test.run('1000 numbers from a fixed seed, up to the largest safe integer, read back and match an exact computation', 0.4, function () {
+  if (typeof B26.numberToBase26 !== 'function' || typeof B26.base26ToNumber !== 'function') return false;
+  let x = 12345;
+  for (let i = 0; i < 1000; i++) {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    const v = Math.floor((x / 2147483648) * MAXSAFE);
+    const s = B26.numberToBase26(v);
+    if (s !== base26Of(v) || B26.base26ToNumber(s) !== v) return false;
+  }
+  return true;
+}, test.limit.quick);
+test.run('numberToBase26 answers null for a number beyond the largest safe integer, a negative, a fraction, NaN, Infinity and a non-number', 0.4, function () {
+  if (typeof B26.numberToBase26 !== 'function') return false;
+  return [MAXSAFE + 1, MAXSAFE + 2, 2 * MAXSAFE, -1, 1.5, NaN, Infinity, '5', null, undefined, {}, 5n].every(function (v) { return B26.numberToBase26(v) === null; }) || false;
+}, test.limit.quick);
+test.run('base26ToNumber answers null for a leading z (za, zz, zaa), an empty string, a capital, a digit, a space, a dot and a non-string', 0.4, function () {
+  if (typeof B26.base26ToNumber !== 'function') return false;
+  return ['za', 'zz', 'zaa', '', 'A', 'aB', 'a1', 'a b', 'a.b', 5, null, undefined, {}].every(function (v) { return B26.base26ToNumber(v) === null; }) || false;
+}, test.limit.quick);
+test.run('base26ToNumber answers null for a string beyond the largest safe integer, and for a very long one', 0.4, function () {
+  if (typeof B26.base26ToNumber !== 'function') return false;
+  return [base26Of(BigInt(MAXSAFE) + 1n), base26Of(BigInt(MAXSAFE) * 26n), 'a'.repeat(40), 'y'.repeat(13)].every(function (v) { return B26.base26ToNumber(v) === null; }) || false;
+}, test.limit.quick);
+test.run('the spirit script holds no BigInt', 0.4, function () {
+  return !/\bBigInt\b|\d+n\b/.test(SOURCE) || false;
+}, test.limit.quick);
+
+const PLANT = {
+  'spirit/zzplant/data.json': JSON.stringify({ title: 't', key: { deep: 'v' }, list: [{ id: 'intro', text: 'hello' }, { id: 'end', n: 2 }] }),
+  'spirit/zzplant/script.json': JSON.stringify({ a: 1 }),
+  'spirit/zzplant/broken.json': '{not json',
+};
+const JSONPATH_ROUTES = [
+  'spirit.zzplant.data.json', 'spirit.zzplant.data.json.title', 'spirit.zzplant.data.json.key.deep', 'spirit.zzplant.data.json.list.intro',
+  'spirit.zzplant.data.json.list.intro.text', 'spirit.zzplant.script.json', 'spirit.bundle.add.json',
+  'spirit.zzplant.nothing.json', 'spirit.zzplant.data.json.nokey', 'spirit.zzplant.data.json.list.nosuchid', 'spirit.zzplant.broken.json', 'spirit.zzplant.data.json.title.deeper',
+  '', 'Spirit.zzplant.data.json', 'spirit..zzplant', 'spirit/zzplant/data.json', 'zzplant.data.json', 'app.desk.script.json', 'spirit.zzPlant.data.json',
+];
+let JSONPATH_GOT = null;
+test.run('spirit.jsonPath, asked in a scratch run root holding planted json files, answers every route', 0.4, function () {
+  if (typeof B26.jsonPath !== 'function') return false;
+  const root = scratchRoot(0);
+  Object.keys(PLANT).forEach(function (p) { const f = path.join(root, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, PLANT[p]); });
+  const src = [
+    "const s = require(process.argv[1] + '/spirit/script.js');",
+    "const routes = JSON.parse(process.argv[2]);",
+    "Promise.all(routes.map(function (r) { return Promise.resolve().then(function () { return s.jsonPath(r); }).then(function (v) { return { value: v === undefined ? null : v, set: v !== undefined }; }, function (e) { return { code: String((e && e.code) || 'error'), set: false }; }); }))",
+    ".then(function (a) { process.stdout.write(JSON.stringify(a)); process.exit(0); });",
+  ].join('\n');
+  const r = spawnSync(process.execPath, ['-e', src, root, JSON.stringify(JSONPATH_ROUTES)], { cwd: root, encoding: 'utf8', timeout: 60000 });
+  try { JSONPATH_GOT = JSON.parse(String(r.stdout || '')); } catch (e) { JSONPATH_GOT = null; }
+  return (Array.isArray(JSONPATH_GOT) && JSONPATH_GOT.length === JSONPATH_ROUTES.length) || false;
+}, test.limit.slow, { why: 'it copies a scratch run root and starts node in it' });
+const jsonPathAt = function (route) { return JSONPATH_GOT && JSONPATH_GOT[JSONPATH_ROUTES.indexOf(route)]; };
+const jsonPathIs = function (route, value) { const a = jsonPathAt(route); return (!!a && a.set === true && JSON.stringify(a.value) === JSON.stringify(value)) || false; };
+const jsonPathCode = function (route, code) { const a = jsonPathAt(route); return (!!a && a.set === false && a.code === code) || false; };
+test.run('spirit.jsonPath of a route to a json file answers the file parsed', 0.4, function () {
+  return jsonPathIs('spirit.zzplant.data.json', JSON.parse(PLANT['spirit/zzplant/data.json'])) || false;
+}, test.limit.quick);
+test.run('spirit.jsonPath of a route to a real file of the tree answers what JSON.parse reads from it', 0.4, function () {
+  return jsonPathIs('spirit.bundle.add.json', JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'bundle', 'add.json'), 'utf8'))) || false;
+}, test.limit.quick);
+test.run('spirit.jsonPath reads script.json as the words script and json', 0.4, function () {
+  return jsonPathIs('spirit.zzplant.script.json', { a: 1 }) || false;
+}, test.limit.quick);
+test.run('spirit.jsonPath follows keys inside the file: title answers "t", key.deep answers "v"', 0.4, function () {
+  return (jsonPathIs('spirit.zzplant.data.json.title', 't') && jsonPathIs('spirit.zzplant.data.json.key.deep', 'v')) || false;
+}, test.limit.quick);
+test.run('spirit.jsonPath follows an id inside a list: list.intro answers the item whose id is intro, then its text', 0.4, function () {
+  return (jsonPathIs('spirit.zzplant.data.json.list.intro', { id: 'intro', text: 'hello' }) && jsonPathIs('spirit.zzplant.data.json.list.intro.text', 'hello')) || false;
+}, test.limit.quick);
+test.run('spirit.jsonPath fails with not-found for a file that is not there, a key that is not there, an id that is not there and a step into a string', 0.4, function () {
+  return ['spirit.zzplant.nothing.json', 'spirit.zzplant.data.json.nokey', 'spirit.zzplant.data.json.list.nosuchid', 'spirit.zzplant.data.json.title.deeper'].every(function (r) { return jsonPathCode(r, 'not-found'); }) || false;
+}, test.limit.quick);
+test.run('spirit.jsonPath fails with invalid-json for a json file that does not parse', 0.4, function () {
+  return jsonPathCode('spirit.zzplant.broken.json', 'invalid-json') || false;
+}, test.limit.quick);
+test.run('spirit.jsonPath refuses what is no route, or does not start with spirit, and answers no value for it', 0.4, function () {
+  return ['', 'Spirit.zzplant.data.json', 'spirit..zzplant', 'spirit/zzplant/data.json', 'zzplant.data.json', 'app.desk.script.json', 'spirit.zzPlant.data.json'].every(function (r) { const a = jsonPathAt(r); return !!a && a.set === false; }) || false;
 }, test.limit.quick);

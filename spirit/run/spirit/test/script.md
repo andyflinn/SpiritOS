@@ -416,3 +416,13 @@ Andy: *"NO FUCKING GAPS"*, *"only spirit.publish and spirit.subscribe may carry 
 - net fetch's headers and provider add's and set's secrets are a textMap; job.run's values a textMap and its callback.call a verbName.
 - chat line.receive's and line.write's re say {writer, seq}; debug says its switch {on}; relay faceCall's request is a string type of its own (sealed bytes); openaiChat complete's body says the OpenAI request (model, messages).
 - Job create, get and cancel give no app and no data back (Andy: only publish and subscribe stay open); publish's request says its data and its app open, as the event gate.
+
+## base26 and jsonPath (goal/G49.69, box v41)
+
+The base26 conversions and `spirit.jsonPath` are functions of the spirit object, not node verbs. `./script.js` judges them; the lines below are what it asserts.
+
+- `spirit.numberToBase26(n)` and `spirit.base26ToNumber(s)` exist. z is 0, a is 1, y is 25, az is 26, aa is 27, bz is 52, azz is 676. The largest safe integer (9007199254740991) is written as an exact computation writes it, and reads back; the last ten safe integers, every power of 26 up to 26 to the 11th with its neighbours, and 1000 numbers from a fixed seed read back exactly.
+- A refusal is the answer null (the old numberToBase26 answered null for what it refused): for the number, one beyond the largest safe integer, a negative, a fraction, NaN, Infinity or anything that is not a number; for the string, a leading z (za, zz, zaa), an empty string, a capital, a digit, a space, a dot, anything that is not a string, and a string that reads beyond the largest safe integer or is far too long. z alone is 0.
+- The spirit script holds no BigInt.
+- `spirit.jsonPath(route)`, asked in a scratch run root with planted json files (it may answer at once or as a promise): a route to a json file answers the file parsed (the real tree's `spirit.bundle.add.json` equals what JSON.parse reads); script.json is the words script and json; each further word is a key of an object, or the id of an item of a list (`list.intro` is the item whose id is intro); a file, key or id that is not there, or a step into a string, fails with the error code not-found; a file that does not parse fails with invalid-json; a route that is no route, or does not start with spirit, answers no value.
+- The members test of the instance lists base26ToNumber, jsonPath and numberToBase26.
