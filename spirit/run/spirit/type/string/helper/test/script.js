@@ -26,7 +26,7 @@ test.run('isValid answers true for steps with capitals, as a branch folder, a fi
   if (!T) return false;
   try { return ['spirit.element.rowForm.create', 'spirit.zzclassify.pageSide.title', 'spirit.UpperCase', 'A'].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
 }, test.limit.quick);
-test.run('isValid answers true for a digit after the first letter of a step, a function is allowed digits: "spirit.numberToBase26", "spirit.base26ToNumber", "spirit.a1"', 0.4, function () {
+test.run('isValid answers true for a digit after the first letter of the last step, a function is allowed digits: "spirit.numberToBase26", "spirit.base26ToNumber", "spirit.a1"', 0.4, function () {
   if (!T) return false;
   try { return ['spirit.numberToBase26', 'spirit.base26ToNumber', 'spirit.a1'].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
 }, test.limit.quick);
@@ -45,6 +45,10 @@ test.run('isValid throws for a step that starts with a digit: "1a", "spirit.2x",
 test.run('isValid throws for a dash, an underscore, a curly brace or an accented letter in a step: "bring-back", "a_b", "a.{b}", "spirit.café"', 0.4, function () {
   if (!T) return false;
   return ['bring-back', 'a_b', 'a.{b}', 'spirit.café'].every(throws) || false;
+}, test.limit.quick);
+test.run('a digit is allowed in the last step only, the leaf of a function, not in a folder step before it: "spirit.dir2.x", "a1.b" throw, "spirit.dir.base26" is valid', 0.4, function () {
+  if (!T) return false;
+  try { return (throws('spirit.dir2.x') && throws('a1.b') && throws('spirit.element2.rowForm.create') && T.isValid('spirit.dir.base26') === true) || false; } catch (e) { return false; }
 }, test.limit.quick);
 test.run('a helper of 260 bytes is valid and one of 261 bytes throws', 0.4, function () {
   if (!T) return false;
