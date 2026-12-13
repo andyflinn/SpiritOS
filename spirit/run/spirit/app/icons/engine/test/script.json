@@ -144,7 +144,7 @@
               "sentence": "Publish failures are swallowed, so a job that fails to publish gives no error and the doc does not mention it; no test checks it",
               "severity": 0.5,
               "confidence": 0.7,
-              "quote": "return Promise.resolve(spirit.requireScript('spirit/job/processJob/script.js').report({ app: row })).then(function () {}, function () {});"
+              "quote": "return Promise.resolve(spirit.requireScript('spirit/job/processjob/script.js').report({ app: row })).then(function () {}, function () {});"
             },
             {
               "sentence": "The job test is sloppy: the '||' clause passes if any of the eight glyphs appears, and the spec's 'the moment the add has answered' timing is never checked",

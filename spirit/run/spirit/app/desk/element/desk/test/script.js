@@ -192,7 +192,7 @@ function deskWorld(goal, items) {
     console: { log: function () {}, error: function () {}, warn: function () {} }, localStorage: { getItem: function () { return null; }, setItem: function () {} },
     location: { hash: '' }, addEventListener: function () {} };
   win.window = win;
-  const REAL = { 'spirit/client/script.js': 'spirit/client/script.js', 'spirit/app/desk/script.js': 'spirit/app/desk/client/script.js', 'spirit/app/backup/api.js': 'spirit/app/backup/data.js' };
+  const REAL = { 'spirit/client/script.js': 'spirit/client/script.js', 'spirit/app/desk/script.js': 'spirit/app/desk/client/script.js' };
   const ran = {};
   let listOpts = null;
   const STOOD = { spirit: { app: {}, element: nestSearch({ armingButton: armingStub(document, made),

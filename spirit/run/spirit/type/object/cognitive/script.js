@@ -21,7 +21,7 @@
   }
   var JUDGED = ['job', 'hash', 'head', 'gaps'];
   var T = {
-    members: { job: 'spirit/type/string/ID/script.js', hash: 'spirit/type/string/fileContent/script.js', head: 'the head of an agentReply', gaps: 'a list of gaps', attempt: 'the note of a failed try, optional' },
+    members: { job: 'spirit/type/string/ID/script.js', hash: 'spirit/type/string/hex/script.js', head: 'the head of an agentReply', gaps: 'a list of gaps', attempt: 'the note of a failed try, optional' },
     defaultValue: function () { return { job: 'spirit.app.testicle.cognitive.job.gaps', hash: '', head: { job: '', model: '', provider: '', mode: 'not answered', startTime: 0, executionTime: 0 }, gaps: [] }; },
     ruleDescription: function () { return 'the judgement of a cognitive job: job (its id), hash (of what it judged), head (what the model answered with) and gaps, a list of sentence, severity, confidence and quote; a failed try is noted beside it as attempt, alone when nothing was judged yet'; },
     isValid: function (v) {

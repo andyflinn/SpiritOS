@@ -70,6 +70,6 @@ wsl's three, and Andy: *"cw, fix the console. push it"*; then cw's own fix of th
 - at spirit.app, `active key=icons active=true` answers ok, through the function the branch's api.js names for it;
 - a wait-row added while a wait runs, with a row arriving meanwhile, is still in `wait list` once that wait has ended;
 - `remote` and `DEBUG` are offered at `spirit.app.agent`, a new-format app with a server (its app row's `nodeMount`), and not at
-  `spirit.app.backup`, a cgi app with no server (goal/G49.31).
+  `spirit.app.pullorigin`, a cgi app with no server (goal/G49.31).
 
 All four were red on command.js before the fixes (0cb8dbfb~1).

@@ -17,12 +17,6 @@
           },
           "gaps": [
             {
-              "sentence": "Doc says the writer list is four doc writers; the script's WRITERS list has a fifth entry, spirit/time/script.js, which the doc doesn't mention",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "'spirit/app/backup/cgi/script.js', 'spirit/time/script.js']"
-            },
-            {
               "sentence": "The doc says 'new Date and Date.parse' only, but the script's BY_HAND regex also bans Date.UTC and getters/setters (getHours, getMonth, setDate, ...). Doc lists nothing about these, and the getters other than getHours/Date.UTC are untested.",
               "severity": 0.6,
               "confidence": 0.6,

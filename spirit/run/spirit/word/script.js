@@ -5,7 +5,6 @@
     'api',
     'agent', 
     'app', 
-    'backup',
     'branch',
     'boolean',
     'bundle',

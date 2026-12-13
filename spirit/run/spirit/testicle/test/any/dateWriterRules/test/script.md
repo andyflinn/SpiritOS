@@ -1,6 +1,6 @@
 # The date writer rules module
 
-goal/G49.59, box v21, *"(4) toISOString and toUTCString stand only in the doc writers, named in the rule's own list, beginning with spirit/app/testicle/job/publishdata/agentReadme, publishdata/cgi, publishdata/measure and backup/cgi, and written through utc(ms) of the same helper"*. Its test is `./script.js`; the module is `../script.js`.
+goal/G49.59, box v21, *"(4) toISOString and toUTCString stand only in the doc writers, named in the rule's own list, beginning with spirit/app/testicle/job/publishdata/agentReadme, publishdata/cgi, and publishdata/measure, and written through utc(ms) of the same helper"*. Its test is `./script.js`; the module is `../script.js`.
 
 ## Requirements
 

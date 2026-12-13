@@ -4,9 +4,9 @@
   "commit": "ae53e15fb",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
-  "tests": 14474,
-  "green": 14259,
-  "red": 215,
+  "tests": 14379,
+  "green": 14169,
+  "red": 210,
   "suites": [
     {
       "script": "spirit/DEBUG/garbageArguments/script.js",
@@ -744,96 +744,6 @@
       "green": 1,
       "red": 0,
       "newestAt": "2026-12-06T10:48:27.527Z",
-      "ms": 0
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/app/backup/cgi/test/script.js",
-      "tests": 16,
-      "green": 14,
-      "red": 2,
-      "newestAt": "2026-12-06T18:20:44.582Z",
-      "ms": 161141
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "tests": 2,
-      "green": 0,
-      "red": 2,
-      "newestAt": "2026-12-06T19:04:12.801Z",
-      "ms": 83
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": "2026-12-06T10:48:28.072Z",
-      "ms": 0
-    },
-    {
-      "script": "spirit/app/backup/client/script.js",
-      "suite": "spirit/app/backup/client/test/script.js",
-      "tests": 8,
-      "green": 8,
-      "red": 0,
-      "newestAt": "2026-12-01T20:55:57.344Z",
-      "ms": 186
-    },
-    {
-      "script": "spirit/app/backup/client/script.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 10,
-      "green": 10,
-      "red": 0,
-      "newestAt": "2026-12-06T19:12:48.570Z",
-      "ms": 640
-    },
-    {
-      "script": "spirit/app/backup/client/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": "2026-12-06T10:48:28.613Z",
-      "ms": 0
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/app/backup/test/script.js",
-      "tests": 15,
-      "green": 15,
-      "red": 0,
-      "newestAt": "2026-12-06T18:13:15.702Z",
-      "ms": 405
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 10,
-      "green": 10,
-      "red": 0,
-      "newestAt": "2026-12-06T19:12:49.249Z",
-      "ms": 1312
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "tests": 1,
-      "green": 0,
-      "red": 1,
-      "newestAt": "2026-12-06T19:04:16.562Z",
-      "ms": 127
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": "2026-12-06T10:48:29.196Z",
       "ms": 0
     },
     {
@@ -1980,8 +1890,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/introSpector/element/script.js",
-      "suite": "spirit/app/introSpector/element/test/script.js",
+      "script": "spirit/app/introspector/element/script.js",
+      "suite": "spirit/app/introspector/element/test/script.js",
       "tests": 19,
       "green": 19,
       "red": 0,
@@ -1989,7 +1899,7 @@
       "ms": 1922
     },
     {
-      "script": "spirit/app/introSpector/element/script.js",
+      "script": "spirit/app/introspector/element/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 24,
       "green": 24,
@@ -1998,7 +1908,7 @@
       "ms": 3057
     },
     {
-      "script": "spirit/app/introSpector/element/script.js",
+      "script": "spirit/app/introspector/element/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -7065,8 +6975,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/job/joinStepsJob/script.js",
-      "suite": "spirit/job/joinStepsJob/test/script.js",
+      "script": "spirit/job/joinstepsjob/script.js",
+      "suite": "spirit/job/joinstepsjob/test/script.js",
       "tests": 14,
       "green": 14,
       "red": 0,
@@ -7074,7 +6984,7 @@
       "ms": 347
     },
     {
-      "script": "spirit/job/joinStepsJob/script.js",
+      "script": "spirit/job/joinstepsjob/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -7083,8 +6993,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/job/processJob/script.js",
-      "suite": "spirit/job/processJob/test/script.js",
+      "script": "spirit/job/processjob/script.js",
+      "suite": "spirit/job/processjob/test/script.js",
       "tests": 10,
       "green": 10,
       "red": 0,
@@ -7092,7 +7002,7 @@
       "ms": 1075
     },
     {
-      "script": "spirit/job/processJob/script.js",
+      "script": "spirit/job/processjob/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -9837,60 +9747,6 @@
       "ms": 360
     },
     {
-      "script": "spirit/type/string/commit/script.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 8,
-      "green": 8,
-      "red": 0,
-      "newestAt": "2026-12-04T08:25:50.990Z",
-      "ms": 403
-    },
-    {
-      "script": "spirit/type/string/commit/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": "2026-12-06T10:51:00.874Z",
-      "ms": 0
-    },
-    {
-      "script": "spirit/type/string/commit/script.js",
-      "suite": "spirit/type/string/commit/test/script.js",
-      "tests": 6,
-      "green": 6,
-      "red": 0,
-      "newestAt": "2026-12-06T18:12:24.742Z",
-      "ms": 218
-    },
-    {
-      "script": "spirit/type/string/commitSelect/script.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 8,
-      "green": 8,
-      "red": 0,
-      "newestAt": "2026-12-04T08:25:51.388Z",
-      "ms": 398
-    },
-    {
-      "script": "spirit/type/string/commitSelect/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": "2026-12-06T10:51:01.357Z",
-      "ms": 0
-    },
-    {
-      "script": "spirit/type/string/commitSelect/script.js",
-      "suite": "spirit/type/string/commitSelect/test/script.js",
-      "tests": 6,
-      "green": 6,
-      "red": 0,
-      "newestAt": "2026-12-06T18:12:11.076Z",
-      "ms": 207
-    },
-    {
       "script": "spirit/type/string/description/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 8,
@@ -10653,41 +10509,6 @@
       "title": "every argument of every branch's verbs is a type script by its path",
       "severity": 0.4,
       "at": "2026-12-06T19:04:16.488Z"
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/app/backup/cgi/test/script.js",
-      "title": "a database whose new copy does not open never replaces the last good copy, and the run says it kept it",
-      "severity": 0.2,
-      "at": "2026-12-06T18:20:41.377Z"
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/app/backup/cgi/test/script.js",
-      "title": "what the run did is on the app's job: done, its lastCheck, its lastCopy, no lastError",
-      "severity": 0.2,
-      "at": "2026-12-06T18:18:41.061Z"
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "title": "all of them hold the shape",
-      "severity": 0.4,
-      "at": "2026-12-06T19:04:11.611Z"
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "title": "every one takes spirit.js first, or is page code",
-      "severity": 0.4,
-      "at": "2026-12-06T19:04:12.801Z"
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "title": "every argument of every branch's verbs is a type script by its path",
-      "severity": 0.4,
-      "at": "2026-12-06T19:04:16.562Z"
     },
     {
       "script": "spirit/app/chat/engine/script.js",

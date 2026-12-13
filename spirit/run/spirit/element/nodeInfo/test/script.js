@@ -593,7 +593,7 @@ function rotatePart() {
 
   const EXPLAINED = [
     'Rotate this node\'s cipher key',
-    'When to use it: you believe this node\'s cipher key has been copied or seen, for example because the box was broken into or a backup of its home went somewhere it should not.',
+    'When to use it: you believe this node\'s cipher key has been copied or seen, for example because the box was broken into or a copy of its home went somewhere it should not.',
     'What it does: makes a new cipher key and throws the old one away. Your identity stays the same; only the key others seal to changes. The new card goes to every relay you are on at once, and peers pick it up the next time they post to you.',
     'What it costs: anything already sealed to the old key and still on its way cannot be opened. Peers who are offline catch up when they next post.',
     'What it does not do: protect what was sent before. Whoever holds the old key can still read anything they captured with it.',

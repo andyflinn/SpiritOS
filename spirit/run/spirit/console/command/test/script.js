@@ -170,9 +170,9 @@ test.run('the console offers remote and DEBUG at spirit.app.agent, a new-format 
   try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('spirit.app.agent'); } catch (e) { offered = null; }
   return (!!offered && 'remote' in offered && 'DEBUG' in offered && 'job.run' in offered) || false;
 }, test.limit.slow, { why: 'it loads the command processor and reads the tree' });
-test.run('the console offers no remote and no DEBUG at spirit.app.backup, a cgi app with no server', 0.4, async function () {
+test.run('the console offers no remote and no DEBUG at spirit.app.pullorigin, a cgi app with no server', 0.4, async function () {
   let offered = null;
-  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('spirit.app.backup'); } catch (e) { offered = null; }
+  try { offered = await LOADER.requireScript('spirit/console/command/script.js').verbsAt('spirit.app.pullorigin'); } catch (e) { offered = null; }
   return (!!offered && 'run' in offered && !('remote' in offered) && !('DEBUG' in offered)) || false;
 }, test.limit.slow, { why: 'it loads the command processor and reads the tree' });
 test.run('"verb" at spirit.app.agent.test, a folder with no api.js, answers a JSON error', 0.4, async function () {

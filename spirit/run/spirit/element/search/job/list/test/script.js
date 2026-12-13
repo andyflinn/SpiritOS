@@ -30,7 +30,7 @@ function plantCgi(run, name, work) {
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), [
     "'use strict';",
     "require('../../../script.js');",
-    "const JOB = spirit.requireScript('spirit/job/processJob/script.js');",
+    "const JOB = spirit.requireScript('spirit/job/processjob/script.js');",
     'function work() { ' + work + ' }',
     "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { setImmediate(work); return { started: true }; } } });",
     ''].join('\n'));

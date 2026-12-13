@@ -166,7 +166,7 @@ of outstanding issues leaves them out.
 
 Since goal/G49.12, `spirit/script.js` fills the one spirit object it finds and sets its `requireScript` and `callOutcome` on it,
 so a stub laid before it is overwritten (the stub had stood unused since). The test's stub is laid once the cgi script has
-required `spirit/script.js`: the testicle branch, asked by its path `spirit/app/testicle/script.js`, answers `busy` and logs each ask, `spirit/job/processJob/script.js`'s progress is
+required `spirit/script.js`: the testicle branch, asked by its path `spirit/app/testicle/script.js`, answers `busy` and logs each ask, `spirit/job/processjob/script.js`'s progress is
 logged in order, with `PD_MEASURED` set the measurement is that figure, every other script is the real one. The test's git runs
 with every `GIT_*` variable removed, and sets its user only on a clone whose own `.git` it made (on ubuntu a run under a hook's
 variables set it on Andy's real clone). The test state is judged against testicle's figures as they stood just

@@ -2,7 +2,7 @@
 (function (root) {
   var MEMBERS = {
     name: 'spirit/type/string/file/script.js',
-    hash: 'spirit/type/string/fileContent/script.js',
+    hash: 'spirit/type/string/hex/script.js',
     size: 'spirit/type/number/integer/script.js',
   };
   function no(why) { throw new Error(why); }

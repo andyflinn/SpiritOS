@@ -204,7 +204,6 @@ function deskOnPublished(obj) {
   var rowKey = deskRowKeyOf(obj);
   if (change && deskRowChange[rowKey] && change < deskRowChange[rowKey]) return;
   if (change) deskRowChange[rowKey] = change;
-  if (change && change > deskLastChange) deskAskBackup();
   if (change > deskLastChange) deskLastChange = change;
   if (obj.table) return;
   if (obj.verb === 'session.set') { if (deskSearchedAt !== change || !change) { deskSearchedAt = change; deskSearchItems(); } return; }
@@ -430,8 +429,6 @@ function deskDraw() {
   deskDrawGoAll();
   var el = document.getElementById('desk-top');
   if (!el) return;
-  var backup = document.getElementById('desk-backup');
-  if (backup) backup.innerHTML = deskBackupHtml();
   deskDrawTabs();
   var err = document.getElementById('desk-list-error');
   if (err) err.innerHTML = deskError ? '<div class="job-start-error">' + deskEsc(deskError) + '</div>' : '';
@@ -450,41 +447,13 @@ function deskOpenRow(id) {
 
 var deskLoaded = false;
 function deskLoad() {
-  var reads = [
-    deskAskBackup(),
-  ];
+  var reads = [];
   return Promise.all(reads.map(function (p) { return p.catch(function (e) { deskError = 'Desk could not read: ' + ((e && e.message) || e); }); }))
     .then(function () {
       deskLoaded = true;
       deskDraw();
     });
 }
-var DESK_BACKUP_JOB = 'spirit.app.backup';
-var deskBackupWatched = null;
-function deskBackupPaint() {
-  var el = typeof document !== 'undefined' && document.getElementById ? document.getElementById('desk-backup') : null;
-  if (el && deskLoaded) el.innerHTML = deskBackupHtml(); else deskDraw();
-}
-function deskAskBackup() {
-  return Promise.resolve(window.spirit.requireScript('spirit/job/script.js')).then(function (b) {
-    KEPT_BRANCHES['spirit/job/script.js'] = b || null;
-    var J = keptRows('spirit/job/script.js');
-    if (!J || typeof J.watch !== 'function') return;
-    if (!deskBackupWatched) deskBackupWatched = J.watch(function (changed) { if (!changed || changed === DESK_BACKUP_JOB) deskBackupPaint(); });
-  }, function () {  });
-}
-function deskBackupHtml() {
-  var J = typeof window !== 'undefined' && window.spirit && keptRows('spirit/job/script.js');
-  var j = J && typeof J.job === 'function' ? J.job(DESK_BACKUP_JOB) : null;
-  var deskBackup = j && j.app && typeof j.app === 'object' && j.app.job && typeof j.app.job === 'object' ? j.app.job : null;
-  if (!deskBackup) return '';
-  var stale = !!deskBackup.lastError;
-  return '<div class="' + (stale ? 'job-start-error' : 'job-manifest-note') + '">Backup: last check ' +
-    (deskBackup.lastCheck ? deskTime(deskBackup.lastCheck) : 'never') + ', last copy ' +
-    (deskBackup.lastCopy ? deskTime(deskBackup.lastCopy) : 'never') +
-    (stale ? '; ' + deskEsc(deskBackup.lastError) : '') + '</div>';
-}
-
 function deskHeader() {
   keepAnswer('spirit/app/desk/element/appHeader/script.js').then(deskHeaderMove, function () {  });
 }
@@ -510,7 +479,7 @@ module.exports = { create: function (container, opts) {
           '<button type="button" id="desk-go-all" hidden>Go all</button></div>' +
       '</div>' +
       '<div id="desk-root" class="fill">' +
-        '<div data-pane="list" class="fill"><div id="desk-backup"></div>' +
+        '<div data-pane="list" class="fill">' +
           '<div class="start-job-form card" id="desk-add-goal" hidden><label class="field-label grow">Add Goal' +
             '<input type="text" id="desk-goal-title" placeholder="title"></label>' +
             '<button type="button" id="desk-goal-add">Add</button></div>' +
@@ -569,8 +538,6 @@ module.exports = { create: function (container, opts) {
     if (typeof deskOpts.open !== 'function') keepAnswer('spirit/element/panel/script.js').then(function () { if (!deskStack && container.firstElementChild && ANSWER['spirit/element/panel/script.js']) deskStack = ANSWER['spirit/element/panel/script.js'].create(container, container.firstElementChild); });
     return { destroy: function () {
       deskHeard = [];
-      if (typeof deskBackupWatched === 'function') deskBackupWatched();
-      deskBackupWatched = null;
       if (deskList && typeof deskList.destroy === 'function') deskList.destroy();
       deskList = null;
       container.innerHTML = '';

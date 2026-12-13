@@ -19,9 +19,9 @@ if (!String(ARGS[0] || '')) {
   };
   const inTree = function (rel) { return shFs.existsSync(shPath.join(SH.run, rel)); };
   test.run('spirit/job/engine/script.js is there', 0.2, function () { return inTree('spirit/job/engine/script.js') || false; }, test.limit.quick);
-  test.run('spirit/job/joinStepsJob/script.js is there', 0.2, function () { return inTree('spirit/job/joinStepsJob/script.js') || false; }, test.limit.quick);
+  test.run('spirit/job/joinstepsjob/script.js is there', 0.2, function () { return inTree('spirit/job/joinstepsjob/script.js') || false; }, test.limit.quick);
   test.run('spirit/job/client/script.js is there', 0.2, function () { return inTree('spirit/job/client/script.js') || false; }, test.limit.quick);
-  test.run('spirit/job/processJob/script.js is there', 0.2, function () { return inTree('spirit/job/processJob/script.js') || false; }, test.limit.quick);
+  test.run('spirit/job/processjob/script.js is there', 0.2, function () { return inTree('spirit/job/processjob/script.js') || false; }, test.limit.quick);
   test.run('spirit/job/api.js is gone', 0.2, function () { return !inTree('spirit/job/api.js') || false; }, test.limit.quick);
   test.run('spirit/job/data.js is gone', 0.2, function () { return !inTree('spirit/job/data.js') || false; }, test.limit.quick);
   test.run('spirit/joinStepsJob is gone', 0.2, function () { return !inTree('spirit/joinStepsJob') || false; }, test.limit.quick);
@@ -86,8 +86,8 @@ if (!String(ARGS[0] || '')) {
     return (['search', 'get', 'create', 'cancel', 'delete'].every(function (v) { return new RegExp('\\b' + v + '\\s*:\\s*\\{|[\'"]' + v + '[\'"]').test(c); }) && !/installJobs/.test(c)) || false;
   }, test.limit.quick);
   const requiresProcessJob = function (rel) { return /(?:requireScript|requireOne)\(\s*['"]spirit\/job\/processJob\/script\.js['"]\s*\)/.test(codeText(rel)) || false; };
-  test.run('spirit/server/app/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/server/app/script.js'); }, test.limit.quick);
-  test.run('spirit/script.js requires spirit/job/processJob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/script.js'); }, test.limit.quick);
+  test.run('spirit/server/app/script.js requires spirit/job/processjob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/server/app/script.js'); }, test.limit.quick);
+  test.run('spirit/script.js requires spirit/job/processjob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/script.js'); }, test.limit.quick);
   test.run('spirit/app/testicle/job/publishdata/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishdata/script.js') || false; }, test.limit.quick);
   test.run('spirit/app/testicle/job/publishdata/manifest.json is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishdata/manifest.json') || false; }, test.limit.quick);
   test.run('spirit/app/testicle/job/publishdata/cgi/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishdata/cgi/script.js') || false; }, test.limit.quick);

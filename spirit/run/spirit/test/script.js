@@ -380,7 +380,7 @@ function pathsOf(o) {
   if (!o || typeof o.dottedPath !== 'function' || typeof o.slashedPath !== 'function') return false;
   return o.dottedPath('spirit/app/desk') === 'spirit.app.desk' && o.slashedPath('spirit.app.desk') === 'spirit/app/desk' &&
     o.dottedPath('spirit/fake') === 'spirit.fake' && o.slashedPath('spirit.fake') === 'spirit/fake' &&
-    o.slashedPath(o.dottedPath('spirit/job/processJob')) === 'spirit/job/processJob';
+    o.slashedPath(o.dottedPath('spirit/job/processjob')) === 'spirit/job/processjob';
 }
 test.run('in node, spirit.dottedPath answers a slashed path in dots, spirit/app/desk is spirit.app.desk, and spirit.slashedPath answers it back', 0.2, function () { return pathsOf(s) || false; }, test.limit.quick);
 test.run('on a page, spirit.dottedPath and spirit.slashedPath answer the same', 0.2, function () { return T.w && T.w.spirit ? pathsOf(T.w.spirit) || false : false; }, test.limit.quick);

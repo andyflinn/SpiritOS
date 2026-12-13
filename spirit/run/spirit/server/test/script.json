@@ -119,12 +119,6 @@
               "quote": "const JOB = { id: '', kind: '', type: '', status: '' };"
             },
             {
-              "sentence": "The doc says the scratch node's app servers are turned on 'by a face.home sidecar each' and mentions desk, backup and chat. The test uses scratchNode({servers}) and reads the app folders, so the description is stale.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "by a `face.home` sidecar each (desk, backup, chat"
-            },
-            {
               "sentence": "clientKeyFor from the loopback with no header, as well as the isLoopbackSocket regexes (127.x), are only partially tested, and the doc claims 'last entry' only.",
               "severity": 0.2,
               "confidence": 0.3,

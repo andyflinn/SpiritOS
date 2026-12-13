@@ -11,7 +11,6 @@ A red is a check that failed. Each row is one file: how many reds it has, and it
 | ❌ | `spirit/fs/chokidar/index.js` | 1 | 0.80 | `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified | Friday, December 11, 2026, 12:30 UTC |
 | ❌ | `spirit/fs/readdirp/index.js` | 1 | 0.80 | `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified | Friday, December 11, 2026, 12:30 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 39 | 0.70 | `spirit/app/file/element/test/script.js` Save sits in a bubble of the kind rowForm uses | Friday, December 11, 2026, 11:49 UTC |
-| ❌ | `spirit/app/backup/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 13:34 UTC |
 | ❌ | `spirit/app/publishdata/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:53 UTC |
 | ❌ | `spirit/app/pullorigin/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:54 UTC |
 | ❌ | `spirit/app/pushorigin/script.js` | 1 | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Friday, December 11, 2026, 12:54 UTC |
@@ -55,8 +54,8 @@ Every other red, one row each, the most severe first. The ones in the table abov
 | ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` what is marked is the word searched | Friday, December 11, 2026, 11:48 UTC |
 | ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element | Thursday, December 10, 2026, 16:31 UTC |
 | ❌ | `spirit/app/agent/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field typed into reaches the node, saved when it is left or sent by the button beside it | Friday, December 11, 2026, 12:55 UTC |
-| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Friday, December 11, 2026, 12:55 UTC |
-| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Friday, December 11, 2026, 12:55 UTC |
+| ❌ | `spirit/app/cognitivejob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Friday, December 11, 2026, 12:55 UTC |
+| ❌ | `spirit/app/cognitivejob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Friday, December 11, 2026, 12:55 UTC |
 | ❌ | `spirit/element/cognitiveJobEditor/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Friday, December 11, 2026, 12:55 UTC |
 | ❌ | `spirit/element/cognitiveJobEditor/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Friday, December 11, 2026, 12:55 UTC |
 | ❌ | `spirit/element/search/branch/selector/script.js` | 0.40 | `spirit/element/test/search-child-general.js` a search whose detail is never opened has no detail | Friday, December 4, 2026, 11:53 UTC |

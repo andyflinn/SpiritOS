@@ -727,7 +727,7 @@ test.run('the node still answers with an app server\'s folder gone under it', 0.
   const alive = await sask('spirit.branch', {});
   return alive.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it removes an app folder and waits 4 s' });
-test.run('with backup\'s app folder gone, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); }, test.limit.quick);
+test.run('with an app server\'s folder gone, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); }, test.limit.quick);
 
 
 

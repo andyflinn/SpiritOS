@@ -8,7 +8,7 @@
   },
   "reply": {
     "name": "spirit/type/string/file/script.js",
-    "hash": "spirit/type/string/fileContent/script.js",
+    "hash": "spirit/type/string/hex/script.js",
     "deleted": "spirit/type/boolean/script.js",
     "changed": "spirit/type/number/integer/script.js",
     "reClassify": "spirit/type/boolean/script.js",

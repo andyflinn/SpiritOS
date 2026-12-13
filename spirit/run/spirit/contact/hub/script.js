@@ -677,7 +677,7 @@ function createHub(rootDir) {
             publicLabel: p.publicLabel || '',
             atKey: p.via || relayKey || '',
             relay: url,
-            'relay.label': labels[url] || '',
+            relayLabel: labels[url] || '',
             present: true,
           });
         });
@@ -720,7 +720,7 @@ function createHub(rootDir) {
           owner: row.owned ? seatLabel : '',
           ownerKey: row.owned ? me.publicKey : '',
           relayKey: relayKeys.pinned(rootDir, url),
-          'relay.label': router && typeof router.labelOf === 'function' ? router.labelOf(url) : '',
+          relayLabel: router && typeof router.labelOf === 'function' ? router.labelOf(url) : '',
           myLabel: seatLabel,
         };
         row.claimedLabel = seatLabel;

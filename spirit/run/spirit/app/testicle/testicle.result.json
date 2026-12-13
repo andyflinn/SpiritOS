@@ -6,7 +6,7 @@
     "test": "spirit/type/string/description/script.js",
     "verified": "spirit/type/boolean/script.js",
     "severity": "spirit/type/number/probability/script.js",
-    "testHash": "spirit/type/string/word/script.js?",
+    "testHash": "spirit/type/string/hex/script.js?",
     "ms": "spirit/type/number/count/script.js?"
   },
   "reply": {
@@ -19,7 +19,7 @@
     "verified": "spirit/type/boolean/script.js",
     "tested": "spirit/type/number/integer/script.js",
     "judged": "spirit/type/string/fileContent/script.js",
-    "suiteHash": "spirit/type/string/fileContent/script.js",
+    "suiteHash": "spirit/type/string/hex/script.js",
     "severity": "spirit/type/number/probability/script.js",
     "ms": "spirit/type/number/count/script.js",
     "limitMs": "spirit/type/number/count/script.js"

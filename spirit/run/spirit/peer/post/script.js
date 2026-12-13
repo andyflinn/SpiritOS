@@ -900,7 +900,7 @@ function createPeerPost(opts) {
       return {
         relayPublicKey: card.publicKey,
         relaySealKey: card.sealKey,
-        'relay.label': label,
+        relayLabel: label,
         ownerKey: card.owner,
         ownerLabel: String(said.ownerLabel || ''),
         payloadMax: typeof said.payloadMax === 'number' ? said.payloadMax : undefined,

@@ -4,9 +4,9 @@
   "commit": "24ce71f24",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
-  "tests": 49216,
-  "green": 49136,
-  "red": 80,
+  "tests": 48631,
+  "green": 48552,
+  "red": 79,
   "suites": [
     {
       "script": "spirit/DEBUG/garbageArguments/script.js",
@@ -585,123 +585,6 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/app/backup/cgi/test/script.js",
-      "tests": 16,
-      "green": 16,
-      "red": 0,
-      "newestAt": 1796994253285,
-      "ms": 6233
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/testicle/run/node/script.js",
-      "tests": 12,
-      "green": 12,
-      "red": 0,
-      "newestAt": 1796981443533,
-      "ms": 327
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
-      "red": 0,
-      "newestAt": 1796994891882,
-      "ms": 2265
-    },
-    {
-      "script": "spirit/app/backup/cgi/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": 1796980619694,
-      "ms": 0
-    },
-    {
-      "script": "spirit/app/backup/client/script.js",
-      "suite": "spirit/app/backup/client/test/script.js",
-      "tests": 8,
-      "green": 8,
-      "red": 0,
-      "newestAt": 1796990805592,
-      "ms": 347
-    },
-    {
-      "script": "spirit/app/backup/client/script.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 9,
-      "green": 9,
-      "red": 0,
-      "newestAt": 1796920272294,
-      "ms": 7613
-    },
-    {
-      "script": "spirit/app/backup/client/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "tests": 95,
-      "green": 95,
-      "red": 0,
-      "newestAt": 1796994894020,
-      "ms": 2138
-    },
-    {
-      "script": "spirit/app/backup/client/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": 1796949998615,
-      "ms": 0
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/app/backup/test/script.js",
-      "tests": 15,
-      "green": 15,
-      "red": 0,
-      "newestAt": 1796990920203,
-      "ms": 965
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 8,
-      "green": 8,
-      "red": 0,
-      "newestAt": 1796981754160,
-      "ms": 795
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/run/node/script.js",
-      "tests": 31,
-      "green": 30,
-      "red": 1,
-      "newestAt": 1796996045414,
-      "ms": 29208
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "tests": 96,
-      "green": 96,
-      "red": 0,
-      "newestAt": 1796994896496,
-      "ms": 2478
-    },
-    {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": 1796979175406,
-      "ms": 0
-    },
-    {
       "script": "spirit/app/chat/client/script.js",
       "suite": "spirit/app/chat/client/test/script.js",
       "tests": 17,
@@ -1215,8 +1098,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/cognitiveJob/element/script.js",
-      "suite": "spirit/app/cognitiveJob/element/test/script.js",
+      "script": "spirit/app/cognitivejob/element/script.js",
+      "suite": "spirit/app/cognitivejob/element/test/script.js",
       "tests": 10,
       "green": 10,
       "red": 0,
@@ -1224,7 +1107,7 @@
       "ms": 2669
     },
     {
-      "script": "spirit/app/cognitiveJob/element/script.js",
+      "script": "spirit/app/cognitivejob/element/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 23,
       "green": 21,
@@ -1233,7 +1116,7 @@
       "ms": 5161
     },
     {
-      "script": "spirit/app/cognitiveJob/element/script.js",
+      "script": "spirit/app/cognitivejob/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -1242,7 +1125,7 @@
       "ms": 2255
     },
     {
-      "script": "spirit/app/cognitiveJob/element/script.js",
+      "script": "spirit/app/cognitivejob/element/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -2322,8 +2205,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/app/introSpector/element/script.js",
-      "suite": "spirit/app/introSpector/element/test/script.js",
+      "script": "spirit/app/introspector/element/script.js",
+      "suite": "spirit/app/introspector/element/test/script.js",
       "tests": 19,
       "green": 19,
       "red": 0,
@@ -2331,7 +2214,7 @@
       "ms": 2715
     },
     {
-      "script": "spirit/app/introSpector/element/script.js",
+      "script": "spirit/app/introspector/element/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 23,
       "green": 23,
@@ -2340,7 +2223,7 @@
       "ms": 2973
     },
     {
-      "script": "spirit/app/introSpector/element/script.js",
+      "script": "spirit/app/introspector/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 95,
       "green": 95,
@@ -2349,7 +2232,7 @@
       "ms": 2326
     },
     {
-      "script": "spirit/app/introSpector/element/script.js",
+      "script": "spirit/app/introspector/element/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -9630,8 +9513,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/job/joinStepsJob/script.js",
-      "suite": "spirit/job/joinStepsJob/test/script.js",
+      "script": "spirit/job/joinstepsjob/script.js",
+      "suite": "spirit/job/joinstepsjob/test/script.js",
       "tests": 14,
       "green": 14,
       "red": 0,
@@ -9639,7 +9522,7 @@
       "ms": 924
     },
     {
-      "script": "spirit/job/joinStepsJob/script.js",
+      "script": "spirit/job/joinstepsjob/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 70,
       "green": 70,
@@ -9648,7 +9531,7 @@
       "ms": 3410
     },
     {
-      "script": "spirit/job/joinStepsJob/script.js",
+      "script": "spirit/job/joinstepsjob/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -9765,8 +9648,8 @@
       "ms": 0
     },
     {
-      "script": "spirit/job/processJob/script.js",
-      "suite": "spirit/job/processJob/test/script.js",
+      "script": "spirit/job/processjob/script.js",
+      "suite": "spirit/job/processjob/test/script.js",
       "tests": 12,
       "green": 12,
       "red": 0,
@@ -9774,7 +9657,7 @@
       "ms": 1090
     },
     {
-      "script": "spirit/job/processJob/script.js",
+      "script": "spirit/job/processjob/script.js",
       "suite": "spirit/testicle/run/node/script.js",
       "tests": 8,
       "green": 8,
@@ -9783,7 +9666,7 @@
       "ms": 563
     },
     {
-      "script": "spirit/job/processJob/script.js",
+      "script": "spirit/job/processjob/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "tests": 70,
       "green": 70,
@@ -9792,7 +9675,7 @@
       "ms": 3208
     },
     {
-      "script": "spirit/job/processJob/script.js",
+      "script": "spirit/job/processjob/script.js",
       "suite": "spirit/testicle/scriptClassify/script.js",
       "tests": 1,
       "green": 1,
@@ -14337,78 +14220,6 @@
       "ms": 505
     },
     {
-      "script": "spirit/type/string/commit/script.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 9,
-      "green": 9,
-      "red": 0,
-      "newestAt": 1796920469842,
-      "ms": 501
-    },
-    {
-      "script": "spirit/type/string/commit/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "tests": 79,
-      "green": 79,
-      "red": 0,
-      "newestAt": 1796995921083,
-      "ms": 3416
-    },
-    {
-      "script": "spirit/type/string/commit/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": 1796954952039,
-      "ms": 0
-    },
-    {
-      "script": "spirit/type/string/commit/script.js",
-      "suite": "spirit/type/string/commit/test/script.js",
-      "tests": 6,
-      "green": 6,
-      "red": 0,
-      "newestAt": 1796990781023,
-      "ms": 463
-    },
-    {
-      "script": "spirit/type/string/commitSelect/script.js",
-      "suite": "spirit/testicle/run/browser/script.js",
-      "tests": 9,
-      "green": 9,
-      "red": 0,
-      "newestAt": 1796920469205,
-      "ms": 502
-    },
-    {
-      "script": "spirit/type/string/commitSelect/script.js",
-      "suite": "spirit/testicle/run/none/script.js",
-      "tests": 86,
-      "green": 86,
-      "red": 0,
-      "newestAt": 1796995924809,
-      "ms": 3717
-    },
-    {
-      "script": "spirit/type/string/commitSelect/script.js",
-      "suite": "spirit/testicle/scriptClassify/script.js",
-      "tests": 1,
-      "green": 1,
-      "red": 0,
-      "newestAt": 1796954952581,
-      "ms": 0
-    },
-    {
-      "script": "spirit/type/string/commitSelect/script.js",
-      "suite": "spirit/type/string/commitSelect/test/script.js",
-      "tests": 6,
-      "green": 6,
-      "red": 0,
-      "newestAt": 1796990769922,
-      "ms": 368
-    },
-    {
       "script": "spirit/type/string/description/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "tests": 9,
@@ -15388,21 +15199,14 @@
       "at": 1796993743996
     },
     {
-      "script": "spirit/app/backup/script.js",
-      "suite": "spirit/testicle/run/node/script.js",
-      "title": "every garbage call to its branch is refused by the sender and by the node with the same code and the same words",
-      "severity": 0.6,
-      "at": 1796996044103
-    },
-    {
-      "script": "spirit/app/cognitiveJob/element/script.js",
+      "script": "spirit/app/cognitivejob/element/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "every field it draws stops at its limit, typed past it",
       "severity": 0.4,
       "at": 1796993749998
     },
     {
-      "script": "spirit/app/cognitiveJob/element/script.js",
+      "script": "spirit/app/cognitivejob/element/script.js",
       "suite": "spirit/testicle/run/browser/script.js",
       "title": "mounted empty, every input it draws has a maxlength",
       "severity": 0.4,

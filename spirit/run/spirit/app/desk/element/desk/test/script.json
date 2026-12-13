@@ -47,12 +47,6 @@
               "quote": "return deskAsk('goal.add', { title: title })"
             },
             {
-              "sentence": "The spec does not document the backup status line, which is reachable and untested",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "Backup: last check"
-            },
-            {
               "sentence": "Error display paths (deskError, deskRefusalText, deskWriteError) are untested and undocumented",
               "severity": 0.5,
               "confidence": 0.6,
@@ -225,12 +219,6 @@
               "quote": "function deskHear(fn) {"
             },
             {
-              "sentence": "The backup status line drawn by deskBackupHtml is not in the spec and no test checks it.",
-              "severity": 0.35,
-              "confidence": 0.55,
-              "quote": "'<div class=\"' + (stale ? 'job-start-error' : 'job-manifest-note') + '\">Backup: last check '"
-            },
-            {
               "sentence": "The 'Done' plain-press test accepts either 'Done (1)' or 'Done', a loose assertion that is not documented.",
               "severity": 0.25,
               "confidence": 0.55,
@@ -247,12 +235,6 @@
               "severity": 0.4,
               "confidence": 0.5,
               "quote": "input.value = '';"
-            },
-            {
-              "sentence": "destroy clears deskHeard but leaves deskHearing set, so the stream subscription is not cancelled; destroy is never tested.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "deskHeard = [];\n      if (typeof deskBackupWatched === 'function') deskBackupWatched();"
             },
             {
               "sentence": "The hear error branch throws inside a promise with no catch, producing an unhandled rejection; untested and undocumented.",

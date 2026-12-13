@@ -1119,7 +1119,7 @@
     module.exports = self;
     STORE = requireOne('spirit/client/script.js');
     LIMITS = requireOne('spirit/limits/script.js');
-    PROCESS_JOB = requireOne('spirit/job/processJob/script.js');
+    PROCESS_JOB = requireOne('spirit/job/processjob/script.js');
     return;
   }
 

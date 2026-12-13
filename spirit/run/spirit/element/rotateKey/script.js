@@ -28,7 +28,7 @@
         '<div class="stat-tile wide">' +
           '<div class="label">Rotate this node\'s cipher key</div>' +
           '<div><b>When to use it:</b> you believe this node\'s cipher key has been copied or seen, ' +
-            'for example because the box was broken into or a backup of its home went somewhere it should not.</div>' +
+            'for example because the box was broken into or a copy of its home went somewhere it should not.</div>' +
           '<div><b>What it does:</b> makes a new cipher key and throws the old one away. Your identity stays the ' +
             'same; only the key others seal to changes. The new card goes to every relay you are on at once, and ' +
             'peers pick it up the next time they post to you.</div>' +
