@@ -56,7 +56,20 @@ function moved(text) {
   }, STALL_MS);
 }
 const STEPS = 4;
+const times = require(path.join(__dirname, '..', 'times', 'script.js'));
+const startedAt = Date.now();
+const stamps = {};
+function saveTimes() {
+  const now = Date.now();
+  const steps = [];
+  for (let k = 1; k <= STEPS; k++) {
+    const from = stamps[k], to = k < STEPS ? stamps[k + 1] : now;
+    steps.push(from !== undefined && to !== undefined ? Math.max(0, to - from) : 0);
+  }
+  try { times.write({ ms: Math.max(1, now - startedAt), steps: steps }); } catch (e) {  }
+}
 function step(done, text) {
+  if (stamps[done] === undefined) stamps[done] = Date.now();
   say(text);
   const J = spirit.requireScript('spirit/server/app/script.js').job;
   if (!J || typeof J.progress !== 'function') return Promise.resolve();
@@ -456,6 +469,7 @@ async function main() {
   if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).status === 0) {
     git(['merge', '--ff-only', '--quiet', landed], clone);
   }
+  saveTimes();
   end(0, 'publishdata: published platform/' + platform + '/');
 }
 
