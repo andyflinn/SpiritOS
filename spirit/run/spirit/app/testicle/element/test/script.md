@@ -187,3 +187,4 @@ Andy: *"in testicle ui where the runAll button is"*, *"must only appear in manua
 - The run panel as drawn (Andy: *"IF THE SPEC SAYS: A BUTTON TO RUN A SPECIFIC JOB, WHY ON MOTHERFUCKING EARTH WOULD A DROPDOWN BE ALLOWED?"*): the button Run of the job named Gaps beside Run all, and not one select, input, textarea, combobox or search field in the pane, nothing saying choose a script, no Doc staleness.
 
 - The Publish data row follows the publishdata job after the press (goal/G49.60): *step n of 4: <text>* while it reports progress, *failed: <why>* when it fails, *finished* when it completes; three tests feed a job to the page with the client's takeJob after the panel is open, and a row that never repaints fails all three.
+- The Publish data row says *cancelled* when its job is cancelled or stopped, and no step stays on it (goal/G49.70, CW and wsl); a mutation that drops the case fails both tests.

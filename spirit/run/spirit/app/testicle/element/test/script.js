@@ -1125,6 +1125,15 @@ test.run('the Publish data row says step 2 of 4 and the step text while the publ
 test.run('the Publish data row says failed and why when the publishdata job fails', 0.8, async function () {
   return pubRowSays({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 1, error: 'zzpush refused', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzpush refused' } } }, 'failed: zzpush refused');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
+test.run('the Publish data row says cancelled, and no step of 3 of 4, when the publishdata job is cancelled', 0.8, async function () {
+  const ok = await pubRowSays({ id: PUBJOB, status: 'cancelled', updatedAt: Date.now() + 3, app: { job: { state: 'progress', done: 3, total: 4, text: 'zzmid push' } } }, 'cancelled');
+  if (!ok) return false;
+  const t = await c.evaluate(PUBTEXT);
+  return (typeof t === 'string' && t.indexOf('step 3 of 4') === -1) || false;
+}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
+test.run('the Publish data row says cancelled when the publishdata job is stopped', 0.8, async function () {
+  return pubRowSays({ id: PUBJOB, status: 'stopped', updatedAt: Date.now() + 4, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzstopped' } } }, 'cancelled');
+}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
 test.run('the Publish data row says finished when the publishdata job completes', 0.8, async function () {
   return pubRowSays({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 2, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
