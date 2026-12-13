@@ -452,58 +452,17 @@ function logError(where, e) {
   console.error('testicle: ' + line.trim());
 }
 process.on('uncaughtException', function (e) { logError('uncaught', e); process.exit(1); });
-function literalsOf(title) {
-  const t = String(title).replace(/\\/g, '\\\\');
-  return ["'" + t.replace(/'/g, "\\'") + "'", '"' + t.replace(/"/g, '\\"') + '"'];
-}
-function countOf(text, piece) { let n = 0; let i = text.indexOf(piece); while (i !== -1) { n += 1; i = text.indexOf(piece, i + piece.length); } return n; }
 const REPO_ROOT = path.resolve(RUN, '..', '..');
 function git(args) {
   return new Promise(function (resolve, reject) {
     execFile('git', args, { cwd: REPO_ROOT, windowsHide: true, maxBuffer: 1 << 24 }, function (e, out, err) { if (e) reject(new Error(String(err || e.message).trim())); else resolve(String(out)); });
   });
 }
+const titleRenamer = spirit.requireScript('spirit/app/testicle/titleRename/script.js').open(REPO_ROOT, git);
 function renameTitle(script, suite, old, title) {
-  const suiteFile = path.join(RUN, suite);
-  const specFile = suiteFile.replace(/\.js$/, '.md');
-  const rel = function (f) { return posix(path.relative(REPO_ROOT, f)); };
-  const text = fs.readFileSync(suiteFile, 'utf8');
-  const olds = literalsOf(old);
-  const found = olds.map(function (l) { return countOf(text, l); });
-  if (found[0] + found[1] !== 1) throw refused('not-found-once');
-  if (literalsOf(title).some(function (l) { return text.indexOf(l) !== -1; })) throw refused('duplicate-title');
-  const form = found[0] === 1 ? 0 : 1;
-  const spec = fs.existsSync(specFile) ? fs.readFileSync(specFile, 'utf8') : null;
-  const files = [rel(suiteFile)].concat(spec !== null ? [rel(specFile)] : []);
-  let committed = '';
-  const putBack = function () {
-    fs.writeFileSync(suiteFile, text);
-    if (spec !== null) fs.writeFileSync(specFile, spec);
-  };
-  return git(['status', '--porcelain', '--'].concat(files)).then(function (dirty) {
-    if (dirty.trim()) throw refused('suite-has-edits');
-    fs.writeFileSync(suiteFile, text.replace(olds[form], literalsOf(title)[form]));
-    if (spec !== null && spec.indexOf(old) !== -1) fs.writeFileSync(specFile, spec.split(old).join(title));
-    return git(['add', '--'].concat(files))
-      .then(function () { return git(['commit', '-q', '-m', 'testicle.title, ' + suite + ': "' + old + '" is now "' + title + '"', '--'].concat(files)); })
-      .then(function () { return git(['rev-parse', 'HEAD']); })
-      .then(function (sha) { committed = sha.trim(); return git(['rev-parse', '--abbrev-ref', 'HEAD']); })
-      .then(function (b) {
-        const target = b.trim() === 'HEAD' ? 'master' : b.trim();
-        return git(['push', '-q', 'origin', 'HEAD:refs/heads/' + target]).catch(function () {
-          return git(['fetch', '-q', 'origin']).then(function () { return git(['rebase', '-q', 'origin/' + target]); })
-            .then(function () { return git(['rev-parse', 'HEAD']); })
-            .then(function (sha) { committed = sha.trim(); return git(['push', '-q', 'origin', 'HEAD:refs/heads/' + target]); });
-        });
-      })
-      .catch(function (e) {
-        logError('testicle.title: push failed, put back', e);
-        return git(['rebase', '--abort']).catch(function () {})
-          .then(function () { return committed ? git(['rev-parse', 'HEAD']) : ''; })
-          .then(function (head) { return committed && head.trim() === committed ? git(['reset', '-q', '--soft', 'HEAD~1']) : null; })
-          .then(function () { return git(['reset', '-q', '--'].concat(files)).catch(function () {}); })
-          .then(function () { putBack(); throw refused('push-failed'); });
-      });
+  return titleRenamer.rename(posix(path.relative(REPO_ROOT, path.join(RUN, suite))), old, title).catch(function (e) {
+    if (e && e.refusal === 'push-failed') logError('testicle.title: push failed, put back', e);
+    throw e;
   }).then(function () {
     const rows = testTable.ofTitle(suite, old);
     db.exec('BEGIN');
