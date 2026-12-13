@@ -224,7 +224,7 @@ function reportDebug() {
 const crypto = require('crypto');
 const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
 
-const CACHE_LIMIT = limits.CACHE_MAX;
+const CACHE_LIMIT = limits.CACHE_MAX_NODE;
 const CACHE_SAVE_MS = 10;
 function dataSet() { return streamData; }
 function blank(key) { return { key: String(key || ''), run: '', n: 0, rows: [], pushing: null, saving: null }; }

@@ -5,7 +5,7 @@
   var quiet = Object.create(null);
   var onPage = !!(root.spirit && typeof root.spirit.isBrowser === 'function' && root.spirit.isBrowser());
   var STORE = '_store';
-  function capDefault() { var L = ranking().limits; return L && L.CACHE_MAX ? L.CACHE_MAX : 1024 * 1024; }
+  function capDefault() { var L = ranking().limits || {}; return onPage ? (L.CACHE_MAX_PAGE || 512 * 1024) : (L.CACHE_MAX_NODE || 16 * 1024 * 1024); }
   var CAP = 0;
   function cacheMax() { return CAP || capDefault(); }
 
