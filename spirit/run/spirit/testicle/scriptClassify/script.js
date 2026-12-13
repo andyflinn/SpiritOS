@@ -199,6 +199,9 @@ function compiles(rel) {
 const TOOL_DOWN = 3;
 if (AS_COMMAND && typeof process.send === 'function') process.on('disconnect', function () { process.exit(TOOL_DOWN); });
 function classify(rel, broken) {
+  test.run('no folder of its path is named with a digit', 0.9, function () {
+    return !path.posix.dirname(rel).split('/').some(function (step) { return /[0-9]/.test(step); });
+  }, test.limit.quick, { script: rel, why: 'it reads the folders of the path' });
   test.run('it loads, so it can be classified', 0.8, async function () {
     if (broken) return false;
     let k = null;
