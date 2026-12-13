@@ -1,209 +1,61 @@
 {
-  "gaps": {
-    "documentationJudged": {
-      "runs": [
-        {
-          "script": "spirit/job/joinstepsjob/script.js",
-          "hash": "b2518df173bcc895a767ae9fd06ae4d5717aa8acbc4dc92193f21156cb5e0984",
-          "head": {
-            "job": "identifyDocStaleness",
-            "model": "claude-haiku-5-5",
-            "provider": "Anthropic",
-            "mode": "answered",
-            "startTime": 1796909178510,
-            "executionTime": 20952,
-            "tokensIn": 4896,
-            "tokensOut": 4654
-          },
-          "gaps": [
-            {
-              "sentence": "No test calls facts, create or refresh with garbage arguments (null root, non-string root, jobs without ownNews).",
-              "severity": 0.7,
-              "confidence": 0.85,
-              "quote": "function create(rootDir, jobs) {"
-            },
-            {
-              "sentence": "The bare try/catch blocks in facts silently swallow every error from the other modules, and the doc never says errors are hidden.",
-              "severity": 0.7,
-              "confidence": 0.85,
-              "quote": "try { seated = relayKeys.seatedUrls(rootDir); } catch (e) { seated = []; }"
-            },
-            {
-              "sentence": "The refresh parameter 'why' is unused, dead code not marked for removal in the doc.",
-              "severity": 0.35,
-              "confidence": 0.8,
-              "quote": "function refresh(why) {"
-            },
-            {
-              "sentence": "The face is only read when seated; a face kept on an unseated relay yields no face. The doc says a face kept there gives face, and does not state the seated requirement, and no test covers an unseated face.",
-              "severity": 0.6,
-              "confidence": 0.75,
-              "quote": "if (out.seated) {"
-            },
-            {
-              "sentence": "The catch around loadRelays is never provoked by any test, so the error path is unverified and undocumented.",
-              "severity": 0.5,
-              "confidence": 0.7,
-              "quote": "try { listed = ownerBadge.loadRelays(rootDir).map(function (r) { return r.url; }); } catch (e) { listed = []; }"
-            },
-            {
-              "sentence": "The catch around loadIdentity and addressBook in the contact check is never exercised by any test.",
-              "severity": 0.5,
-              "confidence": 0.7,
-              "quote": "} catch (e) { out.contact = false; }"
-            },
-            {
-              "sentence": "The faceUrl branch where new URL(relayUrl) throws and host is empty is untested and undocumented.",
-              "severity": 0.45,
-              "confidence": 0.7,
-              "quote": "try { host = new URL(out.relayUrl).host; } catch (e) { host = ''; }"
-            },
-            {
-              "sentence": "The priority of seated URL over listed relay for relayUrl is not documented and no test distinguishes a seated relay from a different listed one.",
-              "severity": 0.5,
-              "confidence": 0.7,
-              "quote": "out.relayUrl = String(seated[0] || listed[0] || '');"
-            },
-            {
-              "sentence": "The fresh-facts comparison uses JSON string equality, which depends on key order and the test's short() truncation to 300 characters, so the 'no email field' and empty-facts checks are sloppy.",
-              "severity": 0.55,
-              "confidence": 0.7,
-              "quote": "return short(f) === short({ seated: false, relayUrl: '', contact: false, face: '', faceUrl: '' }) || false;"
-            },
-            {
-              "sentence": "Tests depend on each other through W; if an earlier test fails, later tests silently return false, a sloppy test design undocumented in the spec.",
-              "severity": 0.5,
-              "confidence": 0.7,
-              "quote": "if (!W.made) return false;"
-            },
-            {
-              "sentence": "The catch around faceOf is never provoked by any test.",
-              "severity": 0.45,
-              "confidence": 0.65,
-              "quote": "try { kept = relayKeys.faceOf(rootDir, out.relayUrl); } catch (e) { kept = null; }"
-            },
-            {
-              "sentence": "The 'no email field' claim in the doc is not verified; the test only compares truncated JSON strings, which would not reliably catch an extra key.",
-              "severity": 0.55,
-              "confidence": 0.65,
-              "quote": "return short(f) === short({ seated: false, relayUrl: '', contact: false, face: '', faceUrl: '' }) || false;"
-            },
-            {
-              "sentence": "The branch where host is empty so faceUrl is '' is untested.",
-              "severity": 0.4,
-              "confidence": 0.6,
-              "quote": "out.faceUrl = host ? 'https://' + out.face + '.' + host : '';"
-            },
-            {
-              "sentence": "Several tests return false silently when W.root is null rather than failing, hiding setup errors.",
-              "severity": 0.45,
-              "confidence": 0.6,
-              "quote": "if (!W.root) return false;"
-            },
-            {
-              "sentence": "The doc's 'Never a throw' claim is contradicted by create, which throws when jobs lacks ownNews or when rootDir is invalid, and the doc does not restrict the claim.",
-              "severity": 0.55,
-              "confidence": 0.6,
-              "quote": "const job = jobs.ownNews('spirit', 'join', { join: facts(rootDir) });"
-            },
-            {
-              "sentence": "The 'nothing' refresh test checks only one call; repeated unchanged refreshes that might publish are not tested.",
-              "severity": 0.4,
-              "confidence": 0.55,
-              "quote": "const did = W.made.refresh('nothing');"
-            },
-            {
-              "sentence": "The planted jobs table does not model failure of ownNews, so error propagation from create and refresh is untested.",
-              "severity": 0.4,
-              "confidence": 0.55,
-              "quote": "return { said: said, ownNews: function (id, kind, data) { said.push({ id: id, kind: kind, data: data }); job.data = data; return job; } };"
-            },
-            {
-              "sentence": "The seated test does not check faceUrl, leaving the empty-face case of faceUrl unverified.",
-              "severity": 0.3,
-              "confidence": 0.5,
-              "quote": "return (f.seated === true && f.relayUrl === URL_ && f.face === '') || false;"
-            },
-            {
-              "sentence": "The 'no records' test uses a path that may not exist and does not assert the contents of relay or contact records, so the empty-records claim is weakly tested.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "try { f = J.facts(tempFolder.path('spirit/test/joinStepsJob/none')); } catch (e) { return false; }"
-            },
-            {
-              "sentence": "The test helper closeStoresUnder and the after hook silently ignore errors, an undocumented sloppy cleanup path.",
-              "severity": 0.3,
-              "confidence": 0.5,
-              "quote": "try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) {  }"
-            },
-            {
-              "sentence": "The contact test verifies only before and after booleans; a relay key counted as contact after its own acceptance is not checked independently, and a non-relay key without a label is not tested.",
-              "severity": 0.35,
-              "confidence": 0.45,
-              "quote": "return (before === false && after === true) || false;"
-            },
-            {
-              "sentence": "The doc says contact is true only for a kept key that is neither this node nor a relay it knows, but the script checks acceptedKeys, which the doc does not define; 'knows' is ambiguous.",
-              "severity": 0.35,
-              "confidence": 0.45,
-              "quote": "!relays[row.publicKey]"
-            },
-            {
-              "sentence": "The doc claims refresh is tested to publish once answering true; the test does not check the published payload is exactly { join } for all changes, only the relayUrl field.",
-              "severity": 0.35,
-              "confidence": 0.4,
-              "quote": "last.data.join.relayUrl === URL_"
-            },
-            {
-              "sentence": "The facts() closure exposed by create is a reachable interface not separately tested with a changed record state beyond one check, and the doc does not mention the closure's independence from refresh.",
-              "severity": 0.3,
-              "confidence": 0.35,
-              "quote": "return { job: job, facts: function () { return facts(rootDir); }, refresh: refresh };"
-            },
-            {
-              "sentence": "The initial last value is taken from job.data.join rather than facts; if the planted job returned different data, refresh would misbehave, and this is not tested.",
-              "severity": 0.3,
-              "confidence": 0.35,
-              "quote": "let last = JSON.stringify(job.data.join);"
-            },
-            {
-              "sentence": "The face test does not check that seated remains true and relayUrl stays the same, so it does not confirm facts with face and seat together.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "return (f.face === 'andy' && f.faceUrl === 'https://andy.relay.example') || false;"
-            },
-            {
-              "sentence": "The test for publishing on create checks the job data identity but not that ownNews is called exactly with the id 'spirit' and kind 'join' before refresh.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "W.made.job.data === s.data"
-            },
-            {
-              "sentence": "The doc's 'face kept there gives face and https://<face>.<relay host>' is verified only for the 'andy' name; names with special characters or empty names are untested.",
-              "severity": 0.25,
-              "confidence": 0.3,
-              "quote": "out.faceUrl = host ? 'https://' + out.face + '.' + host : '';"
-            },
-            {
-              "sentence": "The module exports facts and create; there is no test that the exports are the only reachable surface, and the doc does not list the facts closure as part of the public interface.",
-              "severity": 0.2,
-              "confidence": 0.25,
-              "quote": "module.exports = { create: create, facts: facts };"
-            }
-          ]
-        }
-      ]
-    }
-  },
   "fact": {
     "scriptFile": {
       "name": "spirit/job/joinstepsjob/script.js",
       "hash": "8f7ae115e23de071450572b3568c7e2fd74b9a47365c41ea4191de3c83c5b892",
       "size": 2025
     },
+    "reds": 0,
+    "browser": false,
+    "node": true,
     "exposed": [
-      "create",
-      "facts"
+      "spirit.job.joinstepsjob.create",
+      "spirit.job.joinstepsjob.facts"
+    ],
+    "requires": [
+      "spirit/contact/engine/script.js",
+      "spirit/contact/ownerBadge/script.js",
+      "spirit/nodeCard/script.js",
+      "spirit/nodeStore/script.js",
+      "spirit/peer/arrivals/script.js",
+      "spirit/peer/packet/script.js",
+      "spirit/peer/relay/key/script.js",
+      "spirit/relayAuth/script.js",
+      "spirit/time/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/label/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "b754b0e53caa1ab374af9ce1036fcd9410cfd0649edc541a45c02df8366b1c68",
+      "size": 6039
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "7f971325b431d01a81c8fbe4ac7275affb7efc71528236d7a691d306e4d11378",
+        "size": 14350,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
     ]
   }
 }

@@ -1,164 +1,55 @@
 {
-  "gaps": {
-    "documentationJudged": {
-      "runs": [
-        {
-          "script": "spirit/app/testicle/job/publishdata/client/script.js",
-          "hash": "3b368ce70332dc3a0d3986d4f492b23459b13813b0702b7eb374ccf8b33c0743",
-          "head": {
-            "job": "identifyDocStaleness",
-            "model": "claude-haiku-5-5",
-            "provider": "Anthropic",
-            "mode": "answered",
-            "startTime": 1796904572558,
-            "executionTime": 19486,
-            "tokensIn": 3106,
-            "tokensOut": 4346
-          },
-          "gaps": [
-            {
-              "sentence": "No test calls the script with garbage arguments (non-object given/out, missing spirit, missing window), so the input-handling branches are unverified.",
-              "severity": 0.8,
-              "confidence": 0.9,
-              "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-            },
-            {
-              "sentence": "The spec says the test 'must try to break' a kept store, a translator keeping job rows, and reads at an old .data place, but no test attempts any of these.",
-              "severity": 0.8,
-              "confidence": 0.9,
-              "quote": "A store kept in it; a translator that keeps a job's rows; its reads at an old `.data` place."
-            },
-            {
-              "sentence": "The async fallback branch that re-invokes client(got, OUT) is never exercised by any test and is not mentioned in the spec.",
-              "severity": 0.6,
-              "confidence": 0.8,
-              "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); })"
-            },
-            {
-              "sentence": "When D is missing and no window exists (node), the reference to window throws an unguarded ReferenceError; this failure is neither provoked by tests nor documented.",
-              "severity": 0.6,
-              "confidence": 0.7,
-              "quote": "window.spirit.requireScript('spirit/client/script.js')"
-            },
-            {
-              "sentence": "The module.exports branch (taken only when no out is passed) is undocumented and untested as a direct require of the client script.",
-              "severity": 0.5,
-              "confidence": 0.7,
-              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-            },
-            {
-              "sentence": "The 'empty branch' test checks source text with a regex instead of behaviour, which is sloppy and not documented as a textual check.",
-              "severity": 0.6,
-              "confidence": 0.7,
-              "quote": "return (/makeStore\\(\\s*OUT\\s*,\\s*'spirit\\.app\\.publishdata'\\s*,\\s*function\\s*\\(\\)\\s*\\{\\s*return\\s*\\{\\s*\\}\\s*;?\\s*\\}\\s*\\)/.test(own) && !/\\.(?:set|get|watch|del)\\(/.test(own)) || false;"
-            },
-            {
-              "sentence": "Each test wraps its body in try/catch or returns false on any error, so thrown failures are swallowed and error paths are not really provoked or documented.",
-              "severity": 0.6,
-              "confidence": 0.7,
-              "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
-            },
-            {
-              "sentence": "The out argument path (out supplied, so no module.exports) is never tested.",
-              "severity": 0.4,
-              "confidence": 0.6,
-              "quote": "var OUT = out || {};"
-            },
-            {
-              "sentence": "The spec claims a translator/job-rows attack is covered, yet the 'writes nothing' test only feeds one takeJob call with empty data and no translator.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.job.publishdata', data: {}, app: { job: { state: 'done', text: 'publishdata: ok' } } }, HOME_KEY);"
-            },
-            {
-              "sentence": "The spec says '<node>/spirit.app.testicle.job.publishdata holds nothing' but the test checks the client's own _store row count, not that node path.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "return rowsHeld(w.B) === 0 || false;"
-            },
-            {
-              "sentence": "The 'writes nothing' test never asserts the job was actually processed, so it passes vacuously if takeJob is a no-op.",
-              "severity": 0.6,
-              "confidence": 0.6,
-              "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.job.publishdata', data: {}, app: { job: { state: 'done', text: 'publishdata: ok' } } }, HOME_KEY);"
-            },
-            {
-              "sentence": "The node test swallows requireScript errors into false, so a failing interface load is reported only as a generic failure.",
-              "severity": 0.4,
-              "confidence": 0.6,
-              "quote": "try { await Promise.resolve(s.requireScript('spirit/app/testicle/job/publishdata/script.js')); } catch (e) { return false; }"
-            },
-            {
-              "sentence": "The spec claims the interface is 'the one script that requires it', a claim no test verifies.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "the one script that requires it."
-            },
-            {
-              "sentence": "The comment-stripping regex is crude and can mis-handle strings containing '//', so the source check may be wrong; undocumented.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": ".replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1');"
-            },
-            {
-              "sentence": "The 'keeps nothing' test checks only four named keys with 'in' and does not verify the branch's full surface, so other exposed members go unchecked.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "return ['keep', 'status', 'watch', 'branch'].every(function (f) { return !(f in W.B); }) || false;"
-            },
-            {
-              "sentence": "The node test does not verify that the interface script itself is what brought the client in; it could be loaded by other means.",
-              "severity": 0.5,
-              "confidence": 0.5,
-              "quote": "const B = s.app && s.app.publishdata && s.app.publishdata.client;"
-            },
-            {
-              "sentence": "The spec cites goal/G49.32, box v7, goal/G49.23 and box v22 Part 1, which no test or script line backs up.",
-              "severity": 0.3,
-              "confidence": 0.5,
-              "quote": "(goal/G49.32, box v7: a cgi app's `client/script.js` is *\"a branch with no reads\"*"
-            },
-            {
-              "sentence": "rowsHeld returns -1 when no store exists, so the '=== 0' check conflates a missing store with an empty one only partially; the test does not distinguish them, and this is undocumented.",
-              "severity": 0.4,
-              "confidence": 0.4,
-              "quote": "return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1;"
-            },
-            {
-              "sentence": "The spec does not document the test's use of a vm sandbox with a hand-built window and runAsPage, which the test relies on for the 'own window' claim.",
-              "severity": 0.3,
-              "confidence": 0.4,
-              "quote": "const D = PAGE_LOAD.runAsPage(SPIRIT_DATA, win);"
-            },
-            {
-              "sentence": "The client function is reachable through its named expression and re-invocation via the fallback, an exposed entry not mentioned in the spec.",
-              "severity": 0.4,
-              "confidence": 0.4,
-              "quote": "(function client(given, out) {"
-            },
-            {
-              "sentence": "The spec does not mention that the client's exposed items are only the store installed by makeStore, leaving the exported surface undocumented.",
-              "severity": 0.4,
-              "confidence": 0.4,
-              "quote": "D.makeStore(OUT, 'spirit.app.testicle.job.publishdata', function () { return {}; });"
-            },
-            {
-              "sentence": "The 'in a window' test checks only that the branch is truthy, not that it is the branch installed at the loader path.",
-              "severity": 0.3,
-              "confidence": 0.4,
-              "quote": "return !!W.B || false;"
-            }
-          ]
-        }
-      ]
-    }
-  },
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/job/publishdata/client/script.js",
-      "hash": "a6fa7e11ef89b86d47a9761e4b4a17036edf65be5c4118d83a5ac46e238f154e",
+      "hash": "ffb2483ab7374be06a9b2889805a1b1d3215e47d0da66da9b6c08adfb67a05b5",
       "size": 504
     },
-    "exposed": []
+    "reds": 0,
+    "browser": true,
+    "node": true,
+    "exposed": [],
+    "requires": [],
+    "requiredBy": [
+      "spirit/app/testicle/job/publishData/script.js",
+      "spirit/app/testicle/job/publishdata/script.js"
+    ],
+    "testFile": {
+      "hash": "88e341a2c2bdc2e885bd61eee398b43d4624a773cdafa86a8fa20b2884ee5a00",
+      "size": 3467
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
+        "size": 4045,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "7f971325b431d01a81c8fbe4ac7275affb7efc71528236d7a691d306e4d11378",
+        "size": 14350,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
+    ]
   }
 }

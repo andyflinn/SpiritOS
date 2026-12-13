@@ -1,158 +1,55 @@
 {
-  "gaps": {
-    "documentationJudged": {
-      "runs": [
-        {
-          "script": "spirit/app/pullorigin/client/script.js",
-          "hash": "a19597a30bcec1fdca64ee1ad3a4eb67f082b5a45dcfcf92d950c1d3e3cd43f9",
-          "head": {
-            "job": "identifyDocStaleness",
-            "model": "claude-haiku-5-5",
-            "provider": "Anthropic",
-            "mode": "answered",
-            "startTime": 1796904679490,
-            "executionTime": 22492,
-            "tokensIn": 3160,
-            "tokensOut": 4960
-          },
-          "gaps": [
-            {
-              "sentence": "The doc says the test must try reads at an old `.data` place, but no test does this.",
-              "severity": 0.7,
-              "confidence": 0.85,
-              "quote": "its reads at an old `.data` place"
-            },
-            {
-              "sentence": "No test calls client(given, out) with garbage or unexpected arguments such as null, numbers, or missing fields.",
-              "severity": 0.6,
-              "confidence": 0.8,
-              "quote": "function client(given, out) {"
-            },
-            {
-              "sentence": "The window fallback branch that calls window.spirit.requireScript is never exercised by any test, and the doc does not describe it.",
-              "severity": 0.5,
-              "confidence": 0.75,
-              "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
-            },
-            {
-              "sentence": "The translator-keeps-rows case is not really tested: the job uses data {} and a minimal app.job, so no rows are produced to be kept.",
-              "severity": 0.5,
-              "confidence": 0.7,
-              "quote": "data: {}, app: { job: { state: 'done', text: 'pullorigin: ok' } }"
-            },
-            {
-              "sentence": "The try/catch in the first test turns any error from world() into a plain false, so errors are not surfaced or documented.",
-              "severity": 0.4,
-              "confidence": 0.7,
-              "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
-            },
-            {
-              "sentence": "The doc says the test must try a store kept in the client, but no test writes to or sets a store on the client object.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "A store kept in it"
-            },
-            {
-              "sentence": "The try/catch in the node test hides require or requireScript failures behind a false result.",
-              "severity": 0.3,
-              "confidence": 0.6,
-              "quote": "try { await Promise.resolve(s.requireScript('spirit/app/pullorigin/script.js')); } catch (e) { return false; }"
-            },
-            {
-              "sentence": "The module.exports branch (taken only when out is absent and module exists) has no test and no doc line.",
-              "severity": 0.4,
-              "confidence": 0.6,
-              "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-            },
-            {
-              "sentence": "The empty-branch test relies on a source-text regex rather than runtime behaviour, so the claim is only checked textually.",
-              "severity": 0.4,
-              "confidence": 0.55,
-              "quote": "/makeStore\\(\\s*OUT\\s*,\\s*'spirit\\.app\\.pullorigin'\\s*,\\s*function\\s*\\(\\)\\s*\\{\\s*return\\s*\\{\\s*\\}"
-            },
-            {
-              "sentence": "The doc says the branch hands out an empty object, but no test calls the branch function to confirm it returns an empty object at runtime.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "Its branch hands out an empty object"
-            },
-            {
-              "sentence": "The `if (got)` guard and rejection of the requireScript promise are untested; a failed load is silently ignored.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "if (got) client(got, OUT);"
-            },
-            {
-              "sentence": "The `if (!D)` early-return path is never exercised with a falsy D, and it is not documented.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "if (!D) {"
-            },
-            {
-              "sentence": "The exported OUT object, reachable via module.exports, is not documented as an exported interface.",
-              "severity": 0.3,
-              "confidence": 0.5,
-              "quote": "module.exports = OUT"
-            },
-            {
-              "sentence": "The doc claims the interface is the only script requiring the client, but no test checks which scripts require it.",
-              "severity": 0.3,
-              "confidence": 0.5,
-              "quote": "the one script that requires it"
-            },
-            {
-              "sentence": "The test checks rowsHeld(w.B), which reads the client's own _store, not the `<node>/spirit.app.pullorigin` store the doc names.",
-              "severity": 0.5,
-              "confidence": 0.45,
-              "quote": "return rowsHeld(w.B) === 0 || false;"
-            },
-            {
-              "sentence": "The test does not check that takeJob actually delivered the job to the client, so a no-op stream would still pass.",
-              "severity": 0.4,
-              "confidence": 0.4,
-              "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.pullorigin'"
-            },
-            {
-              "sentence": "The fallback `out || {}` default is undocumented and untested.",
-              "severity": 0.3,
-              "confidence": 0.4,
-              "quote": "var OUT = out || {};"
-            },
-            {
-              "sentence": "The keeps-nothing test checks only four named keys with `in`, not the whole object, so other keep-like members would pass.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "['keep', 'status', 'watch', 'branch'].every"
-            },
-            {
-              "sentence": "The comment-stripping regex in the source-text test may mis-strip code and is not validated.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": ".replace(/(^|[^:\\'\"])\\/\\/.*$/gm, '$1')"
-            },
-            {
-              "sentence": "The node test depends on a global side effect of requiring the root script (globalThis.spirit) without asserting it was set.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "const s = globalThis.spirit;"
-            },
-            {
-              "sentence": "The doc cites external goal and box references that no test or script line can verify.",
-              "severity": 0.1,
-              "confidence": 0.3,
-              "quote": "goal/G49.32, box v7"
-            }
-          ]
-        }
-      ]
-    }
-  },
   "fact": {
     "scriptFile": {
       "name": "spirit/app/pullorigin/client/script.js",
-      "hash": "ff40eb7c11cb337f599fc07638f0db6c3aaa6e2ae3b87339919f937a0c46a8d9",
+      "hash": "71c3f33e86f0ddaa8f800d5a895eb3cb644c534bc6fc96ef990b2256c2b7ab5a",
       "size": 484
     },
-    "exposed": []
+    "reds": 0,
+    "browser": true,
+    "node": true,
+    "exposed": [],
+    "requires": [],
+    "requiredBy": [
+      "spirit/app/pullOrigin/script.js",
+      "spirit/app/pullorigin/script.js"
+    ],
+    "testFile": {
+      "hash": "513c10d7a2e2adc1883e5dd5d72d3a54e43526e66be0e16fd1a670d163fd7685",
+      "size": 3264
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
+        "size": 4045,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "7f971325b431d01a81c8fbe4ac7275affb7efc71528236d7a691d306e4d11378",
+        "size": 14350,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
+    ]
   }
 }

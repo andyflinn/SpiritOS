@@ -1,357 +1,417 @@
 {
-  "gaps": {
-    "documentationJudged": {
-      "runs": [
-        {
-          "script": "spirit/api/openaichat/proxy/script.js",
-          "hash": "b08b934e8d2aee64e0a116a8346d4cbfe3d12b5b9e79e100bfb4e7241ddda2c4",
-          "head": {
-            "job": "identifyDocStaleness",
-            "model": "claude-haiku-5-5",
-            "provider": "Anthropic",
-            "mode": "answered",
-            "startTime": 1796902850938,
-            "executionTime": 15675,
-            "tokensIn": 2175,
-            "tokensOut": 3456
-          },
-          "gaps": [
-            {
-              "sentence": "The refusal path for an invalid thinking.effort (`{refused:{code:'bad-effort'...}}`) is never exercised by any test, and the doc does not mention it.",
-              "severity": 0.9,
-              "confidence": 0.9,
-              "quote": "if (effort !== '' && EFFORTS.indexOf(effort) === -1) return { refused: { code: 'bad-effort'"
-            },
-            {
-              "sentence": "No test calls request with garbage arguments (undefined args, non-string effort, unknown verb), so robustness is untested.",
-              "severity": 0.8,
-              "confidence": 0.85,
-              "quote": "const body = Object.assign({}, args.body);"
-            },
-            {
-              "sentence": "The doc claims the body goes as given with nothing taken, but the script deletes body.thinking, which the test never checks.",
-              "severity": 0.8,
-              "confidence": 0.85,
-              "quote": "delete body.thinking;"
-            },
-            {
-              "sentence": "The doc claims the body is posted nothing added, but the script adds reasoning_effort='medium' when thinking.effort is 'on'; this mapping is untested and undocumented.",
-              "severity": 0.8,
-              "confidence": 0.85,
-              "quote": "if (effort === 'on') body.reasoning_effort = 'medium';"
-            },
-            {
-              "sentence": "The doc says the path is under the provider row's url, but the script never reads any provider url; the path is a bare '/chat/completions' and the test does not verify a provider url.",
-              "severity": 0.8,
-              "confidence": 0.8,
-              "quote": "return { path: '/chat/completions', method: 'POST'"
-            },
-            {
-              "sentence": "The doc says `complete` is the verb, but the script treats every verb other than 'models' as a chat completion POST; this fallthrough is undocumented and untested.",
-              "severity": 0.7,
-              "confidence": 0.8,
-              "quote": "if (verb === 'models') return { path: '/models', method: 'GET', headers: {} };"
-            },
-            {
-              "sentence": "The doc has no mention of the 'thinking' input field at all, so the undocumented parameter that drives the refusal and the body rewrite is a gap.",
-              "severity": 0.7,
-              "confidence": 0.8,
-              "quote": "const asked = body.thinking;"
-            },
-            {
-              "sentence": "The thinking:true flag in the returned object is not documented and not tested.",
-              "severity": 0.5,
-              "confidence": 0.75,
-              "quote": "thinking: true };"
-            },
-            {
-              "sentence": "The test 'the body goes as given' passes a third argument {model:'other'} that the function ignores, so the test's claim to try a model change is meaningless and undocumented.",
-              "severity": 0.6,
-              "confidence": 0.75,
-              "quote": "API.request('complete', { body: BODY }, { model: 'other' })"
-            },
-            {
-              "sentence": "The doc's wording 'request(verb, args, settings)' is untrue: the script's request takes only (verb, args) and ignores settings entirely.",
-              "severity": 0.6,
-              "confidence": 0.75,
-              "quote": "function request(verb, args) {"
-            },
-            {
-              "sentence": "The test file never checks the reasoning_effort mapping or the thinking removal, so the 'must try to break' listed cases are incompletely covered.",
-              "severity": 0.7,
-              "confidence": 0.75,
-              "quote": "test.run('the body goes as given, nothing added and nothing taken'"
-            },
-            {
-              "sentence": "The EFFORTS list loaded from effort.json is an undocumented external dependency; neither the doc nor the test covers its contents or a missing file.",
-              "severity": 0.6,
-              "confidence": 0.7,
-              "quote": "const EFFORTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'effort.json'), 'utf8'));"
-            },
-            {
-              "sentence": "The 'no key put in by the api' claim is only checked for an 'authorization' header; other key-bearing headers or body fields are not checked.",
-              "severity": 0.6,
-              "confidence": 0.7,
-              "quote": "!('authorization' in r.headers)"
-            },
-            {
-              "sentence": "The doc does not mention that the refused object shape is returned instead of the path/method/headers/body shape the doc promises.",
-              "severity": 0.6,
-              "confidence": 0.7,
-              "quote": "return { refused: { code: 'bad-effort', why: 'the effort ' + effort + ' is not one of ' + EFFORTS.join(', ') } };"
-            },
-            {
-              "sentence": "The doc does not mention the effort.json dependency, the thinking body stripping, or the bad-effort refusal, all of which are reachable through the exported request.",
-              "severity": 0.6,
-              "confidence": 0.7,
-              "quote": "module.exports = { api: 'spirit/api/openaichat', request: request };"
-            },
-            {
-              "sentence": "The host check only verifies the path starts with '/' and contains no '//', which is a weak test of 'never a host'.",
-              "severity": 0.5,
-              "confidence": 0.65,
-              "quote": "r.path.charAt(0) === '/' && r.path.indexOf('//') === -1"
-            },
-            {
-              "sentence": "The effort value is coerced with String(asked.effort), so numeric or object efforts are silently converted; this coercion is untested and undocumented.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "const effort = asked && asked.effort !== undefined ? String(asked.effort) : '';"
-            },
-            {
-              "sentence": "The test 'complete posts to /chat/completions' passes an empty object as the settings argument and the models test passes {} for args, so no test exercises args.body being absent for complete.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "const r = API.request('complete', { body: BODY }, {});"
-            },
-            {
-              "sentence": "The body-equality test uses JSON round-trip comparison, which hides differences such as undefined fields or key order and is sloppy for checking 'as given'.",
-              "severity": 0.4,
-              "confidence": 0.55,
-              "quote": "JSON.stringify(JSON.parse(API.request('complete', { body: BODY }, { model: 'other' }).body)) === JSON.stringify(BODY)"
-            },
-            {
-              "sentence": "The 'models' test checks no headers or method-of-body details beyond r.body undefined; headers for the GET are not verified, and the test calls with an empty object for args which is not sloppy-tested with other inputs.",
-              "severity": 0.3,
-              "confidence": 0.5,
-              "quote": "return (r.path === '/models' && r.method === 'GET' && r.body === undefined) || false;"
-            },
-            {
-              "sentence": "The module's exported api name 'spirit/api/openaichat' is not mentioned in the doc, which describes only request.",
-              "severity": 0.3,
-              "confidence": 0.5,
-              "quote": "module.exports = { api: 'spirit/api/openaichat', request: request };"
-            },
-            {
-              "sentence": "The doc's 'What its test must try to break' list includes a model added, a host in the path, and a key in headers, yet the test file has no test that a host in the path is rejected for a settings-supplied host.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "test.run('neither names a host nor puts in a key'"
-            },
-            {
-              "sentence": "The complete test checks content-type header but no test verifies the header set is exactly that, and the body JSON validity is only implied by JSON.parse in another test.",
-              "severity": 0.3,
-              "confidence": 0.4,
-              "quote": "r.headers['content-type'] === 'application/json'"
-            },
-            {
-              "sentence": "The require('../../../script.js') at the top of the script is a side-effect load with no documented purpose.",
-              "severity": 0.2,
-              "confidence": 0.4,
-              "quote": "require('../../../script.js');"
-            },
-            {
-              "sentence": "The 'complete' test's body is referenced with a quoted string; the test does not check that quotes in message content survive JSON encoding beyond the round trip.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "content: 'a \"quoted\" line'"
-            },
-            {
-              "sentence": "The test file requires the test report and proxy modules but never verifies the test harness returns or records failures, so the test outcomes are not verified.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "const test = S.requireScript('spirit/testicle/testReport/script.js');"
-            }
-          ]
-        },
-        {
-          "script": "spirit/api/openaichat/proxy/script.js",
-          "hash": "b08b934e8d2aee64e0a116a8346d4cbfe3d12b5b9e79e100bfb4e7241ddda2c4",
-          "head": {
-            "job": "identifyDocStaleness",
-            "model": "claude-haiku-5-5",
-            "provider": "Anthropic",
-            "mode": "answered",
-            "startTime": 1796886800514,
-            "executionTime": 18911,
-            "tokensIn": 2175,
-            "tokensOut": 4177
-          },
-          "gaps": [
-            {
-              "sentence": "Doc says the body goes as given with nothing taken, but the script deletes body.thinking before sending, so a caller's thinking field is removed; the doc claim is untrue.",
-              "severity": 0.9,
-              "confidence": 0.9,
-              "quote": "delete body.thinking;"
-            },
-            {
-              "sentence": "Doc says nothing is added to the body, but with thinking.effort 'on' the script inserts reasoning_effort 'medium'.",
-              "severity": 0.85,
-              "confidence": 0.9,
-              "quote": "if (effort === 'on') body.reasoning_effort = 'medium';"
-            },
-            {
-              "sentence": "Spec says request(verb, args, settings) takes a settings argument, but the script signature has only verb and args, and settings is never read.",
-              "severity": 0.7,
-              "confidence": 0.9,
-              "quote": "function request(verb, args) {"
-            },
-            {
-              "sentence": "The bad-effort refusal branch is not exercised by any test and is not mentioned in the doc.",
-              "severity": 0.75,
-              "confidence": 0.9,
-              "quote": "return { refused: { code: 'bad-effort', why: 'the effort ' + effort + ' is not one of ' + EFFORTS.join(', ') } };"
-            },
-            {
-              "sentence": "The test passes settings ({model:'other'} and {key:'zk'}) that the script ignores, so the 'model added' and 'key not put in' tests are vacuous and cannot fail.",
-              "severity": 0.8,
-              "confidence": 0.85,
-              "quote": "API.request('complete', { body: BODY }, { model: 'other' })"
-            },
-            {
-              "sentence": "The returned object carries an extra thinking: true flag that the spec's answer shape { path, method, headers, body } does not mention.",
-              "severity": 0.65,
-              "confidence": 0.85,
-              "quote": "body: JSON.stringify(body), thinking: true };"
-            },
-            {
-              "sentence": "The effort-mapping behaviour (thinking.effort, 'on' to reasoning_effort 'medium', EFFORTS list from effort.json) is reachable through the exported interface but not documented anywhere in the doc.",
-              "severity": 0.8,
-              "confidence": 0.85,
-              "quote": "const asked = body.thinking;"
-            },
-            {
-              "sentence": "No test calls request with garbage arguments (undefined args, undefined body, non-string effort, objects as effort); args.body on undefined args throws, and this is untested and undocumented.",
-              "severity": 0.75,
-              "confidence": 0.85,
-              "quote": "const body = Object.assign({}, args.body);"
-            },
-            {
-              "sentence": "The no-key test passes { key: 'zk' } as settings, which the script never reads, so it does not prove no key is put in.",
-              "severity": 0.7,
-              "confidence": 0.8,
-              "quote": "API.request(v, { body: BODY }, { key: 'zk' })"
-            },
-            {
-              "sentence": "Test title and doc promise 'complete' as a verb, but the script has no 'complete' case; any non-'models' verb silently gets the chat path, and this default behaviour is undocumented and untested.",
-              "severity": 0.6,
-              "confidence": 0.8,
-              "quote": "if (verb === 'models') return { path: '/models', method: 'GET', headers: {} };"
-            },
-            {
-              "sentence": "Doc says the body goes as given, but the test body BODY contains no thinking field, so the thinking-removal and reasoning_effort mutations are never tested.",
-              "severity": 0.7,
-              "confidence": 0.8,
-              "quote": "const BODY = { model: 'zmodel', messages: [{ role: 'user', content: 'a \"quoted\" line' }], temperature: 0.5 };"
-            },
-            {
-              "sentence": "Doc says the path is under the provider row's url, but the script has no url handling and returns a bare relative path; the claim is unverified and untrue for this file.",
-              "severity": 0.6,
-              "confidence": 0.75,
-              "quote": "return { path: '/chat/completions', method: 'POST', headers: { 'content-type': 'application/json' }"
-            },
-            {
-              "sentence": "The EFFORTS list is loaded from effort.json at load time; this file dependency is undocumented and untested.",
-              "severity": 0.5,
-              "confidence": 0.7,
-              "quote": "const EFFORTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'effort.json'), 'utf8'));"
-            },
-            {
-              "sentence": "Doc says the test must try to break a key in the headers, but the test only checks for an 'authorization' header and ignores other key-bearing headers such as x-api-key.",
-              "severity": 0.5,
-              "confidence": 0.7,
-              "quote": "!('authorization' in r.headers)"
-            },
-            {
-              "sentence": "The body comparison uses JSON round-trip equality on a body with no thinking field, so key additions and deletions in the thinking path go undetected.",
-              "severity": 0.55,
-              "confidence": 0.7,
-              "quote": "return JSON.stringify(JSON.parse(API.request('complete', { body: BODY }, { model: 'other' }).body)) === JSON.stringify(BODY) || false;"
-            },
-            {
-              "sentence": "The spec's list of what the test must break (body changed, model added, host in path, key in headers) is not fully covered: the model-added and host-in-path cases are not really attacked by the script's inputs.",
-              "severity": 0.55,
-              "confidence": 0.65,
-              "quote": "A body changed on its way; a model added; a host in the path; a key in the headers."
-            },
-            {
-              "sentence": "Refused results have no path, method, or headers, yet the test's host check reads r.path and would throw on such a result; refusal shape is undocumented.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "return r.path.charAt(0) === '/' && r.path.indexOf('//') === -1"
-            },
-            {
-              "sentence": "The exported api identifier is undocumented in the spec.",
-              "severity": 0.35,
-              "confidence": 0.6,
-              "quote": "module.exports = { api: 'spirit/api/openaichat', request: request };"
-            },
-            {
-              "sentence": "The 'nothing added' claim in the test title is not what the script guarantees, since reasoning_effort can be added; the test title overstates coverage.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "test.run('the body goes as given, nothing added and nothing taken'"
-            },
-            {
-              "sentence": "The test titles and doc give no coverage for the thinking field being removed from the outgoing body, an undocumented behaviour in the script.",
-              "severity": 0.45,
-              "confidence": 0.55,
-              "quote": "const asked = body.thinking;"
-            },
-            {
-              "sentence": "Effort coercion via String(asked.effort) accepts any value, such as objects or arrays that stringify to listed efforts, and this sloppy handling is neither tested nor documented.",
-              "severity": 0.45,
-              "confidence": 0.5,
-              "quote": "const effort = asked && asked.effort !== undefined ? String(asked.effort) : '';"
-            },
-            {
-              "sentence": "The models branch ignores args entirely; the test passes {} so the no-body guarantee is checked only with empty args, not with a body supplied to models.",
-              "severity": 0.35,
-              "confidence": 0.5,
-              "quote": "const r = API.request('models', {}, {});"
-            },
-            {
-              "sentence": "The test file never checks the error refusal's code or message, so error provocation for bad effort is unverified.",
-              "severity": 0.4,
-              "confidence": 0.45,
-              "quote": "code: 'bad-effort'"
-            },
-            {
-              "sentence": "The settings parameter is unused in the script, which is dead interface surface the doc does not mark for removal.",
-              "severity": 0.3,
-              "confidence": 0.45,
-              "quote": "request: request };"
-            },
-            {
-              "sentence": "Doc does not mention that a request for 'complete' with an effort of 'off' or empty is treated differently from 'on', leaving the thinking mapping partially specified.",
-              "severity": 0.3,
-              "confidence": 0.35,
-              "quote": "if (effort !== '' && EFFORTS.indexOf(effort) === -1)"
-            }
-          ]
-        }
-      ]
-    }
-  },
   "fact": {
     "scriptFile": {
       "name": "spirit/api/openaichat/proxy/script.js",
-      "hash": "1bd278d0f142e42d6a2cde1ab0a37d6c378cfd38a056eccfdd9592f3eceb60a0",
+      "hash": "3de14c06e8ec0bcb9a2b680f321af355d9abcaf2899438346bb4b22278fb8611",
       "size": 994
     },
+    "reds": 0,
+    "browser": false,
+    "node": true,
     "exposed": [
-      "api",
-      "request"
+      "spirit.api.openaichat.proxy.api",
+      "spirit.api.openaichat.proxy.request"
+    ],
+    "requires": [],
+    "requiredBy": [
+      "spirit/provider/proxy/script.js"
+    ],
+    "testFile": {
+      "hash": "16bc569076fca3720a45e021fb790340c39493b27b923bdccf692bb0a3fae0fe",
+      "size": 1389
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "7f971325b431d01a81c8fbe4ac7275affb7efc71528236d7a691d306e4d11378",
+        "size": 14350,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
     ]
   }
 }

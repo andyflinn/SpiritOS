@@ -1,330 +1,433 @@
 {
-  "gaps": {
-    "documentationJudged": {
-      "runs": [
-        {
-          "script": "spirit/api/openaichat/script.js",
-          "hash": "c4adaf9bacad10306a4ca252829d24597108c1cfb625ca101afbe14849d1dddc",
-          "head": {
-            "job": "identifyDocStaleness",
-            "model": "claude-haiku-5-5",
-            "provider": "Anthropic",
-            "mode": "answered",
-            "startTime": 1796902867114,
-            "executionTime": 30027,
-            "tokensIn": 8589,
-            "tokensOut": 6571
-          },
-          "gaps": [
-            {
-              "sentence": "No test calls complete or models with garbage arguments (non-object args, missing body, non-string offer, unknown offer id).",
-              "severity": 0.7,
-              "confidence": 0.85,
-              "quote": "const r = await call(BRANCH + '.complete', { body: { messages: [{ role: 'user', content: 'hello' }] } });"
-            },
-            {
-              "sentence": "The spoiled-key test checks only that WRONG is absent from the answer; it never checks that the correct KEY is absent from the refusal, although the doc says no key is ever in an answer.",
-              "severity": 0.7,
-              "confidence": 0.6,
-              "quote": "return (X.asked.length === 1 && status === 401 && r.text.indexOf(WRONG) === -1) || false;"
-            },
-            {
-              "sentence": "The unknown-effort refusal test does not check the refusal status; it only searches the output for the word 'effort'.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "JSON.stringify(r.out || '').toLowerCase().indexOf('effort') !== -1"
-            },
-            {
-              "sentence": "The spoiled-key test does not check that the provider's refusal comes back as it is; it only checks the status code, not the body.",
-              "severity": 0.5,
-              "confidence": 0.5,
-              "quote": "const status = r.out && r.out.body && typeof r.out.body.status === 'number' ? r.out.body.status : r.out && r.out.status;"
-            },
-            {
-              "sentence": "The unknown-effort case is tested only with 'high'; non-string or otherwise invalid effort values are untested.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "const r = await complete(hello({ thinking: { effort: 'high' } }));"
-            },
-            {
-              "sentence": "'A chat with no thinking is sent exactly as before' is asserted only by checking the absence of two fields, not by comparing the whole body to the plain request.",
-              "severity": 0.5,
-              "confidence": 0.5,
-              "quote": "return (!!a && !('thinking' in a.body) && !('reasoning_effort' in a.body) && !!b && b.thinking === '') || false;"
-            },
-            {
-              "sentence": "'Nothing is added to the request' is checked only for stream_options, not for any other added field.",
-              "severity": 0.5,
-              "confidence": 0.5,
-              "quote": "return (!!a && !('stream_options' in a.body) && !!b"
-            },
-            {
-              "sentence": "No test covers the models error paths (a spoiled key or an unpaired api on models), although the doc requires refusals to come back as they are.",
-              "severity": 0.5,
-              "confidence": 0.5,
-              "quote": "test.run('models naming no row asks the default row\\'s url for its model list, with its key'"
-            },
-            {
-              "sentence": "Several tests read X.asked[0] left over from earlier tests, so they depend on run order and fail or pass with the previous state.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "return (!!a && a.body.model === 'caller-model' && Array.isArray(a.body.messages)"
-            },
-            {
-              "sentence": "The complete helper kills the child after 8000 ms and returns out:null without any error, so a slow call looks like a provider failure; this is not documented.",
-              "severity": 0.4,
-              "confidence": 0.4,
-              "quote": "const timer = setTimeout(function () { c.kill(); }, 8000);"
-            },
-            {
-              "sentence": "The doc says the api is judged 'at its one door', but complete() runs the script directly in a child process through spirit.callOutcome, bypassing the HTTP door.",
-              "severity": 0.4,
-              "confidence": 0.4,
-              "quote": "const c = require('child_process').spawn(process.execPath, ['-e', code], { cwd: W.node.run, stdio: ['pipe', 'pipe', 'ignore'] });"
-            },
-            {
-              "sentence": "The budget field is tested only together with effort on; a budget sent alone, with no effort, is never tested.",
-              "severity": 0.3,
-              "confidence": 0.3,
-              "quote": "const r = await complete(hello({ thinking: { effort: 'on', budget: 5000 } }));"
-            },
-            {
-              "sentence": "The unpaired-api refusal test checks only a 4xx status and never checks that no call reached any provider.",
-              "severity": 0.3,
-              "confidence": 0.3,
-              "quote": "return (W.offer !== '' && !!r.body && r.status >= 400 && r.status < 500) || false;"
-            },
-            {
-              "sentence": "The guard W.offer !== '' makes the refusal test pass vacuously or silently skip when pairing setup failed, and this is not documented.",
-              "severity": 0.3,
-              "confidence": 0.3,
-              "quote": "return (W.offer !== '' && !!r.body && r.status >= 400 && r.status < 500) || false;"
-            },
-            {
-              "sentence": "The non-200 provider answer for complete is not tested; only status 200 and a 401 refusal are covered.",
-              "severity": 0.3,
-              "confidence": 0.3,
-              "quote": "b.status === 200 && b.body.indexOf('localword') !== -1 && b.finished === true"
-            },
-            {
-              "sentence": "'No total is kept' is checked only on the offer and provider records; other stored places are not checked.",
-              "severity": 0.3,
-              "confidence": 0.3,
-              "quote": "return (!!X.first && !!answerOf(X.first) && await noTotal('spirit.provider.offer.get', X.one) && await noTotal('spirit.provider.get', X.local)) || false;"
-            },
-            {
-              "sentence": "The browser branch of the loader (window.spirit.requireScript) is never exercised by any test, and the doc does not say so.",
-              "severity": 0.3,
-              "confidence": 0.3,
-              "quote": "else window.spirit.requireScript('spirit/api/openaichat/client/script.js');"
-            },
-            {
-              "sentence": "The complete.json test checks only that the thinking members exist, not their types or allowed values.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "'effort' in T.members && 'budget' in T.members"
-            },
-            {
-              "sentence": "The reply's thinking is documented as empty in general, but it is tested only for rows of no plugin; no test covers a row with a plugin.",
-              "severity": 0.2,
-              "confidence": 0.2,
-              "quote": "b.status === 200 && b.thinking === ''"
-            },
-            {
-              "sentence": "The flagged-unusable test does not check that other rows are left unflagged or that the flag clears after a fix.",
-              "severity": 0.2,
-              "confidence": 0.2,
-              "quote": "return (ok(r) && !!r.body.unusable && r.text.indexOf(WRONG) === -1) || false;"
-            },
-            {
-              "sentence": "The test file registers test.after hooks twice, once for the node and once for the server, without documenting the cleanup order.",
-              "severity": 0.1,
-              "confidence": 0.2,
-              "quote": "test.after(function () { try { if (X.server) X.server.close(); } catch (e) {  } });"
-            }
-          ]
-        },
-        {
-          "script": "spirit/api/openaichat/script.js",
-          "hash": "c4adaf9bacad10306a4ca252829d24597108c1cfb625ca101afbe14849d1dddc",
-          "head": {
-            "job": "identifyDocStaleness",
-            "model": "claude-haiku-5-5",
-            "provider": "Anthropic",
-            "mode": "answered",
-            "startTime": 1796886819691,
-            "executionTime": 19406,
-            "tokensIn": 8589,
-            "tokensOut": 4349
-          },
-          "gaps": [
-            {
-              "sentence": "No test calls complete or models with garbage arguments (non-object args, bad offer id, missing body).",
-              "severity": 0.8,
-              "confidence": 0.85,
-              "quote": "complete(hello()) / complete({ offer: X.two }, 'models') only ever pass well-formed args"
-            },
-            {
-              "sentence": "The spoiled-key test checks only that WRONG is absent, not that the valid KEY is absent from the answer, which the doc says must never appear.",
-              "severity": 0.6,
-              "confidence": 0.7,
-              "quote": "r.text.indexOf(WRONG) === -1"
-            },
-            {
-              "sentence": "The doc says the api works out from the table with no switch of its own, but no test checks that claim.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "It is worked out from the table, with no switch of its own."
-            },
-            {
-              "sentence": "Streaming behaviour (stream:true collected whole) is tested but not described in the doc requirements.",
-              "severity": 0.5,
-              "confidence": 0.6,
-              "quote": "test.run('a streamed answer is collected whole, and nothing is added to the request'"
-            },
-            {
-              "sentence": "The complete() helper returns an empty result when the node is down, so tests fail silently rather than reporting the cause; this is undocumented.",
-              "severity": 0.5,
-              "confidence": 0.55,
-              "quote": "if (!W.node || !W.node.up) { done({ out: null, text: '' }); return; }"
-            },
-            {
-              "sentence": "Many tests depend on shared mutable state (X, W) set by earlier tests, making them order-dependent; undocumented.",
-              "severity": 0.45,
-              "confidence": 0.55,
-              "quote": "const X = { server: null, port: 0, asked: [], local: '', paid: '', one: '', two: '', first: null };"
-            },
-            {
-              "sentence": "A refused provider call is judged only by status 401; the doc says the refusal comes back as it is, with no check of the body.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "status === 401 && r.text.indexOf(WRONG) === -1"
-            },
-            {
-              "sentence": "The 'no pairing is refused' test accepts any 4xx status and does not verify the refusal reason is the missing pairing.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "r.status >= 400 && r.status < 500"
-            },
-            {
-              "sentence": "The unknown-effort test checks loosely that the word 'effort' appears anywhere in the output, not that it names the effort value.",
-              "severity": 0.4,
-              "confidence": 0.5,
-              "quote": "JSON.stringify(r.out || '').toLowerCase().indexOf('effort') !== -1"
-            },
-            {
-              "sentence": "The browser branch (window.spirit.requireScript) on line 2 of the script is never exercised by any test.",
-              "severity": 0.35,
-              "confidence": 0.5,
-              "quote": "else window.spirit.requireScript('spirit/api/openaichat/client/script.js');"
-            },
-            {
-              "sentence": "The 'key nowhere in answer' test checks only the success path; no test checks the key is absent from error answers such as models failures.",
-              "severity": 0.45,
-              "confidence": 0.5,
-              "quote": "X.first.text.indexOf(KEY) === -1"
-            },
-            {
-              "sentence": "The 'flagged unusable' test checks only that WRONG is absent; it does not verify the key is never in the provider record.",
-              "severity": 0.4,
-              "confidence": 0.45,
-              "quote": "ok(r) && !!r.body.unusable && r.text.indexOf(WRONG) === -1"
-            },
-            {
-              "sentence": "The 8000 ms child-process timeout kills the process and returns out:null, masking the failure cause; undocumented.",
-              "severity": 0.4,
-              "confidence": 0.45,
-              "quote": "const timer = setTimeout(function () { c.kill(); }, 8000);"
-            },
-            {
-              "sentence": "The doc does not mention the effort.json file in the proxy folder, which the test requires to list off and on.",
-              "severity": 0.3,
-              "confidence": 0.45,
-              "quote": "effort.json in the api's proxy folder lists the default names, off and on"
-            },
-            {
-              "sentence": "The 'moving the default' test ignores the result of the set call, so a failed set would still pass if the URL happened to match.",
-              "severity": 0.35,
-              "confidence": 0.45,
-              "quote": "await call('spirit.provider.offer.set', { id: X.two, default: true });"
-            },
-            {
-              "sentence": "The 'no total kept' test checks only spent and spentSince fields, not all cost or total keys the doc forbids.",
-              "severity": 0.3,
-              "confidence": 0.4,
-              "quote": "!('spent' in r.body) && !('spentSince' in r.body)"
-            },
-            {
-              "sentence": "The 'api listed only with default pairing' test uses a loose predicate combining several steps, so a failure in the add step is reported as a listing failure.",
-              "severity": 0.3,
-              "confidence": 0.4,
-              "quote": "return (W.offer !== '' && W.before === false && after === true) || false;"
-            },
-            {
-              "sentence": "The scratch-node test expects W.before to be null-safe but the listed() helper returns null on empty branch lists, hiding a broken branch list; undocumented.",
-              "severity": 0.3,
-              "confidence": 0.4,
-              "quote": "r.body.branches.length > 0 ? r.body.branches.indexOf(BRANCH) !== -1 : null"
-            },
-            {
-              "sentence": "The complete.json test checks the thinking type path by exact string match, a brittle check that would pass or fail on formatting rather than meaning.",
-              "severity": 0.25,
-              "confidence": 0.35,
-              "quote": "t === 'spirit/type/object/thinking/script.js?'"
-            },
-            {
-              "sentence": "The doc's 'no cost' claim is checked only by the absence of a cost key on one response, not on the models answer.",
-              "severity": 0.25,
-              "confidence": 0.35,
-              "quote": "!('cost' in b)"
-            },
-            {
-              "sentence": "The doc does not state the default-row selection rule when no pairing is marked default.",
-              "severity": 0.3,
-              "confidence": 0.35,
-              "quote": "asks the named row's url, or the default row's"
-            },
-            {
-              "sentence": "The models test requires an exact body equality, so any provider reformatting would fail; the doc says the body goes as the provider sends it, which this does not test beyond identity.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "b.body === LOCALLIST"
-            },
-            {
-              "sentence": "The 200 KB test uses a constructed string and does not check the request is accepted beyond the caller's content length, nothing on the size limit boundary.",
-              "severity": 0.25,
-              "confidence": 0.3,
-              "quote": "new Array(200 * 1024 + 1).join('a')"
-            },
-            {
-              "sentence": "The reasoning_effort medium mapping is tested for only the 'on' effort; the doc does not say what other effort values do beyond off.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "a.body.reasoning_effort === 'medium'"
-            },
-            {
-              "sentence": "Thinking-with-plugin behaviour is untested: the doc describes a row of no plugin only, leaving rows with a plugin unspecified.",
-              "severity": 0.2,
-              "confidence": 0.3,
-              "quote": "A row of no plugin is never sent a thinking field"
-            },
-            {
-              "sentence": "The exported verbs list exposes only complete and models; any reachable helper such as the module-level requireScript fallback is not mentioned in the doc.",
-              "severity": 0.2,
-              "confidence": 0.25,
-              "quote": "verbs: ['complete', 'models'],"
-            }
-          ]
-        }
-      ]
-    }
-  },
   "fact": {
     "scriptFile": {
       "name": "spirit/api/openaichat/script.js",
-      "hash": "631776e4f501bde74c82243821813880cebba0fb00672d1f8d8d425f3d60f71d",
+      "hash": "eeba0091e40cb2e06a19247b57329a73f94f2460cb586a1336f6efb6910ef6f7",
       "size": 269
     },
-    "exposed": []
+    "reds": 0,
+    "browser": true,
+    "node": true,
+    "exposed": [],
+    "requires": [
+      "spirit/api/openaichat/client/script.js"
+    ],
+    "requiredBy": [
+      "spirit/app/agent/model/script.js",
+      "spirit/app/agent/run/script.js"
+    ],
+    "testFile": {
+      "hash": "e8a3fb624e73bb0e278e20b1fd286eaa496513d17ef6f0e9ec010d08f9b4cd58",
+      "size": 16508
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
+        "size": 4045,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its verbs takes an op: each action is a verb of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "7f971325b431d01a81c8fbe4ac7275affb7efc71528236d7a691d306e4d11378",
+        "size": 14350,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
+    ]
   }
 }
