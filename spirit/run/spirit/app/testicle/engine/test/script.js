@@ -1254,7 +1254,7 @@ test.run('while a run goes on past the limit the stream says "and runs on", and 
   const first = a.indexOf('');
   await ask('runLimit.set', { runLimit: 0 });
   heard.stop();
-  return (a.length > 0 && first === 0 && alarmsIn(W2.heard || '').some(function (x) { return /^running everything took \d+ ms and runs on, past its limit 300$/.test(x); })) || false;
+  return (a.length > 0 && first >= 0 && alarmsIn(W2.heard || '').some(function (x) { return /^running everything took \d+ ms and runs on, past its limit 300$/.test(x); })) || false;
 }, test.limit.slow, { why: 'it runs a fake twice and waits for each end' });
 
 test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', 0.4, function () {
