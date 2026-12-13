@@ -47,7 +47,7 @@ stream"); Desk and deskClient move onto it.
 
 - **Only a client caches, by one switch**: `serve(verbs, { stream: { cache: true, module } })`, for the branch it follows,
   its `module`, which has a `client/script.js` on this node. Without it no cache file is kept.
-- **One cap, 1 MB** (goal/G49.39, limits' `CACHE_MAX`; Andy: *"THE CAP WILL BE REDUCED TO 1 MEGABYTE."*): no limit of the client's own.
+- **The node cap, 16 MB, never below 4 MB** (goal/G49.60 issue 5, limits' `CACHE_MAX_NODE`; the page has its own, smaller `CACHE_MAX_PAGE`): no limit of the client's own.
 - **Under its state folder**: `spirit/state/<client server>/cache/<remote id>.json` (goal/G43.20), the id in base64url, saved as it
   changes, `{ key, run, n, rows }`.
 - **One remote's rows in memory, saved by its id** (goal/G49.39, box v12: *"an app server keeps only that cache, saved as
@@ -57,9 +57,9 @@ stream"); Desk and deskClient move onto it.
   back from its file and the second's leave memory; each remote's rows are in the file named by its id, and no file holds a field naming its branch.
 - **It keeps every goal the sender sends**, no filtering on the client side, within its limit.
 - **A sender whose branch has no folder on this node** (`branchPath` of it resolved from the run root) is not cached.
-- **The cache keeps to the 1 MB cap, and the branch's own client does the shedding** (Andy, Q2: "it sits at the receiving end of
+- **The cache keeps to the 16 MB node cap, and the branch's own client does the shedding** (Andy, Q2: "it sits at the receiving end of
   the stream, it owns the cache"). **A branch with a shed of its own is shed by it**; **one with none loses its oldest rows first**,
-  the app server's default. Some 160 rows of 8 KB pass the cap.
+  the app server's default. Some 1400 rows of 12 KB pass the cap.
 - **Started again, it reads its cache back before it subscribes**, and **a follower reads back what it kept at its start**: red on
   cw's b43c5da1b, where a file is read back only once the remote is heard (its id is the file's name).
 

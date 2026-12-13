@@ -381,9 +381,9 @@ test.run('a row written again is newest again', 0.2, function () {
   D.byteCap(CAP.was);
   return fine ? true : false;
 }, test.limit.quick);
-test.run('on a page the cache has the 1 MB cap, the same as a process', 0.4, function () {
+test.run('on a page the cache has the browser cap, 512 KB, smaller than the node cap a process has', 0.4, function () {
   const { P } = pageCopy();
-  return typeof P.whole.byteCap === 'function' && P.whole.byteCap() === 1024 * 1024 && P.whole.byteCap() === CAP.was ? true : false;
+  return typeof P.whole.byteCap === 'function' && P.whole.byteCap() === 512 * 1024 && CAP.was === 16 * 1024 * 1024 ? true : false;
 }, test.limit.quick);
 const PAGE_CAP = {};
 const KB_ROW = function (i, more) { return Object.assign({ body: 'x'.repeat(1000), n: i }, more || {}); };
@@ -391,7 +391,7 @@ const PAGE_ROWS = 1400;
 let pageJob = 0;
 const feed = function (P, name, table, data) { pageJob += 1; P.whole.takeJob({ id: 'zz' + pageJob, module: name, data: data, app: { into: name, table: table } }); };
 const filer = { onJob: function (job, d) { const v = job.app && job.app.into ? d.viewAt(job.app.into) : null; if (v) v.set(job.app.table + '/' + job.data.n, job.data); } };
-test.run('on a page, a branch fed past 1 MB by the stream keeps its newest rows within 1 MB, its oldest gone first', 0.4, async function () {
+test.run('on a page, a branch fed past 512 KB by the stream keeps its newest rows within 512 KB, its oldest gone first', 0.4, async function () {
   const { P } = pageCopy();
   await new Promise(function (r) { setTimeout(r, 50); });
   PAGE_CAP.P = P;
@@ -404,19 +404,19 @@ test.run('on a page, a branch fed past 1 MB by the stream keeps its newest rows 
   const kept = Object.keys(P.branch('big') || {});
   const bytes = kept.reduce(function (n, k) { return n + Buffer.byteLength(JSON.stringify(P.get('big/' + k))); }, 0);
   PAGE_CAP.kept = kept;
-  return (kept.length > 0 && kept.length < PAGE_ROWS && kept.indexOf(String(PAGE_ROWS - 1)) !== -1 && kept.indexOf('0') === -1 && bytes <= 1024 * 1024) || false;
+  return (kept.length > 0 && kept.length < PAGE_ROWS && kept.indexOf(String(PAGE_ROWS - 1)) !== -1 && kept.indexOf('0') === -1 && bytes <= 512 * 1024) || false;
 }, test.limit.slow, { why: 'it feeds 1400 rows of 1 KB through a page copy' });
 test.run('on a page, a row its branch sheds is told as a delete', 0.4, function () {
   if (!PAGE_CAP.P) return false;
   return PAGE_CAP.gone.some(function (at) { return /\/big\/0$/.test(String(at)); }) || false;
 }, test.limit.quick);
-test.run('on a page, another branch of the same node keeps every row when one branch passes 1 MB', 0.4, function () {
+test.run('on a page, another branch of the same node keeps every row when one branch passes 512 KB', 0.4, function () {
   if (!PAGE_CAP.P) return false;
   const fine = Object.keys(PAGE_CAP.P.whole.viewAt('spirit.zzother').branch('small') || {}).length === 20;
   if (PAGE_CAP.off) PAGE_CAP.off();
   return fine || false;
 }, test.limit.quick);
-test.run("on a page, a branch's probability decides what goes: past 1 MB its low rows go and its high ones stay", 0.4, async function () {
+test.run("on a page, a branch's probability decides what goes: past 512 KB its low rows go and its high ones stay", 0.4, async function () {
   const { P } = pageCopy();
   await new Promise(function (r) { setTimeout(r, 50); });
   P.plant('spirit.zzweighed', function () { return { probability: function (job) { return job && job.data && job.data.keep ? 1 : 0.1; } }; });

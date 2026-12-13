@@ -234,10 +234,10 @@ async function child(mode) {
     bootstrap = [row(GOAL)];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
     await tick(200);
-    const long = function (n) { return 'a row long enough to fill the cache, number ' + n + ' '.repeat(8000) + '.'; };
-    for (let i = 1; i <= 80; i++) { await tick(5); A.publish(row(item(i, { title: long(i) }))); }
+    const long = function (n) { return 'a row long enough to fill the cache, number ' + n + ' '.repeat(12000) + '.'; };
+    for (let i = 1; i <= 700; i++) { await tick(5); A.publish(row(item(i, { title: long(i) }))); }
     await tick(300);
-    for (let i = 1; i <= 80; i++) { await tick(5); A.publish(row(item(i, { title: long(i) }, 'b'))); }
+    for (let i = 1; i <= 700; i++) { await tick(5); A.publish(row(item(i, { title: long(i) }, 'b'))); }
     await tick(1500);
     let file = null;
     try { file = JSON.parse(fs.readFileSync(cacheFile(NAME), 'utf8')); } catch (e) { file = null; }
@@ -1076,28 +1076,28 @@ function ownPart() {
     const every = runChild('every', 'cacheEvery');
     return (Array.isArray(every.a) && every.a.length === 3 && Array.isArray(every.b) && every.b.length === 3) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
-  test.run('the cache keeps to the one cap, 1 MB, past it rows go', 0.2, function () {
+  test.run('the cache keeps to the node cap, 16 MB and never below 4 MB, past it rows go', 0.2, function () {
     clearCache('cacheLimit');
     C.full = runChild('limit', 'cacheLimit');
     let size = -1;
     try { size = fs.statSync(cacheFile('cacheLimit')).size; } catch (e) { size = -1; }
     const kept = Array.isArray(C.full.kept) ? C.full.kept : [];
-    return (size > 0 && size <= 1024 * 1024 && kept.length > 1 && kept.length < 161) || false;
+    return (size > 4 * 1024 * 1024 && size <= 16 * 1024 * 1024 && kept.length > 1 && kept.length < 1401) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
-  const tail = function (kept, last) { return kept.length > 1 && kept.length < 161 && kept[kept.length - 1] === last && kept.indexOf('head') === -1; };
+  const tail = function (kept, last) { return kept.length > 1 && kept.length < 1401 && kept[kept.length - 1] === last && kept.indexOf('head') === -1; };
   test.run('past the limit, a branch with no cache rules of its own loses its oldest rows first, and the newest stay', 0.2, function () {
     const kept = Array.isArray((C.full || {}).kept) ? C.full.kept : [];
-    return (tail(kept, 'b80') && kept.indexOf('b1') !== -1) || false;
+    return (tail(kept, 'b700') && kept.indexOf('b1') !== -1) || false;
   }, test.limit.quick);
   test.run('past the limit, a branch with a shed of its own is shed by it, never by the app server\'s default', 0.2, function () {
     clearCache('cacheShed');
     const shed = runChild('limit', 'cacheShed', SHED_BRANCH);
     const kept = Array.isArray(shed.kept) ? shed.kept : [];
     const sent = ['head'];
-    for (let i = 1; i <= 80; i++) sent.push('a' + i);
-    for (let i = 1; i <= 80; i++) sent.push('b' + i);
+    for (let i = 1; i <= 700; i++) sent.push('a' + i);
+    for (let i = 1; i <= 700; i++) sent.push('b' + i);
     const prefix = kept.length > 1 && kept.length < sent.length && kept.every(function (id, i) { return id === sent[i]; });
-    return (prefix && kept.indexOf('b80') === -1) || false;
+    return (prefix && kept.indexOf('b700') === -1) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
 }
 

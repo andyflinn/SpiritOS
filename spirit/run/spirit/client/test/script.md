@@ -29,8 +29,8 @@ goes through its view, `viewAt('spirit.zzprobe')`, and a path is `<branch path>/
   pushes bring it up to date; a translator added late is handed every job as it now stands, and the renames; a late loader of
   the files is handed the whole tree, each path once, told once that it is complete, without a file deleted before.
 - **The cap**: in a process a cap in bytes; a client planted under a small cap sheds its oldest rows past it, told as deletes,
-  a row written again newest again. On a page the same 1 MB cap as a process; a branch fed past 1 MB keeps its newest rows
-  within 1 MB, another branch keeps all of its own, and a branch's probability decides what goes.
+  a row written again newest again. On a page the browser cap, 512 KB, smaller than the node cap a process has, 16 MB; a branch fed past 512 KB keeps its newest rows
+  within 512 KB, another branch keeps all of its own, and a branch's probability decides what goes.
 - **One code**: `spirit.js` brings `spirit/client/script.js` to a page and appServer requires the same file; appServer takes a
   branch's cache from its own `client/script.js`; the desk's client fed the same rows in node and in a page's window holds the
   same tables in its own store; appServer alone writes a cache file; no client takes the node's stream itself; no file names a

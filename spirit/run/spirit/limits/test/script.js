@@ -77,8 +77,17 @@ test.run('boundedGet with no cap given bounds at the plaintext maximum', 0.2, fu
   const over = { v: 'x'.repeat(L.PLAINTEXT_MAX) };
   return (L.boundedGet(under) === under && L.boundedGet(over).code === 'answer-too-large') || false;
 }, test.limit.quick);
-test.run('the limits name a cache cap of 1 MB, 1024 x 1024 bytes', 0.2, function () {
-  return Object.keys(L).some(function (k) { return L[k] === 1024 * 1024; }) || false;
+test.run('the limits name the browser cache cap, CACHE_MAX_PAGE, 512 KB', 0.2, function () {
+  return L.CACHE_MAX_PAGE === 512 * 1024 || false;
+}, test.limit.quick);
+test.run('the limits name the node cache cap, CACHE_MAX_NODE, 16 MB', 0.2, function () {
+  return L.CACHE_MAX_NODE === 16 * 1024 * 1024 || false;
+}, test.limit.quick);
+test.run('the node cache cap is never below 4 MB and the browser cache cap is smaller than it', 0.2, function () {
+  return (L.CACHE_MAX_NODE >= 4 * 1024 * 1024 && L.CACHE_MAX_PAGE > 0 && L.CACHE_MAX_PAGE < L.CACHE_MAX_NODE) || false;
+}, test.limit.quick);
+test.run('the one shared cache cap CACHE_MAX is gone', 0.2, function () {
+  return !Object.prototype.hasOwnProperty.call(L, 'CACHE_MAX') || false;
 }, test.limit.quick);
 
 function ownPlatform() {
