@@ -32,3 +32,12 @@ and `script.classify`; testicle's interface is read from disc, never asked of th
 A browser script called node-only, or the reverse; a script that cannot load called classifyable or given a class; a
 report under another script than the one judged; a script reported that was not handed. Mutated so that every script is
 classified node-only, it is red on the page script and on the one that fails to load.
+
+## Every classify leaves an exposed row (goal/G49.60)
+
+Andy: *"you did not exclude them"*: 198 scripts had no exposed row, so publishdata left them out.
+
+- A script that fails to load: no file and no exposed.set, as before.
+- A page script: handed by exposed.set with the names its page load answered, as exact spirit paths (`spirit.zzclassify.pageSide.title`), once.
+- A script that is never loaded, one under a test folder: handed with an empty list, so its row is there.
+- Written after cw's code, at a2002f49a: the page test is red there and the cause is not found; the other two hold.

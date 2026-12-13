@@ -18,12 +18,14 @@ const NODE = 'spirit/zzclassify/nodeside/script.js';
 const PAGE = 'spirit/zzclassify/pageSide.js';
 const BROKEN = 'spirit/zzclassify/broken.js';
 const UNHANDED = 'spirit/zzclassify/unhanded.js';
+const NEVER = 'spirit/zzclassify/test/never.js';
 const PLANTED = {};
 PLANTED[NODE] = "'use strict';\nconst os = require('os');\nmodule.exports = { cpus: os.cpus().length, pid: process.pid };\n";
 PLANTED[PAGE] = "'use strict';\nmodule.exports = { title: window.document.title };\n";
 PLANTED[BROKEN] = "'use strict';\nthrow new Error('it fails to load');\n";
+PLANTED[NEVER] = "'use strict';\nmodule.exports = { unused: 1 };\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
-const HANDED = [NODE, PAGE, BROKEN];
+const HANDED = [NODE, PAGE, BROKEN, NEVER];
 const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
@@ -131,9 +133,18 @@ test.run('the classifier writes no file: the node script\'s test/<name>.json is 
   return (!!file && fs.readFileSync(file, 'utf8') === JSON.stringify({ spec: { title: 'kept' } })) || false;
 }, test.limit.quick);
 
-test.run('the script that fails to load gets no file and no exposed.set, and the page script no exposed.set', 0.8, function () {
+test.run('the script that fails to load gets no file and no exposed.set', 0.8, function () {
   if (!W.tree) return false;
-  return (!fs.existsSync(recordOf(W.tree.run, BROKEN)) && !fs.existsSync(recordOf(W.tree.run, PAGE)) && exposedOf(BROKEN).length === 0 && exposedOf(PAGE).length === 0) || false;
+  return (!fs.existsSync(recordOf(W.tree.run, BROKEN)) && exposedOf(BROKEN).length === 0) || false;
+}, test.limit.quick);
+test.run('the page script is handed to testicle by exposed.set with the names its page load answered, as exact spirit paths: spirit.zzclassify.pageSide.title, once', 0.8, function () {
+  const e = exposedOf(PAGE);
+  const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
+  return (!!list && list.length === 1 && list[0] === 'spirit.zzclassify.pageSide.title') || false;
+}, test.limit.quick);
+test.run('a script that is never loaded (one under a test folder) is handed by exposed.set with an empty list, so its row is there', 0.8, function () {
+  const e = exposedOf(NEVER);
+  return (e.length === 1 && Array.isArray(e[0].exposed) && e[0].exposed.length === 0) || false;
 }, test.limit.quick);
 
 test.run('nothing is reported for a script it was not handed', 0.4, function () {
