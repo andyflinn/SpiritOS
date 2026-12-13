@@ -68,7 +68,8 @@
     'word',
   ].forEach(function (w) { HARD[w] = true; });
 
-  function wordOf(word) { var w = String(word == null ? '' : word); return /^[A-Za-z]+$/.test(w) ? w.toLowerCase() : ''; }
+  function wordOf(word, T) { try { return T && T.isValid(word) === true ? word : ''; } catch (e) { return ''; } }
+  function typeOf() { var S = typeof spirit !== 'undefined' ? spirit : (typeof window !== 'undefined' ? window.spirit : null); return S ? S.requireScript('spirit/type/string/word/script.js') : null; }
   function levels(path) {
     var parts = String(path || '').split('.');
     var out = [];
@@ -88,7 +89,7 @@
     var VENDORED_FOLDERS = spirit.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
     var readOr = function (file) { try { return fs.readFileSync(file, 'utf8'); } catch (e) { return null; } };
     var check = function (at, word) {
-      var w = wordOf(word);
+      var w = wordOf(word, typeOf());
       if (!w) return null;
       if (HARD[w]) return w;
       return levels(at).some(function (rel) {
@@ -107,7 +108,7 @@
     module.exports = {
       check: check,
       add: function (at, word) {
-        var w = wordOf(word);
+        var w = wordOf(word, typeOf());
         var rel = levels(at)[0];
         if (!w || !rel || !/^[a-z]+(\.[a-z]+)*$/.test(String(at)) || check(at, w)) return false;
         var file = path.join(__dirname, '..', '..', rel);
@@ -171,11 +172,13 @@
   }
   var WORD = {
     check: function (at, word) {
-      var w = wordOf(word);
-      if (!w) return Promise.resolve(null);
-      if (HARD[w]) return Promise.resolve(w);
-      return Promise.all(levels(at).map(read)).then(function (texts) {
-        return texts.some(function (t) { return t != null && holds(t, w); }) ? w : null;
+      return Promise.resolve(typeOf()).then(function (T) {
+        var w = wordOf(word, T);
+        if (!w) return null;
+        if (HARD[w]) return w;
+        return Promise.all(levels(at).map(read)).then(function (texts) {
+          return texts.some(function (t) { return t != null && holds(t, w); }) ? w : null;
+        });
       });
     },
     changed: function (fn) {
