@@ -19,13 +19,17 @@ const PAGE = 'spirit/zzclassify/pageSide.js';
 const BROKEN = 'spirit/zzclassify/broken.js';
 const UNHANDED = 'spirit/zzclassify/unhanded.js';
 const NEVER = 'spirit/zzclassify/test/never.js';
+const DIGIT = 'spirit/zzclassify/digitName.js';
+const CAMEL = 'spirit/zzclassify/camelName.js';
 const PLANTED = {};
 PLANTED[NODE] = "'use strict';\nconst os = require('os');\nmodule.exports = { cpus: os.cpus().length, pid: process.pid };\n";
 PLANTED[PAGE] = "'use strict';\nmodule.exports = { title: window.document.title };\n";
 PLANTED[BROKEN] = "'use strict';\nthrow new Error('it fails to load');\n";
+PLANTED[DIGIT] = "'use strict';\nmodule.exports = { base64: 1 };\n";
+PLANTED[CAMEL] = "'use strict';\nmodule.exports = { camelCase: 1, UpperCase: 2 };\n";
 PLANTED[NEVER] = "'use strict';\nmodule.exports = { unused: 1 };\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
-const HANDED = [NODE, PAGE, BROKEN, NEVER];
+const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL];
 const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
@@ -141,6 +145,12 @@ test.run('the page script is handed to testicle by exposed.set with the names it
   const e = exposedOf(PAGE);
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
   return (!!list && list.length === 1 && list[0] === 'spirit.zzclassify.pageSide.title') || false;
+}, test.limit.quick);
+test.run('a script with a member whose name holds a digit is reported red: its one test of this suite is not verified (Andy: "if a function name has a fucking digit, it should be a red")', 0.8, function () {
+  return reportedOnce(DIGIT, false) || false;
+}, test.limit.quick);
+test.run('a script whose members are camelCase and UpperCase, letters only, is reported green', 0.8, function () {
+  return reportedOnce(CAMEL, true) || false;
 }, test.limit.quick);
 test.run('a script that is never loaded (one under a test folder) is handed by exposed.set with an empty list, so its row is there', 0.8, function () {
   const e = exposedOf(NEVER);

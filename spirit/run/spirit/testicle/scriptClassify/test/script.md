@@ -41,3 +41,7 @@ Andy: *"you did not exclude them"*: 198 scripts had no exposed row, so publishda
 - A page script: handed by exposed.set with the names its page load answered, as exact spirit paths (`spirit.zzclassify.pageSide.title`), once.
 - A script that is never loaded, one under a test folder: handed with an empty list, so its row is there.
 - Written after cw's code, at a2002f49a: the page test is red there and the cause is not found; the other two hold.
+
+## A member name with a digit is a red (goal/G49.60)
+
+Andy: *"if a function name has a fucking digit, it should be a red"*. The classifier's one test of a script, "it loads, so it can be classified", is reported not verified when a member of the loaded script has a digit in its name; a script whose members are letters only, camelCase and UpperCase included, is reported green. Red on the first at a2002f49a; the green one holds. Not proved green by a reference: the classifier judges no member names yet.
