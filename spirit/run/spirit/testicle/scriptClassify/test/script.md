@@ -42,6 +42,6 @@ Andy: *"you did not exclude them"*: 198 scripts had no exposed row, so publishda
 - A script that is never loaded, one under a test folder: handed with an empty list, so its row is there.
 - Written after cw's code, at a2002f49a: the page test is red there and the cause is not found; the other two hold.
 
-## A member name with a digit is a red (goal/G49.60)
+## A digit in a member or folder name is a red, 0.9 (goal/G49.60)
 
-Andy: *"if a function name has a fucking digit, it should be a red"*. The classifier's one test of a script, "it loads, so it can be classified", is reported not verified when a member of the loaded script has a digit in its name; a script whose members are letters only, camelCase and UpperCase included, is reported green. Red on the first at a2002f49a; the green one holds. Not proved green by a reference: the classifier judges no member names yet.
+Andy: *"if a function name has a fucking digit, it should be a red"*, *"a digit in a function or folder name is 0.9"*. The classifier reports a second test of its own for every script it loads: "no member and no folder of it is named with a digit", severity 0.9, verified when none of the loaded script's member names and none of the folders of its path holds a digit, not verified otherwise. The first test, "it loads, so it can be classified", stays one row at 0.8. camelCase and UpperCase members are letters and pass. Red until the classifier judges it; the green ones need it too.

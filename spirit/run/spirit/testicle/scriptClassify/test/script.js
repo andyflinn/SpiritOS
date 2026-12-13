@@ -14,6 +14,7 @@ const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
 const RECORD = 'spirit/app/testicle/job/publishdata/scriptRecord/script.js';
 const OWN = [SUBJECT, 'spirit/testicle/scriptClassify/nodeLoad/script.js', RECORD];
 const TITLE = 'it loads, so it can be classified';
+const DIGIT_TITLE = 'no member and no folder of it is named with a digit';
 const NODE = 'spirit/zzclassify/nodeside/script.js';
 const PAGE = 'spirit/zzclassify/pageSide.js';
 const BROKEN = 'spirit/zzclassify/broken.js';
@@ -21,15 +22,17 @@ const UNHANDED = 'spirit/zzclassify/unhanded.js';
 const NEVER = 'spirit/zzclassify/test/never.js';
 const DIGIT = 'spirit/zzclassify/digitName.js';
 const CAMEL = 'spirit/zzclassify/camelName.js';
+const FOLDER = 'spirit/zzclassify/dir2/inner.js';
 const PLANTED = {};
 PLANTED[NODE] = "'use strict';\nconst os = require('os');\nmodule.exports = { cpus: os.cpus().length, pid: process.pid };\n";
 PLANTED[PAGE] = "'use strict';\nmodule.exports = { title: window.document.title };\n";
 PLANTED[BROKEN] = "'use strict';\nthrow new Error('it fails to load');\n";
 PLANTED[DIGIT] = "'use strict';\nmodule.exports = { base64: 1 };\n";
+PLANTED[FOLDER] = "'use strict';\nmodule.exports = { plain: 1 };\n";
 PLANTED[CAMEL] = "'use strict';\nmodule.exports = { camelCase: 1, UpperCase: 2 };\n";
 PLANTED[NEVER] = "'use strict';\nmodule.exports = { unused: 1 };\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
-const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL];
+const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER];
 const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
@@ -82,8 +85,12 @@ test.after(function () {
 const setsOf = function (rel) { return ((W.node && W.node.set) || []).filter(function (s) { return s && s.script === rel; }); };
 const exposedOf = function (rel) { return ((W.node && W.node.exposed) || []).filter(function (e) { return e && e.script && e.script.name === rel; }); };
 const classOf = function (rel) { return ((W.node && W.node.classify) || []).filter(function (c) { return c && c.script === rel; }); };
+const digitRow = function (rel, want) {
+  const s = setsOf(rel).filter(function (r) { return r.test === DIGIT_TITLE; });
+  return s.length === 1 && s[0].suite === SUBJECT && s[0].severity === 0.9 && s[0].verified === want;
+};
 const reportedOnce = function (rel, want) {
-  const s = setsOf(rel);
+  const s = setsOf(rel).filter(function (r) { return r.test === TITLE; });
   return s.length === 1 && s[0].suite === SUBJECT && s[0].test === TITLE && s[0].severity === 0.8 && s[0].verified === want;
 };
 
@@ -146,11 +153,14 @@ test.run('the page script is handed to testicle by exposed.set with the names it
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
   return (!!list && list.length === 1 && list[0] === 'spirit.zzclassify.pageSide.title') || false;
 }, test.limit.quick);
-test.run('a script with a member whose name holds a digit is reported red: its one test of this suite is not verified (Andy: "if a function name has a fucking digit, it should be a red")', 0.8, function () {
-  return reportedOnce(DIGIT, false) || false;
+test.run('a script with a member whose name holds a digit gets a test of its own, "no member and no folder of it is named with a digit", at severity 0.9, not verified (Andy: "a digit in a function or folder name is 0.9")', 0.8, function () {
+  return digitRow(DIGIT, false) || false;
 }, test.limit.quick);
-test.run('a script whose members are camelCase and UpperCase, letters only, is reported green', 0.8, function () {
-  return reportedOnce(CAMEL, true) || false;
+test.run('a script in a folder whose name holds a digit gets that test too, at 0.9, not verified, though its members are plain', 0.8, function () {
+  return digitRow(FOLDER, false) || false;
+}, test.limit.quick);
+test.run('a script whose members are camelCase and UpperCase, letters only, in a folder with none, has that test verified', 0.8, function () {
+  return (digitRow(CAMEL, true) && digitRow(NODE, true) && reportedOnce(CAMEL, true)) || false;
 }, test.limit.quick);
 test.run('a script that is never loaded (one under a test folder) is handed by exposed.set with an empty list, so its row is there', 0.8, function () {
   const e = exposedOf(NEVER);
