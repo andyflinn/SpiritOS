@@ -1,0 +1,48 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/titleRename/script.js",
+      "hash": "5b5313b88ca2992f897ed991d1e55eaaf0639319e6a38c5770fb422dd1f96273",
+      "size": 3634
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.app.testicle.titleRename.open"
+    ],
+    "requires": [],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "a22005c7d5aaafcfb7eb8d6efd07f254326561ef697ab9ccabf794313be7f96c",
+      "size": 12490
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "7f971325b431d01a81c8fbe4ac7275affb7efc71528236d7a691d306e4d11378",
+        "size": 14350,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}

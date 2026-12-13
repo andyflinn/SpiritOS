@@ -1,533 +1,355 @@
 # Test state: windows
 
-- `spirit/fs/chokidar/handler.js`: 1 reds, the worst `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified (severity 0.8)
-- `spirit/fs/chokidar/index.js`: 1 reds, the worst `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified (severity 0.8)
-- `spirit/fs/readdirp/index.js`: 1 reds, the worst `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified (severity 0.8)
-- `spirit/app/file/element/script.js`: 10 reds, the worst `spirit/app/file/element/test/script.js` pic.png opens in the media viewer, as an img (severity 0.7)
-- `spirit/provider/script.js`: 2 reds, the worst `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7)
-- `spirit/testicle/test/any/dateWriterRules/script.js`: 2 reds, the worst `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7)
-- `spirit/element/search/file/row/script.js`: 1 reds, the worst `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7)
-- `spirit/element/search/grant/row/script.js`: 1 reds, the worst `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7)
-- `spirit/element/search/suite/list/script.js`: 1 reds, the worst `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7)
-- `spirit/element/search/testicle/list/script.js`: 1 reds, the worst `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7)
+## The files with the most severe reds
 
-**Written Friday, December 11, 2026, 05:08 UTC on Andy Flinn, the Monster by publishdata at `528b1c4ac`, from this node's testicle.db; no suite was re-run.**
+A red is a check that failed. Each row is one file: how many reds it has, and its most severe one. Severity is from 0 to 1, how much the check matters.
 
-47889 tests, 47789 green, 100 red.
+| | File | Reds | Highest severity | Its most severe red | Checked |
+|---|---|---|---|---|---|
+| ❌ | `spirit/testicle/test/any/searchTreeRules/script.js` | 2 | 0.81 | `spirit/testicle/run/none/script.js` a script reaches another only through what spirit.requireScript hands back | Sunday, December 13, 2026, 00:53 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 27 | 0.80 | `spirit/app/testicle/engine/test/script.js` a change of a judged script has testicle start the job's run with no script, in auto and not while interactive | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 17 | 0.80 | `spirit/app/testicle/cognitive/job/gaps/test/script.js` an answer the app's own callback refuses reaches the job all the same: within seconds, not its ten minute wait, the test/script. | Saturday, December 12, 2026, 22:22 UTC |
+| ❌ | `spirit/element/mdViewer/script.js` | 8 | 0.80 | `spirit/element/mdViewer/test/script.js` it takes all the room its container gives, however short its text: in a column container its box reaches the bottom and the righ | Sunday, December 13, 2026, 01:38 UTC |
+| ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 7 | 0.80 | `spirit/testicle/test/any/labNodeRules/test/script.js` a repository whose only script naming the lab node folders is the lab module keeps the rule | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/server/script.js` | 5 | 0.80 | `spirit/server/test/script.js` a link outside spirit/ to spirit/state/ does not serve identity.json through it | Sunday, December 13, 2026, 01:17 UTC |
+| ❌ | `spirit/element/testicleWords/script.js` | 1 | 0.80 | `spirit/element/testicleWords/test/script.js` no other script of testicle builds a result icon or a status phrase itself | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 55 | 0.70 | `spirit/app/testicle/element/test/script.js` a long script name in the status bar leaves the row's height as it was | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 35 | 0.70 | `spirit/app/file/element/test/script.js` Save sits in a bubble of the kind rowForm uses | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 15 | 0.70 | `spirit/app/testicle/pages/test/script.js` a held lab node serves the mount page itself, as 200 text/html, and answers /DEBUG/ with nothing | Sunday, December 13, 2026, 01:24 UTC |
+
+**Written Sunday, December 13, 2026, 17:36 UTC on Andy Flinn, the Monster by publishdata at `e25f06c83`, from this node's testicle.db; no suite was re-run.**
+
+51349 tests, 51028 green, 321 red.
 
 ## Cognitive
 
 A model's gaps in the documentation, not failing tests; they are not counted above.
 
-- 🔵 `spirit/DEBUG/garbageArguments/script.js` its documentation says what it does and what its test checks (severity 0.6833333333333332, 1796902775106)
-- 🔵 `spirit/DEBUG/headlessbrowser/script.js` its documentation says what it does and what its test checks (severity 0.775, 1796902797888)
-- 🔵 `spirit/DEBUG/script.js` its documentation says what it does and what its test checks (severity 0.5166666666666667, 1796902835061)
-- 🔵 `spirit/api/openaichat/client/script.js` its documentation says what it does and what its test checks (severity 0.65, 1796902850587)
-- 🔵 `spirit/api/openaichat/proxy/script.js` its documentation says what it does and what its test checks (severity 0.8416666666666667, 1796902866884)
-- 🔵 `spirit/api/openaichat/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333334, 1796902897439)
-- 🔵 `spirit/api/openaichat/server/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796902914081)
-- 🔵 `spirit/app/adapter/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796902936605)
-- 🔵 `spirit/app/agent/answer/script.js` its documentation says what it does and what its test checks (severity 0.65, 1796902958639)
-- 🔵 `spirit/app/agent/client/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333335, 1796902982050)
-- 🔵 `spirit/app/agent/element/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796903007547)
-- 🔵 `spirit/app/agent/engine/script.js` its documentation says what it does and what its test checks (severity 0.7833333333333333, 1796903035489)
-- 🔵 `spirit/app/agent/model/script.js` its documentation says what it does and what its test checks (severity 0.6166666666666667, 1796903071022)
-- 🔵 `spirit/app/agent/persona/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796903100180)
-- 🔵 `spirit/app/agent/row/script.js` its documentation says what it does and what its test checks (severity 0.85, 1796903130110)
-- 🔵 `spirit/app/agent/run/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666665, 1796948151502)
-- 🔵 `spirit/app/agent/script.js` its documentation says what it does and what its test checks (severity 0.7166666666666668, 1796903184659)
-- 🔵 `spirit/app/agent/server/script.js` its documentation says what it does and what its test checks (severity 0.65, 1796903208551)
-- 🔵 `spirit/app/chat/client/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796903293469)
-- 🔵 `spirit/app/chat/element/contactLabel/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796903314704)
-- 🔵 `spirit/app/chat/element/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796903343823)
-- 🔵 `spirit/app/chat/engine/script.js` its documentation says what it does and what its test checks (severity 0.75, 1796903368844)
-- 🔵 `spirit/app/chat/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796903389808)
-- 🔵 `spirit/app/chat/server/script.js` its documentation says what it does and what its test checks (severity 0.6833333333333332, 1796903414896)
-- 🔵 `spirit/app/chat/type/object/lineRef/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796903432887)
-- 🔵 `spirit/app/chat/type/string/chatWho/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796903445660)
-- 🔵 `spirit/app/client/script.js` its documentation says what it does and what its test checks (severity 0.7166666666666667, 1796903469673)
-- 🔵 `spirit/app/cognitive/job/identifyDocStaleness/cgi/script.js` its documentation says what it does and what its test checks (severity 0.7041666666666667, 1796948183935)
-- 🔵 `spirit/app/cognitive/job/identifyDocStaleness/client/script.js` its documentation says what it does and what its test checks (severity 0.6166666666666667, 1796903517417)
-- 🔵 `spirit/app/cognitive/job/identifyDocStaleness/element/script.js` its documentation says what it does and what its test checks (severity 0.7083333333333334, 1796903533219)
-- 🔵 `spirit/app/cognitive/job/identifyDocStaleness/judgedHash/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666667, 1796903554261)
-- 🔵 `spirit/app/cognitive/job/identifyDocStaleness/script.js` its documentation says what it does and what its test checks (severity 0.7833333333333333, 1796903585891)
-- 🔵 `spirit/app/cognitivejob/element/script.js` its documentation says what it does and what its test checks (severity 0.7166666666666667, 1796903604351)
-- 🔵 `spirit/app/contact/element/script.js` its documentation says what it does and what its test checks (severity 0.7166666666666668, 1796903623695)
-- 🔵 `spirit/app/desk/client/cacheRules/script.js` its documentation says what it does and what its test checks (severity 0.7166666666666667, 1796903656357)
-- 🔵 `spirit/app/desk/client/script.js` its documentation says what it does and what its test checks (severity 0.7166666666666667, 1796903686851)
-- 🔵 `spirit/app/desk/element/appHeader/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796903703793)
-- 🔵 `spirit/app/desk/element/desk/script.js` its documentation says what it does and what its test checks (severity 0.6416666666666667, 1796903750174)
-- 🔵 `spirit/app/desk/element/deskDetails/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796903785864)
-- 🔵 `spirit/app/desk/element/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796903805545)
-- 🔵 `spirit/app/desk/engine/script.js` its documentation says what it does and what its test checks (severity 0.75, 1796903842736)
-- 🔵 `spirit/app/desk/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796903866151)
-- 🔵 `spirit/app/desk/server/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796903889239)
-- 🔵 `spirit/app/desk/type/string/box/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796903908815)
-- 🔵 `spirit/app/desk/type/string/chatScope/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796903923811)
-- 🔵 `spirit/app/desk/type/string/checkKind/script.js` its documentation says what it does and what its test checks (severity 0.6999999999999998, 1796903939093)
-- 🔵 `spirit/app/desk/type/string/checkState/script.js` its documentation says what it does and what its test checks (severity 0.75, 1796903997681)
-- 🔵 `spirit/app/desk/type/string/deskId/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796904014693)
-- 🔵 `spirit/app/desk/type/string/deskIdSelect/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796904029537)
-- 🔵 `spirit/app/desk/type/string/paragraph/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796904047613)
-- 🔵 `spirit/app/desk/type/string/paragraphSelect/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796904063569)
-- 🔵 `spirit/app/desk/type/string/replyMode/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796904078336)
-- 🔵 `spirit/app/desk/type/string/statusTone/script.js` its documentation says what it does and what its test checks (severity 0.6999999999999998, 1796904096206)
-- 🔵 `spirit/app/desk/type/string/word/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796904115498)
-- 🔵 `spirit/app/desk/type/string/wordSelect/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796904131512)
-- 🔵 `spirit/app/file/element/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796904157212)
-- 🔵 `spirit/app/grants/element/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796904190589)
-- 🔵 `spirit/app/icons/cgi/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796904213625)
-- 🔵 `spirit/app/icons/client/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796904232599)
-- 🔵 `spirit/app/icons/element/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796904261078)
-- 🔵 `spirit/app/icons/engine/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796904296175)
-- 🔵 `spirit/app/icons/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796904318039)
-- 🔵 `spirit/app/info/element/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796904342324)
-- 🔵 `spirit/app/introspector/element/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796904366153)
-- 🔵 `spirit/app/job/element/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796904387560)
-- 🔵 `spirit/app/join/element/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796904405890)
-- 🔵 `spirit/app/manager/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796904446222)
-- 🔵 `spirit/app/media/element/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796904470297)
-- 🔵 `spirit/app/monitor/element/script.js` its documentation says what it does and what its test checks (severity 0.75, 1796904491524)
-- 🔵 `spirit/app/provider/element/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796904516945)
-- 🔵 `spirit/app/publishdata/agentReadme/script.js` its documentation says what it does and what its test checks (severity 0.7111111111111109, 1796965372050)
-- 🔵 `spirit/app/publishdata/cgi/script.js` its documentation says what it does and what its test checks (severity 0.5833333333333333, 1796965462569)
-- 🔵 `spirit/app/publishdata/client/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796904592322)
-- 🔵 `spirit/app/publishdata/measure/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796904636161)
-- 🔵 `spirit/app/publishdata/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796904657247)
-- 🔵 `spirit/app/pullorigin/cgi/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796904678867)
-- 🔵 `spirit/app/pullorigin/client/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796904702271)
-- 🔵 `spirit/app/pullorigin/engine/script.js` its documentation says what it does and what its test checks (severity 0.7833333333333333, 1796904730438)
-- 🔵 `spirit/app/pullorigin/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796904749732)
-- 🔵 `spirit/app/pushorigin/cgi/script.js` its documentation says what it does and what its test checks (severity 0.6166666666666666, 1796904769191)
-- 🔵 `spirit/app/pushorigin/client/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796904789236)
-- 🔵 `spirit/app/pushorigin/engine/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796904823205)
-- 🔵 `spirit/app/pushorigin/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796904842100)
-- 🔵 `spirit/app/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796904863291)
-- 🔵 `spirit/app/server/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796904887943)
-- 🔵 `spirit/app/starter/element/script.js` its documentation says what it does and what its test checks (severity 0.65, 1796904917961)
-- 🔵 `spirit/app/testicle/client/script.js` its documentation says what it does and what its test checks (severity 0.8250000000000001, 1796955488961)
-- 🔵 `spirit/app/testicle/element/script.js` its documentation says what it does and what its test checks (severity 0.6285714285714284, 1796955528507)
-- 🔵 `spirit/app/testicle/engine/script.js` its documentation says what it does and what its test checks (severity 0.9125000000000001, 1796965630454)
-- 🔵 `spirit/app/testicle/job/analyze/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796905047387)
-- 🔵 `spirit/app/testicle/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905070581)
-- 🔵 `spirit/app/testicle/server/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796905088459)
-- 🔵 `spirit/app/testicle/testAll/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796905117073)
-- 🔵 `spirit/app/text/element/script.js` its documentation says what it does and what its test checks (severity 0.65, 1796905140615)
-- 🔵 `spirit/bundle/client/script.js` its documentation says what it does and what its test checks (severity 0.8666666666666667, 1796905162926)
-- 🔵 `spirit/bundle/entry/client/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796905186724)
-- 🔵 `spirit/bundle/entry/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905202927)
-- 🔵 `spirit/bundle/entry/server/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666667, 1796905221574)
-- 🔵 `spirit/bundle/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796905235888)
-- 🔵 `spirit/bundle/server/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796905252500)
-- 🔵 `spirit/client/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796905275672)
-- 🔵 `spirit/console/command/script.js` its documentation says what it does and what its test checks (severity 0.65, 1796905307233)
-- 🔵 `spirit/console/loop/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796905328222)
-- 🔵 `spirit/console/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905345033)
-- 🔵 `spirit/contact/client/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796905368787)
-- 🔵 `spirit/contact/engine/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796905389705)
-- 🔵 `spirit/contact/faceHome/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796905437222)
-- 🔵 `spirit/contact/hub/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905472770)
-- 🔵 `spirit/contact/nodePresence/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905499201)
-- 🔵 `spirit/contact/ownerBadge/script.js` its documentation says what it does and what its test checks (severity 0.8166666666666668, 1796919646429)
-- 🔵 `spirit/contact/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905554781)
-- 🔵 `spirit/contact/server/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796905578201)
-- 🔵 `spirit/element/appInstaller/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905604819)
-- 🔵 `spirit/element/armingButton/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905633383)
-- 🔵 `spirit/element/bundleEditor/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796905651902)
-- 🔵 `spirit/element/busyButton/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796905671864)
-- 🔵 `spirit/element/changeMyDescription/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796905697593)
-- 🔵 `spirit/element/changeMyLabel/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796905729201)
-- 🔵 `spirit/element/chatPane/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905782039)
-- 🔵 `spirit/element/codeMirror.js` its documentation says what it does and what its test checks (severity 0.9333333333333332, 1796905801598)
-- 🔵 `spirit/element/cognitiveJobEditor/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796905829688)
-- 🔵 `spirit/element/cognitiveTab/script.js` its documentation says what it does and what its test checks (severity 0.7916666666666669, 1796965659675)
-- 🔵 `spirit/element/faceForm/script.js` its documentation says what it does and what its test checks (severity 0.6833333333333332, 1796905878924)
-- 🔵 `spirit/element/fieldInput/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796905900947)
-- 🔵 `spirit/element/fstat/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796905930400)
-- 🔵 `spirit/element/icon/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796905954159)
-- 🔵 `spirit/element/introSpector/script.js` its documentation says what it does and what its test checks (severity 0.75, 1796905976751)
-- 🔵 `spirit/element/inviteForm/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796906001374)
-- 🔵 `spirit/element/joinForm/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796906026119)
-- 🔵 `spirit/element/joinList/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796906057889)
-- 🔵 `spirit/element/joinSteps/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796906079482)
-- 🔵 `spirit/element/mdViewer/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796906110113)
-- 🔵 `spirit/element/monitor/job/connections/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796906130122)
-- 🔵 `spirit/element/monitor/job/cpu/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796906159865)
-- 🔵 `spirit/element/monitor/job/delay/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796906185255)
-- 🔵 `spirit/element/monitor/job/memory/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796906208623)
-- 🔵 `spirit/element/monitor/job/running/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796906238934)
-- 🔵 `spirit/element/monitor/job/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796906256829)
-- 🔵 `spirit/element/monitor/job/uptime/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796906293185)
-- 🔵 `spirit/element/monitor/task/script.js` its documentation says what it does and what its test checks (severity 0.75, 1796906318669)
-- 🔵 `spirit/element/monitor/value/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796906348792)
-- 🔵 `spirit/element/nodeInfo/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796906392765)
-- 🔵 `spirit/element/oneShotJobElement/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796906413729)
-- 🔵 `spirit/element/panel/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796906444644)
-- 🔵 `spirit/element/probabilitySlider/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796906461305)
-- 🔵 `spirit/element/progressBar/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796906484108)
-- 🔵 `spirit/element/providerMark/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796906502423)
-- 🔵 `spirit/element/rotateKey/script.js` its documentation says what it does and what its test checks (severity 0.8000000000000002, 1796906538311)
-- 🔵 `spirit/element/row/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796906566999)
-- 🔵 `spirit/element/rowForm/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796906587220)
-- 🔵 `spirit/element/script.js` its documentation says what it does and what its test checks (severity 0.8666666666666668, 1796906634563)
-- 🔵 `spirit/element/search/app/changeAppIcon/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796906674144)
-- 🔵 `spirit/element/search/app/changeAppLabel/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796906697341)
-- 🔵 `spirit/element/search/app/detail/script.js` its documentation says what it does and what its test checks (severity 0.8666666666666667, 1796906721606)
-- 🔵 `spirit/element/search/app/list/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796906753199)
-- 🔵 `spirit/element/search/app/row/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796906772079)
-- 🔵 `spirit/element/search/app/rowFormAppActive/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666667, 1796906804128)
-- 🔵 `spirit/element/search/app/rowFormToggle/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796906824861)
-- 🔵 `spirit/element/search/app/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796906839407)
-- 🔵 `spirit/element/search/app/serverDEBUG/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796906872499)
-- 🔵 `spirit/element/search/app/tile/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796906889312)
-- 🔵 `spirit/element/search/branch/detail/script.js` its documentation says what it does and what its test checks (severity 0.8000000000000002, 1796906907827)
-- 🔵 `spirit/element/search/branch/list/script.js` its documentation says what it does and what its test checks (severity 0.8000000000000002, 1796906936703)
-- 🔵 `spirit/element/search/branch/row/script.js` its documentation says what it does and what its test checks (severity 0.6999999999999998, 1796906956346)
-- 🔵 `spirit/element/search/branch/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796906992175)
-- 🔵 `spirit/element/search/branch/selector/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907018599)
-- 🔵 `spirit/element/search/branch/verb/script.js` its documentation says what it does and what its test checks (severity 0.6999999999999998, 1796907041124)
-- 🔵 `spirit/element/search/bundle/detail/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907080449)
-- 🔵 `spirit/element/search/bundle/entry/list/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796907113975)
-- 🔵 `spirit/element/search/bundle/entry/row/script.js` its documentation says what it does and what its test checks (severity 0.8000000000000002, 1796907147226)
-- 🔵 `spirit/element/search/bundle/entry/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907171951)
-- 🔵 `spirit/element/search/bundle/list/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796907206746)
-- 🔵 `spirit/element/search/bundle/row/script.js` its documentation says what it does and what its test checks (severity 0.6999999999999998, 1796907231899)
-- 🔵 `spirit/element/search/bundle/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796907259180)
-- 🔵 `spirit/element/search/contact/detail/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907313161)
-- 🔵 `spirit/element/search/contact/list/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796907356977)
-- 🔵 `spirit/element/search/contact/row/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796907399826)
-- 🔵 `spirit/element/search/contact/script.js` its documentation says what it does and what its test checks (severity 0.6833333333333332, 1796907423021)
-- 🔵 `spirit/element/search/file/detail/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907440745)
-- 🔵 `spirit/element/search/file/list/script.js` its documentation says what it does and what its test checks (severity 0.8000000000000002, 1796907476520)
-- 🔵 `spirit/element/search/file/row/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907511333)
-- 🔵 `spirit/element/search/file/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907527269)
-- 🔵 `spirit/element/search/file/tile/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907544162)
-- 🔵 `spirit/element/search/grant/detail/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907569073)
-- 🔵 `spirit/element/search/grant/grantsPanel/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796907597287)
-- 🔵 `spirit/element/search/grant/list/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907630234)
-- 🔵 `spirit/element/search/grant/row/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796907665105)
-- 🔵 `spirit/element/search/grant/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907680160)
-- 🔵 `spirit/element/search/icon/list/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796907702877)
-- 🔵 `spirit/element/search/icon/row/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907726172)
-- 🔵 `spirit/element/search/icon/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907748548)
-- 🔵 `spirit/element/search/job/detail/script.js` its documentation says what it does and what its test checks (severity 0.8166666666666668, 1796907771972)
-- 🔵 `spirit/element/search/job/list/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907794012)
-- 🔵 `spirit/element/search/job/row/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907822233)
-- 🔵 `spirit/element/search/job/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796907840256)
-- 🔵 `spirit/element/search/provider/detail/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907862918)
-- 🔵 `spirit/element/search/provider/list/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907883913)
-- 🔵 `spirit/element/search/provider/offer/detail/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796907906607)
-- 🔵 `spirit/element/search/provider/offer/list/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796907931251)
-- 🔵 `spirit/element/search/provider/offer/row/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796907953038)
-- 🔵 `spirit/element/search/provider/offer/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796907975306)
-- 🔵 `spirit/element/search/provider/row/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796907993252)
-- 🔵 `spirit/element/search/provider/script.js` its documentation says what it does and what its test checks (severity 0.75, 1796908013522)
-- 🔵 `spirit/element/search/script.js` its documentation says what it does and what its test checks (severity 0.7166666666666667, 1796908083271)
-- 🔵 `spirit/element/search/script/detail/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796908110803)
-- 🔵 `spirit/element/search/script/row/script.js` its documentation says what it does and what its test checks (severity 0.6833333333333332, 1796908128974)
-- 🔵 `spirit/element/search/script/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796908149426)
-- 🔵 `spirit/element/search/suite/list/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796908169990)
-- 🔵 `spirit/element/search/suite/row/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796908206853)
-- 🔵 `spirit/element/search/suite/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796908229074)
-- 🔵 `spirit/element/search/testicle/detail/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796908267114)
-- 🔵 `spirit/element/search/testicle/list/script.js` its documentation says what it does and what its test checks (severity 0.5499999999999999, 1796950766770)
-- 🔵 `spirit/element/search/testicle/row/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796908313430)
-- 🔵 `spirit/element/search/testicle/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796908336986)
-- 🔵 `spirit/element/slider/script.js` its documentation says what it does and what its test checks (severity 0.6999999999999998, 1796908359602)
-- 🔵 `spirit/element/statusBox/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333334, 1796958117708)
-- 🔵 `spirit/element/tabContainer/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908402177)
-- 🔵 `spirit/element/table/list/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796908436463)
-- 🔵 `spirit/element/table/model/list/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796908457701)
-- 🔵 `spirit/element/table/model/row/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796908481149)
-- 🔵 `spirit/element/table/persona/list/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796908501484)
-- 🔵 `spirit/element/table/persona/row/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796908530769)
-- 🔵 `spirit/element/table/row/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796908555248)
-- 🔵 `spirit/element/testicleSetting/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908574347)
-- 🔵 `spirit/element/testicleWords/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796908593835)
-- 🔵 `spirit/element/workBench/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908619051)
-- 🔵 `spirit/error/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908649003)
-- 🔵 `spirit/eventEngine/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908671852)
-- 🔵 `spirit/fs/client/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908709340)
-- 🔵 `spirit/fs/coreFiles/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908758324)
-- 🔵 `spirit/fs/dataset/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908779994)
-- 🔵 `spirit/fs/fileSystem/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796908817483)
-- 🔵 `spirit/fs/filter/live/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796908836815)
-- 🔵 `spirit/fs/node/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908863693)
-- 🔵 `spirit/fs/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796908918746)
-- 🔵 `spirit/fs/server/script.js` its documentation says what it does and what its test checks (severity 0.8166666666666668, 1796908941787)
-- 🔵 `spirit/git/push/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796908964074)
-- 🔵 `spirit/grant/auth/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796909001358)
-- 🔵 `spirit/grant/client/script.js` its documentation says what it does and what its test checks (severity 0.7833333333333333, 1796909020894)
-- 🔵 `spirit/grant/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909041405)
-- 🔵 `spirit/grant/server/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796909063993)
-- 🔵 `spirit/introSpector/script.js` its documentation says what it does and what its test checks (severity 0.8833333333333334, 1796909085252)
-- 🔵 `spirit/job/client/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796909110194)
-- 🔵 `spirit/job/engine/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796909177908)
-- 🔵 `spirit/job/joinstepsjob/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796909199744)
-- 🔵 `spirit/job/processjob/script.js` its documentation says what it does and what its test checks (severity 0.6999999999999998, 1796909217876)
-- 🔵 `spirit/job/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909237970)
-- 🔵 `spirit/job/server/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796948202713)
-- 🔵 `spirit/limits/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333334, 1796965688458)
-- 🔵 `spirit/listLimiter/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666667, 1796909320944)
-- 🔵 `spirit/net/client/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796909341693)
-- 🔵 `spirit/net/fence/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796909361350)
-- 🔵 `spirit/net/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796909382033)
-- 🔵 `spirit/net/server/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909406471)
-- 🔵 `spirit/nodeCard/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796909431530)
-- 🔵 `spirit/nodeSearches/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909462635)
-- 🔵 `spirit/nodeSettings/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796909488483)
-- 🔵 `spirit/nodeStore/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796909535315)
-- 🔵 `spirit/peer/arrivals/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909555835)
-- 🔵 `spirit/peer/client/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796909580921)
-- 🔵 `spirit/peer/door/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796909611051)
-- 🔵 `spirit/peer/file/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796909651995)
-- 🔵 `spirit/peer/packet/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796909682352)
-- 🔵 `spirit/peer/post/queue/script.js` its documentation says what it does and what its test checks (severity 0.8166666666666668, 1796909708775)
-- 🔵 `spirit/peer/post/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796909749322)
-- 🔵 `spirit/peer/relay/key/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796909769333)
-- 🔵 `spirit/peer/relay/key/seal/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909789281)
-- 🔵 `spirit/peer/script.js` its documentation says what it does and what its test checks (severity 0.8000000000000002, 1796909818067)
-- 🔵 `spirit/peer/server/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796909837853)
-- 🔵 `spirit/provider/client/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909857642)
-- 🔵 `spirit/provider/offer/client/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909877496)
-- 🔵 `spirit/provider/offer/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796909894616)
-- 🔵 `spirit/provider/offer/server/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796909913275)
-- 🔵 `spirit/provider/plugin/anthropic/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909942082)
-- 🔵 `spirit/provider/proxy/script.js` its documentation says what it does and what its test checks (severity 0.8000000000000002, 1796909965832)
-- 🔵 `spirit/provider/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796909988698)
-- 🔵 `spirit/provider/server/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796910009546)
-- 🔵 `spirit/relay/client/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796910026508)
-- 🔵 `spirit/relay/configHelper/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796910048661)
-- 🔵 `spirit/relay/dump/script.js` its documentation says what it does and what its test checks (severity 0.8666666666666666, 1796910076450)
-- 🔵 `spirit/relay/faceRoute/script.js` its documentation says what it does and what its test checks (severity 0.7999999999999999, 1796910112258)
-- 🔵 `spirit/relay/invites/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796910131190)
-- 🔵 `spirit/relay/limits/script.js` its documentation says what it does and what its test checks (severity 0.6166666666666666, 1796910153352)
-- 🔵 `spirit/relay/peerRank/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796910175761)
-- 🔵 `spirit/relay/presence/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796910204543)
-- 🔵 `spirit/relay/processor/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796910235128)
-- 🔵 `spirit/relay/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796910258898)
-- 🔵 `spirit/relay/server/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796910309031)
-- 🔵 `spirit/relay/status/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796910334025)
-- 🔵 `spirit/relayAuth/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796910351959)
-- 🔵 `spirit/relayRequest/script.js` its documentation says what it does and what its test checks (severity 0.8166666666666668, 1796910381506)
-- 🔵 `spirit/relayUrl/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796910403369)
-- 🔵 `spirit/router/script.js` its documentation says what it does and what its test checks (severity 0.6166666666666666, 1796910434459)
-- 🔵 `spirit/script.js` its documentation says what it does and what its test checks (severity 0.6916666666666668, 1796910484677)
-- 🔵 `spirit/seal/script.js` its documentation says what it does and what its test checks (severity 0.5499999999999999, 1796910516224)
-- 🔵 `spirit/search/object/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796910545428)
-- 🔵 `spirit/search/string/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796910579287)
-- 🔵 `spirit/seenPeers/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796910609073)
-- 🔵 `spirit/sendMail/mailgun/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796910630956)
-- 🔵 `spirit/sendMail/script.js` its documentation says what it does and what its test checks (severity 0.7833333333333333, 1796910650945)
-- 🔵 `spirit/server/app/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796910685135)
-- 🔵 `spirit/server/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796910734560)
-- 🔵 `spirit/shell/boot/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796910778049)
-- 🔵 `spirit/shell/seal/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796910808688)
-- 🔵 `spirit/sseClient/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796919688005)
-- 🔵 `spirit/streamBundle/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796910852245)
-- 🔵 `spirit/streamSink/script.js` its documentation says what it does and what its test checks (severity 0.8000000000000002, 1796910874537)
-- 🔵 `spirit/tempFolder/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796910909101)
-- 🔵 `spirit/testicle/headLessChrome/relayPreload/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666666, 1796910928497)
-- 🔵 `spirit/testicle/headLessChrome/script.js` its documentation says what it does and what its test checks (severity 0.8333333333333334, 1796910965042)
-- 🔵 `spirit/testicle/jobStream/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796910982558)
-- 🔵 `spirit/testicle/labNodes/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796910999603)
-- 🔵 `spirit/testicle/run/browser/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796911021303)
-- 🔵 `spirit/testicle/run/node/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796911039102)
-- 🔵 `spirit/testicle/run/none/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796948235908)
-- 🔵 `spirit/testicle/scriptClassify/nodeLoad/script.js` its documentation says what it does and what its test checks (severity 0.5583333333333335, 1796950794198)
-- 🔵 `spirit/testicle/scriptClassify/script.js` its documentation says what it does and what its test checks (severity 0.6249999999999999, 1796950825876)
-- 🔵 `spirit/testicle/test/any/branchFileRules/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796955754372)
-- 🔵 `spirit/testicle/test/any/branchRules/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796955787808)
-- 🔵 `spirit/testicle/test/any/branchWordRules/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796955822104)
-- 🔵 `spirit/testicle/test/any/bucketRules/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796955851148)
-- 🔵 `spirit/testicle/test/any/codeReadRules/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796955887250)
-- 🔵 `spirit/testicle/test/any/commentRules/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796955917418)
-- 🔵 `spirit/testicle/test/any/dateColumnRules/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796955949701)
-- 🔵 `spirit/testicle/test/any/dateMigrationRules/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796955979632)
-- 🔵 `spirit/testicle/test/any/datePainterRules/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796956033458)
-- 🔵 `spirit/testicle/test/any/dateVerbRules/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796956065941)
-- 🔵 `spirit/testicle/test/any/dateWriterRules/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796956099593)
-- 🔵 `spirit/testicle/test/any/deadPathRules/script.js` its documentation says what it does and what its test checks (severity 0.43333333333333335, 1796956147802)
-- 🔵 `spirit/testicle/test/any/elementCodeRules/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796956177315)
-- 🔵 `spirit/testicle/test/any/elementHomeRules/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796956206155)
-- 🔵 `spirit/testicle/test/any/fullPathRules/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796956238890)
-- 🔵 `spirit/testicle/test/any/inputFieldRules/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796956268180)
-- 🔵 `spirit/testicle/test/any/labRules/script.js` its documentation says what it does and what its test checks (severity 0.7333333333333334, 1796956296271)
-- 🔵 `spirit/testicle/test/any/moduleRules/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796956327442)
-- 🔵 `spirit/testicle/test/any/movedFileRules/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796956357090)
-- 🔵 `spirit/testicle/test/any/noFuckingGarbage/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796956390822)
-- 🔵 `spirit/testicle/test/any/oldNameRules/script.js` its documentation says what it does and what its test checks (severity 0.7666666666666667, 1796956421794)
-- 🔵 `spirit/testicle/test/any/pollutionRules/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796956455139)
-- 🔵 `spirit/testicle/test/any/runArgumentsRules/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796956500891)
-- 🔵 `spirit/testicle/test/any/runFolderRules/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796956529548)
-- 🔵 `spirit/testicle/test/any/searchFileRules/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796956558962)
-- 🔵 `spirit/testicle/test/any/searchRules/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796956589477)
-- 🔵 `spirit/testicle/test/any/searchRunRules/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796956620717)
-- 🔵 `spirit/testicle/test/any/testReachRules/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796956652362)
-- 🔵 `spirit/testicle/test/any/titleRules/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796956685462)
-- 🔵 `spirit/testicle/test/any/typeNameRules/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796956715348)
-- 🔵 `spirit/testicle/test/any/typeRules/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796956747862)
-- 🔵 `spirit/testicle/test/any/vendoredRules/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796956776431)
-- 🔵 `spirit/testicle/test/any/verbIdRules/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796956806088)
-- 🔵 `spirit/testicle/test/any/verbOpRules/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796956836532)
-- 🔵 `spirit/testicle/test/app/any/appAppRules/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796956867201)
-- 🔵 `spirit/testicle/test/app/any/appTreeRules/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796956899484)
-- 🔵 `spirit/testicle/test/app/any/folderRules/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796956937684)
-- 🔵 `spirit/testicle/test/app/any/singularRules/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796956968343)
-- 🔵 `spirit/testicle/test/app/browser/mountRules/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796958018205)
-- 🔵 `spirit/testicle/test/browser/formRules/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796957041973)
-- 🔵 `spirit/testicle/test/browser/pageRules/script.js` its documentation says what it does and what its test checks (severity 0.8666666666666667, 1796957101394)
-- 🔵 `spirit/testicle/test/browser/placeRules/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796957133745)
-- 🔵 `spirit/testicle/test/node/placeRules/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796957168058)
-- 🔵 `spirit/testicle/testModule/script.js` its documentation says what it does and what its test checks (severity 0.48333333333333334, 1796950857778)
-- 🔵 `spirit/testicle/testReport/script.js` its documentation says what it does and what its test checks (severity 0.6222222222222222, 1796950891221)
-- 🔵 `spirit/time/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796946741620)
-- 🔵 `spirit/trafficLog/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796946773388)
-- 🔵 `spirit/type/boolean/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796946791218)
-- 🔵 `spirit/type/number/UTC/script.js` its documentation says what it does and what its test checks (severity 0.7000000000000001, 1796947317112)
-- 🔵 `spirit/type/number/count/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796947332726)
-- 🔵 `spirit/type/number/float/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796947349315)
-- 🔵 `spirit/type/number/integer/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796947366706)
-- 🔵 `spirit/type/number/probability/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796947380363)
-- 🔵 `spirit/type/number/temperature/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796947398586)
-- 🔵 `spirit/type/object/agentJobFile/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796947416126)
-- 🔵 `spirit/type/object/agentReply/script.js` its documentation says what it does and what its test checks (severity 0.5666666666666667, 1796947455681)
-- 🔵 `spirit/type/object/cognitiveJob/script.js` its documentation says what it does and what its test checks (severity 0.6166666666666666, 1796957196832)
-- 🔵 `spirit/type/object/iconRow/script.js` its documentation says what it does and what its test checks (severity 0.4666666666666666, 1796947503993)
-- 🔵 `spirit/type/object/manifest/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796947531467)
-- 🔵 `spirit/type/object/payload/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796947545493)
-- 🔵 `spirit/type/object/relayFace/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796947559980)
-- 🔵 `spirit/type/object/relayRoll/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796947577462)
-- 🔵 `spirit/type/object/relayRow/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796947593373)
-- 🔵 `spirit/type/object/responseFormat/script.js` its documentation says what it does and what its test checks (severity 0.43333333333333335, 1796948299283)
-- 🔵 `spirit/type/object/textMap/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796947609767)
-- 🔵 `spirit/type/object/thinking/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796947627365)
-- 🔵 `spirit/type/string/ID/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796947656471)
-- 🔵 `spirit/type/string/IDNew/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796947683918)
-- 🔵 `spirit/type/string/IDNewSelect/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796947700344)
-- 🔵 `spirit/type/string/URL/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796947727608)
-- 🔵 `spirit/type/string/agentWord/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796947742595)
-- 🔵 `spirit/type/string/description/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796948332366)
-- 🔵 `spirit/type/string/descriptionSelect/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796948349527)
-- 🔵 `spirit/type/string/email/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796948378379)
-- 🔵 `spirit/type/string/file/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796948396363)
-- 🔵 `spirit/type/string/file/script/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796950919205)
-- 🔵 `spirit/type/string/file/script/testicle/script.js` its documentation says what it does and what its test checks (severity 0.4666666666666666, 1796950947926)
-- 🔵 `spirit/type/string/file/scriptSelect/script.js` its documentation says what it does and what its test checks (severity 0.5750000000000001, 1796950964136)
-- 🔵 `spirit/type/string/fileContent/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796948418760)
-- 🔵 `spirit/type/string/fileSelect/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796948433985)
-- 🔵 `spirit/type/string/glyph/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796948452603)
-- 🔵 `spirit/type/string/glyphSelect/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796948468020)
-- 🔵 `spirit/type/string/httpMethod/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796948483074)
-- 🔵 `spirit/type/string/json/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796948499487)
-- 🔵 `spirit/type/string/label/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796948529180)
-- 🔵 `spirit/type/string/labelSelect/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796948544436)
-- 🔵 `spirit/type/string/paragraph/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796948562015)
-- 🔵 `spirit/type/string/path/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796948592778)
-- 🔵 `spirit/type/string/phase/script.js` its documentation says what it does and what its test checks (severity 0.6666666666666666, 1796948608877)
-- 🔵 `spirit/type/string/relay/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796948635327)
-- 🔵 `spirit/type/string/sealed/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796948667964)
-- 🔵 `spirit/type/string/signature/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796948683491)
-- 🔵 `spirit/type/string/testResult/script.js` its documentation says what it does and what its test checks (severity 0.5333333333333333, 1796948710157)
-- 🔵 `spirit/type/string/verbName/script.js` its documentation says what it does and what its test checks (severity 0.5, 1796948738914)
-- 🔵 `spirit/type/string/word/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796948757987)
-- 🔵 `spirit/type/string/wordSelect/script.js` its documentation says what it does and what its test checks (severity 0.6333333333333333, 1796948774200)
-- 🔵 `spirit/word/script.js` its documentation says what it does and what its test checks (severity 0.6, 1796948822833)
+### its documentation says what it does and what its test checks
+
+Each file below does not pass this check: a language model read the script, its test and its documentation and found gaps. Confidence is how sure the model is, severity how much a gap matters, both from 0 to 1, the highest among the gaps of the file's latest run.
+
+| | File | Highest confidence | Highest severity | Checked |
+|---|---|---|---|---|
+| 🔵 | `spirit/api/openaiChat/server/script.js` |  | 0.00 | Saturday, December 12, 2026, 09:27 UTC |
+| 🔵 | `spirit/api/openaiChat/script.js` |  | 0.00 | Saturday, December 12, 2026, 09:17 UTC |
+| 🔵 | `spirit/api/openaiChat/proxy/script.js` |  | 0.00 | Saturday, December 12, 2026, 09:07 UTC |
+| 🔵 | `spirit/api/openaiChat/client/script.js` |  | 0.00 | Saturday, December 12, 2026, 08:57 UTC |
 
 ## Red
 
-- ❌ `spirit/app/agent/element/script.js` `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element (severity 0.4, 1796835241650)
-- ❌ `spirit/app/cognitivejob/element/script.js` `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it (severity 0.4, 1796835268221)
-- ❌ `spirit/app/cognitivejob/element/script.js` `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength (severity 0.4, 1796835267574)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` in contents both files holding the word are found, ranked above the files it misses (severity 0.2, 1796964217302)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` pic.png has one bar, 🌇 Media Viewer: pic.png, with the file's own icon (severity 0.2, 1796964227054)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` pic.png is shown apart from fstat, its name only in the bar and no facts (severity 0.2, 1796964228460)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` pic.png opens in the media viewer, as an img (severity 0.7, 1796964227011)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` pic.png shows its whole self, the file picker too, and no text (severity 0.2, 1796964226988)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` the file with two matches ranks above the one with one (severity 0.2, 1796964217330)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` the opened text covers all of Files, with one bar in view reading ✏️ Text Editor: notes.txt (severity 0.7, 1796964223379)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` the opened text shows its whole self, the file picker too, also when launched from Files (severity 0.2, 1796964224352)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` the text opens with the words marked (severity 0.7, 1796964219349)
-- ❌ `spirit/app/file/element/script.js` `spirit/app/file/element/test/script.js` what is marked is the word searched (severity 0.7, 1796964221364)
-- ❌ `spirit/app/provider/element/script.js` `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element (severity 0.4, 1796835327851)
-- ❌ `spirit/app/server/script.js` `spirit/app/server/test/script.js` search with q answers fewer apps than no q, the app it names first (severity 0.2, 1796822633480)
-- ❌ `spirit/element/cognitiveJobEditor/script.js` `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it (severity 0.4, 1796964162001)
-- ❌ `spirit/element/cognitiveJobEditor/script.js` `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength (severity 0.4, 1796964161854)
-- ❌ `spirit/element/cognitiveTab/script.js` `spirit/testicle/run/none/script.js` a script paints a time only through the one shared painter, spirit/time/script.js local(ms) (severity 0.4, 1796965690127)
-- ❌ `spirit/element/mdViewer/script.js` `spirit/element/mdViewer/test/script.js` a code block is coloured by the CodeMirror mode of its language (severity 0.2, 1796824321335)
-- ❌ `spirit/element/mdViewer/script.js` `spirit/element/mdViewer/test/script.js` a heading, a list, a table, a quote, a link and a code block are drawn as such (severity 0.2, 1796824321297)
-- ❌ `spirit/element/mdViewer/script.js` `spirit/element/mdViewer/test/script.js` destroy empties its container (severity 0.2, 1796824321385)
-- ❌ `spirit/element/mdViewer/script.js` `spirit/element/mdViewer/test/script.js` it loads through spirit.requireScript and create answers an object with setText and destroy (severity 0.2, 1796824321276)
-- ❌ `spirit/element/mdViewer/script.js` `spirit/element/mdViewer/test/script.js` raw html in the text is shown as text and never run: no tag of it is made, no script runs (severity 0.2, 1796824321347)
-- ❌ `spirit/element/mdViewer/script.js` `spirit/element/mdViewer/test/script.js` setText replaces what is shown (severity 0.2, 1796824321372)
-- ❌ `spirit/element/search/contact/script.js` `spirit/element/test/search-child-browser.js` each search is mounted, planted and opened on a page of its own (severity 0.2, 1796952806546)
-- ❌ `spirit/element/search/file/row/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955488765)
-- ❌ `spirit/element/search/grant/row/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955529519)
-- ❌ `spirit/element/search/suite/list/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955667787)
-- ❌ `spirit/element/search/testicle/list/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955694902)
-- ❌ `spirit/element/tabContainer/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955727889)
-- ❌ `spirit/error/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955791407)
-- ❌ `spirit/fs/chokidar/handler.js` `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified (severity 0.8, 1796963583686)
-- ❌ `spirit/fs/chokidar/index.js` `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified (severity 0.8, 1796963583726)
-- ❌ `spirit/fs/filter/live/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955825256)
-- ❌ `spirit/fs/readdirp/index.js` `spirit/testicle/scriptClassify/script.js` it loads, so it can be classified (severity 0.8, 1796963583761)
-- ❌ `spirit/grant/auth/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955854779)
-- ❌ `spirit/job/engine/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955887833)
-- ❌ `spirit/listLimiter/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955919866)
-- ❌ `spirit/nodeSearches/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955952152)
-- ❌ `spirit/peer/door/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796955980857)
-- ❌ `spirit/provider/offer/client/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956037023)
-- ❌ `spirit/provider/script.js` `spirit/provider/test/script.js` search answers items and more, and finds a row by text of its label (severity 0.2, 1796822615663)
-- ❌ `spirit/provider/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956065894)
-- ❌ `spirit/relay/limits/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956102535)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` a good status, 201, still reaches the viewer as it is (severity 0.2, 1796964016765)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` a scratch relay comes up with one face, present and logged in (severity 0.2, 1796964016236)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` a stranger's search on the relay is neither matched nor answered by the owner's own name, the face logins, the email or emailVer (severity 0.6, 1796964073683)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with a bad x-spirit-type leaves the relay still running (severity 0.2, 1796964016801)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status -1 gets the viewer a 502 (severity 0.2, 1796964016458)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status -1 leaves the relay still running (severity 0.2, 1796964016563)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 0 gets the viewer a 502 (severity 0.2, 1796964016654)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 0 leaves the relay still running (severity 0.2, 1796964016732)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 1.5 gets the viewer a 502 (severity 0.2, 1796964016529)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 1.5 leaves the relay still running (severity 0.2, 1796964016695)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 1000 gets the viewer a 502 (severity 0.2, 1796964016390)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 1000 leaves the relay still running (severity 0.2, 1796964016356)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 600 gets the viewer a 502 (severity 0.2, 1796964016619)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 600 leaves the relay still running (severity 0.2, 1796964016844)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 99 gets the viewer a 502 (severity 0.2, 1796964016318)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status 99 leaves the relay still running (severity 0.2, 1796964016284)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status abc gets the viewer a 502 (severity 0.2, 1796964016493)
-- ❌ `spirit/relay/server/script.js` `spirit/relay/server/test/script.js` an answer with x-spirit-status abc leaves the relay still running (severity 0.2, 1796964016424)
-- ❌ `spirit/relayUrl/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956154086)
-- ❌ `spirit/script.js` `spirit/testicle/run/none/script.js` each input field it makes is handed to fieldInput.attach with the full path of its field's type file (severity 0.4, 1796956164478)
-- ❌ `spirit/script.js` `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage (severity 0.4, 1796956163682)
-- ❌ `spirit/script.js` `spirit/testicle/run/none/script.js` it requires, by its full path, the type file of every field it hands to fieldInput.attach (severity 0.4, 1796956163704)
-- ❌ `spirit/search/object/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956177939)
-- ❌ `spirit/server/app/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956212132)
-- ❌ `spirit/server/script.js` `spirit/server/test/script.js` the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync (severity 0.2, 1796963930230)
-- ❌ `spirit/sseClient/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956240556)
-- ❌ `spirit/testicle/jobStream/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956269475)
-- ❌ `spirit/testicle/scriptClassify/nodeLoad/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956298832)
-- ❌ `spirit/testicle/test/any/commentRules/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956331610)
-- ❌ `spirit/testicle/test/any/dateColumnRules/script.js` `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name (severity 0.4, 1796956335963)
-- ❌ `spirit/testicle/test/any/dateMigrationRules/script.js` `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name (severity 0.4, 1796956341827)
-- ❌ `spirit/testicle/test/any/datePainterRules/script.js` `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name (severity 0.4, 1796956346193)
-- ❌ `spirit/testicle/test/any/dateVerbRules/script.js` `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name (severity 0.4, 1796956351862)
-- ❌ `spirit/testicle/test/any/dateWriterRules/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956366136)
-- ❌ `spirit/testicle/test/any/dateWriterRules/script.js` `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name (severity 0.4, 1796956364964)
-- ❌ `spirit/testicle/test/any/inputFieldRules/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956395959)
-- ❌ `spirit/testicle/test/any/oldNameRules/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956430134)
-- ❌ `spirit/testicle/test/any/searchRules/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956461809)
-- ❌ `spirit/testicle/test/any/vendoredRules/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956506556)
-- ❌ `spirit/testicle/test/app/any/folderRules/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956535206)
-- ❌ `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one Chrome (severity 0.4, 1796963849169)
-- ❌ `spirit/testicle/test/app/browser/mountRules/script.js` `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one node (severity 0.4, 1796963849135)
-- ❌ `spirit/testicle/test/browser/formRules/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956560231)
-- ❌ `spirit/trafficLog/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956590818)
-- ❌ `spirit/type/number/float/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956625241)
-- ❌ `spirit/type/object/agentJobFile/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956652815)
-- ❌ `spirit/type/object/manifest/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956688498)
-- ❌ `spirit/type/object/relayRow/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956716232)
-- ❌ `spirit/type/string/ID/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956748308)
-- ❌ `spirit/type/string/agentWord/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956776626)
-- ❌ `spirit/type/string/descriptionSelect/script.js` `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder (severity 0.7, 1796956808055)
+Every other red, one row each, the most severe first. The ones in the table above are not listed again.
+
+| | File | Severity | Red | Checked |
+|---|---|---|---|---|
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.80 | `spirit/app/testicle/cognitive/job/gaps/test/script.js` spirit.job.cancel of the job ends its loop: after the cancel the model is asked for at most one more of four scripts owed, a req | Saturday, December 12, 2026, 22:23 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, a | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` a judged script is due again once its script changes, and one that did not change is not | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` a run that ends past the whole run's limit has the engine tell "running everything took X ms, past its limit Y" in the stream | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` a script with a current row of that suite and title, red or green, is not due; one without is | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` due answers a script deeper under a test folder, a rule module, and never a file directly in one | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` interactive, nothing pressed: no fake test runs, only the classifier | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` once the job has reported, testicle does not start it again while nothing changes | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` runAll asked while a run goes on ends that run's process, and the whole run follows | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` runAll marks every suite as needing running: each of the three own suites runs again though nothing changed | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` runAll runs the own suites fastest first: the quickest of last time first, the slowest last | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` testicle.search with due, a blank script, a suite and a test title answers the scripts never judged under that title | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` the red verb leaves out the rows of the cognitive suite, however severe, and keeps those of a test folder under cognitive/job | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` the stream tells as blues how many scripts hold a failed row of the cognitive suite: two on one script count once, passed ones l | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` while a run goes on past the limit the stream says "and runs on", and the next run starts with the alarm told empty | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/element/mdViewer/script.js` | 0.80 | `spirit/element/mdViewer/test/script.js` it takes all the room its container gives, however short its text: in a row container its box reaches the bottom and the right e | Sunday, December 13, 2026, 01:38 UTC |
+| ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.80 | `spirit/testicle/test/any/labNodeRules/test/script.js` a script outside the lab module that joins the folders lab and node is red | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.80 | `spirit/testicle/test/any/labNodeRules/test/script.js` a test outside the lab module that writes the path lab/node is red | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.80 | `spirit/testicle/test/any/labNodeRules/test/script.js` the lab module and its own test may name the folders | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.80 | `spirit/testicle/test/any/labNodeRules/test/script.js` the lab module of the testicle app, spirit/app/testicle/lab, and its test may name the folders | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` blob.zzq opens in fstat, its facts shown | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` clip.mp4 is shown apart from fstat, its name only in the bar and no facts | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` clip.mp4 opens in the media viewer, as a video | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` in a pane 300 by 900 it is shrunk, not cropped | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` notes.txt is named only in the bar, with no title line and no facts | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` notes.txt opens in text, no media | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` pic.png is shown apart from fstat, its name only in the bar and no facts | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` pic.png opens in the media viewer, as an img | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` song.mp3 is shown apart from fstat, its name only in the bar and no facts | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` song.mp3 opens in the media viewer, as an audio | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the 2400 by 1600 picture pic.png is opened and drawn | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the Save row is inline and folds: in a pane 120px wide nothing of it goes past its edge | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the facts read top down as MIME type, size, changed and created | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` the text opens with the words marked | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.70 | `spirit/testicle/run/node/script.js` loaded in a node, it adds nothing to the global object or to process but spirit | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` before any test of the suite reports, the suite running alone shows the walker | Saturday, December 12, 2026, 23:20 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` once the server is back to listening, the monitor shows 🛌 | Saturday, December 12, 2026, 23:24 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` the monitor row's messages are recorded | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` while a suite the server started runs, the monitor shows the walker | Saturday, December 12, 2026, 23:22 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` while the suite runs, the permanent testicle search tab shows iota's tests by itself | Saturday, December 12, 2026, 23:22 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` ⚙ on the left strip is pressed | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.70 | `spirit/app/testicle/pages/test/script.js` a page opened on a held lab node mounts the module of its query: the box reports mounted | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.70 | `spirit/app/testicle/pages/test/script.js` a page opened with a module that has no file reports failed, and so does one that climbs out of spirit/ | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.70 | `spirit/app/testicle/pages/test/script.js` url gives the address of the mount page on a node's own port, the module in its query | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.70 | `spirit/app/testicle/pages/test/script.js` url refuses, answering null, a module that climbs, is encoded, has a part outside letters, digits, underscore, dot and dash, is  | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/turn/script.js` | 0.70 | `spirit/testicle/run/browser/script.js` with no element installed, it does not pollute the window namespace: no name of its own lands on the window | Sunday, December 13, 2026, 01:05 UTC |
+| ❌ | `spirit/element/introSpector/script.js` | 0.70 | `spirit/element/introSpector/test/script.js` the reply says the JSON field is not JSON, and nothing is called | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/element/search/app/detail/script.js` | 0.70 | `spirit/element/search/app/detail/test/script.js` in the panel, the field of an argument whose type names a face is drawn by that element, and one that names none is a plain inpu | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/element/search/testicle/detail/script.js` | 0.70 | `spirit/element/search/testicle/detail/test/script.js` a refused rename says why below the forms, and the title line stays | Saturday, December 12, 2026, 23:12 UTC |
+| ❌ | `spirit/element/search/testicle/detail/script.js` | 0.70 | `spirit/element/search/testicle/detail/test/script.js` a test with no row says so | Saturday, December 12, 2026, 23:14 UTC |
+| ❌ | `spirit/element/search/testicle/detail/script.js` | 0.70 | `spirit/element/search/testicle/detail/test/script.js` destroy leaves its container empty | Saturday, December 12, 2026, 23:14 UTC |
+| ❌ | `spirit/element/search/testicle/detail/script.js` | 0.70 | `spirit/element/search/testicle/detail/test/script.js` once the detail is destroyed, a flip set on the node draws nothing in its container | Saturday, December 12, 2026, 23:16 UTC |
+| ❌ | `spirit/app/pullOrigin/script.js` | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Sunday, December 13, 2026, 01:01 UTC |
+| ❌ | `spirit/app/pushOrigin/script.js` | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Sunday, December 13, 2026, 01:02 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.60 | `spirit/app/testicle/cognitive/job/gaps/test/script.js` scripts already judged do not use up the search answer: one that sorts after sixty judged ones is asked in the same run | Saturday, December 12, 2026, 22:19 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.60 | `spirit/testicle/run/node/script.js` on the node, every connection it opens as it loads goes through spirit | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.60 | `spirit/testicle/run/node/script.js` on the node, loading it leaves nothing new in run:// beside spirit/ | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.60 | `spirit/app/testicle/element/test/script.js` a branch folder pressed in that panel opens a tab 📖 with its dotted path, showing the folder's test/script.json in CodeMirror | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.60 | `spirit/app/testicle/element/test/script.js` the gaps of an older run are not in that tab | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.60 | `spirit/app/testicle/element/test/script.js` the 📖 tab of a branch folder fills its pane: the CodeMirror of test/script.json reaches the pane's bottom and right edge | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.60 | `spirit/app/testicle/engine/test/script.js` in debug mode the tree's own general tests never run: no result under them | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.60 | `spirit/app/testicle/engine/test/script.js` runAll is a verb testicle serves: it is not refused as a verb it has not | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.60 | `spirit/app/testicle/engine/test/script.js` testicle's manifest.json sets remote false, and its remote refuses every call with "no remote support" | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.60 | `spirit/app/testicle/engine/test/script.js` the three fakes and their own tests are planted again, as earlier checks removed two, and the engine holds a row for each own su | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/job/publishData/script.js` | 0.60 | `spirit/testicle/run/node/script.js` every garbage call to its branch is refused by the sender and by the node with the same code and the same words | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.60 | `spirit/app/testicle/pages/test/script.js` the mount page accepts only a spirit path of letters, digits, dot, dash, underscore and slash: it holds the test of it | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.60 | `spirit/app/testicle/pages/test/script.js` the mount page holds a mount-box, the spirit script and the shell style, reads its module from its query, and names no module of | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.60 | `spirit/app/testicle/pages/test/script.js` the mount page is a plain file in testicle's pages folder, and the node serves it: its fileServable is true | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.60 | `spirit/app/testicle/pages/test/script.js` the route /DEBUG/ is gone: the folder spirit/DEBUG does not exist, and the core server names no DEBUG script | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/relay/server/script.js` | 0.60 | `spirit/relay/server/test/script.js` a stranger's search on the relay is neither matched nor answered by the owner's own name, the face logins, the email or emailVer | Sunday, December 13, 2026, 01:16 UTC |
+| ❌ | `spirit/api/openaiChat/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 17:35 UTC |
+| ❌ | `spirit/app/adapter/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:16 UTC |
+| ❌ | `spirit/app/adapter/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 17:16 UTC |
+| ❌ | `spirit/app/agent/answer/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:18 UTC |
+| ❌ | `spirit/app/agent/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:19 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:20 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:22 UTC |
+| ❌ | `spirit/app/agent/model/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:21 UTC |
+| ❌ | `spirit/app/agent/persona/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:23 UTC |
+| ❌ | `spirit/app/agent/row/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:25 UTC |
+| ❌ | `spirit/app/agent/run/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:24 UTC |
+| ❌ | `spirit/app/agent/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:26 UTC |
+| ❌ | `spirit/app/agent/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:28 UTC |
+| ❌ | `spirit/app/chat/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:29 UTC |
+| ❌ | `spirit/app/chat/element/contactLabel/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:30 UTC |
+| ❌ | `spirit/app/chat/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:31 UTC |
+| ❌ | `spirit/app/chat/engine/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:32 UTC |
+| ❌ | `spirit/app/chat/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:33 UTC |
+| ❌ | `spirit/app/chat/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:34 UTC |
+| ❌ | `spirit/app/chat/type/object/lineRef/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:35 UTC |
+| ❌ | `spirit/app/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 02:12 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Sunday, December 13, 2026, 01:05 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field typed into reaches the node, saved when it is left or sent by the button beside it | Sunday, December 13, 2026, 01:05 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Sunday, December 13, 2026, 01:05 UTC |
+| ❌ | `spirit/app/manager/script.js` | 0.40 | `spirit/app/manager/test/script.js` each one-shot holds its manifest.json, its identity of before and nothing else | Saturday, December 12, 2026, 23:10 UTC |
+| ❌ | `spirit/app/manager/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 02:16 UTC |
+| ❌ | `spirit/app/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:26 UTC |
+| ❌ | `spirit/app/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:26 UTC |
+| ❌ | `spirit/app/testicle/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:26 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:26 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:26 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:26 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:27 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/app/testicle/cognitive/job/gaps/test/script.js` a batch of several scripts says "estimating" before its first script is finished, and after each finished script says about how  | Saturday, December 12, 2026, 22:21 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/app/testicle/cognitive/job/gaps/test/script.js` the job's progress for a script says how many bytes its three files were, the sum of the script, its test and its spec as they a | Saturday, December 12, 2026, 22:20 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/testicle/run/node/script.js` it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/testicle/run/node/script.js` on the node, loading it leaves no timer running | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/testicle/run/node/script.js` on the node, loading it prints nothing | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/testicle/run/node/script.js` on the node, the script loads, answers at once and stands at spirit.<path minus spirit> | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/testicle/run/node/script.js` the shell downloads its client/script.js | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:27 UTC |
+| ❌ | `spirit/app/testicle/dependency/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:27 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` no production file of the tree names testicle's old element paths or words.js | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` pressing the run icon opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive t | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` statusBox stands under spirit/element, its test with it | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` testicle holds no element but its face: nothing under element/ but element/script.js and its test | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` testicleSetting stands under spirit/element, its test with it, and no settingsPanel folder is left | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` the script search stands under spirit/element/search/script with its row and its detail, each with its test, and no scriptDetail | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` the status words stand under spirit/element, not at the app root, their test with them | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` the suite search stands under spirit/element with its list and its row, each with its test | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/app/testicle/element/test/script.js` the test search stands under spirit/element with its list, its row and its detail, each with its test | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:27 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.40 | `spirit/app/testicle/engine/test/script.js` interactive is the default: preferences answers interactive true | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.40 | `spirit/app/testicle/engine/test/script.js` runAll.json, the verb's description, sits beside run.json in testicle's folder and names a description | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.40 | `spirit/app/testicle/engine/test/script.js` testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.40 | `spirit/app/testicle/engine/test/script.js` testicle.search.json takes due, a boolean that may be left out | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 02:35 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 02:35 UTC |
+| ❌ | `spirit/app/testicle/exposed/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:27 UTC |
+| ❌ | `spirit/app/testicle/job/analyze/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:27 UTC |
+| ❌ | `spirit/app/testicle/job/classify/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:27 UTC |
+| ❌ | `spirit/app/testicle/job/headLessBrowser/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/headLessBrowser/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/headLessBrowser/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/publishData/agentReadme/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/publishData/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/publishData/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/publishData/measure/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/publishData/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/publishData/scriptRecord/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/job/run/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.40 | `spirit/app/testicle/pages/test/script.js` the module names neither spirit/DEBUG nor the /DEBUG/ route, and holds no handle, forward or hook of its own | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/testAll/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/turn/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/element/cognitiveJobEditor/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Sunday, December 13, 2026, 01:05 UTC |
+| ❌ | `spirit/element/cognitiveJobEditor/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Sunday, December 13, 2026, 01:05 UTC |
+| ❌ | `spirit/element/search/app/detail/script.js` | 0.40 | `spirit/element/search/app/detail/test/script.js` in the panel, an app whose element is built on the common part has its element drawn in the Run row's place, a field for each ar | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/element/statusBox/script.js` | 0.40 | `spirit/element/statusBox/test/script.js` its mode and busy icons stand vertically centred in the bubble | Sunday, December 13, 2026, 00:13 UTC |
+| ❌ | `spirit/element/testicleSetting/script.js` | 0.40 | `spirit/element/testicleSetting/test/script.js` a press sends the other mode, so the node is auto and the switch follows the stream | Sunday, December 13, 2026, 01:51 UTC |
+| ❌ | `spirit/element/testicleSetting/script.js` | 0.40 | `spirit/element/testicleSetting/test/script.js` its switch shows the node's preference, interactive at the start | Sunday, December 13, 2026, 01:50 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/job/peerBranchSearch/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/job/run/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/job/run/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` each input field it makes is handed to fieldInput.attach with the full path of its field's type file | Sunday, December 13, 2026, 00:48 UTC |
+| ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 00:48 UTC |
+| ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires, by its full path, the type file of every field it hands to fieldInput.attach | Sunday, December 13, 2026, 00:48 UTC |
+| ❌ | `spirit/testicle/headLessChrome/script.js` | 0.40 | `spirit/testicle/headLessChrome/test/script.js` standIn stands an app's server in on a scratch node: its verb answers the fixed answer given | Sunday, December 13, 2026, 01:07 UTC |
+| ❌ | `spirit/testicle/test/any/dateColumnRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:51 UTC |
+| ❌ | `spirit/testicle/test/any/dateMigrationRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:51 UTC |
+| ❌ | `spirit/testicle/test/any/datePainterRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:51 UTC |
+| ❌ | `spirit/testicle/test/any/dateVerbRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:51 UTC |
+| ❌ | `spirit/testicle/test/any/dateWriterRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:51 UTC |
+| ❌ | `spirit/testicle/test/any/debugRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:51 UTC |
+| ❌ | `spirit/testicle/test/any/debugRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:51 UTC |
+| ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:52 UTC |
+| ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:52 UTC |
+| ❌ | `spirit/testicle/test/any/mergeRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:52 UTC |
+| ❌ | `spirit/testicle/test/any/mergeRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:52 UTC |
+| ❌ | `spirit/testicle/test/any/searchTreeRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:53 UTC |
+| ❌ | `spirit/testicle/test/any/testicleScriptRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:53 UTC |
+| ❌ | `spirit/testicle/test/any/twigRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:53 UTC |
+| ❌ | `spirit/testicle/test/any/twigRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code skips no node_modules by its own name | Sunday, December 13, 2026, 00:53 UTC |
+| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one Chrome | Sunday, December 13, 2026, 00:15 UTC |
+| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one node | Sunday, December 13, 2026, 00:15 UTC |
+| ❌ | `spirit/testicle/test/browser/searchPageRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 00:54 UTC |
+| ❌ | `spirit/testicle/test/browser/testiclePageRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:54 UTC |
+| ❌ | `spirit/testicle/test/node/testicleCheckRules/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it requires spirit.js first | Sunday, December 13, 2026, 00:54 UTC |
+| ❌ | `spirit/type/object/cognitive/script.js` | 0.40 | `spirit/testicle/run/none/script.js` for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes | Sunday, December 13, 2026, 00:55 UTC |
+| ❌ | `spirit/type/object/scriptFact/script.js` | 0.40 | `spirit/testicle/run/none/script.js` for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes | Sunday, December 13, 2026, 00:56 UTC |
+| ❌ | `spirit/type/object/scriptJson/script.js` | 0.40 | `spirit/testicle/run/none/script.js` for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes | Sunday, December 13, 2026, 00:57 UTC |
+| ❌ | `spirit/api/openaiChat/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 17:36 UTC |
+| ❌ | `spirit/api/openaiChat/server/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 17:35 UTC |
+| ❌ | `spirit/api/openaiChat/server/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 17:35 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` blob.zzq is shown under one bar in view, ending in its name | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` blob.zzq shows in fstat alone, with no text and no media | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file's own icon | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` clip.mp4 shows its whole self, the file picker too, and no text | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` fstat has no Open with in it | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` fstat has no name line: blob.zzq is named once, in the bar | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` fstat shows no annotations | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 1200 by 300 it is shrunk, not cropped | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 1200 by 300 the picture stays inside it both ways, under its bar, still in view | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 300 by 200 it is shrunk, not cropped | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 300 by 200 the picture stays inside it both ways, under its bar, still in view | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in a pane 300 by 900 the picture stays inside it both ways, under its bar, still in view | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` in contents both files holding the word are found, ranked above the files it misses | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` pic.png has one bar, 🌇 Media Viewer: pic.png, with the file's own icon | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` pic.png shows its whole self, the file picker too, and no text | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` song.mp3 has one bar, 🔊 Media Viewer: song.mp3, with the file's own icon | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` song.mp3 shows its whole self, the file picker too, and no text | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` the file with two matches ranks above the one with one | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` the opened text shows its whole self, the file picker too, also when launched from Files | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` what is marked is the word searched | Saturday, December 12, 2026, 22:26 UTC |
+| ❌ | `spirit/app/manager/script.js` | 0.20 | `spirit/app/manager/test/script.js` the node takes app.active for publishData, a cgi app; its row says cgi, with no run and no runOnly | Saturday, December 12, 2026, 23:10 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.20 | `spirit/testicle/run/node/script.js` a copy of the tree with a node of its own is made to require the scripts in | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.20 | `spirit/testicle/run/node/script.js` the shared scratch node comes up | Sunday, December 13, 2026, 01:03 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` a long name in the status bar is ellipsed, never wrapped | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` a press on Document opens one more tab, the active one, named by the own md file's full path | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` a press on Script opens one more tab, the active one, showing the script's text in the CodeMirror element, read only | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` a press on Test opens one more tab, the active one, named by the own test's full path | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` a second press on Test, from the script's tab, opens no second tab: the one it opened is made active | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` a set by the verb elsewhere is followed: interactive true shows the toggle on, 🟢, and the monitor 🖖 | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` destroy leaves its container empty | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` it opens a panel in the left pane, titled "⚙ Configuration" | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` it shows interactive at the start, the default: the toggle on, 🟢 | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` its switches are the app's toggle form: two toggles, interactive and scriptJson, no Save button, no select | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` its words say what it switches: interactive or auto | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` one press of the second toggle sets scriptJson true at the node, and interactive stays as it was | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` one press of the toggle sends it at once: the node's preference interactive is false, nothing else pressed | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` scriptJson is off at the start, the default: the node answers scriptJson false | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the Document tab fills its pane: what it shows reaches the pane's bottom and right edge | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the Document tab shows the md file in the mdViewer element: its heading drawn as a heading | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the Document tab shows the same header info: the three dates | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the Document tab's markdown is readable: its text, headings and links keep a contrast of at least 4.5 with the ground they stand | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the Source tab fills its pane: what it shows reaches the pane's bottom and right edge | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the Test tab fills its pane: what it shows reaches the pane's bottom and right edge | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the Test tab shows the own test's text in the CodeMirror element, read only | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the document tab is labelled 📖 and the containing folder's name | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the monitor row's first icon follows the switch to 🤖 auto | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the original script tab of a script.js is labelled 📜 and the containing folder's name | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the panel names the second switch, scriptJson: the words script and json stand in it | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the script panel shows script last modified, own suite last modified and own md file last modified, each the modified time of it | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the script panel shows three buttons, Script, Test and Document, above its list of suites | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the script panel: doc.js is clicked, and its tab opens with its title, the full script name | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the script source tab is labelled ✏️ and the containing folder's name | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the stream sets the switch, the toggle drawn off, 🔴 | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the test script tab is labelled 🔴 and the containing folder's name | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` the three buttons that open the script, test and document tabs each carry their tab's icon: ✏️ Script, 🔴 Test, 📖 Docum | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` while it classifies, the status bar names the classifier in row 1 and says "<n> of <total>: <script>" in row 2, n counting up | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/element/script.js` | 0.20 | `spirit/app/testicle/element/test/script.js` while it runs a suite, the status bar names the suite in row 1 and its script in row 2 | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.20 | `spirit/app/testicle/engine/test/script.js` a node restarts with a stand-in cognitive job app planted, and the stand-in answers run | Sunday, December 13, 2026, 02:34 UTC |
+| ❌ | `spirit/app/testicle/job/headLessBrowser/script.js` | 0.20 | `spirit/testicle/run/none/script.js` its first plain require is the spirit object, spirit/script.js | Sunday, December 13, 2026, 00:28 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.20 | `spirit/testicle/run/none/script.js` its first plain require is the spirit object, spirit/script.js | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.20 | `spirit/app/testicle/pages/test/script.js` spirit/app/testicle/pages/script.js exists and loads, handing out url and nothing of the old route | Sunday, December 13, 2026, 01:24 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.20 | `spirit/testicle/run/none/script.js` its first plain require is the spirit object, spirit/script.js | Sunday, December 13, 2026, 00:29 UTC |
+| ❌ | `spirit/element/introSpector/script.js` | 0.20 | `spirit/element/introSpector/test/script.js` self's branches are this node's, spirit.job among them | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/element/introSpector/script.js` | 0.20 | `spirit/element/introSpector/test/script.js` this node has a verb with a JSON field | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/element/mdViewer/script.js` | 0.20 | `spirit/element/mdViewer/test/script.js` a code block is coloured by the CodeMirror mode of its language | Sunday, December 13, 2026, 01:38 UTC |
+| ❌ | `spirit/element/mdViewer/script.js` | 0.20 | `spirit/element/mdViewer/test/script.js` a heading, a list, a table, a quote, a link and a code block are drawn as such | Sunday, December 13, 2026, 01:38 UTC |
+| ❌ | `spirit/element/mdViewer/script.js` | 0.20 | `spirit/element/mdViewer/test/script.js` destroy empties its container | Sunday, December 13, 2026, 01:38 UTC |
+| ❌ | `spirit/element/mdViewer/script.js` | 0.20 | `spirit/element/mdViewer/test/script.js` it loads through spirit.requireScript and create answers an object with setText and destroy | Sunday, December 13, 2026, 01:38 UTC |
+| ❌ | `spirit/element/mdViewer/script.js` | 0.20 | `spirit/element/mdViewer/test/script.js` raw html in the text is shown as text and never run: no tag of it is made, no script runs | Sunday, December 13, 2026, 01:38 UTC |
+| ❌ | `spirit/element/mdViewer/script.js` | 0.20 | `spirit/element/mdViewer/test/script.js` setText replaces what is shown | Sunday, December 13, 2026, 01:38 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` Files opens | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` Files opens over the tiles under one bar, with its icon, its label and ✕ | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` Files reopened in the same session shows what was there, with its words kept | Sunday, December 13, 2026, 01:14 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` Files' ✕ goes one more, to the tiles | Sunday, December 13, 2026, 01:14 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` a file opens over Files, in the same pane | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` reopening the file shows what was there: the same layer, not a new one | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` the Files tile opens Files again | Sunday, December 13, 2026, 01:14 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` the closed layer is still on the page, out of view | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` the file opens over all of Files, its title bar too: one bar is in view, with an icon, ending in notes.txt | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` the file's ✕ goes one step back, to Files | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` the file's ✕ shows Files again, under its one bar | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` the list of Files is out of view under the file | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` the tiles are out of view under Files | Sunday, December 13, 2026, 01:13 UTC |
+| ❌ | `spirit/element/panel/script.js` | 0.20 | `spirit/element/panel/test/script.js` the tiles show Files | Sunday, December 13, 2026, 01:12 UTC |
+| ❌ | `spirit/element/search/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every title is one plain string, nothing built into it | Sunday, December 13, 2026, 00:40 UTC |
+| ❌ | `spirit/element/search/suite/row/script.js` | 0.20 | `spirit/element/search/suite/row/test/script.js` the suite cell names the suite by the folder it tests, escaped: spirit/<a> for spirit/<a>/test/script.js | Saturday, December 12, 2026, 23:09 UTC |
+| ❌ | `spirit/element/statusBox/script.js` | 0.20 | `spirit/element/statusBox/test/script.js` it shows the mode testicle answers: 🖖, interactive | Sunday, December 13, 2026, 00:13 UTC |
+| ❌ | `spirit/element/table/persona/row/script.js` | 0.20 | `spirit/element/table/persona/row/test/script.js` reset makes it unset again: the slider says "model default" and the persona holds -1 | Saturday, December 12, 2026, 23:17 UTC |
+| ❌ | `spirit/fs/server/script.js` | 0.20 | `spirit/fs/server/test/script.js` as a relay, a cgi-style app keeps the marks the node gives it | Saturday, December 12, 2026, 23:28 UTC |
+| ❌ | `spirit/job/engine/script.js` | 0.20 | `spirit/job/engine/test/script.js` after a kill and a restart, the state layout holds with nothing out of place | Sunday, December 13, 2026, 01:09 UTC |
+| ❌ | `spirit/job/engine/script.js` | 0.20 | `spirit/job/engine/test/script.js` after an app server is switched off and on, the state layout holds with nothing out of place | Sunday, December 13, 2026, 01:09 UTC |
+| ❌ | `spirit/job/engine/script.js` | 0.20 | `spirit/job/engine/test/script.js` after the bad names, the state layout holds with nothing out of place | Sunday, December 13, 2026, 01:09 UTC |
+| ❌ | `spirit/job/engine/script.js` | 0.20 | `spirit/job/engine/test/script.js` with backup's app folder gone, the state layout holds with nothing out of place | Sunday, December 13, 2026, 01:09 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every production script has its own test | Sunday, December 13, 2026, 00:48 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/job/peerBranchSearch/cgi/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every production script has its own test | Sunday, December 13, 2026, 00:48 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/job/peerBranchSearch/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 00:44 UTC |
+| ❌ | `spirit/provider/script.js` | 0.20 | `spirit/provider/test/script.js` search answers items and more, and finds a row by text of its label | Saturday, December 12, 2026, 23:09 UTC |
+| ❌ | `spirit/script.js` | 0.20 | `spirit/test/script.js` nothing in spirit.js but isNode() and isBrowser() asks where it runs | Sunday, December 13, 2026, 00:15 UTC |
+| ❌ | `spirit/server/script.js` | 0.20 | `spirit/server/test/script.js` after every batch thrown at /spirit, the node answered a plain call in time | Sunday, December 13, 2026, 01:18 UTC |
+| ❌ | `spirit/server/script.js` | 0.20 | `spirit/server/test/script.js` the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync | Sunday, December 13, 2026, 01:20 UTC |
+| ❌ | `spirit/server/script.js` | 0.20 | `spirit/server/test/script.js` the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging | Sunday, December 13, 2026, 01:20 UTC |
+| ❌ | `spirit/server/script.js` | 0.20 | `spirit/server/test/script.js` the verbs that do not act took all their garbage, pairs included, without crashing or hanging | Sunday, December 13, 2026, 01:18 UTC |
+| ❌ | `spirit/testicle/test/browser/searchPageRules/script.js` | 0.20 | `spirit/testicle/run/none/script.js` every test gives its time limit, one of the reporter's named limits | Sunday, December 13, 2026, 00:54 UTC |
+| ❌ | `spirit/testicle/test/browser/testiclePageRules/script.js` | 0.20 | `spirit/testicle/test/browser/testiclePageRules/test/script.js` the planted repositories are git trees | Saturday, December 12, 2026, 23:09 UTC |
