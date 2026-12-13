@@ -9,5 +9,11 @@ An object of static functions; what every type file holds and keeps (defaultValu
 
 ## What its test judges
 
-It exists and loads; isValid answers true for 'spirit', 'spirit.app.desk'; isValid throws an
-error for 'app.desk', 'spirit/app', '', 'spirit..app', 'spirit.app.', 5, null.
+A path is a subtype of spirit.type.string.route: the route whose first word is spirit, at most 260 bytes (goal/G49.69, box v41; the old limit of 107 is replaced).
+
+- It exists and loads; isValid answers true for 'spirit', 'spirit.app.desk'; isValid throws an error for 'app.desk', 'spirit/app', '', 'spirit..app', 'spirit.app.', 5, null.
+- 260 bytes pass, 261 throw; 108 bytes pass.
+- MAX_BYTES is 260 and the description says so.
+- Every step is a word: a capital, a digit, a dash, an underscore or 33 letters throws; 32 letters pass.
+- A valid route that does not start with spirit throws.
+- A path is judged through the route type: when the type refuses every route, the path throws (the type is called at ask time).
