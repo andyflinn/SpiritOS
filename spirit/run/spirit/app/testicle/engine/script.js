@@ -69,11 +69,7 @@ function requiresOf(script, sent) {
   });
   return out;
 }
-function statusOf(test, outcome) { return test ? 'needs running' : outcome === 'red' ? 'still red' : outcome === 'green' ? 'green' : 'needs running'; }
-function testServed(r) {
-  return { key: r.script + '|' + r.suite + '|' + r.test + '|' + Number(r.id), id: Number(r.id), script: r.script, suite: r.suite, test: r.test, current: !!r.current,
-    verified: !!r.verified, tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity), ms: Number(r.ms) || 0, limitMs: Number(r.limitMs) || 0 };
-}
+const serve = spirit.requireScript('spirit/app/testicle/rowsServed/script.js');
 
 function posix(p) { return String(p).split(path.sep).join('/'); }
 function hashOf(rel) { try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(RUN, rel))).digest('hex'); } catch (e) { return ''; } }
@@ -153,10 +149,10 @@ function fits(script, suite) {
 function unfit(script, suite) {
   if (fits(script, suite)) return false;
   if (suiteTable.drop(script, suite, Date.now())) {
-    tell('suite', suiteServed(suiteTable.get(script, suite)), 'deleted');
+    tell('suite', serve.suite(suiteTable.get(script, suite)), 'deleted');
     testTable.ofSuite(script, suite).forEach(function (t) {
       testTable.retire(t.id);
-      tell('testicle', testServed(testTable.row(t.id)), 'updated');
+      tell('testicle', serve.test(testTable.row(t.id)), 'updated');
     });
     purgeGone();
   }
@@ -468,8 +464,8 @@ function renameTitle(script, suite, old, title) {
     db.exec('BEGIN');
     try { testTable.retitle(suite, old, title); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
     rows.forEach(function (r) {
-      tell('testicle', testServed(r), 'deleted');
-      tell('testicle', testServed(testTable.row(Number(r.id))), 'added');
+      tell('testicle', serve.test(r), 'deleted');
+      tell('testicle', serve.test(testTable.row(Number(r.id))), 'added');
     });
     return { renamed: rows.length };
   });
@@ -478,14 +474,14 @@ function eraseUnreported(script, suite, started) {
   testTable.titlesOf(script, suite).filter(function (t) { return Number(t.last) < started; }).forEach(function (t) {
     const rows = testTable.rowsOf(script, suite, t.test);
     testTable.erase(script, suite, t.test);
-    rows.forEach(function (r) { tell('testicle', testServed(r), 'deleted'); });
+    rows.forEach(function (r) { tell('testicle', serve.test(r), 'deleted'); });
   });
 }
 function eraseUnreportedElsewhere(suite, started) {
   testTable.titlesElsewhere(suite, suite).filter(function (t) { return Number(t.last) < started; }).forEach(function (t) {
     const rows = testTable.rowsOf(t.script, suite, t.test);
     testTable.erase(t.script, suite, t.test);
-    rows.forEach(function (r) { tell('testicle', testServed(r), 'deleted'); });
+    rows.forEach(function (r) { tell('testicle', serve.test(r), 'deleted'); });
   });
 }
 function jobEnded(j) {
@@ -511,13 +507,13 @@ function jobEnded(j) {
   if (!row.test && j.gotVerdict) return;
   suiteTable.judge(j.script, j.suite, 'red', Date.now());
   suiteTable.reason(j.script, j.suite, j.timedOut ? 'hung' : 'crashed');
-  tell('suite', suiteServed(suiteTable.get(j.script, j.suite)), 'updated');
+  tell('suite', serve.suite(suiteTable.get(j.script, j.suite)), 'updated');
 }
 function classifierRow(script, suiteHash) {
   const was = suiteTable.get(script, CLASSIFY);
   if (was && !was.deleted && was.hash === suiteHash) return;
   suiteTable.put(script, CLASSIFY, suiteHash, Date.now());
-  tell('suite', suiteServed(suiteTable.get(script, CLASSIFY)), was && !was.deleted ? 'updated' : 'added');
+  tell('suite', serve.suite(suiteTable.get(script, CLASSIFY)), was && !was.deleted ? 'updated' : 'added');
 }
 function classifyEnded(j) {
   const now = Date.now();
@@ -533,9 +529,9 @@ function classifyEnded(j) {
       classifierRow(name, j.suiteHash);
       setResult(name, CLASSIFY, CLASSIFYABLE, false, CLASSIFY_SEVERITY, j.hashes[name], j.suiteHash);
       suiteTable.judge(name, CLASSIFY, 'red', now);
-      tell('suite', suiteServed(suiteTable.get(name, CLASSIFY)), 'updated');
+      tell('suite', serve.suite(suiteTable.get(name, CLASSIFY)), 'updated');
     }
-    if (scripts.classified(name, j.hashes[name], now)) tell('script', served(scripts.get(name)), 'updated');
+    if (scripts.classified(name, j.hashes[name], now)) tell('script', serve.script(scripts.get(name)), 'updated');
   });
 }
 const LITTER = 'it leaves nothing new in the run folder';
@@ -682,8 +678,8 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
-  if (was && !same) tell('testicle', testServed(testTable.row(Number(was.id))), 'updated');
-  const out = testServed(testTable.row(id));
+  if (was && !same) tell('testicle', serve.test(testTable.row(Number(was.id))), 'updated');
+  const out = serve.test(testTable.row(id));
   tell('testicle', out, same ? 'updated' : 'added');
   return out;
 }
@@ -828,9 +824,9 @@ function apply(changed, P) {
     db.exec('ROLLBACK');
     throw e;
   }
-  files.forEach(function (file) { const r = scripts.get(file); if (r) tell('script', served(r), r.deleted ? 'deleted' : had['script|' + file] ? 'updated' : 'added'); });
-  written.forEach(function (p) { const r = suiteTable.get(p[0], p[1]); if (r) tell('suite', suiteServed(r), r.deleted ? 'deleted' : had['suite|' + p[0] + '|' + p[1]] ? 'updated' : 'added'); });
-  retired.forEach(function (id) { tell('testicle', testServed(testTable.row(id)), 'updated'); });
+  files.forEach(function (file) { const r = scripts.get(file); if (r) tell('script', serve.script(r), r.deleted ? 'deleted' : had['script|' + file] ? 'updated' : 'added'); });
+  written.forEach(function (p) { const r = suiteTable.get(p[0], p[1]); if (r) tell('suite', serve.suite(r), r.deleted ? 'deleted' : had['suite|' + p[0] + '|' + p[1]] ? 'updated' : 'added'); });
+  retired.forEach(function (id) { tell('testicle', serve.test(testTable.row(id)), 'updated'); });
   purgeGone();
   if (written.size || wake) soon();
 }
@@ -949,15 +945,9 @@ function startScan() {
 whole();
 soon();
 
-function served(row) {
-  return { name: row.name, hash: row.hash, deleted: !!row.deleted, changed: Number(row.changed), reClassify: !!row.reClassify,
-    browserOnly: !!row.browserOnly, nodeOnly: !!row.nodeOnly };
-}
-function suiteServed(r) { return { key: r.script + '|' + r.suite, script: r.script, suite: r.suite, test: !!r.test, status: statusOf(r.test, r.outcome), deleted: !!r.deleted, outcome: r.outcome, reason: r.reason || '', changed: Number(r.changed) }; }
-function leanRow(row) { return { current: row.current, verified: row.verified, tested: row.tested, severity: row.severity }; }
 function mostSevereFirst(rows, lean) {
   const bucket = createProbabilityBucket(Infinity);
-  rows.forEach(function (row, i) { bucket.seatFor(1 - i / (rows.length + 1), { key: row.key, label: JSON.stringify(lean ? leanRow(row) : row) }); });
+  rows.forEach(function (row, i) { bucket.seatFor(1 - i / (rows.length + 1), { key: row.key, label: JSON.stringify(lean ? serve.lean(row) : row) }); });
   const out = bucket.serialize(null, SEARCH_ROOM);
   return { items: out.items, more: !!out.more };
 }
@@ -971,7 +961,7 @@ function run(a) {
   if (!/\.js$/.test(suite) || suite.indexOf('..') !== -1 || !(isSuite(suite) || suiteTable.get(script, suite))) throw refused('not-a-suite');
   if (!there(script) || !there(suite)) throw refused('no-such-file');
   if (suite === CLASSIFY) {
-    if (scripts.reclassify(script, Date.now())) tell('script', served(scripts.get(script)), 'updated');
+    if (scripts.reclassify(script, Date.now())) tell('script', serve.script(scripts.get(script)), 'updated');
     soon();
     return { started: true };
   }
@@ -1030,7 +1020,7 @@ function startRunAll() {
   const general = Object.create(null);
   rows.forEach(function (r) {
     suiteTable.put(r.script, r.suite, hashOf(r.suite), now);
-    tell('suite', suiteServed(suiteTable.get(r.script, r.suite)), 'updated');
+    tell('suite', serve.suite(suiteTable.get(r.script, r.suite)), 'updated');
     if (isGeneral(r.suite)) {
       if (!general[r.suite]) { general[r.suite] = { resume: true, script: '', suite: r.suite, title: '', ms: 0 }; queue.push(general[r.suite]); }
       general[r.suite].ms += Number(r.ms) || 0;
@@ -1056,7 +1046,7 @@ function timeLimit(a) {
   const row = testTable.current(script, suite, String(a.test || ''));
   if (!row) throw refused('no-such-test');
   testTable.setLimit(Number(row.id), Math.floor(Number(a.ms)) || 0);
-  const out = testServed(testTable.row(Number(row.id)));
+  const out = serve.test(testTable.row(Number(row.id)));
   tell('testicle', out, 'updated');
   if (there(script) && there(suite) && isSuite(suite) && suite !== CLASSIFY) press(script, suite, '');
   return out;
@@ -1082,7 +1072,7 @@ function classify(a) {
   const stale = !!(job && job.classify && job.hashes && job.hashes[name] !== undefined && job.hashes[name] !== row.hash);
   scripts.classify(name, { browserOnly: a.browserOnly === true ? 1 : 0, nodeOnly: a.nodeOnly === true ? 1 : 0, reClassify: stale ? 1 : 0, changed: Date.now() });
   if (typeof a.requires === 'string') { dependency.set(name, requiresOf(name, a.requires)); }
-  const now = served(scripts.get(name));
+  const now = serve.script(scripts.get(name));
   tell('script', now, 'updated');
   pruneUnfit(name);
   return now;
@@ -1096,13 +1086,13 @@ function scriptGet(a) {
   const own = ownTestOf(name);
   if (row && there(own) && !suiteTable.get(name, own)) {
     suiteTable.put(name, own, hashOf(own), Date.now());
-    tell('suite', suiteServed(suiteTable.get(name, own)), 'added');
+    tell('suite', serve.suite(suiteTable.get(name, own)), 'added');
     soon();
   }
-  if (row) return served(row);
+  if (row) return serve.script(row);
   getting += 1;
   told();
-  return pairs().then(function (P) { apply([name], P); return served(scripts.get(name)); })
+  return pairs().then(function (P) { apply([name], P); return serve.script(scripts.get(name)); })
     .finally(function () { getting -= 1; told(); });
 }
 function suiteSearch(a) {
@@ -1112,7 +1102,7 @@ function suiteSearch(a) {
   let n = 0;
   (script ? suiteTable.ofScript(script) : suiteTable.everySuite().map(function (r) { return Object.assign({ script: '', outcome: '' }, r); })).forEach(function (r) {
     if (r.deleted) return;
-    const row = suiteServed(r);
+    const row = serve.suite(r);
     if (a.result !== undefined && row.outcome !== (a.result === 'red' ? 'red' : 'green')) return;
     const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;
     n += 1;
@@ -1127,7 +1117,7 @@ function scriptSearch(a) {
   const bucket = createProbabilityBucket(Infinity);
   let n = 0;
   scripts.all().forEach(function (r) {
-    const row = served(r);
+    const row = serve.script(r);
     const lean = { name: row.name, changed: row.changed, reClassify: row.reClassify, browserOnly: row.browserOnly, nodeOnly: row.nodeOnly };
     const score = words ? Number(probabilityStringObjectMatch(words, lean)) || 0 : 1;
     n += 1;
@@ -1165,7 +1155,7 @@ function suiteSuccess(a) {
   if (ran && job && job.suite === suite && job.started && !job.killed && !broke && suite !== CLASSIFY) eraseUnreported(script, suite, job.started);
   if (job && job.whole && job.suite === suite && script === suite) { if (broke) job.wholeBroke = true; else job.wholeSuccess = true; }
   if (suite === ownTestOf(script)) requiresOf(script, a.requires).forEach(function (r) { dependency.add(script, r); });
-  tell('suite', suiteServed(suiteTable.get(script, suite)), 'updated');
+  tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated');
   return { script: script, suite: suite, success: a.success };
 }
 function testTitle(a) {
@@ -1201,7 +1191,7 @@ function testSet(a) {
     if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : hashOf(suite));
     else if (there(suite) && !suiteTable.get(script, suite)) {
       suiteTable.put(script, suite, hashOf(suite), Date.now());
-      tell('suite', suiteServed(suiteTable.get(script, suite)), 'added');
+      tell('suite', serve.suite(suiteTable.get(script, suite)), 'added');
       soon();
     }
     const asClassified = job && job.classify && suite === CLASSIFY && job.hashes && job.hashes[script] !== undefined ? job : null;
@@ -1216,7 +1206,7 @@ function testSet(a) {
     const out = setResult(script, suite, name, isLate ? false : !!a.verified, severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
     if (isCognitive(suite) && suiteTable.get(script, suite)) {
       suiteTable.judge(script, suite, a.verified === true ? 'green' : 'red', Date.now());
-      tell('suite', suiteServed(suiteTable.get(script, suite)), 'updated');
+      tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated');
     }
     if (asClassified && !asClassified.seen[script]) { asClassified.seen[script] = true; asClassified.done += 1; asClassified.lastClassified = script; told(); }
     return out;
@@ -1231,7 +1221,7 @@ function dueSearch(a, words) {
   let n = 0;
   scripts.all().forEach(function (r) {
     if (r.deleted || isSuite(r.name) || (a.script && r.name !== a.script) || judged.get(r.name) === r.hash || !there(r.name) || ignored(path.join(RUN, r.name))) return;
-    const row = served(r);
+    const row = serve.script(r);
     const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;
     const key = r.name + '|' + suite + '|' + title + '|0';
     n += 1;
@@ -1246,20 +1236,20 @@ function testSearch(a) {
   const kept = function (row) {
     return a.result === undefined || row.verified === (a.result === 'green');
   };
-  if (a.test !== undefined) return mostSevereFirst(testTable.history(a.script, a.suite, a.test).map(testServed).filter(kept));
+  if (a.test !== undefined) return mostSevereFirst(testTable.history(a.script, a.suite, a.test).map(serve.test).filter(kept));
   const rows = testTable.currents().filter(function (r) { return (a.script === undefined || r.script === a.script) && (a.suite === undefined || r.suite === a.suite); })
-    .map(testServed).filter(kept);
+    .map(serve.test).filter(kept);
   if (words) {
     const score = new Map(rows.map(function (r) { return [r, Number(probabilityStringObjectMatch(words, r)) || 0]; }));
     rows.sort(function (x, y) { return score.get(y) - score.get(x); });
   }
   return mostSevereFirst(rows, true);
 }
-function reds() { return mostSevereFirst(testTable.reds().map(testServed), true); }
+function reds() { return mostSevereFirst(testTable.reds().map(serve.test), true); }
 const RED_FIRST = 10;
 function redVerb() {
   const sure = testTable.reds().filter(function (r) { const sr = suiteTable.get(r.script, r.suite); return !(sr && sr.test && !sr.deleted); });
-  return mostSevereFirst(sure.slice(0, RED_FIRST).map(testServed), true);
+  return mostSevereFirst(sure.slice(0, RED_FIRST).map(serve.test), true);
 }
 function hold(a, caller) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
