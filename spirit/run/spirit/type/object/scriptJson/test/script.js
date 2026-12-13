@@ -11,7 +11,7 @@ let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
 const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };
 const HASH = 'a'.repeat(64);
-const spec = function () { return { title: 'a script', paragraph: 'what it does', detail: [{ title: 'one part', paragraph: 'p' }] }; };
+const spec = function () { return { id: 'ascript', title: 'a script', paragraph: 'what it does', detail: [{ id: 'one', title: 'one part', paragraph: 'p' }] }; };
 const fact = function () {
   return {
     scriptFile: { name: 'spirit/fs/script.js', hash: HASH, size: 120 }, reds: 0, browser: true, node: true, exposed: [], requires: [], requiredBy: [],
@@ -38,7 +38,7 @@ test.run('a file with only one of the three roots passes, and so does an empty f
 }, test.limit.quick);
 test.run('a bad spec inside the file is refused, so the file is judged by the doc type', 0.2, function () {
   if (!T) return false;
-  return (throws({ spec: { title: 5, paragraph: 'p' }, fact: fact() }) && throws({ spec: { paragraph: 'p' } })) || false;
+  return (throws({ spec: { id: 'a', title: 5, paragraph: 'p' }, fact: fact() }) && throws({ spec: { id: 'a', paragraph: 'p' } })) || false;
 }, test.limit.quick);
 test.run('a bad fact inside the file is refused, so the file is judged by the scriptFact type', 0.2, function () {
   if (!T) return false;

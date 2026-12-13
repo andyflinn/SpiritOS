@@ -40,3 +40,12 @@ The three roots of the file are `spec`, `fact` and `cognitive` (Andy: *"ONE FUCK
 `writeRecord` writes only a file that `spirit.type.object.scriptJson` accepts: a part that is no doc (`spec`), no scriptFact (`fact`, merged onto the fact already held) or no judgement (`cognitive`) writes nothing and leaves the file as it was, whether the refusal is a throw or an answer. A file that would hold a root the type does not hold is refused too. A bad part for a script with no file creates no file.
 
 The fixtures `FACT` and `GAPS` are now whole, valid parts. The old test that the writer keeps a foreign root (`documentationJudged`) is replaced by the refusal above, because the whole file is one type.
+
+## The use case: link integrity (goal/G49.69, box v41)
+
+The script.json file is a property of the test system, which must ensure the integrity of the links in a spec when publishData writes it. writeRecord judges the whole merged file by scriptJson.isValid, and so the spec by the doc type.
+
+- A spec whose links all reach a section of it (the root id alone, the root id and a section id) is written as given.
+- A spec with a dead link, a dead link deep down or a relative link is refused and the file stays as it was; for a script with no file, none is created.
+- A fact written over a file whose spec already holds a dead link is refused too: the whole file is judged.
+- The specs of these tests hold ids, as the doc type asks. The prefill of the spec by publishData is not in this item.

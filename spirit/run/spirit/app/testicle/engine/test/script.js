@@ -1510,11 +1510,11 @@ test.run('scriptJson.clear keeps the spec root of every test/script.json and dro
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
-  put(CLEARED, JSON.stringify({ spec: { title: 'zz spec', paragraph: 'kept' }, fact: { exposed: ['spirit.fs.loadFile'] }, cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: [] }, gaps: { documentationJudged: { hash: 'old' } }, other: 'zz' }));
+  put(CLEARED, JSON.stringify({ spec: { id: 'zz', title: 'zz spec', paragraph: 'kept' }, fact: { exposed: ['spirit.fs.loadFile'] }, cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: [] }, gaps: { documentationJudged: { hash: 'old' } }, other: 'zz' }));
   put(CLEAREDBR, JSON.stringify({ fact: { exposed: ['zz'] }, cognitive: { job: 'j' } }));
   const r = await ask('scriptJson.clear', {});
   cleared = r;
-  return (r.status === 200 && JSON.stringify(planted(CLEARED)) === JSON.stringify({ spec: { title: 'zz spec', paragraph: 'kept' } }) && !fs.existsSync(abs(CLEAREDBR))) || false;
+  return (r.status === 200 && JSON.stringify(planted(CLEARED)) === JSON.stringify({ spec: { id: 'zz', title: 'zz spec', paragraph: 'kept' } }) && !fs.existsSync(abs(CLEAREDBR))) || false;
 }, test.limit.slow, { why: 'it waits for a quiet testicle and clears' });
 test.run('scriptJson.clear takes no argument and answers {}', 0.4, function () {
   return (!!cleared && cleared.status === 200 && JSON.stringify(cleared.body) === '{}') || false;
