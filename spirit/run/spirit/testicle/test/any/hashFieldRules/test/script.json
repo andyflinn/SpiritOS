@@ -1,0 +1,46 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/hashFieldRules/script.js",
+      "hash": "ccca344a6facde7a1a7f131fa75fa376429aefafa7b7c6de2a13004bcd2acd33",
+      "size": 3423
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [],
+    "requires": [],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "44ac0cc47f5350f6759a7ec00412353c2d61464b0c669f39692d4d4cc5c665a9",
+      "size": 7247
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "8aeb853981744d638dc6883a0398ba2ad1d8dbbf71ce23fb25300b4e42e379ff",
+        "size": 14635,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}

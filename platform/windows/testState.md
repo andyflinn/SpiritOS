@@ -6,6 +6,7 @@ A red is a check that failed. Each row is one file: how many reds it has, and it
 
 | | File | Reds | Highest severity | Its most severe red | Checked |
 |---|---|---|---|---|---|
+| ❌ | `spirit/app/agent/element/script.js` | 9 | 0.81 | `spirit/testicle/run/none/script.js` a script reaches another only through what spirit.requireScript hands back | Sunday, December 13, 2026, 17:56 UTC |
 | ❌ | `spirit/testicle/test/any/searchTreeRules/script.js` | 2 | 0.81 | `spirit/testicle/run/none/script.js` a script reaches another only through what spirit.requireScript hands back | Sunday, December 13, 2026, 00:53 UTC |
 | ❌ | `spirit/app/testicle/engine/script.js` | 27 | 0.80 | `spirit/app/testicle/engine/test/script.js` a change of a judged script has testicle start the job's run with no script, in auto and not while interactive | Sunday, December 13, 2026, 02:34 UTC |
 | ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 17 | 0.80 | `spirit/app/testicle/cognitive/job/gaps/test/script.js` an answer the app's own callback refuses reaches the job all the same: within seconds, not its ten minute wait, the test/script. | Saturday, December 12, 2026, 22:22 UTC |
@@ -15,11 +16,10 @@ A red is a check that failed. Each row is one file: how many reds it has, and it
 | ❌ | `spirit/element/testicleWords/script.js` | 1 | 0.80 | `spirit/element/testicleWords/test/script.js` no other script of testicle builds a result icon or a status phrase itself | Saturday, December 12, 2026, 22:06 UTC |
 | ❌ | `spirit/app/testicle/element/script.js` | 55 | 0.70 | `spirit/app/testicle/element/test/script.js` a long script name in the status bar leaves the row's height as it was | Saturday, December 12, 2026, 23:26 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 35 | 0.70 | `spirit/app/file/element/test/script.js` Save sits in a bubble of the kind rowForm uses | Saturday, December 12, 2026, 22:26 UTC |
-| ❌ | `spirit/app/testicle/pages/script.js` | 15 | 0.70 | `spirit/app/testicle/pages/test/script.js` a held lab node serves the mount page itself, as 200 text/html, and answers /DEBUG/ with nothing | Sunday, December 13, 2026, 01:24 UTC |
 
-**Written Sunday, December 13, 2026, 17:48 UTC on Andy Flinn, the Monster by publishdata at `50ab9429b`, from this node's testicle.db; no suite was re-run.**
+**Written Sunday, December 13, 2026, 18:16 UTC on Andy Flinn, the Monster by publishdata at `e2edef8d8`, from this node's testicle.db; no suite was re-run.**
 
-51349 tests, 51028 green, 321 red.
+51365 tests, 51023 green, 342 red.
 
 ## Cognitive
 
@@ -63,6 +63,7 @@ Every other red, one row each, the most severe first. The ones in the table abov
 | ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.80 | `spirit/testicle/test/any/labNodeRules/test/script.js` a test outside the lab module that writes the path lab/node is red | Saturday, December 12, 2026, 22:06 UTC |
 | ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.80 | `spirit/testicle/test/any/labNodeRules/test/script.js` the lab module and its own test may name the folders | Saturday, December 12, 2026, 22:06 UTC |
 | ❌ | `spirit/testicle/test/any/labNodeRules/script.js` | 0.80 | `spirit/testicle/test/any/labNodeRules/test/script.js` the lab module of the testicle app, spirit/app/testicle/lab, and its test may name the folders | Saturday, December 12, 2026, 22:06 UTC |
+| ❌ | `spirit/app/agent/script.js` | 0.70 | `spirit/testicle/run/none/script.js` it leaves nothing new in the run folder | Sunday, December 13, 2026, 18:03 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` blob.zzq opens in fstat, its facts shown | Saturday, December 12, 2026, 22:26 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` clip.mp4 is shown apart from fstat, its name only in the bar and no facts | Saturday, December 12, 2026, 22:26 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 0.70 | `spirit/app/file/element/test/script.js` clip.mp4 opens in the media viewer, as a video | Saturday, December 12, 2026, 22:26 UTC |
@@ -84,6 +85,7 @@ Every other red, one row each, the most severe first. The ones in the table abov
 | ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` while a suite the server started runs, the monitor shows the walker | Saturday, December 12, 2026, 23:22 UTC |
 | ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` while the suite runs, the permanent testicle search tab shows iota's tests by itself | Saturday, December 12, 2026, 23:22 UTC |
 | ❌ | `spirit/app/testicle/element/script.js` | 0.70 | `spirit/app/testicle/element/test/script.js` ⚙ on the left strip is pressed | Saturday, December 12, 2026, 23:26 UTC |
+| ❌ | `spirit/app/testicle/pages/script.js` | 0.70 | `spirit/app/testicle/pages/test/script.js` a held lab node serves the mount page itself, as 200 text/html, and answers /DEBUG/ with nothing | Sunday, December 13, 2026, 01:24 UTC |
 | ❌ | `spirit/app/testicle/pages/script.js` | 0.70 | `spirit/app/testicle/pages/test/script.js` a page opened on a held lab node mounts the module of its query: the box reports mounted | Sunday, December 13, 2026, 01:24 UTC |
 | ❌ | `spirit/app/testicle/pages/script.js` | 0.70 | `spirit/app/testicle/pages/test/script.js` a page opened with a module that has no file reports failed, and so does one that climbs out of spirit/ | Sunday, December 13, 2026, 01:24 UTC |
 | ❌ | `spirit/app/testicle/pages/script.js` | 0.70 | `spirit/app/testicle/pages/test/script.js` url gives the address of the mount page on a node's own port, the module in its query | Sunday, December 13, 2026, 01:24 UTC |
@@ -114,33 +116,47 @@ Every other red, one row each, the most severe first. The ones in the table abov
 | ❌ | `spirit/app/testicle/pages/script.js` | 0.60 | `spirit/app/testicle/pages/test/script.js` the mount page is a plain file in testicle's pages folder, and the node serves it: its fileServable is true | Sunday, December 13, 2026, 01:24 UTC |
 | ❌ | `spirit/app/testicle/pages/script.js` | 0.60 | `spirit/app/testicle/pages/test/script.js` the route /DEBUG/ is gone: the folder spirit/DEBUG does not exist, and the core server names no DEBUG script | Sunday, December 13, 2026, 01:24 UTC |
 | ❌ | `spirit/relay/server/script.js` | 0.60 | `spirit/relay/server/test/script.js` a stranger's search on the relay is neither matched nor answered by the owner's own name, the face logins, the email or emailVer | Sunday, December 13, 2026, 01:16 UTC |
-| ❌ | `spirit/api/openaiChat/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 17:35 UTC |
-| ❌ | `spirit/app/adapter/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:16 UTC |
-| ❌ | `spirit/app/adapter/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 17:16 UTC |
-| ❌ | `spirit/app/agent/answer/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:18 UTC |
-| ❌ | `spirit/app/agent/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:19 UTC |
-| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:20 UTC |
-| ❌ | `spirit/app/agent/engine/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:22 UTC |
-| ❌ | `spirit/app/agent/model/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:21 UTC |
-| ❌ | `spirit/app/agent/persona/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:23 UTC |
-| ❌ | `spirit/app/agent/row/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:25 UTC |
-| ❌ | `spirit/app/agent/run/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:24 UTC |
-| ❌ | `spirit/app/agent/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:26 UTC |
-| ❌ | `spirit/app/agent/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:28 UTC |
-| ❌ | `spirit/app/chat/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:29 UTC |
-| ❌ | `spirit/app/chat/element/contactLabel/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:30 UTC |
-| ❌ | `spirit/app/chat/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:31 UTC |
-| ❌ | `spirit/app/chat/engine/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:32 UTC |
-| ❌ | `spirit/app/chat/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:33 UTC |
-| ❌ | `spirit/app/chat/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:34 UTC |
-| ❌ | `spirit/app/chat/type/object/lineRef/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:35 UTC |
-| ❌ | `spirit/app/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 02:12 UTC |
+| ❌ | `spirit/api/openaiChat/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 18:14 UTC |
+| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/api/openaiChat/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/api/openaiChat/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/adapter/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:54 UTC |
+| ❌ | `spirit/app/adapter/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 17:54 UTC |
+| ❌ | `spirit/app/agent/answer/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:55 UTC |
+| ❌ | `spirit/app/agent/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:58 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` a script paints a time only through the one shared painter, spirit/time/script.js local(ms) | Sunday, December 13, 2026, 17:56 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every table column that holds a time is INTEGER | Sunday, December 13, 2026, 17:56 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it names neither spirit/run/process nor run://process, in code or comment | Sunday, December 13, 2026, 17:56 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript | Sunday, December 13, 2026, 17:56 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` its code reaches no element through spirit.elements | Sunday, December 13, 2026, 17:56 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:56 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:57 UTC |
+| ❌ | `spirit/app/agent/model/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 17:59 UTC |
+| ❌ | `spirit/app/agent/persona/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:02 UTC |
+| ❌ | `spirit/app/agent/row/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:00 UTC |
+| ❌ | `spirit/app/agent/run/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:01 UTC |
+| ❌ | `spirit/app/agent/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:03 UTC |
+| ❌ | `spirit/app/agent/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:05 UTC |
+| ❌ | `spirit/app/chat/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:06 UTC |
+| ❌ | `spirit/app/chat/element/contactLabel/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:07 UTC |
+| ❌ | `spirit/app/chat/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/chat/engine/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:09 UTC |
+| ❌ | `spirit/app/chat/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:10 UTC |
+| ❌ | `spirit/app/chat/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:11 UTC |
+| ❌ | `spirit/app/chat/type/object/lineRef/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:12 UTC |
+| ❌ | `spirit/app/chat/type/string/chatWho/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:13 UTC |
+| ❌ | `spirit/app/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server | Sunday, December 13, 2026, 18:14 UTC |
+| ❌ | `spirit/app/client/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 18:14 UTC |
 | ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field it draws stops at its limit, typed past it | Sunday, December 13, 2026, 01:05 UTC |
 | ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field typed into reaches the node, saved when it is left or sent by the button beside it | Sunday, December 13, 2026, 01:05 UTC |
 | ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` mounted empty, every input it draws has a maxlength | Sunday, December 13, 2026, 01:05 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the app serves no verbs, with no api.js, no script.js and no server | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the app's manifest is there | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the app's manifest is valid | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the app's manifest says what it is: a face, a server living with the node, or a run | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 18:15 UTC |
 | ❌ | `spirit/app/manager/script.js` | 0.40 | `spirit/app/manager/test/script.js` each one-shot holds its manifest.json, its identity of before and nothing else | Saturday, December 12, 2026, 23:10 UTC |
 | ❌ | `spirit/app/manager/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 02:16 UTC |
 | ❌ | `spirit/app/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Sunday, December 13, 2026, 00:26 UTC |
@@ -238,14 +254,19 @@ Every other red, one row each, the most severe first. The ones in the table abov
 | ❌ | `spirit/type/object/cognitive/script.js` | 0.40 | `spirit/testicle/run/none/script.js` for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes | Sunday, December 13, 2026, 00:55 UTC |
 | ❌ | `spirit/type/object/scriptFact/script.js` | 0.40 | `spirit/testicle/run/none/script.js` for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes | Sunday, December 13, 2026, 00:56 UTC |
 | ❌ | `spirit/type/object/scriptJson/script.js` | 0.40 | `spirit/testicle/run/none/script.js` for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes | Sunday, December 13, 2026, 00:57 UTC |
-| ❌ | `spirit/api/openaiChat/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 17:36 UTC |
-| ❌ | `spirit/api/openaiChat/server/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 17:35 UTC |
-| ❌ | `spirit/api/openaiChat/server/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 17:35 UTC |
+| ❌ | `spirit/api/openaiChat/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 18:14 UTC |
+| ❌ | `spirit/api/openaiChat/client/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 18:14 UTC |
+| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/api/openaiChat/proxy/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/api/openaiChat/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/api/openaiChat/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/api/openaiChat/server/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/api/openaiChat/server/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.20 | `spirit/testicle/run/none/script.js` a test.over is read as a test, its time limit the one after its judge | Sunday, December 13, 2026, 17:56 UTC |
+| ❌ | `spirit/app/agent/element/script.js` | 0.20 | `spirit/testicle/run/none/script.js` no suite says one title twice | Sunday, December 13, 2026, 17:56 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the file asked about is in a sub-folder of spirit/app/ the tree holds | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.20 | `spirit/testicle/run/none/script.js` the module handed has test files of its own, and they are read | Sunday, December 13, 2026, 18:15 UTC |
+| ❌ | `spirit/app/cognitiveJob/element/script.js` | 0.20 | `spirit/testicle/run/none/script.js` there are suites to judge | Sunday, December 13, 2026, 18:15 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` blob.zzq is shown under one bar in view, ending in its name | Saturday, December 12, 2026, 22:26 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` blob.zzq shows in fstat alone, with no text and no media | Saturday, December 12, 2026, 22:26 UTC |
 | ❌ | `spirit/app/file/element/script.js` | 0.20 | `spirit/app/file/element/test/script.js` clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file's own icon | Saturday, December 12, 2026, 22:26 UTC |

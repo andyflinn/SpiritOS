@@ -718,8 +718,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "7f971325b431d01a81c8fbe4ac7275affb7efc71528236d7a691d306e4d11378",
-        "size": 14350,
+        "hash": "8aeb853981744d638dc6883a0398ba2ad1d8dbbf71ce23fb25300b4e42e379ff",
+        "size": 14635,
         "tests": [
           {
             "title": "it loads, so it can be classified",

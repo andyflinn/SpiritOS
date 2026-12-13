@@ -1,0 +1,46 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/job/peerbranchsearch/cgi/script.js",
+      "hash": "05e602a10f4a8da7d65e87a26de5b310258056f383df812b03437f0f0a97ae1f",
+      "size": 3814
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [],
+    "requires": [],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "",
+      "size": 0
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "8aeb853981744d638dc6883a0398ba2ad1d8dbbf71ce23fb25300b4e42e379ff",
+        "size": 14635,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}
