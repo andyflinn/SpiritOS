@@ -1,0 +1,17 @@
+# The verb name rules module
+
+goal/G49.69 (box v41). Its test is `./script.js`; the module is `../script.js`, run by `spirit/testicle/run/none/script.js`.
+
+The box: "a verb name is a spirit.type.string.route ... A verb name that is not a word is split into words at each capital and each dash and lower-cased (runAll becomes run.all, bring-back becomes bring.back, DEBUG becomes debug); the file of the verb is renamed the same way"; "every field that holds a verb name is typed spirit.type.string.route, and spirit.type.string.verbName is deleted"; "the owner field of the bundle verbs holds a route, not a word".
+
+## Requirements
+
+- It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
+- A verb file is a `.json` file outside any test, state or vendored folder whose `request` is an object. Any other json is not judged. Given a file it judges that file; given none, every verb file of the tree.
+- Test one, *every verb file is named by a route: each step of its name, split at the dots, is a word, a to z*: red for runAll, bring-back, DEBUG, runLimit.get and lab1; green for run.all and add. On the tree as it stands it is red.
+- Test two, *no verb file types its owner argument as a word: an owner is a route*: red for an owner typed as the word type, optional or not; green for the route type; other arguments (name, type) are not judged. On the tree as it stands it is red (the bundle verbs).
+- Test three, given no file only, *the verb name type is gone, its folder and every tracked file naming its path*: red while the folder of the retired type stands or any tracked file names its path; the module and its test build that path from parts, so neither names it whole.
+
+## What its test must try to break
+
+Planted verb files: a capital, a dash, all capitals, a capital in one step of a dotted name, a digit (each red), a clean dotted name and a plain one (green); a json with no request and a file under a test folder (not judged); an owner as a word (red), optional (red), as a route (green), a word named name or type (green); the retired type's folder planted (red) and removed (green); none handed, red for the real tree.

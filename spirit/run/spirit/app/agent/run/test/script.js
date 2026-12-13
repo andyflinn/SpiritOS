@@ -6,7 +6,7 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 let R = null;
 const published = [];
 const JOB = { label: 'Bare', job: 'say &word' };
-const callback = function (n) { return { call: 'spirit.zzNoBranch.nothing' + (n || ''), args: {}, into: 'text' }; };
+const callback = function (n) { return { call: 'spirit.zznobranch.nothing' + (n || ''), args: {}, into: 'text' }; };
 const refusal = function (a, job) { try { R.run(a, job || JOB); return ''; } catch (e) { return e.refusal === 'bad-request' ? String(e.message) : ''; } };
 
 test.run('it hands out runs, whose answer runs a job', 0.2, function () {
@@ -22,14 +22,14 @@ const SOURCE = fs.readFileSync(require('path').join(__dirname, '..', 'script.js'
 const REQUEST = JSON.parse(fs.readFileSync(FILEJ, 'utf8')).request;
 const ID = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
 const judged = function (a) { return S.checkArgs('job.run', REQUEST, Object.assign({ job: 'spirit/zz/cognitive/job/x.json', values: { word: 'w' }, callback: callback() }, a)); };
-test.run('job.run.json declares values by the textMap type and callback.call by the verbName type', 0.2, function () {
-  return (REQUEST.values === 'spirit/type/object/textMap/script.js' && !!REQUEST.callback && REQUEST.callback.call === 'spirit/type/string/verbName/script.js') || false;
+test.run('job.run.json declares values by the textMap type and callback.call by the route type', 0.2, function () {
+  return (REQUEST.values === 'spirit/type/object/textMap/script.js' && !!REQUEST.callback && REQUEST.callback.call === 'spirit/type/string/route/script.js') || false;
 }, test.limit.quick);
 test.run('values that are no names with their texts are refused by the verb file\'s check', 0.4, function () {
   return [undefined, [], 'x', { word: 5 }].every(function (v) { const c = judged({ values: v }); return !!c && c.code === 'bad-request'; }) || false;
 }, test.limit.quick);
-test.run('a callback that is not {call, args, into}, a verb by its whole name, is refused by the verb file\'s check', 0.4, function () {
-  const bad = [undefined, {}, { call: 'chat.add', args: {}, into: 'text' }, { call: 'spirit.a', args: {}, into: 'text' }, { call: 'spirit.a.b', args: [], into: 'text' }, { call: 'spirit.a.b', args: {}, into: '' }];
+test.run('a callback that is not {call, args, into}, a verb by its route, is refused by the verb file\'s check', 0.4, function () {
+  const bad = [undefined, {}, { call: 'chat/add', args: {}, into: 'text' }, { call: 'spirit.a.B', args: {}, into: 'text' }, { call: 'spirit.a.b', args: [], into: 'text' }, { call: 'spirit.a.b', args: {}, into: '' }];
   return bad.every(function (c) { const r = judged({ callback: c }); return !!r && (r.code === 'bad-request' || r.code === 'no-such-argument'); }) || false;
 }, test.limit.quick);
 test.run('a right values and a right callback pass the verb file\'s check', 0.4, function () { return judged({}) === null || false; }, test.limit.quick);
@@ -47,7 +47,7 @@ test.run('a job with no text is refused', 0.4, function () {
 test.run('a run answers {run} at once, a new one each time', 0.4, function () {
   if (!R) return false;
   const one = R.run({ values: { word: 'w' }, callback: callback() }, JOB);
-  const two = R.run({ values: { word: 'w' }, callback: callback('Two') }, JOB);
+  const two = R.run({ values: { word: 'w' }, callback: callback('two') }, JOB);
   return (!!one.run && !!two.run && one.run !== two.run) || false;
 }, test.limit.quick);
 test.run('a callback that names no verb is given up, and published as news naming it', 0.4, async function () {
@@ -55,7 +55,7 @@ test.run('a callback that names no verb is given up, and published as news namin
   const until = Date.now() + 5000;
   while (published.length < 2 && Date.now() < until) await new Promise(function (r) { setTimeout(r, 50); });
   await new Promise(function (r) { setTimeout(r, 200); });
-  const n = published.filter(function (x) { return x.agentGaveUp && /^spirit\.zzNoBranch\.nothing(Two)?$/.test(x.agentGaveUp.call) && /no verb/.test(x.agentGaveUp.why); });
+  const n = published.filter(function (x) { return x.agentGaveUp && /^spirit\.zznobranch\.nothing(two)?$/.test(x.agentGaveUp.call) && /no verb/.test(x.agentGaveUp.why); });
   return (n.length === published.length && published.length >= 2 && published.length <= 4) || false;
 }, test.limit.slow, { why: 'the given-up callbacks are waited for' });
 
