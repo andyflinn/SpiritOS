@@ -35,15 +35,33 @@
       for (var n = b.lastChild; n; n = n.previousSibling) if (n.nodeType === 3) { t = n; break; }
       if (t) { if (t.nodeValue !== text) t.nodeValue = text; } else b.appendChild(document.createTextNode(text));
     }
+    var seen = false;
+    var stamp = 0;
+    var endText = '';
+    var endUntil = 0;
+    var endTimer = null;
     function paint() {
       if (gone || !form) return;
       var j = job();
-      var m = String((j && j.app && typeof j.app === 'object' && j.app.job && j.app.job.text) || '');
-      var line = label + (m ? ': ' + m : '');
+      var c = j && j.app && typeof j.app === 'object' ? j.app.job : null;
+      var ended = !j || ['cancelled', 'stopped', 'failed', 'completed'].indexOf(String(j.status)) !== -1;
+      if (!ended) {
+        seen = true;
+        endText = '';
+        endUntil = 0;
+        if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+      } else if (j && (seen || (stamp !== j.updatedAt && Date.now() - Number(j.updatedAt || 0) < 5000))) {
+        seen = false;
+        stamp = j.updatedAt;
+        endText = j.status === 'failed' ? 'failed: ' + String((c && c.text) || j.error || '') : j.status === 'completed' ? 'finished' : 'cancelled';
+        endUntil = Date.now() + 5000;
+        endTimer = setTimeout(function () { endTimer = null; endText = ''; paint(); }, 5000);
+      }
+      var m = !ended ? String((c && c.text) || '') : '';
+      var line = label + (endText && Date.now() < endUntil ? ': ' + endText : m ? ': ' + m : '');
       if (lineEl && lineEl.textContent !== line) lineEl.textContent = line;
       word(form.button, 'Run');
-      var state = j && j.app && typeof j.app === 'object' && j.app.job ? String(j.app.job.state || '') : '';
-      var ended = !j || ['cancelled', 'stopped', 'failed', 'completed'].indexOf(String(j.status)) !== -1;
+      var state = c ? String(c.state || '') : '';
       if (stopEl) stopEl.style.display = !ended && (state === 'running' || state === 'progress') ? '' : 'none';
     }
     function press() {
@@ -91,6 +109,7 @@
     return {
       destroy: function () {
         gone = true;
+        if (endTimer) clearTimeout(endTimer);
         if (typeof off === 'function') off();
         off = null;
         if (box.parentNode) box.parentNode.removeChild(box);
