@@ -11,7 +11,7 @@
         "text": "spirit/type/string/fileContent/script.js",
         "key": "spirit/type/string/IDNewSelect/script.js",
         "to": "spirit/type/string/labelSelect/script.js?",
-        "q": "spirit/type/string/word/script.js?"
+        "q": "spirit/type/string/label/script.js?"
       }
     ],
     "chatMore": "spirit/type/boolean/script.js"

@@ -6,7 +6,7 @@
   "reply": {
     "checks": [
       {
-        "number": "spirit/type/string/word/script.js",
+        "number": "spirit/type/string/label/script.js",
         "kind": "spirit/app/desk/type/string/checkKind/script.js",
         "words": "spirit/app/desk/type/string/paragraphSelect/script.js",
         "test": "spirit/type/string/fileSelect/script.js",

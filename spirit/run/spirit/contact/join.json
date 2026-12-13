@@ -3,7 +3,7 @@
   "request": {
     "key": "spirit/type/string/ID/script.js",
     "email": "spirit/type/string/email/script.js",
-    "code": "spirit/type/string/word/script.js?",
+    "code": "spirit/type/string/label/script.js?",
     "link": "spirit/type/string/URL/script.js?"
   },
   "reply": {
