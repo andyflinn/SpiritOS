@@ -49,3 +49,11 @@ The script.json file is a property of the test system, which must ensure the int
 - A spec with a dead link, a dead link deep down or a relative link is refused and the file stays as it was; for a script with no file, none is created.
 - A fact written over a file whose spec already holds a dead link is refused too: the whole file is judged.
 - The specs of these tests hold segments, as the doc type asks. The prefill of the spec by publishdata is not in this item.
+
+## The first cut of the spec (goal/G49.60, issue 4)
+
+Andy: *"first we want the titles and the outline of the doc and the rest of the file, we iterate that until we're content"*. The rule is cw's, from his trial on five scripts; it changes when Andy rules otherwise.
+
+- `specOf(markdown, script)` answers the doc of a script.md, or null when it holds no heading: the root segment is the last folder of the script, lower case letters only; its title the first heading; each lower heading a section of the nearest heading above it; a section's title the heading cut to 64 bytes; its segment the first three words, letters only, lower case; the same segment under one parent: the first keeps it, the next ones get a, b. Every paragraph is a non-empty paragraph; the whole is a valid `spirit.type.object.doc`.
+- `writeAll` files that spec in `out` beside the fact, from the `test/<name>.md` next to the script in the run root: a script with no markdown gets no spec; a spec already in `out` that is a valid doc stays as it is; one that is no valid doc, an old spec with no segment, is made again.
+- Mutations it must catch: a valid spec overwritten; no letter for a same segment; a title not cut; every heading flat under the root.
