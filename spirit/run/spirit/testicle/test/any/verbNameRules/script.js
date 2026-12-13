@@ -97,6 +97,28 @@ function checks(scriptPath, tools) {
     try { held = fs.readdirSync(path.join(RUN, ...dir.split('/'))); } catch (e) { return false; }
     return (namesOf(rel) || []).every(function (n) { return held.indexOf(n + '.json') !== -1; });
   };
+  const branches = function () {
+    const out = [];
+    (function walk(dir) {
+      let names = [];
+      try { names = fs.readdirSync(path.join(RUN, ...dir.split('/')), { withFileTypes: true }); } catch (e) { return; }
+      const held = names.map(function (d) { return d.name; });
+      if (held.indexOf('script.js') !== -1 && names.some(function (d) { return d.name === 'client' && d.isDirectory(); })) {
+        let client = [];
+        try { client = fs.readdirSync(path.join(RUN, ...dir.split('/'), 'client')); } catch (e) { client = []; }
+        if (client.indexOf('script.js') !== -1) out.push(dir);
+      }
+      names.forEach(function (d) {
+        const rel = dir + '/' + d.name;
+        if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && d.name !== 'node_modules' && !VENDORED.holds(rel)) walk(rel);
+      });
+    }('spirit'));
+    return out.length ? out.sort() : null;
+  };
+  const reached = function (dir) {
+    return dir.split('/').every(function (step) { try { return WORD.isValid(step) === true; } catch (e) { return false; } });
+  };
+  if (!asked) test.over('every branch is reached by folders that are words, from spirit down to and including the branch folder', 0.5, branches, reached, test.limit.quick);
   if (!asked) test.over('every verb a verbs list of a script names is a verb file of exactly that spelling, capitals included', 0.5, listed, spelled, test.limit.quick);
   if (!asked) {
     const retired = ['spirit/type/string/', 'verb', 'Name'].join('');

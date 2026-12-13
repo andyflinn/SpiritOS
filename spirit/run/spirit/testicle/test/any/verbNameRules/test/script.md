@@ -24,3 +24,10 @@ The slip: a verb file was renamed from `DEBUG.json` to `debug.json` and the code
 
 - *every verb a verbs list of a script names is a verb file of exactly that spelling, capitals included*: every `script.js` outside test, state and vendored folders that holds a `verbs: [ ... ]` list of names is a row; red when a name has no `<name>.json` beside it of exactly that spelling. The spelling is read from the names the folder lists, which keep their capitals on every machine, so a case slip is red on Windows too. Judged only when no file is handed.
 - Its test plants lists whose files are all there (green); a list with DEBUG beside debug.json (red); a name with no file (red); a list with debug beside DEBUG.json (red); and the real tree is green.
+
+## Every branch is reached by folders that are words (goal/G49.69, Andy after 81361f119)
+
+Andy: *"THAT's a fucking general test. every fucking branch is reached via lowercase, word-formatted folder names from spirit to branch, including the branch folder."*
+
+- *every branch is reached by folders that are words, from spirit down to and including the branch folder*: a branch is a folder holding a `script.js` and a `client/script.js` (outside test, state and vendored folders); each is a row; red when any step of its path, `spirit` and the branch folder itself included, is no word (a to z). A folder below a branch is not judged. Judged only when no file is handed.
+- Its test plants branches in words (green); a branch folder with a capital (red); a capital on the way down (red); a capital deep down a job folder (red) and the same in lower case (green); a folder with a script.js and no client script (no branch, not judged); a camel-case folder below a branch (left alone); and the real tree is green.
