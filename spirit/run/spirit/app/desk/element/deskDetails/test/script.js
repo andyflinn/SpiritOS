@@ -221,7 +221,7 @@ function ddWorld(facts, checks, o) {
     dialog.create(document.body.appendChild(document.createElement('div')), { id: facts.id, via: api });
     await settle();
   };
-  w.writes = function () { return asked.filter(function (a) { return a.branch === DESK_API && /^(press(\.[a-z-]+)?|item\.delete|check\.set)$/.test(a.name); }); };
+  w.writes = function () { return asked.filter(function (a) { return a.branch === DESK_API && /^(press(\.[a-z.]+)?|item\.delete|check\.set)$/.test(a.name); }); };
   return w;
 }
 async function settle() { for (let i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); }); }
@@ -258,7 +258,7 @@ async function twoPressArmed(g, find, want) {
   const good = byElement && !!armedText && armedText !== 'Close' && firstWrote === 0 && sent.length === 1 && sent[0].name === want.name && JSON.stringify(sent[0].args) === JSON.stringify(want.args);
   return { good: good };
 }
-const anyWrite = function (g) { return g.asked.filter(function (a) { return a.branch === DESK_API && /^(press\.[a-z-]+|item\.delete|check\.set|chat\.add|chat\.reply|item\.rename)$/.test(a.name); }); };
+const anyWrite = function (g) { return g.asked.filter(function (a) { return a.branch === DESK_API && /^(press\.[a-z.]+|item\.delete|check\.set|chat\.add|chat\.reply|item\.rename)$/.test(a.name); }); };
 async function twoPressAny(g, find, want) {
   const before = anyWrite(g).length;
   const b = find();
@@ -276,7 +276,7 @@ async function twoPressAny(g, find, want) {
 
 const GOAL = { id: 'goal/G9', title: 'A goal', goal: '', status: 'open', buttons: ['done', 'go-all', 'delete', 'close'] };
 const ITEM = { id: 'goal/G9.1', title: 'An item', goal: 'goal/G9', status: 'open', buttons: ['close'] };
-const press = function (what) { return { branch: DESK_API, name: 'press.' + what, args: { id: 'goal/G9' } }; };
+const press = function (what) { return { branch: DESK_API, name: 'press.' + what.replace(/-/g, '.'), args: { id: 'goal/G9' } }; };
 async function opened(subject, checks, o) { const g = ddWorld(subject, checks || [], o); await g.open(); return g; }
 async function goalPress(id, armedSays, want) { const w = await opened(GOAL); return pressed(await twoPress(w, byId(w, id), armedSays, want)); }
 
@@ -361,11 +361,11 @@ test.run('a red Q\'s remove is an arming button, armed on the first press, that 
 }, test.limit.quick);
 test.run('End design is an arming button, armed on the first press, that sends desk.press.end-design on the second', 0.2, async function () {
   const w = await opened({ id: 'goal/G9.2', title: 'In design', goal: 'goal/G9', status: 'open', buttons: ['end-design'] });
-  return pressed(await twoPressAny(w, byId(w, 'dd-end-design'), { name: 'press.end-design', args: { id: 'goal/G9.2' } }));
+  return pressed(await twoPressAny(w, byId(w, 'dd-end-design'), { name: 'press.end.design', args: { id: 'goal/G9.2' } }));
 }, test.limit.quick);
 test.run('Start design is an arming button, armed on the first press, that sends desk.press.start-design on the second', 0.2, async function () {
   const w = await opened({ id: 'goal/G9.3', title: 'Out of design', goal: 'goal/G9', status: 'open', buttons: ['start-design'] });
-  return pressed(await twoPressAny(w, byId(w, 'dd-start-design'), { name: 'press.start-design', args: { id: 'goal/G9.3' } }));
+  return pressed(await twoPressAny(w, byId(w, 'dd-start-design'), { name: 'press.start.design', args: { id: 'goal/G9.3' } }));
 }, test.limit.quick);
 
 async function renameOpens(subject) {
@@ -647,11 +647,11 @@ test.run('there is an item done, and an item in design mode offering Delete', 0.
   await call('spirit.app.active', { key: DESK_ID, active: true });
   await H.until(function () { return call(DESK_ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(DESK_ID + '.goal.add', { title: 'Pressing goal' });
-  await call(DESK_ID + '.press.make-current', { id: g.id });
+  await call(DESK_ID + '.press.make.current', { id: g.id });
   const done = S.done = await call(DESK_ID + '.item.add', { goal: g.id, title: 'A done item to close' });
   await call(DESK_ID + '.press.done', { id: done.id });
   const design = S.design = await call(DESK_ID + '.item.add', { goal: g.id, title: 'A design item to delete' });
-  await call(DESK_ID + '.press.start-design', { id: design.id });
+  await call(DESK_ID + '.press.start.design', { id: design.id });
   const before = S.beforePress = { done: await state(done.id), design: await state(design.id) };
   await page.evaluate("(function () { var d = document.createElement('div'); d.id = 'zzDesk'; d.style.height = '800px'; document.body.appendChild(d); return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (E) { E.create(d, {}); return true; }); })()");
   S.readyPromise = true;
@@ -756,7 +756,7 @@ test.run('a node with agent and desk, the review job file, and an item with a bo
   W.model = model || '';
   await door('spirit.app.agent.model.set', { id: model, useProbability: 1 });
   const g = await door('spirit.app.desk.goal.add', { title: 'Reviewing goal' });
-  await door('spirit.app.desk.press.make-current', { id: g.id });
+  await door('spirit.app.desk.press.make.current', { id: g.id });
   const item = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Review me' });
   W.item = item.id || '';
   await door('spirit.app.desk.box.write', { id: W.item, version: 0, text: 'the box words' });

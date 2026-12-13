@@ -10,7 +10,7 @@ const { scratchNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/scr
 const FOLDER = path.join(RUN, 'spirit', 'bundle', 'entry');
 const SUBJECT = path.join(FOLDER, 'script.js');
 const BRANCH = 'spirit.bundle.entry';
-const WORD = 'spirit/type/string/word/script.js';
+const ROUTE = 'spirit/type/string/route/script.js';
 const LABEL = 'spirit/type/string/label/script.js';
 const PATH = 'spirit/type/string/path/script.js';
 
@@ -36,9 +36,9 @@ test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
   const verbs = iface && iface.verbs;
   return (Array.isArray(verbs) && verbs.slice().sort().join() === 'add,delete,get,search') || false;
 }, test.limit.quick);
-test.run('add, get and delete each take owner, label and path, all three required, owner a word, path a spirit path, label a label', 0.2, function () {
+test.run('add, get and delete each take owner, label and path, all three required, owner a route, path a spirit path, label a label', 0.2, function () {
   const verbs = filed();
-  const want = { owner: WORD, label: LABEL, path: PATH };
+  const want = { owner: ROUTE, label: LABEL, path: PATH };
   return ['add', 'get', 'delete'].every(function (v) { return same(verbs[v], want); }) || false;
 }, test.limit.quick);
 test.run('search takes text, owner, label and path, each optional', 0.2, function () {

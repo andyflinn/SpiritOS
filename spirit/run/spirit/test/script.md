@@ -46,8 +46,8 @@ home node once the face is linked. No other line of spirit.js asks where it runs
 ## One post and one get
 
 Nothing else in spirit.js reaches the node. Two other fetches are the relay's one door, `/spirit` (goal/G43.18, Q22;
-goal/G49.25, box v25): the login's `spirit.relay.faceState`, `faceLogin` and `faceLogout`, and the link's
-`spirit.relay.faceCall`, whole and piece by piece (were `/face/api` and `/face/call`); the fifth is the stream reader's,
+goal/G49.25, box v25): the login's `spirit.relay.face.state`, `face.login` and `face.logout`, and the link's
+`spirit.relay.face.call`, whole and piece by piece (were `/face/api` and `/face/call`); the fifth is the stream reader's,
 by the address it is handed. The red counts five fetches, two of them at `/spirit`, and no `/face/api` or `/face/call` left.
 
 | | |
@@ -298,7 +298,7 @@ holds no finder that looks a branch up by its name, and every caller names the f
 
 goal/G43.18, box v29, *The relay login*. Its test is a section of `./script.js`: a real scratch node and relay, a face on a starred relay (box v29: a face only on one), its real login, and a real Chrome on the face at `<name>.localhost`.
 
-Andy's box: *"The relay serves a logged-out face one plain page, the one-field form, with spirit.js and seal.js only, which make the sealed link home. boot.js, shell.css, face.css and every other part of the shell come from the home node over that link."* and *"The login is spirit.faceLogin, in spirit.js, no app. It holds the relay's own calls, state, login and logout on /face/api, and draws the one field when logged out. shell/login/ and its login.json go."* Since goal/G49.25 those calls are `spirit.relay.faceState`, `faceLogin` and `faceLogout` at the relay's one door, `/spirit`.
+Andy's box: *"The relay serves a logged-out face one plain page, the one-field form, with spirit.js and seal.js only, which make the sealed link home. boot.js, shell.css, face.css and every other part of the shell come from the home node over that link."* and *"The login is spirit.faceLogin, in spirit.js, no app. It holds the relay's own calls, state, login and logout on /face/api, and draws the one field when logged out. shell/login/ and its login.json go."* Since goal/G49.25 those calls are `spirit.relay.face.state`, `face.login` and `face.logout` at the relay's one door, `/spirit`.
 
 ### Requirements
 
@@ -413,7 +413,7 @@ Andy: *"NO FUCKING GAPS"*, *"only spirit.publish and spirit.subscribe may carry 
 
 ## The open fields found today, each as the box says (goal/G49.52)
 
-- net fetch's headers and provider add's and set's secrets are a textMap; job.run's values a textMap and its callback.call a verbName.
+- net fetch's headers and provider add's and set's secrets are a textMap; job.run's values a textMap and its callback.call a route.
 - chat line.receive's and line.write's re say {writer, seq}; debug says its switch {on}; relay faceCall's request is a string type of its own (sealed bytes); openaichat complete's body says the OpenAI request (model, messages).
 - Job create, get and cancel give no app and no data back (Andy: only publish and subscribe stay open); publish's request says its data and its app open, as the event gate.
 

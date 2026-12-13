@@ -119,7 +119,7 @@ suites have run in `npm test` since that day (above).
 ## Known gap
 
 **There is no button that removes a peer row from a relay you own.**
-The relay's `removePeer` verb (by key, `relay.js`) does it, and has no caller
+The relay's `remove.peer` verb (by key, `relay.js`) does it, and has no caller
 outside the tests (`labPopulate --down`, its other caller, was deleted in
 goal/G43.23); the `/api/hub/remove-peer` route
 it once went through is gone. Leaving a relay (`relay.leave`, goal/G40.10) is

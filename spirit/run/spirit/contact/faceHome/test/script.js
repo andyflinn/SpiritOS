@@ -30,10 +30,10 @@ function uploadName(p, headers) {
   const h = headers || {};
   const call = String(h['x-spirit-call'] || '');
   if (p !== '/spirit' || !call) return 'elsewhere: ' + p;
-  return call === 'spirit.relay.faceAnswer' ? call + '?id=' + String(h['x-spirit-id'] || '') : call;
+  return call === 'spirit.relay.face.answer' ? call + '?id=' + String(h['x-spirit-id'] || '') : call;
 }
-const ANSWER = 'spirit.relay.faceAnswer?id=';
-const FEED = 'spirit.relay.faceFeed';
+const ANSWER = 'spirit.relay.face.answer?id=';
+const FEED = 'spirit.relay.face.feed';
 
 function world(faceSet, faceOwned) {
   const w = { calls: [], files: [], saved: [], uploads: {} };
@@ -437,15 +437,15 @@ async function setFace(N, R, name) {
 }
 async function logIn(R, name) {
   let state = null;
-  await until(function () { return page(R, name, 'spirit.relay.faceState', {}).then(function (s) { state = s; return s.status === 200; }); }, 15000);
+  await until(function () { return page(R, name, 'spirit.relay.face.state', {}).then(function (s) { state = s; return s.status === 200; }); }, 15000);
   if (!state || state.status !== 200) return {};
   const from = R.mailed.length;
-  await page(R, name, 'spirit.relay.faceLogin', { text: MAIL });
+  await page(R, name, 'spirit.relay.face.login', { text: MAIL });
   await until(function () { return R.mailed.length > from; }, 5000);
   const mail = R.mailed[from];
   const token = mail && String(mail.text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
   if (!token) return {};
-  const done = await page(R, name, 'spirit.relay.faceLogin', { text: token });
+  const done = await page(R, name, 'spirit.relay.face.login', { text: token });
   const sid = ((/spirit_face=([^;]+)/.exec(done.cookie)) || [])[1];
   return sid ? { sid: sid } : {};
 }
@@ -477,7 +477,7 @@ function plantCgi(run, name, work) {
     ''].join('\n'));
 }
 const SAVE = { call: 'spirit.fs.save', args: { path: SAVED, content: 'from the face' } };
-const face = function (req) { return page(S.R, 'harbour', 'spirit.relay.faceCall', { request: JSON.stringify(req) }, S.L.sid); };
+const face = function (req) { return page(S.R, 'harbour', 'spirit.relay.face.call', { request: JSON.stringify(req) }, S.L.sid); };
 const starOf = async function (key) { const a = await home(S.N.base, 'spirit.contact.get', { key: key }); return !!(a.body && a.body.person && a.body.person.faceable === true); };
 const faceName = async function (key) { const g = await home(S.N.base, 'spirit.contact.get', { key: key }); const r = g.body && g.body.relay; return r && r.face && typeof r.face === 'object' ? String(r.face.name || '') : String((r && r.face) || ''); };
 const loggedIn = function () { return !!(S.L && S.L.sid); };
@@ -611,7 +611,7 @@ const runOne = async function () {
   return d.status < 300 ? { id: id } : {};
 };
 const bundle = function (label) { return home(S.N.base, 'spirit.bundle.add', { label: label }); };
-const sface = function (req) { return page(S.S, 'stream', 'spirit.relay.faceCall', { request: JSON.stringify(req) }, S.LS.sid); };
+const sface = function (req) { return page(S.S, 'stream', 'spirit.relay.face.call', { request: JSON.stringify(req) }, S.LS.sid); };
 
 test.run('a relay for the stream is joined and a face is set on it', 0.2, async function () {
   if (!S.me || !S.joinS) return false;
@@ -634,7 +634,7 @@ test.run('the stream opens and carries the node\'s file tree', 0.2, async functi
   await until(function () { return home(S.N.base, 'spirit.app.search', { q: 'zzStream' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzStream'; }); }); }, 30000);
   S.got = [];
   let heldStream = '';
-  const opening = JSON.stringify({ call: 'spirit.relay.faceEvents', args: {} });
+  const opening = JSON.stringify({ call: 'spirit.relay.face.events', args: {} });
   S.q = http.request({ host: '127.0.0.1', port: S.S.port, path: '/spirit', method: 'POST', headers: { Host: 'stream.relay.example', Origin: 'https://stream.relay.example', 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(opening), Cookie: 'spirit_face=' + S.LS.sid } }, function (r) {
     r.setEncoding('utf8');
     r.on('data', function (d) { heldStream += d; const parts = heldStream.split('\n'); heldStream = parts.pop(); parts.filter(Boolean).forEach(function (l) { S.got.push(l); }); });
@@ -693,7 +693,7 @@ test.run('when starred, spirit.contact.face on the relay it is called through is
 }, test.limit.quick);
 test.run('the face has its new name on the relay', 0.2, async function () {
   if (!streamUp()) return false;
-  const moved = await until(function () { return page(S.S, 'renamed', 'spirit.relay.faceState', {}).then(function (a) { return a.status === 200; }); }, 8000);
+  const moved = await until(function () { return page(S.S, 'renamed', 'spirit.relay.face.state', {}).then(function (a) { return a.status === 200; }); }, 8000);
   return !!moved || false;
 }, test.limit.quick);
 test.run('the star is taken off at home while the stream is open', 0.2, async function () {
@@ -735,7 +735,7 @@ test.run('the face logs in there', 0.2, async function () {
 }, test.limit.quick);
 test.run('owner.command from that face is refused, because the relay\'s word opens nothing', 0.8, async function () {
   if (!S.L2 || !S.L2.sid) return false;
-  const a = await page(S.O, 'mine', 'spirit.relay.faceCall', { request: JSON.stringify(OWNER) }, S.L2.sid);
+  const a = await page(S.O, 'mine', 'spirit.relay.face.call', { request: JSON.stringify(OWNER) }, S.L2.sid);
   return starRefused(a) || false;
 }, test.limit.quick);
 
@@ -755,7 +755,7 @@ test.run('the relay has made a face this node never asked for, and logged in to 
 function forgedRefused(q) {
   return async function () {
     if (!S.L3 || !S.L3.sid) return false;
-    const a = await page(S.D, 'forged', 'spirit.relay.faceCall', { request: JSON.stringify(q) }, S.L3.sid);
+    const a = await page(S.D, 'forged', 'spirit.relay.face.call', { request: JSON.stringify(q) }, S.L3.sid);
     return (a.status === 403 && !!a.body && a.body.code === 'no-face-here') || false;
   };
 }
@@ -763,7 +763,7 @@ test.run('spirit.card through it is refused with no-face-here', 0.8, forgedRefus
 test.run('a star does not open it, because with no face of mine nothing opens', 0.8, async function () {
   if (!S.L3 || !S.L3.sid) return false;
   const on3 = await home(S.N.base, 'spirit.contact.faceable', { key: S.D.relayKey, faceable: true });
-  const a3 = await page(S.D, 'forged', 'spirit.relay.faceCall', { request: JSON.stringify(JOB) }, S.L3.sid);
+  const a3 = await page(S.D, 'forged', 'spirit.relay.face.call', { request: JSON.stringify(JOB) }, S.L3.sid);
   return (on3.status === 200 && a3.status === 403 && !!a3.body && a3.body.code === 'no-face-here') || false;
 }, test.limit.quick);
 test.run('no job ran through any of this', 0.8, async function () {
@@ -791,13 +791,13 @@ function appsPage(relay, call, args) {
 }
 async function faceOf(N, R) {
   if (!(await join(N, R)) || !(await setFace(N, R, NAME))) return {};
-  await until(function () { return appsPage(R, 'spirit.relay.faceState', {}).then(function (s) { return s.status === 200; }); }, 15000);
+  await until(function () { return appsPage(R, 'spirit.relay.face.state', {}).then(function (s) { return s.status === 200; }); }, 15000);
   const from = R.mailed.length;
-  await appsPage(R, 'spirit.relay.faceLogin', { text: MAIL });
+  await appsPage(R, 'spirit.relay.face.login', { text: MAIL });
   await until(function () { return R.mailed.length > from; }, 5000);
   const token = R.mailed[from] && String(R.mailed[from].text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
   if (!token) return {};
-  const done = await appsPage(R, 'spirit.relay.faceLogin', { text: token });
+  const done = await appsPage(R, 'spirit.relay.face.login', { text: token });
   const sid = ((/spirit_face=([^;]+)/.exec(done.cookie)) || [])[1];
   return sid ? { sid: sid } : {};
 }

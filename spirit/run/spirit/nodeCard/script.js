@@ -141,6 +141,6 @@ module.exports = {
   verify: verify,
   signable: signable,
   read: read,
-  setName: setName,
-  setDescription: setDescription,
+  'set.name': setName,
+  'set.description': setDescription,
 };

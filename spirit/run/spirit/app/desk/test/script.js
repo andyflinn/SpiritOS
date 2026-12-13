@@ -99,8 +99,8 @@ test.run('check.add takes empty words and an empty test', 0.2, function () {
   if (!W.api) return false;
   return (passes('check.add', { id: 'goal/G1.1', kind: 'C', words: '', test: '' })) ? true : false;
 }, test.limit.quick);
-const PRESSES = ['press.go', 'press.go-all', 'press.done', 'press.reopen', 'press.close', 'press.bring-back', 'press.abandon',
-  'press.start-design', 'press.end-design', 'press.design-complete', 'press.make-current'];
+const PRESSES = ['press.go', 'press.go.all', 'press.done', 'press.reopen', 'press.close', 'press.bring.back', 'press.abandon',
+  'press.start.design', 'press.end.design', 'press.design.complete', 'press.make.current'];
 const verbFile = function (v) { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', v + '.json'), 'utf8')); } catch (e) { return null; } };
 test.run('the eleven press verbs are listed, each a verb of its own', 0.8, function () {
   if (!W.api) return false;
@@ -121,7 +121,7 @@ test.run('a goal\'s id passes every press verb, and what is no argument of one',
 }, test.limit.quick);
 test.run('press.start-design takes an empty id, as a start with nothing open sends', 0.4, function () {
   if (!W.api) return false;
-  return ('press.start-design' in W.verbs && passes('press.start-design', { id: '' })) || false;
+  return ('press.start.design' in W.verbs && passes('press.start.design', { id: '' })) || false;
 }, test.limit.quick);
 test.run('the verb press, its file press.json and the type deskPress are gone', 0.8, function () {
   if (!W.api) return false;

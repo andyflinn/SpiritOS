@@ -1000,16 +1000,16 @@ test.run('a result sent with an ms that is a whole number of 0 or more is taken,
 test.run('testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off', 0.6, async function () {
   if (!up()) return false;
   const put = parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited by hand', verified: true, severity: 0.2, ms: 400 })).text);
-  const set = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited by hand', ms: 5000 });
+  const set = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited by hand', ms: 5000 });
   const a = parsed(set.text);
-  const off = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited by hand', ms: 0 });
+  const off = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited by hand', ms: 0 });
   const b = parsed(off.text);
   return (!!put && set.status === 200 && !!a && a.limitMs === 5000 && a.ms === 400 && a.test === 'none is limited by hand' && off.status === 200 && !!b && b.limitMs === 0) || false;
 }, test.limit.quick);
 test.run('the limit set by hand is kept on the test\'s row in the table', 0.6, async function () {
   if (!up()) return false;
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited and kept', verified: true, severity: 0.2, ms: 300 });
-  const set = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited and kept', ms: 2500 });
+  const set = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited and kept', ms: 2500 });
   let d = null;
   try {
     d = db();
@@ -1019,16 +1019,16 @@ test.run('the limit set by hand is kept on the test\'s row in the table', 0.6, a
 }, test.limit.quick);
 test.run('testicle.timeLimit of a test with no current row is refused "no row of that script, suite and title"', 0.4, async function () {
   if (!up()) return false;
-  const r = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none has no such test', ms: 1000 });
+  const r = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none has no such test', ms: 1000 });
   return (r.status >= 400 && /no row of that script, suite and title/.test(r.text)) || false;
 }, test.limit.quick);
 test.run('testicle.timeLimit with an ms that is no count, a fraction or a negative, is refused, and a whole ms is taken', 0.4, async function () {
   if (!up()) return false;
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited badly', verified: true, severity: 0.2, ms: 10 });
-  const good = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited badly', ms: 1500 });
+  const good = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited badly', ms: 1500 });
   if (good.status !== 200) return false;
   for (const ms of [-1, 1.5, 'x']) {
-    const r = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited badly', ms: ms });
+    const r = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited badly', ms: ms });
     if (!(r.status >= 400)) return false;
   }
   return true;
@@ -1038,7 +1038,7 @@ test.run('testicle.timeLimit has the suite run again for that script', 0.6, asyn
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited then run', verified: true, severity: 0.2, ms: 20 });
   const starts = function () { return runlog().filter(function (e) { return e.suite === NONES && e.ev === 'start'; }).length; };
   const before = starts();
-  const r = await ask('testicle.timeLimit', { script: NONE, suite: NONES, test: 'none is limited then run', ms: 3000 });
+  const r = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited then run', ms: 3000 });
   if (r.status !== 200) return false;
   return !!(await until(function () { const row = suiteRow(tables(), NONE, NONES); return Promise.resolve(starts() > before || (!!row && yes(row.test))); }, 8000));
 }, test.limit.slow, { why: 'it waits for a run to start after the press' });
@@ -1136,19 +1136,19 @@ test.run('a row of script.search holds its key and the fields the script list dr
 
 test.run('runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking it off', 0.6, async function () {
   if (!up()) return false;
-  const a = parsed((await ask('runLimit.get', {})).text);
-  const set = await ask('runLimit.set', { runLimit: 600000 });
+  const a = parsed((await ask('run.limit.get', {})).text);
+  const set = await ask('run.limit.set', { runLimit: 600000 });
   const b = parsed(set.text);
-  const c = parsed((await ask('runLimit.get', {})).text);
-  const off = parsed((await ask('runLimit.set', { runLimit: 0 })).text);
+  const c = parsed((await ask('run.limit.get', {})).text);
+  const off = parsed((await ask('run.limit.set', { runLimit: 0 })).text);
   return (!!a && Number.isInteger(a.runLimit) && set.status === 200 && !!b && b.runLimit === 600000 && !!c && c.runLimit === 600000 && !!off && off.runLimit === 0) || false;
 }, test.limit.quick);
 test.run('runLimit.set with a runLimit that is no count is refused', 0.4, async function () {
   if (!up()) return false;
-  const good = await ask('runLimit.set', { runLimit: 5000 });
+  const good = await ask('run.limit.set', { runLimit: 5000 });
   if (good.status !== 200) return false;
-  for (const ms of [-1, 1.5, 'x']) { if (!((await ask('runLimit.set', { runLimit: ms })).status >= 400)) return false; }
-  await ask('runLimit.set', { runLimit: 0 });
+  for (const ms of [-1, 1.5, 'x']) { if (!((await ask('run.limit.set', { runLimit: ms })).status >= 400)) return false; }
+  await ask('run.limit.set', { runLimit: 0 });
   return true;
 }, test.limit.quick);
 
@@ -1235,7 +1235,7 @@ test.run('a run that ends past the whole run\'s limit has the engine tell "runni
   say(NONES, { tests: [{ title: 'none is slow for the alarm', outcome: 'slow', ms: 700 }] });
   const heard = listen();
   await sleep(500);
-  await ask('runLimit.set', { runLimit: 300 });
+  await ask('run.limit.set', { runLimit: 300 });
   await press(NONE, NONES);
   const told = await until(function () { return Promise.resolve(alarmsIn(heard.text).some(function (a) { return /^running everything took \d+ ms, past its limit 300$/.test(a); })); }, 30000);
   await idle(30000);
@@ -1252,7 +1252,7 @@ test.run('while a run goes on past the limit the stream says "and runs on", and 
   await sleep(500);
   const a = alarmsIn(heard.text);
   const first = a.indexOf('');
-  await ask('runLimit.set', { runLimit: 0 });
+  await ask('run.limit.set', { runLimit: 0 });
   heard.stop();
   return (a.length > 0 && first >= 0 && alarmsIn(W2.heard || '').some(function (x) { return /^running everything took \d+ ms and runs on, past its limit 300$/.test(x); })) || false;
 }, test.limit.slow, { why: 'it runs a fake twice and waits for each end' });
@@ -1401,7 +1401,7 @@ test.run('runAll is a verb testicle serves: it is not refused as a verb it has n
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
-  const r = await ask('runAll', {});
+  const r = await ask('run.all', {});
   RA.first = r;
   await idle(60000);
   return r.status === 200 || false;
@@ -1410,7 +1410,7 @@ test.run('runAll marks every suite as needing running: each of the three own sui
   if (!up()) return false;
   await idle(30000);
   const from = runlog().length;
-  await ask('runAll', {});
+  await ask('run.all', {});
   const ran = await until(function () { return Promise.resolve(OWNS.every(function (o) { return starts(from).some(function (l) { return l.suite === o; }); })); }, 60000);
   await idle(60000);
   return !!ran;
@@ -1423,7 +1423,7 @@ test.run('runAll runs the own suites fastest first: the quickest of last time fi
   await idle(30000);
   for (const o of [[NONE, NONES], [BR, BRS], [ND, NDS]]) { await press(o[0], o[1]); await idle(30000); }
   const from = runlog().length;
-  await ask('runAll', {});
+  await ask('run.all', {});
   await until(function () { return Promise.resolve(OWNS.every(function (o) { return starts(from).some(function (l) { return l.suite === o; }); })); }, 60000);
   await idle(60000);
   const order = [];
@@ -1438,7 +1438,7 @@ test.run('runAll asked while a run goes on ends that run\'s process, and the who
   await press(NONE, NONES);
   const on = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NONES; })); }, 20000);
   const pid = on ? starts(from).filter(function (l) { return l.suite === NONES; })[0].pid : 0;
-  await ask('runAll', {});
+  await ask('run.all', {});
   const ended = !!pid && await until(function () { return Promise.resolve(!isPidAlive(pid)); }, 10000);
   const again = await until(function () { return Promise.resolve(starts(from).filter(function (l) { return l.suite === NONES; }).length >= 2); }, 60000);
   await idle(60000);
@@ -1449,7 +1449,7 @@ test.run('a runAll that ends is kept in runAllResults.json among the last runs, 
   await idle(30000);
   say(NONES, { tests: [{ title: 'none answers for the results', outcome: 'green' }] });
   say(BRS, { tests: [{ title: 'browser answers for the results', outcome: 'red' }] });
-  await ask('runAll', {});
+  await ask('run.all', {});
   await idle(60000);
   const all = resultsOf();
   const last = Array.isArray(all) && all.length ? all[all.length - 1] : null;
@@ -1463,7 +1463,7 @@ test.run('runAllResults.json keeps the last ten runs: past ten, the oldest is go
   const seeded = [];
   for (let i = 1; i <= 10; i++) seeded.push({ suites: { run: i, red: 0, green: i }, tests: { run: i, red: 0, green: i }, hangs: 0, crashes: 0, ms: i });
   fs.writeFileSync(path.join(s.run, RALL), JSON.stringify(seeded));
-  await ask('runAll', {});
+  await ask('run.all', {});
   await idle(60000);
   const all = resultsOf();
   const kept = Array.isArray(all) ? all.filter(function (r) { return r && r.tests && r.tests.run >= 1 && r.tests.run <= 10 && r.ms <= 10; }).length : -1;
@@ -1501,7 +1501,7 @@ test.run('scriptJson.clear.json sits beside runAll.json in testicle\'s folder, n
 test.run('testicle declares scriptJson.clear among its verbs, beside runAll', 0.4, function () {
   let m = null; try { m = require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { m = null; }
   const names = !m ? [] : Array.isArray(m.verbs) ? m.verbs : Object.keys(m.verbs || {});
-  return (names.indexOf('scriptJson.clear') !== -1 && names.indexOf('runAll') !== -1) || false;
+  return (names.indexOf('script.json.clear') !== -1 && names.indexOf('run.all') !== -1) || false;
 }, test.limit.quick);
 const CLEARED = T + 'test/script.json', CLEAREDBR = T + 'browser/test/script.json';
 const planted = function (rel) { try { return JSON.parse(fs.readFileSync(abs(rel), 'utf8')); } catch (e) { return undefined; } };
@@ -1512,7 +1512,7 @@ test.run('scriptJson.clear keeps the spec root of every test/script.json and dro
   await idle(30000);
   put(CLEARED, JSON.stringify({ spec: { segment: 'zz', title: 'zz spec', paragraph: 'kept' }, fact: { exposed: ['spirit.fs.loadFile'] }, cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: [] }, gaps: { documentationJudged: { hash: 'old' } }, other: 'zz' }));
   put(CLEAREDBR, JSON.stringify({ fact: { exposed: ['zz'] }, cognitive: { job: 'j' } }));
-  const r = await ask('scriptJson.clear', {});
+  const r = await ask('script.json.clear', {});
   cleared = r;
   return (r.status === 200 && JSON.stringify(planted(CLEARED)) === JSON.stringify({ spec: { segment: 'zz', title: 'zz spec', paragraph: 'kept' } }) && !fs.existsSync(abs(CLEAREDBR))) || false;
 }, test.limit.slow, { why: 'it waits for a quiet testicle and clears' });
@@ -1528,7 +1528,7 @@ test.run('scriptJson.clear flags no suite and owes no classification: the script
   await idle(60000);
   const before = tables();
   const from = runlog().length;
-  const r = await ask('scriptJson.clear', {});
+  const r = await ask('script.json.clear', {});
   await sleep(12000);
   const after = tables();
   const rows = function (t) { return JSON.stringify([t.script.map(function (x) { return [x.name, x.hash, x.reClassify]; }), t.suite.map(function (x) { return [x.script, x.suite, x.test]; })]); };
@@ -1546,7 +1546,7 @@ test.run('scriptJson.clear leaves a classification run in flight as it is: that 
   const began = await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000);
   if (!began) { say(CLS, {}); return false; }
   const k = startOf(CLS, from)[0];
-  const cl = await ask('scriptJson.clear', {});
+  const cl = await ask('script.json.clear', {});
   const ended = await until(function () { return Promise.resolve(!!endOf(k)); }, 20000);
   const e = endOf(k);
   const kept = !!(await until(function () { const r = scriptRow(tables(), BR); return Promise.resolve(!!r && !yes(r.reClassify)); }, 15000));

@@ -31,9 +31,9 @@ the same day as the nodes (no backward compatibility before alpha).
   asked with `/?<token>`, the page at `/` serves face.html and sets no login cookie. The token is pasted into the Log in field only.
 - **Only the face's own page posts to its /face/ routes** (goal/G41.30, the review, RC2: *"on every /face/* POST, require
   Origin equal to the face's own host, require the session's name to match faceAt(host).name, and require Content-Type:
-  application/json"*; Andy: *"yes."*). On a scratch relay with two faces, present and logged in: `spirit.relay.faceCall` (the
+  application/json"*; Andy: *"yes."*). On a scratch relay with two faces, present and logged in: `spirit.relay.face.call` (the
   old `/face/call`) with an Origin of another face, with no Origin, as text/plain, or with another member's session is
-  refused, a 4xx, and no face event reaches any node. `spirit.relay.faceState` (of the old `/face/api`) with an Origin of
+  refused, a 4xx, and no face event reaches any node. `spirit.relay.face.state` (of the old `/face/api`) with an Origin of
   another face is refused too. The face's own page, its Origin and json, still reaches both.
 
 ## What its test must try to break
@@ -61,11 +61,11 @@ dammit!"*
   20, each followed by a plain request.
 - **Raw requests at every door** (*"an attacker trying to crash our servers will throw ANYTHING at the api. Imitate that
   attacker!"*), over a bare socket, at POST /spirit (goal/G49.25): as the args of `spirit.relay.post` and `spirit.relay.reply`,
-  written around as they are, and as the raw body of the uploads `spirit.relay.faceAnswer` and `spirit.relay.faceFeed`, named
+  written around as they are, and as the raw body of the uploads `spirit.relay.face.answer` and `spirit.relay.face.feed`, named
   in `X-Spirit-Call`: bodies that are not JSON, JSON that is no object, deeply nested, `__proto__` and
   `constructor` keys, invalid UTF-8, wrong field types, no or a forged signature, signed texts that are not JSON, huge, or
   hold a NUL, no or a wrong Content-Type, a body cut off, one past `BODY_MAX`, a Content-Length past what is sent; the
-  face's verbs under a face's host (`spirit.relay.faceLogin`, `faceCall`, `faceEvents`) and `/face/allowed`; `/face/file`,
+  face's verbs under a face's host (`spirit.relay.face.login`, `face.call`, `face.events`) and `/face/allowed`; `/face/file`,
   gone with faceFile, answers 404; the members' stream, `spirit.relay.stream`, with garbage signatures and keys; a request line that is not HTTP, a header with no colon.
 - **Malformed paths**, GET and POST, at the relay's host and at a face's: climbing, encoded, doubled slashes, very long,
   bad percent-encoding, and NUL bytes last.
@@ -77,7 +77,7 @@ dammit!"*
 
 - **One header must not crash the relay** (goal/G41.30, the review, RH3: *"clamp the status to an integer from 100 to 599
   (else 502), and wrap faceAnswer and faceFeed in try/catch"*; Andy: *"yes."*). On a scratch relay with a face, a member
-  answers his own face's call, signed, as `spirit.relay.faceAnswer` (its name, id and signature in headers), with `x-spirit-status` 99, 1000, abc, -1, 0, 600 and 1.5: the relay goes on, and the
+  answers his own face's call, signed, as `spirit.relay.face.answer` (its name, id and signature in headers), with `x-spirit-status` 99, 1000, abc, -1, 0, 600 and 1.5: the relay goes on, and the
   viewer gets 502. A bad `x-spirit-type` leaves it running too. A good status, 201, still reaches the viewer as it is.
 
 ### What its test must try to break
@@ -100,8 +100,8 @@ hint signature beside it is refused as a bad request (400).
 
 The box: *"a packet with a faked signature is refused by the relay with a refusal, not merely that the relay does not
 crash."* A post claiming to be from the relay's own owner, with a real signature by that owner over another text, is answered
-with a 4xx by `spirit.relay.post`, the card ask `spirit.relay.card`, `spirit.relay.reply`, `spirit.relay.faceAnswer` and
-`spirit.relay.faceFeed` (the uploads with the claim in their headers); each call otherwise whole, so the refusal is never the
+with a 4xx by `spirit.relay.post`, the card ask `spirit.relay.card`, `spirit.relay.reply`, `spirit.relay.face.answer` and
+`spirit.relay.face.feed` (the uploads with the claim in their headers); each call otherwise whole, so the refusal is never the
 branch's argument check.
 
 ## One roll: the member roll into the contact roll (goal/G49.43)

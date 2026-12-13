@@ -900,7 +900,7 @@ function createPeerPost(opts) {
       return {
         relayPublicKey: card.publicKey,
         relaySealKey: card.sealKey,
-        relayLabel: label,
+        'relay.label': label,
         ownerKey: card.owner,
         ownerLabel: String(said.ownerLabel || ''),
         payloadMax: typeof said.payloadMax === 'number' ? said.payloadMax : undefined,
@@ -977,7 +977,7 @@ function createPeerPost(opts) {
       try { serverScript.ensureFirstRun(rootDir, { kind: 'node' }); } catch (e) {  }
       var card = nodeCard.describe(rootDir);
       var call = code
-        ? { call: 'spirit.relay.joinConfirm', args: { code: String(code), card: card } }
+        ? { call: 'spirit.relay.join.confirm', args: { code: String(code), card: card } }
         : { call: 'spirit.relay.join', args: { email: String(email || ''), url: String(link || ''), card: card } };
       var wrapped = seal.seal(key.relaySealKey, mine.publicKey, key.relayPublicKey, JSON.stringify(call));
       if (!wrapped) throw new Error('that relay\'s cipher key cannot be used');

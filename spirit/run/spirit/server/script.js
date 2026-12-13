@@ -1161,11 +1161,11 @@ catch (e) {
       const d = b && b.debug;
       return { ok: true, debug: spirit.debugLog(d && typeof d.on === 'boolean' ? d.on : undefined) };
     }) },
-    'setName': { handler: function (rq, rs) { hub.handleNodeName(rq, rs, readJsonBody); } },
-    'setDescription': { handler: function (rq, rs) {
+    'set.name': { handler: function (rq, rs) { hub.handleNodeName(rq, rs, readJsonBody); } },
+    'set.description': { handler: function (rq, rs) {
       hub.handleNodeDescription(rq, rs, readJsonBody);
     } },
-    'rotateCipher': { handler: function (rq, rs) {
+    'rotate.cipher': { handler: function (rq, rs) {
       readJsonBody(rq).then(function () {
         const said = nodeCard.rotate(ROOT_DIR);
         let relays = 0;
@@ -1404,7 +1404,7 @@ relayAuth.nameIdentity(ROOT_DIR, 'relay');
 try { module.exports.ensureFirstRun(ROOT_DIR, { kind: 'relay' }); }
 catch (e) {  }
 
-const UPLOADS = ['spirit.relay.faceAnswer', 'spirit.relay.faceFeed'];
+const UPLOADS = ['spirit.relay.face.answer', 'spirit.relay.face.feed'];
 const relayVerbs = Object.create(null);
 const relayNode = { relay: relay, readJsonBody: readJsonBody, clientKeyFor: common.clientKeyFor, nodeRefusal: nodeRefusal, spiritErrors: spiritErrors, streamSink: streamSink, FULL_RETRY_S: FULL_RETRY_S };
 function mount(name, verbs) { Object.keys(verbs || {}).forEach(function (v) { relayVerbs[name + '.' + v] = verbs[v].handler; }); }

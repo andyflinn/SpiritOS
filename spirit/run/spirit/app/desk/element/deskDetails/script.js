@@ -68,7 +68,7 @@ function ddWrite(verb, args) {
     return false;
   });
 }
-function ddPress(what) { return ddWrite('press.' + what, { id: ddId }); }
+function ddPress(what) { return ddWrite('press.' + String(what).replace(/-/g, '.'), { id: ddId }); }
 
 var ddParts = Promise.resolve(typeof spirit !== 'undefined' && spirit.requireScript
   ? Promise.all([keepAnswer('spirit/element/armingButton/script.js'), keepAnswer('spirit/element/fieldInput/script.js')]) : null);

@@ -29,7 +29,7 @@ const TABLE_VERBS = Object.keys(SHAPES);
 const LAB_SLOT = 'id state holder port folder since';
 const LAB = { 'lab.hand': ['files', LAB_SLOT], 'lab.restart': ['id', LAB_SLOT], 'lab.give': ['id', LAB_SLOT] };
 const LAB_VERBS = Object.keys(LAB);
-const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['testicle.timeLimit', 'runLimit.get', 'runLimit.set', 'red', 'run', 'runAll', 'scriptJson.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences']);
+const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences']);
 const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 

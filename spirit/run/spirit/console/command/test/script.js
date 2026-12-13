@@ -203,13 +203,13 @@ test.run('at the root, "card" executes spirit.card and shows its answer as JSON.
 }, test.limit.slow, { why: 'it runs console.js twice and calls the node' });
 test.run('a value with a space, put in double quotes, arrives whole: setDescription description="said in four words"', 0.4, async function () {
   if (!up() || at() !== '') return false;
-  const p = await run(['setDescription', 'description="said in four words"']);
+  const p = await run(['set.description', 'description="said in four words"']);
   const card = await call('spirit.card');
   return (!!answered(p) && card.status === 200 && card.body.description === 'said in four words') || false;
 }, test.limit.slow, { why: 'it runs console.js and calls the node' });
 test.run('a double quote typed \\" inside a quoted value arrives as one: setDescription description="a \\"quoted\\" word"', 0.4, async function () {
   if (!up() || at() !== '') return false;
-  const p = await run(['setDescription', 'description="a \\"quoted\\" word"']);
+  const p = await run(['set.description', 'description="a \\"quoted\\" word"']);
   const card = await call('spirit.card');
   return (!!answered(p) && card.status === 200 && card.body.description === 'a "quoted" word') || false;
 }, test.limit.slow, { why: 'it runs console.js and calls the node' });

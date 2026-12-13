@@ -271,7 +271,7 @@ test.run('a goal pushed whole sends its seven rows several to a post, not one po
   if (!W.up) return false;
   const node = W.node;
   const before = node.posts.length;
-  await call('press.make-current', { id: OTHER.id }, ANDY);
+  await call('press.make.current', { id: OTHER.id }, ANDY);
   const wholeRows = function (p) {
     const rows = entriesOf(p.got).map(function (e) { return e && e.row ? e.row : e; });
     return rows.filter(function (r) { return r && r.verb === 'goal.whole' && r.item && String(r.item.id).indexOf(OTHER.id) === 0; }).length;
@@ -296,8 +296,8 @@ test.run('a goal made current is published as one current row naming it, to his 
 }, test.limit.quick);
 test.run('the goal leaves design mode', 0.2, async function () {
   if (!W.up) return false;
-  await call('press.make-current', { id: GOAL.id }, ANDY);
-  const ended = await call('press.end-design', { id: GOAL.id }, ANDY);
+  await call('press.make.current', { id: GOAL.id }, ANDY);
+  const ended = await call('press.end.design', { id: GOAL.id }, ANDY);
   return !!ended.change || false;
 }, test.limit.quick);
 
@@ -396,7 +396,7 @@ test.run('the first search holds the current goal and all its 25 open items', 0.
 }, test.limit.quick);
 test.run('the goal\'s row carries the design state, as item.get says it', 0.2, async function () {
   if (!W.askS) return false;
-  await W.askS('press.start-design', { id: LIST_GOAL.id }, ANDY);
+  await W.askS('press.start.design', { id: LIST_GOAL.id }, ANDY);
   const goalRow = (await search(W.askS)).rows.filter(function (r) { return r.id === LIST_GOAL.id; })[0] || {};
   const whole = JSON.parse((await W.askS('item.get', { id: LIST_GOAL.id }, ANDY)).item || '{}');
   return ('design' in goalRow && goalRow.design === whole.design) || false;
@@ -420,7 +420,7 @@ test.run('a desk of its own starts for the include closed filter', 0.2, async fu
 }, test.limit.slow, { why: 'it starts a desk server' });
 test.run('with the 40 oldest items closed, a search without the filter shows only the 5 open ones', 0.2, async function () {
   if (!W.askM) return false;
-  await W.askM('press.end-design', { id: MIX_GOAL.id }, ANDY);
+  await W.askM('press.end.design', { id: MIX_GOAL.id }, ANDY);
   for (const id of CLOSED) await W.askM('press.close', { id: id }, ANDY);
   const without = await searchM({ includeClosed: false });
   return (without.filter(function (k) { return CLOSED.indexOf(k) !== -1; }).length === 0 && OPEN.every(function (k) { return without.indexOf(k) !== -1; })) || false;
@@ -443,7 +443,7 @@ const PG = { id: 'goal/G600', title: 'Presses' };
 const PI = ['goal/G600.1', 'goal/G600.2', 'goal/G600.3', 'goal/G600.4', 'goal/G600.5'];
 const PO = { id: 'goal/G700', title: 'Current at start' };
 const OWNERS = ['go', 'go-all', 'done', 'reopen', 'close', 'abandon', 'start-design', 'end-design', 'make-current'];
-const pressed = function (what, id, caller) { return W.askP('press.' + what, { id: id }, caller || ANDY); };
+const pressed = function (what, id, caller) { return W.askP('press.' + what.replace(/-/g, '.'), { id: id }, caller || ANDY); };
 const factsP = async function (id) { const r = await W.askP('item.get', { id: id }, ANDY); try { return JSON.parse(r.item); } catch (e) { return {}; } };
 const took = function (r) { return !!r && typeof r.change === 'number' && r.ok !== false; };
 const refusedWith = function (r, code) { return !!r && !r.change && String(r.code || '').indexOf(code) !== -1; };
@@ -537,7 +537,7 @@ test.run('press.abandon takes the goal off the search, closed ones included', 0.
 test.run('press.start-design with an empty id, on a desk with nothing open, starts a new goal in design', 0.4, async function () {
   const ask = await startDesk('dn', {}, []);
   if (!ask) return false;
-  const r = await ask('press.start-design', { id: '' }, ANDY);
+  const r = await ask('press.start.design', { id: '' }, ANDY);
   if (!took(r)) return false;
   const found = await ask('items.search', { text: '', currentGoalOnly: false, goalsOnly: true, includeClosed: false }, ANDY);
   if (!found.items || found.items.length !== 1) return false;

@@ -572,7 +572,7 @@ test.run('in node, every name on the spirit instance but its places has an upper
   return o.keys.length > 0 && trunkWords(o.keys, o.verbs).length === 0;
 }, test.limit.quick);
 const NODE_HELPERS = ['requireScript', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'eventStream', 'nodeFacts'];
-const PAGE_HELPERS = ['requireScript', 'readyPromise', 'startPage', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'faceLogin'];
+const PAGE_HELPERS = ['requireScript', 'readyPromise', 'startPage', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'face.login'];
 test.run('in node, the nine helpers stand under their accepted names', 0.2, function () {
   const o = O(); if (!o || !o.keys) return false;
   return NODE_HELPERS.every(function (k) { return o.keys.indexOf(k) >= 0; });
@@ -1049,7 +1049,7 @@ test.run('a scratch node comes up with a headless page on it', 0.2, async functi
   if (!L.node.up || !L.page || L.page.error) { L.page = null; return false; }
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
-const SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe'];
+const SPIRIT_VERB_NAMES = ['card', 'debug', 'set.name', 'set.description', 'rotate.cipher', 'publish', 'subscribe'];
 const requestFile = function (name) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8')).request; } catch (e) { return undefined; } };
 test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debug, setName, setDescription, rotateCipher, publish and subscribe, each argument said as its verb file says it', 0.2, function () {
   const v = s.verbs;
@@ -1313,13 +1313,13 @@ async function faceOf(N, R) {
   let f = null;
   for (let i = 0; i < 10; i++) { f = await homeCall(N.base, 'spirit.contact.face', { key: key, name: NAME }); if (f.status === 200) break; await sleep(2000); }
   if (!f || f.status !== 200) return {};
-  await until(function () { return atFace(R, 'POST', '/spirit', { call: 'spirit.relay.faceState', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
+  await until(function () { return atFace(R, 'POST', '/spirit', { call: 'spirit.relay.face.state', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
   const from = R.mailed.length;
-  await atFace(R, 'POST', '/spirit', { call: 'spirit.relay.faceLogin', args: { text: MAIL } });
+  await atFace(R, 'POST', '/spirit', { call: 'spirit.relay.face.login', args: { text: MAIL } });
   await until(function () { return R.mailed.length > from; }, 5000);
   const token = R.mailed[from] && String(R.mailed[from].text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
   if (!token) return {};
-  const done = await atFace(R, 'POST', '/spirit', { call: 'spirit.relay.faceLogin', args: { text: token } });
+  const done = await atFace(R, 'POST', '/spirit', { call: 'spirit.relay.face.login', args: { text: token } });
   const sid = ((/spirit_face=([^;]+)/.exec(done.cookie)) || [])[1];
   return sid ? { sid: sid } : {};
 }
@@ -1413,7 +1413,7 @@ test.run('logged out by spirit.faceLogin.logout, the page shows the one field ag
 }, test.limit.slow, { why: 'it logs out, reloads the page and waits 3 s' });
 test.run('after the logout the relay holds the login no more', 0.8, async function () {
   if (!FL.loggedOut) return false;
-  const st = await atFace(FL.R, 'POST', '/spirit', { call: 'spirit.relay.faceState', args: {} }, FL.F.sid);
+  const st = await atFace(FL.R, 'POST', '/spirit', { call: 'spirit.relay.face.state', args: {} }, FL.F.sid);
   return (st.status === 200 && !/"loggedIn":\s*true/.test(st.text)) || false;
 }, test.limit.quick);
 
@@ -1926,9 +1926,9 @@ test.run('net fetch\'s headers are a textMap, optional', 0.2, function () { retu
 test.run('provider add\'s and set\'s secrets are a textMap, optional', 0.2, function () {
   return ['provider/add.json', 'provider/set.json'].every(function (f) { return /^spirit\/type\/object\/textMap\/script\.js\??$/.test(String(fieldOf(f, 'request', 'secrets'))); }) || false;
 }, test.limit.quick);
-test.run('job.run\'s values are a textMap and its callback.call a verbName, in the verb file', 0.2, function () {
+test.run('job.run\'s values are a textMap and its callback.call a route, in the verb file', 0.2, function () {
   const rq = (sweepFile('app/agent/job.run.json') || { j: {} }).j.request || {};
-  return (rq.values === TEXTMAP && !!rq.callback && rq.callback.call === 'spirit/type/string/verbName/script.js') || false;
+  return (rq.values === TEXTMAP && !!rq.callback && rq.callback.call === 'spirit/type/string/route/script.js') || false;
 }, test.limit.quick);
 test.run('chat line.receive\'s and line.write\'s re are a type, optional, whose members are writer and seq', 0.2, function () {
   return ['app/chat/line.receive.json', 'app/chat/line.write.json'].every(function (f) {

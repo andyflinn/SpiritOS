@@ -95,7 +95,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       ANSWER['spirit/element/fieldInput/script.js'].attach(limitInput, 'spirit/type/number/count/script.js');
       function limit() {
         said('');
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['testicle.timeLimit']({ script: script, suite: suite, test: test, ms: Number(limitInput.value) }))
+        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['testicle.time.limit']({ script: script, suite: suite, test: test, ms: Number(limitInput.value) }))
           .then(function () { if (!gone) ask(); }, function (e) { if (!gone) said((e && e.message) || String(e)); });
       }
       function rename() {

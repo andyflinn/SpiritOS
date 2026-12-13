@@ -26,7 +26,7 @@ the arming deskDetails.js hand-rolled.
   `ddDisarm`, `armedClose`, `armedAll`).
 - **Each two-press button is an armingButton handed the app's api**, saying today's armed wording; its first press
   writes nothing, its second writes as before:
-  - Go all → `Go all: sure?`, then `press.go-all`;
+  - Go all → `Go all: sure?`, then `press.go.all`;
   - Delete → `Delete: sure?`, then `item.delete`; Abandon → `Sure? Abandon the goal`, then `press.abandon`;
   - an early Close → `are you sure? N open` on a goal with N items open, `Close: sure?` on an open item, then `press.close`;
 
@@ -59,7 +59,7 @@ first displayed."
 - **A red Q's remove** (the red Qs panel, `data-qclear`) is an armingButton: the first press arms it and sends nothing,
   the second sends his clear (`chat.add` with `<Q>: clear`).
 - **Start design and End design** in the details panel (`dd-start-design`, `dd-end-design`) are armingButtons: the
-  first press arms, the second sends `press.start-design` / `press.end-design`, each with the id alone (goal/G49.50: one
+  first press arms, the second sends `press.start.design` / `press.end.design`, each with the id alone (goal/G49.50: one
   verb per press).
 - **Rename** opens its field (`dd-name`) holding the current title of the goal or item; Save sends the title as edited.
 - **The chat keeps what it shows** (Andy: "in ALL the chats, new lines are no added, THE WHOLE FUCKING THING IS

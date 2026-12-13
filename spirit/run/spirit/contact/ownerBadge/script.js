@@ -139,7 +139,7 @@ function probe(rootDir, request, myKey) {
             owner: (said && said.ownerLabel) || '',
             ownerKey: (said && said.ownerKey) || '',
             relayKey: (said && said.relayPublicKey) || '',
-            relayLabel: (said && said.relayLabel) || '',
+            'relay.label': (said && said.relayLabel) || '',
             myLabel: relayKeys ? relayKeys.seatLabel(rootDir, relay.url) : '',
           };
           badge.claimedLabel = relayKeys ? relayKeys.seatLabel(rootDir, relay.url) : '';

@@ -16,7 +16,7 @@ test"* (goal/G47.1, box v72). Run in process on scratch homes, each with its own
 - `cardFrom` (Andy: *"nodeCard.cardFrom we're building towards right now."*): signs an identity in hand; no private
   key, empty.
 - `read`: name, description, publicKey, and the description cap from fieldRules.
-- `setName`: normalized and stored; 400 for empty, invisible, too long, the name kept. `setDescription`: answers what
+- `set.name`: normalized and stored; 400 for empty, invisible, too long, the name kept. `set.description`: answers what
   was stored; empty and too long refused 400, the stored one kept, never cut (goal/G47.4, box v52).
 - `rotate` (Andy: *"rotation is a crisis.measure"*): a new seal pair, the old private key gone, the identity key kept,
   the card strictly newer than any handed out, a never-counted node too.

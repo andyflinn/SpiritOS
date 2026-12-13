@@ -258,7 +258,7 @@ function deskRowIdsOf(obj) {
 }
 function deskGoalOf(row) { return row.goal === '' ? String(row.id) : String(row.goal); }
 function deskPress(id, what) {
-  return deskAsk('press.' + what, { id: id }).then(function () {  },
+  return deskAsk('press.' + String(what).replace(/-/g, '.'), { id: id }).then(function () {  },
     function (e) { deskError = 'Not pressed: ' + ((e && e.message) || e); deskDraw(); });
 }
 

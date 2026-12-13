@@ -20,7 +20,7 @@ and the desk-owner mark went with them, and the seeded items carry no blocks.
   not offered is refused not-offered; each of Andy's nine (go, go-all, done, reopen, close, abandon, start-design,
   end-design, make-current) is refused a member as not-owner; bring-back and design-complete are a member's too; each of
   the eleven does what its press did; what `press.go` publishes still says verb `press`, what `go`; and
-  `press.start-design` with an empty id, on a desk with nothing open, starts a new goal in design.
+  `press.start.design` with an empty id, on a desk with nothing open, starts a new goal in design.
 - **The plunger** (goal/G49; Andy: *"put the plunger back ... which will add an item with <Title> blocking the
   goal/item it was created from."*): `item.add` with `blocks` makes an item of that title whose facts name the item it
   blocks.

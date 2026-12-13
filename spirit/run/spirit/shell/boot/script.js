@@ -135,7 +135,7 @@
         if (here) args.here = true;
         here = false;
         return fetch('/spirit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: signal,
-          body: JSON.stringify({ call: 'spirit.relay.faceEvents', args: args }) });
+          body: JSON.stringify({ call: 'spirit.relay.face.events', args: args }) });
       },
       unit: line,
       onDown: function () { if (!streamStopped) setConnected(false); },

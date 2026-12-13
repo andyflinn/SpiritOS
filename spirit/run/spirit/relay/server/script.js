@@ -1,8 +1,8 @@
 'use strict';
 require('../../script.js');
 
-const OWN = ['card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'];
-const MEMBER = ['card', 'face', 'removePeer', 'rename', 'search', 'post', 'reply', 'stream', 'faceAnswer', 'faceFeed'];
+const OWN = ['card', 'claim', 'join', 'join.confirm', 'face', 'search', 'rename', 'remove.peer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relay.label'];
+const MEMBER = ['card', 'face', 'remove.peer', 'rename', 'search', 'post', 'reply', 'stream', 'face.answer', 'face.feed'];
 
 function verbs(node) {
   if (!spirit.IS_RELAY) return {};
@@ -124,10 +124,10 @@ function verbs(node) {
         req.on('error', teardown);
       }).catch(function () { badBody(res); });
     } },
-    'faceAnswer': { handler: upload(true) },
-    'faceFeed': { handler: upload(false) },
-    'faceCall': { handler: function (req, res) { faceAsk(req, res, function (a) { return typeof a.request === 'string' ? a.request : ''; }); } },
-    'faceEvents': { handler: function (req, res) {
+    'face.answer': { handler: upload(true) },
+    'face.feed': { handler: upload(false) },
+    'face.call': { handler: function (req, res) { faceAsk(req, res, function (a) { return typeof a.request === 'string' ? a.request : ''; }); } },
+    'face.events': { handler: function (req, res) {
       const at = faceOf(req, res);
       if (!at) return;
       readJsonBody(req).then(function (b) {
@@ -137,13 +137,13 @@ function verbs(node) {
         if (!said.ok) res.end(JSON.stringify({ type: 'refused', status: said.status, code: said.code || '', error: said.error }) + '\n');
       }).catch(function () { badBody(res); });
     } },
-    'faceState': { handler: function (req, res) {
+    'face.state': { handler: function (req, res) {
       const at = faceOf(req, res);
       if (!at) return;
       const s = relay.faceSession(faceCookie(req));
       json(res, 200, { ok: true, face: at.name, loggedIn: !!(s.ok && s.name === at.name) });
     } },
-    'faceLogin': { handler: function (req, res) {
+    'face.login': { handler: function (req, res) {
       const at = faceOf(req, res);
       if (!at) return;
       readJsonBody(req).then(function (b) {
@@ -152,7 +152,7 @@ function verbs(node) {
         json(res, 200, { ok: true, loggedIn: !!said.loggedIn });
       }).catch(function () { json(res, 400, { ok: false, error: 'the body is not json' }); });
     } },
-    'faceLogout': { handler: function (req, res) {
+    'face.logout': { handler: function (req, res) {
       const at = faceOf(req, res);
       if (!at) return;
       relay.faceLogout(faceCookie(req));

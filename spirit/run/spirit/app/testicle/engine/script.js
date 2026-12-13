@@ -1030,14 +1030,14 @@ function startRunAll() {
   front.length = 0;
   queue.forEach(function (q) { front.push({ resume: q.resume === true, script: q.script, suite: q.suite, title: '' }); });
   runAllNow = { started: now, rows: rows };
-  if (job) stopJob(job, 'runAll', true);
+  if (job) stopJob(job, 'run.all', true);
   if (!job && !quiet) nextJob();
 }
 function runAll() {
   pairs().then(function (P) {
     const missing = Object.keys(P.byFile).filter(function (rel) { const row = scripts.get(rel); return inScope(rel) && there(rel) && (!row || row.deleted); });
     if (missing.length) apply(missing, P);
-  }, function () {  }).then(startRunAll).then(null, function (e) { logError('runAll', e); });
+  }, function () {  }).then(startRunAll).then(null, function (e) { logError('run.all', e); });
   return { started: true };
 }
 function timeLimit(a) {

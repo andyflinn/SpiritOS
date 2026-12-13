@@ -24,9 +24,9 @@ appServer.serve({
   }),
   'testicle.result': verb(function (a) { return engine.testSet(a); }),
   'testicle.rename': verb(function (a) { return engine.testTitle(a); }),
-  'testicle.timeLimit': verb(function (a) { return engine.timeLimit(a); }),
-  'runLimit.get': verb(function () { return engine.runLimitGet(); }),
-  'runLimit.set': verb(function (a) { return engine.runLimitSet(a); }),
+  'testicle.time.limit': verb(function (a) { return engine.timeLimit(a); }),
+  'run.limit.get': verb(function () { return engine.runLimitGet(); }),
+  'run.limit.set': verb(function (a) { return engine.runLimitSet(a); }),
   red: verb(function () { return engine.redVerb(); }),
   'testicle.hold': { accepts: anObject, handler: function (a, caller) { return engine.hold(a, caller); } },
   run: {
@@ -38,11 +38,11 @@ appServer.serve({
   'lab.hand': { accepts: anObject, handler: function (a, caller) { return lab.hand(a, caller); } },
   'lab.restart': verb(function (a) { return lab.restart(a); }),
   'lab.give': verb(function (a) { return lab.give(a); }),
-  'scriptJson.clear': {
+  'script.json.clear': {
     accepts: anObject,
     handler: function () { return engine.clearScriptJson(); },
   },
-  runAll: {
+  'run.all': {
     accepts: anObject,
     handler: function () { return engine.runAll(); },
   },

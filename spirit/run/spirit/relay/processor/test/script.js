@@ -192,7 +192,7 @@ const F = { R: null, M: null, opened: [], face: null, one: null, two: null, agai
 function openFace() {
   return new Promise(function (resolve) {
     const f = { lines: [], ended: false, status: 0 };
-    const body = JSON.stringify({ call: 'spirit.relay.faceEvents', args: {} });
+    const body = JSON.stringify({ call: 'spirit.relay.face.events', args: {} });
     const req = http.request({ host: '127.0.0.1', port: F.R.port, path: '/spirit', method: 'POST', headers: { host: F.M.host, origin: 'https://' + F.M.host, 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), cookie: 'spirit_face=' + F.M.sid } }, function (res) {
       f.status = res.statusCode;
       res.setEncoding('utf8');
@@ -210,7 +210,7 @@ function openFace() {
 function feed() {
   const R = F.R; const M = F.M;
   const req = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST',
-    headers: { 'x-spirit-call': 'spirit.relay.faceFeed', 'x-spirit-from': M.publicKey, 'x-spirit-sig': R.auth.sign(M.privateKey, R.auth.faceMessage(M.publicKey, R.relayKey, 'stream')), 'transfer-encoding': 'chunked' } });
+    headers: { 'x-spirit-call': 'spirit.relay.face.feed', 'x-spirit-from': M.publicKey, 'x-spirit-sig': R.auth.sign(M.privateKey, R.auth.faceMessage(M.publicKey, R.relayKey, 'stream')), 'transfer-encoding': 'chunked' } });
   req.on('error', function () {  });
   req.flushHeaders();
   return req;

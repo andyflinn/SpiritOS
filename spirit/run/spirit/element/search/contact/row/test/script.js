@@ -359,13 +359,13 @@ async function faceOf(N, R) {
   let f = null;
   for (let i = 0; i < 10; i++) { f = await home(N.base, 'spirit.contact.face', { key: key, name: NAME }); if (f.status === 200) break; await sleep(2000); }
   if (!f || f.status !== 200) return {};
-  await until(function () { return page(R, '/spirit', { call: 'spirit.relay.faceState', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
+  await until(function () { return page(R, '/spirit', { call: 'spirit.relay.face.state', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
   const from = R.mailed.length;
-  await page(R, '/spirit', { call: 'spirit.relay.faceLogin', args: { text: MAIL } });
+  await page(R, '/spirit', { call: 'spirit.relay.face.login', args: { text: MAIL } });
   await until(function () { return R.mailed.length > from; }, 5000);
   const token = R.mailed[from] && String(R.mailed[from].text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
   if (!token) return {};
-  const done = await page(R, '/spirit', { call: 'spirit.relay.faceLogin', args: { text: token } });
+  const done = await page(R, '/spirit', { call: 'spirit.relay.face.login', args: { text: token } });
   const sid = ((/spirit_face=([^;]+)/.exec(done.cookie)) || [])[1];
   return sid ? { sid: sid } : {};
 }

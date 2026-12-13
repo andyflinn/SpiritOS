@@ -81,7 +81,7 @@ function createFaceHome(opts) {
       writeHead: function (status, headers) {
         const h = headers || {};
         req = upload(url, '/spirit', Object.assign(signed(url, id), {
-          'x-spirit-call': 'spirit.relay.faceAnswer',
+          'x-spirit-call': 'spirit.relay.face.answer',
           'x-spirit-id': id,
           'x-spirit-status': String(status || 200),
           'x-spirit-type': String(h['Content-Type'] || h['content-type'] || 'application/octet-stream'),
@@ -299,7 +299,7 @@ function createFaceHome(opts) {
     close(url);
     if (!faceIsHere(url)) { say('face: ' + url + ' asked for a stream, and this node set no face there'); return; }
     if (!faceIsOwned(url)) { say('face: ' + url + ' asked for a stream, and that relay has no star: refused'); return; }
-    const req = upload(url, '/spirit', Object.assign(signed(url, 'stream'), { 'x-spirit-call': 'spirit.relay.faceFeed' }));
+    const req = upload(url, '/spirit', Object.assign(signed(url, 'stream'), { 'x-spirit-call': 'spirit.relay.face.feed' }));
     if (!req) return;
     const key = String(k || '');
     const me = key ? o.identity() : null;

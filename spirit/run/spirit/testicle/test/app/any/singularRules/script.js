@@ -51,7 +51,7 @@ function rule0() {
     return verbsOf('spirit/job/script.js', ['search', 'get', 'create', 'cancel', 'delete']);
   }, test.limit.quick);
   test.run('spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rotateCipher, branch and verb', 0.4, function () {
-    return verbsOf('spirit/script.js', ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'branch', 'verb']);
+    return verbsOf('spirit/script.js', ['card', 'debug', 'set.name', 'set.description', 'rotate.cipher', 'publish', 'subscribe', 'branch', 'verb']);
   }, test.limit.quick);
   test.over('no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events', 0.4, function () {
     return TREE.filter(function (f) { return /\.(js|html)$/.test(f) && !/\/test\//.test(f) && !/\/(chokidar|readdirp)\//.test(f); });

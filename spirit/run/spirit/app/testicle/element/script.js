@@ -78,7 +78,7 @@
           clearBtn = ANSWER['spirit/element/rowForm/script.js'].create(clearBox, { icon: '🧹', button: 'Clear generated info' });
           clearBtn.span.textContent = 'Wipes what testicle generated from every test/script.json; each file keeps only its spec';
           ANSWER['spirit/element/armingButton/script.js'].attach(clearBtn.button, { label: 'Clear generated info', armedLabel: 'Clear generated info? Press again', disarmAfter: 10000,
-            run: function () { return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['scriptJson.clear']({})); } });
+            run: function () { return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['script.json.clear']({})); } });
         } else if (!manual && clearBtn) { clearBox.innerHTML = ''; clearBtn = null; }
       }
       Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { prefs.keep(p && p.preferences); }, function () {});

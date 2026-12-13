@@ -246,7 +246,7 @@ function deskWorld(goal, items) {
 }
 async function settle() { for (let i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); }); }
 
-const isPress = function (a, what, id) { return a.name === ID + '.press.' + what && JSON.stringify(a.args) === JSON.stringify({ id: id }); };
+const isPress = function (a, what, id) { return a.name === ID + '.press.' + what.replace(/-/g, '.') && JSON.stringify(a.args) === JSON.stringify({ id: id }); };
 
 async function twoPress(w, find, armedSays, wantPress) {
   const before = w.presses().length;
@@ -420,7 +420,7 @@ test.run('a goal and two items are put on the scratch desk', 0.2, async function
   await call('spirit.app.active', { key: ID, active: true });
   await H.until(function () { return call(ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(ID + '.goal.add', { title: 'Opening goal' });
-  await call(ID + '.press.make-current', { id: g.id });
+  await call(ID + '.press.make.current', { id: g.id });
   F2.one = await call(ID + '.item.add', { goal: g.id, title: 'First opened item' });
   F2.two = await call(ID + '.item.add', { goal: g.id, title: 'Second opened item' });
   F2.ready = !!g.id && !!F2.one.id && !!F2.two.id;
@@ -485,7 +485,7 @@ test.run('a goal and its item, pressed done, are put on the scratch desk', 0.2, 
   await call('spirit.app.active', { key: ID, active: true });
   await H.until(function () { return call(ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(ID + '.goal.add', { title: 'Closing goal' });
-  await call(ID + '.press.make-current', { id: g.id });
+  await call(ID + '.press.make.current', { id: g.id });
   const it = F3.it = await call(ID + '.item.add', { goal: g.id, title: 'An item to close' });
   await call(ID + '.press.done', { id: it.id });
   const before = await state3();

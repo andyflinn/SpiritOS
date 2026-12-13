@@ -7,7 +7,7 @@
     "timeBudget": "spirit/type/number/count/script.js?",
     "json": "spirit/type/boolean/script.js?",
     "callback": {
-      "call": "spirit/type/string/verbName/script.js",
+      "call": "spirit/type/string/route/script.js",
       "args": "spirit/type/object/textMap/script.js",
       "into": "spirit/type/string/word/script.js"
     }

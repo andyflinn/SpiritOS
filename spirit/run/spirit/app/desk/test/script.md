@@ -15,7 +15,7 @@ the handlers (Andy, 2026-10-22: "request validation worth a damn?").
 - An argument is required wherever the handler needs it, optional only where the handler lets it be left out; the rule
   is the tightest every value the handler takes still passes:
   - `''` is a real value for `box.write` text, `chat.search`'s filters (all sent), `check.add` words and test,
-    `press.start-design` id (a start with nothing open).
+    `press.start.design` id (a start with nothing open).
   - Optional: `item.status` tone.
   - `box.write` version is a number; `items.search`'s three flags are booleans.
   - `item.add` takes a goal and a title, its title passing the label rule, and `blocks`, the goal or item the new one
@@ -27,10 +27,10 @@ the handlers (Andy, 2026-10-22: "request validation worth a damn?").
 *"No verb switches on an argument. Each action is its own verb, its request and reply declared field by field in its own
 verb file"*; *"The old verbs go, with no alias"*.
 
-- `press.go`, `press.go-all`, `press.done`, `press.reopen`, `press.close`, `press.bring-back`, `press.abandon`,
-  `press.start-design`, `press.end-design`, `press.design-complete` and `press.make-current` are each listed, each with
+- `press.go`, `press.go.all`, `press.done`, `press.reopen`, `press.close`, `press.bring.back`, `press.abandon`,
+  `press.start.design`, `press.end.design`, `press.design.complete` and `press.make.current` are each listed, each with
   its file, described, its request `id` alone and its reply `change` alone; `what` is no argument of any.
-- `press.start-design` takes an empty id.
+- `press.start.design` takes an empty id.
 - The verb `press`, `press.json` and the type `deskPress` are gone.
 
 ## What its test must try to break

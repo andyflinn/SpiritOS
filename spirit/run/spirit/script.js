@@ -332,7 +332,7 @@
   var scriptDefs = Object.create(null);
   var SPIRIT_BRANCH = 'spirit';
   var SPIRIT_PATH = 'spirit/script.js';
-  var SPIRIT_VERB_NAMES = ['card', 'debug', 'setName', 'setDescription', 'rotateCipher', 'publish', 'subscribe', 'branch', 'verb'];
+  var SPIRIT_VERB_NAMES = ['card', 'debug', 'set.name', 'set.description', 'rotate.cipher', 'publish', 'subscribe', 'branch', 'verb'];
   var SPIRIT_VERBS = {};
   self.verbs = SPIRIT_VERBS;
   var SPIRIT_REPLIES = {};
@@ -1168,9 +1168,9 @@
   }
   if (isBrowser()) {
     self.faceLogin = {
-      state: function () { return relayCall('faceState'); },
-      login: function (text) { return relayCall('faceLogin', { text: String(text == null ? '' : text) }); },
-      logout: function () { return relayCall('faceLogout'); },
+      state: function () { return relayCall('face.state'); },
+      login: function (text) { return relayCall('face.login', { text: String(text == null ? '' : text) }); },
+      logout: function () { return relayCall('face.logout'); },
     };
   }
 
@@ -1182,7 +1182,7 @@
     root.crypto.getRandomValues(idBytes);
     return Array.prototype.map.call(idBytes, function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
   }
-  function faceCall(x) { return fetch('/spirit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{"call":"spirit.relay.faceCall","args":{"request":' + JSON.stringify(x) + '}}' }); }
+  function faceCall(x) { return fetch('/spirit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{"call":"spirit.relay.face.call","args":{"request":' + JSON.stringify(x) + '}}' }); }
   function postCall(t) {
     var once = faceCall;
     var BODY_MAX = (LIMITS && LIMITS.BODY_MAX) || 23552;

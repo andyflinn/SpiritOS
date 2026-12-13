@@ -233,7 +233,7 @@ function nameIdentity(rootDir, name) {
 
 
 module.exports = {
-  setDescription: setDescription,
+  'set.description': setDescription,
   DESCRIPTION_MAX: DESCRIPTION_MAX,
   claimMessage,
   streamMessage,

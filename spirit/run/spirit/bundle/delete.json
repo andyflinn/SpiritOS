@@ -1,11 +1,11 @@
 {
   "description": "A node-owned bundle and every entry of it, in one step: {owner, label}; no-such-bundle, or not-node-owned for an app server's.",
   "request": {
-    "owner": "spirit/type/string/word/script.js",
+    "owner": "spirit/type/string/route/script.js",
     "label": "spirit/type/string/label/script.js"
   },
   "reply": {
-    "owner": "spirit/type/string/word/script.js",
+    "owner": "spirit/type/string/route/script.js",
     "label": "spirit/type/string/label/script.js"
   }
 }

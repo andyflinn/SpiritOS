@@ -463,7 +463,7 @@ Andy: *"change the motherfucking preference verb to one fucking object (spirit.t
 
 ## Clear generated info (goal/G49.60, box v46)
 
-Andy: *"give me an arming button to delete ALL fucking script.json files"*, then *"a clear-generated-info button"* that keeps the spec. Its verb is `scriptJson.clear` (named in the box as one of the three verb changes of the item), declared in its own `scriptJson.clear.json` beside `runAll.json`, no argument, answering `{}`, kept to its caller by the standard call and grant rules, no check of its own.
+Andy: *"give me an arming button to delete ALL fucking script.json files"*, then *"a clear-generated-info button"* that keeps the spec. Its verb is `script.json.clear` (named in the box as one of the three verb changes of the item), declared in its own `scriptJson.clear.json` beside `runAll.json`, no argument, answering `{}`, kept to its caller by the standard call and grant rules, no check of its own.
 
 - Every `test/script.json` keeps its `spec` root and loses all else it holds (`fact`, `cognitive`, an old `gaps` root, anything else); a file with no `spec` root has nothing left and is deleted.
 - It touches only the files: no suite is flagged, no script is owed a classification it was not owed, so in auto no run starts for it.

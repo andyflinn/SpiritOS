@@ -90,7 +90,7 @@ function world(answer) {
     get readyPromise() { return Promise.resolve(win.spirit); },
     callOutcome: function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; }); },
     zzSpiritBranch: {
-      rotateCipher: function (args) {
+      'rotate.cipher': function (args) {
         w.calls.push({ name: 'spirit.rotateCipher', args: args });
         const a = answer(args);
         if (a && a.wait) return new Promise(function (r) { w.release = function () { r(a.body); }; });

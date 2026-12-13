@@ -401,8 +401,8 @@ test.run('every address such a document names is in the code of a product script
     return m.addresses.every(function (a) { return productLines(['-F', "'" + addressBase(a)]).length > 0; });
   }) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-const RELAY_VERBS = ['post', 'reply', 'stream', 'faceAnswer', 'faceFeed', 'faceCall', 'faceEvents', 'faceState', 'faceLogin', 'faceLogout',
-  'card', 'claim', 'join', 'joinConfirm', 'face', 'search', 'rename', 'removePeer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relayLabel'];
+const RELAY_VERBS = ['post', 'reply', 'stream', 'face.answer', 'face.feed', 'face.call', 'face.events', 'face.state', 'face.login', 'face.logout',
+  'card', 'claim', 'join', 'join.confirm', 'face', 'search', 'rename', 'remove.peer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relay.label'];
 test.run('the relay branch hands out exactly the 24 verbs of the box (Q13; faceFile gone, Andy: "if nothing uses it, faceFile goes."; join and joinConfirm, Q17; api gone, goal/G49.45): post, reply, stream, faceAnswer, faceFeed, faceCall, faceEvents, faceState, faceLogin, faceLogout, card, claim, join, joinConfirm, face, search, rename, removePeer, invite, revoke, config, debug, monitor and relayLabel', 0.4, function () {
   let b = null; try { b = require(path.join(RUN, 'spirit', 'relay', 'script.js')); } catch (e) { b = null; }
   const v = (b && Array.isArray(b.verbs) ? b.verbs.slice() : Object.keys((b && b.verbs) || {})).sort();
