@@ -401,8 +401,12 @@ test.run('specOf: the whole outline is a valid spirit.type.object.doc', 0.2, fun
   const a = spec(MDX, X);
   return (!!a && DOC().isValid(a) === true) || false;
 }, test.limit.quick);
-test.run('specOf: a script.md with no heading gives no doc', 0.2, function () {
-  return (!!W0.mod && typeof W0.mod.specOf === 'function' && W0.mod.specOf('just words\n', X) === null) || false;
+test.run('specOf: a script.md with no heading, or no script.md at all, still gives an outline: the root alone, its segment the last folder, its title the folder, one paragraph, valid', 0.2, function () {
+  if (!W0.mod || typeof W0.mod.specOf !== 'function') return false;
+  const none = W0.mod.specOf('just words\n', X);
+  const gone = W0.mod.specOf('', X);
+  const ok = function (d) { return !!d && d.segment === 'zz' && d.title === 'zz' && typeof d.paragraph === 'string' && d.paragraph.length > 0 && d.detail === undefined && DOC().isValid(d) === true; };
+  return (ok(none) && ok(gone)) || false;
 }, test.limit.quick);
 const W2 = {};
 test.run('writeAll with a script.md beside a script files its spec in out: specOf of that markdown', 0.4, async function () {
@@ -419,11 +423,11 @@ test.run('writeAll with a script.md beside a script files its spec in out: specO
   const r = readRecord(W2.out, X);
   return !!r && same(r.spec, spec(MDX, X)) && !!r.fact;
 }, test.limit.quick);
-test.run('writeAll: a script with no script.md gets no spec in out, only its fact', 0.2, function () {
+test.run('writeAll: a script with no script.md gets an outline in out all the same: the root alone, with its fact', 0.2, function () {
   if (!W2.out) return false;
   let r = null;
   try { r = readRecord(W2.out, Y); } catch (e) { r = null; }
-  return (!!r && r.spec === undefined && !!r.fact) || false;
+  return (!!r && !!r.fact && !!r.spec && r.spec.segment === 'zz' && r.spec.detail === undefined && DOC().isValid(r.spec) === true) || false;
 }, test.limit.quick);
 test.run('writeAll: a spec already in out that is a valid doc is kept as it is, not made again from the markdown', 0.4, async function () {
   if (!W2.out) return false;
