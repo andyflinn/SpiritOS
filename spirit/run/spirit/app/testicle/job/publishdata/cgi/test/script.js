@@ -106,6 +106,8 @@ function plantTree() {
   });
   fs.mkdirSync(path.dirname(PD_FILE), { recursive: true });
   fs.copyFileSync(FILE, PD_FILE);
+  const TIMES_REL = path.join('spirit', 'app', 'testicle', 'job', 'publishdata', 'times', 'script.js');
+  if (fs.existsSync(path.join(RUN, TIMES_REL))) { fs.mkdirSync(path.dirname(path.join(TREE_RUN, TIMES_REL)), { recursive: true }); fs.copyFileSync(path.join(RUN, TIMES_REL), path.join(TREE_RUN, TIMES_REL)); }
   fs.writeFileSync(PLANTED_SPIRIT, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n");
   fs.mkdirSync(path.dirname(PLANTED_DB), { recursive: true });
   const db = new DatabaseSync(PLANTED_DB);
@@ -286,6 +288,11 @@ test.run('run with --only packets and --out, publishdata exits 0 saying it wrote
   r = publish(CLONE, ['45440', '--only', 'packets', '--out', OUT, '--asks', '3'], STOOD_IN);
   return (r.status === 0 && onJob(r, 'written to ' + OUT)) ? true : false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+const TIMES_FILE = path.join(TREE_RUN, 'spirit', 'state', 'job', 'publishdata', 'times.json');
+test.run('the runs that failed and the run with --only packets wrote no times.json: they are not a whole finished run', 0.4, function () {
+  if (!WR.ready || !r) return false;
+  return !fs.existsSync(TIMES_FILE) || false;
+}, test.limit.quick);
 test.run('publishdata names its platform, and its commit by the tree it runs from', 0.2, function () {
   if (!WR.ready) return false;
   return onJob(r, 'platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) || false;
@@ -720,6 +727,12 @@ test.run('the whole run exits 0 saying it published platform/<platform>/', 0.2, 
   WHEN.end = Date.now();
   return (w.status === 0 && onJob(w, 'published platform/' + PLATFORM + '/')) ? true : false;
 }, test.limit.slow, { why: 'it runs publishdata and git as processes, its measurement stood in' });
+test.run('a finished full run writes times.json: its ms a positive number and its steps four numbers, one for each step of the job', 0.4, function () {
+  if (!w || w.status !== 0) return false;
+  let f = null;
+  try { f = JSON.parse(fs.readFileSync(TIMES_FILE, 'utf8')); } catch (e) { f = null; }
+  return (!!f && typeof f.ms === 'number' && f.ms > 0 && Array.isArray(f.steps) && f.steps.length === 4 && f.steps.every(function (x) { return typeof x === 'number' && x >= 0; })) || false;
+}, test.limit.quick);
 function dayOf(at) { return at.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) + ', ' + at.toISOString().slice(11, 16) + ' UTC'; }
 function saysWhen(name) {
   if (!WR.ready || !w || !(WHEN.end >= WHEN.start) || !WHEN.start) return false;

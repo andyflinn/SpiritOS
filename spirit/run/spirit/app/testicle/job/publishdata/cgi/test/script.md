@@ -250,3 +250,11 @@ claude-windows: the top table has one row per file, the ten files with the most 
 unchanged.
 
 - Lab nodes (Andy, goal/G49.60: *"testicle has to make sure that publishdata and the test processes do not compete for lab nodes"*; box v50): publishdata sets `labsHeld` true through testicle's preferences after testicle has answered not busy and before it measures, and false when the measurement ended, or failed. No new verb.
+
+## The saved times (goal/G49.70)
+
+The cgi calls `times/script.js` `write({ms, steps})` at the end of a finished full run only (box: *"written at the end of a finished run only; a failed or cancelled run writes nothing"*; cw: a `--only packets` run writes nothing). The planted tree gets a copy of the times module, and the file is judged in that tree: `spirit/state/job/publishdata/times.json` under it, so the cgi must reach its times module and its state folder from its own place in the tree, not through the real checkout.
+
+- The failed runs and the `--only packets` run left no `times.json`.
+- The finished full run wrote one: `ms` a positive number, `steps` four numbers, one for each step of the job.
+- Mutations it must catch: a write in the `--only packets` path; a steps list of another length.
