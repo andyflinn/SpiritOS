@@ -309,6 +309,29 @@ test.run('an empty alarm in the stream takes the words and the outline away', 0.
   if (!W.ok) return false;
   return (await W.pub.play([{ app: { testicle: { alarm: '' } }, landed: function () { return alarmNow().then(function (a) { return !!a && a.row2 !== ALARM && !/solid/.test(a.outline); }); } }]))[0] || false;
 }, test.limit.slow, { why: 'it publishes the empty alarm and waits for the box' });
+const idleStep = function (n, landed) { return { app: { testicle: { busy: false, running: '', owed: { suites: 0, classifications: n }, leaders: NO_LEADERS } }, landed: landed }; };
+const row2 = function () { return rowsNow().then(function (r) { return Array.isArray(r) ? String(r[1]) : ''; }); };
+test.run('idle, with scripts waiting to be classified, row 2 says how many: their number first and the word classified', 0.4, async function () {
+  if (!W.ok) return false;
+  const got = await W.pub.play([idleStep(3, function () { return row2().then(function (t) { return /^3\D/.test(t) && /classif/i.test(t); }); })]);
+  return got[0] || false;
+}, test.limit.slow, { why: 'it publishes the idle row and waits for the box' });
+test.run('as the stream counts the scripts waiting down, row 2 follows it by itself', 0.4, async function () {
+  if (!W.ok) return false;
+  const got = await W.pub.play([idleStep(2, function () { return row2().then(function (t) { return /^2\D/.test(t) && /classif/i.test(t); }); }), idleStep(1, function () { return row2().then(function (t) { return /^1\D/.test(t) && /classif/i.test(t); }); })]);
+  return got.every(Boolean) || false;
+}, test.limit.slow, { why: 'it publishes two idle rows and waits for each' });
+test.run('idle, with no script waiting, row 2 says classify is finished and shows no number', 0.4, async function () {
+  if (!W.ok) return false;
+  const got = await W.pub.play([idleStep(0, function () { return row2().then(function (t) { return /classif/i.test(t) && /(finished|done|every script)/i.test(t) && !/^\d/.test(t); }); })]);
+  return got[0] || false;
+}, test.limit.slow, { why: 'it publishes the idle row and waits for the box' });
+test.run('while a classify runs, row 2 still reads the count of the scripts classified so far, not the idle line', 0.4, async function () {
+  if (!W.ok) return false;
+  const got = await W.pub.play([{ app: { testicle: { busy: true, owed: { suites: 0, classifications: 4 }, running: running({ classifier: CLASSIFIER, total: 5, classified: 1, script: Z + 'zzW1.js' }) } },
+    landed: function () { return row2().then(function (t) { return /^1 of 5/.test(t); }); } }]);
+  return got[0] || false;
+}, test.limit.slow, { why: 'it publishes a running classify and waits for the box' });
 test.run('once the box is destroyed, its container is empty', 0.2, async function () {
   if (!W.ok) return false;
   const r = await ev('(function () { window.m_zzA.destroy(); return document.getElementById("zzA").innerHTML; }())');

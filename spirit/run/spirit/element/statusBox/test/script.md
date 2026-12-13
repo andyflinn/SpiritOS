@@ -68,3 +68,13 @@ space that lets its content size it, the bar stays 520 px wide with both boxes i
 Left to testicle's own tests (they judged testicle, not the box): that classifying planted scripts streams a running classifier;
 that the stream's leaders, reds and owed match testicle's database; that the stream never brings a doing text; that a page loaded
 anew is handed owed from the job's data (testicle's client).
+
+## The classify line (goal/G49.60)
+
+Andy: *"without knowing the classification status, i'll never know if it makes sense to run publishdata"*, *"it's like being blind"*. The monitor row already carries `owed.classifications`, the scripts still flagged for classify; the box did not show it when idle.
+
+- Idle, with scripts waiting to be classified: row 2 says how many, the number first and the word classified, and follows the stream as the count goes down.
+- Idle, with none waiting and no leaders to show: row 2 says classify is finished, with no number. The leaders row of the reds stays as it is when the stream names leaders.
+- While a classify runs: row 2 still reads "n of total" and the script.
+- Mutations it must catch: a number that does not follow the stream; a number on the finished line.
+- Two older tests are red here and not part of this: the icons centred in the bubble, and the mode 🖖.
