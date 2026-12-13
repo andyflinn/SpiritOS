@@ -14,3 +14,4 @@ Its test is `./script.js`: a real Chrome on a scratch node's face page, the node
 - Its value is how long the node has run, in its two largest units, worked out from the stats on the spirit job's row.
 - A change written into the spirit job's row writes its value again at once, its stats unchanged.
 - Destroyed, it leaves its container empty, and a later change of the row draws nothing.
+- Its value is written by `spirit.formatTime` from the stats' seconds times 1000 (goal/G49.70, Andy: *"all time formatters will switch to that"*): the tile keeps no formatter of its own, and its reading stays what it was, `'3m 20s'`, `'2h 5m'`, `'4d 3h'`. The reading test compares the shown value with `spirit.formatTime` of the stats, the code test finds no day count of its own in the file.

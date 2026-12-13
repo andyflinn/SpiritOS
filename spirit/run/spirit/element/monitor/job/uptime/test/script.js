@@ -9,7 +9,7 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'monitor', 'job', 'uptime', 'script.js');
-const EXPECTED = "(function (t) { t = Math.floor(t); var D = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60); return D ? D + 'd ' + h + 'h' : h ? h + 'h ' + m + 'm' : m + 'm ' + (t % 60) + 's'; })(d.uptimeSeconds)";
+const EXPECTED = "window.spirit.formatTime(d.uptimeSeconds * 1000)";
 const SHAPE = /^\d+[dhm] \d+[hms]$/;
 
 const W = {};
@@ -57,6 +57,10 @@ test.run('its value is how long the node has run, in its two largest units, from
   const ok = await until(function () { return js('(function () { var S = window.spirit, d = S.job.client.job("spirit").data.stats; var want = ' + EXPECTED + '; var v = window.__box.querySelector(".value").textContent; return v === want ? v : ""; })()').then(function (v) { shown = v; return !!v; }); }, 10000);
   return ok && SHAPE.test(String(shown)) ? true : false;
 }, test.limit.slow, { why: 'it waits for the spirit job stats to stream in' });
+test.run('it writes its value with spirit.formatTime, seconds times 1000, and keeps no time formatter of its own', 0.4, function () {
+  const code = fs.readFileSync(FILE, 'utf8');
+  return (/\bformatTime\(/.test(code) && /1000/.test(code) && !/86400/.test(code)) || false;
+}, test.limit.quick);
 test.run('a change written into the spirit job\'s row writes its value again at once', 0.4, async function () {
   if (!W.made) return false;
   const said = await js('(function () { var D = window.spirit.client; var at = "spirit.job/jobs/spirit"; var before = D.getPath(at); if (!before) return Promise.resolve("no row"); var n = 0; var mo = new MutationObserver(function (l) { n += l.length; }); mo.observe(window.__box, { subtree: true, childList: true, characterData: true }); D.setPath(at, Object.assign({}, before, { label: "zzprobe" })); return new Promise(function (r) { setTimeout(r, 300); }).then(function () { mo.disconnect(); D.setPath(at, before); return n > 0 ? "redrew" : "still"; }); })()');
