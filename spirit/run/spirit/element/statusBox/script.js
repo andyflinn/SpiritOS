@@ -20,7 +20,9 @@
     if (!run) {
       var l = m && m.leaders;
       var t = l && l.test, s = l && l.script;
-      return [t ? W().leadTest(t.n, t.test, t.suite) : ['', ''], s ? W().leadScript(s.n, s.script) : ['', '']];
+      var waiting = m && m.owed && typeof m.owed.classifications === 'number' ? m.owed.classifications : 0;
+      var second = s ? W().leadScript(s.n, s.script) : (waiting > 0 ? [String(waiting), ' scripts waiting to be classified'] : ['', 'classify is finished']);
+      return [t ? W().leadTest(t.n, t.test, t.suite) : ['', ''], second];
     }
     var owed = m.owed && typeof m.owed.suites === 'number' ? m.owed.suites : 0;
     if (run.classifier) return [W().counted(owed, run.classifier), run.script ? W().classified(Number(run.classified) || 0, Number(run.total) || 0, run.script) : ['', '']];
