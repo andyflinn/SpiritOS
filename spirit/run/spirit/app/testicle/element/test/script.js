@@ -119,9 +119,6 @@ const HANDS = '(function () {' +
   '  monitor: function () { var b = box(); var l = window.__t.left(); if (!b) return null; var re = /^(?:(🤖|🖖)\\s*)?(?:⏳\\s*\\d+\\s*)?(🛌|🚶‍➡️)/; var cands = all("*").filter(function (e) { return re.test(String(e.innerText || "").trim()) && !(l && e.contains(l)); }); if (!cands.length) return null; var row = cands.sort(function (a, c) { return String(c.innerText).length - String(a.innerText).length; })[0]; var text = String(row.innerText || "").trim(); var hit = text.match(re); var mode = hit[1] || null; var icon = hit[2]; var msg = text.slice(hit[0].length).trim(); var me = row; Array.prototype.slice.call(row.querySelectorAll("*")).forEach(function (e) { if (msg && String(e.textContent || "").trim() === msg) me = e; }); var cs = getComputedStyle(me); var r = row.getBoundingClientRect(); return { mode: mode, icon: icon, message: msg, height: r.height, bottom: r.bottom, benchTop: l ? l.getBoundingClientRect().top : null, nowrap: cs.whiteSpace === "nowrap" || cs.whiteSpace === "pre", ellipsis: cs.textOverflow === "ellipsis", hidden: cs.overflow === "hidden" || cs.overflowX === "hidden", overflows: me.scrollWidth > me.clientWidth }; },' +
   '  recordIcons: function () { window.__icons = []; var last = null; var note = function () { var m = window.__t.monitor(); var i = m ? m.icon : null; if (i && i !== last) { window.__icons.push(i); last = i; } }; note(); new MutationObserver(note).observe(box(), { subtree: true, childList: true, characterData: true }); return true; },' +
   '  icons_seen: function () { return window.__icons || []; },' +
-  '  bar: function () { var m = window.__t.monitor(); var b = box(); var rs = b ? Array.prototype.slice.call(b.querySelectorAll(".testicle-row")).filter(seen) : []; return { height: m ? m.height : null, rows: rs.map(function (r) { var cs = getComputedStyle(r); return { text: String(r.innerText || "").trim(), nowrap: cs.whiteSpace === "nowrap" || cs.whiteSpace === "pre", ellipsis: cs.textOverflow === "ellipsis", hidden: cs.overflow === "hidden" || cs.overflowX === "hidden", overflows: r.scrollWidth > r.clientWidth }; }) }; },' +
-  '  recordBar: function () { window.__bars = []; window.__barLast = null; var note = function () { var x = window.__t.bar(); var k = JSON.stringify(x.rows.map(function (r) { return r.text; })); if (k !== window.__barLast) { window.__bars.push(x); window.__barLast = k; } }; note(); if (!window.__barObserved) { window.__barObserved = true; new MutationObserver(note).observe(box(), { subtree: true, childList: true, characterData: true }); } return true; },' +
-  '  bars_seen: function () { return window.__bars || []; },' +
   '  table: function () { var c = window.__t.center(); var t = c ? all(".tab-content", c)[0] : null; return t ? all("table tr", t).map(function (r) { return Array.prototype.slice.call(r.querySelectorAll("td")).map(function (d) { return String(d.innerText || "").trim(); }); }).filter(function (x) { return x.length; }) : []; },' +
   '  centerText: function () { var b = box(); var c = b ? b.querySelector("[id$=\\"center\\"]") : null; return c ? String(c.innerText || "").trim() : null; },' +
   '}; return "hands"; }())';
@@ -738,26 +735,9 @@ test.run('once the server is back to listening, the monitor shows 🛌', 0.2, as
 }, test.limit.slow, { why: 'it waits for the run to end and the icon' });
 const LONGFILE = Z + 'zzMonitor' + 'Long'.repeat(60) + '.js';
 const PUB = function () { return LABH.publisher(N, 'spirit.app.testicle'); };
-const CLASSIFIER_FILE = 'spirit/testicle/scriptClassify/script.js';
 const RUNNING = function (o) { return JSON.stringify(o); };
 const IDLE = { app: { testicle: { busy: false, running: '', owed: { suites: 0, classifications: 0 } } } };
 let monitorBefore = null, barLong = null;
-test.run('a long script name in the status bar leaves the row\'s height as it was', 0.2, async function () {
-  if (!face()) return false;
-  monitorBefore = await T('monitor()');
-  if (!monitorBefore || !(await T('recordBar()'))) return false;
-  const long = function (b) { return (b.rows || []).some(function (r) { return r.text.indexOf('LongLongLong') !== -1; }); };
-  await PUB().play([{ app: { testicle: { busy: true, owed: { suites: 0, classifications: 0 }, running: RUNNING({ classifier: CLASSIFIER_FILE, total: 1, classified: 1, script: LONGFILE }) } },
-    landed: function () { return T('bars_seen()').then(function (all) { return (all || []).some(long); }); } }, IDLE]);
-  barLong = ((await T('bars_seen()')) || []).filter(long)[0] || null;
-  return (!!barLong && Math.abs(barLong.height - monitorBefore.height) < 0.5) || false;
-}, test.limit.slow, { why: 'it publishes a step and waits for the bar' });
-test.run('a long name in the status bar is ellipsed, never wrapped', 0.2, function () {
-  if (!face()) return false;
-  const r = barLong ? barLong.rows.filter(function (x) { return x.text.indexOf('LongLongLong') !== -1; })[0] : null;
-  if (!r) return false;
-  return (r.nowrap && r.ellipsis && r.hidden && r.overflows) || false;
-}, test.limit.quick);
 
 const GEAR = '(function () { var b = document.getElementById("zzBox"); var t = b ? Array.prototype.slice.call(b.querySelectorAll("button[data-side=\\"left\\"][data-tool]")).filter(function (i) { return /⚙/.test(String(i.textContent || "") + String(i.getAttribute("title") || "")); })[0] : null; if (!t) return false; t.click(); return true; }())';
 const TOGGLE = '(function () { var l = window.__t.left(); if (!l) return { none: true };' +
@@ -844,38 +824,6 @@ test.run('one press of the second toggle sets scriptJson true at the node, and i
   const ok = await until(function () { return prefsNow().then(function (p) { return p.scriptJson === true && p.interactive === was.interactive; }); }, 5000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it presses the second toggle and waits for the node' });
-
-const ZM = Z + 'zzMonitorRun.js', ZMS = Z + 'test/zzMonitorRun.js';
-let msgsAt = false;
-const CLASSIFIER = CLASSIFIER_FILE;
-const rowsSeen = function () { return T('bars_seen()').then(function (all) { return (all || []).map(function (b) { return (b.rows || []).map(function (r) { return r.text; }); }); }); };
-test.run('the monitor row\'s messages are recorded', 0.2, async function () {
-  if (!face()) return false;
-  msgsAt = (await T('recordBar()')) === true;
-  return msgsAt || false;
-}, test.limit.quick);
-test.run('while it classifies, the status bar names the classifier in row 1 and says "<n> of <total>: <script>" in row 2, n counting up', 0.2, async function () {
-  if (!msgsAt) return false;
-  const counting = function (rs) { return rs.length === 2 && rs[0].indexOf(CLASSIFIER) !== -1 && /^\d+ of \d+: \S/.test(rs[1]); };
-  await PUB().play([1, 2, 3, 4, 5].map(function (n) {
-    return { app: { testicle: { busy: true, owed: { suites: 0, classifications: 30 - n }, running: RUNNING({ classifier: CLASSIFIER_FILE, total: 30, classified: n, script: Z + 'zzC' + n + '.js' }) } },
-      landed: function () { return rowsSeen().then(function (all) { return all.some(function (rs) { return rs.length === 2 && new RegExp('^' + n + ' of 30').test(rs[1]); }); }); } };
-  }).concat([IDLE]));
-  const seen = (await rowsSeen()).filter(counting);
-  const ns = seen.map(function (rs) { return Number(/^(\d+) of/.exec(rs[1])[1]); });
-  const up = ns.length >= 2 && ns.every(function (n, i) { return i === 0 || n >= ns[i - 1]; });
-  return up || false;
-}, test.limit.slow, { why: 'it publishes five steps and waits for each' });
-test.run('while it runs a suite, the status bar names the suite in row 1 and its script in row 2', 0.2, async function () {
-  if (!msgsAt) return false;
-  const sent = await PUB().send({ testicle: { busy: true, owed: { suites: 1, classifications: 0 }, running: RUNNING({ suite: ZMS, scripts: 1, started: Date.now(), tested: 0, script: ZM }) } });
-  if (!sent) return false;
-  const after = function (t, file) { const m = /^(\d+:\s*)?(\S+)$/.exec(t); return !!m && m[2] === file; };
-  const running = function (rs) { return rs.length === 2 && after(rs[0], ZMS) && after(rs[1], ZM); };
-  const ok = await until(function () { return rowsSeen().then(function (all) { return all.some(running); }); }, 10000);
-  await PUB().send(IDLE.app);
-  return !!ok || false;
-}, test.limit.slow, { why: 'it publishes a run and waits for the bar' });
 
 const PANEL_PLANT = {
   [Z + 'doc.js']: '\'use strict\';\n// doc, with its test and its md\n',

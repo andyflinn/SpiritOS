@@ -34,7 +34,7 @@ test.run('Chrome is on this machine', 0.2, function () {
   return !!W.chrome || false;
 }, test.limit.quick);
 test.run('a scratch node comes up with its DEBUG on and testicle\'s server stood in, answering the mode interactive', 0.2, async function () {
-  W.node = await H.scratchNode({ servers: [APP], before: function (run) { H.standIn(run, APP, { preferences: { interactive: true }, busy: false }); } });
+  W.node = await H.scratchNode({ servers: [APP], before: function (run) { H.standIn(run, APP, { preferences: { preferences: { interactive: true } }, busy: false }); } });
   W.pub = H.publisher(W.node, APP);
   return (W.node.up && W.node.debug) || false;
 }, test.limit.slow, { why: 'it starts a scratch node' });
