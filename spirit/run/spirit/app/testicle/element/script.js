@@ -7,7 +7,7 @@
     return a;
   }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/workBench/script.js');
-  ['spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer(p); });
+  ['spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/app/testicle/job/publishdata/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer(p); });
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/tabContainer/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script/detail/script.js');
@@ -59,7 +59,7 @@
     }
     function makeRun(box) {
       box.className = 'fill';
-      box.innerHTML = '<div data-run="all"></div><div data-run="gaps"></div><div data-run="clear"></div>';
+      box.innerHTML = '<div data-run="all"></div><div data-run="publish"></div><div data-run="gaps"></div><div data-run="clear"></div>';
       var said = null;
       var all = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('[data-run="all"]'), { icon: '🏃‍♂️', button: 'Run all', press: function () {
         Promise.resolve(ANSWER['spirit/app/testicle/script.js']['run.all']({})).then(function () { if (said) said.textContent = 'every suite is marked, and runs'; }, function (e) { if (said) said.textContent = 'not started: ' + String((e && (e.message || e.code)) || 'refused'); });
@@ -68,6 +68,14 @@
       said = document.createElement('span');
       said.style.marginLeft = '0.5em';
       all.span.appendChild(said);
+      var pubSaid = null;
+      var pub = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('[data-run="publish"]'), { icon: '📝', button: 'Publish data', press: function () {
+        Promise.resolve(ANSWER['spirit/app/testicle/job/publishdata/script.js'].run({})).then(function () { if (pubSaid) pubSaid.textContent = 'started; its steps are on the publishdata job'; }, function (e) { if (pubSaid) pubSaid.textContent = 'not started: ' + String((e && (e.message || e.code)) || 'refused'); });
+      } });
+      pub.span.textContent = 'Measures this platform, then commits and pushes its data to platform/<platform>/';
+      pubSaid = document.createElement('span');
+      pubSaid.style.marginLeft = '0.5em';
+      pub.span.appendChild(pubSaid);
       var gaps = ANSWER['spirit/app/testicle/cognitive/job/gaps/element/script.js'].create(box.querySelector('[data-run="gaps"]'), { id: 'spirit.app.testicle.cognitive.job.gaps', app: 'spirit/app/testicle/cognitive/job/gaps/script.js' });
       var clearBox = box.querySelector('[data-run="clear"]');
       var clearBtn = null;
