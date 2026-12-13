@@ -14,7 +14,7 @@ const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
 const RECORD = 'spirit/app/testicle/job/publishdata/scriptRecord/script.js';
 const OWN = [SUBJECT, 'spirit/testicle/scriptClassify/nodeLoad/script.js', RECORD];
 const TITLE = 'it loads, so it can be classified';
-const DIGIT_TITLE = 'no member and no folder of it is named with a digit';
+const DIGIT_TITLE = 'no folder of its path is named with a digit';
 const NODE = 'spirit/zzclassify/nodeside/script.js';
 const PAGE = 'spirit/zzclassify/pageSide.js';
 const BROKEN = 'spirit/zzclassify/broken.js';
@@ -153,13 +153,13 @@ test.run('the page script is handed to testicle by exposed.set with the names it
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
   return (!!list && list.length === 1 && list[0] === 'spirit.zzclassify.pageSide.title') || false;
 }, test.limit.quick);
-test.run('a script with a member whose name holds a digit gets a test of its own, "no member and no folder of it is named with a digit", at severity 0.9, not verified (Andy: "a digit in a function or folder name is 0.9")', 0.8, function () {
-  return digitRow(DIGIT, false) || false;
-}, test.limit.quick);
-test.run('a script in a folder whose name holds a digit gets that test too, at 0.9, not verified, though its members are plain', 0.8, function () {
+test.run('a script in a folder whose name holds a digit gets a test of its own, "no folder of its path is named with a digit", at severity 0.9, not verified (Andy: "a digit in a folder name is 0.9")', 0.8, function () {
   return digitRow(FOLDER, false) || false;
 }, test.limit.quick);
-test.run('a script whose members are camelCase and UpperCase, letters only, in a folder with none, has that test verified', 0.8, function () {
+test.run('a member whose name holds a digit is allowed (Andy: "a function is allowed digits"): the script with base64 has that test verified', 0.8, function () {
+  return (digitRow(DIGIT, true) && reportedOnce(DIGIT, true)) || false;
+}, test.limit.quick);
+test.run('a script in folders with no digit has that test verified, whatever the case of its members', 0.8, function () {
   return (digitRow(CAMEL, true) && digitRow(NODE, true) && reportedOnce(CAMEL, true)) || false;
 }, test.limit.quick);
 test.run('a script that is never loaded (one under a test folder) is handed by exposed.set with an empty list, so its row is there', 0.8, function () {
