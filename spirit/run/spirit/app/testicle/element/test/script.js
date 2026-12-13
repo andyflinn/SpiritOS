@@ -1108,6 +1108,26 @@ test.run('one press of Publish data calls the publishdata run verb once, with no
   const calls = await c.evaluate('window.__pubCalls');
   return (Array.isArray(calls) && calls.length === 1 && (calls[0] === 'none' || calls[0] === '{}')) || false;
 }, test.limit.slow, { why: 'it presses the button and counts the calls' });
+const PUBJOB = 'spirit.app.testicle.job.publishdata';
+const PUBTEXT = '(function () { var b = window.__zzPub; if (!b || !b.isConnected) return null; var f = b.closest(".shell-row-form"); var span = f && f.querySelector(".shell-row-form-span"); return span ? String(span.textContent || "") : null; }())';
+async function pubRowSays(job, want) {
+  if (!face()) return false;
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() >= 3', 10000))) return false;
+  if (!(await until(function () { return c.evaluate(PUBBTN).then(function (r) { return !!r; }); }, 10000))) return false;
+  await c.evaluate('(function () { var D = window.spirit.requireScript("spirit/client/script.js"); Promise.resolve(D).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__pubFed = true; }); window.__pubFed = false; return true; }())');
+  if (!(await until(function () { return c.evaluate('window.__pubFed === true'); }, 10000))) return false;
+  return await until(function () { return c.evaluate(PUBTEXT).then(function (t) { return typeof t === 'string' && t.indexOf(want) !== -1; }); }, 10000) || false;
+}
+test.run('the Publish data row says step 2 of 4 and the step text while the publishdata job reports progress after the panel is open', 0.8, async function () {
+  return pubRowSays({ id: PUBJOB, status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 2, total: 4, text: 'zzMeasuring this platform' } } }, 'step 2 of 4: zzMeasuring this platform');
+}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
+test.run('the Publish data row says failed and why when the publishdata job fails', 0.8, async function () {
+  return pubRowSays({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 1, error: 'zzpush refused', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzpush refused' } } }, 'failed: zzpush refused');
+}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
+test.run('the Publish data row says finished when the publishdata job completes', 0.8, async function () {
+  return pubRowSays({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 2, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
+}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
 test.run('pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file', 0.4, async function () {
   if (!face()) return false;
   if (!(await T('pressIcon("📖")'))) return false;
