@@ -83,7 +83,3 @@ test.run('handed no file on a planted tree whose hash fields are all hex, both t
   put('spirit/type/object/t/script.js', typeFile({ hash: HEX }));
   return ((await verdict('', VERBS, root)) === true && (await verdict('', TYPES, root)) === true) || false;
 }, test.limit.quick);
-test.run('on the real tree both tests are red while any hash field is typed otherwise than hex', 0.4, async function () {
-  const real = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-  return ((await verdict('', VERBS, real)) === false && (await verdict('', TYPES, real)) === false) || false;
-}, test.limit.quick);

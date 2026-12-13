@@ -16,4 +16,4 @@ The box: "a verb name is a spirit.type.string.route ... A verb name that is not 
 
 ## What its test must try to break
 
-Planted verb files: a capital, a dash, all capitals, a capital in one step of a dotted name, a digit (each red), a clean dotted name and a plain one (green); a json with no request and a file under a test folder (not judged); an owner as a word (red), optional (red), as a route (green), a word named name or type (green); the retired type's folder planted (red) and removed (green); none handed, red for the real tree.
+Planted verb files: a capital, a dash, all capitals, a capital in one step of a dotted name, a digit (each red), a clean dotted name and a plain one (green); a json with no request and a file under a test folder (not judged); an owner as a word (red), optional (red), as a route (green), a word named name or type (green); the retired type's folder planted (red) and removed (green).

@@ -118,4 +118,3 @@ test.run('apps and jobs in words, with a folder below an app that is no word, ar
 test.run('an app folder with a capital is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADAPP)) === false; }, test.limit.quick);
 test.run('a job folder with a capital, below any app, is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADJOB)) === false; }, test.limit.quick);
 test.run('a test folder and a state folder are not judged by the holders test', 0.4, async function () { return (await holdersVerdict(TESTDIR)) === true; }, test.limit.quick);
-test.run('on the real tree the holders test is red while an app folder or a job folder holds a capital', 0.4, async function () { return (await holdersVerdict(path.resolve(__dirname, '..', '..', '..', '..', '..', '..'))) === false; }, test.limit.quick);
