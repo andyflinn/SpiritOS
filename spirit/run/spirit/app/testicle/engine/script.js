@@ -105,15 +105,7 @@ let quiet = null;
 const RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/(none|node|browser)\/script\.js$/;
 function isGeneral(suite) { return RUNNER.test(String(suite)); }
 function runnerRank(suite) { const m = RUNNER.exec(String(suite)); return m ? ['none', 'node', 'browser'].indexOf(m[1]) : 0; }
-const PREFS_FILE = path.join(STATE, 'preferences.json');
-const PREFS_DEFAULT = { interactive: true, scriptJson: false, labsHeld: false };
-function readPrefs() {
-  try {
-    const p = JSON.parse(fs.readFileSync(PREFS_FILE, 'utf8'));
-    return { interactive: typeof (p && p.interactive) === 'boolean' ? p.interactive : PREFS_DEFAULT.interactive, scriptJson: typeof (p && p.scriptJson) === 'boolean' ? p.scriptJson : PREFS_DEFAULT.scriptJson, labsHeld: false };
-  } catch (e) { return Object.assign({}, PREFS_DEFAULT); }
-}
-let prefs = readPrefs();
+const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const RUNLIMIT_FILE = path.join(STATE, 'runLimit.json');
 function readRunLimit() {
   try { const n = Number(JSON.parse(fs.readFileSync(RUNLIMIT_FILE, 'utf8')).runLimit); return Number.isInteger(n) && n >= 0 ? n : 0; } catch (e) { return 0; }
@@ -146,7 +138,7 @@ function runLimitSet(a) {
   return { runLimit: runLimit };
 }
 const DEBUG_SCOPE = 'spirit/app/testicle/';
-const DEBUG = (function () { try { return JSON.parse(fs.readFileSync(PREFS_FILE, 'utf8')).debug === true; } catch (e) { return false; } }());
+const DEBUG = preferences.debug;
 function inScope(rel) { return !DEBUG || rel === CLASSIFY || String(rel).indexOf(DEBUG_SCOPE) === 0; }
 function ownSuite(suite) {
   const s = String(suite || '');
@@ -224,8 +216,8 @@ function purgeMissing() {
 }
 function pruneUnfit(script) { suiteTable.ofScript(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
 function chooseJob() {
-  if (prefs.labsHeld) return null;
-  if ((!prefs.interactive || front.length > 0) && there(CLASSIFY) && Date.now() >= classifyAfter) {
+  if (preferences.get().labsHeld) return null;
+  if ((!preferences.get().interactive || front.length > 0) && there(CLASSIFY) && Date.now() >= classifyAfter) {
     const owed = scripts.unclassified().filter(function (r) { return there(r.name); });
     if (owed.length) {
       const hashes = Object.create(null);
@@ -238,7 +230,7 @@ function chooseJob() {
     if (f.resume) { const again = batchOf(f.suite); if (again) return again; continue; }
     if (there(f.script) && there(f.suite) && !ownSuite(f.suite) && !blocked(f.script) && !unfit(f.script, f.suite)) return f;
   }
-  if (prefs.interactive) return null;
+  if (preferences.get().interactive) return null;
   const rows = suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
   const red = function (r) { return r.outcome === 'red' ? 1 : 0; };
   rows.sort(function (a, b) { return (isGeneral(b.suite) - isGeneral(a.suite)) || (runnerRank(a.suite) - runnerRank(b.suite)) || (red(b) - red(a)) || ((Number(a.ms) || 0) - (Number(b.ms) || 0)) || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
@@ -365,7 +357,7 @@ function nextJob() {
   if (idle) wholeRunStarts();
   idle = false;
   sweep('before the run');
-  if (n.classify) logError('runner: classifying ' + n.scripts.length + ' scripts (' + (prefs.interactive ? 'interactive' : 'auto') + ')', null);
+  if (n.classify) logError('runner: classifying ' + n.scripts.length + ' scripts (' + (preferences.get().interactive ? 'interactive' : 'auto') + ')', null);
   const many = !!(n.classify || n.batch);
   const sr = many ? null : scripts.get(n.script);
   const ur = many ? null : suiteTable.get(n.script, n.suite);
@@ -1156,24 +1148,16 @@ function timeLimit(a) {
   return out;
 }
 function setPreferences(a) {
-  const given = a && a.preferences;
-  if (given !== undefined) {
-    if (given === null || typeof given !== 'object' || Array.isArray(given)) throw refused('no-such-argument');
-    Object.keys(given).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(PREFS_DEFAULT, k) || typeof given[k] !== 'boolean') throw refused('no-such-argument'); });
-    const next = Object.assign({}, prefs, given);
-    if (next.interactive !== prefs.interactive || next.scriptJson !== prefs.scriptJson || next.labsHeld !== prefs.labsHeld) {
-      const wasInteractive = prefs.interactive;
-      fs.writeFileSync(PREFS_FILE, JSON.stringify(Object.assign(DEBUG ? { debug: true } : {}, { interactive: next.interactive, scriptJson: next.scriptJson }), null, 2) + '\n');
-      prefs = next;
-      appServer.publish({ testicle: { preferences: Object.assign({}, prefs), busy: busyNow() } });
-      if (!prefs.labsHeld && next.labsHeld !== undefined) soon();
-      if (prefs.interactive !== wasInteractive) {
-        if (!prefs.interactive) soon();
-        else if (job) stopJob(job, 'switched to interactive', true);
-      }
+  const r = preferences.set(a && a.preferences);
+  if (r.changed) {
+    appServer.publish({ testicle: { preferences: r.preferences, busy: busyNow() } });
+    if (!r.preferences.labsHeld) soon();
+    if (r.preferences.interactive !== r.was.interactive) {
+      if (!r.preferences.interactive) soon();
+      else if (job) stopJob(job, 'switched to interactive', true);
     }
   }
-  return { preferences: Object.assign({}, prefs) };
+  return { preferences: r.preferences };
 }
 function classify(a) {
   const name = posix(String(a.script || '')).replace(/^\.?\//, '');
