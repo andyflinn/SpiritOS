@@ -55,7 +55,7 @@ test.run('a repository with no committed test/script.json needs no line and keep
 }, test.limit.quick);
 
 const FILE = 'spirit/run/spirit/zzMerge/test/script.json';
-const body = function (text) { return JSON.stringify({ spec: { id: 'zz', title: text, paragraph: 'p' } }, null, 2) + '\n'; };
+const body = function (text) { return JSON.stringify({ spec: { segment: 'zz', title: text, paragraph: 'p' } }, null, 2) + '\n'; };
 const merged = (function () {
   const side = 'merge';
   fs.mkdirSync(path.join(ROOT, side), { recursive: true });

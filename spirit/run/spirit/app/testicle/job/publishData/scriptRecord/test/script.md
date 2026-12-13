@@ -45,7 +45,7 @@ The fixtures `FACT` and `GAPS` are now whole, valid parts. The old test that the
 
 The script.json file is a property of the test system, which must ensure the integrity of the links in a spec when publishData writes it. writeRecord judges the whole merged file by scriptJson.isValid, and so the spec by the doc type.
 
-- A spec whose links all reach a section of it (the root id alone, the root id and a section id) is written as given.
+- A spec whose links all reach a section of it (the root segment alone, the root segment and a section segment) is written as given.
 - A spec with a dead link, a dead link deep down or a relative link is refused and the file stays as it was; for a script with no file, none is created.
 - A fact written over a file whose spec already holds a dead link is refused too: the whole file is judged.
 - The specs of these tests hold ids, as the doc type asks. The prefill of the spec by publishData is not in this item.

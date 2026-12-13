@@ -142,7 +142,7 @@ test.run('factOf: a script with no general suite has an empty generalTests', 0.2
   return !!f && same(f.generalTests, []);
 }, test.limit.quick);
 
-const SPEC = { id: 'x', title: 'x', paragraph: 'what x is', detail: [{ id: 'y', title: 'y', paragraph: 'a part' }] };
+const SPEC = { segment: 'x', title: 'x', paragraph: 'what x is', detail: [{ segment: 'y', title: 'y', paragraph: 'a part' }] };
 const FACT = { scriptFile: { name: X, hash: 'hx', size: 11 }, reds: 2, browser: true, node: true, exposed: [], requires: [], requiredBy: [], testFile: { hash: 'hxt', size: 22 }, tests: [], generalTests: [] };
 const GAPS = { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'hx', head: { job: 'spirit/app/testicle/cognitive/job/gaps/cognitive/job/gaps.json', model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 }, gaps: [] };
 const write = async function (script, parts) { return W0.mod.writeRecord(W0.root, script, parts); };
@@ -265,12 +265,12 @@ test.run('writeRecord given a fact that is no scriptFact writes nothing: a wrong
 test.run('writeRecord given a spec that is no doc writes nothing', 0.4, async function () {
   if (!W0.mod) return false;
   await write(X, { spec: SPEC });
-  return (await refused(X, { spec: { id: 'x', title: 5, paragraph: 'p' } })) && (await refused(X, { spec: { id: 'x', paragraph: 'p' } })) && same(JSON.parse(bytesOf(X)).spec, SPEC);
+  return (await refused(X, { spec: { segment: 'x', title: 5, paragraph: 'p' } })) && (await refused(X, { spec: { segment: 'x', paragraph: 'p' } })) && same(JSON.parse(bytesOf(X)).spec, SPEC);
 }, test.limit.quick);
-const SPEC_LINKED = { id: 'x', title: 'x', paragraph: 'back to {link:x}, and the part {link:x.y:the part}', detail: [{ id: 'y', title: 'y', paragraph: 'a part, see {link:x:the top}' }] };
-const SPEC_DEAD = { id: 'x', title: 'x', paragraph: 'see {link:x.nothing:a part that is not there}', detail: [{ id: 'y', title: 'y', paragraph: 'a part' }] };
-const SPEC_DEAD_DEEP = { id: 'x', title: 'x', paragraph: 'p', detail: [{ id: 'y', title: 'y', paragraph: 'see {link:x.y.z}' }] };
-const SPEC_RELATIVE = { id: 'x', title: 'x', paragraph: 'see {link:y}', detail: [{ id: 'y', title: 'y', paragraph: 'a part' }] };
+const SPEC_LINKED = { segment: 'x', title: 'x', paragraph: 'back to {link:x}, and the part {link:x.y:the part}', detail: [{ segment: 'y', title: 'y', paragraph: 'a part, see {link:x:the top}' }] };
+const SPEC_DEAD = { segment: 'x', title: 'x', paragraph: 'see {link:x.nothing:a part that is not there}', detail: [{ segment: 'y', title: 'y', paragraph: 'a part' }] };
+const SPEC_DEAD_DEEP = { segment: 'x', title: 'x', paragraph: 'p', detail: [{ segment: 'y', title: 'y', paragraph: 'see {link:x.y.z}' }] };
+const SPEC_RELATIVE = { segment: 'x', title: 'x', paragraph: 'see {link:y}', detail: [{ segment: 'y', title: 'y', paragraph: 'a part' }] };
 test.run('writeRecord given a spec whose links all reach a section of it writes the spec', 0.6, async function () {
   if (!W0.mod) return false;
   const one = 'spirit/zz/linked.js';
