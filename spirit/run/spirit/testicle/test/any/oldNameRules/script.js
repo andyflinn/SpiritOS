@@ -81,6 +81,18 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     const vendoredFolders = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
     return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });
   }, function (f) { return !sixHits.has(f) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  const OWN_RULE = ['spirit/testicle/test/any/oldNameRules/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.md'];
+  const aside = function (f) { return OWN_RULE.indexOf(f) !== -1 || f.indexOf('spirit/element/codeMirror/') === 0; };
+  let gone = new Set();
+  test.over('no tracked file mentions backup, in any case, by path or by content (this rule\'s own three files and the third-party codeMirror folder apart)', 0.5, function () {
+    gone = grepped(['-i', '-I', '-F', 'backup']);
+    return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
+  }, function (f) { return !gone.has(f) && f.toLowerCase().indexOf('backup') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  let commitHits = new Set();
+  test.over('the types commit and commitSelect are gone: no tracked path holds them and no tracked file names their path', 0.5, function () {
+    commitHits = grepped(['-I', '-F', '-e', 'type/string/commit', '-e', 'type.string.commit']);
+    return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
+  }, function (f) { return !commitHits.has(f) && f.indexOf('type/string/commit') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   test.run('the six folders stand in lower case, each a folder of the repository', 0.4, function () {
     sixPaths = repoFiles().map(asRun);
     return SIX.every(function (n) { return sixPaths.some(function (f) { return ('/' + f).indexOf('/' + n.toLowerCase() + '/') !== -1; }); }) || false;

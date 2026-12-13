@@ -75,3 +75,47 @@ test.run('six lower-case folders keep the stand-in-lower-case rule green', 0.4, 
 test.run('a planted repository missing one lower-case folder is red for the stand-in-lower-case rule', 0.4, async function () {
   return (await verdict('sixMissing', '', STAND_TITLE)) === false;
 }, test.limit.quick);
+const BK_TITLE = 'no tracked file mentions backup, in any case, by path or by content (this rule\'s own three files and the third-party codeMirror folder apart)';
+const CM_TITLE = 'the types commit and commitSelect are gone: no tracked path holds them and no tracked file names their path';
+const STUB = "'use strict';\nmodule.exports = {};\n";
+['bkKeeps', 'bkPath', 'bkContent', 'bkUpper', 'bkAside', 'cmKeeps', 'cmPath', 'cmContent', 'cmDotted'].forEach(function (side) {
+  for (let i = 0; i < 101; i++) plant(side, 'spirit/zzAll/file' + i + '/script.js', STUB);
+});
+plant('bkPath', 'spirit/app/backup/script.js', STUB);
+plant('bkContent', 'spirit/zzAll/file0/script.js', "'use strict';\n// the backup tool\nmodule.exports = {};\n");
+plant('bkUpper', 'spirit/zzAll/file0/script.js', "'use strict';\nconst x = 'BackUp';\nmodule.exports = {};\n");
+plant('bkAside', 'spirit/element/codeMirror/lib/codemirror.js', "'use strict';\nvar backup = 1;\n");
+plant('bkAside', 'spirit/testicle/test/any/oldNameRules/script.js', "'use strict';\nvar backup = 1;\n");
+plant('bkAside', 'spirit/testicle/test/any/oldNameRules/test/script.md', 'backup\n');
+plant('cmPath', 'spirit/type/string/commit/script.js', STUB);
+plant('cmContent', 'spirit/zzAll/file0/script.js', "'use strict';\nrequire('spirit/type/string/commitSelect/script.js');\n");
+plant('cmDotted', 'spirit/zzAll/file0/script.js', "'use strict';\nconst t = 'spirit.type.string.commit';\n");
+const BK_MADE = ['bkKeeps', 'bkPath', 'bkContent', 'bkUpper', 'bkAside', 'cmKeeps', 'cmPath', 'cmContent', 'cmDotted'].every(gitTree);
+test.run('the backup and commit planted repositories are git trees', 0.2, function () { return BK_MADE || false; }, test.limit.quick);
+test.run('a planted repository with no mention of backup keeps the backup rule green', 0.4, async function () {
+  return (await verdict('bkKeeps', '', BK_TITLE)) === true;
+}, test.limit.quick);
+test.run('a folder named backup in a planted repository is red for the backup rule', 0.4, async function () {
+  return (await verdict('bkPath', '', BK_TITLE)) === false;
+}, test.limit.quick);
+test.run('the word backup inside a file, a comment too, is red for the backup rule', 0.4, async function () {
+  return (await verdict('bkContent', '', BK_TITLE)) === false;
+}, test.limit.quick);
+test.run('BackUp in mixed case inside a file is red for the backup rule', 0.4, async function () {
+  return (await verdict('bkUpper', '', BK_TITLE)) === false;
+}, test.limit.quick);
+test.run('the word backup in the codeMirror folder and in the rule\'s own three files keeps the backup rule green', 0.4, async function () {
+  return (await verdict('bkAside', '', BK_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted repository with no commit type keeps the commit rule green', 0.4, async function () {
+  return (await verdict('cmKeeps', '', CM_TITLE)) === true;
+}, test.limit.quick);
+test.run('a folder of the commit type is red for the commit rule', 0.4, async function () {
+  return (await verdict('cmPath', '', CM_TITLE)) === false;
+}, test.limit.quick);
+test.run('a file requiring the path of commitSelect is red for the commit rule', 0.4, async function () {
+  return (await verdict('cmContent', '', CM_TITLE)) === false;
+}, test.limit.quick);
+test.run('a file naming spirit.type.string.commit with dots is red for the commit rule', 0.4, async function () {
+  return (await verdict('cmDotted', '', CM_TITLE)) === false;
+}, test.limit.quick);
