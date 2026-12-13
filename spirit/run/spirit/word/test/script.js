@@ -114,6 +114,34 @@ test.run('a word written to the file answers', 0.2, function () {
   return (Array.isArray(after.answers) && after.answers[0] === 'later') || false;
 }, test.limit.quick);
 
+function patched(run, list) {
+  const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + ');' +
+    'const t = spirit.requireScript("spirit/type/string/word/script.js");' +
+    't.isValid = function () { throw new Error("refused"); };' +
+    'const w = require(' + JSON.stringify(path.join(run, 'spirit', 'word', 'script.js')) + ');' +
+    'try { console.log("ANSWER" + JSON.stringify({ answers: ' + JSON.stringify(list) + '.map(function (a) { return w.check(a[0], a[1]); }) })); }' +
+    ' catch (e) { console.log("ANSWER" + JSON.stringify({ threw: true })); }' +
+    ' process.exit(0);';
+  return answerOf(run, code);
+}
+test.run('a word of 33 letters in a word.json is not found by check, one of 32 letters is', 0.2, function () {
+  if (!W.run) return false;
+  plant('zzlong', ['a'.repeat(33), 'a'.repeat(32)]);
+  const r = asks(W.run, [['spirit.zzlong', 'a'.repeat(33)], ['spirit.zzlong', 'a'.repeat(32)]]);
+  return (Array.isArray(r.answers) && r.answers[0] === null && r.answers[1] === 'a'.repeat(32)) || false;
+}, test.limit.quick);
+test.run('check answers a planted word while the word type is not touched', 0.2, function () {
+  if (!W.run) return false;
+  plant('zzshort', ['abc']);
+  const r = asks(W.run, [['spirit.zzshort', 'abc']]);
+  return (Array.isArray(r.answers) && r.answers[0] === 'abc') || false;
+}, test.limit.quick);
+test.run('check answers null for a planted word and for a hard-coded word when spirit.type.string.word refuses every word', 0.2, function () {
+  if (!W.run) return false;
+  const r = patched(W.run, [['spirit.zzshort', 'abc'], ['spirit', A_HARD]]);
+  return (Array.isArray(r.answers) && r.answers[0] === null && r.answers[1] === null) || false;
+}, test.limit.quick);
+
 function wordsIn(dir) {
   try { return JSON.parse(fs.readFileSync(path.join(W.run, 'spirit', dir, 'word.json'), 'utf8')); } catch (e) { return null; }
 }
@@ -204,6 +232,14 @@ test.run('adding word at spirit.Capital, a path with a capital, answers false', 
 test.run('adding at spirit.Capital makes no folder of it', 0.2, function () {
   if (!W.run) return false;
   return !fs.existsSync(path.join(W.run, 'spirit', 'Capital')) || false;
+}, test.limit.quick);
+test.run('adding a word of 33 letters at spirit.app answers false, one of 32 letters answers true', 0.2, function () {
+  return firstOf('longword', [['spirit.app', 'b'.repeat(33)], ['spirit.app', 'b'.repeat(32)]], false) && added('longword', 1, true);
+}, test.limit.quick);
+test.run('the word of 33 letters is not in spirit/app/word.json and the one of 32 letters is', 0.2, function () {
+  if (!W.run) return false;
+  const app = wordsIn('app') || {};
+  return (!Object.prototype.hasOwnProperty.call(app, 'b'.repeat(33)) && app['b'.repeat(32)] === true) || false;
 }, test.limit.quick);
 test.run('both words stand in spirit/app/word.json', 0.2, function () {
   if (!W.run) return false;
