@@ -67,6 +67,37 @@ function checks(scriptPath, tools) {
   test.over('every folder on the way down to a verb file is a word, a to z', 0.5, files, folders, test.limit.quick);
   if (!asked) test.over('every app folder and every job folder is a word, a to z', 0.5, holders, stepIsWord, test.limit.quick);
   test.over('no verb file types its owner argument as a word: an owner is a route', 0.5, files, ownerRoute, test.limit.quick);
+  const listed = function () {
+    const out = [];
+    (function walk(dir) {
+      let names = [];
+      try { names = fs.readdirSync(path.join(RUN, ...dir.split('/')), { withFileTypes: true }); } catch (e) { return; }
+      names.forEach(function (d) {
+        const rel = dir + '/' + d.name;
+        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && d.name !== 'node_modules' && !VENDORED.holds(rel)) walk(rel); }
+        else if (d.name === 'script.js' && namesOf(rel)) out.push(rel);
+      });
+    }('spirit'));
+    return out.length ? out.sort() : null;
+  };
+  const namesOf = function (rel) {
+    let text = '';
+    try { text = fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8'); } catch (e) { return null; }
+    const m = /\bverbs\s*:\s*\[([^\]]*)\]/.exec(text);
+    if (!m) return null;
+    const found = [];
+    const re = /['"]([^'"]+)['"]/g;
+    let q;
+    while ((q = re.exec(m[1])) !== null) found.push(q[1]);
+    return found.length ? found : null;
+  };
+  const spelled = function (rel) {
+    const dir = path.posix.dirname(rel);
+    let held = [];
+    try { held = fs.readdirSync(path.join(RUN, ...dir.split('/'))); } catch (e) { return false; }
+    return (namesOf(rel) || []).every(function (n) { return held.indexOf(n + '.json') !== -1; });
+  };
+  if (!asked) test.over('every verb a verbs list of a script names is a verb file of exactly that spelling, capitals included', 0.5, listed, spelled, test.limit.quick);
   if (!asked) {
     const retired = ['spirit/type/string/', 'verb', 'Name'].join('');
     test.run('the verb name type is gone, its folder and every tracked file naming its path', 0.5, function () {

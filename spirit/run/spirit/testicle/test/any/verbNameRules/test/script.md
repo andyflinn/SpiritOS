@@ -17,3 +17,10 @@ The box: "a verb name is a spirit.type.string.route ... A verb name that is not 
 ## What its test must try to break
 
 Planted verb files: a capital, a dash, all capitals, a capital in one step of a dotted name, a digit (each red), a clean dotted name and a plain one (green); a json with no request and a file under a test folder (not judged); an owner as a word (red), optional (red), as a route (green), a word named name or type (green); the retired type's folder planted (red) and removed (green).
+
+## A verbs list names verb files of exactly that spelling (goal/G49.69, after 405636286)
+
+The slip: a verb file was renamed from `DEBUG.json` to `debug.json` and the code list `verbs: ['DEBUG', ...]` of `spirit/server/app/verbs/script.js` still said `DEBUG`; it loaded on a machine that does not tell capitals apart and threw on Linux. Andy: *"ASSERT THAT SHIT!"*
+
+- *every verb a verbs list of a script names is a verb file of exactly that spelling, capitals included*: every `script.js` outside test, state and vendored folders that holds a `verbs: [ ... ]` list of names is a row; red when a name has no `<name>.json` beside it of exactly that spelling. The spelling is read from the names the folder lists, which keep their capitals on every machine, so a case slip is red on Windows too. Judged only when no file is handed.
+- Its test plants lists whose files are all there (green); a list with DEBUG beside debug.json (red); a name with no file (red); a list with debug beside DEBUG.json (red); and the real tree is green.

@@ -37,6 +37,7 @@ const HOLDERS = 'every app folder and every job folder is a word, a to z';
 const NAMES = 'every verb file is named by a route: each step of its name, split at the dots, is a word, a to z';
 const OWNER = 'no verb file types its owner argument as a word: an owner is a route';
 const GONE = 'the verb name type is gone, its folder and every tracked file naming its path';
+const LISTED = 'every verb a verbs list of a script names is a verb file of exactly that spelling, capitals included';
 const kept = function (scriptPath, run) {
   const RULE = module_();
   if (!RULE) return null;
@@ -62,7 +63,7 @@ test.run('handed a verb file it says the names test, the folders test and the ow
 }, test.limit.quick);
 test.run('handed no file it says the holders test and the gone test too', 0.4, function () {
   const list = kept('');
-  return (!!list && list.length === 5 && list[2].title === HOLDERS && list[4].title === GONE) || false;
+  return (!!list && list.length === 6 && list[2].title === HOLDERS && list[4].title === LISTED && list[5].title === GONE) || false;
 }, test.limit.quick);
 test.run('a verb file named run.all or add is green for the names test', 0.4, async function () {
   return ((await verdict(GOOD, NAMES)) === true && (await verdict(GOOD_PLAIN, NAMES)) === true) || false;
@@ -118,3 +119,20 @@ test.run('apps and jobs in words, with a folder below an app that is no word, ar
 test.run('an app folder with a capital is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADAPP)) === false; }, test.limit.quick);
 test.run('a job folder with a capital, below any app, is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADJOB)) === false; }, test.limit.quick);
 test.run('a test folder and a state folder are not judged by the holders test', 0.4, async function () { return (await holdersVerdict(TESTDIR)) === true; }, test.limit.quick);
+const listRoot = function (side) { return path.join(ROOT, side, 'spirit', 'run'); };
+const putList = function (side, names, files) {
+  const dir = path.join(listRoot(side), 'spirit', 'zz', 'verbs');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = {\n  verbs: [" + names.map(function (n) { return "'" + n + "'"; }).join(', ') + '],\n};\n');
+  files.forEach(function (n) { fs.writeFileSync(path.join(dir, n + '.json'), JSON.stringify(verb({ id: WORD }))); });
+};
+putList('listGood', ['debug', 'listener'], ['debug', 'listener']);
+putList('listCase', ['DEBUG', 'listener'], ['debug', 'listener']);
+putList('listMissing', ['debug', 'remote'], ['debug']);
+putList('listCaseFile', ['debug'], ['DEBUG']);
+const listVerdict = async function (side) { return verdict('', LISTED, listRoot(side)); };
+test.run('a verbs list whose every name is a verb file of that exact spelling is green for the spelling test', 0.4, async function () { return (await listVerdict('listGood')) === true; }, test.limit.quick);
+test.run('a verbs list naming DEBUG while the file is debug.json is red for the spelling test, a case slip', 0.4, async function () { return (await listVerdict('listCase')) === false; }, test.limit.quick);
+test.run('a verbs list naming a verb with no file is red for the spelling test', 0.4, async function () { return (await listVerdict('listMissing')) === false; }, test.limit.quick);
+test.run('a verbs list naming debug while the file is DEBUG.json is red for the spelling test', 0.4, async function () { return (await listVerdict('listCaseFile')) === false; }, test.limit.quick);
+test.run('on the real tree the spelling test is green: every verbs list names verb files of exactly that spelling', 0.4, async function () { return (await verdict('', LISTED, path.resolve(__dirname, '..', '..', '..', '..', '..', '..'))) === true; }, test.limit.quick);
