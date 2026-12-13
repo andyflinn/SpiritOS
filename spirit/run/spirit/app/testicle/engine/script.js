@@ -1019,28 +1019,15 @@ function run(a) {
   press(script, suite, String(a.testicle || ''));
   return { started: true };
 }
-const RUNALL_FILE = path.join(STATE, 'runAllResults.json');
-const RUNALL_KEPT = 10;
+const runAllResults = spirit.requireScript('spirit/app/testicle/runAllResults/script.js');
+const runAllKept = runAllResults.open(path.join(STATE, 'runAllResults.json'));
 let runAllNow = null;
-function runAllResultsRead() {
-  try { const kept = JSON.parse(fs.readFileSync(RUNALL_FILE, 'utf8')); return Array.isArray(kept) ? kept : []; } catch (e) { return []; }
-}
 function runAllEnds() {
   const was = runAllNow;
   runAllNow = null;
   if (!was) return;
   const rows = was.rows.map(function (r) { return suiteTable.get(r.script, r.suite); }).filter(Boolean);
-  const tests = testTable.testsSince(was.started);
-  const entry = {
-    suites: { run: rows.length, red: rows.filter(function (r) { return r.outcome === 'red'; }).length, green: rows.filter(function (r) { return r.outcome === 'green'; }).length },
-    tests: { run: tests.length, red: tests.filter(function (t) { return t.verified !== 1; }).length, green: tests.filter(function (t) { return t.verified === 1; }).length },
-    hangs: rows.filter(function (r) { return r.reason === 'hung'; }).length,
-    crashes: rows.filter(function (r) { return r.reason === 'crashed'; }).length,
-    ms: Math.max(1, Date.now() - was.started),
-  };
-  const tmp = RUNALL_FILE + '.' + process.pid + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(runAllResultsRead().concat([entry]).slice(-RUNALL_KEPT)));
-  fs.renameSync(tmp, RUNALL_FILE);
+  runAllKept.keep(runAllResults.entryOf(rows, testTable.testsSince(was.started), was.started, Date.now()));
 }
 const SPIRIT_PATH = /^spirit(\.[A-Za-z0-9_-]+)*$/;
 function exposedName(a) {
