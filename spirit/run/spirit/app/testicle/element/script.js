@@ -84,6 +84,7 @@
         if (!j) return;
         if (j.status === 'failed') pubSaid.textContent = 'failed: ' + String((c && c.text) || j.error || '');
         else if (j.status === 'completed') pubSaid.textContent = 'finished';
+        else if (j.status === 'cancelled' || j.status === 'stopped') pubSaid.textContent = 'cancelled';
         else if (c && c.state === 'progress') pubSaid.textContent = 'step ' + (Number(c.done) || 0) + ' of ' + (Number(c.total) || 0) + ': ' + String(c.text || '');
         else if (c && c.state === 'start') pubSaid.textContent = 'started';
       }
