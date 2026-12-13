@@ -779,6 +779,64 @@
   var DEBUG = false;
   function debug(on) { if (typeof on === 'boolean') DEBUG = on && !(typeof process !== 'undefined' && process.argv && process.argv.indexOf('--no-debug') !== -1); return DEBUG; }
 
+  var B26_DIGITS = 'zabcdefghijklmnopqrstuvwxy';
+  var B26_LIMIT = Math.floor(Number.MAX_SAFE_INTEGER / 26);
+  var B26_LAST = Number.MAX_SAFE_INTEGER - B26_LIMIT * 26;
+  function numberToBase26(n) {
+    if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > Number.MAX_SAFE_INTEGER || Math.floor(n) !== n) return null;
+    if (n === 0) return 'z';
+    var out = '';
+    while (n > 0) { var r = n % 26; out = B26_DIGITS.charAt(r) + out; n = (n - r) / 26; }
+    return out;
+  }
+  function base26ToNumber(text) {
+    if (typeof text !== 'string' || !/^[a-z]+$/.test(text)) return null;
+    if (text.charAt(0) === 'z') return text === 'z' ? 0 : null;
+    var v = 0;
+    for (var i = 0; i < text.length; i += 1) {
+      var d = B26_DIGITS.indexOf(text.charAt(i));
+      if (v > B26_LIMIT || (v === B26_LIMIT && d > B26_LAST)) return null;
+      v = v * 26 + d;
+    }
+    return v;
+  }
+  function jsonPathError(code, why) { var e = new Error(why); e.code = code; return e; }
+  function jsonPathFile(steps) {
+    for (var k = 1; k < steps.length; k += 1) {
+      if (steps[k] !== 'json') continue;
+      var dir = RUN_ROOT;
+      for (var p = 0; p < k; p += 1) {
+        var file = NODE_PATH.join(dir, steps.slice(p, k).join('.') + '.json');
+        if (NODE_FS.existsSync(file) && NODE_FS.statSync(file).isFile()) return { file: file, rest: steps.slice(k + 1) };
+        dir = NODE_PATH.join(dir, steps[p]);
+        if (!NODE_FS.existsSync(dir)) break;
+      }
+    }
+    return null;
+  }
+  function jsonPath(route) {
+    if (!isNode() || typeof route !== 'string') return undefined;
+    var routeType = self.requireScript('spirit/type/string/route/script.js');
+    var valid = false;
+    try { valid = routeType.isValid(route) === true; } catch (e) { valid = false; }
+    if (!valid) return undefined;
+    var steps = route.split('.');
+    if (steps[0] !== 'spirit') return undefined;
+    var found = jsonPathFile(steps);
+    if (!found) throw jsonPathError('not-found', 'no json file for ' + route);
+    var value;
+    try { value = JSON.parse(NODE_FS.readFileSync(found.file, 'utf8')); } catch (e) { throw jsonPathError('invalid-json', 'the json file of ' + route + ' does not parse'); }
+    for (var i = 0; i < found.rest.length; i += 1) {
+      var step = found.rest[i];
+      var next = undefined;
+      if (Array.isArray(value)) next = value.find(function (item) { return !!item && typeof item === 'object' && item.id === step; });
+      else if (value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, step)) next = value[step];
+      if (next === undefined) throw jsonPathError('not-found', 'nothing at ' + route);
+      value = next;
+    }
+    return value;
+  }
+
   self.isNode = isNode;
   self.isBrowser = isBrowser;
   self.isLoopback = isLoopback;
@@ -787,6 +845,9 @@
   self.escapeHtml = escapeHtml;
   self.normalizeString = normalizeString;
   self.normalizeParagraph = normalizeParagraph;
+  self.numberToBase26 = numberToBase26;
+  self.base26ToNumber = base26ToNumber;
+  self.jsonPath = jsonPath;
   self.statePath = statePath;
   self.dottedPath = dottedPath;
   self.slashedPath = slashedPath;

@@ -1382,8 +1382,8 @@ const resultsOf = function () { try { return JSON.parse(fs.readFileSync(path.joi
 const isPidAlive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const OWNS = [NONES, BRS, NDS];
 const RA = {};
-test.run('runAll.json, the verb\'s description, sits beside run.json in testicle\'s folder and names a description', 0.4, function () {
-  try { const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'runAll.json'), 'utf8')); return typeof d.description === 'string' && d.description.length > 0; } catch (e) { return false; }
+test.run('run.all.json, the verb\'s description, sits beside run.json in testicle\'s folder and names a description', 0.4, function () {
+  try { const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.all.json'), 'utf8')); return typeof d.description === 'string' && d.description.length > 0; } catch (e) { return false; }
 }, test.limit.quick);
 test.run('the three fakes and their own tests are planted again, as earlier checks removed two, and the engine holds a row for each own suite', 0.6, async function () {
   if (!up()) return false;
@@ -1492,9 +1492,9 @@ test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no cha
   await idle(30000);
   return (stayed && !!owed) || false;
 }, test.limit.long, { why: 'it plants the runners, writes a test json, waits, then changes a script and waits for the runs' });
-test.run('scriptJson.clear.json sits beside runAll.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
+test.run('script.json.clear.json sits beside runAll.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
   try {
-    const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'scriptJson.clear.json'), 'utf8'));
+    const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.json.clear.json'), 'utf8'));
     return (typeof d.description === 'string' && d.description.length > 0 && JSON.stringify(d.request || {}) === '{}') || false;
   } catch (e) { return false; }
 }, test.limit.quick);

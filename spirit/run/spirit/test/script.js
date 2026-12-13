@@ -31,11 +31,11 @@ function answer(b) {
   const c = b.call;
   const a = b.args;
   if (c === 'spirit.app.zzApp.hello') return [200, { ok: true, said: 'zzApp ' + a.name }];
-  if (c === 'spirit.branch') return [200, { branches: ['noSuchGone', 'spirit.zzDemo'] }];
-  if (c === 'spirit.zzDemo.hello' && a.name === 'held') return [409, { ok: false, code: 'held', error: 'held by bert' }];
-  if (c === 'spirit.zzDemo.hello' && a.name === 'slow') return [504, 'the app server did not answer'];
-  if (c === 'spirit.zzDemo.hello') return [200, { ok: true, said: 'hello ' + a.name }];
-  if (c === 'spirit.zzDemo.line.write') return [200, { ok: true, wrote: a.text }];
+  if (c === 'spirit.branch') return [200, { branches: ['noSuchGone', 'spirit.zzdemo'] }];
+  if (c === 'spirit.zzdemo.hello' && a.name === 'held') return [409, { ok: false, code: 'held', error: 'held by bert' }];
+  if (c === 'spirit.zzdemo.hello' && a.name === 'slow') return [504, 'the app server did not answer'];
+  if (c === 'spirit.zzdemo.hello') return [200, { ok: true, said: 'hello ' + a.name }];
+  if (c === 'spirit.zzdemo.line.write') return [200, { ok: true, wrote: a.text }];
   return [400, { ok: false, code: 'no-such-verb', error: 'no verb ' + c }];
 }
 const packet = require(path.join(RUN, 'spirit', 'peer', 'packet', 'script.js'));
@@ -102,9 +102,9 @@ function scratchRoot(port) {
   fs.cpSync(path.join(RUN, 'spirit'), path.join(root, 'spirit'), { recursive: true, filter: function (src) { return src !== path.join(RUN, 'spirit', 'state'); } });
   fs.mkdirSync(path.join(root, 'spirit', 'state'), { recursive: true });
   if (port) fs.writeFileSync(path.join(root, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: port }));
-  fs.mkdirSync(path.join(root, 'spirit', 'zzDemo', 'client'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'spirit', 'zzDemo', 'script.js'), DEMO + '\n');
-  fs.writeFileSync(path.join(root, 'spirit', 'zzDemo', 'client', 'script.js'), DEMO_CLIENT + '\n');
+  fs.mkdirSync(path.join(root, 'spirit', 'zzdemo', 'client'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'spirit', 'zzdemo', 'script.js'), DEMO + '\n');
+  fs.writeFileSync(path.join(root, 'spirit', 'zzdemo', 'client', 'script.js'), DEMO_CLIENT + '\n');
   return root;
 }
 const OBSERVE = `
@@ -117,34 +117,34 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
   out.verbs = Object.keys(s.verbs || {});
   out.same = require(process.argv[2] + '/spirit/script.js') === s && globalThis.spirit === s;
   if (process.argv[3] === 'none') {
-    out.require = await code(s.requireScript('spirit/zzDemo/script.js'));
+    out.require = await code(s.requireScript('spirit/zzdemo/script.js'));
     out.tree = typeof s.branch === 'function' ? await code(s.branch()) : 'no-function';
     out.noPort = !('port' in s);
   } else {
-    const fams = await Promise.all([s.requireScript('spirit/zzDemo/script.js'), s.requireScript('spirit/zzDemo/script.js')]);
+    const fams = await Promise.all([s.requireScript('spirit/zzdemo/script.js'), s.requireScript('spirit/zzdemo/script.js')]);
     const two = await Promise.all([fams[0].hello({ name: 'bert' }), fams[1].hello({ name: 'carl' })]);
     out.two = two.map(function (r) { return r.said; });
-    out.bound = fams[0] === fams[1] && fams[0] === s.zzDemo && typeof s.zzDemo.hello === 'function';
+    out.bound = fams[0] === fams[1] && fams[0] === s.zzdemo && typeof s.zzdemo.hello === 'function';
     // ONE PLACE FOR A BRANCH (goal/G49.6; Andy, of G40.6 beside G43.32/G49.5: "AND WHICH FUCKING RULING DO YOU THINK
     // APPLIES??????", the later: "spirit.requireScript() places the loaded script at the exact same path"): its verbs stand at
     // spirit.<branch-path>.api (goal/G49.23: on the spirit object itself, no spirit.required), the require answers that, and
-    // nothing of it stands on spirit.<branch> itself: spirit.zzDemo is its folder's place, holding no verb of it.
-    // goal/G49.38: the old shape's spirit.<branch>.api went; the branch stands at its folder's own place, spirit.zzDemo, its client under it.
-    const viaFolder = await s.requireScript('spirit/zzDemo');
-    const placed = s.zzDemo;
+    // nothing of it stands on spirit.<branch> itself: spirit.zzdemo is its folder's place, holding no verb of it.
+    // goal/G49.38: the old shape's spirit.<branch>.api went; the branch stands at its folder's own place, spirit.zzdemo, its client under it.
+    const viaFolder = await s.requireScript('spirit/zzdemo');
+    const placed = s.zzdemo;
     out.onePlace = !!placed && typeof placed.hello === 'function' && fams[0] === placed && viaFolder === placed && !('api' in placed) && !!placed.client && placed.client.zzClient === true;
-    out.hi = (await s.zzDemo.hi('dave')).said;
-    out.dotted = typeof s.zzDemo.lineWrite === 'function' && s.zzDemo.lineWrite === s.zzDemo['line.write'] && (await s.zzDemo.lineWrite({ text: 't' })).wrote;
+    out.hi = (await s.zzdemo.hi('dave')).said;
+    out.dotted = typeof s.zzdemo.lineWrite === 'function' && s.zzdemo.lineWrite === s.zzdemo['line.write'] && (await s.zzdemo.lineWrite({ text: 't' })).wrote;
     // No FS set on a branch (goal/G43.20): its files are spirit.fs's, by the path its id names.
-    out.fs = !('FS' in s.zzDemo);
-    out.noArg = await code(s.zzDemo.hello({ nme: 'x' }));
-    out.noVerb = typeof s.zzDemo.nothing === 'undefined';
+    out.fs = !('FS' in s.zzdemo);
+    out.noArg = await code(s.zzdemo.hello({ nme: 'x' }));
+    out.noVerb = typeof s.zzdemo.nothing === 'undefined';
     out.noBranch = await code(s.requireScript('spirit/noSuchGone/script.js'));
-    try { await s.zzDemo.hello({ name: 'held' }); } catch (e) { out.held = [e.code, e.message, e.status]; }
-    try { await s.zzDemo.hello({ name: 'slow' }); } catch (e) { out.slow = [e.status, e.message]; }
+    try { await s.zzdemo.hello({ name: 'held' }); } catch (e) { out.held = [e.code, e.message, e.status]; }
+    try { await s.zzdemo.hello({ name: 'slow' }); } catch (e) { out.slow = [e.status, e.message]; }
     try { const bt = typeof s.branch === 'function' ? await s.branch() : null; out.tree = bt && Array.isArray(bt.branches) ? bt.branches : null; } catch (e) { out.tree = null; }
-    out.viaRequire = (await s.requireScript('spirit/zzDemo/script.js')) === s.zzDemo;
-    out.outcome = [await s.callOutcome(s.zzDemo.hello({ name: 'eve' })), await s.callOutcome(s.zzDemo.hello({ nme: 1 })), await s.callOutcome(s.zzDemo.hello({ name: 'held' })), await s.callOutcome(Promise.reject(new Error()))]
+    out.viaRequire = (await s.requireScript('spirit/zzdemo/script.js')) === s.zzdemo;
+    out.outcome = [await s.callOutcome(s.zzdemo.hello({ name: 'eve' })), await s.callOutcome(s.zzdemo.hello({ nme: 1 })), await s.callOutcome(s.zzdemo.hello({ name: 'held' })), await s.callOutcome(Promise.reject(new Error()))]
       .map(function (o) { return [o.status, o.body && (o.body.said || o.body.code)]; });
     // This process's job, published by spirit.publish with its own id, the one path.
     out.publish = s.eventStream.publish({ x: 1 });
@@ -164,8 +164,8 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     // The peer's answer, through the node's event stream.
     // A call to a peer is a post of kind 'call' carrying { call, args }, the envelope a node's own door takes (goal/G49.45, box v11,
     // point 5; Andy: "this, "rides in a post of kind 'api' ({ branch: { verb: args } }," is a pretty dumb duplication.....").
-    const zz = function (n) { return { call: 'spirit.zzDemo.hello', args: { name: 'zz' + n } }; };
-    out.peerAnswer = await s.peerPost('peerKey9', 'call', { call: 'spirit.zzDemo.hello', args: { name: 'p' } }, { waitMs: 3000 });
+    const zz = function (n) { return { call: 'spirit.zzdemo.hello', args: { name: 'zz' + n } }; };
+    out.peerAnswer = await s.peerPost('peerKey9', 'call', { call: 'spirit.zzdemo.hello', args: { name: 'p' } }, { waitMs: 3000 });
     // goal/G49.28, box v11: one open post per peer, and no timer on a delivered post's answer. peerLate's answer comes 2.5 s
     // after delivery, past the waitMs a caller of before asked; peerHold's post stays open until it expires at 2 s.
     const late = s.peerPost('peerLate', 'call', zz(1), { waitMs: 1000 });
@@ -186,33 +186,33 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.drop = await s.peerPost('peerDrop', 'call', zz(8));
     await new Promise(function (r) { setTimeout(r, 500); });
     out.dropAgain = await s.peerPost('peerDrop', 'call', zz(9));
-    // Anything posted that is not a call of one of zzDemo's verbs counts as asking the peer for more (its interface, its verbs).
+    // Anything posted that is not a call of one of zzdemo's verbs counts as asking the peer for more (its interface, its verbs).
     let asks = 0;
-    const isZzCall = function (body) { return !!body && typeof body.call === 'string' && body.call.indexOf('spirit.zzDemo.') === 0; };
+    const isZzCall = function (body) { return !!body && typeof body.call === 'string' && body.call.indexOf('spirit.zzdemo.') === 0; };
     s.peerPost = function (peer, app, body, how) {
       if (!isZzCall(body)) asks++;
       out.peerHow = how && how.waitMs;
       return new Promise(function (r) { setTimeout(function () { r(!isZzCall(body) ? { interface: '${POISON.replace(/'/g, "\\'")}' } : { said: 'hello from ' + peer }); }, 20); });
     };
-    const both = await Promise.all([s.requireScript('spirit/zzDemo/script.js', 'peerKey1', { waitMs: 777 }), s.requireScript('spirit/zzDemo/script.js', 'peerKey1', { waitMs: 777 })]);
-    out.peer = [both[0] === both[1], asks, (await both[0].hello({ name: 'x' })).said, s.zzDemo !== both[0]];
+    const both = await Promise.all([s.requireScript('spirit/zzdemo/script.js', 'peerKey1', { waitMs: 777 }), s.requireScript('spirit/zzdemo/script.js', 'peerKey1', { waitMs: 777 })]);
+    out.peer = [both[0] === both[1], asks, (await both[0].hello({ name: 'x' })).said, s.zzdemo !== both[0]];
     out.peerRan = globalThis.peerCodeRan === true;
     out.peerOwn = typeof both[0].hello === 'function' && typeof both[0].peerOnly === 'undefined';
     // THE STREAM'S AUTO-VERBS ON EVERY BRANCH (goal/G47.5; Andy: "both: \"publisher\" and \"listener\" belong in
-    // spirit/server/app/script.js", "they're both auto-verbs. MUST BE."): zzDemo's script.js names none, yet its branch has listener,
-    // subscribe and unsubscribe, as it has remote, and a call of listener goes to the peer as zzDemo.listener.
+    // spirit/server/app/script.js", "they're both auto-verbs. MUST BE."): zzdemo's script.js names none, yet its branch has listener,
+    // subscribe and unsubscribe, as it has remote, and a call of listener goes to the peer as zzdemo.listener.
     out.peerAuto = ['listener', 'subscribe', 'unsubscribe', 'remote'].filter(function (v) { return typeof both[0][v] === 'function'; });
     // A peer branch's call goes as a post of kind 'call', { call: '<branch>.<verb>', args } (goal/G49.45, point 5).
     let posted = null;
     let postedKind = null;
     s.peerPost = function (peer, app, body) { posted = body; postedKind = app; return Promise.resolve({ heard: true }); };
     try { await both[0].listener({ json: '[]' }); } catch (e) { /* judged by what was posted */ }
-    out.peerListener = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzDemo.listener' && posted.args && posted.args.json === '[]');
+    out.peerListener = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzdemo.listener' && posted.args && posted.args.json === '[]');
     // goal/G49.2 (Andy: "assert the \"branch\"", "yes on the two verbs"): subscribe takes {branch, run?, since?}, and goes out so.
     posted = null;
     postedKind = null;
-    try { await both[0].subscribe({ branch: 'spirit.zzDemo', since: 3 }); } catch (e) { /* judged by what was posted */ }
-    out.peerSubscribe = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzDemo.subscribe' && posted.args && posted.args.branch === 'spirit.zzDemo' && posted.args.since === 3);
+    try { await both[0].subscribe({ branch: 'spirit.zzdemo', since: 3 }); } catch (e) { /* judged by what was posted */ }
+    out.peerSubscribe = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzdemo.subscribe' && posted.args && posted.args.branch === 'spirit.zzdemo' && posted.args.since === 3);
   }
   process.stdout.write(JSON.stringify(out));
 }()).catch(function (e) { process.stdout.write(JSON.stringify({ threw: String(e && e.stack || e) })); });
@@ -231,7 +231,7 @@ function observe(root, mode, port) {
   });
 }
 
-const PLANTED = { 'spirit/zzDemo/script.js': DEMO, 'spirit/zzDemo/client/script.js': DEMO_CLIENT, 'spirit/app/zzApp/script.js': DEMO, 'spirit/app/zzApp/client/script.js': DEMO_CLIENT };
+const PLANTED = { 'spirit/zzdemo/script.js': DEMO, 'spirit/zzdemo/client/script.js': DEMO_CLIENT, 'spirit/app/zzApp/script.js': DEMO, 'spirit/app/zzApp/client/script.js': DEMO_CLIENT };
 function page(served) {
   const fetched = [];
   const streams = [];
@@ -560,24 +560,24 @@ test.run('the scratch run root\'s instance is its process\'s one global', 0.2, f
   const o = O(); if (!o) return false;
   return o.same || false;
 }, test.limit.quick);
-test.run('spirit.requireScript of the zzDemo interface binds it once for two callers at once, from its own disc, never asking its node', 0.2, function () {
+test.run('spirit.requireScript of the zzdemo interface binds it once for two callers at once, from its own disc, never asking its node', 0.2, function () {
   const o = O(); if (!o) return false;
   const node = T.node;
-  return (!!o.two && o.two[0] === 'hello bert' && o.two[1] === 'hello carl' && !!o.bound && node.asked.filter(function (b) { return (b.call === 'api' || b.call === 'spirit.verb') && b.args && (b.args.branch === 'zzDemo' || b.args.branch === 'spirit.zzDemo'); }).length === 0) || false;
+  return (!!o.two && o.two[0] === 'hello bert' && o.two[1] === 'hello carl' && !!o.bound && node.asked.filter(function (b) { return (b.call === 'api' || b.call === 'spirit.verb') && b.args && (b.args.branch === 'zzdemo' || b.args.branch === 'spirit.zzdemo'); }).length === 0) || false;
 }, test.limit.quick);
-function isPlace(k) { return k === 'zzDemo' || fs.existsSync(path.join(RUN, 'spirit', k)) || fs.existsSync(path.join(RUN, 'spirit', k + '.js')); }
+function isPlace(k) { return k === 'zzdemo' || fs.existsSync(path.join(RUN, 'spirit', k)) || fs.existsSync(path.join(RUN, 'spirit', k + '.js')); }
 function trunkWords(keys, verbs) { return (keys || []).filter(function (k) { return k !== 'verbs' && (verbs || []).indexOf(k) === -1 && !isPlace(k) && !/[A-Z]/.test(k); }); }
 test.run('in node, every name on the spirit instance but its places has an uppercase letter', 0.2, function () {
   const o = O(); if (!o || !o.keys) return false;
   return o.keys.length > 0 && trunkWords(o.keys, o.verbs).length === 0;
 }, test.limit.quick);
 const NODE_HELPERS = ['requireScript', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'eventStream', 'nodeFacts'];
-const PAGE_HELPERS = ['requireScript', 'readyPromise', 'startPage', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'face.login'];
+const PAGE_HELPERS = ['requireScript', 'readyPromise', 'startPage', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'faceLogin'];
 test.run('in node, the nine helpers stand under their accepted names', 0.2, function () {
   const o = O(); if (!o || !o.keys) return false;
   return NODE_HELPERS.every(function (k) { return o.keys.indexOf(k) >= 0; });
 }, test.limit.quick);
-test.run('in node, a branch\'s verbs stand at its one place, spirit.zzDemo, the require of its script.js and of its folder answers it, and its client stands at spirit.zzDemo.client', 0.2, function () {
+test.run('in node, a branch\'s verbs stand at its one place, spirit.zzdemo, the require of its script.js and of its folder answers it, and its client stands at spirit.zzdemo.client', 0.2, function () {
   const o = O(); if (!o) return false;
   return o.onePlace === true;
 }, test.limit.quick);
@@ -595,9 +595,9 @@ test.run('the node\'s refusal keeps its code, its words and its status; a plain-
 }, test.limit.quick);
 test.run('spirit.branch() answers its node\'s branches as they stand', 0.2, function () {
   const o = O(); if (!o) return false;
-  return JSON.stringify(o.tree) === JSON.stringify(['noSuchGone', 'spirit.zzDemo']) || false;
+  return JSON.stringify(o.tree) === JSON.stringify(['noSuchGone', 'spirit.zzdemo']) || false;
 }, test.limit.quick);
-test.run('spirit.requireScript of spirit/zzDemo/script.js answers the branch at spirit.zzDemo', 0.2, function () {
+test.run('spirit.requireScript of spirit/zzdemo/script.js answers the branch at spirit.zzdemo', 0.2, function () {
   const o = O(); if (!o) return false;
   return !!o.viaRequire || false;
 }, test.limit.quick);
@@ -736,15 +736,15 @@ test.run('in node, spirit holds no branchPath', 0.2, function () {
 test.run('on a page with no link, calls go to the page\'s own origin, /spirit, as a call with its args', 0.2, async function () {
   if (!T.ps) return false;
   const wq = T.wq;
-  const zzDemo = await wq.spirit.requireScript('spirit/zzDemo/script.js');
-  const pc = await zzDemo.hello({ name: 'hal' });
+  const zzdemo = await wq.spirit.requireScript('spirit/zzdemo/script.js');
+  const pc = await zzdemo.hello({ name: 'hal' });
   const toDoor = wq.fetched.filter(function (f) { return f.url === '/spirit'; });
-  return (pc.said === 'hello hal' && toDoor.length > 0 && isCall(JSON.parse(toDoor[toDoor.length - 1].body)) && JSON.parse(toDoor[toDoor.length - 1].body).call === 'spirit.zzDemo.hello') || false;
+  return (pc.said === 'hello hal' && toDoor.length > 0 && isCall(JSON.parse(toDoor[toDoor.length - 1].body)) && JSON.parse(toDoor[toDoor.length - 1].body).call === 'spirit.zzdemo.hello') || false;
 }, test.limit.quick);
-test.run('on a page, a branch called has its verbs at its one place, window.spirit.zzDemo, and nothing at a .api under it', 0.2, async function () {
+test.run('on a page, a branch called has its verbs at its one place, window.spirit.zzdemo, and nothing at a .api under it', 0.2, async function () {
   if (!T.ps) return false;
   const wq = T.wq;
-  const placed = wq.spirit.zzDemo;
+  const placed = wq.spirit.zzdemo;
   return (!!placed && typeof placed.hello === 'function' && !('api' in placed)) || false;
 }, test.limit.quick);
 test.run('on a page, started and a branch called, every name on window.spirit but its places has an uppercase letter', 0.2, async function () {
@@ -763,8 +763,8 @@ test.run('on a page with window.spirit.transport set, every call goes through th
   const linked = [];
   wq.spirit.transport = { ask: function (v) { linked.push(v); return { status: 200, body: { said: 'via link' } }; }, file: function (p) { linked.push('file ' + p); return { status: 200, bytes: new Uint8Array(fs.readFileSync(path.join(RUN, p))) }; } };
   const before = T.linkBefore = wq.fetched.length;
-  const viaLink = await wq.spirit.zzDemo.hello({ name: 'x' });
-  return (viaLink.said === 'via link' && linked[0] === 'spirit.zzDemo.hello' && wq.fetched.length === before) || false;
+  const viaLink = await wq.spirit.zzdemo.hello({ name: 'x' });
+  return (viaLink.said === 'via link' && linked[0] === 'spirit.zzdemo.hello' && wq.fetched.length === before) || false;
 }, test.limit.quick);
 test.run('on a face, eventStream.subscribe hands its handlers to the link\'s events, its unsubscribe is the link\'s, and nothing is fetched', 0.2, function () {
   if (!T.ps || !T.wq.spirit.transport) return false;
@@ -916,15 +916,15 @@ test.run('on a page, a component that is not there refuses not-found', 0.2, asyn
 }, test.limit.quick);
 test.run('on a page, an interface answers its member on window.spirit', 0.2, async function () {
   if (!T.wq) return false;
-  const pf = await T.wq.spirit.requireScript('spirit/zzDemo/script.js');
-  return pf === T.wq.spirit.zzDemo || false;
+  const pf = await T.wq.spirit.requireScript('spirit/zzdemo/script.js');
+  return pf === T.wq.spirit.zzdemo || false;
 }, test.limit.quick);
 test.run('on a page, a require with a key answers the peer\'s branch through the home node\'s spirit.peer.post, not its own node\'s', 0.2, async function () {
   if (!T.wq) return false;
   const wq = T.wq;
-  const pp = await wq.spirit.requireScript('spirit/zzDemo/script.js', 'peerKey2');
+  const pp = await wq.spirit.requireScript('spirit/zzdemo/script.js', 'peerKey2');
   const ppa = await pp.hello({ name: 'x' });
-  return (wq.fetched.some(function (f) { return f.url === '/spirit' && JSON.parse(f.body).call === 'spirit.peer.post'; }) && ppa.said === 'hello page peer' && pp !== wq.spirit.zzDemo) || false;
+  return (wq.fetched.some(function (f) { return f.url === '/spirit' && JSON.parse(f.body).call === 'spirit.peer.post'; }) && ppa.said === 'hello page peer' && pp !== wq.spirit.zzdemo) || false;
 }, test.limit.quick);
 test.run('on a page, a card ask\'s spirit.peerPost with how.answer resolves ok and the node\'s check of the card, off its delivered event', 0.2, async function () {
   if (!T.wq) return false;
@@ -965,7 +965,7 @@ test.run('on the node, spirit/app/manager/script.js stands at spirit.app.manager
   return (!!manager && !!s.app && s.app.manager === manager) || false;
 }, test.limit.quick);
 test.run('on the node, an interface is still bound by asking a node, as a promise', 0.2, function () {
-  const iface = s.requireScript('spirit/zzDemo/script.js');
+  const iface = s.requireScript('spirit/zzdemo/script.js');
   if (iface && typeof iface.then === 'function') { iface.then(null, function () {}); return true; }
   return false;
 }, test.limit.quick);
@@ -1091,7 +1091,7 @@ test.run('on the node, spirit.subscribe opens the stream, and event.subscribe is
   const no = await door('event.subscribe', {});
   return (!!yes && yes.status === 200 && yes.stream === true && !!no && no.status !== 200 && !no.stream) || false;
 }, test.limit.slow, { why: 'it opens the node stream over HTTP twice' });
-const LONG = 'zzLongBranchNameForTheDoor';
+const LONG = 'zzlongbranchnamefordoor';
 const LONGID = 'spirit.app.' + LONG;
 const D = { node: null };
 test.run('spirit.branch and spirit.verb declare their branch as a path, not a word', 0.2, function () {
@@ -1894,7 +1894,7 @@ test.run('publish says its envelope: id, status, data, logMessage and app, its d
   const rq = p.j.request;
   return (JSON.stringify(Object.keys(rq).sort()) === JSON.stringify(['app', 'data', 'id', 'logMessage', 'status']) && holdsOpen(rq.data) && holdsOpen(rq.app) && !holdsOpen(rq.id)) || false;
 }, test.limit.quick);
-const STREAMS = ['subscribe.json', 'relay/stream.json', 'relay/faceEvents.json', 'relay/faceFeed.json', 'relay/faceAnswer.json'];
+const STREAMS = ['subscribe.json', 'relay/stream.json', 'relay/face.events.json', 'relay/face.feed.json', 'relay/face.answer.json'];
 test.run('the verbs that stream or answer something say a reply that is not empty: subscribe, relay stream, faceEvents, faceFeed and faceAnswer', 0.2, function () {
   const empty = STREAMS.filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return !v || !v.j.reply || Object.keys(v.j.reply).length === 0; });
   return !empty.length || false;
@@ -1904,7 +1904,7 @@ test.run('fs delete, fs save and job delete say they answer nothing, an empty re
   return nothing.length === 3 || false;
 }, test.limit.quick);
 test.run('the open fields found today are shaped: no verb file says the payload type, so none but publish and subscribe holds it', 0.2, function () {
-  const names = ['api/openaichat/complete.json', 'app/agent/job.run.json', 'app/chat/line.receive.json', 'app/chat/line.write.json', 'debug.json', 'job/cancel.json', 'job/create.json', 'job/get.json', 'net/fetch.json', 'provider/add.json', 'provider/offer/add.json', 'provider/offer/get.json', 'provider/offer/set.json', 'provider/set.json', 'relay/faceCall.json'];
+  const names = ['api/openaichat/complete.json', 'app/agent/job.run.json', 'app/chat/line.receive.json', 'app/chat/line.write.json', 'debug.json', 'job/cancel.json', 'job/create.json', 'job/get.json', 'net/fetch.json', 'provider/add.json', 'provider/offer/add.json', 'provider/offer/get.json', 'provider/offer/set.json', 'provider/set.json', 'relay/face.call.json'];
   const still = names.filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return !v || holdsOpen(v.j.request) || holdsOpen(v.j.reply); });
   return !still.length || false;
 }, test.limit.quick);
@@ -1944,7 +1944,7 @@ test.run('debug\'s request says its switch: debug is {on}, with no open type', 0
   return (!!d && typeof d === 'object' && JSON.stringify(Object.keys(d)) === '["on"]') || false;
 }, test.limit.quick);
 test.run('relay faceCall\'s request is the string type sealed, the sealed bytes the relay does not read', 0.2, function () {
-  const r = fieldOf('relay/faceCall.json', 'request', 'request');
+  const r = fieldOf('relay/face.call.json', 'request', 'request');
   return r === 'spirit/type/string/sealed/script.js' || false;
 }, test.limit.quick);
 test.run('openaichat complete\'s body says the OpenAI chat request: the optional model, messages (a list of role and content), and the optional max_tokens, temperature, stream and thinking (goal/G49.54) and response_format (goal/G49.65)', 0.2, function () {
