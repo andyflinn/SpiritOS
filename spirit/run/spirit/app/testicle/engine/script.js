@@ -1008,21 +1008,11 @@ function exposedGet(a) {
   const got = exposed.get(name);
   return { script: name, exposed: got.exposed, stale: !got.hash || got.hash !== hashOf(name) };
 }
+const scriptJsonClear = spirit.requireScript('spirit/app/testicle/scriptJsonClear/script.js').open(RUN,
+  function (name, full) { return name === 'state' || name === 'app-state' || name === '.git' || name === 'node_modules' || VENDORED_FOLDERS.holds(full); },
+  function (file, e) { logError('scriptJson.clear ' + file, e); });
 function clearScriptJson() {
-  const skip = function (name, full) { return name === 'state' || name === 'app-state' || name === '.git' || name === 'node_modules' || VENDORED_FOLDERS.holds(full); };
-  const clearOne = function (file) {
-    let kept = null;
-    try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); kept = j && typeof j === 'object' && !Array.isArray(j) && j.spec !== undefined ? { spec: j.spec } : null; } catch (e) { kept = null; }
-    if (kept) fs.writeFileSync(file, JSON.stringify(kept)); else fs.unlinkSync(file);
-  };
-  (function walk(dir) {
-    let names = [];
-    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
-    names.forEach(function (d) {
-      const full = path.join(dir, d.name);
-      if (d.isDirectory()) { if (!skip(d.name, full)) walk(full); } else if (d.name === 'script.json' && path.basename(dir) === 'test') { try { clearOne(full); } catch (e) { logError('scriptJson.clear ' + full, e); } }
-    });
-  })(RUN);
+  scriptJsonClear.clear();
   return {};
 }
 function startRunAll() {
