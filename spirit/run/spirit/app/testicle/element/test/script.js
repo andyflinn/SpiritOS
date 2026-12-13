@@ -238,11 +238,11 @@ test.run('the leftmost pane shows the file list, its search field there', 0.2, a
   if (!face()) return false;
   return !!(await waitFor('inLeft("input[id$=text]") > 0', 15000)) || false;
 }, test.limit.slow, { why: 'it waits for the file list to be drawn' });
-test.run('at the start the centre holds two tabs, the testicle search and 🔵Cognitive, and neither is closable', 0.2, async function () {
+test.run('at the start the centre holds three tabs, the testicle search, 🔵Cognitive and 🕵 status, and none is closable', 0.2, async function () {
   if (!face()) return false;
   await waitFor('tabs().length > 1', 10000);
   const tabs0 = (await T('tabs()')) || [];
-  return (tabs0.length === 2 && tabs0[0].closable === false && tabs0[1].closable === false && tabs0[1].name === 'cognitive' && /^\u{1F535}\s*Cognitive$/u.test(tabs0[1].label)) || false;
+  return (tabs0.length === 3 && tabs0[0].closable === false && tabs0[1].closable === false && tabs0[2].closable === false && tabs0[1].name === 'cognitive' && /^\u{1F535}\s*Cognitive$/u.test(tabs0[1].label) && /^\u{1F575}\uFE0F?\s*status$/iu.test(tabs0[2].label)) || false;
 }, test.limit.slow, { why: 'it waits for the first tab to be drawn' });
 test.run('its tab shows the testicle search, spirit/element/search/testicle/script.js, which the face loads', 0.2, async function () {
   if (!face()) return false;
@@ -303,11 +303,11 @@ test.run('a production file in the left pane is clicked', 0.2, async function ()
 }, test.limit.quick);
 test.run('a click on a production file opens one tab in the centre, after the testicle search\'s', 0.2, async function () {
   if (!face()) return false;
-  return !!(await waitFor('tabs().length === 3 && tabs()[0].closable === false && tabs()[1].closable === false', 10000)) || false;
+  return !!(await waitFor('tabs().length === 4 && tabs()[0].closable === false && tabs()[1].closable === false && tabs()[2].closable === false', 10000)) || false;
 }, test.limit.slow, { why: 'it waits for the second tab to open' });
 test.run('the new tab is the active one', 0.2, async function () {
   if (!face()) return false;
-  t1 = ((await T('tabs()')) || [])[2] || {};
+  t1 = ((await T('tabs()')) || [])[3] || {};
   return t1.selected === true || false;
 }, test.limit.quick);
 test.run('its header shows the file name without its path', 0.2, function () {
@@ -346,15 +346,15 @@ test.run('the suite search is spirit/element/search/suite/script.js, which the f
 
 test.run('a second click on the same file opens no second tab: its tab is made active', 0.2, async function () {
   if (!face()) return false;
-  return (await T('click(' + JSON.stringify(F1) + ')') && !!(await waitFor('tabs().length === 3 && tabs()[2].selected', 3000))) || false;
+  return (await T('click(' + JSON.stringify(F1) + ')') && !!(await waitFor('tabs().length === 4 && tabs()[3].selected', 3000))) || false;
 }, test.limit.slow, { why: 'it clicks the file and waits for its tab' });
 test.run('a click on another file opens a second tab', 0.2, async function () {
   if (!face()) return false;
-  return (await T('click(' + JSON.stringify(F2) + ')') && !!(await waitFor('tabs().length === 4', 10000))) || false;
+  return (await T('click(' + JSON.stringify(F2) + ')') && !!(await waitFor('tabs().length === 5', 10000))) || false;
 }, test.limit.slow, { why: 'it clicks another file and waits for its tab' });
 test.run('the newest tab is the active one, and only it', 0.2, async function () {
   if (!face()) return false;
-  two = ((await T('tabs()')) || []).slice(2);
+  two = ((await T('tabs()')) || []).slice(3);
   return (two.length === 2 && two.filter(function (t) { return t.selected; }).length === 1 && /^(📜\s*)?alsoShown\.js$/.test((two.filter(function (t) { return t.selected; })[0] || {}).label)) || false;
 }, test.limit.quick);
 test.run('every script tab is closable', 0.2, function () {
@@ -499,7 +499,7 @@ test.run('a run with no gap that sure shows 0, and a file with no run shows noth
 test.run('the Cognitive tab is the second tab and stays first-class: a script tab opened later does not take its place, and it cannot be closed', 0.2, async function () {
   if (!face()) return false;
   const tabs = (await T('tabs()')) || [];
-  return (tabs.length > 2 && tabs[1].name === 'cognitive' && tabs[1].closable === false && tabs.slice(2).every(function (t) { return t.name !== 'cognitive'; })) || false;
+  return (tabs.length > 3 && tabs[1].name === 'cognitive' && tabs[1].closable === false && tabs.slice(3).every(function (t) { return t.name !== 'cognitive'; })) || false;
 }, test.limit.quick);
 test.run('the active tab shows its own file\'s detail', 0.2, async function () {
   if (!face()) return false;
@@ -1280,6 +1280,54 @@ test.run('in auto the run panel shows no Clear generated info button, and in man
   const back = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
   return (!!gone && !!back) || false;
 }, test.limit.slow, { why: 'it switches to auto and back and looks at the panel' });
+const STATUS_TAB = function () { return T('tabs()').then(function (ts) { return (ts || []).filter(function (x) { return /\ud83d\udd75/.test(x.label) && /status/i.test(x.label); })[0] || null; }); };
+const TILES = '(function () { var c = window.__t.center(); if (!c) return null; var seen = function (e) { return e.getClientRects().length > 0; }; var tab = Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(seen)[0]; if (!tab) return null; var tiles = Array.prototype.slice.call(tab.querySelectorAll("[data-tile]")).filter(seen).map(function (e) { var v = e.querySelector(".value"); return { label: e.getAttribute("data-tile"), value: v ? String(v.textContent || "").trim() : "", text: String(e.innerText || e.textContent || "") }; }); return { tiles: tiles, text: String(tab.innerText || "") }; }())';
+const feedNode = function (job) { return c.evaluate('(function () { window.__nodeFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__nodeFed = true; }); return true; }())').then(function () { return until(function () { return c.evaluate('window.__nodeFed === true'); }, 10000); }); };
+const monitorRow = function (owed, reds, blues) { return { id: 'spirit.app.testicle', module: 'spirit.app.testicle', kind: 'server', status: 'running', updatedAt: Date.now(), app: { testicle: { busy: false, running: '', owed: owed, reds: reds, blues: blues } } }; };
+async function openStatusTab() {
+  if (!face()) return false;
+  const tab = await STATUS_TAB();
+  if (!tab) return false;
+  if (!tab.selected && !(await T('selectTab(' + JSON.stringify(tab.name) + ')'))) return false;
+  return !!(await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && r.tiles.length > 0; }); }, 10000));
+}
+const tileValue = function (label) { return c.evaluate(TILES).then(function (r) { const x = r && r.tiles.filter(function (y) { return y.label === label; })[0]; return x ? x.value : null; }); };
+test.run('the workbench holds a fixed tab with the 🕵 icon and the word status, there at the start, with no close button', 0.8, async function () {
+  if (!face()) return false;
+  const tab = await until(function () { return STATUS_TAB().then(function (x) { return x || null; }); }, 15000);
+  const x = await STATUS_TAB();
+  return (!!tab && !!x && x.closable === false) || false;
+}, test.limit.slow, { why: 'it reads the tabs of the workbench' });
+test.run('the status tab shows four tiles, Unclassified ❓, Red 🔴, Blue 🔵 and Need running 📋, each a monitor value tile with its icon, and no other tile while no job runs', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  const r = await c.evaluate(TILES);
+  const want = { Unclassified: '\u2753', Red: '\ud83d\udd34', Blue: '\ud83d\udd35', 'Need running': '\ud83d\udccb' };
+  const labels = r.tiles.map(function (x) { return x.label; }).sort();
+  return (JSON.stringify(labels) === JSON.stringify(Object.keys(want).sort()) && r.tiles.every(function (x) { return x.text.indexOf(want[x.label]) !== -1; })) || false;
+}, test.limit.slow, { why: 'it selects the tab and reads its tiles' });
+test.run('the four tiles show the monitor row: unclassified the classifications owed, need running the suites owed, red the reds and blue the blues, and a new row writes them again at once', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  if (!(await feedNode(monitorRow({ suites: 3, classifications: 7 }, 4, 5)))) return false;
+  const first = await until(function () { return Promise.all([tileValue('Unclassified'), tileValue('Red'), tileValue('Blue'), tileValue('Need running')]).then(function (v) { return v.join(',') === '7,4,5,3'; }); }, 10000);
+  if (!first) return false;
+  if (!(await feedNode(monitorRow({ suites: 0, classifications: 12 }, 0, 9)))) return false;
+  return !!(await until(function () { return Promise.all([tileValue('Unclassified'), tileValue('Red'), tileValue('Blue'), tileValue('Need running')]).then(function (v) { return v.join(',') === '12,0,9,0'; }); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds the monitor row twice and reads the tiles' });
+test.run('with no job running the status tab holds no job row: neither Publish data nor Gaps is named in it', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  const r = await c.evaluate(TILES);
+  return (!!r && !/publish data/i.test(r.text) && !/\bgaps\b/i.test(r.text)) || false;
+}, test.limit.slow, { why: 'it reads the tab' });
+test.run('while the publishdata job runs the status tab holds a row with its label and its latest words as the run panel shows them: step n of m and its text', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  if (!(await feedNode({ id: 'spirit.app.testicle.job.publishdata', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 2, total: 4, text: 'zzstatusrow' } } }))) return false;
+  return !!(await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && /publish data/i.test(r.text) && r.text.indexOf('step 2 of 4: zzstatusrow') !== -1; }); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds a running job and reads the tab' });
+test.run('while the gaps job runs the status tab holds a row with its label and its text as the job gives it, the position and the time left inside the words', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  if (!(await feedNode({ id: 'spirit.app.testicle.cognitive.job.gaps', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'spirit/zz/script.js (3 of 40), about 12 min left' } } }))) return false;
+  return !!(await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && /\bgaps\b/i.test(r.text) && r.text.indexOf('spirit/zz/script.js (3 of 40), about 12 min left') !== -1; }); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds a running job and reads the tab' });
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!face()) return false;
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');
