@@ -29,7 +29,8 @@ function headingsOf(md) {
 
 function specOf(md, script) {
   const heads = headingsOf(md);
-  if (!heads.length) return null;
+  const folder = path.posix.basename(path.posix.dirname(String(script)));
+  if (!heads.length) return { segment: letters(folder).slice(0, 32) || 'doc', title: label(folder) || 'script', paragraph: NOTHING };
   const root = { segment: letters(path.posix.basename(path.posix.dirname(String(script)))).slice(0, 32) || 'doc', title: label(heads[0].text) || 'untitled', paragraph: NOTHING };
   const stack = [{ level: heads[0].level, node: root }];
   heads.slice(1).forEach(function (h) {
@@ -57,9 +58,8 @@ function spelledOtherwise(run, script) {
 
 function specFor(run, script) {
   let md = '';
-  try { md = fs.readFileSync(path.join(run, path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script, '.js') + '.md')), 'utf8'); } catch (e) { return null; }
+  try { md = fs.readFileSync(path.join(run, path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script, '.js') + '.md')), 'utf8'); } catch (e) { md = ''; }
   const doc = specOf(md, script);
-  if (!doc) return null;
   try { spirit.requireScript('spirit/type/object/doc/script.js').isValid(doc); } catch (e) { return null; }
   return doc;
 }
