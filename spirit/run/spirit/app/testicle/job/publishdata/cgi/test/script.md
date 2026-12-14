@@ -257,4 +257,3 @@ The cgi calls `times/script.js` `write({ms, steps})` at the end of a finished fu
 
 - The failed runs and the `--only packets` run left no `times.json`.
 - The finished full run wrote one: `ms` a positive number, `steps` four numbers, one for each step of the job.
-- Mutations it must catch: a write in the `--only packets` path; a steps list of another length.

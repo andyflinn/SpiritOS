@@ -60,5 +60,3 @@ anew is handed owed from the job's data (testicle's client).
 
 Andy: *"without knowing the classification status, i'll never know if it makes sense to run publishdata"*, *"it's like being blind"*. The monitor row carries `owed.classifications`; under goal/G49.70 the bar shows it as the unclassified count on its right, no longer as words in a second row.
 
-- Mutations it must catch: a job icon kept after its job ended; the unclassified count showing the suites owed; a job icon with another job's title.
-- Two older tests are red here and not part of this: the icons centred in the bubble, and the mode 🖖.

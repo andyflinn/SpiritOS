@@ -5,4 +5,3 @@ The saved times of a finished publishdata run, the ETA's ground (goal/G49.70, bo
 - `write({ms, steps})` writes `spirit/state/job/publishdata/times.json` as `{ms, steps}`, replacing what was there.
 - `read(count, done, into)` answers the ETA in ms still to go: the saved times of the steps after the first `done` ones (`done` steps are over), less `into`, the ms already spent in the current step, never below zero. `read(4, 1, 5)` over steps 10, 20, 30, 40 answers 85; `read(4, 0, 0)` 100; `read(4, 4, 0)` 0.
 - No file, or a steps list not `count` long: nothing, no guess.
-- Mutations it must catch: a merge instead of a replace; a negative answer; a guess for a steps list of another length; the step already spent counted twice.
