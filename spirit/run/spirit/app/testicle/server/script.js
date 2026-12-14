@@ -46,6 +46,10 @@ appServer.serve({
     accepts: anObject,
     handler: function () { return engine.runAll(); },
   },
+  'run.all.cancel': {
+    accepts: anObject,
+    handler: function () { return engine.runAllCancel(); },
+  },
   preferences: {
     accepts: anObject,
     handler: function (a) { return engine.setPreferences(a); },

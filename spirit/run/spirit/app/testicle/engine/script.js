@@ -1033,6 +1033,13 @@ function startRunAll() {
   if (job) stopJob(job, 'run.all', true);
   if (!job && !quiet) nextJob();
 }
+function runAllCancel() {
+  if (!runAllNow) return { cancelled: false };
+  runAllNow = null;
+  front.length = 0;
+  if (job && !job.classify) stopJob(job, 'run.all.cancel', true);
+  return { cancelled: true };
+}
 function runAll() {
   pairs().then(function (P) {
     const missing = Object.keys(P.byFile).filter(function (rel) { const row = scripts.get(rel); return inScope(rel) && there(rel) && (!row || row.deleted); });
@@ -1295,5 +1302,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

@@ -1,0 +1,7 @@
+{
+  "description": "Cancel a Run All that is going: the suite of it that runs ends, the forced queue Run All filled is dropped, and testicle goes back to its normal cycle: the suites Run All marked as needing to run and has not run yet stay marked, and run in testicle's own order, in auto by itself, in manual when someone starts them. Answers {cancelled: true} when a Run All was going, {cancelled: false} when none was, and starts nothing then. It takes nothing.",
+  "request": {},
+  "reply": {
+    "cancelled": "spirit/type/boolean/script.js"
+  }
+}
