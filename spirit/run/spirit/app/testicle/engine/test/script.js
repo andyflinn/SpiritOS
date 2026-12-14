@@ -1574,6 +1574,60 @@ test.run('the ttl is revised after every recorded result: a suite of four tests 
   const seen = ttlsIn(heard.text).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
   return (seen.length >= 4 && seen.every(function (x, i) { return x >= 0 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
 }, test.limit.long, { why: 'it presses a four-test suite twice and reads testicle\'s stream during the second run' });
+const learnTimes = async function () {
+  say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
+  say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true, labsHeld: false } });
+  await idle(30000);
+  for (const o of [[NONE, NONES], [BR, BRS]]) { await press(o[0], o[1]); await idle(30000); }
+};
+const heardTtls = async function (setup, wait) {
+  const heard = listen();
+  await sleep(500);
+  await setup();
+  await sleep(wait);
+  heard.stop();
+  return ttlsIn(heard.text);
+};
+const settle = async function () {
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true, labsHeld: false } });
+  await idle(60000);
+};
+test.run('in auto the ttl counts every suite flagged to run, less the one running: two scripts changed together, the first ttl heard holds both suites\' times, and the last is 0', 0.9, async function () {
+  if (!up()) return false;
+  await learnTimes();
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(30000);
+  const seen = await heardTtls(async function () { touch(NONE); touch(BR); }, 40000);
+  await settle();
+  return (seen.length >= 2 && Math.max.apply(null, seen) >= 2000 && Math.max.apply(null, seen) <= 12000 && seen[seen.length - 1] === 0) || false;
+}, test.limit.long, { why: 'it changes two scripts in auto and listens to testicle\'s stream until it is idle again' });
+test.run('in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite\'s own time and a half', 0.9, async function () {
+  if (!up()) return false;
+  await learnTimes();
+  const seen = await heardTtls(async function () { touch(NONE); touch(BR); await sleep(500); await press(NONE, NONES); }, 8000);
+  await settle();
+  return (seen.length >= 1 && Math.max.apply(null, seen) > 0 && Math.max.apply(null, seen) <= 1800) || false;
+}, test.limit.long, { why: 'it changes two scripts in manual, presses one suite and listens to testicle\'s stream' });
+test.run('with the labs held the queue is not counted: scripts changed in auto while labsHeld is set, no ttl above zero is heard', 0.9, async function () {
+  if (!up()) return false;
+  await learnTimes();
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: true } });
+  await sleep(1500);
+  const heard = listen();
+  await sleep(500);
+  touch(NONE);
+  touch(BR);
+  await sleep(6000);
+  const held = ttlsIn(heard.text);
+  const mark = heard.text.length;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: false } });
+  await sleep(30000);
+  heard.stop();
+  const freed = ttlsIn(heard.text.slice(mark));
+  await settle();
+  return (held.every(function (x) { return x === 0; }) && freed.some(function (x) { return x > 0; })) || false;
+}, test.limit.long, { why: 'it changes two scripts in auto with the labs held, then lets them go, and listens to testicle\'s stream' });
 test.run('a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms', 0.8, async function () {
   if (!up()) return false;
   await idle(30000);

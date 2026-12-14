@@ -507,6 +507,8 @@ The classify run tells `ttl` the same way: the average of the times of the succe
 
 The `ttl` is revised after every recorded result (Andy: *"it's easy to revise the ETA after every recorded result"*): a suite of four tests of a second each is pressed once so that their times are known, then pressed again while the test listens to testicle's stream: `ttl` takes four or more different values, the first above zero, each lower than the one before.
 
+The `ttl` is the wait until testicle is idle (Andy: *\"in manual I can expect testicle to be idle when the test I run is expected to finish, in auto it's when everything is finished\"*): in auto it counts every suite flagged to run, less the one running, and every classification owed at the measured time of one; in manual only the run in hand, a Run All counting what it queued; with the labs held the queue is not counted; it falls with every recorded result and is 0 at the end. Tests: two scripts changed together in auto, the first `ttl` heard holds both suites' known times (2 seconds or more) and the last is 0; two scripts changed in manual and one suite pressed, no `ttl` above one and a half seconds, that suite's own time and a half; two scripts changed in auto with `labsHeld` set, no `ttl` above zero is heard for six seconds, and once the labs are let go a `ttl` above zero is heard (so the silence before was not a deaf test).
+
 Not red here: the eta of the gaps job.
 
 ### The lab hold after a Cancel of publishdata (goal/G49.70, Andy: the simple version)
