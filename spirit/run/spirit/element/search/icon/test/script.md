@@ -23,3 +23,5 @@ its field and popup are `icon/list.js`'s dropdown. Asked of a real Chrome on a s
 - A selector with a read of its own, or two reads started before the first answers.
 - A selector with rows of its own beside the list's.
 - A pick that leaves its value, or fires no change, or more than one.
+
+A picked icon shows as the icon alone (Andy: *"the icon selector show the text? not the icon when it's selected?"*): the dropdown's field, after a pick, holds the glyph and the arrow, without the icon's name.

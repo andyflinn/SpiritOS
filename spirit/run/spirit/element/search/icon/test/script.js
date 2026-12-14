@@ -80,6 +80,13 @@ test.run('a pick makes its value that glyph, with one bubbling change', 0.2, asy
   return pv.value && pv.value === pv.want && pv.changes === 1 ? true : false;
 }, test.limit.slow, { why: 'it picks and waits 300 ms for the change' });
 
+test.run('once a glyph is picked its dropdown field shows that icon alone, not its name: the field text without the arrow is the glyph', 0.6, async function () {
+  if (made !== 'made') return false;
+  const shown = await chrome.evaluate('(function () { var f = window.__root.querySelector("button[id$=field]"); return JSON.stringify({ text: f ? f.textContent.replace(/\\u25be/g, "").trim() : null, value: window.__root.value }); }())');
+  const v = parsed(shown) || {};
+  return (!!v.value && v.text === v.value) || false;
+}, test.limit.quick);
+
 test.run('a selector and two lists made together read the icon set file once', 0.2, async function () {
   if (!rows) return false;
   await chrome.send('Page.navigate', { url: N.base + '/' });
