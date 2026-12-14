@@ -79,6 +79,7 @@ const CLONE = path.join(TMP, 'clone');
 const BARE_CLONE = path.join(TMP, 'nolog');
 const TREE = path.join(TMP, 'tree');
 const TREE_RUN = path.join(TREE, 'spirit', 'run');
+const MODE_FILE = path.join(TREE_RUN, 'spirit', 'state', 'job', 'publishdata', 'mode.json');
 const PD_FILE = path.join(TREE_RUN, 'spirit', 'app', 'testicle', 'job', 'publishdata', 'cgi', 'script.js');
 const PLANTED_SPIRIT = path.join(TREE_RUN, 'spirit', 'script.js');
 const PLANTED_DB = path.join(TREE_RUN, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db');
@@ -161,6 +162,8 @@ const STUB = [
   "  log({ verb: 'busy', args: a, answer: b });",
   "  return Promise.resolve(b);",
   "}, preferences: function (a) {",
+  "  const modeNow = function () { try { return JSON.parse(fs.readFileSync(" + JSON.stringify(MODE_FILE) + ", 'utf8')); } catch (e) { return null; } };",
+  "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') log({ modeFileAtSet: modeNow() });",
   "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') interactive = a.preferences.interactive;",
   "  if (!interactive) startEngine();",
   "  log({ verb: 'preferences', args: a, answer: { preferences: { interactive: interactive, scriptJson: false } } });",
@@ -1120,6 +1123,27 @@ test.run('when the classification never falls, testicle is put back to interacti
   return (firstAt(all, setsInteractive(false)) !== -1 && lastModeIs(all, true)) || false;
 }, test.limit.quick);
 
+const filesAtSet = function (all) { return all.filter(function (x) { return Object.prototype.hasOwnProperty.call(x, 'modeFileAtSet'); }).map(function (x) { return x.modeFileAtSet; }); };
+test.run('found interactive, publishdata has written spirit/state/job/publishdata/mode.json {interactive: true} before it first sets the mode, and the file is gone after a run that put the mode back itself', 0.7, function () {
+  if (!CLASSIFY.kept) return false;
+  const seen = filesAtSet(CLASSIFY.kept.all || []);
+  return (seen.length > 0 && JSON.stringify(seen[0]) === '{"interactive":true}' && !fs.existsSync(MODE_FILE)) || false;
+}, test.limit.quick);
+test.run('found in auto, the file holds {interactive: false} at its first mode set, whatever the later sets', 0.7, function () {
+  if (!CLASSIFY.auto) return false;
+  const seen = filesAtSet(CLASSIFY.auto.all || []);
+  return (seen.length > 0 && JSON.stringify(seen[0]) === '{"interactive":false}' && !fs.existsSync(MODE_FILE)) || false;
+}, test.limit.quick);
+test.run('a run that ends failed after it put the mode back itself leaves no mode.json', 0.7, function () {
+  if (!NEVER.r) return false;
+  const seen = filesAtSet(NEVER.r.all || []);
+  return (seen.length > 0 && JSON.stringify(seen[0]) === '{"interactive":true}' && !fs.existsSync(MODE_FILE)) || false;
+}, test.limit.quick);
+test.run('the mode is read once and the file keeps what was read: every set that follows sees the same file', 0.7, function () {
+  if (!CLASSIFY.kept) return false;
+  const seen = filesAtSet(CLASSIFY.kept.all || []);
+  return (seen.length >= 2 && !!seen[0] && seen.slice(0, -1).every(function (x) { return JSON.stringify(x) === JSON.stringify(seen[0]); })) || false;
+}, test.limit.quick);
 const STOP = {};
 const platformFiles = function () {
   const dir = path.join(CLONE, 'platform', PLATFORM);
