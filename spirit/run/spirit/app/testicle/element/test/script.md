@@ -169,7 +169,9 @@ goal/G49.65 (box v44), the Cognitive tab: a file search panel showing `test/scri
 
 - The panel's second switch is scriptJson, off at the start; one press sets it true at the node and leaves interactive as it was (goal/G49.60).
 
-- The two views of a script.json fill their pane (Andy, goal/G49.60: *"the script.json tabs don't fill up their container"*): the 🧠 folder tab's content and the 📖 branch folder tab's CodeMirror reach the pane's bottom and right edge, within 2 px, as the Test, Document and Source tabs do.
+- The 📖 panel lists the `test/script.json` file of every script, not only of branches (Andy, goal/G49.70: *"make that file findable in the script.json filtered search, the one with the left-edge book icon"*, spirit/search/string has no client and is no branch): typing spirit/search/string finds it; a click opens the tab 📖 with the folder's dotted path.
+
+- The two views of a script.json fill their pane (Andy, goal/G49.60: *"the script.json tabs don't fill up their container"*): the 🧠 folder tab's content and the 📖 script.json tab's CodeMirror reach the pane's bottom and right edge, within 2 px, as the Test, Document and Source tabs do.
 
 ## Clear generated info (goal/G49.60, box v46)
 

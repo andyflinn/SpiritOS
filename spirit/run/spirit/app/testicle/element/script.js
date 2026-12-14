@@ -45,7 +45,7 @@
         } }, { name: 'run', icon: '🏃‍♂️', title: 'Run', mount: function (box) { running = makeRun(box); } },
         { name: 'documentation', icon: '📖', title: '📖 Documentation', mount: function (box) {
           box.className = 'fill';
-          docs = ANSWER['spirit/element/search/file/script.js'].create(box, { face: 'pane', folder: function (row) { return !!row && row.branch === true; }, placeholder: 'choose a branch…', empty: 'No branch matches.', pick: function (row, key) { if (key) openDoc(String(key)); } });
+          docs = ANSWER['spirit/element/search/file/script.js'].create(box, { face: 'pane', flat: true, accept: function (row) { return !!row && /\/test\/script\.json$/.test(String(row.path || row.key || '')); }, placeholder: 'choose a script…', empty: 'No script matches.', pick: function (row, key) { if (key) openDoc(String(key)); } });
         } }, { name: 'configuration', icon: '⚙', title: '⚙ Configuration', mount: function (box) { config = ANSWER['spirit/element/testicleSetting/script.js'].create(box); } }],
         right: [],
       });
@@ -184,7 +184,7 @@
     }
     function openDoc(folder) {
       if (gone || !tabs || !folder) return;
-      var dir = String(folder).replace(/\/+$/, '');
+      var dir = String(folder).replace(/\/test\/script\.json$/, '').replace(/\/+$/, '');
       tabs.add({ name: dir + '|documentation', label: '📖 ' + window.spirit.dottedPath(dir), closable: true, mount: function (box) {
         box.className = 'fill';
         var place = document.createElement('div');
