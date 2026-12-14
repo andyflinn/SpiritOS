@@ -1539,6 +1539,52 @@ test.run('during a Run All the job of the suite run carries an eta in its row, w
   await idle(60000);
   return (seen.length >= 3 && seen.every(function (x, i) { return x >= 0 && x <= 9000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
 }, test.limit.long, { why: 'it runs three timed suites and reads the job row while they run' });
+const jobStatus = async function (id) {
+  const r = await call('spirit.job.get', { key: id });
+  const job = r.body && (r.body.job || (r.body.body && r.body.body.job));
+  return job && typeof job.status === 'string' ? job.status : null;
+};
+const CLASSIFY_JOB = 'spirit.app.testicle.job.classify';
+test.run('while a suite of a Run All runs, the job of the suite run is a running job in the job table, and once the Run All is over it is no longer running', 0.9, async function () {
+  if (!up()) return false;
+  say(NONES, { tests: [{ title: 'none takes a second and a half', outcome: 'slow', ms: 1500 }] });
+  say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  for (const o of [[NONE, NONES], [BR, BRS]]) { await press(o[0], o[1]); await idle(30000); }
+  await ask('run.all', {});
+  const running = await until(function () { return jobStatus(RUN_JOB).then(function (x) { return x === 'running'; }); }, 15000);
+  await idle(60000);
+  await sleep(1000);
+  const after = await jobStatus(RUN_JOB);
+  return (!!running && after !== 'running') || false;
+}, test.limit.long, { why: 'it runs two timed suites and reads the job row while they run and after' });
+test.run('run.all.cancel ends the running job of the suite run within five seconds', 0.9, async function () {
+  if (!up()) return false;
+  const c = await cancelSetup('manual');
+  if (!c.on) return false;
+  const was = await jobStatus(RUN_JOB);
+  await ask('run.all.cancel', {});
+  const gone = await until(function () { return jobStatus(RUN_JOB).then(function (x) { return x !== 'running'; }); }, 5000);
+  await idle(60000);
+  return (was === 'running' && !!gone) || false;
+}, test.limit.long, { why: 'it starts a Run All with a slow suite, cancels it and reads the job row' });
+test.run('while the classifier runs, the job of the classify run is a running job in the job table, and when interactive ends that run it is no longer running', 0.8, async function () {
+  if (!slowRan) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(20000);
+  say(CLS, { wait: 40000 });
+  const from = runlog().length;
+  touch(BR);
+  if (!(await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000))) { say(CLS, {}); return false; }
+  const running = await until(function () { return jobStatus(CLASSIFY_JOB).then(function (x) { return x === 'running'; }); }, 5000);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  const ended = await until(function () { return jobStatus(CLASSIFY_JOB).then(function (x) { return x !== 'running'; }); }, 6000);
+  say(CLS, {});
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(20000);
+  return (!!running && !!ended) || false;
+}, test.limit.slow, { why: 'it waits out a classification run, reads its job row and stops it' });
 test.run('a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms', 0.8, async function () {
   if (!up()) return false;
   await idle(30000);
