@@ -80,6 +80,11 @@
       return function () { var i = hearers.indexOf(fn); if (i !== -1) hearers.splice(i, 1); };
     }
     var jobsReads = {
+      probability: function (job) {
+        if (!job) return 1;
+        if (job.id === 'spirit.fs') return 0.1;
+        return endedRow(job) ? 0.5 : 1;
+      },
       hear: hear,
       job: function (id) { return id && !expired(String(id)) ? HOME.get(JOBS + '/' + id) || null : null; },
       running: function (id) {
