@@ -1,6 +1,6 @@
 'use strict';
 (function () {
-  var HARD = Object.create(null);
+  var HARD = Object.create(null) ;
   ['spirit', 
     'api',
     'agent', 
