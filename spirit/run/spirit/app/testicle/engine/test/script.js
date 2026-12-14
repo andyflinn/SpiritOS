@@ -707,6 +707,13 @@ test.run('a run killed past its limit, leaving a folder in the run folder, is re
   return (!!killed && !!c && !yes(c.verified)) || false;
 }, test.limit.slow, { why: 'it waits for a run killed at its limit' });
 
+const ttlsIn = function (text) {
+  const out = [];
+  const re = /"ttl":\s*(\d+)/g;
+  let m = re.exec(text);
+  while (m) { out.push(Number(m[1])); m = re.exec(text); }
+  return out;
+};
 let unclassified = false;
 test.run('a script the classifier cannot classify is red on "it loads, so it can be classified", and its own test does not run', 0.8, async function () {
   if (!hung) return false;
@@ -733,6 +740,22 @@ test.run('when the classifier changes, every fake is classified again, browser t
   await idle(15000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it waits for a classifying run' });
+
+test.run('while the classifier runs testicle\'s own stream carries ttl, the milliseconds left of the classify run, from above zero, never rising, once classifications of about a second are known', 0.9, async function () {
+  if (!unclassified) return false;
+  await idle(15000);
+  say(CLS, { wait: 1000 });
+  touch(CLS);
+  await idle(60000);
+  const heard = listen();
+  await sleep(500);
+  touch(CLS);
+  await idle(60000);
+  heard.stop();
+  say(CLS, {});
+  const seen = ttlsIn(heard.text).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
+  return (seen.length >= 2 && seen.every(function (x, i) { return x >= 0 && x <= 6000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
+}, test.limit.long, { why: 'it classifies the fakes once at a second each, then again while it listens to the stream' });
 
 const depRows = function () { let d = null; try { d = db(); return d.prepare('SELECT * FROM dependency').all(); } catch (e) { return []; } finally { try { if (d) d.close(); } catch (e) {  } } };
 const links = function (script, file) { return depRows().some(function (r) { const v = Object.keys(r).map(function (k) { return String(r[k]); }); return v.indexOf(script) !== -1 && v.indexOf(file) !== -1; }); };
@@ -1510,13 +1533,6 @@ test.run('in auto, run.all.cancel drops the forced queue and testicle goes on in
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && !!ran) || false;
 }, test.limit.long, { why: 'it cancels a Run All in auto and waits for the rest to run by need' });
-const ttlsIn = function (text) {
-  const out = [];
-  const re = /"ttl":\s*(\d+)/g;
-  let m = re.exec(text);
-  while (m) { out.push(Number(m[1])); m = re.exec(text); }
-  return out;
-};
 test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds left of the suite run, within the sum of the suites\' last times, never rising, from above zero', 0.9, async function () {
   if (!up()) return false;
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });

@@ -503,7 +503,9 @@ Andy, 2026-12-14: *"the cancel button on the runAll job needs a verb on testicle
 
 The suite run is testicle's own and is no job of the spirit job system (Andy), so its time left is told on testicle's own stream, the monitor row it already sends, in the field `ttl` (Andy's word): the milliseconds left of the suite run in progress, the sum of the times of the suites still owed a run, a suite's time the sum of the fastest known times of its tests, less the part of the running suite already gone, never below zero. The test times three own suites by pressing each once (1, 1.5 and 2 seconds), then asks for a Run All and listens to testicle's stream while it runs: it carries `ttl`, at least three different values are heard, the first above zero, none above nine seconds (the three times and the gaps between) and none above an earlier one.
 
-Not red here: the classify run's `ttl`, which needs a classification of known times; and the eta of the gaps job.
+The classify run tells `ttl` the same way: the average of the times of the successful classification rows (a script without one takes the average so far). The test sets the classifier stand-in to take a second per script, classifies the three fakes once so that their times are known, then classifies them again while it listens to testicle's stream: `ttl` is heard, at least two different values, the first above zero, none above six seconds and none above an earlier one.
+
+Not red here: the eta of the gaps job.
 
 ### The lab hold after a Cancel of publishdata (goal/G49.70, Andy: the simple version)
 
