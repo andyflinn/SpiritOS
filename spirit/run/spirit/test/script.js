@@ -60,6 +60,7 @@ function fakeNode() {
         b.reader = reader;
         res.write('event: snapshot\ndata: ' + JSON.stringify({ jobs: [{ id: 'j1', status: 'running' }] }) + '\n\n');
         setTimeout(function () { res.write('event: job-updated\ndata: ' + JSON.stringify({ id: 'j1', status: 'done' }) + '\n\n'); }, 20);
+        setTimeout(function () { res.write('event: job-updated\ndata: ' + JSON.stringify({ id: 'j1', alive: true }) + '\n\n'); }, 60);
         return;
       }
       if (b.call === 'spirit.peer.post') {
@@ -161,6 +162,17 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
       setTimeout(function () { r(heard); }, 2000);
     });
     await new Promise(function (r) { setTimeout(r, 100); });
+    await new Promise(function (r) { setTimeout(r, 400); });
+    out.afterTick = await new Promise(function (r) {
+      const keep = s.eventStream.subscribe({ onUpdate: function (job) {
+        if (!job || job.alive !== true) return;
+        let seen = 'none';
+        const off2 = s.eventStream.subscribe({ onSnapshot: function (jobs) { const j = jobs.filter(function (x) { return x.id === 'j1'; })[0]; seen = j ? JSON.stringify([j.id, j.status]) : 'none'; } });
+        off2();
+        setTimeout(function () { keep(); r(seen); }, 0);
+      } });
+      setTimeout(function () { r('timeout'); }, 4000);
+    });
     // The peer's answer, through the node's event stream.
     // A call to a peer is a post of kind 'call' carrying { call, args }, the envelope a node's own door takes (goal/G49.45, box v11,
     // point 5; Andy: "this, "rides in a post of kind 'api' ({ branch: { verb: args } }," is a pretty dumb duplication.....").
@@ -636,6 +648,10 @@ test.run('spirit.eventStream.publish goes out by spirit.publish with the job\'s 
 test.run('spirit.eventStream.subscribe hears the node\'s events as a stream: up, then the snapshot, then each update, until unsubscribed', 0.2, function () {
   const o = O(); if (!o) return false;
   return JSON.stringify(o.heard) === JSON.stringify(['up:true', 'snapshot:j1', 'update:j1:done']) || false;
+}, test.limit.quick);
+test.run('a tick of a job, {id, alive}, passes on to the subscribers and is kept in no list: a subscriber that comes after it is handed the job\'s full row, with its status', 0.8, function () {
+  const o = O(); if (!o) return false;
+  return o.afterTick === JSON.stringify(['j1', 'done']) || false;
 }, test.limit.quick);
 test.run('in a process, every spirit.subscribe says it is a server, so it takes no packets', 0.2, function () {
   const o = O(); if (!o) return false;
