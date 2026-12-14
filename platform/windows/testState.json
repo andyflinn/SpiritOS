@@ -1,12 +1,12 @@
 {
   "platform": "windows",
-  "measuredAt": 1797238718099,
-  "commit": "0d0505a94",
+  "measuredAt": 1797239608464,
+  "commit": "9185f715d",
   "from": "testicle.db: the current result of each test this node's testicle keeps; no suite was run for this report",
   "note": "",
-  "tests": 52100,
-  "green": 51732,
-  "red": 368,
+  "tests": 52106,
+  "green": 51735,
+  "red": 371,
   "suites": [
     {
       "script": "spirit/api/openaiChat/client/script.js",
@@ -2918,10 +2918,10 @@
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
-      "tests": 153,
+      "tests": 154,
       "green": 99,
-      "red": 54,
-      "newestAt": 1797118092921,
+      "red": 55,
+      "newestAt": 1797239576179,
       "ms": 26259
     },
     {
@@ -2936,10 +2936,10 @@
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
-      "tests": 104,
-      "green": 103,
-      "red": 1,
-      "newestAt": 1797121646041,
+      "tests": 109,
+      "green": 106,
+      "red": 3,
+      "newestAt": 1797239586638,
       "ms": 8094
     },
     {
@@ -2948,7 +2948,7 @@
       "tests": 2,
       "green": 2,
       "red": 0,
-      "newestAt": 1797230492737,
+      "newestAt": 1797238965012,
       "ms": 0
     },
     {
@@ -5414,7 +5414,7 @@
       "tests": 2,
       "green": 2,
       "red": 0,
-      "newestAt": 1797230558935,
+      "newestAt": 1797238966310,
       "ms": 0
     },
     {
@@ -8150,7 +8150,7 @@
       "tests": 2,
       "green": 2,
       "red": 0,
-      "newestAt": 1797230619910,
+      "newestAt": 1797238967580,
       "ms": 0
     },
     {
@@ -9023,7 +9023,7 @@
       "tests": 2,
       "green": 2,
       "red": 0,
-      "newestAt": 1797238119708,
+      "newestAt": 1797238968840,
       "ms": 0
     },
     {
@@ -9383,7 +9383,7 @@
       "tests": 2,
       "green": 2,
       "red": 0,
-      "newestAt": 1797238713722,
+      "newestAt": 1797238969598,
       "ms": 0
     },
     {
@@ -16281,385 +16281,406 @@
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "a branch folder pressed in that panel opens a tab 📖 with its dotted path, showing the folder's test/script.json in CodeMirror",
       "severity": 0.6,
-      "at": 1797118086554
+      "at": 1797239571020
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "a long name in the status bar is ellipsed, never wrapped",
       "severity": 0.2,
-      "at": 1797117982609
+      "at": 1797239571430
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "a long script name in the status bar leaves the row's height as it was",
       "severity": 0.7,
-      "at": 1797117982582
+      "at": 1797239571435
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "a press on Document opens one more tab, the active one, named by the own md file's full path",
       "severity": 0.2,
-      "at": 1797118086575
+      "at": 1797239571454
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "a press on Script opens one more tab, the active one, showing the script's text in the CodeMirror element, read only",
       "severity": 0.2,
-      "at": 1797118086602
+      "at": 1797239571460
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "a press on Test opens one more tab, the active one, named by the own test's full path",
       "severity": 0.2,
-      "at": 1797118086608
+      "at": 1797239571466
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "a second press on Test, from the script's tab, opens no second tab: the one it opened is made active",
       "severity": 0.2,
-      "at": 1797118086616
+      "at": 1797239571482
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "a set by the verb elsewhere is followed: interactive true shows the toggle on, 🟢, and the monitor 🖖",
       "severity": 0.2,
-      "at": 1797117985017
+      "at": 1797239351879
+    },
+    {
+      "script": "spirit/app/testicle/element/script.js",
+      "suite": "spirit/app/testicle/element/test/script.js",
+      "title": "at the start the centre holds two tabs, the testicle search and 🔵Cognitive, and neither is closable",
+      "severity": 0.2,
+      "at": 1797239571488
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "before any test of the suite reports, the suite running alone shows the walker",
       "severity": 0.7,
-      "at": 1797117620548
+      "at": 1797239107622
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "destroy leaves its container empty",
       "severity": 0.2,
-      "at": 1797118086622
+      "at": 1797239571496
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "it opens a panel in the left pane, titled \"⚙ Configuration\"",
       "severity": 0.2,
-      "at": 1797117985381
+      "at": 1797239351693
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "it shows interactive at the start, the default: the toggle on, 🟢",
       "severity": 0.2,
-      "at": 1797117984814
+      "at": 1797239351845
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "its switches are the app's toggle form: two toggles, interactive and scriptJson, no Save button, no select",
       "severity": 0.2,
-      "at": 1797117984609
+      "at": 1797239351800
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "its words say what it switches: interactive or auto",
       "severity": 0.2,
-      "at": 1797117984766
+      "at": 1797239351832
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "no production file of the tree names testicle's old element paths or words.js",
       "severity": 0.4,
-      "at": 1797118086629
+      "at": 1797239571501
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "once the server is back to listening, the monitor shows 🛌",
       "severity": 0.7,
-      "at": 1797117862569
+      "at": 1797239349653
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "one press of the second toggle sets scriptJson true at the node, and interactive stays as it was",
       "severity": 0.2,
-      "at": 1797117985057
+      "at": 1797239352071
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "one press of the toggle sends it at once: the node's preference interactive is false, nothing else pressed",
       "severity": 0.2,
-      "at": 1797117984830
+      "at": 1797239351859
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "pressing the run icon opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive t",
       "severity": 0.4,
-      "at": 1797118086638
+      "at": 1797239571510
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file",
       "severity": 0.4,
-      "at": 1797118086673
+      "at": 1797239571516
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "scriptJson is off at the start, the default: the node answers scriptJson false",
       "severity": 0.2,
-      "at": 1797117984895
+      "at": 1797239351898
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "statusBox stands under spirit/element, its test with it",
       "severity": 0.4,
-      "at": 1797118086694
+      "at": 1797239571523
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "testicle holds no element but its face: nothing under element/ but element/script.js and its test",
       "severity": 0.4,
-      "at": 1797118086703
+      "at": 1797239571528
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "testicleSetting stands under spirit/element, its test with it, and no settingsPanel folder is left",
       "severity": 0.4,
-      "at": 1797118086720
+      "at": 1797239571534
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the Document tab fills its pane: what it shows reaches the pane's bottom and right edge",
       "severity": 0.2,
-      "at": 1797118086741
+      "at": 1797239571538
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the Document tab shows the md file in the mdViewer element: its heading drawn as a heading",
       "severity": 0.2,
-      "at": 1797118086762
+      "at": 1797239571543
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the Document tab shows the same header info: the three dates",
       "severity": 0.2,
-      "at": 1797118086771
+      "at": 1797239571548
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the Document tab's markdown is readable: its text, headings and links keep a contrast of at least 4.5 with the ground they stand",
       "severity": 0.2,
-      "at": 1797118086780
+      "at": 1797239571553
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the Source tab fills its pane: what it shows reaches the pane's bottom and right edge",
       "severity": 0.2,
-      "at": 1797118086787
+      "at": 1797239571558
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the Test tab fills its pane: what it shows reaches the pane's bottom and right edge",
       "severity": 0.2,
-      "at": 1797118086795
+      "at": 1797239571563
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the Test tab shows the own test's text in the CodeMirror element, read only",
       "severity": 0.2,
-      "at": 1797118086802
+      "at": 1797239571568
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the document tab is labelled 📖 and the containing folder's name",
       "severity": 0.2,
-      "at": 1797118086813
+      "at": 1797239571573
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the gaps of an older run are not in that tab",
       "severity": 0.6,
-      "at": 1797118086827
+      "at": 1797239571578
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the monitor row's first icon follows the switch to 🤖 auto",
       "severity": 0.2,
-      "at": 1797117984872
+      "at": 1797239351938
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the monitor row's messages are recorded",
       "severity": 0.7,
-      "at": 1797117986643
+      "at": 1797239571583
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the original script tab of a script.js is labelled 📜 and the containing folder's name",
       "severity": 0.2,
-      "at": 1797118086840
+      "at": 1797239571587
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the panel names the second switch, scriptJson: the words script and json stand in it",
       "severity": 0.2,
-      "at": 1797117985083
+      "at": 1797239352056
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the script panel shows script last modified, own suite last modified and own md file last modified, each the modified time of it",
-      "severity": 0.2,
-      "at": 1797118086848
+      "severity": 0.7,
+      "at": 1797239475711
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the script panel shows three buttons, Script, Test and Document, above its list of suites",
-      "severity": 0.2,
-      "at": 1797118086855
+      "severity": 0.7,
+      "at": 1797239473711
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the script panel: doc.js is clicked, and its tab opens with its title, the full script name",
-      "severity": 0.2,
-      "at": 1797118086862
+      "severity": 0.7,
+      "at": 1797239471688
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the script search stands under spirit/element/search/script with its row and its detail, each with its test, and no scriptDetail",
       "severity": 0.4,
-      "at": 1797118086871
+      "at": 1797239571592
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the script source tab is labelled ✏️ and the containing folder's name",
       "severity": 0.2,
-      "at": 1797118086880
+      "at": 1797239571598
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the status words stand under spirit/element, not at the app root, their test with them",
       "severity": 0.4,
-      "at": 1797118086888
+      "at": 1797239571603
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the stream sets the switch, the toggle drawn off, 🔴",
       "severity": 0.2,
-      "at": 1797117984852
+      "at": 1797239352016
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the suite search stands under spirit/element with its list and its row, each with its test",
       "severity": 0.4,
-      "at": 1797118086906
+      "at": 1797239571608
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the test script tab is labelled 🔴 and the containing folder's name",
       "severity": 0.2,
-      "at": 1797118086912
+      "at": 1797239571613
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the test search stands under spirit/element with its list, its row and its detail, each with its test",
       "severity": 0.4,
-      "at": 1797118086920
+      "at": 1797239571619
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the three buttons that open the script, test and document tabs each carry their tab's icon: ✏️ Script, 🔴 Test, 📖 Docum",
       "severity": 0.2,
-      "at": 1797118086927
+      "at": 1797239571623
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "the 📖 tab of a branch folder fills its pane: the CodeMirror of test/script.json reaches the pane's bottom and right edge",
       "severity": 0.6,
-      "at": 1797118086935
+      "at": 1797239571629
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "while a suite the server started runs, the monitor shows the walker",
       "severity": 0.7,
-      "at": 1797117742574
+      "at": 1797239229649
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "while it classifies, the status bar names the classifier in row 1 and says \"<n> of <total>: <script>\" in row 2, n counting up",
       "severity": 0.2,
-      "at": 1797117986665
+      "at": 1797239571633
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "while it runs a suite, the status bar names the suite in row 1 and its script in row 2",
       "severity": 0.2,
-      "at": 1797117986697
+      "at": 1797239571639
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "while the suite runs, the permanent testicle search tab shows iota's tests by itself",
       "severity": 0.7,
-      "at": 1797117740556
+      "at": 1797239227624
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/app/testicle/element/test/script.js",
       "title": "⚙ on the left strip is pressed",
       "severity": 0.7,
-      "at": 1797117985038
+      "at": 1797239351918
+    },
+    {
+      "script": "spirit/app/testicle/element/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "title": "every title is one plain string, nothing built into it",
+      "severity": 0.2,
+      "at": 1797239586262
+    },
+    {
+      "script": "spirit/app/testicle/element/script.js",
+      "suite": "spirit/testicle/run/none/script.js",
+      "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+      "severity": 0.4,
+      "at": 1797239585814
     },
     {
       "script": "spirit/app/testicle/element/script.js",
       "suite": "spirit/testicle/run/none/script.js",
       "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
       "severity": 0.4,
-      "at": 1797121644143
+      "at": 1797239586295
     },
     {
       "script": "spirit/app/testicle/engine/script.js",

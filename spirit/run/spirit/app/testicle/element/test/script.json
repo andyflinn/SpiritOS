@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/element/script.js",
-      "hash": "1235c607f5c5334356abb6b9104f51a747a9327e4a0e12118b2cb0428475f6d8",
-      "size": 18203
+      "hash": "9f6684128cec8c4eb1495083eea78b9a0ce2147ae47d8f263af347be038bbf45",
+      "size": 18430
     },
-    "reds": 55,
+    "reds": 58,
     "browser": true,
     "node": false,
     "exposed": [
@@ -453,11 +453,6 @@
         "severity": 0.2
       },
       {
-        "title": "at the start the centre holds two tabs, the testicle search and 🔵Cognitive, and neither is closable",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the Cognitive tab is a file search panel showing test/script.json files and no other file, and none of their gaps",
         "green": true,
         "severity": 0.8
@@ -760,17 +755,17 @@
       {
         "title": "the script panel shows script last modified, own suite last modified and own md file last modified, each the modified time of it",
         "green": false,
-        "severity": 0.2
+        "severity": 0.7
       },
       {
         "title": "the script panel shows three buttons, Script, Test and Document, above its list of suites",
         "green": false,
-        "severity": 0.2
+        "severity": 0.7
       },
       {
         "title": "the script panel: doc.js is clicked, and its tab opens with its title, the full script name",
         "green": false,
-        "severity": 0.2
+        "severity": 0.7
       },
       {
         "title": "the script search stands under spirit/element/search/script with its row and its detail, each with its test, and no scriptDetail",
@@ -811,6 +806,16 @@
         "title": "the 📖 tab of a branch folder fills its pane: the CodeMirror of test/script.json reaches the pane's bottom and right edge",
         "green": false,
         "severity": 0.6
+      },
+      {
+        "title": "at the start the centre holds three tabs, the testicle search, 🔵Cognitive and 🕵 status, and none is closable",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "at the start the centre holds two tabs, the testicle search and 🔵Cognitive, and neither is closable",
+        "green": false,
+        "severity": 0.2
       }
     ],
     "generalTests": [
@@ -1362,11 +1367,6 @@
             "severity": 0.2
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
             "green": false,
             "severity": 0.4
@@ -1437,11 +1437,6 @@
             "severity": 0.4
           },
           {
-            "title": "every title is one plain string, nothing built into it",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "the app's data.js, or client/script.js in the new format, is there",
             "green": true,
             "severity": 0.4
@@ -1485,6 +1480,41 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": false,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
