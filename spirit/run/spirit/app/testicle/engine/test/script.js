@@ -1556,7 +1556,7 @@ test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds 
   await idle(60000);
   heard.stop();
   const seen = ttlsIn(heard.text).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
-  return (seen.length >= 3 && seen.every(function (x, i) { return x >= 0 && x <= 9000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
+  return (seen.length >= 3 && seen.every(function (x, i) { return x >= 0 && x <= 9000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0 && seen[seen.length - 1] === 0) || false;
 }, test.limit.long, { why: 'it runs three timed suites and reads testicle\'s stream while they run' });
 test.run('the ttl is revised after every recorded result: a suite of four tests of a second each, pressed again, streams ttl values that drop with each result, four or more different, never rising', 0.9, async function () {
   if (!up()) return false;
