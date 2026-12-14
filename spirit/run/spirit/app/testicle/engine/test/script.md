@@ -498,3 +498,9 @@ Andy, 2026-12-14: *"the cancel button on the runAll job needs a verb on testicle
 - In manual mode, during a Run All whose first suite is slow, it ends that suite's process, answers cancelled true, and no other suite starts afterwards (the forced queue is dropped, and manual mode runs nothing else).
 - The suites the Run All marked as needing to run and has not run stay marked, and nothing runs.
 - In auto mode it drops the forced queue the same way, and testicle goes on in its own cycle: the marked suites still run by need, not forced.
+
+## The eta of the suite run (goal/G49.70)
+
+Box v48: the engine gives the suite run job (`spirit.app.testicle.job.run`) an eta at every suite that starts and ends: the sum of the times of the suites still owed a run, a suite's time the sum of the fastest known times of its tests, less the part of the running suite already gone, never below zero. The test times three own suites by pressing each once (1, 1.5 and 2 seconds), then asks for a Run All and reads the job's row with `spirit.job.get` while it runs: it holds an eta in its row, at least three different values are seen, none above nine seconds (the three times and the gaps between) and none above an earlier one.
+
+Not red here: the classify job's eta, which needs a classification of known times; and the eta of the gaps job.
