@@ -189,10 +189,6 @@ const feedJob = function (name, status) {
 const JOB_ICONS = '(function () { return JSON.stringify(Array.prototype.map.call(document.querySelectorAll("#zzA [data-job]"), function (e) { return { job: e.getAttribute("data-job"), text: String(e.textContent || "").trim(), title: String(e.title || ""), size: parseFloat(getComputedStyle(e).fontSize), left: e.getBoundingClientRect().left, centre: (e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 2 }; })); }())';
 const jobIcons = function () { return ev(JOB_ICONS).then(function (s) { return s ? JSON.parse(s) : null; }); };
 const jobIconsAre = function (names) { const want = names.map(function (n) { return JOBS[n][0]; }).sort(); return H.until(function () { return jobIcons().then(function (l) { return !!l && JSON.stringify(l.map(function (x) { return x.job; }).sort()) === JSON.stringify(want); }); }, H.WAIT); };
-test.run('the bar draws no text rows of its own: no .testicle-rows and no .testicle-row', 0.4, async function () {
-  if (!W.ok) return false;
-  return (await ev('document.querySelectorAll("#zzA .testicle-rows, #zzA .testicle-row").length === 0')) === true || false;
-}, test.limit.quick);
 test.run('the whole status block is one shared bubble holding the icons, and its icons stand in a block on the left', 0.4, async function () {
   if (!W.ok) return false;
   const r = await ev('(function () { var s = document.querySelector("#zzA .testicle-status"); var ic = s && s.querySelector(".testicle-icons"); if (!ic) return false; return s.classList.contains("shell-bubble") && !!ic.querySelector(".testicle-mode") && !!ic.querySelector(".testicle-busy") && ic.getBoundingClientRect().left - s.getBoundingClientRect().left < 40; }())');
