@@ -201,6 +201,7 @@ function open(rootDir, opts) {
     CREATE INDEX IF NOT EXISTS offer_provider ON offer (provider);
   `);
   if (db.prepare('PRAGMA table_info(provider)').all().every(function (c) { return c.name !== 'refuseMultipleRequests'; })) db.exec('ALTER TABLE provider ADD COLUMN refuseMultipleRequests INTEGER NOT NULL DEFAULT 0');
+  ['provider', 'offer'].forEach(function (table) { if (db.prepare('PRAGMA table_info(' + table + ')').all().some(function (c) { return c.name === 'spentSince'; })) db.exec('ALTER TABLE ' + table + ' DROP COLUMN spentSince'); });
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS invites (
