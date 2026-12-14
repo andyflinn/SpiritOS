@@ -1765,7 +1765,6 @@ test.run('the exposed table has a branch of its own: spirit/app/testicle/exposed
 }, test.limit.quick);
 
 const PD_APP = 'spirit.app.testicle.job.publishdata';
-const MODE_REL = 'spirit/state/job/publishdata/mode.json';
 const PD_STUB = [
   "'use strict';",
   "require('../../../../../script.js');",
@@ -1792,37 +1791,27 @@ const pdDoor = async function (n, call, args) {
   } catch (e) { return { status: 0, body: null }; }
 };
 const pdPrefs = async function (n) { const r = await pdDoor(n, 'spirit.app.testicle.preferences', {}); return (r.body && r.body.preferences) || null; };
-const pdSettled = function (n, want) {
-  return until(async function () { const p = await pdPrefs(n); return !!p && p.interactive === want.interactive && p.labsHeld === want.labsHeld && !fs.existsSync(path.join(n.run, MODE_REL)); }, 20000);
+const pdHeld = function (n, held) {
+  return until(async function () { const p = await pdPrefs(n); return !!p && p.labsHeld === held; }, 20000);
 };
-const pdRound = async function (found) {
-  const n = PDN.node;
-  await pdDoor(n, 'spirit.app.testicle.preferences', { preferences: { interactive: found } });
-  const started = await pdDoor(n, PD_APP + '.run', {});
-  const changed = await until(async function () { const p = await pdPrefs(n); return !!p && p.interactive === !found && p.labsHeld === true && fs.existsSync(path.join(n.run, MODE_REL)); }, 20000);
-  if (started.status !== 200 || !changed) return false;
-  await pdDoor(n, 'spirit.job.cancel', { id: PD_APP });
-  return !!(await pdSettled(n, { interactive: found, labsHeld: false }));
-};
-test.run('a publishdata job that changed the mode and ends cancelled, found interactive: testicle puts the mode back to interactive from mode.json, clears labsHeld and deletes the file', 0.9, async function () {
+test.run('a publishdata job that holds the labs and is cancelled: testicle clears labsHeld, so its engine starts work again; the mode is left as the job set it', 0.9, async function () {
   PDN.node = await LABH.scratchNode({ servers: ['spirit.app.testicle'], before: function (run) { fs.writeFileSync(path.join(run, 'spirit', 'app', 'testicle', 'job', 'publishdata', 'cgi', 'script.js'), PD_STUB); } });
   if (!PDN.node || !PDN.node.up) return false;
-  return await pdRound(true);
-}, test.limit.long, { why: 'a scratch node runs a stand-in publishdata that changes the mode and hangs, and the job is cancelled' });
-test.run('the same found in auto: after the cancel testicle is back in auto, labsHeld false and the file gone', 0.9, async function () {
+  const n = PDN.node;
+  const started = await pdDoor(n, PD_APP + '.run', {});
+  if (started.status !== 200 || !(await pdHeld(n, true))) return false;
+  const before = await pdPrefs(n);
+  await pdDoor(n, 'spirit.job.cancel', { id: PD_APP });
+  const cleared = await pdHeld(n, false);
+  const after = await pdPrefs(n);
+  return (!!cleared && !!after && after.interactive === before.interactive) || false;
+}, test.limit.long, { why: 'a scratch node runs a stand-in publishdata that holds the labs and hangs, and the job is cancelled' });
+test.run('after that cancel a second publishdata run can hold the labs again and a second cancel clears them again', 0.9, async function () {
   if (!PDN.node || !PDN.node.up) return false;
-  return await pdRound(false);
+  const n = PDN.node;
+  const started = await pdDoor(n, PD_APP + '.run', {});
+  if (started.status !== 200 || !(await pdHeld(n, true))) return false;
+  await pdDoor(n, 'spirit.job.cancel', { id: PD_APP });
+  return !!(await pdHeld(n, false)) || false;
 }, test.limit.long, { why: 'a second cancelled run on the same node' });
-test.run('a mode.json a crash left, found when testicle starts: the mode is set from it, labsHeld is false and the file is gone', 0.9, async function () {
-  const n = await LABH.scratchNode({ servers: ['spirit.app.testicle'], before: function (run) {
-    fs.mkdirSync(path.join(run, 'spirit', 'state', 'job', 'publishdata'), { recursive: true });
-    fs.writeFileSync(path.join(run, MODE_REL), JSON.stringify({ interactive: false }));
-    const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
-    fs.mkdirSync(on, { recursive: true });
-    fs.writeFileSync(path.join(on, 'preferences.json'), JSON.stringify({ interactive: true, labsHeld: true }));
-  } });
-  let ok = false;
-  try { ok = !!n && !!n.up && !!(await pdSettled(n, { interactive: false, labsHeld: false })); } finally { try { if (n) await n.release(); } catch (e) { } }
-  return ok || false;
-}, test.limit.long, { why: 'a scratch node starts with a leftover mode.json' });
 test.after(async function () { try { if (PDN.node) await PDN.node.release(); } catch (e) { } });
