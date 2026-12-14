@@ -1144,6 +1144,16 @@ test.run('the mode is read once and the file keeps what was read: every set that
   const seen = filesAtSet(CLASSIFY.kept.all || []);
   return (seen.length >= 2 && !!seen[0] && seen.slice(0, -1).every(function (x) { return JSON.stringify(x) === JSON.stringify(seen[0]); })) || false;
 }, test.limit.quick);
+test.run('its first act towards testicle is to clear the lab hold, labsHeld false, before it asks busy or reads or sets the mode: a run killed before it left the hold on', 0.9, function () {
+  if (!CLASSIFY.kept) return false;
+  const first = (CLASSIFY.kept.all || []).filter(function (x) { return !!x.verb; })[0];
+  return (!!first && first.verb === 'preferences' && !!first.args && !!first.args.preferences && first.args.preferences.labsHeld === false && !('interactive' in first.args.preferences)) || false;
+}, test.limit.quick);
+test.run('the same when it finds testicle in auto: the clear of the hold is its first act', 0.9, function () {
+  if (!CLASSIFY.auto) return false;
+  const first = (CLASSIFY.auto.all || []).filter(function (x) { return !!x.verb; })[0];
+  return (!!first && first.verb === 'preferences' && !!first.args && !!first.args.preferences && first.args.preferences.labsHeld === false && !('interactive' in first.args.preferences)) || false;
+}, test.limit.quick);
 const STOP = {};
 const platformFiles = function () {
   const dir = path.join(CLONE, 'platform', PLATFORM);

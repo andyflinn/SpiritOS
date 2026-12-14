@@ -284,3 +284,7 @@ Andy, on a publish data run: *"the monitor row in the status time keeps disappea
 ## The mode survives a Cancel (goal/G49.70, box v47)
 
 Cancel kills the process and its whole tree, so its undo never runs. Before it first changes testicle's mode, publishdata writes `spirit/state/job/publishdata/mode.json`, `{"interactive": <the mode as read>}`, and it deletes the file once it put the mode back itself, in every end it still controls (done, failed, the classification that never falls). Testicle's server restores from the file when the job ends cancelled, stopped or failed with the file still there (its own test, in the engine's). The stand-in testicle logs the file's content at each set of the mode: the first set already sees the mode as found (true found interactive, false found auto), no set sees another content, and after the run the file is gone. The file's name and content are cw's definition; Andy's word on them is asked.
+
+## The lab hold of a killed run (goal/G49.70, Andy)
+
+A Cancel kills the process tree before it gives the lab hold back, and while `labsHeld` is on testicle starts nothing, not the classifier either, so the next run waits for a classification that never starts. The simple answer, Andy's: a run clears the hold as its first act, `preferences {labsHeld: false}` before it asks busy or reads or sets the mode. The stand-in testicle's first logged ask must be that, found interactive and found in auto.
