@@ -87,15 +87,15 @@
         });
       }
       function paintTiles() { var m = D.monitor.get(); tiles.forEach(function (x) { x.tile.set(count(x.of(m))); }); }
+      var shown = Object.create(null);
       function paintRows() {
-        rows.textContent = '';
         jobsShown.forEach(function (d) {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(d.id) : null;
-          if (!(jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(d.id) : j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1)) return;
-          var row = document.createElement('div');
-          row.className = 'shell-bubble';
-          row.textContent = d.label + ': ' + d.words(j.app && typeof j.app === 'object' ? j.app.job : null);
-          rows.appendChild(row);
+          var on = !!j && (jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(d.id) : ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1);
+          if (!on) { if (shown[d.id]) { if (shown[d.id].parentNode) shown[d.id].parentNode.removeChild(shown[d.id]); delete shown[d.id]; } return; }
+          var text = d.label + ': ' + d.words(j.app && typeof j.app === 'object' ? j.app.job : null);
+          if (!shown[d.id]) { shown[d.id] = document.createElement('div'); shown[d.id].className = 'shell-bubble'; rows.appendChild(shown[d.id]); }
+          if (shown[d.id].textContent !== text) shown[d.id].textContent = text;
         });
       }
       paintTiles();

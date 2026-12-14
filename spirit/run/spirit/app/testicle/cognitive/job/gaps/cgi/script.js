@@ -308,6 +308,6 @@ function complained(args) {
 }
 
 appServer.serve({
-  run: { handler: function (args) { setImmediate(function () { goThrough(String(args.script || '')).then(null, function (e) { if (args.script) note(String(args.script), { state: 'failed', by: 'the job', why: why(e) }); tell('failed', why(e)); }).then(function () { appServer.leave(0); }); }); return {}; } },
+  run: { handler: function (args) { setImmediate(function () { goThrough(String(args.script || '')).then(null, function (e) { if (args.script) note(String(args.script), { state: 'failed', by: 'the job', why: why(e) }); tell('failed', why(e)); }).then(function () { tell('end', ''); appServer.leave(0); }); }); return {}; } },
   complain: { handler: complain },
 });
