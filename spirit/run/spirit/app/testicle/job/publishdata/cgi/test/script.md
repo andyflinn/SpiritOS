@@ -62,9 +62,9 @@ check's standing grant for `platform/<platform>/`.
   counts are testicle's current rows: every current test, the failed ones its reds, each named with its script and suite.
 - The README beside them: its layout is box v170's, below.
 - ITS STEPS ARE ITS JOB'S PROGRESS (Andy: *"if "one-shot-script-apps" (node:run:true) actually publish what they're doing,
-  like publishdata should"*): each step is published as `spirit.processJob.progress(done, 4, text)`, in order, the words the app
-  detail's task row shows while it runs: the asks, the test state, the lab measurements, and, on a publish, the commit and
-  push. A look publishes the first three. Started by hand, with no job, a progress the node refuses never stops a step.
+  like publishdata should"*): each step is published as `spirit.processJob.progress(done, 5, text)`, in order, the words the app
+  detail's task row shows while it runs: the wait for the classifier, the asks, the test state, the lab measurements, and, on a publish, the commit and
+  push. A look publishes the first four. Started by hand, with no job, a progress the node refuses never stops a step.
 - With `--only packets` or `--out` it stops there: exit 0, its job saying `written to <out>`, nothing committed, nothing posted.
 - **4, otherwise**: zero posts is published too, and said on its job; of `platform/<platform>/` only the files it wrote are committed, never a tool of his in that folder (`git commit --only`,
   so what he had staged stays staged and uncommitted), message `publish: <platform> at <commit> (platform/<platform>/,
@@ -189,7 +189,6 @@ in one order.
 - With a run in progress, its job says it waits for testicle (a progress text naming testicle and the wait), after the pause
   and before the measuring (Andy: *"publishdata is telling me nothing, no: waiting for testicle run to end or anything"*).
 - A run whose measuring fails still sets testicle back to auto after the measuring.
-- Found interactive, it reads the mode before measuring and never sets auto.
 
 Not asserted: that testicle has let its lab node go before the measuring. The stub has no lab, and the lab's locks are no cheap thing
 to watch from here; testicle lets its node go once nothing is left to run, which the busy check stands for. The timed asks are now
@@ -256,4 +255,17 @@ unchanged.
 The cgi calls `times/script.js` `write({ms, steps})` at the end of a finished full run only (box: *"written at the end of a finished run only; a failed or cancelled run writes nothing"*; cw: a `--only packets` run writes nothing). The planted tree gets a copy of the times module, and the file is judged in that tree: `spirit/state/job/publishdata/times.json` under it, so the cgi must reach its times module and its state folder from its own place in the tree, not through the real checkout.
 
 - The failed runs and the `--only packets` run left no `times.json`.
-- The finished full run wrote one: `ms` a positive number, `steps` four numbers, one for each step of the job.
+- The finished full run wrote one: `ms` a positive number, `steps` five numbers, one for each step of the job.
+
+## It waits for the classifier (goal/G49.70)
+
+Andy: *"publish data must make sure the classifier runs before it runs"*, *"publish data must wait for all scripts to be classified"*, and: *"testicle own publishdata, it owns classify"*, no new verb. Its first step: it reads testicle's mode once, sets testicle to auto through its existing preferences request (the engine classifies by itself in auto), and counts the scripts owed a classification, rows of the `script` table with `reClassify` 1 and `deleted` 0, from testicle's database read-only, once per poll, until none is owed; then its other steps follow, which makes five. The stub plays the engine: with `PD_OWED` scripts owed (and one deleted and one settled row that must not count), it settles one every 1500 ms while testicle is in auto; `PD_CLASSIFY_NEVER` settles none.
+
+- Found interactive with scripts owed, it sets testicle to auto before it measures.
+- It measures only once none is owed: the stub's last settle came before the measuring.
+- Found interactive, it puts testicle back to interactive after it has measured, its last mode set.
+- It reads the mode once, before any set.
+- Found in auto with scripts owed, it measures only once none is owed, and puts testicle back to auto after.
+- When the classification never falls (`--stall 6`), the run ends failed, measures nothing, and testicle is put back to interactive as found.
+
+Not asserted here: Cancel while it waits (the stub has no job to cancel).

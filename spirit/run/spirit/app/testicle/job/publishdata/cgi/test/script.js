@@ -113,6 +113,7 @@ function plantTree() {
   const db = new DatabaseSync(PLANTED_DB);
   db.exec("CREATE TABLE suite (script TEXT NOT NULL, suite TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, hash TEXT NOT NULL DEFAULT '', outcome TEXT NOT NULL DEFAULT '', changed INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', ms INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (script, suite))");
   db.exec("CREATE TABLE testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT '', severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT '', testHash TEXT NOT NULL DEFAULT '', heldBy TEXT NOT NULL DEFAULT '', heldSince INTEGER NOT NULL DEFAULT 0)");
+  db.exec("CREATE TABLE script (name TEXT PRIMARY KEY, hash TEXT NOT NULL DEFAULT '', deleted INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL, reClassify INTEGER NOT NULL DEFAULT 1, browserOnly INTEGER NOT NULL DEFAULT 0, nodeOnly INTEGER NOT NULL DEFAULT 0)");
   const now = Date.now();
   const t = db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, severity) VALUES (?, ?, ?, 1, ?, ?, ?)');
   PLANTED_TESTS.forEach(function (r) { t.run(r[0], r[1], r[2], r[3], now - (r[5] || 0) * 86400000, r[4]); });
@@ -138,12 +139,30 @@ const STUB = [
   "const log = function (x) { fs.appendFileSync(process.env.PD_LOG, JSON.stringify(x) + '\\n'); };",
   "let interactive = process.env.PD_INTERACTIVE === 'true';",
   "let busyLeft = Number(process.env.PD_BUSY_N) || 0;",
+  "const PLANTED = " + JSON.stringify(PLANTED_DB) + ";",
+  "const { DatabaseSync } = require('node:sqlite');",
+  "const owedN = Number(process.env.PD_OWED) || 0;",
+  "try { const d = new DatabaseSync(PLANTED); d.exec('PRAGMA busy_timeout = 30000'); d.exec('DELETE FROM script'); if (owedN) { const ins = d.prepare('INSERT INTO script (name, hash, deleted, changed, reClassify) VALUES (?, ?, ?, 1, ?)'); for (let i = 0; i < owedN; i++) ins.run('spirit/zzOwed' + i + '/script.js', 'h', 0, 1); ins.run('spirit/zzGone/script.js', 'h', 1, 1); ins.run('spirit/zzDone/script.js', 'h', 0, 0); } d.close(); } catch (e) {  }",
+  "let settler = null;",
+  "const startEngine = function () {",
+  "  if (!owedN || settler || process.env.PD_CLASSIFY_NEVER) return;",
+  "  settler = setInterval(function () {",
+  "    if (interactive) return;",
+  "    const d = new DatabaseSync(PLANTED);",
+  "    let left = -1;",
+  "    try { d.exec('PRAGMA busy_timeout = 5000'); d.exec('UPDATE script SET reClassify = 0 WHERE name = (SELECT name FROM script WHERE reClassify = 1 AND deleted = 0 ORDER BY name LIMIT 1)'); left = Number(d.prepare('SELECT COUNT(*) AS n FROM script WHERE reClassify = 1 AND deleted = 0').get().n); } finally { d.close(); }",
+  "    log({ classified: { left: left } });",
+  "    if (left === 0) { clearInterval(settler); settler = null; }",
+  "  }, 1500);",
+  "};",
+  "if (!interactive) startEngine();",
   "const branch = { busy: function (a) {",
   "  const b = busyLeft > 0; if (b) busyLeft -= 1;",
   "  log({ verb: 'busy', args: a, answer: b });",
   "  return Promise.resolve(b);",
   "}, preferences: function (a) {",
   "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') interactive = a.preferences.interactive;",
+  "  if (!interactive) startEngine();",
   "  log({ verb: 'preferences', args: a, answer: { preferences: { interactive: interactive, scriptJson: false } } });",
   "  return Promise.resolve({ preferences: { interactive: interactive, scriptJson: false } });",
   "} };",
@@ -727,11 +746,11 @@ test.run('the whole run exits 0 saying it published platform/<platform>/', 0.2, 
   WHEN.end = Date.now();
   return (w.status === 0 && onJob(w, 'published platform/' + PLATFORM + '/')) ? true : false;
 }, test.limit.slow, { why: 'it runs publishdata and git as processes, its measurement stood in' });
-test.run('a finished full run writes times.json: its ms a positive number and its steps four numbers, one for each step of the job', 0.4, function () {
+test.run('a finished full run writes times.json: its ms a positive number and its steps five numbers, one for each step of the job', 0.4, function () {
   if (!w || w.status !== 0) return false;
   let f = null;
   try { f = JSON.parse(fs.readFileSync(TIMES_FILE, 'utf8')); } catch (e) { f = null; }
-  return (!!f && typeof f.ms === 'number' && f.ms > 0 && Array.isArray(f.steps) && f.steps.length === 4 && f.steps.every(function (x) { return typeof x === 'number' && x >= 0; })) || false;
+  return (!!f && typeof f.ms === 'number' && f.ms > 0 && Array.isArray(f.steps) && f.steps.length === 5 && f.steps.every(function (x) { return typeof x === 'number' && x >= 0; })) || false;
 }, test.limit.quick);
 function dayOf(at) { return at.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) + ', ' + at.toISOString().slice(11, 16) + ' UTC'; }
 function saysWhen(name) {
@@ -902,17 +921,17 @@ test.run('the clone is still on its other branch when the run ends', 0.2, functi
   return (SIDE.branch === 'side') ? true : false;
 }, test.limit.quick);
 
-test.run('the whole run publishes its four steps as its job\'s progress, in order, each with words', 0.2, function () {
+test.run('the whole run publishes its five steps as its job\'s progress, in order, each with words', 0.2, function () {
   if (!WR.ready || !w) return false;
   const pr = w.progress || [];
   const steps = pr.map(function (x) { return x.done; });
-  return (pr.length >= 4 && pr.every(function (x, i) { return x.total === 4 && x.text.trim().length > 0 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3, 4].every(function (n) { return steps.indexOf(n) !== -1; }) && steps[0] === 1) ? true : false;
+  return (pr.length >= 5 && pr.every(function (x, i) { return x.total === 5 && x.text.trim().length > 0 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3, 4, 5].every(function (n) { return steps.indexOf(n) !== -1; }) && steps[0] === 1) ? true : false;
 }, test.limit.quick);
 test.run('a look publishes the steps it takes, and not the commit', 0.2, function () {
   if (!WR.ready || !r) return false;
   const pr = r.progress || [];
   const steps = pr.map(function (x) { return x.done; });
-  return (pr.length >= 3 && pr.every(function (x, i) { return x.total === 4 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3].every(function (n) { return steps.indexOf(n) !== -1; }) && steps.indexOf(4) === -1) ? true : false;
+  return (pr.length >= 4 && pr.every(function (x, i) { return x.total === 5 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3, 4].every(function (n) { return steps.indexOf(n) !== -1; }) && steps.indexOf(5) === -1) ? true : false;
 }, test.limit.quick);
 test.run('a whole run prints nothing: nothing on its stdout or its stderr', 0.2, function () {
   if (!WR.ready || !w) return false;
@@ -950,9 +969,9 @@ test.run('the job\'s progress names the member cost', 0.2, function () {
   const pr = (TOLD.run && TOLD.run.progress) || [];
   return pr.some(function (x) { return /\bmember costs?\b/.test(x.text); }) || false;
 }, test.limit.quick);
-test.run('the rounds come under step 3 of 4, measuring', 0.2, function () {
+test.run('the rounds come under step 4 of 5, measuring', 0.2, function () {
   const ups = roundUpdates();
-  return (ups.every(Boolean) && ups.every(function (x) { return x.done === 3 && x.total === 4; })) || false;
+  return (ups.every(Boolean) && ups.every(function (x) { return x.done === 4 && x.total === 5; })) || false;
 }, test.limit.quick);
 test.run('a run publishes at most 40 progress updates, never one a second', 0.2, function () {
   const pr = (TOLD.run && TOLD.run.progress) || [];
@@ -1041,14 +1060,65 @@ test.run('in debug mode, a run whose measuring is silent for 15 s and then answe
   const r = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-silent'), '--asks', '1', '--debug', 'true'], Object.assign({}, STOOD_IN, { PD_MEASURE_SILENT_MS: '15000' }));
   return (r.status === 0 && !(r.jobs || []).some(function (j) { return j.status === 'failed'; })) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measuring silent 15 s' });
-test.run("found interactive, it reads testicle's mode before measuring and leaves it interactive, never set to auto", 0.4, function () {
+const modeSets = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; }); };
+const modeReads = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !(x.args && x.args.preferences); }); };
+const lastModeIs = function (all, v) { const sets = modeSets(all); return sets.length > 0 && sets[sets.length - 1].args.preferences.interactive === v; };
+const CLASSIFY = {};
+test.run('found interactive with scripts owed a classification, it sets testicle to auto before it measures', 0.5, function () {
   if (!WR.ready) return false;
-  PAUSE.kept = look('kept', { PD_INTERACTIVE: 'true' });
-  const all = PAUSE.kept.all || [];
+  CLASSIFY.kept = look('kept', { PD_INTERACTIVE: 'true', PD_OWED: '3' });
+  const all = CLASSIFY.kept.all || [];
+  const set = firstAt(all, setsInteractive(false)), m = firstAt(all, isMeasure);
+  return (CLASSIFY.kept.status === 0 && set !== -1 && m !== -1 && set < m) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in, three scripts owed a classification' });
+test.run('it measures only once no script is owed a classification, the deleted and the settled ones not counted', 0.5, function () {
+  if (!CLASSIFY.kept) return false;
+  const all = CLASSIFY.kept.all || [];
+  const done = firstAt(all, function (x) { return !!x.classified && x.classified.left === 0; }), m = firstAt(all, isMeasure);
+  return (done !== -1 && m !== -1 && done < m) || false;
+}, test.limit.quick);
+test.run('found interactive, it puts testicle back to interactive after it has measured, its last mode set', 0.5, function () {
+  if (!CLASSIFY.kept) return false;
+  const all = CLASSIFY.kept.all || [];
   const m = firstAt(all, isMeasure);
-  const read = firstAt(all, function (x) { return x.verb === 'preferences'; });
-  return (PAUSE.kept.status === 0 && m !== -1 && read !== -1 && read < m && firstAt(all, setsInteractive(false)) === -1) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+  return (m !== -1 && lastModeIs(all, true) && lastAt(all, setsInteractive(true)) > m) || false;
+}, test.limit.quick);
+test.run('it reads testicle\'s mode once, before it sets any', 0.5, function () {
+  if (!CLASSIFY.kept) return false;
+  const all = CLASSIFY.kept.all || [];
+  const reads = modeReads(all);
+  const firstSet = firstAt(all, function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; });
+  return (reads.length === 1 && firstSet !== -1 && all.indexOf(reads[0]) < firstSet) || false;
+}, test.limit.quick);
+test.run('found in auto with scripts owed a classification, it measures only once none is owed', 0.5, function () {
+  if (!WR.ready) return false;
+  CLASSIFY.auto = look('owedauto', { PD_OWED: '2' });
+  const all = CLASSIFY.auto.all || [];
+  const done = firstAt(all, function (x) { return !!x.classified && x.classified.left === 0; }), m = firstAt(all, isMeasure);
+  return (CLASSIFY.auto.status === 0 && done !== -1 && m !== -1 && done < m) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in, two scripts owed a classification' });
+test.run('found in auto with scripts owed a classification, it puts testicle back to auto after it has measured', 0.5, function () {
+  if (!CLASSIFY.auto) return false;
+  const all = CLASSIFY.auto.all || [];
+  const m = firstAt(all, isMeasure);
+  return (m !== -1 && lastModeIs(all, false) && lastAt(all, setsInteractive(false)) > m) || false;
+}, test.limit.quick);
+const NEVER = {};
+const neverClassified = function () {
+  if (!NEVER.r) NEVER.r = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-never'), '--asks', '1', '--stall', '6'], Object.assign({}, STOOD_IN, { PD_INTERACTIVE: 'true', PD_OWED: '2', PD_CLASSIFY_NEVER: '1' }));
+  return NEVER.r;
+};
+test.run('when the classification never falls, the run ends failed and measures nothing', 0.5, function () {
+  if (!WR.ready) return false;
+  const r = neverClassified();
+  const all = r.all || [];
+  return (r.status !== 0 && r.status !== null && (r.jobs || []).some(function (j) { return j.status === 'failed'; }) && firstAt(all, isMeasure) === -1) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process until its stall limit, shortened to 6 s, with nothing ever classified' });
+test.run('when the classification never falls, testicle is put back to interactive as it was found', 0.5, function () {
+  if (!NEVER.r) return false;
+  const all = NEVER.r.all || [];
+  return (firstAt(all, setsInteractive(false)) !== -1 && lastModeIs(all, true)) || false;
+}, test.limit.quick);
 
 const STOP = {};
 const platformFiles = function () {
