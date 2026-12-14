@@ -12,27 +12,18 @@ testicle's face is an element of its own"*, *"element/statusBox.js (the monitor 
   data.js is installed"*): the icon element, `spirit/client/script.js`, testicle's `api.js` and testicle's cache manager (`data.js`,
   which the page's one stream feeds). Mounted alone, it gets its data by itself.
 - **Its box:** one `.testicle-status` into its container, its overflow hidden: an inline block of the status icons on the left
-  (`.testicle-icons`), then an inline block of two rows on top of each other (`.testicle-rows`, two `.testicle-row`), each
-  one line, ellipsed (goal/G47.4, the box, ### status bar: *"the status icons in an inline block on the left edge; after it,
-  a second inline block of two rows on top of each other, so the icons get the extra height."*).
+  (`.testicle-icons`: the mode, the busy icon and one icon for each running job), room, then the counts on the right: unclassified,
+  need running, blue, red (goal/G49.70, Andy: the bar *"stays as it is minus the two text lines"*, and shows *"one large icon for each job currently running"*). It draws no text row.
 - **The mode first** (box v80, 2: *"🤖 auto / 🖖 interactive, ahead of the 🛌/🚶‍➡️ icon, from the stream"*): from testicle's
   preferences, asked once, then followed in the branch the stream keeps.
 - **The busy icon:** 🛌 idle, 🚶‍➡️ working, drawn through the icon element, from the stream's monitor; its title says idle or
   working.
-- **Row 1:** *"<suites owed>: <suite file name>"*: suites owed as testicle streams it (suites marked needs running, in the
-  current run or not, a suite counted once), and the running suite. **Row 2:** *"<tests reported>: <script file name>"*,
-  counting up as the running suite reports. During classification row 1 names the classifier's file and row 2 reads
-  *"<n> of <total>"* and the script, n counting up. The numbers are related info, *"watching water boil"*.
-- **Full names** (goal/G49.41; Andy: *"the status box show the fucking full names, the columns have limited horizontal space, THAT
-  was decided a LONG time ago."*): every file the rows name is its whole path, as given; only testicle's columns shorten to the last name. Judged against the path itself,
-  never against testicleWords' shortening, so a change to that shows.
+- **Job icons** (goal/G49.70): one icon, `[data-job=<job path>]`, for each running job among Run (▶️), classify (🔎), gaps (🔎) and Publish data (📝), the manifest's icon, its title the manifest's label; read from the job rows the page holds; an icon goes when its job ends.
+- **Counts** (goal/G49.70): `[data-unclassified]` the classifications owed and `[data-needrun]` the suites owed, then the blues and the reds, from the monitor row; each titled with its words, hidden at zero with its room kept.
 - **In a bubble** (Andy: *"the whole status block in a bubble, the icons vertically centered in that bubble."*): the box is
   the shared `.shell-bubble`, the icons centred in its height.
-- **Sized** (Andy: *"the icons must be of size 2em. the two numbers, starting the two rows must be fixed width, 6em, right
-  aligned, and invisible when zero."*, then *"a width of 4em for the two numbers is likely enough."*): the icons at 2em;
-  each row's number in a box of its own (`.testicle-num`), 4em
-  wide, right aligned, hidden at zero with its room kept, its words after it (`.testicle-words`).
-- **No test titles and no results** of suites or tests in the bar; **both rows empty** when no run is active.
+- **Sized** (Andy: *"the icons must be of size 2em."*): the icons, the job icons included, at 2em; each count a box 3em wide, hidden at zero with its room kept.
+- **No test titles and no results** of suites or tests in the bar.
 - **The stream:** suites owed and classifications owed, sent when either changes and once to a page as it connects; while
   classifying, the running message names the classifier, its total and its count; no doing text.
 - **destroy()** stops its watches and leaves its container empty.
