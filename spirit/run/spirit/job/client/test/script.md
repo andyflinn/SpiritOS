@@ -18,3 +18,13 @@ events (goal/G29.14). Owed since the rule *"every production script has its own 
 
 - A permanent job's earlier news lost to a later kind; an event kept twice; the window grown or cut from the wrong end.
 - A deleted job's events left; a watcher heard after its release.
+
+## A running job is not gone for a moment of silence (goal/G49.70)
+
+Andy: *"the publishdata status comes and goes, and while gone it shows me its run button ... there must be an easy way to persist the status icon and its row ... while the job is active"*, *"maybe the status icon and row persist until an end-job message arrives?"*; cw: *"a job row that is gone or silent for a while is no proof the job ended; only its end told, or a long silence (60 seconds), ends it for the page"*. The jobs the page holds are read by four readers (the status bar icon, the status tab row, the ETA tile, the run panel button), so the rule is here, once.
+
+- A job the stream deletes while it runs, no end told, still answers as running from `job` and `find`.
+- It stays under sixty seconds of silence and goes after them, judged by the page's clock at the read (the test sets the context's `Date`).
+- A job that told its end and is then deleted goes at once, with its events; a job that comes back after the delete is the row it sends.
+
+The shape of the keeping (a timer, a stamp read lazily) is the build's; the test judges only what `job` answers at the read.

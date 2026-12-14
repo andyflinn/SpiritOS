@@ -128,13 +128,49 @@ test.run('watch, handed an id and a function, hears that one job each time it is
   w.job({ id: 'j3', kind: 'transient', status: 'later' });
   return (same(heard, ['done']) && typeof w.X.watch('', function () {}) === 'function') || false;
 }, test.limit.quick);
-test.run('a job the stream deletes goes, and its events with it', 0.2, function () {
+test.run('a job that ended and is deleted by the stream goes at once, and its events with it', 0.2, function () {
   if (!w) return false;
+  w.job({ id: 'j1', kind: 'transient', status: 'completed', app: { n: 9 } });
   const heard = [];
   const off = w.X.watch('j1', function (j) { heard.push(j); });
   gone('j1');
   off();
   return (w.X.job('j1') === null && same(w.X.events('j1'), []) && same(heard, [undefined]) && !!w.X.job('j2')) || false;
+}, test.limit.quick);
+const later = function (ms) { const real = w.win.__realDate || w.win.Date; w.win.__realDate = real; w.win.Date = Object.assign(function () { return new real(...arguments); }, { now: function () { return real.now() + ms; }, UTC: real.UTC, parse: real.parse }); };
+const nowAgain = function () { if (w.win.__realDate) w.win.Date = w.win.__realDate; };
+test.run('a job the stream deletes while it runs, no end told, still answers as running: its row stays', 0.8, function () {
+  if (!w) return false;
+  w.job({ id: 'jrun', kind: 'transient', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 1, total: 4, text: 'zz' } } });
+  gone('jrun');
+  const j = w.X.job('jrun');
+  return (!!j && j.status === 'running' && !!w.X.find(function (x) { return x.id === 'jrun'; })) || false;
+}, test.limit.quick);
+test.run('it stays for under sixty seconds of silence and goes after them: the page\'s clock at the read decides', 0.8, function () {
+  if (!w) return false;
+  later(59000);
+  const before = w.X.job('jrun');
+  later(61000);
+  const after = w.X.job('jrun');
+  nowAgain();
+  return (!!before && before.status === 'running' && after === null) || false;
+}, test.limit.quick);
+test.run('a job that told its end and is then deleted does not stay: only a job with no end told is kept', 0.8, function () {
+  if (!w) return false;
+  w.job({ id: 'jend', kind: 'transient', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 1, total: 2, text: 'zz' } } });
+  w.job({ id: 'jend', kind: 'transient', status: 'completed', updatedAt: Date.now() + 1, app: { job: { state: 'end' } } });
+  gone('jend');
+  return w.X.job('jend') === null || false;
+}, test.limit.quick);
+test.run('a job that comes back after the delete is the row it sends, and stays while it keeps sending', 0.8, function () {
+  if (!w) return false;
+  w.job({ id: 'jback', kind: 'transient', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'one' } } });
+  gone('jback');
+  w.job({ id: 'jback', kind: 'transient', status: 'running', updatedAt: Date.now() + 1, app: { job: { state: 'progress', text: 'two' } } });
+  later(30000);
+  const j = w.X.job('jback');
+  nowAgain();
+  return (!!j && j.app.job.text === 'two') || false;
 }, test.limit.quick);
 test.run('branch is the jobs\' whole path, spirit.job/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
