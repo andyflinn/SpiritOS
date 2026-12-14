@@ -69,8 +69,11 @@ function saveTimes() {
   try { times.write({ ms: Math.max(1, now - startedAt), steps: steps }); } catch (e) {  }
 }
 function step(done, text) {
-  if (stamps[done] === undefined) stamps[done] = Date.now();
   say(text);
+  return tell(done, text);
+}
+function tell(done, text) {
+  if (stamps[done] === undefined) stamps[done] = Date.now();
   const J = spirit.requireScript('spirit/server/app/script.js').job;
   if (!J || typeof J.progress !== 'function') return Promise.resolve();
   const eta = times.read(STEPS, done - 1, Date.now() - stamps[done]);
@@ -347,12 +350,14 @@ async function main() {
   if (owed > 0) {
     if (wasInteractive) await ask('testicle.preferences', { preferences: { interactive: false } });
     let left = owed;
+    let toldAt = Date.now();
     say('classification: ' + left + ' scripts owed');
     while (left > 0) {
       await new Promise(function (r) { setTimeout(r, 2000); });
       let now = left;
       try { now = owedClassifications(); } catch (e) { now = left; }
-      if (now < left) { moved('waiting for the classification: ' + now + ' left'); say('classification: ' + now + ' left'); }
+      if (now < left) { await step(1, 'waiting for the classification: ' + now + ' left'); toldAt = Date.now(); }
+      else if (Date.now() - toldAt >= 30000) { await tell(1, 'waiting for the classification: ' + now + ' left'); toldAt = Date.now(); }
       left = now;
     }
   }
