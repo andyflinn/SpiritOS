@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/client/script.js",
-      "hash": "41e64c8456368dc0ee5c83fdf4267be3f89b2598ad1f5ac042e99c99c016e81c",
-      "size": 18094
+      "hash": "5f86a9dbabe2eb25c4ea5e9679549429e169df74a9fa5483695e27ab394f64a4",
+      "size": 18192
     },
     "reds": 0,
     "browser": true,

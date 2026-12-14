@@ -1,6 +1,6 @@
 # Packets: windows
 
-20 read-only testicle asks of this node at `a5bb5ab0a`, Monday, December 14, 2026, 07:18 UTC on Andy Flinn, the Monster, timed by its own traffic log.
+20 read-only testicle asks of this node at `b3600b742`, Monday, December 14, 2026, 08:49 UTC on Andy Flinn, the Monster, timed by its own traffic log.
 
 | | median | worst |
 |---|---|---|

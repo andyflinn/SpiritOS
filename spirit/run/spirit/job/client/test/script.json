@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/job/client/script.js",
-      "hash": "509fba0cd2aa5449990e368cb326ae7d41e4feaede233a74418741b3cb953676",
-      "size": 3333
+      "hash": "a54f5dd2a883ff42e01f9770a8d7f68ee929d5bad0678d4cf0040feedfe70448",
+      "size": 4989
     },
     "reds": 0,
     "browser": true,
@@ -25,8 +25,8 @@
       "spirit/server/script.js"
     ],
     "testFile": {
-      "hash": "eed9c80f16c7c1a5e48109e288a0eddd8ed04d9793fc34aebe4ee4f76284229e",
-      "size": 10184
+      "hash": "134655d02cfe7c5fe5c83c3f539c43828d53903f31bd3e6a2b0708c55888d1eb",
+      "size": 11342
     },
     "tests": [
       {
