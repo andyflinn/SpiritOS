@@ -538,6 +538,28 @@ test.run('an old node.db\'s provider table gets refuseMultipleRequests at start,
   } catch (e) { return false; } finally { try { if (raw) raw.close(); if (s) s.close(); } catch (e) {  } }
 }, test.limit.quick);
 
+test.run('a node.db made when provider and offer rows kept spent and spentSince, NOT NULL, takes a new provider and a new offer at start, the old rows kept', 0.9, function () {
+  let s = null; let raw = null;
+  try {
+    const at = ownTemp('oldspent-');
+    fs.mkdirSync(path.join(at, 'spirit', 'state'), { recursive: true });
+    const file = path.join(at, 'spirit', 'state', 'node.db');
+    raw = new DatabaseSync(file);
+    raw.exec("CREATE TABLE provider (id TEXT PRIMARY KEY, icon TEXT NOT NULL, label TEXT NOT NULL, url TEXT NOT NULL, plugin TEXT NOT NULL DEFAULT '', secrets TEXT NOT NULL DEFAULT '{}', unusable INTEGER NOT NULL DEFAULT 0, spent REAL NOT NULL DEFAULT 0, spentSince TEXT NOT NULL)");
+    raw.exec("CREATE TABLE offer (id TEXT PRIMARY KEY, api TEXT NOT NULL, provider TEXT NOT NULL, icon TEXT NOT NULL, label TEXT NOT NULL, \"default\" INTEGER NOT NULL DEFAULT 0, settings TEXT NOT NULL DEFAULT '{}', spent REAL NOT NULL DEFAULT 0, spentSince TEXT NOT NULL)");
+    raw.exec("INSERT INTO provider (id, icon, label, url, spentSince) VALUES ('OLDP', 'a', 'oldp', 'http://127.0.0.1:1/v1', '2026-01-01')");
+    raw.exec("INSERT INTO offer (id, api, provider, icon, label, spentSince) VALUES ('OLDO', 'spirit/api/openaichat', 'OLDP', 'b', 'oldo', '2026-01-01')");
+    raw.close();
+    raw = null;
+    s = nodeStore.open(at);
+    s.providers.add({ id: 'NEWP', icon: 'c', label: 'newp', url: 'https://api.anthropic.com/v1', plugin: '', secrets: '{}', unusable: 0, refuseMultipleRequests: 0 });
+    s.offers.add({ id: 'NEWO', api: 'spirit/api/openaichat', provider: 'NEWP', icon: 'd', label: 'newo', default: 0, settings: '{}' });
+    const p = s.providers.get('OLDP');
+    const o = s.offers.get('OLDO');
+    return (!!p && p.label === 'oldp' && !!o && o.label === 'oldo' && !!s.providers.get('NEWP') && !!s.offers.get('NEWO')) || false;
+  } catch (e) { return false; } finally { try { if (raw) raw.close(); if (s) s.close(); } catch (e) {  } }
+}, test.limit.quick);
+
 const C = {};
 const peekTables = function (file) {
   const peek = new DatabaseSync(file);

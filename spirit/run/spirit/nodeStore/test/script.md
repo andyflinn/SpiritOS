@@ -148,3 +148,5 @@ the label column `label` and the face column `face`:
 - `members.byKeys` and `members.each` are not carried over: no product script calls them.
 
 - The old log (goal/G49.59, Andy 14:17): a node.db whose traffic table keeps its time as text drops it at open and makes a new one with the time as a number; no row is converted.
+
+A node.db made before goal/G49.47 holds `spent` and `spentSince` in its provider and offer tables, the second NOT NULL with no default, and the code no longer writes them: every new provider or offer failed on that column (Andy: adding a provider answered *"the grants cannot be read"*). The test builds such a db with an old provider row and an old offer row, opens it, adds a provider and an offer, and finds the old rows kept with the new ones.
