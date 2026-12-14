@@ -192,3 +192,5 @@ goal/G49.70 (Andy: *"for jobs it knows are running it sends a tick every second 
 ### No tick for a process that is gone (goal/G49.70, Andy: the node should know the process is not running and send no ticks)
 
 A one-shot app (a cgi job: publishdata, gaps) keeps its own row at status running after its process has ended. The node knows its process: it ticks a job only while that job has something alive, a server app's process or a cgi run's. The test starts a one-shot app that lives six seconds: ticks while it lives (two or more in four seconds), and none in a window of four and a half seconds that begins five and a half seconds after the run began, when its process has ended.
+
+A one-shot app whose process exits and that is run again within two seconds never has its row say end in between (Andy: the gaps row left for a second between two scripts): the app that lives six seconds is run, its stream is listened to from the fifth second, it is run again at the seventh, and the stream holds no end for it while the second run lives; the row of an app that is not run again is ended two seconds after its process exits.

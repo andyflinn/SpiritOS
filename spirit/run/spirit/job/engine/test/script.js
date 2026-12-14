@@ -161,6 +161,22 @@ test.run('a one-shot app that is running ticks while its process lives, and the 
   after.stop();
   return (while_ >= 2 && ticksOf(after.text, 'spirit.app.zzlong') === 0) || false;
 }, test.limit.slow, { why: 'it starts a one-shot app that lives six seconds and reads the ticks while it lives and after it is gone' });
+test.run('a one-shot app that runs again within two seconds of its process ending never has its row say end between the two runs', 0.9, async function () {
+  if (!J.node || !J.node.up) return false;
+  const start = function () { return fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zzlong.run', args: {} }) }); };
+  await sleep(7000);
+  const a = await start();
+  if (a.status !== 200) return false;
+  await sleep(5000);
+  const heard = listenTicks();
+  await sleep(2000);
+  const b = await start();
+  if (b.status !== 200) { heard.stop(); return false; }
+  await sleep(4500);
+  heard.stop();
+  const ended = /"id":"spirit\.app\.zzlong"[^\n]*"state":"end"|"state":"end"[^\n]*"id":"spirit\.app\.zzlong"/.test(heard.text);
+  return (ticksOf(heard.text, 'spirit.app.zzlong') >= 2 && !ended) || false;
+}, test.limit.slow, { why: 'it starts a six second app again one second after its process ended and reads its row while the end would be told' });
 test.after(async function () {
   await stop(J.node);
   try { if (J.marks) fs.rmSync(J.marks, { recursive: true, force: true }); } catch (e) {  }
