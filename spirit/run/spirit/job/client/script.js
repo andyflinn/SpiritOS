@@ -5,6 +5,8 @@
   var JOBS = 'jobs';
   var EVENTS = 'events';
   var EVENT_WINDOW = 256;
+  var TICK_MS = 5000;
+  var ENDED = ['completed', 'failed', 'cancelled', 'stopped'];
   function eventOf(job) {
     var obj = job.id === 'spirit.fs' ? (job.data && job.data.command) : job.kind === 'permanent' ? job.data : job.app;
     if (!obj || typeof obj !== 'object') return '';
@@ -13,11 +15,41 @@
   var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.job', function (HOME) {
+    var lastAt = {};
+    var held = {};
+    var timers = {};
+    function endedRow(row) {
+      return !!row && (ENDED.indexOf(String(row.status)) !== -1 || !!(row.app && typeof row.app === 'object' && row.app.job && row.app.job.state === 'end'));
+    }
+    function drop(id) {
+      HOME.del(EVENTS + '/' + id);
+      HOME.del(JOBS + '/' + id);
+      delete held[id];
+      delete lastAt[id];
+      if (timers[id] && typeof clearTimeout === 'function') { clearTimeout(timers[id]); delete timers[id]; }
+    }
+    function expired(id) { return !!held[id] && Date.now() - (lastAt[id] || 0) >= TICK_MS; }
+    function watchHold(id) {
+      if (typeof setTimeout !== 'function') return;
+      if (timers[id]) clearTimeout(timers[id]);
+      timers[id] = setTimeout(function () {
+        delete timers[id];
+        if (!held[id]) return;
+        if (expired(id)) drop(id); else watchHold(id);
+      }, Math.max(0, TICK_MS - (Date.now() - (lastAt[id] || 0))) + 20);
+    }
     D.addTranslator({
       onJob: function (job) {
         if (!job || !job.id) return;
         var V = HOME;
         var id = String(job.id);
+        if (job.alive === true && Object.keys(job).length === 2) {
+          if (V.get(JOBS + '/' + id)) lastAt[id] = Date.now();
+          return;
+        }
+        lastAt[id] = Date.now();
+        delete held[id];
+        if (timers[id] && typeof clearTimeout === 'function') { clearTimeout(timers[id]); delete timers[id]; }
         var row = Object.assign({}, job);
         delete row.fromNode;
         var had = V.get(JOBS + '/' + id);
@@ -34,9 +66,10 @@
       },
       onDelete: function (gone) {
         if (!gone || !gone.id) return;
-        var V = HOME;
-        V.del(EVENTS + '/' + String(gone.id));
-        V.del(JOBS + '/' + String(gone.id));
+        var id = String(gone.id);
+        var row = HOME.get(JOBS + '/' + id);
+        if (row && !endedRow(row)) { held[id] = true; watchHold(id); return; }
+        drop(id);
       },
     });
     var hearers = [];
@@ -48,12 +81,17 @@
     }
     var jobsReads = {
       hear: hear,
-      job: function (id) { return id ? HOME.get(JOBS + '/' + id) || null : null; },
-      jobs: function () { return HOME.branch(JOBS); },
+      job: function (id) { return id && !expired(String(id)) ? HOME.get(JOBS + '/' + id) || null : null; },
+      jobs: function () {
+        var all = HOME.branch(JOBS);
+        var out = {};
+        Object.keys(all || {}).forEach(function (id) { if (!expired(id)) out[id] = all[id]; });
+        return out;
+      },
       events: function (id) { var k = id ? HOME.get(EVENTS + '/' + id) : null; return k && Array.isArray(k.lines) ? k.lines : []; },
       eventWindow: EVENT_WINDOW,
       find: function (test) {
-        var all = HOME.branch(JOBS);
+        var all = jobsReads.jobs();
         var k = Object.keys(all).filter(function (id) { return typeof test === 'function' && test(all[id]); })[0];
         return k ? all[k] : null;
       },

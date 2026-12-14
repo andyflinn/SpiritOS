@@ -11,8 +11,10 @@ function createEvents(o) {
     const tell = function (kind) { return function (data) { try { fn(kind, data); } catch (e) {  } }; };
     const onJobUpdated = tell('job-updated');
     const onJobDeleted = tell('job-deleted');
+    const onJobAlive = tell('job-updated');
     o.jobs.events.on('job-updated', onJobUpdated);
     o.jobs.events.on('job-deleted', onJobDeleted);
+    o.jobs.events.on('job-alive', onJobAlive);
     const offRelayEvent = o.relayEvents.subscribe(tell('relay-event'));
     const offPeerStatus = o.peerStatus ? o.peerStatus.subscribe(tell('spirit.peer')) : function () {};
     const onPacket = function (message) {
@@ -28,6 +30,7 @@ function createEvents(o) {
       off = true;
       o.jobs.events.off('job-updated', onJobUpdated);
       o.jobs.events.off('job-deleted', onJobDeleted);
+      o.jobs.events.off('job-alive', onJobAlive);
       offArrival();
       offRelayEvent();
       offPeerStatus();

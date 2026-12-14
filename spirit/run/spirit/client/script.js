@@ -249,6 +249,7 @@
   }
   function onJob(job) {
     if (!job || typeof job !== 'object') return;
+    if (job.alive === true && Object.keys(job).length === 2) { each('onJob', job, ''); return; }
     job = taken(job);
     if (!job) return;
     remoteOf(job);

@@ -460,6 +460,11 @@ function installJobs(port) {
     return job;
   }
 
+  const alive = setInterval(function () {
+    jobsMap.forEach(function (job) { if (job.status === 'running') events.emit('job-alive', { id: job.id, alive: true }); });
+  }, 1000);
+  if (typeof alive.unref === 'function') alive.unref();
+
   return {
     events: events,
     createJob: createJob,
