@@ -223,6 +223,35 @@ test.run('running(id) follows the row: a row that goes from progress to end answ
   nowAgain();
   return (before === true && after === false && held === true && late === false) || false;
 }, test.limit.quick);
+const nodeWorld = function () {
+  require(path.join(RUN, 'spirit', 'script.js'));
+  const S = globalThis.spirit;
+  return Promise.resolve(S.requireScript('spirit/job/script.js')).then(function () { return { D: S.requireScript('spirit/client/script.js'), X: S.job && S.job.client }; });
+};
+const shedCap = async function (body) {
+  const n = await nodeWorld();
+  if (!n.X || typeof n.D.byteCap !== 'function' || typeof n.D.takeJob !== 'function') return false;
+  const was = n.D.byteCap();
+  n.D.byteCap(20000);
+  try { return await body(n.D, n.X); } finally { n.D.byteCap(was); }
+};
+test.run('a running job survives a flood of the file tree\'s events: its row is still there when the store is past its cap, the spirit.fs events being shed first', 0.9, function () {
+  return shedCap(function (D, X) {
+    D.takeJob({ id: 'jcap-run', kind: 'transient', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'zz' } } }, SENDER);
+    for (let i = 0; i < 300; i++) D.takeJob({ id: 'spirit.fs', kind: 'permanent', status: 'running', updatedAt: Date.now() + i, data: { command: { op: 'writeFile', path: 'spirit/x/file' + i + '.js', note: 'y'.repeat(60) } } }, SENDER);
+    const j = X.job('jcap-run');
+    return (!!j && j.status === 'running' && X.running('jcap-run') === true) || false;
+  });
+}, test.limit.quick);
+test.run('past the cap, ended jobs are shed before a running one, however old the running one is', 0.9, function () {
+  return shedCap(function (D, X) {
+    D.takeJob({ id: 'jcap-old', kind: 'transient', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'zz' } } }, SENDER);
+    for (let i = 0; i < 200; i++) D.takeJob({ id: 'jcap-end' + i, kind: 'transient', status: 'completed', updatedAt: Date.now() + i, app: { job: { state: 'end', text: 'x'.repeat(80) } } }, SENDER);
+    const ended = Object.keys(X.jobs()).filter(function (id) { return /^jcap-end/.test(id); });
+    const j = X.job('jcap-old');
+    return (ended.length > 0 && ended.length < 200 && !!j && j.status === 'running') || false;
+  });
+}, test.limit.quick);
 test.run('branch is the jobs\' whole path, spirit.job/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
   const pre = 'spirit.job/';
