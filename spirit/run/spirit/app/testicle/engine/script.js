@@ -990,22 +990,22 @@ function testsMs(script, suite, since) {
 function ttlNow() {
   let left = 0;
   let known = false;
-  const working = !preferences.get().interactive || !!runAllNow || front.length > 0;
+  const held = !!preferences.get().labsHeld;
+  const auto = !preferences.get().interactive || !!runAllNow;
+  const mine = function (r) { return !!job && !job.classify && r.suite === job.suite && (job.batch || r.script === job.script); };
+  const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   if (job && !job.classify) {
     const ms = (job.batch ? job.scripts : [job.script]).reduce(function (a, s) { return a + testsMs(s, job.suite, job.started || 0); }, 0);
     if (ms > 0) { known = true; left += ms; }
   }
   if (classifyMs > 0) {
     if (job && job.classify) { known = true; left += Math.max(0, job.scripts.length - (job.done || 0)) * classifyMs; }
-    else if (working) { const owed = scripts.owed(); if (owed > 0) { known = true; left += owed * classifyMs; } }
+    else if (auto && !held) { const owed = scripts.owed(); if (owed > 0) { known = true; left += owed * classifyMs; } }
   }
-  if (working && !preferences.get().labsHeld) {
+  if (!held) {
     let queued = 0;
-    suiteTable.flagged().forEach(function (r) {
-      if (r.suite === CLASSIFY || isCognitive(r.suite) || !there(r.script) || !there(r.suite) || ownSuite(r.suite) || blocked(r.script) || unfit(r.script, r.suite)) return;
-      if (job && !job.classify && r.suite === job.suite && (job.batch || r.script === job.script)) return;
-      queued += testsMs(r.script, r.suite, 0);
-    });
+    if (auto) suiteTable.flagged().forEach(function (r) { if (fits(r) && !mine(r)) queued += testsMs(r.script, r.suite, 0); });
+    else front.forEach(function (f) { if (f.resume) return; if (fits(f) && !mine(f)) queued += testsMs(f.script, f.suite, 0); });
     if (queued > 0) { known = true; left += queued; }
   }
   return known ? Math.floor(left) : undefined;
