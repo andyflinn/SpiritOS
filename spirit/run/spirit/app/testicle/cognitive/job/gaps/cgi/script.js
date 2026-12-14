@@ -15,7 +15,31 @@ const WAIT_MS = 10 * 60 * 1000 + 15 * 1000;
 const LATE_MS = 2000;
 const RETRY_MS = 400;
 
-function tell(state, text) { spirit.requireScript('spirit/server/app/script.js').publish({ job: { state: state, text: text } }); }
+let plan = null;
+function earlierMs(script) {
+  try {
+    const head = JSON.parse(fs.readFileSync(stateFile(script), 'utf8'))[FIELD].head;
+    const n = Number(head && head.executionTime);
+    return n > 0 ? n : undefined;
+  } catch (e) { return undefined; }
+}
+function etaNow() {
+  if (!plan) return undefined;
+  const known = plan.earlier.filter(function (x) { return typeof x === 'number'; }).concat(plan.took);
+  if (!known.length) return undefined;
+  const mean = known.reduce(function (a, b) { return a + b; }, 0) / known.length;
+  let sum = 0;
+  for (let j = plan.k; j < plan.list.length; j += 1) {
+    const one = typeof plan.earlier[j] === 'number' ? plan.earlier[j] : mean;
+    sum += j === plan.k ? Math.max(0, one - (Date.now() - plan.startedAt)) : one;
+  }
+  return Math.round(sum);
+}
+function tell(state, text) {
+  const job = { state: state, text: text };
+  if (state === 'progress' || state === 'running') { const eta = etaNow(); if (eta !== undefined) job.eta = eta; }
+  spirit.requireScript('spirit/server/app/script.js').publish({ job: job });
+}
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
 function hashOf(script) { return spirit.requireScript('spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js').judgedHash(script, RUN); }
 const STATE = 'test/script.json';
@@ -170,11 +194,14 @@ async function judge(list, sum) {
   sum.asked += list.length;
   let began = 0;
   const weights = list.map(weightOf);
+  plan = { list: list, earlier: list.map(earlierMs), k: 0, startedAt: Date.now(), took: [] };
   const total = weights.reduce(function (a, b) { return a + b; }, 0);
   let done = 0;
   for (let k = 0; k < list.length; k += 1) {
     if (await cancelled()) { tell('done', 'cancelled before ' + list[k]); break; }
     await refreshSwitch();
+    plan.k = k;
+    plan.startedAt = Date.now();
     let estimate = '';
     if (k > 0) done += weights[k - 1];
     if (list.length > 1) estimate = k === 0 || done === 0 ? ', estimating' : ', about ' + spirit.formatTime((Date.now() - began) / done * (total - done)) + ' left';
@@ -185,9 +212,11 @@ async function judge(list, sum) {
     if (k === 0) began = Date.now();
     if (refused && refused.skipped) { sum.skipped += 1; tell('progress', list[k] + ' skipped: ' + refused.skipped); if (reasons.indexOf(refused.skipped) === -1) reasons.push(refused.skipped); }
     else if (refused) { sum.failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
-    else if (!(await waitedFor(list[k], askedAt))) { sum.failed += 1; const lost = gaveUp || 'no answer in time'; if (reasons.indexOf(lost) === -1) reasons.push(lost); }
+    else if (await waitedFor(list[k], askedAt)) plan.took.push(Date.now() - askedAt);
+    else { sum.failed += 1; const lost = gaveUp || 'no answer in time'; if (reasons.indexOf(lost) === -1) reasons.push(lost); }
     await reporting[list[k]];
   }
+  plan = null;
   return true;
 }
 
