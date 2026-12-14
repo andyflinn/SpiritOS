@@ -44,7 +44,7 @@
         if (!a || typeof a !== 'object') return;
         var mon = {};
         if (typeof a.busy === 'boolean') mon.busy = a.busy;
-        if (typeof a.running === 'string') mon.running = a.running;
+        if (typeof a.running === 'string') { mon.running = a.running; mon.ttl = typeof a.ttl === 'number' && a.ttl >= 0 ? a.ttl : undefined; } else if (typeof a.ttl === 'number' && a.ttl >= 0) mon.ttl = a.ttl;
         if (typeof a.alarm === 'string') mon.alarm = a.alarm;
         if (isOwed(a.owed)) mon.owed = { suites: a.owed.suites, classifications: a.owed.classifications };
         if (typeof a.reds === 'number') mon.reds = a.reds;

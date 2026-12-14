@@ -356,6 +356,7 @@ function nextJob() {
     if (j.release) j.release();
     clearTimeout(j.timer);
     if (job === j) job = null;
+    learnClassify(j);
     dropTimes(j);
     judgeStray(j);
     judgeLeftovers(j);
@@ -858,7 +859,7 @@ function toldOwed() {
   const s = JSON.stringify([o, reds, blues, top]);
   if (s === owedTold) return;
   owedTold = s;
-  const say = function () { if (owedTold === s) appServer.publish({ testicle: { owed: o, reds: reds, blues: blues, leaders: top, busy: busyNow(), running: runningNow() } }); };
+  const say = function () { if (owedTold === s) appServer.publish({ testicle: { owed: o, reds: reds, blues: blues, leaders: top, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); };
   Promise.resolve(spirit.requireScript('spirit/server/app/script.js').job.report({ data: { owed: o, reds: reds, blues: blues, leaders: top } })).then(say, say);
 }
 let busyTold = false;
@@ -869,11 +870,11 @@ function told() {
   if (b !== busyTold || r !== runningTold) {
     busyTold = b;
     runningTold = r;
-    appServer.publish({ testicle: { busy: b, running: r } });
+    appServer.publish({ testicle: { busy: b, running: r, ttl: ttlNow() } });
   }
   toldOwed();
 }
-function tell(table, row, change) { appServer.publish({ testicle: { table: table, row: row, change: change, busy: busyNow(), running: runningNow() } }); toldOwed(); }
+function tell(table, row, change) { appServer.publish({ testicle: { table: table, row: row, change: change, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); toldOwed(); }
 
 const pending = new Set();
 let working = false;
@@ -971,9 +972,39 @@ function run(a) {
 const runAllResults = spirit.requireScript('spirit/app/testicle/runAllResults/script.js');
 const runAllKept = runAllResults.open(path.join(STATE, 'runAllResults.json'));
 let runAllNow = null;
+const CLASSIFY_MS_FILE = path.join(STATE, 'classifyMs.json');
+let classifyMs = 0;
+try { classifyMs = Number(JSON.parse(fs.readFileSync(CLASSIFY_MS_FILE, 'utf8')).ms) || 0; } catch (e) { classifyMs = 0; }
+function learnClassify(j) {
+  if (!j.classify || !(j.done > 1) || !j.firstAt) return;
+  const per = Math.round((Number(j.lastAt) - Number(j.firstAt)) / (j.done - 1));
+  if (!(per > 0)) return;
+  classifyMs = per;
+  try { fs.writeFileSync(CLASSIFY_MS_FILE, JSON.stringify({ ms: per })); } catch (e) { logError('classifyMs', e); }
+}
+function ttlNow() {
+  let left = 0;
+  let known = false;
+  if (runAllNow) {
+    known = true;
+    left += front.reduce(function (a, f) { return a + (Number(f.ms) || 0); }, 0);
+    if (job && !job.classify) { const ms = Number(runAllNow.msOf[(job.batch ? '' : job.script) + '|' + job.suite]) || 0; left += Math.max(0, ms - (Date.now() - (job.started || Date.now()))); }
+  }
+  if (job && job.classify && classifyMs > 0) { known = true; left += Math.max(0, job.scripts.length - (job.done || 0)) * classifyMs; }
+  return known ? Math.floor(left) : undefined;
+}
+let ttlTold = 0;
+function tellTtl() {
+  const v = ttlNow();
+  if (v === undefined) { if (ttlTold) { ttlTold = 0; appServer.publish({ testicle: { ttl: 0 } }); } return; }
+  ttlTold = v || 1;
+  appServer.publish({ testicle: { ttl: v } });
+}
+setInterval(tellTtl, 1000).unref();
 function runAllEnds() {
   const was = runAllNow;
   runAllNow = null;
+  tellTtl();
   if (!was) return;
   const rows = was.rows.map(function (r) { return suiteTable.get(r.script, r.suite); }).filter(Boolean);
   runAllKept.keep(runAllResults.entryOf(rows, testTable.testsSince(was.started), was.started, Date.now()));
@@ -1028,14 +1059,17 @@ function startRunAll() {
   });
   queue.sort(function (a, b) { return a.ms - b.ms || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
   front.length = 0;
-  queue.forEach(function (q) { front.push({ resume: q.resume === true, script: q.script, suite: q.suite, title: '' }); });
-  runAllNow = { started: now, rows: rows };
+  const msOf = Object.create(null);
+  queue.forEach(function (q) { msOf[q.script + '|' + q.suite] = q.ms; front.push({ resume: q.resume === true, script: q.script, suite: q.suite, title: '', ms: q.ms }); });
+  runAllNow = { started: now, rows: rows, msOf: msOf };
+  tellTtl();
   if (job) stopJob(job, 'run.all', true);
   if (!job && !quiet) nextJob();
 }
 function runAllCancel() {
   if (!runAllNow) return { cancelled: false };
   runAllNow = null;
+  tellTtl();
   front.length = 0;
   if (job && !job.classify) stopJob(job, 'run.all.cancel', true);
   return { cancelled: true };
@@ -1070,6 +1104,15 @@ function setPreferences(a) {
   }
   return { preferences: r.preferences };
 }
+function heardPublish(row) {
+  if (!row || row.id !== 'spirit.app.testicle.job.publishdata' || !preferences.get().labsHeld) return;
+  const state = row.app && row.app.job ? String(row.app.job.state || '') : '';
+  if (state === 'cancelled' || ['cancelled', 'stopped', 'failed'].indexOf(String(row.status)) !== -1) setPreferences({ preferences: { labsHeld: false } });
+}
+function hearPublishCancel() {
+  spirit.eventStream.subscribe({ onUpdate: heardPublish, onSnapshot: function (rows) { (rows || []).forEach(heardPublish); } });
+}
+hearPublishCancel();
 function classify(a) {
   const name = posix(String(a.script || '')).replace(/^\.?\//, '');
   if (!/\.js$/.test(name) || name.indexOf('..') !== -1 || ignored(path.join(RUN, name))) throw refused('not-a-production-script');
@@ -1215,7 +1258,7 @@ function testSet(a) {
       suiteTable.judge(script, suite, a.verified === true ? 'green' : 'red', Date.now());
       tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated');
     }
-    if (asClassified && !asClassified.seen[script]) { asClassified.seen[script] = true; asClassified.done += 1; asClassified.lastClassified = script; told(); }
+    if (asClassified && !asClassified.seen[script]) { asClassified.seen[script] = true; asClassified.done += 1; asClassified.lastAt = Date.now(); if (!asClassified.firstAt) asClassified.firstAt = asClassified.lastAt; asClassified.lastClassified = script; told(); }
     return out;
   }).finally(function () { getting -= 1; told(); });
 }
