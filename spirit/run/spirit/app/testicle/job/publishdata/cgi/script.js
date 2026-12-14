@@ -344,6 +344,7 @@ async function main() {
 
 
   await step(1, 'waiting for every script to be classified');
+  await ask('testicle.preferences', { preferences: { labsHeld: false } });
   const modeAtStart = await ask('testicle.preferences', {});
   const wasInteractive = !modeAtStart || !(modeAtStart.body && modeAtStart.body.preferences && modeAtStart.body.preferences.interactive === false);
   fs.mkdirSync(path.dirname(MODE_FILE), { recursive: true });
