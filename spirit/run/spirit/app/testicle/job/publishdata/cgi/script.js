@@ -55,7 +55,7 @@ function moved(text) {
     try { end(1, 'publishdata: nothing moved for ' + Math.round(STALL_MS / 1000) + ' s; it stood at: ' + stoodAt); } catch (e) {  }
   }, STALL_MS);
 }
-const STEPS = 4;
+const STEPS = 5;
 const times = require(path.join(__dirname, '..', 'times', 'script.js'));
 const startedAt = Date.now();
 const stamps = {};
@@ -317,6 +317,13 @@ function memberCostText(src, platform, bytes) {
   return String(src).replace(/^var MEMBER_IDLE_BYTES = \{[^}\n]*\};/m, line);
 }
 
+function owedClassifications() {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
+  try { return Number(db.prepare('SELECT COUNT(*) AS n FROM script WHERE reClassify = 1 AND deleted = 0').get().n) || 0; }
+  finally { db.close(); }
+}
+
 async function main() {
   const top = git(['rev-parse', '--show-toplevel'], process.cwd());
   if (top.status !== 0) end(1, 'publishdata: not in a git clone');
@@ -330,7 +337,25 @@ async function main() {
   say('platform ' + platform + ', commit ' + commit + ', into ' + out);
 
 
-  await step(1, 'timing ' + asks + ' asks of this node');
+  await step(1, 'waiting for every script to be classified');
+  const modeAtStart = await ask('testicle.preferences', {});
+  const wasInteractive = !modeAtStart || !(modeAtStart.body && modeAtStart.body.preferences && modeAtStart.body.preferences.interactive === false);
+  undoTesticle = function () { undoTesticle = null; return ask('testicle.preferences', { preferences: { interactive: wasInteractive } }); };
+  let owed = 0;
+  try { owed = owedClassifications(); } catch (e) { say('classification count not read: ' + ((e && e.message) || e)); }
+  if (owed > 0) {
+    if (wasInteractive) await ask('testicle.preferences', { preferences: { interactive: false } });
+    let left = owed;
+    say('classification: ' + left + ' scripts owed');
+    while (left > 0) {
+      await new Promise(function (r) { setTimeout(r, 2000); });
+      let now = left;
+      try { now = owedClassifications(); } catch (e) { now = left; }
+      if (now < left) { moved('waiting for the classification: ' + now + ' left'); say('classification: ' + now + ' left'); }
+      left = now;
+    }
+  }
+  await step(2, 'timing ' + asks + ' asks of this node');
   const since = Date.now() - 1000;
   for (let i = 0; i < asks; i++) await ask('testicle.busy', {});
   await new Promise(function (r) { setTimeout(r, 1500); });
@@ -363,19 +388,16 @@ async function main() {
       '| cpus | ' + os.cpus().length + ' |', '| ram | ' + Math.round(os.totalmem() / 1048576) + ' MB |', '',
     ].join('\n'));
   }
-  await step(2, 'reading the test state from testicle');
+  await step(3, 'reading the test state from testicle');
   let state = null;
   try {
     state = writeTestState(out, platform, commit);
     say('testState: ' + state.tests + ' tests, ' + state.red + ' red');
   } catch (e) { say('testState not written: ' + ((e && e.message) || e)); }
-  await step(3, 'measuring on lab nodes');
-  const prefsBefore = await ask('testicle.preferences', {});
-  const wasInteractive = !prefsBefore || !(prefsBefore.body && prefsBefore.body.preferences && prefsBefore.body.preferences.interactive === false);
-  if (!wasInteractive) {
+  await step(4, 'measuring on lab nodes');
+  if (!(wasInteractive && owed === 0)) {
     await ask('testicle.preferences', { preferences: { interactive: true } });
-    undoTesticle = function () { undoTesticle = null; return ask('testicle.preferences', { preferences: { interactive: false } }); };
-    await step(3, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
+    await step(4, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
     const until = Date.now() + TESTICLE_IDLE_MS;
     const from = Date.now();
     let told = from;
@@ -390,7 +412,7 @@ async function main() {
   await ask('testicle.preferences', { preferences: { labsHeld: true } });
   let measured = null;
   let failed = null;
-  const measuring = function (text) { say(text); return step(3, 'measuring on lab nodes: ' + text); };
+  const measuring = function (text) { say(text); return step(4, 'measuring on lab nodes: ' + text); };
   try { measured = await spirit.requireScript('spirit/app/testicle/job/publishdata/measure/script.js').measure(measuring, divide ? { divisor: divide } : {}); }
   catch (e) { failed = e; }
   await ask('testicle.preferences', { preferences: { labsHeld: false } });
@@ -405,7 +427,7 @@ async function main() {
   let records = { told: { written: 0, left: 0 }, dir: '', files: [] };
   try { records = filedRecords(clone); } catch (e) { say('script records: not filed: ' + ((e && e.message) || e)); }
   if (!records.notOwner) say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified' + (records.told.refused ? ', ' + records.told.refused + ' refused: their spec is not a valid doc' : ''));
-  await step(4, 'committing and pushing platform/' + platform + '/');
+  await step(5, 'committing and pushing platform/' + platform + '/');
   const rel = 'platform/' + platform;
   const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');
   const message = 'publish: ' + platform + ' at ' + commit + ' (platform/' + platform + '/, the standing grant of goal/G4.33)';
