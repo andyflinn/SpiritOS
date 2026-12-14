@@ -25,8 +25,8 @@
       "spirit/server/script.js"
     ],
     "testFile": {
-      "hash": "9c8e2fea12d1f0d6c49307c9dc5cd8cfcb37f411a3736f15fa8d41830b878860",
-      "size": 7755
+      "hash": "eed9c80f16c7c1a5e48109e288a0eddd8ed04d9793fc34aebe4ee4f76284229e",
+      "size": 10184
     },
     "tests": [
       {
