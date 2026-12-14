@@ -82,11 +82,12 @@
           var eta = running && j.app && typeof j.app === 'object' && j.app.job ? j.app.job.eta : undefined;
           if (typeof eta === 'number' && isFinite(eta) && eta >= 0) {
             if (!x.tile) x.tile = V.create(grid, { icon: '⏳', label: x.label });
-            x.tile.set(window.spirit.formatTime(eta));
-          } else if (x.tile) { x.tile.destroy(); x.tile = null; }
+            var s = window.spirit.formatTime(eta);
+            if (x.last !== s) { x.last = s; x.tile.set(s); }
+          } else if (x.tile) { x.tile.destroy(); x.tile = null; x.last = undefined; }
         });
       }
-      function paintTiles() { var m = D.monitor.get(); tiles.forEach(function (x) { x.tile.set(count(x.of(m))); }); }
+      function paintTiles() { var m = D.monitor.get(); tiles.forEach(function (x) { var s = count(x.of(m)); if (x.last !== s) { x.last = s; x.tile.set(s); } }); }
       var shown = Object.create(null);
       function paintRows() {
         jobsShown.forEach(function (d) {

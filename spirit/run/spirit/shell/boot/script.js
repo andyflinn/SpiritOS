@@ -64,7 +64,7 @@
   }
   function jobsList() { return Object.keys(linkJobs).map(function (k) { return linkJobs[k]; }); }
   function update(job) {
-    linkJobs[job.id] = job;
+    if (!(job.alive === true && Object.keys(job).length === 2)) linkJobs[job.id] = job;
     subscribers.slice().forEach(function (h) { if (h.onUpdate) { try { h.onUpdate(job); } catch (e) {  } } });
   }
   function events(handlers) {

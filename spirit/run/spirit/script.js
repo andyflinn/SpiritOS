@@ -990,7 +990,7 @@
       jobs.forEach(function (j) { if (j && j.id) streamJobs.set(j.id, j); });
       tellStream('onSnapshot', jobs);
     } else if (kind === 'job-updated') {
-      if (data && data.id) streamJobs.set(data.id, data);
+      if (data && data.id && !(data.alive === true && Object.keys(data).length === 2)) streamJobs.set(data.id, data);
       tellStream('onUpdate', data);
     } else if (kind === 'job-deleted') {
       streamJobs.delete(data);
