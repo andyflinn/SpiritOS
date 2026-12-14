@@ -219,7 +219,7 @@ function classify(rel, broken) {
     if (!k) return false;
     let told = null;
     try { told = await tell(Object.assign({ script: rel }, k, (node && Array.isArray(node.requires)) ? { requires: JSON.stringify(node.requires) } : {})); } catch (e) { return false; }
-    if (node && !node.err && Array.isArray(node.exposed)) await handExposed(rel, told, node.exposed);
+    if (node && !node.err && Array.isArray(node.exposed) && (node.exposed.length || !page || page.err || !Array.isArray(page.exposed))) await handExposed(rel, told, node.exposed);
     else await handExposed(rel, told, page && !page.err && Array.isArray(page.exposed) ? page.exposed : []);
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });

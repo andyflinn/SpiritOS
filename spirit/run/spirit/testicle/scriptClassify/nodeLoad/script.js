@@ -15,8 +15,7 @@ function load(rel, tell) {
   let told = null;
   try {
     const loaded = SPIRIT.requireScript(rel);
-    let names = loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [];
-    if (!names.length && typeof SPIRIT.verbNamesOf === 'function') names = SPIRIT.verbNamesOf(rel).filter(function (v) { return typeof v === 'string' && v; });
+    const names = loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [];
     told = { err: '', requires: pulled(), exposed: names };
   } catch (e) { told = { err: String(e && e.message || e) }; }
   say(told);
