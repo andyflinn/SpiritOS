@@ -13,7 +13,12 @@ function load(rel, tell) {
       .filter(function (r) { return /\.js$/.test(r) && r.indexOf('..') !== 0 && !path.isAbsolute(r) && !SPIRIT.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(r) && r !== rel; });
   };
   let told = null;
-  try { const loaded = SPIRIT.requireScript(rel); told = { err: '', requires: pulled(), exposed: loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [] }; } catch (e) { told = { err: String(e && e.message || e) }; }
+  try {
+    const loaded = SPIRIT.requireScript(rel);
+    let names = loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [];
+    if (!names.length && typeof SPIRIT.verbNamesOf === 'function') names = SPIRIT.verbNamesOf(rel).filter(function (v) { return typeof v === 'string' && v; });
+    told = { err: '', requires: pulled(), exposed: names };
+  } catch (e) { told = { err: String(e && e.message || e) }; }
   say(told);
   return told;
 }
