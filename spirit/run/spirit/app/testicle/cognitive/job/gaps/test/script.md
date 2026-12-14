@@ -30,3 +30,7 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 `complain` files into a `test/script.json` only if the file stays a `spirit.type.object.scriptJson`: planted with a fact that is no scriptFact (`reds` a word), a valid answer files nothing and the file stays as it was. The attempt note, which the job files beside a judgement, goes through the same check, so for such a file the failure is told in the job's progress and not noted in the file.
 
 A `test/script.json` that holds only an old `gaps` root is no `scriptJson`, so a run files nothing into it and leaves it as it was; the user presses Clear to be rid of it. The old test that such a script was judged and refilled is replaced by this one.
+
+## Its eta
+
+Box v48+ (goal/G49.70): the job tells an eta (processJob.progress, the fourth word, in milliseconds) at every step: the sum of the earlier request times (`executionTime` in the head of the newest run of each script's `test/script.json`, red ones included) of the scripts still left in the batch, a script with none taking the average of those that have one, less what the running request has taken so far, never below zero; the request just finished counts as taken. When no script of the batch has a time at all, no eta is sent. The test runs one script that was never judged (no eta ever seen) and one whose earlier request took six seconds (an eta of at most six seconds, above three at its first step, never rising, at least two different values).

@@ -552,3 +552,33 @@ test.run('on a node where testicle runs and nobody switched the gaps job on, pre
   try { await bare.release(); } catch (e) {  }
   return (!!r && r.status === 200 && !(r.body && r.body.code === 'app-not-served')) || false;
 }, test.limit.long, { why: 'a second scratch node is started and released' });
+const etasIn = function (text) { const out = []; const re = /"eta"\s*:\s*(\d+(?:\.\d+)?)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
+const plantOne = function (name, md, earlier) {
+  const dir = path.join(ZRUN(N.node.run), name);
+  fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  fs.writeFileSync(path.join(dir, 'test', 'script.js'), "'use strict';\n");
+  fs.writeFileSync(path.join(dir, 'test', 'script.md'), md);
+  if (earlier) fs.writeFileSync(path.join(dir, 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: 'h', head: Object.assign({}, HEADOK, { executionTime: earlier }), gaps: [] } }));
+};
+test.run('a run over scripts none of which was ever judged sends no eta: no time to go by, nothing is guessed', 0.6, async function () {
+  plantOne('etanone', 'DOCetanone MARKSLOW', 0);
+  const heard = listen();
+  await new Promise(function (r) { setTimeout(r, 500); });
+  const mark = heard.text.length;
+  await runApp(Z + 'etanone/script.js');
+  const done = await until(function () { return /etanone\/script\.js[^"]{0,20}nothing wrong/.test(heard.text); }, 40000);
+  heard.stop();
+  return (!!done && etasIn(heard.text.slice(mark)).length === 0) || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('a run over a script whose earlier request took six seconds tells an eta at every step: at most six seconds, more than three at the first step, never rising, at least two different values, never below zero', 0.9, async function () {
+  plantOne('etaone', 'DOCetaone MARKSLOW', 6000);
+  const heard = listen();
+  await new Promise(function (r) { setTimeout(r, 500); });
+  const mark = heard.text.length;
+  await runApp(Z + 'etaone/script.js');
+  const done = await until(function () { return /etaone\/script\.js[^"]{0,20}nothing wrong/.test(heard.text); }, 40000);
+  heard.stop();
+  const seen = etasIn(heard.text.slice(mark)).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
+  return (!!done && seen.length >= 2 && seen[0] > 3000 && seen.every(function (x, i) { return x >= 0 && x <= 6000 && (i === 0 || x <= seen[i - 1]); })) || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });
