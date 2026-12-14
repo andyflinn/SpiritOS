@@ -17,7 +17,7 @@ A red is a check that failed. Each row is one file: how many reds it has, and it
 | ❌ | `spirit/app/file/element/script.js` | 35 | 0.70 | `spirit/app/file/element/test/script.js` Save sits in a bubble of the kind rowForm uses | Saturday, December 12, 2026, 22:26 UTC |
 | ❌ | `spirit/app/testicle/pages/script.js` | 15 | 0.70 | `spirit/app/testicle/pages/test/script.js` a held lab node serves the mount page itself, as 200 text/html, and answers /DEBUG/ with nothing | Sunday, December 13, 2026, 01:24 UTC |
 
-**Written Monday, December 14, 2026, 09:13 UTC on Andy Flinn, the Monster by publishdata at `9185f715d`, from this node's testicle.db; no suite was re-run.**
+**Written Monday, December 14, 2026, 09:31 UTC on Andy Flinn, the Monster by publishdata at `d0b950366`, from this node's testicle.db; no suite was re-run.**
 
 52106 tests, 51735 green, 371 red.
 
