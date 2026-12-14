@@ -108,6 +108,10 @@ const PLANTED = {
   'zzshot/cgi/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { shot: true }, handler: function () { return { shot: true }; } } });", ''].join('\n'),
   'zzshot/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
   'zzshot/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zzshot', function () { return {}; }); }());", ''].join('\n'),
+  'zzlong/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Long', intrinsic: false }),
+  'zzlong/cgi/script.js': ["'use strict';", "require('../../../script.js');", "const app = spirit.requireScript('spirit/server/app/script.js');", "app.serve({ run: { request: {}, reply: { started: true }, handler: function () { setTimeout(function () { app.leave(0); }, 6000); return { started: true }; } } });", ''].join('\n'),
+  'zzlong/script.js': ["'use strict';", "module.exports = { verbs: { run: {} } };", ''].join('\n'),
+  'zzlong/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zzlong', function () { return {}; }); }());", ''].join('\n'),
   'zznewsrv/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Server', intrinsic: false, remote: false }),
   'zznewsrv/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
   'zznewsrv/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zznewsrv', function () { return {}; }); }());", ''].join('\n'),
@@ -122,7 +126,7 @@ function plantApps(run) {
 }
 test.run('a scratch node comes up with its planted server and cgi app switched on at boot', 0.2, async function () {
   J.marks = ownTemp('spirit-jobs-marks-');
-  J.node = await scratchNode({ servers: ['spirit.app.zzserve', 'spirit.app.zzshot', 'spirit.app.zznewsrv', 'spirit.app.zznewcgi'], before: plantApps });
+  J.node = await scratchNode({ servers: ['spirit.app.zzserve', 'spirit.app.zzshot', 'spirit.app.zzlong', 'spirit.app.zznewsrv', 'spirit.app.zznewcgi'], before: plantApps });
   if (!J.node.up) return false;
   J.run = path.join(J.node.root, 'spirit', 'run');
   return true;
@@ -143,6 +147,20 @@ test.run('for a job it holds running the node sends a tick, {id, alive: true}, a
   heard.stop();
   return (ticksOf(heard.text, 'spirit.app.zzserve') >= 3 && ticksOf(heard.text, 'spirit.app.zznobody') === 0) || false;
 }, test.limit.slow, { why: 'the stream is read for four and a half seconds' });
+test.run('a one-shot app that is running ticks while its process lives, and the node stops its ticks within three seconds of its process ending, though its row stays', 0.9, async function () {
+  if (!J.node || !J.node.up) return false;
+  const first = listenTicks();
+  const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zzlong.run', args: {} }) });
+  if (r.status !== 200) { first.stop(); return false; }
+  await sleep(4000);
+  first.stop();
+  const while_ = ticksOf(first.text, 'spirit.app.zzlong');
+  await sleep(5500);
+  const after = listenTicks();
+  await sleep(4500);
+  after.stop();
+  return (while_ >= 2 && ticksOf(after.text, 'spirit.app.zzlong') === 0) || false;
+}, test.limit.slow, { why: 'it starts a one-shot app that lives six seconds and reads the ticks while it lives and after it is gone' });
 test.after(async function () {
   await stop(J.node);
   try { if (J.marks) fs.rmSync(J.marks, { recursive: true, force: true }); } catch (e) {  }

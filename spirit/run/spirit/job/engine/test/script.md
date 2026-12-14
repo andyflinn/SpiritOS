@@ -188,3 +188,7 @@ goal/G49.70 (Andy: *"all time formatters will switch to that"*): the closing lin
 ### The tick of a running job
 
 goal/G49.70 (Andy: *"for jobs it knows are running it sends a tick every second to tell browsers the job is running"*, *"KISS!"*; box v52): for each job the engine holds running it sends, once a second, the message `{id, alive: true}` (two members, nothing else) on the stream; none for an id that is no job. The test reads the stream of the scratch node for four and a half seconds and counts three or more ticks of the running server app `spirit.app.zzserve`, none of `spirit.app.zznobody`. No tick for an ended job is judged here: the page drops a job five seconds after its last tick (`spirit/job/client/test`).
+
+### No tick for a process that is gone (goal/G49.70, Andy: the node should know the process is not running and send no ticks)
+
+A one-shot app (a cgi job: publishdata, gaps) keeps its own row at status running after its process has ended. The node knows its process: it ticks a job only while that job has something alive, a server app's process or a cgi run's. The test starts a one-shot app that lives six seconds: ticks while it lives (two or more in four seconds), and none in a window of four and a half seconds that begins five and a half seconds after the run began, when its process has ended.
