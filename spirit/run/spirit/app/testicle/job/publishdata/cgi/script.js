@@ -450,6 +450,7 @@ async function main() {
       if (!sent || !sent.ok) end(1, 'publishdata: the clone\'s own commits did not reach origin master: ' + ((sent && sent.reason) || 'unknown'));
     }
   }
+  let toldAt = Date.now();
   let pushed = null;
   let landed = '';
   let paths = [];
@@ -463,14 +464,17 @@ async function main() {
     spawnSync('git', ['read-tree', base], withIndex);
     const put = function (relPath, text) { spawnSync('git', ['update-index', '--add', '--cacheinfo', '100644,' + blob(text) + ',' + relPath], withIndex); };
     mine.forEach(function (f) { put(rel + '/' + f, fs.readFileSync(path.join(out, f))); });
-    records.files.forEach(function (f) {
+    let seen = 0;
+    for (const f of records.files) {
+      seen += 1;
+      if (Date.now() - toldAt >= 3000) { toldAt = Date.now(); await tell(5, 'committing and pushing platform/' + platform + '/: ' + seen + ' of ' + records.files.length + ' script records'); }
       const repoPath = 'spirit/run/' + f;
       const held = git(['show', base + ':' + repoPath], clone);
       const was = held.status === 0 ? held.stdout : '';
       let text = was;
-      try { text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact }); } catch (e) { return; }
+      try { text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact }); } catch (e) { continue; }
       if (text !== was) put(repoPath, text);
-    });
+    }
     const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')
       .map(function (l) { return l.trim().split('/').pop(); })
       .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).status === 0; });
