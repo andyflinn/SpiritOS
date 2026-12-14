@@ -77,7 +77,7 @@
       var request = (spec && spec.request) || {};
       fields = ANSWER['spirit/element/introSpector/script.js'].fieldsOf(request).filter(function (f) { return !/\?$/.test(String(request[f.key])); });
       if (gone) return null;
-      task = ANSWER['spirit/element/monitor/task/script.js'].create(taskBox, { id: dir.split('/').join('.'), args: args, fields: fieldsBox });
+      task = ANSWER['spirit/element/monitor/task/script.js'].create(taskBox, { id: dir.split('/').join('.'), args: args, fields: fieldsBox, button: options && options.button, quiet: options && options.quiet });
       return Promise.all(fields.map(function (f) { return drawField(f, request[f.key]); }));
     }).then(function (cells) {
       if (gone || !cells) return;

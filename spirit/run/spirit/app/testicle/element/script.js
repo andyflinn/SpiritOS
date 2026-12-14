@@ -1,7 +1,7 @@
 'use strict';
 (function () {
   var ANSWER = {};
-  var PUBEND = { seen: false, stamp: 0, text: '', until: 0 };
+  var ENDS = {};
   function keepAnswer(p) {
     var a = window.spirit.requireScript(p);
     if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
@@ -100,80 +100,73 @@
     function makeRun(box) {
       box.className = 'fill';
       box.innerHTML = '<div data-run="all"></div><div data-run="publish"></div><div data-run="gaps"></div><div data-run="clear"></div>';
-      var said = null;
-      var all = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('[data-run="all"]'), { icon: '🏃‍♂️', button: 'Run all', press: function () {
-        Promise.resolve(ANSWER['spirit/app/testicle/script.js']['run.all']({})).then(function () { if (said) said.textContent = 'every suite is marked, and runs'; }, function (e) { if (said) said.textContent = 'not started: ' + String((e && (e.message || e.code)) || 'refused'); });
-      } });
-      all.span.textContent = 'Every suite, fastest of last time first';
-      said = document.createElement('span');
-      said.style.marginLeft = '0.5em';
-      all.span.appendChild(said);
-      var pubSaid = null;
-      var pubJob = 'spirit.app.testicle.job.publishdata';
+      var T = ANSWER['spirit/app/testicle/script.js'];
       var jobsNow = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
-      var pubActive = false;
-      var pubTimer = null;
-      var pubSaid = null;
-      var pub = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('[data-run="publish"]'), { icon: '📝', button: 'Publish data', press: function () {
-        if (pubActive) {
-          var jobs = ANSWER['spirit/job/script.js'];
-          return Promise.resolve(jobs.cancel({ id: pubJob })).then(function () { paintPub(); }, function (e) { if (pubSaid) pubSaid.textContent = 'not cancelled: ' + String((e && (e.message || e.code)) || 'refused'); });
+      var bound = [];
+      function bindJobRow(host, icon, idle, id, start, cancel) {
+        var st = ENDS[id] || (ENDS[id] = { seen: false, stamp: 0, text: '', until: 0 });
+        var active = false;
+        var timer = null;
+        var row = ANSWER['spirit/element/rowForm/script.js'].create(host, { icon: icon, button: idle, press: function () {
+          if (active) return Promise.resolve(cancel()).then(function () { paint(); }, function () { flash('failed'); });
+          return Promise.resolve(start()).then(null, function () { flash('failed'); });
+        } });
+        function arm() {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(function () { timer = null; st.text = ''; row.span.textContent = ''; paint(); }, Math.max(0, st.until - Date.now()));
         }
-        return Promise.resolve(ANSWER['spirit/app/testicle/job/publishdata/script.js'].run({})).then(function () { if (pubSaid) pubSaid.textContent = 'started; its steps are on the publishdata job'; }, function (e) { if (pubSaid) pubSaid.textContent = 'not started: ' + String((e && (e.message || e.code)) || 'refused'); });
-      } });
-      pub.span.textContent = 'Measures this platform, then commits and pushes its data to platform/<platform>/';
-      pubSaid = document.createElement('span');
-      pubSaid.style.marginLeft = '0.5em';
-      pub.span.appendChild(pubSaid);
-      function armEnd() {
-        if (pubTimer) clearTimeout(pubTimer);
-        pubTimer = setTimeout(function () { pubTimer = null; PUBEND.text = ''; pubSaid.textContent = ''; paintPub(); }, Math.max(0, PUBEND.until - Date.now()));
+        function flash(text) { st.text = text; st.until = Date.now() + 5000; row.span.textContent = text; arm(); }
+        function paint() {
+          var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(id) : null;
+          var ended = !j || ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) !== -1;
+          active = !ended;
+          if (active) {
+            st.seen = true;
+            st.text = '';
+            st.until = 0;
+            if (timer) { clearTimeout(timer); timer = null; }
+            row.span.textContent = '';
+          } else if (j && (st.seen || (st.stamp !== j.updatedAt && Date.now() - Number(j.updatedAt || 0) < 5000))) {
+            st.seen = false;
+            st.stamp = j.updatedAt;
+            st.text = j.status === 'failed' ? 'failed' : j.status === 'completed' ? 'finished' : 'cancelled';
+            st.until = Date.now() + 5000;
+            arm();
+          }
+          if (!active) {
+            var showing = st.text && Date.now() < st.until;
+            row.span.textContent = showing ? st.text : '';
+            if (showing && !timer) arm();
+          }
+          row.button.textContent = active ? 'Cancel' : idle;
+        }
+        var stop = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function (changed) { if (!changed || changed === id) paint(); }) : null;
+        paint();
+        bound.push(function () { if (timer) clearTimeout(timer); if (typeof stop === 'function') stop(); });
+        return row;
       }
-      function paintPub() {
-        var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(pubJob) : null;
-        var c = j && j.app && typeof j.app === 'object' ? j.app.job : null;
-        var ended = !j || ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) !== -1;
-        pubActive = !ended;
-        if (pubActive) {
-          PUBEND.seen = true;
-          PUBEND.text = '';
-          PUBEND.until = 0;
-          if (pubTimer) { clearTimeout(pubTimer); pubTimer = null; }
-          if (c && c.state === 'progress') pubSaid.textContent = 'step ' + (Number(c.done) || 0) + ' of ' + (Number(c.total) || 0) + ': ' + String(c.text || '');
-          else if (c && c.state === 'start') pubSaid.textContent = 'started';
-        } else if (j && (PUBEND.seen || (PUBEND.stamp !== j.updatedAt && Date.now() - Number(j.updatedAt || 0) < 5000))) {
-          PUBEND.seen = false;
-          PUBEND.stamp = j.updatedAt;
-          PUBEND.text = j.status === 'failed' ? 'failed: ' + String((c && c.text) || j.error || '') : j.status === 'completed' ? 'finished' : 'cancelled';
-          PUBEND.until = Date.now() + 5000;
-          armEnd();
-        }
-        if (!pubActive) {
-          var showing = PUBEND.text && Date.now() < PUBEND.until;
-          pubSaid.textContent = showing ? PUBEND.text : '';
-          if (showing && !pubTimer) armEnd();
-        }
-        pub.button.textContent = pubActive ? 'Cancel' : 'Publish data';
-      }
-      var stopPub = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function (changed) { if (!changed || changed === pubJob) paintPub(); }) : null;
-      paintPub();
-      var gaps = ANSWER['spirit/app/testicle/cognitive/job/gaps/element/script.js'].create(box.querySelector('[data-run="gaps"]'), { id: 'spirit.app.testicle.cognitive.job.gaps', app: 'spirit/app/testicle/cognitive/job/gaps/script.js' });
+      bindJobRow(box.querySelector('[data-run="all"]'), '🏃‍♂️', 'Run All Suites', 'spirit.app.testicle.job.run',
+        function () { return T['run.all']({}); },
+        function () { return typeof T['run.all.cancel'] === 'function' ? T['run.all.cancel']({}) : undefined; });
+      bindJobRow(box.querySelector('[data-run="publish"]'), '📝', 'Publish Data', 'spirit.app.testicle.job.publishdata',
+        function () { return ANSWER['spirit/app/testicle/job/publishdata/script.js'].run({}); },
+        function () { return ANSWER['spirit/job/script.js'].cancel({ id: 'spirit.app.testicle.job.publishdata' }); });
+      var gaps = ANSWER['spirit/app/testicle/cognitive/job/gaps/element/script.js'].create(box.querySelector('[data-run="gaps"]'), { id: 'spirit.app.testicle.cognitive.job.gaps', app: 'spirit/app/testicle/cognitive/job/gaps/script.js', button: 'Identify Gaps', quiet: true });
       var clearBox = box.querySelector('[data-run="clear"]');
       var clearBtn = null;
-      var prefs = ANSWER['spirit/app/testicle/script.js'].client.preferences;
+      var prefs = T.client.preferences;
       function drawClear(p) {
         var manual = !!(p && p.interactive === true);
         if (manual && !clearBtn) {
-          clearBtn = ANSWER['spirit/element/rowForm/script.js'].create(clearBox, { icon: '🧹', button: 'Clear generated info' });
-          clearBtn.span.textContent = 'Wipes what testicle generated from every test/script.json; each file keeps only its spec';
-          ANSWER['spirit/element/armingButton/script.js'].attach(clearBtn.button, { label: 'Clear generated info', armedLabel: 'Clear generated info? Press again', disarmAfter: 10000,
-            run: function () { return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['script.json.clear']({})); } });
+          clearBtn = ANSWER['spirit/element/rowForm/script.js'].create(clearBox, { icon: '🧹', button: 'Erase All Data' });
+          ANSWER['spirit/element/armingButton/script.js'].attach(clearBtn.button, { label: 'Erase All Data', armedLabel: 'Erase All Data? Press again', disarmAfter: 10000,
+            run: function () { return Promise.resolve(T['script.json.clear']({})); } });
         } else if (!manual && clearBtn) { clearBox.innerHTML = ''; clearBtn = null; }
       }
-      Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { prefs.keep(p && p.preferences); }, function () {});
+      Promise.resolve(T.preferences({})).then(function (p) { prefs.keep(p && p.preferences); }, function () {});
       drawClear(prefs.get());
       var stopWatching = prefs.watch(drawClear);
-      return { destroy: function () { if (pubTimer) clearTimeout(pubTimer); if (typeof stopPub === 'function') stopPub(); if (typeof stopWatching === 'function') stopWatching(); if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
+      return { destroy: function () { bound.forEach(function (f) { f(); }); if (typeof stopWatching === 'function') stopWatching(); if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
     }
     function openDoc(folder) {
       if (gone || !tabs || !folder) return;

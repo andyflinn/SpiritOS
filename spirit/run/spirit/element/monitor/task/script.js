@@ -26,6 +26,8 @@
     var lineEl = null;
     var stopEl = null;
     var label = name;
+    var buttonWords = options && options.button ? String(options.button) : 'Run';
+    var quiet = !!(options && options.quiet);
     var calls = S.appParts(dir).script;
 
     function cache() { return (JOB && JOB.client) || null; }
@@ -53,16 +55,18 @@
       } else if (j && (seen || (stamp !== j.updatedAt && Date.now() - Number(j.updatedAt || 0) < 5000))) {
         seen = false;
         stamp = j.updatedAt;
-        endText = j.status === 'failed' ? 'failed: ' + String((c && c.text) || j.error || '') : j.status === 'completed' ? 'finished' : 'cancelled';
+        endText = j.status === 'failed' ? (quiet ? 'failed' : 'failed: ' + String((c && c.text) || j.error || '')) : j.status === 'completed' ? 'finished' : 'cancelled';
         endUntil = Date.now() + 5000;
         endTimer = setTimeout(function () { endTimer = null; endText = ''; paint(); }, 5000);
       }
-      var m = !ended ? String((c && c.text) || '') : '';
-      var line = label + (endText && Date.now() < endUntil ? ': ' + endText : m ? ': ' + m : '');
+      var m = !ended && !quiet ? String((c && c.text) || '') : '';
+      var shown = endText && Date.now() < endUntil;
+      var line = quiet ? (shown ? endText : '') : label + (shown ? ': ' + endText : m ? ': ' + m : '');
       if (lineEl && lineEl.textContent !== line) lineEl.textContent = line;
-      word(form.button, 'Run');
+      word(form.button, buttonWords);
       var state = c ? String(c.state || '') : '';
-      if (stopEl) stopEl.style.display = !ended && (state === 'running' || state === 'progress') ? '' : 'none';
+      form.button.style.display = quiet && !ended ? 'none' : '';
+      if (stopEl) stopEl.style.display = !ended && (quiet || state === 'running' || state === 'progress') ? '' : 'none';
     }
     function press() {
       said.textContent = '';
