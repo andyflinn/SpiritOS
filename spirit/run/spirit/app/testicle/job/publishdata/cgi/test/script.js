@@ -179,7 +179,7 @@ const STUB = [
   "    s.requireScript = function (p) {",
   "      if (p === 'spirit/app/testicle/script.js') { log({ require: p }); return Promise.resolve(branch); }",
   "      if (p === 'spirit/app/testicle/job/publishdata/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function (say) { log({ measure: true }); if (process.env.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke')); if (process.env.PD_MEASURE_THROW === 'sync') throw new Error('zz crashed at once'); if (process.env.PD_MEASURE_THROW === 'timer') { setTimeout(function () { throw new Error('zz crashed in a timer'); }, 10); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'reject') { Promise.reject(new Error('zz rejected unhandled')); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'hang') return new Promise(function () {}); if (process.env.PD_MEASURE_SILENT_MS) return new Promise(function (r) { setTimeout(function () { r(m); }, Number(process.env.PD_MEASURE_SILENT_MS)); }); const tells = process.env.PD_TELL ? JSON.parse(process.env.PD_TELL) : []; return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return m; }); } }; }",
-  "      if (p === 'spirit/job/processjob/script.js') return { watch: function () {}, settled: function () { return Promise.resolve(); }, progress: function (done, total, text, eta) { log({ progress: { done: done, total: total, text: String(text), eta: eta } }); return Promise.resolve(true); },",
+  "      if (p === 'spirit/job/processjob/script.js') return { watch: function () {}, settled: function () { return Promise.resolve(); }, progress: function (done, total, text, eta) { log({ progress: { done: done, total: total, text: String(text), eta: eta, at: Date.now() } }); return Promise.resolve(true); },",
   "        log: function (m) { log({ joblog: String(m) }); return Promise.resolve(true); },",
   "fail: function (e) { log({ job: { status: 'failed', error: String(e) } }); return Promise.resolve(true); },",
   "        report: function (p) { if (p && p.status) log({ job: { status: p.status, error: String((p.data && p.data.error) || '') } }); return Promise.resolve(true); } };",
@@ -1285,3 +1285,12 @@ test.run('what those progress of step 1 say is not all the same: it tells how ma
   const different = texts.filter(function (t, i) { return texts.indexOf(t) === i; });
   return (different.length >= 3 && different.some(function (t) { return /\b[0-2]\b/.test(t); })) || false;
 }, test.limit.quick);
+const QUIET = {};
+test.run('while the classification never falls, a job that waits speaks at least every 30 seconds: no two progress of step 1 are further apart', 0.7, function () {
+  if (!WR.ready) return false;
+  QUIET.r = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'quiet'), '--asks', '1', '--stall', '70'], Object.assign({}, STOOD_IN, { PD_INTERACTIVE: 'true', PD_OWED: '2', PD_CLASSIFY_NEVER: '1' }));
+  const at = (QUIET.r.progress || []).filter(function (x) { return x.done === 1 && typeof x.at === 'number'; }).map(function (x) { return x.at; });
+  let widest = 0;
+  for (let i = 1; i < at.length; i++) widest = Math.max(widest, at[i] - at[i - 1]);
+  return (at.length >= 3 && widest <= 32000) || false;
+}, test.limit.long, { why: 'it runs publishdata as a process for 70 seconds, nothing ever classified' });

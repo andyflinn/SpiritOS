@@ -181,7 +181,7 @@ test.run('big counts never widen the bar: in a 520 px space it stays 520 px wide
   return (!!w && w.bar.w <= 521 && w.red.right <= 521 && w.blue.right <= 521) || false;
 }, test.limit.slow, { why: 'it mounts a second box and publishes a long path' });
 
-const JOBS = { run: ['spirit.app.testicle.job.run', '▶️', /run/i], classify: ['spirit.app.testicle.job.classify', '🔎', /classify/i], gaps: ['spirit.app.testicle.cognitive.job.gaps', '🔎', /gaps/i], publishdata: ['spirit.app.testicle.job.publishdata', '📝', /publish/i] };
+const JOBS = { run: ['spirit.app.testicle.job.run', '▶️', /run/i], classify: ['spirit.app.testicle.job.classify', '🧮', /classify/i], gaps: ['spirit.app.testicle.cognitive.job.gaps', '🔎', /gaps/i], publishdata: ['spirit.app.testicle.job.publishdata', '📝', /publish/i] };
 const feedJob = function (name, status) {
   const row = { id: JOBS[name][0], status: status || 'running', updatedAt: Date.now(), app: { job: { state: status === 'completed' ? 'done' : 'progress' } } };
   return ev('(function () { window.__jobFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(row) + '); window.__jobFed = true; }); return true; }())').then(function () { return H.until(function () { return ev('window.__jobFed === true'); }, H.WAIT); });
@@ -205,7 +205,7 @@ test.run('a running Run job shows one large icon, the manifest icon of Run, with
   const x = (await jobIcons())[0];
   return (x.text === JOBS.run[1] && JOBS.run[2].test(x.title)) || false;
 }, test.limit.slow, { why: 'it feeds a job row and waits for the icon' });
-test.run('a running classify job shows 🔎 titled classify, a running gaps job 🔎 titled gaps, a running publishdata job 📝 titled publish, each once, beside the Run icon', 0.8, async function () {
+test.run('a running classify job shows 🧮 titled classify, a running gaps job 🔎 titled gaps, a running publishdata job 📝 titled publish, each once, beside the Run icon', 0.8, async function () {
   if (!W.ok) return false;
   for (const n of ['classify', 'gaps', 'publishdata']) if (!(await feedJob(n))) return false;
   if (!(await jobIconsAre(['run', 'classify', 'gaps', 'publishdata']))) return false;

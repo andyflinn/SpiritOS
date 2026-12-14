@@ -18,7 +18,7 @@ testicle's face is an element of its own"*, *"element/statusBox.js (the monitor 
   preferences, asked once, then followed in the branch the stream keeps.
 - **The busy icon:** 🛌 idle, 🚶‍➡️ working, drawn through the icon element, from the stream's monitor; its title says idle or
   working.
-- **Job icons** (goal/G49.70): one icon, `[data-job=<job path>]`, for each running job among Run (▶️), classify (🔎), gaps (🔎) and Publish data (📝), the manifest's icon, its title the manifest's label; read from the job rows the page holds; an icon goes when its job ends.
+- **Job icons** (goal/G49.70): one icon, `[data-job=<job path>]`, for each running job among Run (▶️), classify (🧮), gaps (🔎) and Publish data (📝), the manifest's icon, its title the manifest's label; read from the job rows the page holds; an icon goes when its job ends.
 - **Counts** (goal/G49.70): `[data-unclassified]` the classifications owed and `[data-needrun]` the suites owed, then the blues and the reds, from the monitor row; each titled with its words, hidden at zero with its room kept.
 - **In a bubble** (Andy: *"the whole status block in a bubble, the icons vertically centered in that bubble."*): the box is
   the shared `.shell-bubble`, the icons centred in its height.
