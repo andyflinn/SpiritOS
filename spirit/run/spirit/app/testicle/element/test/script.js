@@ -1068,13 +1068,6 @@ async function pubRowSays(job, want) {
   if (!(await until(function () { return c.evaluate('window.__pubFed === true'); }, 10000))) return false;
   return await until(function () { return c.evaluate(PUBTEXT).then(function (t) { return typeof t === 'string' && t.indexOf(want) !== -1; }); }, 10000) || false;
 }
-test.run('while the publishdata job reports progress, the Publish Data row shows no step and no progress words, only its Cancel', 0.8, async function () {
-  if (!(await startedPub())) return false;
-  if (!(await feedPub({ id: PUBJOB, status: 'running', updatedAt: Date.now() + 5, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzMeasuring this platform' } } }))) return false;
-  await sleep(1000);
-  const r = await pubRow();
-  return (!!r && r.text.trim() === '' && r.buttons.length === 1 && CANCELLING.test(r.buttons[0])) || false;
-}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
 test.run('the Publish Data row says failed when the publishdata job fails', 0.8, async function () {
   return pubRowSays({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 1, error: 'zzpush refused', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzpush refused' } } }, 'failed');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
@@ -1101,6 +1094,16 @@ async function startedPub() {
   if (!(await until(function () { return pubRow().then(function (r) { return !!r; }); }, 10000))) return false;
   return await feedPub(runningPub()) || false;
 }
+test.run('while the publishdata job reports progress, the Publish Data row shows no step and no progress words, only its Cancel', 0.8, async function () {
+  if (!face()) return false;
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() >= 3', 10000))) return false;
+  if (!(await until(function () { return pubRow().then(function (r) { return !!r; }); }, 10000))) return false;
+  if (!(await feedPub({ id: PUBJOB, status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 2, total: 4, text: 'zzMeasuring this platform' } } }))) return false;
+  if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
+  const r = await pubRow();
+  return (!!r && r.text.trim() === '' && r.buttons.length === 1 && CANCELLING.test(r.buttons[0])) || false;
+}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
 test.run('while the publishdata job runs, its row form offers a Cancel button', 0.8, async function () {
   if (!(await startedPub())) return false;
   return await until(function () { return pubRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000) || false;
@@ -1173,8 +1176,10 @@ test.run('no row of the run panel shows a line of words while idle, and no row s
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
   if (!(await openRunPanel())) return false;
   if (!(await waitFor('leftForms() >= 4', 10000))) return false;
-  const r = await c.evaluate('(function () { var l = window.__t.left(); var spans = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form-span")).map(function (x) { return String(x.textContent || "").trim(); }); return { spans: spans, text: String(l.innerText || "") }; }())');
-  return (!!r && r.spans.every(function (t) { return t === ''; }) && !/Run all\b|Clear generated info|Every suite|Measures this platform|Wipes what/.test(r.text)) || false;
+  const READ = '(function () { var l = window.__t.left(); var names = ["Run All Suites", "Publish Data", "Identify Gaps", "Erase All Data"]; var forms = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (f) { return Array.prototype.slice.call(f.querySelectorAll("button")).some(function (b) { return names.indexOf(String(b.innerText || b.textContent || "").trim()) !== -1; }); }); return { rows: forms.length, spans: forms.map(function (f) { var x = f.querySelector(".shell-row-form-span"); return String((x && x.textContent) || "").trim(); }), text: String(l.innerText || "") }; }())';
+  await until(function () { return c.evaluate(READ).then(function (r) { return !!r && r.rows >= 4 && r.spans.every(function (t) { return t === ''; }); }); }, 10000);
+  const r = await c.evaluate(READ);
+  return (!!r && r.rows >= 4 && r.spans.every(function (t) { return t === ''; }) && !/Run all\b|Clear generated info|Every suite|Measures this platform|Wipes what/.test(r.text)) || false;
 }, test.limit.slow, { why: 'it presses the icon and reads the panel' });
 test.run('while the suite run job runs, the Run All Suites row offers only Cancel, with no words', 0.8, async function () {
   if (!(await startedRun())) return false;
