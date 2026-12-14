@@ -52,6 +52,7 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     await J.start('j1');
     out.startAgain = await code(J.start('j2'));
     await J.progress(1, 2, 'half');
+    await J.progress(2, 2, 'zzeta', 91000);
     await J.end({ done: true });
     await J.report({ data: { reported: true } });
     J.report({ data: { unawaited: true } }).then(function () { out.arrived = true; }, function () {});
@@ -89,13 +90,22 @@ test.run('spirit/job/processjob/script.js exposes an object holding watch, settl
 const published = function () { return T.node ? T.node.asked.filter(function (b) { return b.call === 'spirit.publish'; }).map(function (b) { return b.args || {}; }) : []; };
 test.run('start, progress and end publish by spirit.publish with the job\'s id, in that order', 0.2, function () {
   const states = published().map(function (u) { return u.app && u.app.job && u.app.job.state; }).filter(Boolean);
-  return (published().length > 0 && published().every(function (u) { return u.id === 'spirit.app.zzjob'; }) && JSON.stringify(states) === JSON.stringify(['start', 'progress', 'end'])) || false;
+  return (published().length > 0 && published().every(function (u) { return u.id === 'spirit.app.zzjob'; }) && JSON.stringify(states) === JSON.stringify(['start', 'progress', 'progress', 'end'])) || false;
+}, test.limit.quick);
+const progresses = function () { return published().map(function (u) { return u.app && u.app.job; }).filter(function (j) { return j && j.state === 'progress'; }); };
+test.run('progress given a fourth argument, the eta in ms, publishes it as app.job.eta of that progress', 0.4, function () {
+  const p = progresses().filter(function (j) { return j.text === 'zzeta'; })[0];
+  return (!!p && p.eta === 91000 && p.done === 2 && p.total === 2) || false;
+}, test.limit.quick);
+test.run('progress given no fourth argument publishes no eta at all', 0.4, function () {
+  const p = progresses().filter(function (j) { return j.text === 'half'; })[0];
+  return (!!p && !('eta' in p)) || false;
 }, test.limit.quick);
 test.run('a second start while a job is open is refused job-open', 0.2, function () {
   return (!!T.o && T.o.startAgain === 'job-open') || false;
 }, test.limit.quick);
 test.run('a function given to watch is told what start, progress and end publish', 0.2, function () {
-  return (!!T.o && JSON.stringify(T.o.watched) === JSON.stringify(['start', 'progress', 'end'])) || false;
+  return (!!T.o && JSON.stringify(T.o.watched) === JSON.stringify(['start', 'progress', 'progress', 'end'])) || false;
 }, test.limit.quick);
 test.run('report goes out by spirit.publish with the job\'s id and its patch', 0.2, function () {
   return published().some(function (u) { return u.id === 'spirit.app.zzjob' && u.data && u.data.reported === true; }) || false;

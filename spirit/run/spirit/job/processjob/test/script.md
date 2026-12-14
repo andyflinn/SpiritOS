@@ -18,3 +18,7 @@ A fake node on a free port takes the posts; a scratch run root names it in its e
 - settled resolves only once every report sent has been answered
 - it posts nothing but spirit.publish: no job.update
 - in a process the node did not start as a job, report is refused no-job
+
+## The eta of a progress (goal/G49.70)
+
+Box v48 (the shape is Andy's word): `progress(done, total, text)` takes an optional fourth argument, the eta in ms; given, it is published as `app.job.eta` of that progress; left out, the progress has no eta. The test child calls progress once without it and once with it, so two progresses are published.
