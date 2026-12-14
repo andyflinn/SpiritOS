@@ -269,3 +269,10 @@ Andy: *"publish data must make sure the classifier runs before it runs"*, *"publ
 - When the classification never falls (`--stall 6`), the run ends failed, measures nothing, and testicle is put back to interactive as found.
 
 Not asserted here: Cancel while it waits (the stub has no job to cancel).
+
+## Its eta (goal/G49.70)
+
+Box v48: publishdata tells its eta at every step, as the fourth argument of the progress it gives processJob: `times/script.js` `read(5, done, into)` from the saved `times.json`; no file, or another number of steps: no eta. The stub logs the fourth argument. The tests plant the file in the planted tree and take it away again; they come last in the file, after the whole run has written its own.
+
+- No times.json: no progress carries an eta; a times.json of four steps: none either.
+- A times.json of five steps: every progress carries a number, the eta of step k at most the saved times from step k on and no more than a minute under it (the time gone in the step), the etas never rising along the run, the first near the sum of all five.

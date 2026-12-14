@@ -179,7 +179,7 @@ const STUB = [
   "    s.requireScript = function (p) {",
   "      if (p === 'spirit/app/testicle/script.js') { log({ require: p }); return Promise.resolve(branch); }",
   "      if (p === 'spirit/app/testicle/job/publishdata/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function (say) { log({ measure: true }); if (process.env.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke')); if (process.env.PD_MEASURE_THROW === 'sync') throw new Error('zz crashed at once'); if (process.env.PD_MEASURE_THROW === 'timer') { setTimeout(function () { throw new Error('zz crashed in a timer'); }, 10); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'reject') { Promise.reject(new Error('zz rejected unhandled')); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'hang') return new Promise(function () {}); if (process.env.PD_MEASURE_SILENT_MS) return new Promise(function (r) { setTimeout(function () { r(m); }, Number(process.env.PD_MEASURE_SILENT_MS)); }); const tells = process.env.PD_TELL ? JSON.parse(process.env.PD_TELL) : []; return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return m; }); } }; }",
-  "      if (p === 'spirit/job/processjob/script.js') return { watch: function () {}, settled: function () { return Promise.resolve(); }, progress: function (done, total, text) { log({ progress: { done: done, total: total, text: String(text) } }); return Promise.resolve(true); },",
+  "      if (p === 'spirit/job/processjob/script.js') return { watch: function () {}, settled: function () { return Promise.resolve(); }, progress: function (done, total, text, eta) { log({ progress: { done: done, total: total, text: String(text), eta: eta } }); return Promise.resolve(true); },",
   "        log: function (m) { log({ joblog: String(m) }); return Promise.resolve(true); },",
   "fail: function (e) { log({ job: { status: 'failed', error: String(e) } }); return Promise.resolve(true); },",
   "        report: function (p) { if (p && p.status) log({ job: { status: p.status, error: String((p.data && p.data.error) || '') } }); return Promise.resolve(true); } };",
@@ -1231,3 +1231,46 @@ test.run('publishdata sets labsHeld false when its measurement fails, so testicl
   return (held.length >= 2 && held[0] === true && held[held.length - 1] === false) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement failing' });
 
+const ETA_STEPS = [20000, 30000, 40000, 50000, 60000];
+const planTimes = function (steps) { fs.mkdirSync(path.dirname(TIMES_FILE), { recursive: true }); fs.writeFileSync(TIMES_FILE, JSON.stringify({ ms: 1, steps: steps })); };
+const noTimes = function () { try { fs.unlinkSync(TIMES_FILE); } catch (e) {  } };
+const etaLook = function (name) { return publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'eta-' + name), '--asks', '1'], STOOD_IN); };
+const ETA = {};
+test.run('with no times.json saved, no progress of the job carries an eta', 0.6, function () {
+  if (!WR.ready) return false;
+  noTimes();
+  ETA.none = etaLook('none');
+  return (ETA.none.status === 0 && ETA.none.progress.length >= 4 && ETA.none.progress.every(function (x) { return !('eta' in x); })) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+test.run('with a times.json of another number of steps, no progress of the job carries an eta', 0.6, function () {
+  if (!WR.ready) return false;
+  planTimes([1000, 2000, 3000, 4000]);
+  ETA.wrong = etaLook('wrong');
+  return (ETA.wrong.status === 0 && ETA.wrong.progress.length >= 4 && ETA.wrong.progress.every(function (x) { return !('eta' in x); })) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+test.run('with a times.json of its five steps saved, every progress carries an eta in ms, the time still to go', 0.6, function () {
+  if (!WR.ready) return false;
+  planTimes(ETA_STEPS);
+  ETA.five = etaLook('five');
+  return (ETA.five.status === 0 && ETA.five.progress.length >= 4 && ETA.five.progress.every(function (x) { return typeof x.eta === 'number' && isFinite(x.eta) && x.eta >= 0; })) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+test.run('the eta of step k is the saved times from step k on, less the time already gone in it: at most that sum and near it', 0.6, function () {
+  if (!ETA.five) return false;
+  return ETA.five.progress.every(function (x) {
+    if (typeof x.eta !== 'number') return false;
+    const left = ETA_STEPS.slice(x.done - 1).reduce(function (a, b) { return a + b; }, 0);
+    return x.eta <= left && x.eta >= left - 60000;
+  }) || false;
+}, test.limit.quick);
+test.run('the eta falls along the run: no progress has a later eta than an earlier one', 0.6, function () {
+  if (!ETA.five) return false;
+  const etas = ETA.five.progress.map(function (x) { return x.eta; });
+  return (etas.length >= 4 && etas.every(function (x, i) { return i === 0 || x <= etas[i - 1]; })) || false;
+}, test.limit.quick);
+test.run('the first step of a run with its five steps saved is told with an eta near the whole of them', 0.6, function () {
+  if (!ETA.five) return false;
+  const first = ETA.five.progress[0];
+  const whole = ETA_STEPS.reduce(function (a, b) { return a + b; }, 0);
+  noTimes();
+  return (!!first && first.done === 1 && first.eta <= whole && first.eta >= whole - 60000) || false;
+}, test.limit.quick);
