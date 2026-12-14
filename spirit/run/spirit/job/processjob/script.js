@@ -54,8 +54,10 @@ function start(name) {
   openJob = String(name || '');
   return cycle({ state: 'start', name: openJob });
 }
-function progress(done, total, text) {
-  return cycle({ state: 'progress', name: openJob === null ? '' : openJob, done: Number(done) || 0, total: Number(total) || 0, text: String(text || '') });
+function progress(done, total, text, eta) {
+  const one = { state: 'progress', name: openJob === null ? '' : openJob, done: Number(done) || 0, total: Number(total) || 0, text: String(text || '') };
+  if (typeof eta === 'number' && isFinite(eta) && eta >= 0) one.eta = Math.floor(eta);
+  return cycle(one);
 }
 function end(result) {
   const one = { state: 'end', name: openJob === null ? '' : openJob };

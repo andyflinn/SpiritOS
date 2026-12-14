@@ -74,6 +74,18 @@
         { id: 'spirit.app.testicle.job.publishdata', label: 'Publish data', words: function (c) { return c && c.state === 'progress' ? 'step ' + (Number(c.done) || 0) + ' of ' + (Number(c.total) || 0) + ': ' + String(c.text || '') : 'started'; } },
         { id: 'spirit.app.testicle.cognitive.job.gaps', label: 'Gaps', words: function (c) { return String((c && c.text) || 'started'); } },
       ];
+      var etaJobs = [['ETA tests', 'spirit.app.testicle.job.run'], ['ETA classify', 'spirit.app.testicle.job.classify'], ['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']].map(function (d) { return { label: d[0], id: d[1], tile: null }; });
+      function paintEta() {
+        etaJobs.forEach(function (x) {
+          var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(x.id) : null;
+          var running = !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
+          var eta = running && j.app && typeof j.app === 'object' && j.app.job ? j.app.job.eta : undefined;
+          if (typeof eta === 'number' && isFinite(eta) && eta >= 0) {
+            if (!x.tile) x.tile = V.create(grid, { icon: '⏳', label: x.label });
+            x.tile.set(window.spirit.formatTime(eta));
+          } else if (x.tile) { x.tile.destroy(); x.tile = null; }
+        });
+      }
       function paintTiles() { var m = D.monitor.get(); tiles.forEach(function (x) { x.tile.set(count(x.of(m))); }); }
       function paintRows() {
         rows.textContent = '';
@@ -88,9 +100,10 @@
       }
       paintTiles();
       paintRows();
+      paintEta();
       var offTiles = D.monitor.watch(paintTiles);
-      var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); }) : null;
-      return { destroy: function () { if (typeof offTiles === 'function') offTiles(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+      var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
+      return { destroy: function () { if (typeof offTiles === 'function') offTiles(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
     }
     function open(file) {
       if (gone || !tabs) return;

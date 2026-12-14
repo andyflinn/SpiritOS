@@ -73,7 +73,8 @@ function step(done, text) {
   say(text);
   const J = spirit.requireScript('spirit/server/app/script.js').job;
   if (!J || typeof J.progress !== 'function') return Promise.resolve();
-  return Promise.resolve(J.progress(done, STEPS, text)).catch(function () {  });
+  const eta = times.read(STEPS, done - 1, Date.now() - stamps[done]);
+  return Promise.resolve(J.progress(done, STEPS, text, eta)).catch(function () {  });
 }
 function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true }); }
 
