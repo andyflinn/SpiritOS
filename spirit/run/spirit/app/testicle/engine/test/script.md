@@ -499,11 +499,11 @@ Andy, 2026-12-14: *"the cancel button on the runAll job needs a verb on testicle
 - The suites the Run All marked as needing to run and has not run stay marked, and nothing runs.
 - In auto mode it drops the forced queue the same way, and testicle goes on in its own cycle: the marked suites still run by need, not forced.
 
-## The eta of the suite run (goal/G49.70)
+## The time left of the suite run (goal/G49.70)
 
-Box v48: the engine gives the suite run job (`spirit.app.testicle.job.run`) an eta at every suite that starts and ends: the sum of the times of the suites still owed a run, a suite's time the sum of the fastest known times of its tests, less the part of the running suite already gone, never below zero. The test times three own suites by pressing each once (1, 1.5 and 2 seconds), then asks for a Run All and reads the job's row with `spirit.job.get` while it runs: it holds an eta in its row, at least three different values are seen, none above nine seconds (the three times and the gaps between) and none above an earlier one.
+The suite run is testicle's own and is no job of the spirit job system (Andy), so its time left is told on testicle's own stream, the monitor row it already sends, in the field `ttl` (Andy's word): the milliseconds left of the suite run in progress, the sum of the times of the suites still owed a run, a suite's time the sum of the fastest known times of its tests, less the part of the running suite already gone, never below zero. The test times three own suites by pressing each once (1, 1.5 and 2 seconds), then asks for a Run All and listens to testicle's stream while it runs: it carries `ttl`, at least three different values are heard, the first above zero, none above nine seconds (the three times and the gaps between) and none above an earlier one.
 
-Not red here: the classify job's eta, which needs a classification of known times; and the eta of the gaps job.
+Not red here: the classify run's `ttl`, which needs a classification of known times; and the eta of the gaps job.
 
 ### The lab hold after a Cancel of publishdata (goal/G49.70, Andy: the simple version)
 

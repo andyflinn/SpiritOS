@@ -1510,14 +1510,14 @@ test.run('in auto, run.all.cancel drops the forced queue and testicle goes on in
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && !!ran) || false;
 }, test.limit.long, { why: 'it cancels a Run All in auto and waits for the rest to run by need' });
-const RUN_JOB = 'spirit.app.testicle.job.run';
-const etaOfRun = async function () {
-  const r = await call('spirit.job.get', { key: RUN_JOB });
-  const job = r.body && (r.body.job || (r.body.body && r.body.body.job));
-  const eta = job && job.app && job.app.job ? job.app.job.eta : undefined;
-  return typeof eta === 'number' ? eta : null;
+const ttlsIn = function (text) {
+  const out = [];
+  const re = /"ttl":\s*(\d+)/g;
+  let m = re.exec(text);
+  while (m) { out.push(Number(m[1])); m = re.exec(text); }
+  return out;
 };
-test.run('during a Run All the job of the suite run carries an eta in its row, within the sum of the suites\' last times, and it never rises', 0.9, async function () {
+test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds left of the suite run, within the sum of the suites\' last times, never rising, from above zero', 0.9, async function () {
   if (!up()) return false;
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
   say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });
@@ -1526,19 +1526,20 @@ test.run('during a Run All the job of the suite run carries an eta in its row, w
   await idle(30000);
   for (const o of [[NONE, NONES], [BR, BRS], [ND, NDS]]) { await press(o[0], o[1]); await idle(30000); }
   const from = runlog().length;
+  const heard = listen();
+  await sleep(500);
   await ask('run.all', {});
-  const seen = [];
   const stop = Date.now() + 40000;
   while (Date.now() < stop) {
-    const e = await etaOfRun();
-    if (e !== null && seen[seen.length - 1] !== e) seen.push(e);
     const ran = starts(from);
     if (ran.length >= 3 && !(await notBusy())) break;
     await sleep(120);
   }
   await idle(60000);
+  heard.stop();
+  const seen = ttlsIn(heard.text).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
   return (seen.length >= 3 && seen.every(function (x, i) { return x >= 0 && x <= 9000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
-}, test.limit.long, { why: 'it runs three timed suites and reads the job row while they run' });
+}, test.limit.long, { why: 'it runs three timed suites and reads testicle\'s stream while they run' });
 test.run('a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms', 0.8, async function () {
   if (!up()) return false;
   await idle(30000);
