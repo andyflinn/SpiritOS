@@ -982,15 +982,32 @@ function learnClassify(j) {
   classifyMs = per;
   try { fs.writeFileSync(CLASSIFY_MS_FILE, JSON.stringify({ ms: per })); } catch (e) { logError('classifyMs', e); }
 }
+function testsMs(script, suite, since) {
+  let sum = 0;
+  try { testTable.ofSuite(script, suite).forEach(function (r) { if (!(since && Number(r.tested) >= since)) sum += Number(r.ms) || 0; }); } catch (e) {  }
+  return sum;
+}
 function ttlNow() {
   let left = 0;
   let known = false;
-  if (runAllNow) {
-    known = true;
-    left += front.reduce(function (a, f) { return a + (Number(f.ms) || 0); }, 0);
-    if (job && !job.classify) { const ms = Number(runAllNow.msOf[(job.batch ? '' : job.script) + '|' + job.suite]) || 0; left += Math.max(0, ms - (Date.now() - (job.started || Date.now()))); }
+  const working = !preferences.get().interactive || !!runAllNow || front.length > 0;
+  if (job && !job.classify) {
+    const ms = (job.batch ? job.scripts : [job.script]).reduce(function (a, s) { return a + testsMs(s, job.suite, job.started || 0); }, 0);
+    if (ms > 0) { known = true; left += ms; }
   }
-  if (job && job.classify && classifyMs > 0) { known = true; left += Math.max(0, job.scripts.length - (job.done || 0)) * classifyMs; }
+  if (classifyMs > 0) {
+    if (job && job.classify) { known = true; left += Math.max(0, job.scripts.length - (job.done || 0)) * classifyMs; }
+    else if (working) { const owed = scripts.owed(); if (owed > 0) { known = true; left += owed * classifyMs; } }
+  }
+  if (working && !preferences.get().labsHeld) {
+    let queued = 0;
+    suiteTable.flagged().forEach(function (r) {
+      if (r.suite === CLASSIFY || isCognitive(r.suite) || !there(r.script) || !there(r.suite) || ownSuite(r.suite) || blocked(r.script) || unfit(r.script, r.suite)) return;
+      if (job && !job.classify && r.suite === job.suite && (job.batch || r.script === job.script)) return;
+      queued += testsMs(r.script, r.suite, 0);
+    });
+    if (queued > 0) { known = true; left += queued; }
+  }
   return known ? Math.floor(left) : undefined;
 }
 let ttlTold = 0;
@@ -1059,9 +1076,8 @@ function startRunAll() {
   });
   queue.sort(function (a, b) { return a.ms - b.ms || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
   front.length = 0;
-  const msOf = Object.create(null);
-  queue.forEach(function (q) { msOf[q.script + '|' + q.suite] = q.ms; front.push({ resume: q.resume === true, script: q.script, suite: q.suite, title: '', ms: q.ms }); });
-  runAllNow = { started: now, rows: rows, msOf: msOf };
+  queue.forEach(function (q) { front.push({ resume: q.resume === true, script: q.script, suite: q.suite, title: '', ms: q.ms }); });
+  runAllNow = { started: now, rows: rows };
   tellTtl();
   if (job) stopJob(job, 'run.all', true);
   if (!job && !quiet) nextJob();
