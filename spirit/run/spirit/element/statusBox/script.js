@@ -78,7 +78,7 @@
       var J = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
       JOBS.forEach(function (id) {
         var j = J && typeof J.job === 'function' ? J.job(id) : null;
-        var running = !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
+        var running = !!J && typeof J.running === 'function' ? J.running(id) : !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
         var span = jobsBox.querySelector('[data-job="' + id + '"]');
         if (!running || !faces[id]) { if (span) span.remove(); return; }
         if (span) return;

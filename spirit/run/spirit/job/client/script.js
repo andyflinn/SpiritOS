@@ -82,6 +82,12 @@
     var jobsReads = {
       hear: hear,
       job: function (id) { return id && !expired(String(id)) ? HOME.get(JOBS + '/' + id) || null : null; },
+      running: function (id) {
+        var row = id && !expired(String(id)) ? HOME.get(JOBS + '/' + id) : null;
+        if (!row || ENDED.indexOf(String(row.status)) !== -1) return false;
+        var s = row.app && typeof row.app === 'object' && row.app.job ? String(row.app.job.state || '') : '';
+        return s === 'start' || s === 'running' || s === 'progress';
+      },
       jobs: function () {
         var all = HOME.branch(JOBS);
         var out = {};

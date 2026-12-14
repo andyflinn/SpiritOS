@@ -47,6 +47,7 @@
       var j = job();
       var c = j && j.app && typeof j.app === 'object' ? j.app.job : null;
       var ended = !j || ['cancelled', 'stopped', 'failed', 'completed'].indexOf(String(j.status)) !== -1;
+      if (quiet && !ended && cache() && typeof cache().running === 'function' && !cache().running(id)) ended = true;
       if (!ended) {
         seen = true;
         endText = '';

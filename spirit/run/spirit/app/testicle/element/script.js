@@ -78,7 +78,7 @@
       function paintEta() {
         etaJobs.forEach(function (x) {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(x.id) : null;
-          var running = !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
+          var running = jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(x.id) : !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
           var eta = running && j.app && typeof j.app === 'object' && j.app.job ? j.app.job.eta : undefined;
           if (typeof eta === 'number' && isFinite(eta) && eta >= 0) {
             if (!x.tile) x.tile = V.create(grid, { icon: '⏳', label: x.label });
@@ -91,7 +91,7 @@
         rows.textContent = '';
         jobsShown.forEach(function (d) {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(d.id) : null;
-          if (!j || ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) !== -1) return;
+          if (!(jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(d.id) : j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1)) return;
           var row = document.createElement('div');
           row.className = 'shell-bubble';
           row.textContent = d.label + ': ' + d.words(j.app && typeof j.app === 'object' ? j.app.job : null);
@@ -131,7 +131,7 @@
         function flash(text) { st.text = text; st.until = Date.now() + 5000; row.span.textContent = text; arm(); }
         function paint() {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(id) : null;
-          var ended = !j || ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) !== -1;
+          var ended = !(jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(id) : j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1);
           active = !ended;
           if (active) {
             st.seen = true;
