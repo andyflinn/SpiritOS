@@ -1262,7 +1262,7 @@ test.run('publishdata sets labsHeld false when its measurement fails, so testicl
   if (!WR.ready) return false;
   const run = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'heldfail'), '--asks', '1'], Object.assign({}, STOOD_IN, { PD_MEASURE_FAIL: '1' }));
   const held = run.all.map(heldOf).filter(function (v) { return v !== null; });
-  return (held.length >= 2 && held[0] === true && held[held.length - 1] === false) || false;
+  return (held.length >= 3 && held[0] === false && held.indexOf(true) > 0 && held[held.length - 1] === false) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement failing' });
 
 const ETA_STEPS = [20000, 30000, 40000, 50000, 60000];
