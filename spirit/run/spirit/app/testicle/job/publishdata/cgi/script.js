@@ -328,6 +328,8 @@ function owedClassifications() {
   finally { db.close(); }
 }
 
+const MODE_FILE = path.join(NODE_STATE, 'job', 'publishdata', 'mode.json');
+
 async function main() {
   const top = git(['rev-parse', '--show-toplevel'], process.cwd());
   if (top.status !== 0) end(1, 'publishdata: not in a git clone');
@@ -344,7 +346,15 @@ async function main() {
   await step(1, 'waiting for every script to be classified');
   const modeAtStart = await ask('testicle.preferences', {});
   const wasInteractive = !modeAtStart || !(modeAtStart.body && modeAtStart.body.preferences && modeAtStart.body.preferences.interactive === false);
-  undoTesticle = function () { undoTesticle = null; return ask('testicle.preferences', { preferences: { interactive: wasInteractive } }); };
+  fs.mkdirSync(path.dirname(MODE_FILE), { recursive: true });
+  fs.writeFileSync(MODE_FILE, JSON.stringify({ interactive: wasInteractive }));
+  undoTesticle = function () {
+    undoTesticle = null;
+    return Promise.resolve(ask('testicle.preferences', { preferences: { interactive: wasInteractive } })).then(function (answer) {
+      if (answer) { try { fs.unlinkSync(MODE_FILE); } catch (e) {  } }
+      return answer;
+    });
+  };
   let owed = 0;
   try { owed = owedClassifications(); } catch (e) { say('classification count not read: ' + ((e && e.message) || e)); }
   if (owed > 0) {
