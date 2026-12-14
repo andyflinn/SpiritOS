@@ -1227,6 +1227,14 @@ test.run('pressing 📖 opens a panel in the left pane with a search field, its 
   const keys = (await T('leftKeys()')) || [];
   return (keys.length > 0 && keys.every(function (k) { return /\/test\/script\.json$/.test(k); })) || false;
 }, test.limit.slow, { why: 'it presses the icon and waits for the folder list' });
+test.run('typing spirit/search/string in the 📖 panel finds its test/script.json: a script with no client and no branch of its own is findable', 0.8, async function () {
+  if (!face()) return false;
+  const KEY = 'spirit/search/string/test/script.json';
+  if (!fs.existsSync(path.join(s.run, KEY))) return false;
+  await T('typeLeft("spirit/search/string")');
+  const ok = await waitFor('leftKeys().some(function (k) { return k === ' + JSON.stringify(KEY) + '; })', 15000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it types the name into the panel and waits for the row' });
 test.run('a script.json pressed in that panel opens a tab 📖 with its folder\'s dotted path, showing the file in CodeMirror', 0.6, async function () {
   if (!face()) return false;
   const BRANCH = 'spirit/fs';
