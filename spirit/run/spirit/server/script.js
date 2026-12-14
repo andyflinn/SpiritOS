@@ -1125,7 +1125,7 @@ catch (e) {
       }, function () { return { refusal: 'bad-request', why: 'the body is not JSON' }; }).then(function (out) {
         if (out && out.refusal) refusal(out.refusal, out.why);
         else send(200, out);
-      }, function () { refusal('store-unavailable'); });
+      }, function (e) { refusal('store-unavailable', (e && e.message) || e); });
     };
   }
   const JOB = { id: '', kind: '', type: '', status: '' };
