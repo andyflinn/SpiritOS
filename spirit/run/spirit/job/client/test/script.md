@@ -29,3 +29,7 @@ Andy: *"the node could send a 5 second tick for a job that is alive?"*, then *"t
 - A job that told its end and is then deleted goes at once, with its events; a job that comes back after the delete is the row it sends.
 
 The shape of the keeping (a timer, a stamp read lazily) is the build's; the test judges only what `job` answers at the read.
+
+## running(id), the one question for a run in progress (goal/G49.70)
+
+A one-shot app's own row says running all the time, also when no run goes, so the row's status cannot tell a run from none; the job cache answers `running(id)`, and the bar's icons, the tab's rows and tiles and the run panel's buttons ask it. It is true for a row not ended (status not completed, failed, cancelled or stopped) whose own state is start, running or progress; false for the state end or done, for an ended row, and for an id the page does not hold; a running row the stream deleted still answers true for five seconds from its last tick. The test feeds the states and reads the answer.

@@ -194,6 +194,35 @@ test.run('a job that comes back after the delete is the row it sends, and stays 
   nowAgain();
   return (!!j && j.app.job.text === 'two') || false;
 }, test.limit.quick);
+const jobIn = function (id, status, state) { w.job({ id: id, kind: 'transient', status: status, updatedAt: Date.now(), app: { job: { state: state, text: 'zz' } } }); };
+test.run('running(id) is true for a row not ended whose own state is start, running or progress', 0.8, function () {
+  if (!w || typeof w.X.running !== 'function') return false;
+  ['start', 'running', 'progress'].forEach(function (st) { jobIn('jr-' + st, 'running', st); });
+  return ['start', 'running', 'progress'].every(function (st) { return w.X.running('jr-' + st) === true; }) || false;
+}, test.limit.quick);
+test.run('running(id) is false for a one-shot app whose own row says running all the time while its state says no run goes (end, done), for an ended row, and for an id the page does not hold', 0.8, function () {
+  if (!w || typeof w.X.running !== 'function') return false;
+  jobIn('jr-idle1', 'running', 'end');
+  jobIn('jr-idle2', 'running', 'done');
+  jobIn('jr-over', 'completed', 'progress');
+  jobIn('jr-failed', 'failed', 'progress');
+  return ['jr-idle1', 'jr-idle2', 'jr-over', 'jr-failed', 'jr-nobody', ''].every(function (id) { return w.X.running(id) === false; }) || false;
+}, test.limit.quick);
+test.run('running(id) follows the row: a row that goes from progress to end answers false at once, and a deleted running row is still running within five seconds of its last tick', 0.8, function () {
+  if (!w || typeof w.X.running !== 'function') return false;
+  jobIn('jr-flip', 'running', 'progress');
+  const before = w.X.running('jr-flip');
+  jobIn('jr-flip', 'running', 'end');
+  const after = w.X.running('jr-flip');
+  jobIn('jr-held', 'running', 'progress');
+  gone('jr-held');
+  later(4000);
+  const held = w.X.running('jr-held');
+  later(6000);
+  const late = w.X.running('jr-held');
+  nowAgain();
+  return (before === true && after === false && held === true && late === false) || false;
+}, test.limit.quick);
 test.run('branch is the jobs\' whole path, spirit.job/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
   const pre = 'spirit.job/';
