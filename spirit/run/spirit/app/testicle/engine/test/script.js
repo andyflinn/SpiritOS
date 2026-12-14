@@ -1444,6 +1444,70 @@ test.run('runAll asked while a run goes on ends that run\'s process, and the who
   await idle(60000);
   return (!!on && !!ended && !!again) || false;
 }, test.limit.long, { why: 'it starts a slow run, asks for runAll in the middle and waits for the end' });
+test.run('run.all.cancel.json sits beside run.all.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.all.cancel.json'), 'utf8'));
+    return (typeof d.description === 'string' && d.description.length > 0 && JSON.stringify(d.request || {}) === '{}') || false;
+  } catch (e) { return false; }
+}, test.limit.quick);
+test.run('testicle declares run.all.cancel among its verbs, beside run.all', 0.4, function () {
+  let m = null; try { m = require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { m = null; }
+  const names = !m ? [] : Array.isArray(m.verbs) ? m.verbs : Object.keys(m.verbs || {});
+  return (names.indexOf('run.all.cancel') !== -1 && names.indexOf('run.all') !== -1) || false;
+}, test.limit.quick);
+test.run('run.all.cancel with no Run All going answers cancelled false and starts nothing', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  const from = runlog().length;
+  const r = await ask('run.all.cancel', {});
+  await sleep(1500);
+  return (r.status === 200 && /"cancelled":\s*false/.test(r.text) && starts(from).length === 0) || false;
+}, test.limit.long, { why: 'it asks for a cancel while nothing runs' });
+const CANCEL = {};
+const cancelSetup = async function (mode) {
+  say(NONES, { tests: [{ title: 'none is quick', outcome: 'green' }] });
+  say(BRS, { tests: [{ title: 'browser is quick', outcome: 'green' }] });
+  say(NDS, { tests: [{ title: 'node is quick', outcome: 'green' }] });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  for (const o of [[NONE, NONES], [BR, BRS], [ND, NDS]]) { await press(o[0], o[1]); await idle(30000); }
+  say(NDS, { tests: [{ title: 'node is slow now', outcome: 'slow', ms: 6000 }] });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: mode === 'manual' } });
+  const from = runlog().length;
+  await ask('run.all', {});
+  const on = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NDS; })); }, 20000);
+  return { from: from, on: !!on, pid: on ? starts(from).filter(function (l) { return l.suite === NDS; })[0].pid : 0 };
+};
+test.run('in manual, run.all.cancel ends the running suite of a Run All, answers cancelled true, and starts no other suite', 0.9, async function () {
+  if (!up()) return false;
+  CANCEL.m = await cancelSetup('manual');
+  if (!CANCEL.m.on || !CANCEL.m.pid) return false;
+  const r = await ask('run.all.cancel', {});
+  CANCEL.mr = r;
+  const ended = await until(function () { return Promise.resolve(!isPidAlive(CANCEL.m.pid)); }, 10000);
+  await sleep(6000);
+  const others = starts(CANCEL.m.from).filter(function (l) { return l.suite === NONES || l.suite === BRS; });
+  return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && others.length === 0) || false;
+}, test.limit.long, { why: 'it starts a Run All with a slow first suite, cancels it and waits to see nothing else start' });
+test.run('after that cancel the suites the Run All had marked and not run stay marked, and nothing is running', 0.9, async function () {
+  if (!CANCEL.m || !CANCEL.m.on) return false;
+  const t = tables();
+  const kept = [[NONE, NONES], [BR, BRS]].every(function (o) { const r = suiteRow(t, o[0], o[1]); return !!r && yes(r.test); });
+  const busy = await ask('busy', {});
+  return (kept && /false/.test(String(busy.text))) || false;
+}, test.limit.quick);
+test.run('in auto, run.all.cancel drops the forced queue and testicle goes on in its own cycle: the marked suites still run', 0.9, async function () {
+  if (!up()) return false;
+  CANCEL.a = await cancelSetup('auto');
+  if (!CANCEL.a.on || !CANCEL.a.pid) return false;
+  const r = await ask('run.all.cancel', {});
+  const ended = await until(function () { return Promise.resolve(!isPidAlive(CANCEL.a.pid)); }, 10000);
+  const ran = await until(function () { return Promise.resolve([NONES, BRS].every(function (o) { return starts(CANCEL.a.from).some(function (l) { return l.suite === o; }); })); }, 60000);
+  await idle(60000);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && !!ran) || false;
+}, test.limit.long, { why: 'it cancels a Run All in auto and waits for the rest to run by need' });
 test.run('a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms', 0.8, async function () {
   if (!up()) return false;
   await idle(30000);

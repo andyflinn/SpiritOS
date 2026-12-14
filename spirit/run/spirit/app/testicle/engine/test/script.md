@@ -489,3 +489,12 @@ Andy: *"the exposed side table needs a second verb spirit.app.testicle.exposed.s
 
 - labsHeld is false at every start of the node (box v51).
 - Issue 11, the split, exposed first: `spirit/app/testicle/exposed/` with its own `script.js` and `test/script.js`, and the engine's source holds no SQL on the `exposed` table (the table's create, reads and writes live in the branch); the engine's own tests stay green around it.
+
+## run.all.cancel (goal/G49.70)
+
+Andy, 2026-12-14: *"the cancel button on the runAll job needs a verb on testicle: cancelrunall or sumfin... and testicle needs to manage the cancel and the cleanup"*; box v46, green from all three: `run.all.cancel`, request `{}`, reply `{cancelled}`, true when a Run All was going, false when none. Its description file `run.all.cancel.json` sits beside `run.all.json`, names a description and takes no argument, and testicle declares the verb beside `run.all`.
+
+- With no Run All going it answers cancelled false and starts nothing.
+- In manual mode, during a Run All whose first suite is slow, it ends that suite's process, answers cancelled true, and no other suite starts afterwards (the forced queue is dropped, and manual mode runs nothing else).
+- The suites the Run All marked as needing to run and has not run stay marked, and nothing runs.
+- In auto mode it drops the forced queue the same way, and testicle goes on in its own cycle: the marked suites still run by need, not forced.
