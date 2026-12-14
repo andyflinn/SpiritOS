@@ -1351,6 +1351,45 @@ test.run('while the gaps job runs the status tab holds a row with its label and 
   if (!(await feedNode({ id: 'spirit.app.testicle.cognitive.job.gaps', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'spirit/zz/script.js (3 of 40), about 12 min left' } } }))) return false;
   return !!(await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && /\bgaps\b/i.test(r.text) && r.text.indexOf('spirit/zz/script.js (3 of 40), about 12 min left') !== -1; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds a running job and reads the tab' });
+const ETAJOBS = [['ETA tests', 'spirit.app.testicle.job.run'], ['ETA classify', 'spirit.app.testicle.job.classify'], ['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']];
+const etaJob = function (id, eta, status, at) { const job = { state: 'progress', done: 1, total: 4, text: 'zzeta' }; if (eta !== undefined) job.eta = eta; return { id: id, status: status || 'running', updatedAt: at || Date.now(), app: { job: job } }; };
+const etaTile = function (label) { return c.evaluate(TILES).then(function (r) { return (r && r.tiles.filter(function (x) { return x.label === label; })[0]) || null; }); };
+const formatted = function (ms) { return c.evaluate('window.spirit.formatTime(' + ms + ')'); };
+ETAJOBS.forEach(function (j, i) {
+  test.run('while the job ' + j[1] + ' runs with app.job.eta in its row, the status tab shows a tile ' + j[0] + ' with ⏳ and the eta as spirit.formatTime writes it', 0.8, async function () {
+    if (!(await openStatusTab())) return false;
+    const eta = 192000 + i * 61000;
+    const want = await formatted(eta);
+    if (!want) return false;
+    if (!(await feedNode(etaJob(j[1], eta)))) return false;
+    return !!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === want && t.text.indexOf('\u23f3') !== -1; }); }, 10000)) || false;
+  }, test.limit.slow, { why: 'it feeds a running job with an eta and reads the tile' });
+});
+test.run('a new eta in the job row writes the tile again at once', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  const id = ETAJOBS[0][1];
+  if (!(await feedNode(etaJob(id, 300000)))) return false;
+  const first = await formatted(300000), second = await formatted(45000);
+  if (!first || !second || first === second) return false;
+  if (!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t && t.value === first; }); }, 10000))) return false;
+  if (!(await feedNode(etaJob(id, 45000, 'running', Date.now() + 1)))) return false;
+  return !!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t && t.value === second; }); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds two etas and reads the tile after each' });
+test.run('a running job whose row has no eta gives no ETA tile: no estimate, no tile', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  if (!(await feedNode(etaJob('spirit.app.testicle.job.classify', undefined, 'running', Date.now() + 10)))) return false;
+  await sleep(300);
+  const r = await c.evaluate(TILES);
+  return (!!r && r.tiles.every(function (x) { return !/^ETA/.test(x.label); })) || false;
+}, test.limit.slow, { why: 'it feeds a running job with no eta and reads the tab' });
+test.run('when the job ends its ETA tile goes', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  const id = ETAJOBS[3][1];
+  if (!(await feedNode(etaJob(id, 120000, 'running', Date.now() + 20)))) return false;
+  if (!(await until(function () { return etaTile('ETA publish').then(function (t) { return !!t; }); }, 10000))) return false;
+  if (!(await feedNode(etaJob(id, 120000, 'completed', Date.now() + 40)))) return false;
+  return !!(await until(function () { return etaTile('ETA publish').then(function (t) { return !t; }); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds a running job, then its end, and reads the tab' });
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!face()) return false;
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');
