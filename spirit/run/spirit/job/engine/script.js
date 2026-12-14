@@ -321,7 +321,12 @@ function installJobs(port) {
       const args = appServerArgs(rootDir, script).concat(['{}', '--pipe', pipe, '--state', state], nodeArgOf(rootDir), ['--debug', String(appDebug(rootDir, dir))]);
       const child = launch(job, process.execPath, args, rootDir);
       job._stopRun = function () { try { child.kill(); } catch (e) {  } };
+      job._runAlive = true;
       child.on('exit', function (code) {
+        job._runAlive = false;
+        const now = getJob(job.id);
+        const said = now && now.app && now.app.job ? String(now.app.job.state || '') : '';
+        if (now && ['end', 'done', 'failed', 'cancelled'].indexOf(said) === -1) updateJob(job.id, { app: { job: { state: 'end' } } });
         if (child.killed || typeof code !== 'number') return;
         updateJob(job.id, { data: { exitCode: code } });
       });
@@ -461,7 +466,7 @@ function installJobs(port) {
   }
 
   const alive = setInterval(function () {
-    jobsMap.forEach(function (job) { if (job.status === 'running' && !(job.app && job.app.job && ['end', 'done', 'failed', 'cancelled'].indexOf(String(job.app.job.state)) !== -1)) events.emit('job-alive', { id: job.id, alive: true }); });
+    jobsMap.forEach(function (job) { if (job.status === 'running' && !(job.data && job.data.oneShot && !job._runAlive) && !(job.app && job.app.job && ['end', 'done', 'failed', 'cancelled'].indexOf(String(job.app.job.state)) !== -1)) events.emit('job-alive', { id: job.id, alive: true }); });
   }, 1000);
   if (typeof alive.unref === 'function') alive.unref();
 
