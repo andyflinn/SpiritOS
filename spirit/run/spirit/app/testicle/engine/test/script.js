@@ -754,7 +754,9 @@ test.run('while the classifier runs testicle\'s own stream carries ttl, the mill
   heard.stop();
   say(CLS, {});
   const seen = ttlsIn(heard.text).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
-  return (seen.length >= 2 && seen.every(function (x, i) { return x >= 0 && x <= 6000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
+  const totals = (heard.text.match(/classifier[^}]*?total\\*"?:\s*(\d+)/g) || []).map(function (m) { return Number(/(\d+)$/.exec(m)[1]); });
+  const most = totals.length ? Math.max.apply(null, totals) : 0;
+  return (most > 0 && seen.length >= 2 && seen.every(function (x, i) { return x >= 0 && x <= most * 1500 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
 }, test.limit.long, { why: 'it classifies the fakes once at a second each, then again while it listens to the stream' });
 
 const depRows = function () { let d = null; try { d = db(); return d.prepare('SELECT * FROM dependency').all(); } catch (e) { return []; } finally { try { if (d) d.close(); } catch (e) {  } } };
