@@ -1274,3 +1274,14 @@ test.run('the first step of a run with its five steps saved is told with an eta 
   noTimes();
   return (!!first && first.done === 1 && first.eta <= whole && first.eta >= whole - 60000) || false;
 }, test.limit.quick);
+test.run('while it waits for the classification, the job speaks again as a progress of step 1 at every fall of the number owed: three owed, at least three of them', 0.7, function () {
+  if (!CLASSIFY.kept) return false;
+  const first = (CLASSIFY.kept.progress || []).filter(function (x) { return x.done === 1; });
+  return first.length >= 3 || false;
+}, test.limit.quick);
+test.run('what those progress of step 1 say is not all the same: it tells how many scripts are still owed', 0.7, function () {
+  if (!CLASSIFY.kept) return false;
+  const texts = (CLASSIFY.kept.progress || []).filter(function (x) { return x.done === 1; }).map(function (x) { return x.text; });
+  const different = texts.filter(function (t, i) { return texts.indexOf(t) === i; });
+  return (different.length >= 3 && different.some(function (t) { return /\b[0-2]\b/.test(t); })) || false;
+}, test.limit.quick);

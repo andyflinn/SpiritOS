@@ -276,3 +276,7 @@ Box v48: publishdata tells its eta at every step, as the fourth argument of the 
 
 - No times.json: no progress carries an eta; a times.json of four steps: none either.
 - A times.json of five steps: every progress carries a number, the eta of step k at most the saved times from step k on and no more than a minute under it (the time gone in the step), the etas never rising along the run, the first near the sum of all five.
+
+## It stays live while it waits (goal/G49.70)
+
+Andy, on a publish data run: *"the monitor row in the status time keeps disappearing"*, *"it's like the cgi job that isn't connected continuously"*, then *"if the row in the status time is live while the job is live, i could rely on that"*. The first step used to say one line and then nothing for minutes. Now, while it waits for the classification, the job speaks again as a progress of step 1 at every fall of the number owed, saying the number. With three scripts owed and one settled every 1.5 s, at least three progress of step 1 are told, and their words differ. Not red here: the keep-alive every 30 seconds without a fall, which a test cannot wait for.
