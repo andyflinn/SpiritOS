@@ -23,6 +23,7 @@ const NEVER = 'spirit/zzclassify/test/never.js';
 const DIGIT = 'spirit/zzclassify/digitName.js';
 const CAMEL = 'spirit/zzclassify/camelName.js';
 const FOLDER = 'spirit/zzclassify/dir2/inner.js';
+const BUILT = 'spirit/zzclassify/builtName.js';
 const PLANTED = {};
 PLANTED[NODE] = "'use strict';\nconst os = require('os');\nmodule.exports = { cpus: os.cpus().length, pid: process.pid };\n";
 PLANTED[PAGE] = "'use strict';\nmodule.exports = { title: window.document.title };\n";
@@ -30,9 +31,10 @@ PLANTED[BROKEN] = "'use strict';\nthrow new Error('it fails to load');\n";
 PLANTED[DIGIT] = "'use strict';\nmodule.exports = { base64: 1 };\n";
 PLANTED[FOLDER] = "'use strict';\nmodule.exports = { plain: 1 };\n";
 PLANTED[CAMEL] = "'use strict';\nmodule.exports = { camelCase: 1, UpperCase: 2 };\n";
+PLANTED[BUILT] = "'use strict';\nconst o = {};\n['al' + 'pha', 'be' + 'ta'].forEach(function (k) { o[k] = 1; });\nmodule.exports = o;\n";
 PLANTED[NEVER] = "'use strict';\nmodule.exports = { unused: 1 };\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
-const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER];
+const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT];
 const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
@@ -125,6 +127,12 @@ test.run('the page script is reported classifyable and told browser-only', 0.8, 
 
 test.run('the script that fails to load is reported not classifyable and told no class', 0.8, function () {
   return (reportedOnce(BROKEN, false) && classOf(BROKEN).length === 0) || false;
+}, test.limit.quick);
+
+test.run('a script whose names exist only once it is loaded (built by code, written nowhere in its text) has them handed by exposed.set from the loaded object: spirit.zzclassify.builtName.alpha and spirit.zzclassify.builtName.beta', 0.8, function () {
+  const e = exposedOf(BUILT);
+  const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
+  return (!!list && JSON.stringify(list) === JSON.stringify(['spirit.zzclassify.builtName.alpha', 'spirit.zzclassify.builtName.beta'])) || false;
 }, test.limit.quick);
 
 test.run('the node script\'s members, cpus and pid, are handed to testicle by exposed.set as exact spirit paths: spirit.zzclassify.nodeside.cpus and spirit.zzclassify.nodeside.pid, once', 0.8, function () {
