@@ -252,6 +252,14 @@ test.run('past the cap, ended jobs are shed before a running one, however old th
     return (ended.length > 0 && ended.length < 200 && !!j && j.status === 'running') || false;
   });
 }, test.limit.quick);
+test.run('one job that changes four hundred times with a fat row keeps its events within a few kilobytes and pushes no other running job out of the cache', 0.9, function () {
+  if (!w) return false;
+  w.D.byteCap(40000);
+  w.job({ id: 'jquiet', kind: 'transient', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'zz' } } });
+  for (let i = 0; i < 400; i += 1) w.job({ id: 'jfat', kind: 'transient', status: 'running', updatedAt: Date.now() + i, app: { job: { state: 'progress', text: 'x'.repeat(1400) + i } } });
+  const bytes = w.X.events('jfat').reduce(function (a, l) { return a + l.json.length; }, 0);
+  return (!!w.X.job('jquiet') && !!w.X.job('jfat') && bytes <= 12000 && w.X.events('jfat').length > 1) || false;
+}, test.limit.quick);
 test.run('branch is the jobs\' whole path, spirit.job/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
   const pre = 'spirit.job/';

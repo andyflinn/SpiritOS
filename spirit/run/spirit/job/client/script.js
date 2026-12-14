@@ -5,6 +5,7 @@
   var JOBS = 'jobs';
   var EVENTS = 'events';
   var EVENT_WINDOW = 256;
+  var EVENT_BYTES = 8192;
   var TICK_MS = 5000;
   var ENDED = ['completed', 'failed', 'cancelled', 'stopped'];
   function eventOf(job) {
@@ -60,6 +61,10 @@
         if (json && (!lines.length || lines[lines.length - 1].json !== json)) {
           lines = lines.concat([{ at: job.updatedAt || Date.now(), json: json }]);
           if (lines.length > EVENT_WINDOW) lines = lines.slice(lines.length - EVENT_WINDOW);
+          var from = lines.length - 1;
+          var bytes = lines[from].json.length;
+          while (from > 0 && bytes + lines[from - 1].json.length <= EVENT_BYTES) { from -= 1; bytes += lines[from].json.length; }
+          if (from > 0) lines = lines.slice(from);
           V.set(EVENTS + '/' + id, { lines: lines });
         }
         V.set(JOBS + '/' + id, row);
