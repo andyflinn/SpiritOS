@@ -301,6 +301,8 @@ function installJobs(port) {
       ownerKey: owner && owner !== String(me.publicKey) ? owner : '',
     })];
   }
+  const ONE_SHOT_END_MS = 2000;
+  const endTimers = new Map();
   const oneShots = new Map();
   function appOneShot(root, dir, anyState) {
     const facts = factsOf(root, dir);
@@ -322,11 +324,17 @@ function installJobs(port) {
       const child = launch(job, process.execPath, args, rootDir);
       job._stopRun = function () { try { child.kill(); } catch (e) {  } };
       job._runAlive = true;
+      if (endTimers.has(job.id)) { clearTimeout(endTimers.get(job.id)); endTimers.delete(job.id); }
       child.on('exit', function (code) {
         job._runAlive = false;
-        const now = getJob(job.id);
-        const said = now && now.app && now.app.job ? String(now.app.job.state || '') : '';
-        if (now && ['end', 'done', 'failed', 'cancelled'].indexOf(said) === -1) updateJob(job.id, { app: { job: { state: 'end' } } });
+        if (endTimers.has(job.id)) clearTimeout(endTimers.get(job.id));
+        endTimers.set(job.id, setTimeout(function () {
+          endTimers.delete(job.id);
+          if (job._runAlive) return;
+          const now = getJob(job.id);
+          const said = now && now.app && now.app.job ? String(now.app.job.state || '') : '';
+          if (now && ['end', 'done', 'failed', 'cancelled'].indexOf(said) === -1) updateJob(job.id, { app: { job: { state: 'end' } } });
+        }, ONE_SHOT_END_MS));
         if (child.killed || typeof code !== 'number') return;
         updateJob(job.id, { data: { exitCode: code } });
       });
