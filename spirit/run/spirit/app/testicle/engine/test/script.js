@@ -1558,6 +1558,22 @@ test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds 
   const seen = ttlsIn(heard.text).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
   return (seen.length >= 3 && seen.every(function (x, i) { return x >= 0 && x <= 9000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
 }, test.limit.long, { why: 'it runs three timed suites and reads testicle\'s stream while they run' });
+test.run('the ttl is revised after every recorded result: a suite of four tests of a second each, pressed again, streams ttl values that drop with each result, four or more different, never rising', 0.9, async function () {
+  if (!up()) return false;
+  const four = [1, 2, 3, 4].map(function (n) { return { title: 'zz revised test ' + n, outcome: 'slow', ms: 1000 }; });
+  say(NONES, { tests: four });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  await press(NONE, NONES);
+  await idle(30000);
+  const heard = listen();
+  await sleep(500);
+  await press(NONE, NONES);
+  await idle(60000);
+  heard.stop();
+  const seen = ttlsIn(heard.text).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
+  return (seen.length >= 4 && seen.every(function (x, i) { return x >= 0 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
+}, test.limit.long, { why: 'it presses a four-test suite twice and reads testicle\'s stream during the second run' });
 test.run('a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms', 0.8, async function () {
   if (!up()) return false;
   await idle(30000);

@@ -505,6 +505,8 @@ The suite run is testicle's own and is no job of the spirit job system (Andy), s
 
 The classify run tells `ttl` the same way: the average of the times of the successful classification rows (a script without one takes the average so far). The test sets the classifier stand-in to take a second per script, classifies the three fakes once so that their times are known, then classifies them again while it listens to testicle's stream: `ttl` is heard, at least two different values, the first above zero, none above one and a half seconds for each script the classifier was told it has to classify (its `total` in `running`) and none above an earlier one.
 
+The `ttl` is revised after every recorded result (Andy: *"it's easy to revise the ETA after every recorded result"*): a suite of four tests of a second each is pressed once so that their times are known, then pressed again while the test listens to testicle's stream: `ttl` takes four or more different values, the first above zero, each lower than the one before.
+
 Not red here: the eta of the gaps job.
 
 ### The lab hold after a Cancel of publishdata (goal/G49.70, Andy: the simple version)
