@@ -1351,6 +1351,23 @@ test.run('while the gaps job runs the status tab holds a row with its label and 
   if (!(await feedNode({ id: 'spirit.app.testicle.cognitive.job.gaps', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'spirit/zz/script.js (3 of 40), about 12 min left' } } }))) return false;
   return !!(await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && /\bgaps\b/i.test(r.text) && r.text.indexOf('spirit/zz/script.js (3 of 40), about 12 min left') !== -1; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds a running job and reads the tab' });
+const BUBBLE = 'Array.prototype.slice.call(window.__t.center().querySelectorAll(".tab-content")).filter(function (e) { return e.getClientRects().length > 0; }).reduce(function (found, tab) { return found || Array.prototype.slice.call(tab.querySelectorAll(".shell-bubble")).filter(function (b) { return /publish data/i.test(b.textContent); })[0] || null; }, null)';
+test.run('a row of the status tab is drawn once and kept: an update of another job and a tick of this one redraw nothing, the very same element stays in the tab', 0.9, async function () {
+  if (!(await openStatusTab())) return false;
+  if (!(await feedNode({ id: 'spirit.app.testicle.job.publishdata', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 2, total: 4, text: 'zzkeptrow' } } }))) return false;
+  if (!(await until(function () { return c.evaluate('(function () { var b = ' + BUBBLE + '; if (!b) return false; window.__keptBubble = b; return true; }())'); }, 10000))) return false;
+  for (let i = 0; i < 3; i++) {
+    await feedNode({ id: 'spirit.zzother' + i, status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: i, total: 9, text: 'zzother' } } });
+    await feedNode({ id: 'spirit.app.testicle.job.publishdata', alive: true });
+    await sleep(300);
+  }
+  return !!(await c.evaluate('(function () { var b = window.__keptBubble; return !!b && b.isConnected && b === ' + BUBBLE + ' && /zzkeptrow/.test(b.textContent); }())')) || false;
+}, test.limit.slow, { why: 'it feeds a running job, then other rows and ticks, and looks at the same element' });
+test.run('a change of the words of the job writes into the same element: the row is not replaced', 0.9, async function () {
+  if (!(await openStatusTab())) return false;
+  await feedNode({ id: 'spirit.app.testicle.job.publishdata', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 3, total: 4, text: 'zzchangedwords' } } });
+  return !!(await until(function () { return c.evaluate('(function () { var b = window.__keptBubble; var now = ' + BUBBLE + '; return !!b && b.isConnected && b === now && /zzchangedwords/.test(now.textContent); }())'); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds new words and looks at the same element' });
 const ETAJOBS = [['ETA tests', 'spirit.app.testicle.job.run'], ['ETA classify', 'spirit.app.testicle.job.classify'], ['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']];
 const etaJob = function (id, eta, status, at) { const job = { state: 'progress', done: 1, total: 4, text: 'zzeta' }; if (eta !== undefined) job.eta = eta; return { id: id, status: status || 'running', updatedAt: at || Date.now(), app: { job: job } }; };
 const etaTile = function (label) { return c.evaluate(TILES).then(function (r) { return (r && r.tiles.filter(function (x) { return x.label === label; })[0]) || null; }); };
