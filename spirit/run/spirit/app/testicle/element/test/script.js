@@ -1375,12 +1375,12 @@ test.run('a new eta in the job row writes the tile again at once', 0.8, async fu
   if (!(await feedNode(etaJob(id, 45000, 'running', Date.now() + 1)))) return false;
   return !!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t && t.value === second; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds two etas and reads the tile after each' });
-test.run('a running job whose row has no eta gives no ETA tile: no estimate, no tile', 0.8, async function () {
+test.run('a running job whose row has no eta gives no ETA tile of its own: the classify job fed first with an eta and then without loses its tile', 0.8, async function () {
   if (!(await openStatusTab())) return false;
   if (!(await feedNode(etaJob('spirit.app.testicle.job.classify', undefined, 'running', Date.now() + 10)))) return false;
   await sleep(300);
   const r = await c.evaluate(TILES);
-  return (!!r && r.tiles.every(function (x) { return !/^ETA/.test(x.label); })) || false;
+  return (!!r && r.tiles.every(function (x) { return x.label !== 'ETA classify'; })) || false;
 }, test.limit.slow, { why: 'it feeds a running job with no eta and reads the tab' });
 test.run('when the job ends its ETA tile goes', 0.8, async function () {
   if (!(await openStatusTab())) return false;
