@@ -1376,7 +1376,7 @@ test.run('a change of the words of the job writes into the same element: the row
   await feedNode({ id: 'spirit.app.testicle.job.publishdata', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 3, total: 4, text: 'zzchangedwords' } } });
   return !!(await until(function () { return c.evaluate('(function () { var b = window.__keptBubble; var now = ' + BUBBLE + '; return !!b && b.isConnected && b === now && /zzchangedwords/.test(now.textContent); }())'); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds new words and looks at the same element' });
-const ETAJOBS = [['ETA tests', 'spirit.app.testicle.job.run'], ['ETA classify', 'spirit.app.testicle.job.classify'], ['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']];
+const ETAJOBS = [['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']];
 const etaJob = function (id, eta, status, at) { const job = { state: 'progress', done: 1, total: 4, text: 'zzeta' }; if (eta !== undefined) job.eta = eta; return { id: id, status: status || 'running', updatedAt: at || Date.now(), app: { job: job } }; };
 const etaTile = function (label) { return c.evaluate(TILES).then(function (r) { return (r && r.tiles.filter(function (x) { return x.label === label; })[0]) || null; }); };
 const formatted = function (ms) { return c.evaluate('window.spirit.formatTime(' + ms + ')'); };
@@ -1390,26 +1390,43 @@ ETAJOBS.forEach(function (j, i) {
     return !!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === want && t.text.indexOf('\u23f3') !== -1; }); }, 10000)) || false;
   }, test.limit.slow, { why: 'it feeds a running job with an eta and reads the tile' });
 });
-test.run('a new eta in the job row writes the tile again at once', 0.8, async function () {
+const RUNNING_SUITE = JSON.stringify({ suite: 'spirit/zz/test/script.js', scripts: ['spirit/zz/script.js'], started: 1, tested: 0, script: 'spirit/zz/script.js' });
+const RUNNING_CLASSIFY = JSON.stringify({ classifier: 'classify', total: 5, classified: 1, script: 'spirit/zz/script.js' });
+const monitorTtl = function (running, ttl) { const row = monitorRow({ suites: 0, classifications: 0 }, 0, 0); row.updatedAt = Date.now() + 1; row.app.testicle.running = running; if (ttl !== undefined) row.app.testicle.ttl = ttl; return row; };
+[['ETA tests', RUNNING_SUITE, 'ETA classify', 'a suite run'], ['ETA classify', RUNNING_CLASSIFY, 'ETA tests', 'a classify run']].forEach(function (k, i) {
+  test.run('while the monitor row says ' + k[3] + ' runs and carries ttl, the status tab shows a tile ' + k[0] + ' with \u23f3 and the ttl as spirit.formatTime writes it, and no tile ' + k[2], 0.8, async function () {
+    if (!(await openStatusTab())) return false;
+    const ttl = 125000 + i * 73000;
+    const want = await formatted(ttl);
+    if (!want) return false;
+    if (!(await feedNode(monitorTtl(k[1], ttl)))) return false;
+    if (!(await until(function () { return etaTile(k[0]).then(function (t) { return !!t && t.value === want && t.text.indexOf('\u23f3') !== -1; }); }, 10000))) return false;
+    return !(await etaTile(k[2])) || false;
+  }, test.limit.slow, { why: 'it feeds the monitor row with a run and a ttl and reads the tiles' });
+});
+test.run('a new ttl in the monitor row writes the ETA tests tile again at once', 0.8, async function () {
   if (!(await openStatusTab())) return false;
-  const id = ETAJOBS[0][1];
-  if (!(await feedNode(etaJob(id, 300000)))) return false;
   const first = await formatted(300000), second = await formatted(45000);
   if (!first || !second || first === second) return false;
+  if (!(await feedNode(monitorTtl(RUNNING_SUITE, 300000)))) return false;
   if (!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t && t.value === first; }); }, 10000))) return false;
-  if (!(await feedNode(etaJob(id, 45000, 'running', Date.now() + 1)))) return false;
+  if (!(await feedNode(monitorTtl(RUNNING_SUITE, 45000)))) return false;
   return !!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t && t.value === second; }); }, 10000)) || false;
-}, test.limit.slow, { why: 'it feeds two etas and reads the tile after each' });
-test.run('a running job whose row has no eta gives no ETA tile of its own: the classify job fed first with an eta and then without loses its tile', 0.8, async function () {
+}, test.limit.slow, { why: 'it feeds two ttls and reads the tile after each' });
+test.run('a monitor row with a run and no ttl gives no ETA tile, and a row with no run takes the tile away', 0.8, async function () {
   if (!(await openStatusTab())) return false;
-  if (!(await feedNode(etaJob('spirit.app.testicle.job.classify', undefined, 'running', Date.now() + 10)))) return false;
-  await sleep(300);
-  const r = await c.evaluate(TILES);
-  return (!!r && r.tiles.every(function (x) { return x.label !== 'ETA classify'; })) || false;
-}, test.limit.slow, { why: 'it feeds a running job with no eta and reads the tab' });
+  if (!(await feedNode(monitorTtl(RUNNING_CLASSIFY, 90000)))) return false;
+  if (!(await until(function () { return etaTile('ETA classify').then(function (t) { return !!t; }); }, 10000))) return false;
+  if (!(await feedNode(monitorTtl(RUNNING_CLASSIFY)))) return false;
+  if (!(await until(function () { return etaTile('ETA classify').then(function (t) { return !t; }); }, 10000))) return false;
+  if (!(await feedNode(monitorTtl(RUNNING_SUITE, 90000)))) return false;
+  if (!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t; }); }, 10000))) return false;
+  if (!(await feedNode(monitorTtl('')))) return false;
+  return !!(await until(function () { return etaTile('ETA tests').then(function (t) { return !t; }); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds runs with and without ttl and reads the tab' });
 test.run('when the job ends its ETA tile goes', 0.8, async function () {
   if (!(await openStatusTab())) return false;
-  const id = ETAJOBS[3][1];
+  const id = ETAJOBS[1][1];
   if (!(await feedNode(etaJob(id, 120000, 'running', Date.now() + 20)))) return false;
   if (!(await until(function () { return etaTile('ETA publish').then(function (t) { return !!t; }); }, 10000))) return false;
   if (!(await feedNode(etaJob(id, 120000, 'completed', Date.now() + 40)))) return false;
