@@ -1301,3 +1301,16 @@ test.run('spirit/search/string.js moved to spirit/search/string/script.js, and n
 test.run('spirit/search/object.js moved to spirit/search/object/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/search/object/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/search/object.js')) && productHits(['-F', "'spirit/search/object.js'"]).length === 0) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+test.run('a verb behind authVerb whose store throws is answered with the thrown message in extra.why, the code store-unavailable kept: the grants cannot be read is no longer the only word', 0.9, async function () {
+  const n = await H.scratchNode();
+  try {
+    if (!n.up) return false;
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(path.join(n.run, 'spirit', 'state', 'node.db'));
+    db.exec("CREATE TRIGGER zzfail BEFORE INSERT ON provider BEGIN SELECT RAISE(ABORT, 'zzboom'); END");
+    db.close();
+    const r = await fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.provider.add', args: { icon: '✴', label: 'zz', url: 'http://127.0.0.1:1/v1' } }) });
+    const body = await r.json();
+    return (r.status === 503 && body.code === 'store-unavailable' && /zzboom/.test(JSON.stringify(body.extra || {}))) || false;
+  } finally { await n.release(); }
+}, test.limit.slow, { why: 'it starts a node, makes its provider table refuse an insert and adds a provider' });

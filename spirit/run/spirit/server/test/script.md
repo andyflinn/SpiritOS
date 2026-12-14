@@ -222,3 +222,5 @@ words; its node work hands a handler only, answering `{ said: <the word> }`, or 
 ## --no-debug (Andy, goal/G49.60: "the node may take a start argument", named by the agents)
 
 - A node started with `--no-debug` refuses `spirit.debug` turning debug on (the verb's request and reply as they are: a read still answers `debug: false`), so a lab node stays closed to the old DEBUG door; started without it, debug still turns on when asked. `--help` names the option.
+
+An auth verb whose handler throws (goal/G49.70, Andy's provider add that answered *"the grants cannot be read"* for a column the table refused) says what was thrown: the answer keeps the code `store-unavailable` and carries the thrown message in `extra.why`. The test starts a node, makes its provider table refuse an insert with a trigger that raises `zzboom`, adds a provider and finds `zzboom` in the answer's `extra.why`.
