@@ -184,3 +184,7 @@ goal/G49.70 (Andy: *"all time formatters will switch to that"*): the closing lin
 ### Not judged here
 
 - What the box puts out of this item: bundles, the process-less face-app, the app key, faces and puppets, and a name in both places.
+
+### The tick of a running job
+
+goal/G49.70 (Andy: *"for jobs it knows are running it sends a tick every second to tell browsers the job is running"*, *"KISS!"*; box v52): for each job the engine holds running it sends, once a second, the message `{id, alive: true}` (two members, nothing else) on the stream; none for an id that is no job. The test reads the stream of the scratch node for four and a half seconds and counts three or more ticks of the running server app `spirit.app.zzserve`, none of `spirit.app.zznobody`. No tick for an ended job is judged here: the page drops a job five seconds after its last tick (`spirit/job/client/test`).

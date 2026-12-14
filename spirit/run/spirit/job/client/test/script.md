@@ -21,10 +21,11 @@ events (goal/G29.14). Owed since the rule *"every production script has its own 
 
 ## A running job is not gone for a moment of silence (goal/G49.70)
 
-Andy: *"the publishdata status comes and goes, and while gone it shows me its run button ... there must be an easy way to persist the status icon and its row ... while the job is active"*, *"maybe the status icon and row persist until an end-job message arrives?"*; cw: *"a job row that is gone or silent for a while is no proof the job ended; only its end told, or a long silence (60 seconds), ends it for the page"*. The jobs the page holds are read by four readers (the status bar icon, the status tab row, the ETA tile, the run panel button), so the rule is here, once.
+Andy: *"the node could send a 5 second tick for a job that is alive?"*, then *"the only node change is: for jobs it knows are running it sends a tick every second to tell browsers the job is running, the browser then can safely assume: 5 seconds without tick: no need to display anymore"*, *"KISS!"*. The jobs the page holds are read by four readers (the status bar icon, the status tab row, the ETA tile, the run panel button), so the rule is here, once.
 
 - A job the stream deletes while it runs, no end told, still answers as running from `job` and `find`.
-- It stays under sixty seconds of silence and goes after them, judged by the page's clock at the read (the test sets the context's `Date`).
+- It stays for under five seconds without a tick and goes after them, judged by the page's clock at the read (the test sets the context's `Date`); the five seconds count from the last tick, or from the last row it sent when no tick came.
+- A tick is a message `{id, alive: true}` taken like any job message (`takeJob`); it adds and changes no row, and a tick for a job the page does not hold makes none. (The form of the tick is cw's box v52, `{id, alive}`; the test feeds `alive: true`.)
 - A job that told its end and is then deleted goes at once, with its events; a job that comes back after the delete is the row it sends.
 
 The shape of the keeping (a timer, a stamp read lazily) is the build's; the test judges only what `job` answers at the read.

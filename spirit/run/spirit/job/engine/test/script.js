@@ -127,6 +127,22 @@ test.run('a scratch node comes up with its planted server and cgi app switched o
   J.run = path.join(J.node.root, 'spirit', 'run');
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node with two app servers' });
+const listenTicks = function () {
+  const ctl = new AbortController();
+  const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) { } } };
+  fetch(J.node.base + '/spirit', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }) })
+    .then(async function (r) { const rd = r.body.getReader(); const dec = new TextDecoder(); for (;;) { const c = await rd.read(); if (c.done) return; got.text += dec.decode(c.value, { stream: true }); } })
+    .catch(function () { });
+  return got;
+};
+const ticksOf = function (text, id) { return (text.match(/\{[^{}]*\}/g) || []).filter(function (m) { let o = null; try { o = JSON.parse(m); } catch (e) { return false; } return !!o && o.id === id && o.alive === true && Object.keys(o).length === 2; }).length; };
+test.run('for a job it holds running the node sends a tick, {id, alive: true}, about once a second: three or more in four and a half seconds, and none for an id that is no job', 0.8, async function () {
+  if (!J.node || !J.node.up) return false;
+  const heard = listenTicks();
+  await sleep(4500);
+  heard.stop();
+  return (ticksOf(heard.text, 'spirit.app.zzserve') >= 3 && ticksOf(heard.text, 'spirit.app.zznobody') === 0) || false;
+}, test.limit.slow, { why: 'the stream is read for four and a half seconds' });
 test.after(async function () {
   await stop(J.node);
   try { if (J.marks) fs.rmSync(J.marks, { recursive: true, force: true }); } catch (e) {  }

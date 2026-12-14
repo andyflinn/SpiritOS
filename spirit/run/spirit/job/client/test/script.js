@@ -146,14 +146,36 @@ test.run('a job the stream deletes while it runs, no end told, still answers as 
   const j = w.X.job('jrun');
   return (!!j && j.status === 'running' && !!w.X.find(function (x) { return x.id === 'jrun'; })) || false;
 }, test.limit.quick);
-test.run('it stays for under sixty seconds of silence and goes after them: the page\'s clock at the read decides', 0.8, function () {
+const tick = function (id) { w.job({ id: id, alive: true }); };
+test.run('it stays for under five seconds without a tick and goes after them: the page\'s clock at the read decides', 0.8, function () {
   if (!w) return false;
-  later(59000);
+  later(4000);
   const before = w.X.job('jrun');
-  later(61000);
+  later(6000);
   const after = w.X.job('jrun');
   nowAgain();
   return (!!before && before.status === 'running' && after === null) || false;
+}, test.limit.quick);
+test.run('a tick, {id, alive: true}, keeps a running job: five seconds count from the last tick, not from its row', 0.8, function () {
+  if (!w) return false;
+  w.job({ id: 'jtick', kind: 'transient', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'zz' } } });
+  gone('jtick');
+  later(4000);
+  tick('jtick');
+  later(8000);
+  const kept = w.X.job('jtick');
+  later(10000);
+  const after = w.X.job('jtick');
+  nowAgain();
+  return (!!kept && kept.status === 'running' && after === null) || false;
+}, test.limit.quick);
+test.run('a tick adds no row and changes no row: the job answers as it did, and a tick for a job the page does not hold makes none', 0.8, function () {
+  if (!w) return false;
+  w.job({ id: 'jtick2', kind: 'transient', status: 'running', updatedAt: 5, app: { job: { state: 'progress', text: 'kept words' } } });
+  tick('jtick2');
+  tick('jnobody');
+  const j = w.X.job('jtick2');
+  return (!!j && j.app.job.text === 'kept words' && j.status === 'running' && w.X.job('jnobody') === null) || false;
 }, test.limit.quick);
 test.run('a job that told its end and is then deleted does not stay: only a job with no end told is kept', 0.8, function () {
   if (!w) return false;
@@ -167,7 +189,7 @@ test.run('a job that comes back after the delete is the row it sends, and stays 
   w.job({ id: 'jback', kind: 'transient', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'one' } } });
   gone('jback');
   w.job({ id: 'jback', kind: 'transient', status: 'running', updatedAt: Date.now() + 1, app: { job: { state: 'progress', text: 'two' } } });
-  later(30000);
+  later(4000);
   const j = w.X.job('jback');
   nowAgain();
   return (!!j && j.app.job.text === 'two') || false;
