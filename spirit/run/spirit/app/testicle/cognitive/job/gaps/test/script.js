@@ -582,3 +582,13 @@ test.run('a run over a script whose earlier request took six seconds tells an et
   const seen = etasIn(heard.text.slice(mark)).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
   return (!!done && seen.length >= 2 && seen[0] > 3000 && seen.every(function (x, i) { return x >= 0 && x <= 6000 && (i === 0 || x <= seen[i - 1]); })) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
+test.run('when a run is over the job tells its end: the stream carries the state end for the gaps job, so the status tab and the icons drop it', 0.9, async function () {
+  plantOne('etaend', 'DOCetaend MARKFINE', 0);
+  const heard = listen();
+  await new Promise(function (r) { setTimeout(r, 500); });
+  const mark = heard.text.length;
+  await runApp(Z + 'etaend/script.js');
+  const ended = await until(function () { return /"id":"spirit\.app\.testicle\.cognitive\.job\.gaps"[^\n]*"state":"end"|"state":"end"[^\n]*"id":"spirit\.app\.testicle\.cognitive\.job\.gaps"/.test(heard.text.slice(mark)); }, 60000);
+  heard.stop();
+  return !!ended || false;
+}, test.limit.slow, { why: 'the agent run is waited for' });

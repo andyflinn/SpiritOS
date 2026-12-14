@@ -34,3 +34,7 @@ A `test/script.json` that holds only an old `gaps` root is no `scriptJson`, so a
 ## Its eta
 
 Box v48+ (goal/G49.70): the job tells an eta (processJob.progress, the fourth word, in milliseconds) at every step: the sum of the earlier request times (`executionTime` in the head of the newest run of each script's `test/script.json`, red ones included) of the scripts still left in the batch, a script with none taking the average of those that have one, less what the running request has taken so far, never below zero; the request just finished counts as taken. When no script of the batch has a time at all, no eta is sent. The test runs one script that was never judged (no eta ever seen) and one whose earlier request took six seconds (an eta of at most six seconds, above three at its first step, never rising, at least two different values).
+
+## Its end is told (goal/G49.70)
+
+A cgi job's own row stays running after its process is gone, so the page learns that a run is over only from the job's last word, state end (as processJob's end does for publishdata). The gaps job, which spoke through its own tell, never said it: its row stayed in progress for ever and the status tab never dropped it. The test runs the job over one script and reads the stream for the state end of the gaps job.
