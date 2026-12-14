@@ -1,0 +1,66 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/job/joinstepsjob/script.js",
+      "hash": "8f7ae115e23de071450572b3568c7e2fd74b9a47365c41ea4191de3c83c5b892",
+      "size": 2025
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.job.joinstepsjob.create",
+      "spirit.job.joinstepsjob.facts"
+    ],
+    "requires": [
+      "spirit/contact/engine/script.js",
+      "spirit/contact/ownerBadge/script.js",
+      "spirit/nodeCard/script.js",
+      "spirit/nodeStore/script.js",
+      "spirit/peer/arrivals/script.js",
+      "spirit/peer/packet/script.js",
+      "spirit/peer/relay/key/script.js",
+      "spirit/relayAuth/script.js",
+      "spirit/time/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/label/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "b754b0e53caa1ab374af9ce1036fcd9410cfd0649edc541a45c02df8366b1c68",
+      "size": 6039
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/scriptClassify/script.js",
+      "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+      "size": 14898
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [],
+    "requires": [
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/job/run/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/file/script/script.js",
+      "spirit/type/string/file/script/testicle/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "d5f0d58c2015e51cab7a67daaba32f66899381235555b89d606d85bddf8deb7c",
+      "size": 13273
+    },
+    "tests": [
+      {
+        "title": "a stand-in node and a lab tree holding the classifier and the planted scripts stand up",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the classifier handed three scripts runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "nothing is reported for a script it was not handed",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the node script is reported classifyable and told node-only",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the page script is reported classifyable and told browser-only",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the script that fails to load is reported not classifyable and told no class",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the node script's members, cpus and pid, are handed to testicle by exposed.set as exact spirit paths: spirit.zzClassify.nodeSide",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the classifier writes no file: the node script's test/<name>.json is as it was planted, spec only, byte for byte",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "exposed.set is told the script as it was loaded: its name, the hash the node named for that file, and its size in bytes",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the script that fails to load gets no file and no exposed.set, and the page script no exposed.set",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "testicle's scriptJson switch off: the node script classified again leaves its test/<name>.json as it was and has exposed.set tol",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "testicle's scriptJson switch on makes no difference to the classifier: the node script classified again leaves its test/<name>.j",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

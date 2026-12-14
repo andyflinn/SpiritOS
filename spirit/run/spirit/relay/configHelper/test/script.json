@@ -1,0 +1,511 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/relay/configHelper/script.js",
+      "hash": "1d5d07ec7e0cf3a488cabd4047832a31d9885c3315de6b882079ffa48c8a94fa",
+      "size": 4421
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.relay.configHelper.asked",
+      "spirit.relay.configHelper.fileText",
+      "spirit.relay.configHelper.parse"
+    ],
+    "requires": [
+      "spirit/relay/limits/script.js"
+    ],
+    "requiredBy": [
+      "spirit/relay/processor/script.js"
+    ],
+    "testFile": {
+      "hash": "3e20f8d395a0350ba48cd6f0f46068748378df4d38a917ef1e89b356730359d5",
+      "size": 7202
+    },
+    "tests": [
+      {
+        "title": "with no file, the figures are the measured defaults, said as source default",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a file's figures are taken, said as source file",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a key the file omits takes the measured default rather than failing (a config.json from before disc was bounded)",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bare number is taken as the box's total and available memory (cycle 1's callers)",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "bad JSON, an array, or a non-object is refused, naming spirit/state/config.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a figure that is not a positive number of megabytes is refused, by its name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a ceiling the box cannot supply is refused, not honoured (a level may narrow, never widen)",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a disc figure above what the disc can give is refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "at boot, a figure that no longer fits clamps to the ceiling and says what was asked (Andy: the relay comes up, says so)",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "at boot, a figure that fits carries no overflow",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a running relay's raise is held against what the host has free, by its difference (Andy: \"It needs to asses the difference\")",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a raise by more than the host has free, after the margin, is refused naming the difference",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the raise is judged against the host's free memory, not the cgroup-cut availableMB",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a lowering always passes on a running relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "asked answers what the file says, not what the box allowed, so a boot clamp is never written back",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a key the file holds beyond the two figures does not pass through (maxPerTarget is a limit, the code's)",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fileText writes the two figures as two-space JSON with a trailing newline, and nothing else",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fileText reads back through parse as the same figures",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

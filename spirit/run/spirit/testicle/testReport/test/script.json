@@ -1,0 +1,627 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/testReport/script.js",
+      "hash": "ab972844bde90db5d69d25d469ed1fb8a3576819c9d2b7809a7e6cad7e30afd0",
+      "size": 19118
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.testReport.after",
+      "spirit.testicle.testReport.counter",
+      "spirit.testicle.testReport.drained",
+      "spirit.testicle.testReport.failureCount",
+      "spirit.testicle.testReport.feed",
+      "spirit.testicle.testReport.forScript",
+      "spirit.testicle.testReport.hold",
+      "spirit.testicle.testReport.limit",
+      "spirit.testicle.testReport.over",
+      "spirit.testicle.testReport.release",
+      "spirit.testicle.testReport.reportSuccessFailureCount",
+      "spirit.testicle.testReport.run",
+      "spirit.testicle.testReport.startTest",
+      "spirit.testicle.testReport.successCount"
+    ],
+    "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/element/testicleWords/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
+    ],
+    "requiredBy": [
+      "spirit/app/agent/element/script.js",
+      "spirit/app/agent/engine/script.js",
+      "spirit/app/agent/server/script.js",
+      "spirit/app/chat/element/contactLabel/script.js",
+      "spirit/app/chat/element/script.js",
+      "spirit/app/chat/engine/script.js",
+      "spirit/app/chat/server/script.js",
+      "spirit/app/contact/element/script.js",
+      "spirit/app/desk/element/desk/script.js",
+      "spirit/app/desk/element/deskDetails/script.js",
+      "spirit/app/desk/element/script.js",
+      "spirit/app/desk/engine/script.js",
+      "spirit/app/desk/server/script.js",
+      "spirit/app/file/element/script.js",
+      "spirit/app/grants/element/script.js",
+      "spirit/app/icons/cgi/script.js",
+      "spirit/app/icons/element/script.js",
+      "spirit/app/icons/engine/script.js",
+      "spirit/app/info/element/script.js",
+      "spirit/app/introSpector/element/script.js",
+      "spirit/app/job/element/script.js",
+      "spirit/app/join/element/script.js",
+      "spirit/app/media/element/script.js",
+      "spirit/app/monitor/element/script.js",
+      "spirit/app/provider/element/script.js",
+      "spirit/app/pullOrigin/cgi/script.js",
+      "spirit/app/pushOrigin/cgi/script.js",
+      "spirit/app/starter/element/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/app/testicle/element/script.js",
+      "spirit/app/testicle/engine/script.js",
+      "spirit/app/testicle/job/analyze/script.js",
+      "spirit/app/testicle/server/script.js",
+      "spirit/app/text/element/script.js",
+      "spirit/element/appInstaller/script.js",
+      "spirit/element/bundleEditor/script.js",
+      "spirit/element/changeMyDescription/script.js",
+      "spirit/element/changeMyLabel/script.js",
+      "spirit/element/chatPane/script.js",
+      "spirit/element/cognitiveJobEditor/script.js",
+      "spirit/element/faceForm/script.js",
+      "spirit/element/introSpector/script.js",
+      "spirit/element/inviteForm/script.js",
+      "spirit/element/joinForm/script.js",
+      "spirit/element/joinList/script.js",
+      "spirit/element/monitor/job/connections/script.js",
+      "spirit/element/monitor/job/cpu/script.js",
+      "spirit/element/monitor/job/delay/script.js",
+      "spirit/element/monitor/job/memory/script.js",
+      "spirit/element/monitor/job/running/script.js",
+      "spirit/element/monitor/job/script.js",
+      "spirit/element/monitor/job/uptime/script.js",
+      "spirit/element/monitor/task/script.js",
+      "spirit/element/monitor/value/script.js",
+      "spirit/element/nodeInfo/script.js",
+      "spirit/element/oneShotJobElement/script.js",
+      "spirit/element/panel/script.js",
+      "spirit/element/rotateKey/script.js",
+      "spirit/element/rowForm/script.js",
+      "spirit/element/script.js",
+      "spirit/element/search/app/changeAppIcon/script.js",
+      "spirit/element/search/app/changeAppLabel/script.js",
+      "spirit/element/search/app/detail/script.js",
+      "spirit/element/search/app/list/script.js",
+      "spirit/element/search/app/row/script.js",
+      "spirit/element/search/app/rowFormAppActive/script.js",
+      "spirit/element/search/app/rowFormToggle/script.js",
+      "spirit/element/search/app/script.js",
+      "spirit/element/search/app/serverDEBUG/script.js",
+      "spirit/element/search/app/tile/script.js",
+      "spirit/element/search/branch/detail/script.js",
+      "spirit/element/search/branch/list/script.js",
+      "spirit/element/search/branch/row/script.js",
+      "spirit/element/search/branch/script.js",
+      "spirit/element/search/branch/selector/script.js",
+      "spirit/element/search/branch/verb/script.js",
+      "spirit/element/search/bundle/detail/script.js",
+      "spirit/element/search/bundle/entry/list/script.js",
+      "spirit/element/search/bundle/entry/row/script.js",
+      "spirit/element/search/bundle/list/script.js",
+      "spirit/element/search/bundle/row/script.js",
+      "spirit/element/search/contact/detail/script.js",
+      "spirit/element/search/contact/list/script.js",
+      "spirit/element/search/contact/row/script.js",
+      "spirit/element/search/contact/script.js",
+      "spirit/element/search/file/detail/script.js",
+      "spirit/element/search/file/list/script.js",
+      "spirit/element/search/file/row/script.js",
+      "spirit/element/search/file/script.js",
+      "spirit/element/search/file/tile/script.js",
+      "spirit/element/search/grant/detail/script.js",
+      "spirit/element/search/grant/grantsPanel/script.js",
+      "spirit/element/search/grant/list/script.js",
+      "spirit/element/search/grant/row/script.js",
+      "spirit/element/search/grant/script.js",
+      "spirit/element/search/icon/list/script.js",
+      "spirit/element/search/icon/row/script.js",
+      "spirit/element/search/icon/script.js",
+      "spirit/element/search/job/detail/script.js",
+      "spirit/element/search/job/list/script.js",
+      "spirit/element/search/job/row/script.js",
+      "spirit/element/search/provider/detail/script.js",
+      "spirit/element/search/provider/list/script.js",
+      "spirit/element/search/provider/offer/detail/script.js",
+      "spirit/element/search/provider/offer/list/script.js",
+      "spirit/element/search/provider/offer/row/script.js",
+      "spirit/element/search/provider/row/script.js",
+      "spirit/element/search/script.js",
+      "spirit/element/search/script/detail/script.js",
+      "spirit/element/search/script/row/script.js",
+      "spirit/element/search/script/script.js",
+      "spirit/element/search/suite/list/script.js",
+      "spirit/element/search/suite/row/script.js",
+      "spirit/element/search/suite/script.js",
+      "spirit/element/search/testicle/detail/script.js",
+      "spirit/element/search/testicle/list/script.js",
+      "spirit/element/search/testicle/row/script.js",
+      "spirit/element/search/testicle/script.js",
+      "spirit/element/statusBox/script.js",
+      "spirit/element/table/list/script.js",
+      "spirit/element/table/model/list/script.js",
+      "spirit/element/table/model/row/script.js",
+      "spirit/element/table/persona/list/script.js",
+      "spirit/element/table/persona/row/script.js",
+      "spirit/element/table/row/script.js",
+      "spirit/element/testicleSetting/script.js",
+      "spirit/element/workBench/script.js",
+      "spirit/server/script.js",
+      "spirit/shell/boot/script.js",
+      "spirit/testicle/run/browser/script.js",
+      "spirit/testicle/run/node/script.js",
+      "spirit/testicle/run/none/script.js",
+      "spirit/testicle/test/any/branchFileRules/script.js",
+      "spirit/testicle/test/any/branchRules/script.js",
+      "spirit/testicle/test/any/branchWordRules/script.js",
+      "spirit/testicle/test/any/bucketRules/script.js",
+      "spirit/testicle/test/any/codeReadRules/script.js",
+      "spirit/testicle/test/any/commentRules/script.js",
+      "spirit/testicle/test/any/dateColumnRules/script.js",
+      "spirit/testicle/test/any/dateMigrationRules/script.js",
+      "spirit/testicle/test/any/datePainterRules/script.js",
+      "spirit/testicle/test/any/dateVerbRules/script.js",
+      "spirit/testicle/test/any/dateWriterRules/script.js",
+      "spirit/testicle/test/any/deadPathRules/script.js",
+      "spirit/testicle/test/any/debugRules/script.js",
+      "spirit/testicle/test/any/elementCodeRules/script.js",
+      "spirit/testicle/test/any/elementHomeRules/script.js",
+      "spirit/testicle/test/any/fullPathRules/script.js",
+      "spirit/testicle/test/any/inputFieldRules/script.js",
+      "spirit/testicle/test/any/labNodeRules/script.js",
+      "spirit/testicle/test/any/labRules/script.js",
+      "spirit/testicle/test/any/mergeRules/script.js",
+      "spirit/testicle/test/any/moduleRules/script.js",
+      "spirit/testicle/test/any/movedFileRules/script.js",
+      "spirit/testicle/test/any/noFuckingGarbage/script.js",
+      "spirit/testicle/test/any/oldNameRules/script.js",
+      "spirit/testicle/test/any/pollutionRules/script.js",
+      "spirit/testicle/test/any/runArgumentsRules/script.js",
+      "spirit/testicle/test/any/runFolderRules/script.js",
+      "spirit/testicle/test/any/searchFileRules/script.js",
+      "spirit/testicle/test/any/searchRules/script.js",
+      "spirit/testicle/test/any/searchRunRules/script.js",
+      "spirit/testicle/test/any/searchTreeRules/script.js",
+      "spirit/testicle/test/any/testReachRules/script.js",
+      "spirit/testicle/test/any/testicleScriptRules/script.js",
+      "spirit/testicle/test/any/titleRules/script.js",
+      "spirit/testicle/test/any/twigRules/script.js",
+      "spirit/testicle/test/any/typeNameRules/script.js",
+      "spirit/testicle/test/any/typeRules/script.js",
+      "spirit/testicle/test/any/vendoredRules/script.js",
+      "spirit/testicle/test/any/verbIdRules/script.js",
+      "spirit/testicle/test/any/verbOpRules/script.js",
+      "spirit/testicle/test/app/any/appAppRules/script.js",
+      "spirit/testicle/test/app/any/appTreeRules/script.js",
+      "spirit/testicle/test/app/any/folderRules/script.js",
+      "spirit/testicle/test/app/any/singularRules/script.js",
+      "spirit/testicle/test/app/browser/mountRules/script.js",
+      "spirit/testicle/test/browser/formRules/script.js",
+      "spirit/testicle/test/browser/pageRules/script.js",
+      "spirit/testicle/test/browser/placeRules/script.js",
+      "spirit/testicle/test/browser/searchPageRules/script.js",
+      "spirit/testicle/test/browser/testiclePageRules/script.js",
+      "spirit/testicle/test/node/placeRules/script.js",
+      "spirit/testicle/test/node/testicleCheckRules/script.js"
+    ],
+    "testFile": {
+      "hash": "fe6e87e8e1f70a45bff02916c4f508d8dea43078a62eb6ba485c81a23a84cb9b",
+      "size": 39756
+    },
+    "tests": [
+      {
+        "title": "a fake node and a scratch tree with planted suites stand up",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the probe suite runs to its end",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body returning true passes, its title printed with ✅",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body returning false fails, its title printed with ❌",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body that throws fails, its title printed with ❌",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body that rejects fails, its title printed with ❌",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body past its time limit fails, its title printed with ❌",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a module loading the spirit object after a report finds it global",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tests after a crash and a hang still run",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "test.after runs once every test has run",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite sent the stop message while a test runs runs its test.after and ends by itself within 10 seconds",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the completion line counts every test, and the exit code says a test failed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a report carries the tested script and the suite, scoped to run://",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a report carries the title as the test, and the result",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a report carries testHash, the hash of its own test's block, different for different tests",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a report carries the severity the test gives",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a crash and a hang are reported at 0.7",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a general test runs with the file it judges",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a general test judging two scripts runs, handed both",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a general test reports the first script's success at the time it knows, before any result of the second script",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the probe suite runs with one test named",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite that says a title twice runs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a title said twice in a suite runs both times, and the suite reports success false as duplicateTitles",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a severity outside 0.0 to 1.0 fails its test",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a title of 128 bytes passes, and one of 129 bytes is cut to its first 128 and run",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an empty title fails its test",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a checkout with no node runs the probe suite",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with no node a suite reports nowhere and still prints its lines",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a planted suite of 100 quick tests runs against a node that takes 60 ms to answer each report",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a test does not wait for the report of the one before it: 100 quick tests end within 3 s though each report takes 60 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "test.limit.quick is one second",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a check given a longer limit and its why passes by its body",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a check given a longer limit and no why fails, its title printed with ❌",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a body that never yields and answers past its limit fails as a hang",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a check given no limit is held to one second",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite of whole-tree checks over lists of files runs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "test.over prints each failing file's row under that file, and counts each red row",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite that asks for no test ends red, saying nothing was judged, its exit not 0",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite whose checks are lost to a throw it caught ends red, saying nothing was judged",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a general test reports the file it judges as its script",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite reports its success or failure for its script once, through spirit.app.testicle.suite.set",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a general test reports success once per script: the one that held true, the one that failed false",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "test.over reports one red row under each file its judge answers false for, and none for a file it holds",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "test.over whose judge holds every file reports one green row under the suite's own script",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "test.over counts a judge that throws as false for that file",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "test.over given a longer limit and no why is red, and with its why is green",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "test.over whose files answer no list is one red under the suite's own script, at its severity",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "test.over reports a failing file testicle refuses as one red under the suite's own script, and a file it takes under that file",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "test.over times its whole walk under its one limit: a walk past it is a red under the suite's own script",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "one test named runs the sequence up to it, and no test after it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every one of the 100 reports reaches the node within a second of its test ending",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the suite's success reaches the node only after every report of its tests",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the report of a test that held carries ms, a whole number of milliseconds of 0 or more",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite given its tests best times runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test that takes as long as its best time passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test that takes four times its best time is red, as a hang, its limit being 1.5 times the best",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no best time keeps its fixed number and passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a tiny best time never gives a limit below 100 ms: 250 ms is red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a tiny best time never gives a limit below 100 ms: 40 ms passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a best time above the fixed number never loosens it: 1500 ms past a 1000 ms fixed limit is red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite whose tests have no time, or a long one, runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no time that takes 1500 ms against its fixed 1000 passes, saying what it needed",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no time that takes 2500 ms is red, a hang, past its two steps (2 s in all)",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no time that takes 3600 ms is red, a hang, as at 2500 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no time that never answers is red, a hang",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with a best time gets no step: 1500 ms against a best of 100 ms is red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test inside its fixed limit passes and says nothing of needing more",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a general test with a row that has a suite of its own runs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a row run with opts.suite is reported under that suite",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a row run with no opts.suite is reported under the suite file that ran it, as before",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

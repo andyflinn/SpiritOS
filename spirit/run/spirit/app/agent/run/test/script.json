@@ -1,0 +1,1057 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/agent/run/script.js",
+      "hash": "42086f1c99f8227bfb7b02161a4236e5e34d04f84d314a8b252aec4a49e22d5e",
+      "size": 16612
+    },
+    "reds": 1,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.app.agent.run.runs"
+    ],
+    "requires": [
+      "spirit/api/openaichat/client/script.js",
+      "spirit/api/openaichat/script.js",
+      "spirit/app/agent/answer/script.js",
+      "spirit/provider/client/script.js",
+      "spirit/provider/offer/client/script.js",
+      "spirit/provider/offer/script.js",
+      "spirit/provider/script.js",
+      "spirit/time/script.js"
+    ],
+    "requiredBy": [
+      "spirit/element/table/row/script.js"
+    ],
+    "testFile": {
+      "hash": "0a1b7d54fce3c892844c37138b70091382c0c2894e31186736e5bb960479eb5d",
+      "size": 54016
+    },
+    "tests": [
+      {
+        "title": "it hands out runs, whose answer runs a job",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a variable given no value is refused, naming it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a job with no text is refused",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a run answers {run} at once, a new one each time",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "a callback that names no verb is given up, and published as news naming it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a right values and a right callback pass the verb file's check",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "job.run.json declares values by the textMap type and callback.call by the verbName type",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "values that are no names with their texts are refused by the verb file's check",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a callback that is not {call, args, into}, a verb by its whole name, is refused by the verb file's check",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the run holds no hand check of values or of the callback's name: they were the file's to say",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a scratch node with the agent and the desk on, and a model of each of five stand-in pairings and a dead one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every model the fill added starts at useProbability 0",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a run answers {run} at once, while its model still works",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the model is asked one message, the header with its variables filled, a value as it is; no history, no tools",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when the model is done, longer than the node gives an app, the callback lands the line: from: job/model/provider, a blank line, ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a variable of the header that gets no value refuses the run, naming it, and the model is not asked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a job with a token limit sends it to the model as max_tokens",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a job with none sends no max_tokens",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer that ended by itself is written whole, from the head and the answer",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a job with maxTokens 5, run on a model that answers at length: the head says \"cut short\", and the reply is what came",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "tokensIn and tokensOut are non-negative integers the provider reported, or both left out",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the head's mode is one of \"answered\", \"cut short\" and \"not answered\"",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with every model at 0 the line says \"Not answered: no model is rated above 0\", and no model is asked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with every model at 0 the head says \"not answered\" and why, \"no model is rated above 0\"",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a model at 0 is never used: the one rated above 0 answers, and the others are not asked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "two models rated differently: the line names the higher one, and only it is asked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the other way round, the line names the other one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "two models at the same useProbability: the one with the lower label is asked first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the higher model unreachable: the line names the next one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a higher model the provider says is not loaded is followed by the next one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every rated model unreachable or not loaded: the line says \"Not answered: no rated model answered\", then each one's why, the loa",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a rated model whose call fails: the line says \"Not answered: no rated model answered\", and why",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a model the provider says is not loaded is not switched to: the line names the loaded one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the higher model busy with a long request, run twice: the second says \"not answered, busy\" at once, and no other model was asked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the busy model's long request still answers when it is done",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "characters a chat line refuses are taken out of the answer, line breaks and tabs kept",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer too long for a chat line is followed by one line saying it was not delivered, and why",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a callback that nothing answers is tried again, and lands when the app is back, the model asked once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a job with temperature 0.3, run, asks the model with temperature 0.3",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a job with temperature 0 asks with temperature 0, a value",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "job.run.json declares files as a list of the agentJobFile type",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a job with no temperature, or -1, asks the model with no temperature in the request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a file named in files is put in for its @word, and a value for its &word, in the one message the model is asked",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "an answer that fits makes one request of the model, the cap is not asked",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "an answer longer than the payload limit is sent to the first model of the rated list, and the callback gets what that said",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the cap goes to the first model of the rated list, not to the one that answered",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "an answer still too long after that is the original, cut at a whole character to fit the payload limit",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the cut answer with its head, as the callback is handed them, fits the payload limit together",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "job.run.json takes a job file, named job, and no longer an id",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a run of a job file asks the model its prompt with the values in, with the file's temperature and token limit",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a job file with a prompt alone asks the model with no temperature and no token limit",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a right job file is taken, and a file that is no job file, a missing one, and one that is not a cognitiveJob are refused, and th",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "what the callback is handed passes the agentReply type",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "job.run takes an optional timeBudget in whole seconds: none is right, 5 is right, 1.5 and a word are refused",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "an agent run whose answer is not in when its time budget runs out makes its callback as not answered, too slow, with an empty re",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "once the time budget has run out, the same callback verb takes an agent run again",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "while an agent run's callback verb is active, another agent run for that verb, with other args, is refused at once as already-ru",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "while that callback verb is active, an agent run for another callback verb is taken",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "once that agent run is done, the same callback verb takes an agent run again",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a .js file named in files is put in without its comments: whole-line, trailing and block gone, the code and a // inside a string",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the reply the callback is handed is {head, reply}: the head names job, model and provider, mode \"answered\", a UTC startTime and ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer that is valid JSON and longer than the payload limit stays valid JSON: its list is cut a whole element at a time, each",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "an answer that is valid JSON and too long is not sent back to the model to be shortened: one request only",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "an answer that is valid JSON and fits the payload limit is handed over byte for byte",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "job.run.json declares json as an optional boolean, by the boolean type",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a json that is no boolean is refused by the verb file's check, true and false pass",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "an answer that is valid JSON wrapped in a code fence and longer than the payload limit is cut a whole list element at a time as ",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "json true, the first model answers prose and the second JSON: the reply is the second's, and both were asked",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "json absent, the first model answers prose: the reply is the prose, and no other model was asked",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "json false, the first model answers prose: the reply is the prose, as when json is absent",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "json true, the model is asked for JSON: its request carries response_format of type json_object",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "json absent or false, the request carries no response_format",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the openaiChat complete verb declares response_format in its body",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "json true, a reply wrapped in a code fence that holds a JSON object is taken, as the model gave it",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "json true, a reply that is a bare number is no answer: it is a failed call, the next model is asked",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "json true and every model answers prose: not answered, and the why names each model that was asked",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a job file naming a replyType, run with json true, an answer that passes the type: the callback is handed the head and the answe",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a replyType and an answer of the wrong shape is a failed call as a refusal is: the next model is asked, and its answer, if it pa",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a replyType and every model answering the wrong shape: not answered, no answer, and the why names each model asked",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a job file naming no replyType gets a reply text and no answer, as it did",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": [
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "a copy of the tree with a node of its own is made to require the scripts in",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the job branch's face is spirit/app/job/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no file or folder is named jobs or events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rota",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's manifest is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's api.js, or script.js in the new format, is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's manifest is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch, spirit/job/, holds api.js and data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the file asked about is in a sub-folder of spirit/app/ the tree holds",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's data.js, or client/script.js in the new format, is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

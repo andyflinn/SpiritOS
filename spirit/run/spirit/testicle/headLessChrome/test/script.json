@@ -1,0 +1,350 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/headLessChrome/script.js",
+      "hash": "1523cb381a215707a99571b7a5d394490a694d1c7f4516a44893f78e29327739",
+      "size": 27808
+    },
+    "reds": 1,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.headLessChrome.WAIT",
+      "spirit.testicle.headLessChrome.appRuns",
+      "spirit.testicle.headLessChrome.chromePage",
+      "spirit.testicle.headLessChrome.findChrome",
+      "spirit.testicle.headLessChrome.freePort",
+      "spirit.testicle.headLessChrome.freeTree",
+      "spirit.testicle.headLessChrome.pageSpirit",
+      "spirit.testicle.headLessChrome.publisher",
+      "spirit.testicle.headLessChrome.renewChrome",
+      "spirit.testicle.headLessChrome.runAsPage",
+      "spirit.testicle.headLessChrome.scratchFaceRelay",
+      "spirit.testicle.headLessChrome.scratchNode",
+      "spirit.testicle.headLessChrome.scratchRelay",
+      "spirit.testicle.headLessChrome.scratchTree",
+      "spirit.testicle.headLessChrome.sharedChrome",
+      "spirit.testicle.headLessChrome.sleep",
+      "spirit.testicle.headLessChrome.standIn",
+      "spirit.testicle.headLessChrome.startNodeOn",
+      "spirit.testicle.headLessChrome.until",
+      "spirit.testicle.headLessChrome.watchRuns"
+    ],
+    "requires": [
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/job/run/script.js",
+      "spirit/tempFolder/script.js"
+    ],
+    "requiredBy": [
+      "spirit/app/agent/element/script.js",
+      "spirit/app/agent/server/script.js",
+      "spirit/app/chat/element/contactLabel/script.js",
+      "spirit/app/chat/element/script.js",
+      "spirit/app/chat/engine/script.js",
+      "spirit/app/chat/server/script.js",
+      "spirit/app/contact/element/script.js",
+      "spirit/app/desk/element/desk/script.js",
+      "spirit/app/desk/element/deskDetails/script.js",
+      "spirit/app/desk/element/script.js",
+      "spirit/app/file/element/script.js",
+      "spirit/app/grants/element/script.js",
+      "spirit/app/icons/cgi/script.js",
+      "spirit/app/icons/element/script.js",
+      "spirit/app/icons/engine/script.js",
+      "spirit/app/info/element/script.js",
+      "spirit/app/introSpector/element/script.js",
+      "spirit/app/job/element/script.js",
+      "spirit/app/join/element/script.js",
+      "spirit/app/media/element/script.js",
+      "spirit/app/monitor/element/script.js",
+      "spirit/app/provider/element/script.js",
+      "spirit/app/pullOrigin/cgi/script.js",
+      "spirit/app/pushOrigin/cgi/script.js",
+      "spirit/app/starter/element/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/app/testicle/element/script.js",
+      "spirit/app/testicle/engine/script.js",
+      "spirit/app/testicle/server/script.js",
+      "spirit/app/text/element/script.js",
+      "spirit/element/appInstaller/script.js",
+      "spirit/element/bundleEditor/script.js",
+      "spirit/element/changeMyDescription/script.js",
+      "spirit/element/changeMyLabel/script.js",
+      "spirit/element/chatPane/script.js",
+      "spirit/element/cognitiveJobEditor/script.js",
+      "spirit/element/faceForm/script.js",
+      "spirit/element/introSpector/script.js",
+      "spirit/element/inviteForm/script.js",
+      "spirit/element/joinForm/script.js",
+      "spirit/element/joinList/script.js",
+      "spirit/element/monitor/job/connections/script.js",
+      "spirit/element/monitor/job/cpu/script.js",
+      "spirit/element/monitor/job/delay/script.js",
+      "spirit/element/monitor/job/memory/script.js",
+      "spirit/element/monitor/job/running/script.js",
+      "spirit/element/monitor/job/script.js",
+      "spirit/element/monitor/job/uptime/script.js",
+      "spirit/element/monitor/task/script.js",
+      "spirit/element/monitor/value/script.js",
+      "spirit/element/nodeInfo/script.js",
+      "spirit/element/oneShotJobElement/script.js",
+      "spirit/element/panel/script.js",
+      "spirit/element/rotateKey/script.js",
+      "spirit/element/rowForm/script.js",
+      "spirit/element/script.js",
+      "spirit/element/search/app/changeAppIcon/script.js",
+      "spirit/element/search/app/changeAppLabel/script.js",
+      "spirit/element/search/app/detail/script.js",
+      "spirit/element/search/app/list/script.js",
+      "spirit/element/search/app/row/script.js",
+      "spirit/element/search/app/rowFormAppActive/script.js",
+      "spirit/element/search/app/rowFormToggle/script.js",
+      "spirit/element/search/app/script.js",
+      "spirit/element/search/app/serverDEBUG/script.js",
+      "spirit/element/search/app/tile/script.js",
+      "spirit/element/search/branch/detail/script.js",
+      "spirit/element/search/branch/list/script.js",
+      "spirit/element/search/branch/row/script.js",
+      "spirit/element/search/branch/script.js",
+      "spirit/element/search/branch/selector/script.js",
+      "spirit/element/search/branch/verb/script.js",
+      "spirit/element/search/bundle/detail/script.js",
+      "spirit/element/search/bundle/entry/list/script.js",
+      "spirit/element/search/bundle/entry/row/script.js",
+      "spirit/element/search/bundle/list/script.js",
+      "spirit/element/search/bundle/row/script.js",
+      "spirit/element/search/contact/detail/script.js",
+      "spirit/element/search/contact/list/script.js",
+      "spirit/element/search/contact/row/script.js",
+      "spirit/element/search/contact/script.js",
+      "spirit/element/search/file/detail/script.js",
+      "spirit/element/search/file/list/script.js",
+      "spirit/element/search/file/row/script.js",
+      "spirit/element/search/file/script.js",
+      "spirit/element/search/file/tile/script.js",
+      "spirit/element/search/grant/detail/script.js",
+      "spirit/element/search/grant/grantsPanel/script.js",
+      "spirit/element/search/grant/list/script.js",
+      "spirit/element/search/grant/row/script.js",
+      "spirit/element/search/grant/script.js",
+      "spirit/element/search/icon/list/script.js",
+      "spirit/element/search/icon/row/script.js",
+      "spirit/element/search/icon/script.js",
+      "spirit/element/search/job/detail/script.js",
+      "spirit/element/search/job/list/script.js",
+      "spirit/element/search/job/row/script.js",
+      "spirit/element/search/provider/detail/script.js",
+      "spirit/element/search/provider/list/script.js",
+      "spirit/element/search/provider/offer/detail/script.js",
+      "spirit/element/search/provider/offer/list/script.js",
+      "spirit/element/search/provider/offer/row/script.js",
+      "spirit/element/search/provider/row/script.js",
+      "spirit/element/search/script.js",
+      "spirit/element/search/script/detail/script.js",
+      "spirit/element/search/suite/list/script.js",
+      "spirit/element/search/suite/row/script.js",
+      "spirit/element/search/suite/script.js",
+      "spirit/element/search/testicle/detail/script.js",
+      "spirit/element/search/testicle/list/script.js",
+      "spirit/element/search/testicle/row/script.js",
+      "spirit/element/search/testicle/script.js",
+      "spirit/element/statusBox/script.js",
+      "spirit/element/table/list/script.js",
+      "spirit/element/table/model/list/script.js",
+      "spirit/element/table/model/row/script.js",
+      "spirit/element/table/persona/list/script.js",
+      "spirit/element/table/persona/row/script.js",
+      "spirit/element/table/row/script.js",
+      "spirit/element/testicleSetting/script.js",
+      "spirit/element/workBench/script.js",
+      "spirit/server/script.js",
+      "spirit/testicle/run/browser/script.js",
+      "spirit/testicle/run/node/script.js",
+      "spirit/testicle/scriptClassify/script.js",
+      "spirit/testicle/test/any/branchRules/script.js",
+      "spirit/testicle/test/any/searchRunRules/script.js",
+      "spirit/testicle/test/app/browser/mountRules/script.js",
+      "spirit/testicle/test/browser/formRules/script.js",
+      "spirit/testicle/test/browser/pageRules/script.js",
+      "spirit/testicle/test/browser/placeRules/script.js",
+      "spirit/testicle/test/browser/searchPageRules/script.js",
+      "spirit/testicle/test/node/placeRules/script.js"
+    ],
+    "testFile": {
+      "hash": "8fe7c4cfd84a5216cb269704b28d349aa0b68a53584233303f65c11ceadcd340",
+      "size": 26270
+    },
+    "tests": [
+      {
+        "title": "pageSpirit runs a path it was told to load in the world, at once, and answers what the script placed: fstat's factory",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "asked for the same path again, pageSpirit answers the same object and runs the file no second time",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a path pageSpirit was not told to load goes to the test's own requireScript",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "scratchNode hands out a lab node: its tree lies under repo://lab/node/",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no copy of the tree is made for the lab node in the temp folder",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it is up, with DEBUG on",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its repo has no github remote, and the checkout's branch and HEAD are untouched",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "lab resets a node before each test: a file a test left in its spirit/state/ is gone when the node is handed out again",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "lab holds six personal nodes, personal1 to personal6, and its two relays",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "scratchTree takes one lab node and no more, and a node asked after it is another one",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "startNodeOn starts a node on a tree lab handed out, and refuses a run it did not hand out",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "freeTree frees the lab node and deletes nothing: its tree is still there, its lock gone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "with a git lock left in lab's repo and no git running, lab still hands out a node, and the lock is gone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test that ends leaves no Chrome of its own running",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a node and a Chrome are ready to hand on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "handed a node and a Chrome, scratchNode and chromePage start neither, and answer the handed ones with the tree and servers",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "asked from inside a lab node's tree, scratchNode hands out another node in line with it: its new file there, its removed gone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "scratchRelay hands out one of lab's two relays, under repo://lab/node/; two asked at once are two different relays",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "with a git lock left in every personal node's repo and no git running, lab still hands one out, and that node's lock is gone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a node reader on spirit.subscribe hears what publisher sends, on the app's job",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a page a run opened in the shared Chrome is gone once that run closes it and exits at once",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a page a run opened in the shared Chrome is gone once that run is killed",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "publisher plays its steps through spirit.publish: each lands on the app's job, in order, before the next is sent",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no lab node is left locked once its holders ended",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a test that is killed leaves no Chrome of its own running",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "standIn stands an app's server in on a scratch node: its verb answers the fixed answer given",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "a786a708933005cee67288fe0fd4bfc2ee0ca631fddf6eff33e81c69c7c74fc3",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

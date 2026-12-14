@@ -1,0 +1,1092 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/desk/element/deskDetails/script.js",
+      "hash": "175d5e8722186d03616305e71015a704f132130918cf716c70ab492c4b864679",
+      "size": 36969
+    },
+    "reds": 1,
+    "browser": true,
+    "node": false,
+    "exposed": [
+      "spirit.app.desk.element.deskDetails.create"
+    ],
+    "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/testicleWords/script.js",
+      "spirit/fs/fileSystem/script.js",
+      "spirit/job/processJob/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/time/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/string/ID/script.js",
+      "spirit/type/string/IDNew/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/descriptionSelect/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/label/script.js",
+      "spirit/type/string/testResult/script.js",
+      "spirit/type/string/word/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "949559b9a9da28f689ac92caa271dd4582b6c472bf6100d5c3f7762cf4486e33",
+      "size": 57959
+    },
+    "tests": [
+      {
+        "title": "the details list three panels: the box, the red Qs and the plunger",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every panel names its icon as the glyph itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "deskDetails.js names no icon table",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it requires spirit/element/armingButton/script.js through spirit.requireScript",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "nothing hand-rolled is left: no data-armed, no armUntilElsewhere, no armed flag of its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no Verify button, no run and nothing of a verifier loaded, even where the facts offer verify",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it asks for no suites",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Delete is an arming button that says \"Delete: sure?\" on the first press and sends desk.item.delete on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Close on a goal with nothing open only arms on the first press, and closes on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a red Q's remove is an arming button, armed on the first press, that sends desk.chat.add on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on an item, Rename opens its field holding the item's title, An item",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on an item, Save sends the edited title",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a goal, Rename opens its field holding the goal's title, A goal",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a goal, Save sends the edited title",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the details panel has no rules icon",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the question and its poster both show",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "deskDetails.js names no appHeader",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the shell's title bar says the id, the title and the status",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it requires spirit/element/workBench/script.js through spirit.requireScript",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it makes one workBench, inside its own body",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the left strip is today's panels, each its icon, in order",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the right side is left blank: no tool on it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the button row stands above the workBench, outside it, the whole width",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a left icon shows its panel in the workBench's left pane",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the chat and its input are in the workBench's centre",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the workBench holds no chat search",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the chat stands above its input",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the chat input can be resized up and down only",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it opens with the two lines, the newest at the bottom",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it opens pinned to the bottom, at the newest line",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a new line on the stream is put in at the bottom",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after a new line it is pinned to the bottom still",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the two lines already shown are the same elements as before: not drawn again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a change that is no chat line (a check) repaints the panel and leaves every chat line as it was",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Chrome opens a scratch node with its DEBUG on, and its page measures the panel opened on an item",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the page does not scroll, and the chat input is on screen",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the chat is pinned to its bottom: scrolled to its end",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the newest line is the last, and shows whole at the bottom",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "at open a left panel shows, as the details did before the workBench",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the box is a CodeMirror editor showing line numbers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "above the box stands its last stored version",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "there is no find field beside the box, which is a CodeMirror editor with its own search",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "leaving the box changed writes his text, on the version it read",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the detail holds one rowForm with ➕, \"Add blocking item\", a title input and an Add button",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its Add, with a title typed, adds an item of that title blocking the item the detail is of",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the box panel fills the pane's height when first opened, and its list scrolls inside it down to the bottom",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the qs panel fills the pane's height when first opened, and its list scrolls inside it down to the bottom",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "there is an item done, and an item in design mode offering Delete",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the detail of \"A done item to close\" offers Close",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with its Close pressed once, the item is still done and nothing is closed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its Close then stands armed, waiting for the second press",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the detail of \"A design item to delete\" offers Delete",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with its Delete pressed once, the item is still there, its status as before and still offering Delete, and nothing is deleted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its Delete then stands armed, waiting for the second press",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the item detail has no find field over its box",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the item detail has no chat search",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "Close on a goal with an item open asks \"are you sure? 1 open\" on the first press and closes on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the item detail shows a Review button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Done is a plain press, with no warning mark and no arming, that sends desk.press.done on the first press",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Go all is an arming button that says \"Go all: sure?\" on the first press and sends desk.press.go-all on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Close on an open item is an arming button that says \"Close: sure?\" on the first press and sends desk.press.close on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Abandon is an arming button that says \"Sure? Abandon the goal\" on the first press and sends desk.press.abandon on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Close on a done item is an arming button, armed on the first press with nothing sent, that sends desk.press.close on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Start design is an arming button, armed on the first press, that sends desk.press.start-design on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "End design is an arming button, armed on the first press, that sends desk.press.end-design on the second",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Review sends its job with the callback spirit.app.desk.chat.reply, into answer, and no longer chat.add",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the answer lands as a line in that item's chat, opening from: job/model/provider",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the only model rated 0 and Review pressed, the line says Not answered: no model is rated above 0",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the page closed right after Review is pressed, the line still lands",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a node with agent and desk, the review job file, and an item with a box, its detail open in a real browser",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with Review pressed, the job gets the item's title and box in its header",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the review prompt is a job file of the desk, a cognitiveJob with the title and the box to fill in",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the Review button runs that file, and no job picker is left: no job table is searched",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
+        "size": 4045,
+        "tests": [
+          {
+            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a scratch node with its DEBUG on and a Chrome page are ready",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node answers its DEBUG page for it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it mounts by itself on a bare page that loads spirit.js and then this file alone",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "nothing it runs throws",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "every file it asks for is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it says no error on the console",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "the page it is mounted on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it keeps its height and its width when given far more than it holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every pictograph it draws lies inside the icon element",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it never grows its box, and the page never scrolls sideways",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "destroyed, its box is empty",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every call it puts on the wire goes through spirit",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires, by its full path, the type file of every field it hands to fieldInput.attach",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the job branch, spirit/job/, holds api.js and data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's data.js, or client/script.js in the new format, is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rota",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app that is not intrinsic keeps its other elements in its own element/ folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it takes no api from what it is handed",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the job branch's face is spirit/app/job/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no file or folder is named jobs or events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked about is in a sub-folder of spirit/app/ the tree holds",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's manifest is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands no search a matched() of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it reads no spirit.dataStore and asks for no client script: its rows come from the branch it requires",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's manifest is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's api.js, or script.js in the new format, is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "each input field it makes is handed to fieldInput.attach with the full path of its field's type file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it sends writes and watches the store",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

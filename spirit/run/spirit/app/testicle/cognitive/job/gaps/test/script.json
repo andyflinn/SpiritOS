@@ -1,0 +1,1072 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/cognitive/job/gaps/script.js",
+      "hash": "a3299fb085c8920bc2dd4e9b65bb6c5c38359010521e5edae5d8e44236768561",
+      "size": 504
+    },
+    "reds": 17,
+    "browser": true,
+    "node": true,
+    "exposed": [],
+    "requires": [
+      "spirit/app/testicle/cognitive/job/gaps/client/script.js",
+      "spirit/server/app/verbs/script.js"
+    ],
+    "requiredBy": [
+      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
+      "spirit/server/script.js"
+    ],
+    "testFile": {
+      "hash": "34d23a88a9dfb918710ae9101778742746a98fd39925dffc56df9d2cb158eb1a",
+      "size": 45403
+    },
+    "tests": [
+      {
+        "title": "its folder is a cgi app and a branch: cgi/script.js, script.js, client/script.js, manifest.json and the element beside them, no ",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its script.js declares the verbs run and complain, and no other",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its complain.json takes script, a script, and answer, an agentReply, and answers nothing",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its job file, cognitive/job/gaps.json, is a cognitiveJob and its prompt names @script, @test and @doc",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its prompt asks per exported function for the test that exercises it and the spec line that asks for it, and the other way round",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its prompt asks every gap for a confidence from 0 to 1, spread so the surest gap is near 1, the least sure near 0 and none the s",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its prompt tells the model it writes no file and has no tool: it answers text",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its prompt asks for a severity from 0 to 1 for each gap and for JSON with gaps, sentence and severity (Andy's own prompt edit re",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a scratch node comes up with the agent and the app on, a stand-in model rated, and scripts with their tests and docs planted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "run on a script answers {} at once",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the model is handed the three files whole in one prompt: @script, @test and @doc are the script's text, its test's text and its ",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the three files go out whole: the script's own text is in the prompt as it is on disc",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a judged script is reported to testicle: one current row with the job file as its suite and a test title, failed when gaps were ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script with no gaps is reported passed, under the same test title, with the time the examination took",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a sentence the model repeats is filed once, with the severity, confidence and quote of its higher-severity entry",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a sentence the model repeats at the same severity keeps the first entry's confidence and quote",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a gap whose quote is empty or missing is still filed: the quote is a reference the model is asked for, and no gap is dropped for",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the gaps are filed sorted by confidence, the surest first, and gaps of the same confidence keep the order the model gave",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a run filed by complain has its gaps sorted by confidence as well",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a gap whose quote is found in none of the script, its test and its spec is still filed: the job does not match quotes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "two gaps with the same confidence are both filed: only the range 0 to 1 is checked of a confidence",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "while the model has not answered, nothing is in the test/script.json: no note that it was asked, the file is as it was; the answ",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script whose test/script.json cannot be written does not stop the app: a script run after it is still filed",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "complain refuses a script that is no script, naming nothing written",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a failed judging leaves no row in testicle, so the script stays due",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "run with an empty script judges the scripts testicle has no current row of the job for, one agent run at a time, never two toget",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "run with an empty script asks the model nothing for a script testicle holds a current row of the job for",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "run with an empty script takes its scripts from testicle, not from the files: one whose test/script.json is up to date but has n",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the general test of the cognitive rows is gone: the job reports its own findings",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "its manifest names the job Gaps, as Andy says it: the Run panel shows Gaps, never Doc staleness",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "its run.json takes script, an optional scriptSelect (the ? ends its type, so the Run panel draws a button and no dropdown), and ",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its complain.json describes the cognitive object with its job, hash, head, gaps, confidence and quote, names the file test/scrip",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script is judged: its test/script.json holds cognitive, one object with the job id, the hash of its three files and the model'",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the cognitive object holds no prompt field: the prompt is the job file's, not repeated in the file",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the cognitive object names the job that filed it by its job id, spirit.app.testicle.cognitive.job.gaps, and holds job, hash, hea",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the cognitive object keeps the callback's own head as it came: the model that answered, the mode, the times and the tokens",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script the model finds nothing wrong with is filed as the cognitive object with gaps [] and its hash, and the old staleDocumen",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script with no test/script.json gets one holding only cognitive",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the severity reported is the average of the top 3 severities of the cognitive object's gaps: 0.9, 0.6 and 0.3 of the newest judg",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "an answer with a confidence outside 0 to 1 files no judgement: the cognitive object stays as it was and holds the failure beside",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "an answer with a gap that has no confidence files no judgement: the cognitive object stays as it was and its attempt holds the f",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "an answer that is no JSON files no judgement: the cognitive object stays as it was and its attempt holds the failure with its re",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "an answer whose severity is outside 0 to 1 files no judgement: the cognitive object stays as it was and its attempt holds the fa",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script whose agent run fails keeps its cognitive object as it was and its attempt holds the failure with its reason",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "complain with an answered reply of valid JSON files the cognitive object: the job id, the hash, the reply's head as it came, and",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a cognitive object filed by complain holds no prompt field either",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a cognitive object filed by complain holds the job id, hash, head and gaps, in that order and nothing else",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "complain with an old-style answer, plain words and no JSON, files no judgement and notes the failure",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "complain with a not answered reply files no judgement and notes the failure: the cognitive object stays as it was",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "complain files nothing into a script.json that is no scriptJson, a fact with reds as a word: the file stays as it was",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script holds only its newest judgement: after more of them the older ones are gone, one object (Andy: ONE object cognitive)",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "run with an empty script judges again a script whose hash is stale: the new judgement replaces the object and the old gap is gon",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "run with an empty script files nothing into a script.json holding an old gaps root, which scriptJson does not hold: the file sta",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "scripts already judged do not use up the search answer: one that sorts after sixty judged ones is asked in the same run",
+        "green": false,
+        "severity": 0.6
+      },
+      {
+        "title": "the job's progress for a script says how many bytes its three files were, the sum of the script, its test and its spec as they a",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a batch of several scripts says \"estimating\" before its first script is finished, and after each finished script says about how ",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "an answer the app's own callback refuses reaches the job all the same: within seconds, not its ten minute wait, the test/script.",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "spirit.job.cancel of the job ends its loop: after the cancel the model is asked for at most one more of four scripts owed, a req",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "on a node where testicle runs and nobody switched the gaps job on, pressing its Run is answered, not refused as an app that runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
+        "size": 4045,
+        "tests": [
+          {
+            "title": "a scratch node with its DEBUG on and a Chrome page are ready",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node answers its DEBUG page for it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, nothing it runs throws",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "with no element installed, every file it asks for is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, it says no error on the console",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "with no element installed, the page it is loaded on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": [
+          {
+            "title": "the folder handed is a branch folder",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "each verb of its script.js has its <verb>.json, each .json a verb but manifest.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "each verb's <verb>.json describes its request and its reply, every field by a type path",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its script.js lists its verbs by name alone: a verb's request and reply are described in its <verb>.json",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "every branch holds its AGENTS.md, and it is not empty",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a scratch node comes up for this suite",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its script.js, required on the node, stands at its folder's path on the spirit object with its verbs bound",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the node's api list names its branch, and the branch answers its verbs",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it serves exactly the verbs of its script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its branch carries no FS set",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every broken call to its branch on /spirit is refused at the door with a 4xx and a code",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "every garbage call to its branch is refused by the sender and by the node with the same code and the same words",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "a copy of the tree with a node of its own is made to require the scripts in",
+            "green": false,
+            "severity": 0.2
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": false,
+            "severity": 0.7
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": false,
+            "severity": 0.2
+          },
+          {
+            "title": "the shell downloads its client/script.js",
+            "green": false,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no file or folder is named jobs or events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "'use strict' heads it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch, spirit/job/, holds api.js and data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "node reads it as a script: node --check passes",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rota",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked about is in a sub-folder of spirit/app/ the tree holds",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it holds no NUL byte, so a page can load it as text",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's api.js, or script.js in the new format, is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch's face is spirit/app/job/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it is a script on disc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its first plain require is the spirit object, spirit/script.js",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's manifest is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's manifest is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its verbs takes an op: each action is a verb of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it throws nothing at its top level",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's data.js, or client/script.js in the new format, is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

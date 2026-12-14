@@ -1,0 +1,61 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/testicle/job/publishdata/scriptRecord/script.js",
+      "hash": "37fb11caba3d3425c95077ddbf55079fd12c84e97c1e8185b7bb2c748fbbddb2",
+      "size": 8225
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.app.testicle.job.publishdata.scriptRecord.factOf",
+      "spirit.app.testicle.job.publishdata.scriptRecord.mergeText",
+      "spirit.app.testicle.job.publishdata.scriptRecord.recordFile",
+      "spirit.app.testicle.job.publishdata.scriptRecord.specOf",
+      "spirit.app.testicle.job.publishdata.scriptRecord.writeAll",
+      "spirit.app.testicle.job.publishdata.scriptRecord.writeRecord"
+    ],
+    "requires": [],
+    "requiredBy": [
+      "spirit/app/testicle/job/publishData/cgi/script.js",
+      "spirit/app/testicle/job/publishdata/cgi/script.js"
+    ],
+    "testFile": {
+      "hash": "d9f3ecaed440c0e049f6db66482f55595d3e9b447b8e4d3fb5c6de6b38a2dd94",
+      "size": 29696
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

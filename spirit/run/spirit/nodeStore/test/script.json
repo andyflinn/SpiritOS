@@ -1,0 +1,1100 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/nodeStore/script.js",
+      "hash": "74ee0aa0bfc2ad7732c11f812d3b43351ddf8cbea251b2d566a4d4612a0dbecc",
+      "size": 34743
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.nodeStore.MAX_DB_BYTES",
+      "spirit.nodeStore.MAX_NEVER_SHED",
+      "spirit.nodeStore.available",
+      "spirit.nodeStore.dbPath",
+      "spirit.nodeStore.open"
+    ],
+    "requires": [
+      "spirit/time/script.js"
+    ],
+    "requiredBy": [
+      "spirit/api/openaiChat/server/script.js",
+      "spirit/api/openaichat/server/script.js",
+      "spirit/console/command/script.js",
+      "spirit/console/loop/script.js",
+      "spirit/contact/engine/script.js",
+      "spirit/contact/hub/script.js",
+      "spirit/contact/nodePresence/script.js",
+      "spirit/contact/ownerBadge/script.js",
+      "spirit/contact/server/script.js",
+      "spirit/grant/auth/script.js",
+      "spirit/job/joinStepsJob/script.js",
+      "spirit/job/joinstepsjob/script.js",
+      "spirit/peer/post/script.js",
+      "spirit/peer/relay/key/script.js",
+      "spirit/peer/relay/key/seal/script.js",
+      "spirit/provider/offer/server/script.js",
+      "spirit/provider/proxy/script.js",
+      "spirit/provider/server/script.js",
+      "spirit/relay/dump/script.js",
+      "spirit/relay/invites/script.js",
+      "spirit/relay/processor/script.js",
+      "spirit/seenPeers/script.js",
+      "spirit/trafficLog/script.js"
+    ],
+    "testFile": {
+      "hash": "3f74a8aff453a9c3f7a30958154ee465154588102d540d5009f1e4ce52e1c5ac",
+      "size": 57322
+    },
+    "tests": [
+      {
+        "title": "the store is available where node:sqlite loads",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the file is spirit/state/node.db under the home, and the cap is 16 MB",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "opening a new home makes its state folder and its node.db",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a second open of the same home, spelled another way, is the same store",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a sweep to nothing sheds every unflagged and ignored row and never a kept or owned one",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a caller saying nothing of presence leaves it as it was",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a listener hears a changed row as it now reads",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a cap of 0 or one already met sheds nothing",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "set writes a flag only from a boolean and a text only from a string",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "set refuses an empty or blank key and makes no row",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "set makes a row nobody has seen, dates 0 and presence unknown, with the fields given",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a surer label replaces the one held, with its rank and time",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "set takes a flag away when given false",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a put marks a row a relay, and a later put that does not say so leaves it a relay",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "presence said true, then false, is stored as said",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "firstSeen is written once and lastSeen every time",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "set leaves the fields it is not given alone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a sweep to half sheds the oldest unflagged rows first and leaves every ignored one while unflagged are left",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "lastAt answers the newest stamp, and an empty log none",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the file never grows past its cap: the oldest log rows go, never the one just written",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a listener that throws stops neither the write nor the next listener",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "byHash answers the rows of that hash, and none for an empty hash",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a write that changes nothing is not heard",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "an equally sure label that came later replaces it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a put makes the row and answers it as it reads",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "set writes firstSeen only on a row that has none",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a time past the window is old, past the skew ahead, and no hash old",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the function onChange answers stops it, and a non-function is refused",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "after close the home opens as a new store with every row still there, and closing twice does no harm",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a second put of the same hash changes only its attempts and untilWall",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a backoff is one row per relay and recipient, a second put replacing it, del taking it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a grant under a name never overwrites the name the owner gave",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a less sure label does not replace it, though lastSeen moves",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a second grant of the same pair throws and leaves one",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "get answers null for an unknown key and for none",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "listed is the kept and the owned, each once, and nobody else",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a grant under a name writes the name as the row's myLabel, and has, paths and knownPath see it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "reading the backoffs at a time first drops the ones that ran out by then",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "untaken answers the last day's delivered arrivals with no taken mark, oldest first",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a rebuild takes the rows with a hash, skips the rest, and is safe to run twice",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "remembering a hash twice keeps it once, and a sweep drops only what is past the window",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a transaction whose function throws keeps none of its writes",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the replay window is one day and the clock skew one hour",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "byUrl finds the relay row holding that address, and nobody for an unknown or empty one",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "flagged answers every row with that flag, newest first, and nothing for an unknown flag",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "clear empties the table and answers how many went",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a put with no label keeps the label held",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the old row is kept as it was",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a log row reads back exactly as written, types and unnamed fields kept",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "label is null with no grant, else myLabel, else the label the ID gave, else nothing",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a null log row is an empty row",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "attempts writes the count, and del says whether the row was there",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a transaction answers what its function answers and keeps its writes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "forget deletes the row and says whether there was one",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "arrivals answers only delivered rows that came in, after a time, at most the limit",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a queued row with no seq is given the next after the highest, and all answers them in seq order",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a forgotten row is heard as gone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "all answers the grants with their names",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "revoke says whether the grant went",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "entries are added, read and deleted by bundle and path, each answered as owner, label and path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a bundle is added by owner and label, answered as both and nothing else, and read back in label order",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "deleting a bundle takes every entry that names it, and no other bundle's",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a second entry of the same bundle and path throws: bundle and path are its key",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a second bundle of the same owner and label throws: owner and label are its key",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a store of unflagged, ignored, kept and owned rows is set up for shedding",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the file is in write-ahead mode, with incremental vacuum",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a forgotten row's text leaves the disc, not only the index: node.db and its write-ahead files",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "after the flood, node.db and its write-ahead files together lie on the disc at or under the cap",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "node.db holds the table contact keyed by publicKey, and the old table is gone from a new node.db",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a forgotten contact row's text leaves the disc: node.db and its write-ahead files",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.put with no label stores the empty label",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.get reads a member back by its key",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a member with no face logins has an empty list",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a member's face logins go with the row when it is removed",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "invites.get reads an invite by its token and answers null for an unknown one",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "invites.sweepExpired removes the invites expired before now and answers how many",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.setFaceLogins of something not a list stores an empty list",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "invites.add stores an invite and answers its row, invitedBy empty when not given",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no tracked file names relay.db, code, tests or docs",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.setFace refuses a face name another member holds and leaves both as they were",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "an invite added with a time in ms reads back the same number",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a removed invite's label leaves the disc",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a queue row written by a process killed at once is there when the store is opened again",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the never-shed rows have a cap of their own, a number above 0",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "times in contact and invites are milliseconds: claimedAt and expiresAt are INTEGER columns",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.setFace answers false for a member not on the roll",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a member put again with no card keeps the card it had",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.count counts the roll",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.remove of an unknown key or null answers false and removes nobody",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.setEmail writes the email as verified",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/relay/store/ is gone: no relay keeps a store of its own",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.byLabel compares exactly: another case or an unknown label finds nobody",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "invites.byLabel answers every invite with that exact label",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no tracked script opens a database that waits for the disc: no synchronous FULL",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "face logins of a member not on the roll: setting answers false and reading an empty list",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a face name set to empty frees it for another member",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "node.db holds a table invites of its own, keyed by token, and the store hands invites",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.put stores a member and answers its row with the label as given and empty face fields",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "invites.all answers the waiting room in the order of expiry",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a member row carries no owner field, since no row knows who owns the relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "two members with no face name do not collide",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "invites.removeLabel removes every invite for a label and answers how many",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.byFace of an unknown name answers null",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a sweep to nothing sheds every plain contact row and never a kept, owned or member one",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the store hands contact: a row set by key reads back once, one row per public key",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "past the never-shed cap a keep, an own and a join are refused, and the count stays at the cap",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "on a plain node a contact row's member columns are empty",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a token added twice is refused with a constraint error and the first stays",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.setEmail answers false for a member not on the roll",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a home for the relay's roll opens, its store handing members and invites",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a face name is unique when set: a second row cannot take a name one row holds, while many rows hold none",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a member put again with a new card takes the new card",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "invites.remove spends one invite and answers true, and false for one not there",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a new store has no members and no invites",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.get answers null for an unknown key, an empty key and null",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "contact has the flag member and the columns claimedAt, faceEmail, email, emailVerified and faceLogins, one face column and no fa",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.remove takes a member off the roll and answers true",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.byLabel finds a label trimmed, and answers at most two holders by default",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.byFaceLogin of part of a hash, an unknown hash or an empty one answers null",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.setFace writes a member's face name and email, and byFace finds the member",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.byFaceLogin finds the member holding a login hash",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "members.setFaceLogins stores the list and faceLogins reads it back",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "members.byLabel answers every holder up to the limit asked",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "an old node.db whose contact table lacks a flag column opens",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "once it opens, the missing column is in contact with 0 on the old row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an old node.db's provider table gets refuseMultipleRequests at start, no on the old row, the row kept",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no tracked file names the old contact table as a table: no SQL on it, no index of it, no store.seen",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "ms takes a number as is, and anything else, a text time too, as 0",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a hash is new until remembered, then again",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a node.db made before, whose traffic log keeps its time as text, is opened with an empty traffic log whose time is a number, the",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a single write does not wait for the disk: 200 writes average under 1 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

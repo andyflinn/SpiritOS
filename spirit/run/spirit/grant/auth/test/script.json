@@ -1,0 +1,915 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/grant/auth/script.js",
+      "hash": "a85fb9e2d7d56d13ae84cb848f9e12e0cd79a215120f699a5495ed5efee1c20a",
+      "size": 10834
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.grant.auth.PATH",
+      "spirit.grant.auth.createApiAuth"
+    ],
+    "requires": [
+      "spirit/contact/engine/script.js",
+      "spirit/contact/ownerBadge/script.js",
+      "spirit/nodeCard/script.js",
+      "spirit/nodeStore/script.js",
+      "spirit/peer/arrivals/script.js",
+      "spirit/peer/packet/script.js",
+      "spirit/peer/relay/key/script.js",
+      "spirit/relayAuth/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/time/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/label/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "5fe28ba106328f19ff30b99e0ca0b5eaae337f3e5c8d612f0c1315d899f88e21",
+      "size": 48999
+    },
+    "tests": [
+      {
+        "title": "spirit/bundle/<verb>.json describes each verb and its request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a label that is empty, or none, is refused bad-request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "there is no set op: a set is refused bad-request and the label stays what the add made it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle search with no words answers every bundle, as items and a more flag",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a search of words ranks the bundle that has them first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a verb the branch does not serve is refused no-such-verb",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle get of a bundle that is not there is refused no-such-bundle, and an op neither verb knows is refused bad-request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a revoke refused not-granted tells nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a grant revoked is told gone, by key and path",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an empty owner narrows nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle search naming an owner answers that owner's bundles alone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a grant made is told with the grant table and a row of its key, path and label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a grant made from a bundle stays when the bundle goes",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle search naming no owner answers every bundle, whoever owns it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "createApiAuth answers an onChange function, which the node publishes from",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a refused add tells nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a label is free again once its bundle is deleted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a server's bundle can still be read: get answers it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a node-owned bundle is deleted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a <name>Bundles.json in an app folder makes no bundle at boot",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a boot writes no bundles.json record anywhere",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a new label is added",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a refused duplicate label makes no second row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a grant refused already-granted tells nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "at start the node gives desk, a server, a bundle enableRemote owned by desk",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "files, a node branch that serves no remote, gets no bundle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle added is told with the bundle table and its row as get shows it, its owner with it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a refused bundle set tells nothing, since there is no set op",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "a grant of a verb in the fs branch to a peer is made and held, and a peer not granted holds none of it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a grant of spirit.contact.faceable to a peer is made and held, and a peer not granted does not hold it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "spirit/bundle/script.js declares search, get, add and delete: get and delete by owner and label, add by a label and an optional ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/bundle/entry/script.js declares search, get, add and delete: an owner, a label and a path, the search filters optional, n",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/bundle/entry/<verb>.json describes each verb and its request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/bundle/add.json names the owner in its request and description, and the bundle branch offers no set and no rename verb",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the numbered branch table of old has no verbs left: spirit/branch is gone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "createApiAuth answers a bundle function and an entry function beside grant and revoke, and no branch function",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle add with a label answers its owner, node, and its label, and no number",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle deleted is told gone, and each of its entries with it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry search filtered by a bundle's owner and label narrows to that bundle's entries",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle delete by owner and label removes the bundle and answers its owner and label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry search filtered by a verb's path narrows to that path",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry may name one verb: the branch's path, a dot and the verb",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the owner never changes after the add: a set naming another owner is refused and leaves both bundles as they were",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "an entry delete by owner, label and path removes that entry alone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the same path in another bundle is an entry of its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the same path twice in one bundle is refused already-in-bundle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an add whose owner is not valid (empty, not a text, not a name) is owned by node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry add with no path is refused bad-request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "get or delete of a path the bundle does not hold is refused not-in-bundle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry search filtered by a branch's path narrows to that path and the paths below it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry added is told with the entry table and its row, its owner, label and path",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle get by a number is refused bad-request: a bundle is asked by owner and label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle get by owner and label answers its owner and label, and nothing more",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "node.db has a bundle table keyed by its owner and label, and no id",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "for an add whose owner is not valid the table keeps node, never the owner it was given",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a second bundle add is a bundle of its own, known by its label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a kept row whose owner is not valid is answered node by search",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the same label under another owner is another bundle: the server's Held leaves Held free for the node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "only the exact same label is a duplicate: twice beside Twice is added",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "deleting a server's bundle is refused not-node-owned, and it stays",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "adding an entry to a server's bundle is refused not-node-owned",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "deleting the entry of a server's bundle is refused not-node-owned, and the entry stays",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "on a node-owned bundle an entry is added",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a node-owned bundle an entry is deleted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a scratch node with no FS verb, an entry naming a verb its branch serves is made",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "adding an entry for desk.FS.loadFile is refused no-such-verb, since no branch serves it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "adding an entry for desk.FS.path is refused no-such-verb, since no branch serves it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "adding an entry for desk.FS.saveFile is refused no-such-verb, since no branch serves it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a bundle entry naming a verb the server no longer serves is gone after the node starts again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its entry of a verb the server serves stays",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each item of a bundle search is keyed by its owner, a newline and its label, and its label is the bundle as get shows it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a user's add naming an app server as owner is refused not-node-owned",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "node.db has an entry table keyed by its bundle's owner and label and its path, and no id",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry get by owner, label and path answers it, and nothing more",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "opened again on the same root, the bundles and their entries are there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry add naming a bundle and a branch's path answers its owner, label and path, and no number",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry add naming a bundle that is not there is refused no-such-bundle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle added with no owner is owned by node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a verb of a branch the bundle already holds whole is refused already-in-bundle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle delete also removes every entry of the bundle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a server's bundle stands, made in the table with its entry",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle holds entries of different branches side by side",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a wider entry added is told, and each narrower one it takes out is told gone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an entry search with no filter answers every entry, each keyed by owner, label and path and labelled as get shows it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a path no branch of the tree holds is refused no-such-branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an empty owner, label or path filter narrows nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a branch is no cover for a branch below it: spirit.app beside spirit.app.desk are two entries",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a branch added whole takes out the bundle's entries of its own verbs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "node.db holds no numbered branch table, and the old bundles and bundle_paths tables are made no more",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "desk's enableRemote holds one entry, all of desk, its own path",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "testicle, another server, gets its own enableRemote, owned by testicle, one entry, all of testicle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "desk's enableRemote with an entry per verb, as an earlier node made it, is one entry, all of desk, after a restart",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an app served by its dotted path, spirit.app.desk, gets its own enableRemote, owned by spirit.app.desk",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a user's add naming an app server by its dotted path is refused not-node-owned too",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "another bundle's entries stay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bundle search for the owner node answers the node's bundles alone, a row read as node among them",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the same label again, by the same owner, is refused label-taken",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

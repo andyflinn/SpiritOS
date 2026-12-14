@@ -1,0 +1,209 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/testModule/script.js",
+      "hash": "f188ffef061b9023de8e49eb64b9e5bf02c5f9c1f9df5ed4a0dafe1eb13733e4",
+      "size": 5202
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.testModule.SPECIAL",
+      "spirit.testicle.testModule.TOOLS",
+      "spirit.testicle.testModule.branchesOf",
+      "spirit.testicle.testModule.isRunner",
+      "spirit.testicle.testModule.testsFor"
+    ],
+    "requires": [
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/file/script/script.js",
+      "spirit/type/string/file/script/testicle/script.js"
+    ],
+    "requiredBy": [
+      "spirit/testicle/test/any/branchRules/script.js",
+      "spirit/testicle/test/any/noFuckingGarbage/script.js"
+    ],
+    "testFile": {
+      "hash": "12fc2b34a314524b4a1e7e5648cf34cd13aa8ceb374d5e9782433dddc7fa16c5",
+      "size": 13190
+    },
+    "tests": [
+      {
+        "title": "spirit.js, the module they are named after, is spirit/script.js, and none is at the run root",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/peer/door/script.js is a product module with its own test, so it is opted in",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the blast radius of spirit/peer/door/script.js holds its own test",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a script's one test file runs with it, and with the scripts below it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test file named after a script with a dash and more is read, on its own script or below it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the whole list a general test judges a module with its own test",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the whole list a general test judges every module in its reach that has no test of its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the blast radius of a module with no test of its own the general test judges it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the whole list names entries",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no general test is handed a branch folder, on the whole list",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/testicle/scriptClassify/script.js, the classifier, is listed as no test and handed no module",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the three tools are in spirit/test/",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "none of the three tools, testReport.js, testModule.js and headLessChrome.js, is listed as a test",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "none of the three tools is handed to a general test as a module",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the own tests of the tools in spirit/testicle/ are listed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the three runners are there, and spirit/test/ holds no general test",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/testicle/run/none/script.js judges spirit/peer/door/script.js on its blast radius",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/testicle/run/node/script.js judges spirit/peer/door/script.js on its blast radius",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/testicle/run/browser/script.js judges spirit/peer/door/script.js on its blast radius",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/testicle/run/none/script.js judges modules on the whole list, spirit/peer/door/script.js among them",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/testicle/run/node/script.js judges modules on the whole list, spirit/peer/door/script.js among them",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/testicle/run/browser/script.js judges modules on the whole list, spirit/peer/door/script.js among them",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the blast radius of spirit/app/desk/server/script.js, the node runner judges desk.js itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "branchesOf finds no folder of the old branch shape and none of the old app format",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "branchesOf finds a branch by its script.js and client/script.js, and an app by its manifest.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a script.js's change reaches the own tests of the scripts in the folders under it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a script.js's change reaches the own tests of the scripts above it, and never a sibling's",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "a786a708933005cee67288fe0fd4bfc2ee0ca631fddf6eff33e81c69c7c74fc3",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

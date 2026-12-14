@@ -1,0 +1,55 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/pullorigin/engine/script.js",
+      "hash": "ed6c9c4b57d8b98f4157e13819b9e3af353f0d51185315e34844fb793defed83",
+      "size": 5756
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.app.pullorigin.engine.pullorigin"
+    ],
+    "requires": [
+      "spirit/time/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "4d217756347d3e70e1977f478b3274fc37f55044a51909cc96763d4c6c3b277a",
+      "size": 10345
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

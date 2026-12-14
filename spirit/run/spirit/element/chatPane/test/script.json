@@ -1,0 +1,871 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/chatPane/script.js",
+      "hash": "c622c5f4b51671434bb464c74ed3d34ce559f2eb54010e987fe094d30caced21",
+      "size": 12285
+    },
+    "reds": 0,
+    "browser": true,
+    "node": false,
+    "exposed": [
+      "spirit.element.chatPane.create"
+    ],
+    "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/testicleWords/script.js",
+      "spirit/fs/fileSystem/script.js",
+      "spirit/job/processJob/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "a843a1f56dbca3d321b4bcd3330d84a6124d7a3d1649fb9039518eac0dd449c2",
+      "size": 39039
+    },
+    "tests": [
+      {
+        "title": "spirit/element/chatPane/script.js exists",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "chatPane.js uses no component of the desk: its code names none",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a scratch node comes up with its DEBUG on, and chatPane-laid.html is measured in Chrome",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "chatPane.js adds chatPane.create, taking a container and a persona, at window.spirit.element.chatPane",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "create answers the pane, drawn into the container it is given",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane's title is 💬 Chat with, followed by the persona's label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the persona's label is escaped in the title",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the title is at the top of the centre",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the log fills from below the title to above the input row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the input line is 6em high, as its own font draws an em",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the input line is a textarea, so it takes a newline",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane's title has the font size of every other pane title of the agent UI",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every button of the pane, Send among them, stands on a row below the input line",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the row of controls is inside the input block, at the bottom of the centre",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the log scrolls in itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Shift+Enter is left to the line, which adds the newline",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the page draws a pane title of the agent tables to measure against",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Enter is held back from the line, because it is the send",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the input row is at the bottom of the centre",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a scratch node with the agent, a persona with a model, and the chat pane drawn in Chrome",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it carries the persona's text as system, then the line",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a line sent goes to the pairing of the persona's model, naming that model",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane shows the line and the answer",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the next line carries the conversation so far",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a chat's second line goes without asking which model is loaded",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "while it waits, the pane names the model it waits for",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the persona's model not loaded, a line sent is held back and the pane names the loaded model",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "sent again, the line goes, once, to the persona's model",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the persona's model loaded, the provider is asked first and the line goes at once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a provider that does not answer which is loaded gets the line within a few seconds, and the pane says it could not check",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after a line it could not check, the next asks again, and the one after goes unasked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after a send that failed, the next line asks again, and the one after goes unasked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "before the first line to another model it asks, and again before the first line back",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the pairing deleted, a line sent is refused and the pane says why",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a second pane, with a persona of a model anew, is drawn for the waiting and the context",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with no size ever shown for the model, nothing is cut",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with a context of 400 tokens, the persona and the line go, the newest lines with their answers, in chat order, some 900 bytes at",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the chat still shows the lines it left out",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every send fills anew: with a large context again, the lines left out before go again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a list that names no size for the model leaves the size it last showed: the line that switches is cut to it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when the persona and the line alone do not fit, nothing is sent and the chat says so",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "while it waits, the pane counts the time waited",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "while it waits, the pane offers a Stop button, and Stop gives the line back in the input",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after Stop the chat takes the next line, which does not carry the stopped one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the late answer to the stopped line is ignored: not shown, and not sent with the next line",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a persona with temperature 0.4, a line sent, asks its model with temperature 0.4",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a persona with temperature 0, a line sent, asks its model with temperature 0, a value",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a persona with temperature -1, a line sent, asks its model with no temperature in the request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane of a persona on a row of no plugin has one slider in the row of controls below the input, on show, with two steps",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "at its first step it is written off, and a send then asks no thinking and no reasoning_effort",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "moved to its second step it is written on, and the next send asks effort on of that row, which that row takes as reasoning_effor",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a persona on a row whose plugin is anthropic is drawn, with a model of that row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its pane has one slider in its input row, with six steps",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its fourth step is written high, and the next send asks Anthropic effort high, as it takes it for a newer model",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its fifth step is written extraHigh and its last step max",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
+        "size": 4045,
+        "tests": [
+          {
+            "title": "a scratch node with its DEBUG on and a Chrome page are ready",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node answers its DEBUG page for it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it mounts by itself on a bare page that loads spirit.js and then this file alone",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "nothing it runs throws",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "every file it asks for is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it says no error on the console",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the page it is mounted on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it never grows its box, and the page never scrolls sideways",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it keeps its height and its width when given far more than it holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "every field it draws stops at its limit, typed past it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "destroyed, its box is empty",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every call it puts on the wire goes through spirit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every pictograph it draws lies inside the icon element",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, every input it draws has a maxlength",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it takes no api from what it is handed",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "each input field it makes is handed to fieldInput.attach with the full path of its field's type file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands no search a matched() of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it requires, by its full path, the type file of every field it hands to fieldInput.attach",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it reads no spirit.dataStore and asks for no client script: its rows come from the branch it requires",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

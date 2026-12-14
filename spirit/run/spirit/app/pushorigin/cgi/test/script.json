@@ -1,0 +1,51 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/app/pushorigin/cgi/script.js",
+      "hash": "a0ce735d6e0cb2c6e3d4b3c9cfabbf2839fa054c92fed252a8b2b5f1ea56cb6d",
+      "size": 1619
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [],
+    "requires": [],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "82a93a032f302ceaa5191a20e0ef080decb1ce90cf1d95670cc17f134771af1e",
+      "size": 5838
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

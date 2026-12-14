@@ -1,0 +1,1914 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/script.js",
+      "hash": "127cb1b17c0ecdc7828e724adc59bf955b81435255787728ed4f48ab5f0f35c6",
+      "size": 73002
+    },
+    "reds": 4,
+    "browser": true,
+    "node": true,
+    "exposed": [],
+    "requires": [],
+    "requiredBy": [
+      "spirit/app/agent/element/script.js",
+      "spirit/app/agent/engine/script.js",
+      "spirit/app/agent/server/script.js",
+      "spirit/app/chat/element/contactLabel/script.js",
+      "spirit/app/chat/element/script.js",
+      "spirit/app/chat/engine/script.js",
+      "spirit/app/chat/server/script.js",
+      "spirit/app/contact/element/script.js",
+      "spirit/app/desk/element/desk/script.js",
+      "spirit/app/desk/element/deskDetails/script.js",
+      "spirit/app/desk/element/script.js",
+      "spirit/app/desk/engine/script.js",
+      "spirit/app/desk/server/script.js",
+      "spirit/app/file/element/script.js",
+      "spirit/app/grants/element/script.js",
+      "spirit/app/icons/cgi/script.js",
+      "spirit/app/icons/element/script.js",
+      "spirit/app/icons/engine/script.js",
+      "spirit/app/info/element/script.js",
+      "spirit/app/introSpector/element/script.js",
+      "spirit/app/job/element/script.js",
+      "spirit/app/join/element/script.js",
+      "spirit/app/media/element/script.js",
+      "spirit/app/monitor/element/script.js",
+      "spirit/app/provider/element/script.js",
+      "spirit/app/pullOrigin/cgi/script.js",
+      "spirit/app/pushOrigin/cgi/script.js",
+      "spirit/app/starter/element/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/app/testicle/element/script.js",
+      "spirit/app/testicle/engine/script.js",
+      "spirit/app/testicle/job/analyze/script.js",
+      "spirit/app/testicle/server/script.js",
+      "spirit/app/text/element/script.js",
+      "spirit/element/appInstaller/script.js",
+      "spirit/element/bundleEditor/script.js",
+      "spirit/element/changeMyDescription/script.js",
+      "spirit/element/changeMyLabel/script.js",
+      "spirit/element/chatPane/script.js",
+      "spirit/element/cognitiveJobEditor/script.js",
+      "spirit/element/faceForm/script.js",
+      "spirit/element/introSpector/script.js",
+      "spirit/element/inviteForm/script.js",
+      "spirit/element/joinForm/script.js",
+      "spirit/element/joinList/script.js",
+      "spirit/element/monitor/job/connections/script.js",
+      "spirit/element/monitor/job/cpu/script.js",
+      "spirit/element/monitor/job/delay/script.js",
+      "spirit/element/monitor/job/memory/script.js",
+      "spirit/element/monitor/job/running/script.js",
+      "spirit/element/monitor/job/script.js",
+      "spirit/element/monitor/job/uptime/script.js",
+      "spirit/element/monitor/task/script.js",
+      "spirit/element/monitor/value/script.js",
+      "spirit/element/nodeInfo/script.js",
+      "spirit/element/oneShotJobElement/script.js",
+      "spirit/element/panel/script.js",
+      "spirit/element/rotateKey/script.js",
+      "spirit/element/rowForm/script.js",
+      "spirit/element/script.js",
+      "spirit/element/search/app/changeAppIcon/script.js",
+      "spirit/element/search/app/changeAppLabel/script.js",
+      "spirit/element/search/app/detail/script.js",
+      "spirit/element/search/app/list/script.js",
+      "spirit/element/search/app/row/script.js",
+      "spirit/element/search/app/rowFormAppActive/script.js",
+      "spirit/element/search/app/rowFormToggle/script.js",
+      "spirit/element/search/app/script.js",
+      "spirit/element/search/app/serverDEBUG/script.js",
+      "spirit/element/search/app/tile/script.js",
+      "spirit/element/search/branch/detail/script.js",
+      "spirit/element/search/branch/list/script.js",
+      "spirit/element/search/branch/row/script.js",
+      "spirit/element/search/branch/script.js",
+      "spirit/element/search/branch/selector/script.js",
+      "spirit/element/search/branch/verb/script.js",
+      "spirit/element/search/bundle/detail/script.js",
+      "spirit/element/search/bundle/entry/list/script.js",
+      "spirit/element/search/bundle/entry/row/script.js",
+      "spirit/element/search/bundle/list/script.js",
+      "spirit/element/search/bundle/row/script.js",
+      "spirit/element/search/contact/detail/script.js",
+      "spirit/element/search/contact/list/script.js",
+      "spirit/element/search/contact/row/script.js",
+      "spirit/element/search/contact/script.js",
+      "spirit/element/search/file/detail/script.js",
+      "spirit/element/search/file/list/script.js",
+      "spirit/element/search/file/row/script.js",
+      "spirit/element/search/file/script.js",
+      "spirit/element/search/file/tile/script.js",
+      "spirit/element/search/grant/detail/script.js",
+      "spirit/element/search/grant/grantsPanel/script.js",
+      "spirit/element/search/grant/list/script.js",
+      "spirit/element/search/grant/row/script.js",
+      "spirit/element/search/grant/script.js",
+      "spirit/element/search/icon/list/script.js",
+      "spirit/element/search/icon/row/script.js",
+      "spirit/element/search/icon/script.js",
+      "spirit/element/search/job/detail/script.js",
+      "spirit/element/search/job/list/script.js",
+      "spirit/element/search/job/row/script.js",
+      "spirit/element/search/provider/detail/script.js",
+      "spirit/element/search/provider/list/script.js",
+      "spirit/element/search/provider/offer/detail/script.js",
+      "spirit/element/search/provider/offer/list/script.js",
+      "spirit/element/search/provider/offer/row/script.js",
+      "spirit/element/search/provider/row/script.js",
+      "spirit/element/search/script.js",
+      "spirit/element/search/script/detail/script.js",
+      "spirit/element/search/script/row/script.js",
+      "spirit/element/search/script/script.js",
+      "spirit/element/search/suite/list/script.js",
+      "spirit/element/search/suite/row/script.js",
+      "spirit/element/search/suite/script.js",
+      "spirit/element/search/testicle/detail/script.js",
+      "spirit/element/search/testicle/list/script.js",
+      "spirit/element/search/testicle/row/script.js",
+      "spirit/element/search/testicle/script.js",
+      "spirit/element/statusBox/script.js",
+      "spirit/element/table/list/script.js",
+      "spirit/element/table/model/list/script.js",
+      "spirit/element/table/model/row/script.js",
+      "spirit/element/table/persona/list/script.js",
+      "spirit/element/table/persona/row/script.js",
+      "spirit/element/table/row/script.js",
+      "spirit/element/testicleSetting/script.js",
+      "spirit/element/workBench/script.js",
+      "spirit/server/script.js",
+      "spirit/shell/boot/script.js",
+      "spirit/testicle/test/any/branchFileRules/script.js",
+      "spirit/testicle/test/any/branchRules/script.js",
+      "spirit/testicle/test/any/branchWordRules/script.js",
+      "spirit/testicle/test/any/bucketRules/script.js",
+      "spirit/testicle/test/any/codeReadRules/script.js",
+      "spirit/testicle/test/any/commentRules/script.js",
+      "spirit/testicle/test/any/dateColumnRules/script.js",
+      "spirit/testicle/test/any/dateMigrationRules/script.js",
+      "spirit/testicle/test/any/datePainterRules/script.js",
+      "spirit/testicle/test/any/dateVerbRules/script.js",
+      "spirit/testicle/test/any/dateWriterRules/script.js",
+      "spirit/testicle/test/any/deadPathRules/script.js",
+      "spirit/testicle/test/any/debugRules/script.js",
+      "spirit/testicle/test/any/elementCodeRules/script.js",
+      "spirit/testicle/test/any/elementHomeRules/script.js",
+      "spirit/testicle/test/any/fullPathRules/script.js",
+      "spirit/testicle/test/any/inputFieldRules/script.js",
+      "spirit/testicle/test/any/labNodeRules/script.js",
+      "spirit/testicle/test/any/labRules/script.js",
+      "spirit/testicle/test/any/mergeRules/script.js",
+      "spirit/testicle/test/any/moduleRules/script.js",
+      "spirit/testicle/test/any/movedFileRules/script.js",
+      "spirit/testicle/test/any/noFuckingGarbage/script.js",
+      "spirit/testicle/test/any/oldNameRules/script.js",
+      "spirit/testicle/test/any/pollutionRules/script.js",
+      "spirit/testicle/test/any/runArgumentsRules/script.js",
+      "spirit/testicle/test/any/runFolderRules/script.js",
+      "spirit/testicle/test/any/searchFileRules/script.js",
+      "spirit/testicle/test/any/searchRules/script.js",
+      "spirit/testicle/test/any/searchRunRules/script.js",
+      "spirit/testicle/test/any/searchTreeRules/script.js",
+      "spirit/testicle/test/any/testReachRules/script.js",
+      "spirit/testicle/test/any/testicleScriptRules/script.js",
+      "spirit/testicle/test/any/titleRules/script.js",
+      "spirit/testicle/test/any/twigRules/script.js",
+      "spirit/testicle/test/any/typeNameRules/script.js",
+      "spirit/testicle/test/any/typeRules/script.js",
+      "spirit/testicle/test/any/vendoredRules/script.js",
+      "spirit/testicle/test/any/verbIdRules/script.js",
+      "spirit/testicle/test/any/verbOpRules/script.js",
+      "spirit/testicle/test/app/any/appAppRules/script.js",
+      "spirit/testicle/test/app/any/appTreeRules/script.js",
+      "spirit/testicle/test/app/any/folderRules/script.js",
+      "spirit/testicle/test/app/any/singularRules/script.js",
+      "spirit/testicle/test/app/browser/mountRules/script.js",
+      "spirit/testicle/test/browser/formRules/script.js",
+      "spirit/testicle/test/browser/pageRules/script.js",
+      "spirit/testicle/test/browser/placeRules/script.js",
+      "spirit/testicle/test/browser/searchPageRules/script.js",
+      "spirit/testicle/test/browser/testiclePageRules/script.js",
+      "spirit/testicle/test/node/placeRules/script.js",
+      "spirit/testicle/test/node/testicleCheckRules/script.js"
+    ],
+    "testFile": {
+      "hash": "b7fc556ad108e46ed0845f426faeb3b45887e62282b359d16e9d0602d5695214",
+      "size": 160867
+    },
+    "tests": [
+      {
+        "title": "in node, isNode() answers true and isBrowser() false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, require answers the one instance, the global spirit, every time",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a global spirit already there is the one it fills, not replaced",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, window.spirit is there at once, isBrowser() answers true and isNode() false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the source sets the global before its first require",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node the instance holds exactly its members, and the branches it binds",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.ruleNames is exactly bool, description, flag, id, key, list, name, number, object, paragraph, path, text, url, both sides",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, spirit.dottedPath answers a slashed path in dots, spirit/app/desk is spirit.app.desk, and spirit.slashedPath answers it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, spirit.normalizeString answers the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.appPath of an element deeper in that app is the same id",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, error, formatBytes and escapeHtml answer as specified",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.js hands out no spirit.core; spirit.MIME_TYPES is its own table",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.appPath of a new-style app's element/script.js is the app's id, spirit.zzApps.zzShell",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, spirit.dottedPath and spirit.slashedPath answer the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, spirit.statePath answers spirit/state/ and the path without its leading spirit: spirit/app/desk is spirit/state/app/des",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an unnamed argument is no-such-argument; a missing one, a non-object or an unknown rule bad-request; one marked ? may be missing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, spirit.statePath answers the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.VERSION is 0.0.1 and spirit.DEFAULT_SPIRIT_PORT 65432",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no factory, no transport and no second object is handed out, in node or on a page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each rule passes a good value and refuses a bad one bad-request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, spirit.normalizeString makes one form of each letter, one space of each run of white space, and trims the ends",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.appPath answers a promise",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, error, formatBytes and escapeHtml answer as specified",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.debugLog is off at start, is set by a boolean and answers the state, and anything else only reads it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the instance of a scratch run root that names a fake node answers what it saw",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the scratch run root's instance is its process's one global",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, the nine helpers stand under their accepted names",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bound branch has its own names, a dotted verb in camel case too (line.write as lineWrite), and no FS set",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node's refusal keeps its code, its words and its status; a plain-text answer keeps its text",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "callOutcome answers 200 and the body, 400 for a call the check refused, the node's own status, and 0 when nothing answered",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.nodeFacts holds its port from environment.json, and the name, key and owner the node handed it as --node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.eventStream.subscribe hears the node's events as a stream: up, then the snapshot, then each update, until unsubscribed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "requireScript with a path, a key and how answers the peer's branch through spirit.peerPost, once for two callers, not its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "nothing the peer hands back is run: its code never ran here",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the peer's branch has the verbs of its own copy, hello, and none the peer named (peerOnly)",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a bound branch's subscribe takes {branch, run?, since?} and sends it as given",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a call of the peer branch's listener goes to the peer as that branch's listener",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "with no port in its environment.json, require of an interface and tree refuse no-node; no port is guessed or placed on it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, spirit holds no branchPath, and readyPromise answers no branch by name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, spirit holds no branchPath",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page with no link, calls go to the page's own origin, /spirit, as a call with its args",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, started, the ten helpers stand under their accepted names",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page with window.spirit.transport set, every call goes through that link and nothing is fetched",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a face, eventStream.subscribe hands its handlers to the link's events, its unsubscribe is the link's, and nothing is fetched",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page the one instance is window.spirit, and nothing else is made",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "isLoopback() answers true on 127.0.0.1, localhost and [::1], false on any other host, and false in node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "face.html says it is a face (data-spirit=\"face\"), and its first script tag loads /spirit/script.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "face.html loads codeMirror's library, its modes and its add-ons, each by a script tag of its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "face.html loads codeMirror's library before its modes and add-ons",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node serves face.html byte for byte as it is on disk",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the home node's page spirit.js gets spirit/shell/boot/script.js alone and runs it, spirit.faceBooted answering; the seal wait",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, a component by its run-root path answers its module.exports",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, a component that is not there refuses",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, the object the loader hands out carries _spiritPath, its run path spirit/relayUrl/script.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, the object the loader hands out carries _spiritPath, its run path spirit/type/string/label/script.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, a stylesheet required is put on the page as a style",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, a component that is not there refuses not-found",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, an interface answers its member on window.spirit",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, spirit/type/string/label/script.js required three times, two at once, is fetched once, and every caller gets the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a face, requiring spirit/shell/boot/script.js after the boot loaded it runs nothing again, and answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, spirit.requireScript of spirit/relayUrl/script.js answers its module.exports at once, not a promise",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, spirit/relayUrl/script.js asked again answers the same module at once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, an interface is still bound by asking a node, as a promise",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page spirit.js loads no data script with the cache, and so no spirit/element/search/file/data.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page spirit.js loads the cache and no element, and so no files row element with it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the page called verbs as it loaded",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the page fetched more than two scripts as it loaded",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, no file is fetched twice as the page loads",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, no branch's api is asked twice",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, no detail is open, and none of an app detail's files is fetched",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, every script is loaded by spirit.requireScript when something requires it, and none from a list up front",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "desk, off at load, is switched on from the page with app.active",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the desk server answers the page once switched on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, the Desk element opens on the page that loaded before desk was on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, the Desk element asks desk itself with spirit.app.desk.items.search, and no reload",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, the Desk list draws and never says \"the desk server did not answer\"",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.js asks FS.path nowhere",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a face page opens, its stream handing a subscriber the node's snapshot",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after its node restarts on the same port, the page's stream comes back by itself: the node is heard again within 60 s",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a real node has a real face on a starred relay, logged in",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay serves the face its page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay serves /spirit/script.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay serves /spirit/shell/seal/script.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.faceLogin holds state, login and logout",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "logged out, the page shows one field",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "logged out, it loads nothing but spirit/script.js, the seal, spirit/shell/seal/script.js, and face.html's codeMirror files",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the browser holds the login",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "logged in, the face draws the home node's shell",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "logged in, none of boot.js, shell.css or face.css came as the relay's own file",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "logged out by spirit.faceLogin.logout, the page shows the one field again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after the logout the relay holds the login no more",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a page on a scratch node has its stream open",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a stream with no event for 5 s is reset, and the page opens a new one by itself",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the page cancels the silent stream first, so the old one ended before the new one was sent",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the page says the stream is down, onConnection false, before the new one",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "in node, requireScript answers what a script.js sets as module.exports",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "in node, a folder's script.js stands at its folder's own name, and is that answer itself",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "in node, the folder's other script stands under its script.js, which stays where it was",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "in node, a script.js exposing a function is refused, and nothing is placed at its folder's name",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "in node, a script.js exposing a bare string is refused",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a scratch node with the loader's planted scripts comes up, with a page on it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the spirit object holds no list of vendored folders: no VENDORED_ON_PAGE, and it names no spirit/element/codeMirror/",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "in node, a stand-in put into the module cache for a script is what requireScript answers, at that script's place",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the spirit object is spirit/script.js, and spirit/spirit.js is gone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the shell's boot and seal stand at shell/boot/script.js and shell/seal/script.js, and the old files are gone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no script stands at spirit/<name>.js any more: every one is spirit/<name>/script.js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the job branch starts each app server with spirit/server/script.js named in one string, no path joined from pieces",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "relay.js stands at spirit/relay/processor/script.js and peerPost.js at spirit/peer/post/script.js, the old files gone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "package.json's start, README.md and the bash/ scripts name no spirit/server.js and no spirit/spirit.js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "verbTable.js is deleted, moved nowhere",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "in node, every name on the spirit instance but its places has an uppercase letter",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, started and a branch called, every name on window.spirit but its places has an uppercase letter",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, spirit/type/string/label/script.js required stands at spirit.type.string.label, the real one, and the require answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, spirit/client/script.js required stands at spirit.client, the real one, and the require answers it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, spirit/relayUrl/script.js stands at spirit.relayUrl",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, spirit/app/manager/script.js stands at spirit.app.manager",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, once spirit/type/string/label/script.js is required it stands at spirit.type.string.label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, a script never required has no place on the spirit object",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, once spirit.js has started, spirit.client is the cache, with nothing else loading it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, a required script stands on the spirit object at its path, and not under spirit.required.spirit",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, the store it loads at start stands on the spirit object at its path, and not under spirit.required.spirit",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, the fs branch the require hands back has its reads at its client: file, files, ready and watch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, the spirit object has no dataStore",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, once spirit.js has started, the spirit object has no dataStore",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a process, requiring spirit.js gives spirit.client, the cache",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, no branch's api is asked that the page neither calls nor reads the data of",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.requireScript of the zzDemo interface binds it once for two callers at once, from its own disc, never asking its node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.eventStream.publish goes out by spirit.publish with the job's id; over the cap is dropped; the spirit object holds no pro",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a process, every spirit.subscribe says it is a server, so it takes no packets",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, spirit.card answers the node's card, and node.card is refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, spirit.subscribe opens the stream, and event.subscribe is refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/eventEngine/script.js is the stream's engine: it puts out createEvents",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "one post and one get reach the node; two more are the relay's door, the login's and the link's; one is the stream reader's",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.peerPost makes one post of spirit.peer.post and reads the answer off the node's events, through spirit.subscribe as a ser",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no server pastes spirit.js into a page, and inlineSpirit is gone from the one server and the relay's own code",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, a require with a key answers the peer's branch through the home node's spirit.peer.post, not its own node's",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, once spirit/script.js is loaded, spirit.IS_RELAY is false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, once spirit.js has started, spirit.IS_RELAY is false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the server group stands at server/script.js and server/app/script.js, the old files gone, and server/node, server/relay and serv",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/test/test/ is gone, and each tool that had a test there has it at spirit/testicle/<name>/test/script.js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the spared path functions hold no path of their own, only separators, prefix, refusals and a folder's parts",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "on a page, spirit.requireScript of a path fetches its branch parents' script.js top down, then the file, and nothing else",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit.statePath keeps every token of a product path after its leading spirit, under spirit/state/",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "in node, spirit.requireScript of a path, a script.js or another file, loads that one file and nothing else",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit.slashedPath and spirit.dottedPath keep every token of a path, in order, each way and back",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit.peerPost resolves the answer to a delivered post that comes 2.5 s late, past the waitMs its caller handed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a second spirit.peerPost to a peer whose post is still open is refused within 500 ms, the refusal naming that post's hash",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "while a post to a peer is open, its node is asked no second spirit.peer.post to that peer",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post whose answer came, though no end of it was told, holds its peer no more: a second to that peer goes and resolves",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "once a post to a peer is delivered, a second to that peer goes before the first's answer has come, and resolves its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "while a post to one peer is open, a spirit.peerPost to another peer goes and resolves its answer",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, a card ask's spirit.peerPost with how.answer resolves ok and the node's check of the card, off its delivered event",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder holding client/script.js alone is not a branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder holding api.js and data.js, the old shape, is not a branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder holding no json is not an app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a manifest.json that is no valid manifest makes no app, its folders whole",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder holding script.js and client/script.js is a branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a new app with a valid manifest.json and element/script.js, a face, is an app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a new app with a face and an app server both is an app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "server/script.js without script.js makes no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, spirit.requireScript of a branch's folder answers its script.js, and loads its client/script.js too",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "in node, spirit.requireScript of a folder that is no branch refuses not-found",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the spirit object holds isBranchPath and isAppPath",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a new app with a valid manifest.json and server/script.js, client/script.js and script.js, an app server, is an app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder holding script.js alone is not a branch, as contact, fs and job are today",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder holding a json of another name is not an app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "server/script.js without client/script.js makes no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post whose stream ended before its 202 was read holds its peer no more: a second to that peer goes and resolves",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a new app with a valid manifest.json and cgi/script.js, script.js and client/script.js, a cgi app, is an app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "cgi/script.js without client/script.js makes no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "cgi/script.js without script.js makes no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder with run/script.js, script.js and client/script.js alone, the one-shot kind that went, is no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "cgi/script.js beside server/script.js makes no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tool testModule stands at spirit/testicle/testModule/script.js, nothing is left at its old place in spirit/test, and no trac",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the tool testReport stands at spirit/testicle/testReport/script.js, nothing is left at its old place in spirit/test, and no trac",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the tool scriptClassify stands at spirit/testicle/scriptClassify/script.js, nothing is left at its old place in spirit/test, and",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the tool headLessChrome stands at spirit/testicle/headLessChrome/script.js, nothing is left at its old place in spirit/test, and",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit.appPath is run in a process whose file cache holds an app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in node, a branch's verbs stand at its one place, spirit.zzDemo, the require of its script.js and of its folder answers it, and ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an argument the verb does not name is refused before it leaves; a verb the branch lacks is not on it; a branch that is not there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.requireScript of spirit/zzDemo/script.js answers the branch at spirit.zzDemo",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a peer's branch is made without asking the peer for its interface",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a peer's branch has listener, subscribe and unsubscribe, auto-verbs its script.js does not name, as it has remote",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "startPage() asks no api but the spirit branch's, readyPromise answers the instance itself, and a branch that is not there refuse",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, an app branch called first through readyPromise has its verbs at its own place, spirit.app.zzApp, once required",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, a branch called has its verbs at its one place, window.spirit.zzDemo, and nothing at a .api under it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a <name>.json beside an invalid manifest.json makes no app: the manifest and the folders alone decide",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder of the old format, <name>.json beside <name>.js, api.js, data.js and element.js, is no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a planted folder of the old branch shape, api.js and data.js and no script.js, is no branch: the node names it in no list and an",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.branch() answers its node's branches as they stand",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/script.js puts out spirit.branch with no argument, and spirit.verb taking branch and which",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/branch.json holds an empty request and a reply naming branches",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/verb.json holds a request naming branch and which, and a reply naming verbs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, the page never asks for every branch, spirit.branch or an ask with no branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/element/search/api/ is gone, and spirit/element/search/branch/ holds its list, row, detail and verb",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay has no verb api: no spirit/relay/api.json, and api is not in its verbs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "DESK.md has the agents set their wait rows as call=<branch>.<verb>, and names no api=",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no doc quotes the word 'api' as an ask or a post",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tree scanned holds more than a hundred scripts and docs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no script or doc names spirit.apiTree, spirit.relay.api, or an ask { api: { branch } }",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no element list takes the option api: <script path>; a list names its branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a scratch node comes up with a headless page on it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a field checked once against a type is checked again with no file system call, and a bad value is still refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a type's rule is kept: a later field of that type does not go back to the loader, and a bad value is still refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no script outside a test folder quotes the word 'api'",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the sweep finds the tree's verb files, over a hundred",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fs delete, fs save and job delete say they answer nothing, an empty reply",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/script.js puts out the spirit branch's seven verbs, card, debug, setName, setDescription, rotateCipher, publish and subsc",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/node/ and spirit/event/ are gone, and each of the seven verbs has its spirit/<verb>.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "relay faceCall's request is the string type sealed, the sealed bytes the relay does not read",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "provider add's and set's secrets are a textMap, optional",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "four objects nested are taken",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a value one level past the limit is refused, saying it is too deep and naming its place",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an object type with an object member inside an object member inside a list takes a right value and refuses a wrong one at the bo",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "job.run's values are a textMap and its callback.call a verbName, in the verb file",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a value of an object type with a member it does not hold is refused no-such-argument, naming it; a member it needs and lacks is ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a wrong value at the bottom of three nested objects is refused by the bottom member, naming its place whole",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.checkArgs.MAX_DEPTH is 4, the one place the limit stands",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "chat line.receive's and line.write's re are a type, optional, whose members are writer and seq",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "net fetch's headers are a textMap, optional",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "debug's request says its switch: debug is {on}, with no open type",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the open fields found today are shaped: no verb file says the payload type, so none but publish and subscribe holds it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "job create, get and cancel give no app and no data back in their reply, so no open field is left in them",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every verb file says both its request and its reply, none left unsaid (contact get, net fetch and relay faceCall say no reply to",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the verbs that stream or answer something say a reply that is not empty: subscribe, relay stream, faceEvents, faceFeed and faceA",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "subscribe.json says its event: a kind, by a type",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no verb file outside publish and subscribe says a field of the open payload type",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "publish says its envelope: id, status, data, logMessage and app, its data and its app the open ones (Andy: only publish and subs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "subscribe.json has no branches argument, and there is no subscribe.add.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "openaiChat complete's body says the OpenAI chat request: the optional model, messages (a list of role and content), and the opti",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.branch and spirit.verb declare their branch as a path, not a word",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a scratch node comes up with an app named over 32 bytes planted and on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, spirit.branch answers with the app of the long name among the branches, and no bad-reply",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node, spirit.verb answers the verbs of the app of the long name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "face.html loads no other script than spirit/script.js, codeMirror's files and markdown-it's",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "face.html links the viewer's sheet, spirit/element/mdViewer/mdViewer.css, and it is there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "face.html loads markdown-it by a script tag of its own, a file of spirit/element/markdownIt/ that exists",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "nothing in spirit.js but isNode() and isBrowser() asks where it runs",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "on a page, requireScript answers what a script.js sets as module.exports",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "on a page, a folder's script.js stands at its folder's own name, and is that answer itself",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "on a page, the folder's other script stands under its script.js, which stays where it was",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "on a page, a script.js exposing a function is refused, and nothing is placed at its folder's name",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "on a page, a script.js exposing a bare string is refused",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the runners spirit/testicle/run/none, node and browser are there",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
+        "size": 4045,
+        "tests": [
+          {
+            "title": "a scratch node with its DEBUG on and a Chrome page are ready",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node answers its DEBUG page for it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, nothing it runs throws",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "with no element installed, it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "with no element installed, the page it is loaded on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "with no element installed, every file it asks for is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, it says no error on the console",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "size": 1491,
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
+        "size": 8174,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "each input field it makes is handed to fieldInput.attach with the full path of its field's type file",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires, by its full path, the type file of every field it hands to fieldInput.attach",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it sets the global spirit before its first require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the scan read every test folder, more than a hundred files",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production module loads or requires a test file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "none of its verbs takes an op: each action is a verb of its own",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
+        "size": 14898,
+        "tests": [
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}
