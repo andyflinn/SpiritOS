@@ -79,7 +79,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       visible: typeof o.visible === 'function' ? o.visible : undefined,
       placeholder: o.placeholder || 'choose an icon…',
       all: o.all,
-      name: function (row) { return String(row.glyph || '') + ' ' + String((row.keywords || [])[0] || ''); },
+      name: function (row) { return String(row.glyph || ''); },
       columns: [
         { field: 'glyph', label: '' },
         { field: 'keywords', label: 'Keywords' },
