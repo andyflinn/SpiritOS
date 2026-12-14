@@ -1023,24 +1023,24 @@ test.run('pressing the run icon opens a panel in the left pane in auto holding t
   if (!(await openRunPanel())) return false;
   return !!(await waitFor('leftForms() === 3', 10000)) || false;
 }, test.limit.slow, { why: 'it presses the icon and waits for the panel' });
-test.run('the run panel as drawn: the button of the one gaps job named Gaps beside Run all, and no dropdown, no select, no field to choose a job or a script (Andy: "A BUTTON TO RUN A SPECIFIC JOB")', 0.9, async function () {
+test.run('the run panel as drawn: the rows Run All Suites, Publish Data and Identify Gaps as buttons, and no dropdown, no select, no field to choose a job or a script (Andy: "A BUTTON TO RUN A SPECIFIC JOB")', 0.9, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
   if (!(await openRunPanel())) return false;
   if (!(await waitFor('leftForms() === 3', 10000))) return false;
   const r = await c.evaluate('(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return e.getClientRects().length > 0; }; var q = function (sel) { return Array.prototype.slice.call(l.querySelectorAll(sel)).filter(seen); }; var words = q("button").map(function (b) { return String(b.innerText || b.textContent || "").trim(); }); return { fields: q("select, input, textarea, [role=combobox], [role=listbox], [class*=dropdown], [class*=search]").length, words: words, text: String(l.innerText || "") }; }())');
-  return (!!r && r.fields === 0 && r.words.indexOf('Run') !== -1 && r.words.indexOf('Run all') !== -1 && r.text.indexOf('Gaps') !== -1 && r.text.indexOf('Doc staleness') === -1 && r.text.indexOf('choose a script') === -1) || false;
+  return (!!r && r.fields === 0 && r.words.indexOf('Run All Suites') !== -1 && r.words.indexOf('Publish Data') !== -1 && r.words.indexOf('Identify Gaps') !== -1 && r.text.indexOf('Doc staleness') === -1 && r.text.indexOf('choose a script') === -1) || false;
 }, test.limit.slow, { why: 'it presses the icon and reads the panel' });
 const PUBBTN = '(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0; }; var bs = Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen); var b = bs.filter(function (x) { return /publish/i.test(String(x.innerText || x.textContent || "")); })[0]; if (!b) return null; window.__zzPub = b; return String(b.innerText || b.textContent || "").trim(); }())';
-test.run('the run panel holds a button Publish data in a row form like the Run rows: an icon, a line of words saying what it does, and the button, beside Run all', 0.8, async function () {
+test.run('the run panel holds a button Publish Data in a row form beside Run All Suites: an icon and the button, and no line of words while idle', 0.8, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
   if (!(await openRunPanel())) return false;
   if (!(await waitFor('leftForms() === 3', 10000))) return false;
   const ok = await until(function () { return c.evaluate(PUBBTN).then(function (r) { return !!r; }); }, 10000);
   if (!ok) return false;
-  const r = await c.evaluate('(function () { var b = window.__zzPub; if (!b || !b.isConnected) return null; var f = b.closest(".shell-row-form"); if (!f) return { form: false }; var span = f.querySelector(".shell-row-form-span"); var l = window.__t.left(); return { form: true, words: String((span && span.textContent) || "").trim().length, icon: !!f.querySelector(".shell-icon, [class*=icon]"), beside: !!l && l.contains(f) && Array.prototype.slice.call(l.querySelectorAll("button")).some(function (x) { return /^run all$/i.test(String(x.innerText || x.textContent || "").trim()); }) }; }())');
-  return (!!r && r.form === true && r.words > 0 && r.icon === true && r.beside === true) || false;
+  const r = await c.evaluate('(function () { var b = window.__zzPub; if (!b || !b.isConnected) return null; var f = b.closest(".shell-row-form"); if (!f) return { form: false }; var span = f.querySelector(".shell-row-form-span"); var l = window.__t.left(); return { form: true, words: String((span && span.textContent) || "").trim().length, icon: !!f.querySelector(".shell-icon, [class*=icon]"), name: String(b.innerText || b.textContent || "").trim() }; }())');
+  return (!!r && r.form === true && r.words === 0 && r.icon === true && r.name === 'Publish Data') || false;
 }, test.limit.slow, { why: 'it opens the run panel and reads the form' });
 test.run('one press of Publish data calls the publishdata run verb once, with no arguments, and the page shows no field to fill first', 0.8, async function () {
   if (!face()) return false;
@@ -1068,11 +1068,15 @@ async function pubRowSays(job, want) {
   if (!(await until(function () { return c.evaluate('window.__pubFed === true'); }, 10000))) return false;
   return await until(function () { return c.evaluate(PUBTEXT).then(function (t) { return typeof t === 'string' && t.indexOf(want) !== -1; }); }, 10000) || false;
 }
-test.run('the Publish data row says step 2 of 4 and the step text while the publishdata job reports progress after the panel is open', 0.8, async function () {
-  return pubRowSays({ id: PUBJOB, status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 2, total: 4, text: 'zzMeasuring this platform' } } }, 'step 2 of 4: zzMeasuring this platform');
+test.run('while the publishdata job reports progress, the Publish Data row shows no step and no progress words, only its Cancel', 0.8, async function () {
+  if (!(await startedPub())) return false;
+  if (!(await feedPub({ id: PUBJOB, status: 'running', updatedAt: Date.now() + 5, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzMeasuring this platform' } } }))) return false;
+  await sleep(1000);
+  const r = await pubRow();
+  return (!!r && r.text.trim() === '' && r.buttons.length === 1 && CANCELLING.test(r.buttons[0])) || false;
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
-test.run('the Publish data row says failed and why when the publishdata job fails', 0.8, async function () {
-  return pubRowSays({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 1, error: 'zzpush refused', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzpush refused' } } }, 'failed: zzpush refused');
+test.run('the Publish Data row says failed when the publishdata job fails', 0.8, async function () {
+  return pubRowSays({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 1, error: 'zzpush refused', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzpush refused' } } }, 'failed');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
 test.run('the Publish data row says cancelled, and no step of 3 of 4, when the publishdata job is cancelled', 0.8, async function () {
   const ok = await pubRowSays({ id: PUBJOB, status: 'cancelled', updatedAt: Date.now() + 3, app: { job: { state: 'progress', done: 3, total: 4, text: 'zzmid push' } } }, 'cancelled');
@@ -1083,7 +1087,6 @@ test.run('the Publish data row says cancelled, and no step of 3 of 4, when the p
 test.run('the Publish data row says cancelled when the publishdata job is stopped', 0.8, async function () {
   return pubRowSays({ id: PUBJOB, status: 'stopped', updatedAt: Date.now() + 4, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzstopped' } } }, 'cancelled');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
-const START_WORDS = 'Measures this platform';
 const feedPub = async function (job) {
   await c.evaluate('(function () { window.__pubFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__pubFed = true; }); return true; }())');
   return !!(await until(function () { return c.evaluate('window.__pubFed === true'); }, 10000));
@@ -1131,7 +1134,7 @@ async function endsAfterFive(job, want) {
   const gone = await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
   const total = Date.now() - began;
   const back = await pubRow();
-  return (!!gone && total >= 4000 && total <= 8000 && !!back && back.text.indexOf(START_WORDS) !== -1 && back.buttons.some(function (b) { return /^publish/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
+  return (!!gone && total >= 4000 && total <= 8000 && !!back && back.text.trim() === '' && back.buttons.some(function (b) { return /^publish data/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
 }
 test.run('a finished publishdata job shows finished for five seconds, then the row form is as it was before the run', 0.8, function () {
   return endsAfterFive({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 10, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
@@ -1139,12 +1142,79 @@ test.run('a finished publishdata job shows finished for five seconds, then the r
 test.run('a cancelled publishdata job shows cancelled for five seconds, then the row form is as it was before the run', 0.8, function () {
   return endsAfterFive({ id: PUBJOB, status: 'cancelled', updatedAt: Date.now() + 20, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzcut' } } }, 'cancelled');
 }, test.limit.slow, { why: 'it waits out the five seconds' });
-test.run('a failed publishdata job shows failed and its reason for five seconds, then the row form is as it was before the run', 0.8, function () {
-  return endsAfterFive({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 30, error: 'zzbroke', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzbroke' } } }, 'failed: zzbroke');
+test.run('a failed publishdata job shows failed for five seconds, then the row form is as it was before the run', 0.8, function () {
+  return endsAfterFive({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 30, error: 'zzbroke', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzbroke' } } }, 'failed');
 }, test.limit.slow, { why: 'it waits out the five seconds' });
 test.run('the Publish data row says finished when the publishdata job completes', 0.8, async function () {
   return pubRowSays({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 2, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
+const RUNJOB = 'spirit.app.testicle.job.run';
+const RUNROW = '(function () { var l = window.__t.left(); if (!l) return null; var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83c\udfc3") !== -1; })[0]; if (!f) return null; var span = f.querySelector(".shell-row-form-span"); var seen = function (e) { return e.getClientRects().length > 0; }; return { text: String((span && span.textContent) || ""), buttons: Array.prototype.slice.call(f.querySelectorAll("button")).filter(seen).map(function (b) { return String(b.innerText || b.textContent || "").trim(); }) }; }())';
+const runRow = function () { return c.evaluate(RUNROW); };
+const runningRun = function (text) { return { id: RUNJOB, status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 1, total: 4, text: text || 'zzsuite' } } }; };
+async function startedRun() {
+  if (!face()) return false;
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() >= 3', 10000))) return false;
+  if (!(await until(function () { return runRow().then(function (r) { return !!r; }); }, 10000))) return false;
+  return await feedPub(runningRun()) || false;
+}
+test.run('the run panel holds the rows Run All Suites, Publish Data, Identify Gaps and Erase All Data in that order, in manual', 0.8, async function () {
+  if (!face()) return false;
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() >= 4', 10000))) return false;
+  const words = await c.evaluate('(function () { var l = window.__t.left(); var seen = function (e) { return e.getClientRects().length > 0; }; return Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen).map(function (b) { return String(b.innerText || b.textContent || "").trim(); }); }())');
+  const at = ['Run All Suites', 'Publish Data', 'Identify Gaps', 'Erase All Data'].map(function (w) { return (words || []).indexOf(w); });
+  return (at.every(function (n) { return n !== -1; }) && at.every(function (n, i) { return i === 0 || n > at[i - 1]; })) || false;
+}, test.limit.slow, { why: 'it presses the icon and reads the panel' });
+test.run('no row of the run panel shows a line of words while idle, and no row says Run all, Clear generated info or Gaps', 0.8, async function () {
+  if (!face()) return false;
+  await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  if (!(await openRunPanel())) return false;
+  if (!(await waitFor('leftForms() >= 4', 10000))) return false;
+  const r = await c.evaluate('(function () { var l = window.__t.left(); var spans = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form-span")).map(function (x) { return String(x.textContent || "").trim(); }); return { spans: spans, text: String(l.innerText || "") }; }())');
+  return (!!r && r.spans.every(function (t) { return t === ''; }) && !/Run all\b|Clear generated info|Every suite|Measures this platform|Wipes what/.test(r.text)) || false;
+}, test.limit.slow, { why: 'it presses the icon and reads the panel' });
+test.run('while the suite run job runs, the Run All Suites row offers only Cancel, with no words', 0.8, async function () {
+  if (!(await startedRun())) return false;
+  if (!(await until(function () { return runRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
+  const r = await runRow();
+  return (!!r && r.buttons.length === 1 && r.text.trim() === '') || false;
+}, test.limit.slow, { why: 'it feeds a running job to the page and reads the row' });
+test.run('one press of that Cancel calls the testicle verb run.all.cancel once with no arguments, and not spirit.job.cancel', 0.8, async function () {
+  if (!(await startedRun())) return false;
+  await c.evaluate('(function () { window.__rc = []; window.__jc = []; window.__rcReady = false; Promise.resolve(window.spirit.requireScript("spirit/app/testicle/script.js")).then(function (m) { m["run.all.cancel"] = function (a) { window.__rc.push(a === undefined ? "none" : JSON.stringify(a)); return Promise.resolve({ cancelled: true }); }; return Promise.resolve(window.spirit.requireScript("spirit/job/script.js")); }).then(function (j) { j.cancel = function (a) { window.__jc.push(JSON.stringify(a)); return Promise.resolve({}); }; window.__rcReady = true; }); return true; }())');
+  if (!(await until(function () { return c.evaluate('window.__rcReady === true'); }, 10000))) return false;
+  if (!(await until(function () { return runRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
+  await c.evaluate('(function () { var l = window.__t.left(); var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83c\udfc3") !== -1; })[0]; var b = Array.prototype.slice.call(f.querySelectorAll("button")).filter(function (x) { return /^(cancel|abort)/i.test(String(x.innerText || x.textContent || "").trim()); })[0]; b.click(); return true; }())');
+  await until(function () { return c.evaluate('window.__rc.length > 0'); }, 10000);
+  await sleep(500);
+  const rc = await c.evaluate('window.__rc'), jc = await c.evaluate('window.__jc');
+  return (Array.isArray(rc) && rc.length === 1 && (rc[0] === 'none' || rc[0] === '{}') && Array.isArray(jc) && jc.length === 0) || false;
+}, test.limit.slow, { why: 'it presses the Cancel and counts the calls' });
+async function runEndsAfterFive(job, want) {
+  if (!(await startedRun())) return false;
+  if (!(await feedPub(job))) return false;
+  const began = Date.now();
+  if (!(await until(function () { return runRow().then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 10000))) return false;
+  await sleep(2000);
+  const still = await runRow();
+  if (!still || still.text.indexOf(want) === -1) return false;
+  const gone = await until(function () { return runRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
+  const total = Date.now() - began;
+  const back = await runRow();
+  return (!!gone && total >= 4000 && total <= 8000 && !!back && back.text.trim() === '' && back.buttons.some(function (b) { return /^run all suites/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
+}
+test.run('a finished suite run shows finished in the Run All Suites row for five seconds, then the button is back', 0.8, function () {
+  return runEndsAfterFive({ id: RUNJOB, status: 'completed', updatedAt: Date.now() + 10, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
+}, test.limit.slow, { why: 'it waits out the five seconds' });
+test.run('a cancelled suite run shows cancelled in the Run All Suites row for five seconds, then the button is back', 0.8, function () {
+  return runEndsAfterFive({ id: RUNJOB, status: 'cancelled', updatedAt: Date.now() + 20, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzcut' } } }, 'cancelled');
+}, test.limit.slow, { why: 'it waits out the five seconds' });
+test.run('a failed suite run shows failed in the Run All Suites row for five seconds, then the button is back', 0.8, function () {
+  return runEndsAfterFive({ id: RUNJOB, status: 'failed', updatedAt: Date.now() + 30, error: 'zzbroke', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzbroke' } } }, 'failed');
+}, test.limit.slow, { why: 'it waits out the five seconds' });
 test.run('pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file', 0.4, async function () {
   if (!face()) return false;
   if (!(await T('pressIcon("📖")'))) return false;
@@ -1170,13 +1240,13 @@ test.run('the 📖 tab of a branch folder fills its pane: the CodeMirror of test
   await until(function () { return c.evaluate(PANEL_CM).then(function (r) { return !!r; }); }, 10000);
   return (await fills()) && (await paneFills());
 }, test.limit.slow, { why: 'it waits for CodeMirror and measures it' });
-const CLEARBTN = '(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0; }; var bs = Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen); var b = bs.filter(function (x) { return /clear generated info/i.test(String(x.innerText || x.textContent || "")); })[0]; if (!b) return null; window.__zzClear = b; return String(b.innerText || b.textContent || "").trim(); }())';
+const CLEARBTN = '(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0; }; var bs = Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen); var b = bs.filter(function (x) { return /erase all data/i.test(String(x.innerText || x.textContent || "")); })[0]; if (!b) return null; window.__zzClear = b; return String(b.innerText || b.textContent || "").trim(); }())';
 const CLEARCLICK = '(function () { var b = window.__zzClear; var l = window.__t.left(); if (!b || !b.isConnected) { b = l ? Array.prototype.slice.call(l.querySelectorAll("button")).filter(function (x) { return /clear/i.test(String(x.innerText || x.textContent || "")); })[0] : null; } if (!b) return false; b.click(); return true; }())';
 const clearFile = function () { return path.join(s.run, 'spirit', 'fs', 'test', 'script.json'); };
 const plantFile = function () { fs.writeFileSync(clearFile(), JSON.stringify({ spec: { title: 'zz spec' }, fact: { exposed: ['zz'] }, cognitive: { job: 'j' } })); };
 const fileNow = function () { try { return fs.readFileSync(clearFile(), 'utf8'); } catch (e) { return null; } };
 let runPanel = false;
-test.run('in manual, the run panel holds a button Clear generated info beside the runAll form, in the same panel', 0.6, async function () {
+test.run('in manual, the run panel holds a button Erase All Data beside the runAll form, in the same panel', 0.6, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
   if (!(await openRunPanel())) return false;
@@ -1185,13 +1255,13 @@ test.run('in manual, the run panel holds a button Clear generated info beside th
   const ok = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it opens the run panel and waits for the button' });
-test.run('Clear generated info is a rowForm like the Run rows: an icon, a line of words saying what it clears, and the button, all in one shell-row-form', 0.8, async function () {
+test.run('Erase All Data is a rowForm like the Run rows: an icon and the button in one shell-row-form, and no line of words', 0.8, async function () {
   if (!runPanel) return false;
   const r = await c.evaluate('(function () { var b = window.__zzClear; if (!b || !b.isConnected) return null; var f = b.closest(".shell-row-form"); if (!f) return { form: false }; var span = f.querySelector(".shell-row-form-span"); return { form: true, words: String((span && span.textContent) || "").trim().length, icon: !!f.querySelector(".shell-icon, [class*=icon]") }; }())');
-  return (!!r && r.form === true && r.words > 0 && r.icon === true) || false;
+  return (!!r && r.form === true && r.words === 0 && r.icon === true) || false;
 }, test.limit.quick);
 let armedText = null;
-test.run('one press of Clear generated info clears nothing: the files are as they were, and the button says it is armed, its words changed', 0.6, async function () {
+test.run('one press of Erase All Data clears nothing: the files are as they were, and the button says it is armed, its words changed', 0.6, async function () {
   if (!runPanel) return false;
   plantFile();
   const was = fileNow();
@@ -1220,7 +1290,7 @@ test.run('the first press disarms after ten seconds: a press after them only arm
   await sleep(2500);
   return (!!before && back === before && fileNow() === was) || false;
 }, test.limit.long, { why: 'it arms, waits out the ten seconds and presses once more' });
-test.run('in auto the run panel shows no Clear generated info button, and in manual it is back', 0.6, async function () {
+test.run('in auto the run panel shows no Erase All Data button, and in manual it is back', 0.6, async function () {
   if (!runPanel) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
   const gone = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return r === null; }); }, 10000);
