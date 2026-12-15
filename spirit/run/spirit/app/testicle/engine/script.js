@@ -88,7 +88,10 @@ function namesIn(dir) {
 function exactCase(rel) {
   const parts = posix(rel).split('/').filter(Boolean);
   let dir = RUN;
-  for (const p of parts) { if (!namesIn(dir).has(p)) return false; dir = path.join(dir, p); }
+  for (const p of parts) {
+    if (!namesIn(dir).has(p)) { namesKept.delete(dir); if (!namesIn(dir).has(p)) return false; }
+    dir = path.join(dir, p);
+  }
   return true;
 }
 function there(rel) { if (!inScope(posix(rel))) return false; try { return fs.statSync(path.join(RUN, rel)).isFile() && exactCase(rel); } catch (e) { return false; } }
