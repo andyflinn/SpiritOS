@@ -621,37 +621,23 @@ function processesOf(j) {
       return resolve(out);
     }
     const list = process.platform === 'win32'
-      ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $(([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds()) $($_.Name)" }']]
+      ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $(([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds())" }']]
       : ['ps', ['-A', '-o', 'pid=,ppid=']];
     execFile(list[0], list[1], { windowsHide: true, timeout: 30000, maxBuffer: 1 << 24 }, function (err, stdout) {
       if (err) return resolve([]);
       const kids = Object.create(null);
       const made = Object.create(null);
-      const named = Object.create(null);
-      const alive = Object.create(null);
-      const parentOf = Object.create(null);
       String(stdout || '').split(/\r?\n/).forEach(function (l) {
-        const m = /^\s*(\d+)\s+(\d+)(?:\s+(\d+))?(?:\s+(\S+))?\s*$/.exec(l);
+        const m = /^\s*(\d+)\s+(\d+)(?:\s+(\d+))?\s*$/.exec(l);
         if (!m) return;
         (kids[m[2]] = kids[m[2]] || []).push(Number(m[1]));
         if (m[3]) made[m[1]] = Number(m[3]);
-        if (m[4]) named[m[1]] = String(m[4]).toLowerCase();
-        alive[m[1]] = true;
-        parentOf[m[1]] = m[2];
       });
       const from = (Number(j.launchedAt) || 0) - 1000;
       const until = (Number(j.endedAt) || Date.now()) + 1000;
       const fits = function (c, direct) { const t = made[c]; if (t === undefined) return process.platform !== 'win32'; return t >= from && (!direct || t <= until); };
       const out = [];
       (function down(pid, direct) { (kids[pid] || []).forEach(function (c) { if (out.indexOf(c) === -1 && c !== process.pid && fits(String(c), direct)) { out.push(c); down(String(c), false); } }); }(String(j.kid.pid), true));
-      if (process.platform === 'win32') {
-        Object.keys(parentOf).forEach(function (p) {
-          const c = Number(p);
-          if (out.indexOf(c) !== -1 || c === process.pid || named[p] !== 'node.exe' || alive[parentOf[p]] || !fits(p, false) || made[p] > until) return;
-          out.push(c);
-          (function down(pid) { (kids[pid] || []).forEach(function (k) { if (out.indexOf(k) === -1 && k !== process.pid) { out.push(k); down(String(k)); } }); }(p));
-        });
-      }
       resolve(out);
     });
   });
