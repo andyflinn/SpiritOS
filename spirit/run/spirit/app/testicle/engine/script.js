@@ -96,6 +96,16 @@ function armLimit(j, ms) {
   j.timer = setTimeout(function () { j.timedOut = true; killJob(j); }, j.limitMs);
 }
 let job = null;
+let classifyMs = 0;
+let classifyNext = 0;
+let spentNow = 0;
+let workPending = false;
+let ceilAt = -1;
+let ceilBase = 0;
+let ttlMemoAt = 0;
+let ttlMemo;
+let ttlDirty = true;
+let ttlTold = 0;
 const front = [];
 let quiet = null;
 const RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/(none|node|browser)\/script\.js$/;
@@ -832,7 +842,8 @@ function apply(changed, P) {
   if (written.size || wake) soon();
 }
 
-function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job; }
+function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || ttlLeft() > 0 || workPending; }
+function ttlLeft() { try { return ttlNow() || 0; } catch (e) { return 0; } }
 function runningNow() {
   if (!job) return '';
   if (job.classify) return JSON.stringify({ classifier: job.suite, total: job.scripts.length, classified: job.done || 0, script: job.lastClassified || '' });
@@ -844,7 +855,7 @@ function leadersNow() {
 let owedTold = '';
 let leadersAt = -1;
 let leaders = { test: null, script: null };
-function owedNow() { return { suites: suiteTable.owed(), classifications: scripts.owed() }; }
+function owedNow() { return { suites: suiteTable.owedRows(), classifications: scripts.owed() }; }
 function toldOwed() {
   let o = null;
   let reds = 0;
@@ -865,6 +876,7 @@ function toldOwed() {
 let busyTold = false;
 let runningTold = '';
 function told() {
+  ttlDirty = true;
   const b = busyNow();
   const r = runningNow();
   if (b !== busyTold || r !== runningTold) {
@@ -875,7 +887,7 @@ function told() {
   }
   toldOwed();
 }
-function tell(table, row, change) { appServer.publish({ testicle: { table: table, row: row, change: change, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); toldOwed(); }
+function tell(table, row, change) { ttlDirty = true; appServer.publish({ testicle: { table: table, row: row, change: change, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); toldOwed(); }
 
 const pending = new Set();
 let working = false;
@@ -974,8 +986,6 @@ const runAllResults = spirit.requireScript('spirit/app/testicle/runAllResults/sc
 const runAllKept = runAllResults.open(path.join(STATE, 'runAllResults.json'));
 let runAllNow = null;
 const CLASSIFY_MS_FILE = path.join(STATE, 'classifyMs.json');
-let classifyMs = 0;
-let classifyNext = 0;
 try { classifyMs = Number(JSON.parse(fs.readFileSync(CLASSIFY_MS_FILE, 'utf8')).ms) || 0; } catch (e) { classifyMs = 0; }
 function learnClassify(j) {
   if (!j.classify || !(j.done > 1) || !j.firstAt) return;
@@ -989,8 +999,10 @@ function testsMs(script, suite, since) {
   try { testTable.ofSuite(script, suite).forEach(function (r) { if (!(since && Number(r.tested) >= since)) sum += Number(r.ms) || 0; }); } catch (e) {  }
   return sum;
 }
-function ttlNow() {
+function rawTtl() {
   let left = 0;
+  spentNow = 0;
+  workPending = false;
   let known = false;
   const held = !!preferences.get().labsHeld;
   const auto = !preferences.get().interactive || !!runAllNow;
@@ -998,21 +1010,36 @@ function ttlNow() {
   const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   if (job && !job.classify) {
     const ms = (job.batch ? job.scripts : [job.script]).reduce(function (a, s) { return a + testsMs(s, job.suite, job.started || 0); }, 0);
-    if (ms > 0) { known = true; left += ms; }
+    if (ms > 0) { known = true; left += ms; spentNow = Math.min(ms, Date.now() - Math.max(job.started || 0, job.lastRecordAt || 0)); }
   }
   if (classifyMs > 0 && ((job && job.classify) || (auto && !held && Date.now() >= classifyAfter))) {
     const owed = scripts.unclassified().filter(function (r) { return there(r.name); }).length;
-    if (owed > 0) { known = true; left += owed * classifyMs; }
+    if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; }
   }
   if (!held) {
     let queued = 0;
-    if (auto) suiteTable.flagged().forEach(function (r) { if (fits(r) && !mine(r)) queued += testsMs(r.script, r.suite, 0); });
-    else front.forEach(function (f) { if (f.resume) return; if (fits(f) && !mine(f)) queued += testsMs(f.script, f.suite, 0); });
+    if (auto) suiteTable.flagged().forEach(function (r) { if (fits(r) && !mine(r)) { workPending = true; queued += testsMs(r.script, r.suite, 0); } });
+    else front.forEach(function (f) { if (f.resume) return; if (fits(f) && !mine(f)) { workPending = true; queued += testsMs(f.script, f.suite, 0); } });
     if (queued > 0) { known = true; left += queued; }
   }
   return known ? Math.floor(left) : undefined;
 }
-let ttlTold = 0;
+function ttlNow() {
+  if (!ttlDirty && Date.now() - ttlMemoAt < 200) return ttlMemo;
+  ttlDirty = false;
+  ttlMemoAt = Date.now();
+  ttlMemo = ttlFigured();
+  return ttlMemo;
+}
+function ttlFigured() {
+  const base = rawTtl();
+  if (base === undefined) { ceilAt = -1; return base; }
+  const v = Math.max(0, base - spentNow);
+  if (ceilAt >= 0 && v > ceilAt && base <= ceilBase + Math.max(250, ceilBase * 0.05)) { ceilBase = Math.min(ceilBase, base); return ceilAt; }
+  ceilAt = v;
+  ceilBase = base;
+  return v;
+}
 function tellTtl() {
   const v = ttlNow();
   if (v === undefined && classifyNext > 0) classifyMs = classifyNext;
@@ -1250,7 +1277,7 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.last = { script: script, test: name, ok: a.verified === true }; told(); }
+  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); job.last = { script: script, test: name, ok: a.verified === true }; told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));
