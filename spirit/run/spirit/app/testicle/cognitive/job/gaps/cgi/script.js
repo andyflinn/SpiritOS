@@ -75,9 +75,9 @@ function report(script, verified, ms) {
   return reporting[script];
 }
 
-const TEMP_ROUTE = APP + '/facts';
-function tempFolder() { return spirit.requireScript('spirit/tempFolder/script.js').tempFolder(TEMP_ROUTE); }
-function clearTemp() { try { fs.rmSync(spirit.requireScript('spirit/tempFolder/script.js').path(TEMP_ROUTE), { recursive: true, force: true }); } catch (e) {  } }
+const FACTS_DIR = path.join(RUN, 'spirit', 'state', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'facts');
+function tempFolder() { fs.rmSync(FACTS_DIR, { recursive: true, force: true }); fs.mkdirSync(FACTS_DIR, { recursive: true }); return FACTS_DIR; }
+function clearTemp() { try { fs.rmSync(FACTS_DIR, { recursive: true, force: true }); } catch (e) {  } }
 function copyName(script) { return String(script).replace(/[^A-Za-z0-9._-]/g, '_') + '.json'; }
 function copyWithoutJudgement(script) {
   let value = {};
@@ -85,12 +85,13 @@ function copyWithoutJudgement(script) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) value = {};
   delete value[FIELD];
   try {
-    const file = path.join(tempFolder(), copyName(script));
+    fs.mkdirSync(FACTS_DIR, { recursive: true });
+    const file = path.join(FACTS_DIR, copyName(script));
     fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
-    return path.relative(RUN, file);
+    return path.relative(RUN, file).split(path.sep).join('/');
   } catch (e) { return ''; }
 }
-function dropCopy(script) { try { fs.rmSync(path.join(spirit.requireScript('spirit/tempFolder/script.js').path(TEMP_ROUTE), copyName(script)), { force: true }); } catch (e) {  } }
+function dropCopy(script) { try { fs.rmSync(path.join(FACTS_DIR, copyName(script)), { force: true }); } catch (e) {  } }
 
 async function ask(script, agent) {
   const dir = path.posix.dirname(script);
