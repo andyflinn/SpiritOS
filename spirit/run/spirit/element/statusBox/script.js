@@ -73,12 +73,15 @@
       if (glyph !== shownMode && paint(mode, glyph)) shownMode = glyph;
       mode.title = p.interactive ? 'interactive' : 'auto';
     }
+    var aliveTimer = null;
     function drawJobs() {
       if (gone) return;
       var J = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
       JOBS.forEach(function (id) {
         var j = J && typeof J.job === 'function' ? J.job(id) : null;
-        var running = !!J && typeof J.running === 'function' ? J.running(id) : !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
+        var left = !!J && typeof J.aliveFor === 'function' ? J.aliveFor(id) : 0;
+        var running = left > 0;
+        if (running) { if (aliveTimer) clearTimeout(aliveTimer); aliveTimer = setTimeout(function () { aliveTimer = null; drawJobs(); }, left + 50); }
         var span = jobsBox.querySelector('[data-job="' + id + '"]');
         if (!running || !faces[id]) { if (span) span.remove(); return; }
         if (span) return;

@@ -160,6 +160,7 @@
         var st = ENDS[id] || (ENDS[id] = { seen: false, stamp: 0, text: '', until: 0 });
         var active = false;
         var timer = null;
+        var aliveTimer = null;
         var row = ANSWER['spirit/element/rowForm/script.js'].create(host, { icon: icon, button: idle, press: function () {
           if (active) return Promise.resolve(cancel()).then(function () { paint(); }, function () { flash('failed'); });
           return Promise.resolve(start()).then(null, function () { flash('failed'); });
@@ -171,8 +172,10 @@
         function flash(text) { st.text = text; st.until = Date.now() + 5000; row.span.textContent = text; arm(); }
         function paint() {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(id) : null;
-          var ended = !(jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(id) : j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1);
+          var left = jobsNow && typeof jobsNow.aliveFor === 'function' ? jobsNow.aliveFor(id) : 0;
+          var ended = !(left > 0);
           active = !ended;
+          if (active) { if (aliveTimer) clearTimeout(aliveTimer); aliveTimer = setTimeout(function () { aliveTimer = null; paint(); }, left + 50); }
           if (active) {
             st.seen = true;
             st.text = '';
