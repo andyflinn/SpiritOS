@@ -81,9 +81,9 @@
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(x.id) : null;
           var running = jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(x.id) : !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
           var eta = running && j.app && typeof j.app === 'object' && j.app.job ? j.app.job.eta : undefined;
-          if (typeof eta === 'number' && isFinite(eta) && eta >= 0) {
+          if (running) {
             if (!x.tile) x.tile = V.create(grid, { icon: '⏳', label: x.label });
-            var s = window.spirit.formatTime(eta);
+            var s = typeof eta === 'number' && isFinite(eta) && eta >= 0 ? window.spirit.formatTime(eta) : '–';
             if (x.last !== s) { x.last = s; x.tile.set(s); }
           } else if (x.tile) { x.tile.destroy(); x.tile = null; x.last = undefined; }
         });
