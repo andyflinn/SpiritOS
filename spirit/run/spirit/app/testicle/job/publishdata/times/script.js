@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const FILE = path.resolve(__dirname, '..', '..', '..', '..', '..', 'state', 'job', 'publishdata', 'times.json');
+const FILE = path.resolve(__dirname, '..', '..', '..', '..', '..', 'state', 'app', 'testicle', 'job', 'publishdata', 'data', 'times.json');
 
 function number(x) { return typeof x === 'number' && isFinite(x) && x >= 0; }
 
@@ -30,4 +30,8 @@ function perFile() {
   try { const saved = JSON.parse(fs.readFileSync(FILE, 'utf8')); return number(saved && saved.perFile) ? saved.perFile : 0; } catch (e) { return 0; }
 }
 
-module.exports = { write: write, read: read, perFile: perFile };
+function stored() {
+  try { const saved = JSON.parse(fs.readFileSync(FILE, 'utf8')); return saved && typeof saved === 'object' ? saved : null; } catch (e) { return null; }
+}
+
+module.exports = { write: write, read: read, perFile: perFile, stored: stored };

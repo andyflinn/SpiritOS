@@ -79,8 +79,17 @@ function rateOf(step, into, unitsDone) {
   if (step === 5 && STORED_PER_FILE > 0 && unitsDone < 20) return STORED_PER_FILE;
   return (step === 5 && loopFrom ? Date.now() - loopFrom : into) / unitsDone;
 }
+function saveSoFar(finished) {
+  const before = times.stored();
+  const steps = [];
+  for (let k = 1; k <= STEPS; k++) {
+    const measured = k <= finished && stamps[k] !== undefined && stamps[k + 1] !== undefined ? Math.max(0, stamps[k + 1] - stamps[k]) : undefined;
+    steps.push(measured !== undefined ? measured : (before && Array.isArray(before.steps) && before.steps.length === STEPS && typeof before.steps[k - 1] === 'number' ? before.steps[k - 1] : 0));
+  }
+  try { times.write({ ms: (before && before.ms) || Math.max(1, Date.now() - startedAt), steps: steps, perFile: (before && before.perFile) || 0 }); } catch (e) {  }
+}
 function tell(done, text, unitsDone, unitsTotal) {
-  if (stamps[done] === undefined) stamps[done] = Date.now();
+  if (stamps[done] === undefined) { stamps[done] = Date.now(); if (done > 1) saveSoFar(done - 1); }
   const J = spirit.requireScript('spirit/server/app/script.js').job;
   if (!J || typeof J.progress !== 'function') return Promise.resolve();
   const into = Date.now() - stamps[done];
