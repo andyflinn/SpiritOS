@@ -99,6 +99,8 @@ let job = null;
 let classifyMs = 0;
 let classifyNext = 0;
 let spentNow = 0;
+let recordedAt = 0;
+let periodAt = 0;
 let workPending = false;
 let ceilAt = -1;
 let ceilBase = 0;
@@ -1010,7 +1012,7 @@ function rawTtl() {
   const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   if (job && !job.classify) {
     const ms = (job.batch ? job.scripts : [job.script]).reduce(function (a, s) { return a + testsMs(s, job.suite, job.started || 0); }, 0);
-    if (ms > 0) { known = true; left += ms; spentNow = Math.min(ms, Date.now() - Math.max(job.started || 0, job.lastRecordAt || 0)); }
+    if (ms > 0) { known = true; left += ms; }
   }
   if (classifyMs > 0 && ((job && job.classify) || (auto && !held && Date.now() >= classifyAfter))) {
     const owed = scripts.unclassified().filter(function (r) { return there(r.name); }).length;
@@ -1034,6 +1036,8 @@ function ttlNow() {
 function ttlFigured() {
   const base = rawTtl();
   if (base === undefined) { ceilAt = -1; return base; }
+  if (ceilAt < 0) periodAt = Date.now();
+  spentNow = Math.min(base, Date.now() - Math.max(periodAt, recordedAt));
   const v = Math.max(0, base - spentNow);
   if (ceilAt >= 0 && v > ceilAt && base <= ceilBase + Math.max(250, ceilBase * 0.05)) { ceilBase = Math.min(ceilBase, base); return ceilAt; }
   ceilAt = v;
@@ -1277,7 +1281,7 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); job.last = { script: script, test: name, ok: a.verified === true }; told(); }
+  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));
