@@ -1214,6 +1214,31 @@ function sharedVerbsPart() {
     return !/(^|[\s{,])(request|reply)\s*:\s*\{/.test(text) && text.indexOf('spirit/server/app/verbs/script.js') !== -1;
   }, test.limit.quick);
 }
+function interfacePart() {
+  const walk = function (dir, out) {
+    fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
+      if (e.name === 'node_modules' || e.name === 'test' || e.name === 'state' || e.name.charAt(0) === '.') return;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full, out);
+      else if (e.name === 'script.js') out.push(full);
+    });
+    return out;
+  };
+  const servers = walk(path.join(RUN, 'spirit'), []).filter(function (f) { return f.indexOf('headLessChrome') === -1 && /\b(appServer|requireScript\('spirit\/server\/app\/script\.js'\))\.serve\(/.test(fs.readFileSync(f, 'utf8')); });
+  const exported = function (f) {
+    const text = fs.readFileSync(f, 'utf8');
+    const m = /\.serve\(\s*([^,)\s]+(?:\s*=)?)/.exec(text);
+    if (!m) return false;
+    if (/^module\.exports/.test(m[1])) return true;
+    return new RegExp('module\\.exports\\s*=\\s*' + m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(text);
+  };
+  test.run('the tree holds scripts that call appServer.serve, and a check that finds none is not a check', 0.2, function () {
+    return servers.length >= 8;
+  }, test.limit.quick);
+  test.run('every script that calls appServer.serve exports what it serves: serve is handed module.exports = the verbs, or the very object the file exports', 0.8, function () {
+    return (servers.length >= 8 && servers.every(exported)) || false;
+  }, test.limit.quick);
+}
 function cgiLeavesPart() {
   const { spawn } = require('child_process');
   const NAME_ = 'zzleaves';
@@ -1342,4 +1367,5 @@ if (CHILD) {
   stateCachePart();
   sharedVerbsPart();
   cgiLeavesPart();
+  interfacePart();
 }

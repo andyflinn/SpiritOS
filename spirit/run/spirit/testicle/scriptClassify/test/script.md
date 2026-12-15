@@ -46,3 +46,7 @@ Andy: *"you did not exclude them"*: 198 scripts had no exposed row, so publishda
 ## A digit in a folder name is a red, 0.9 (goal/G49.60)
 
 Andy: *"a digit in a function or folder name is 0.9"*, then, when base26 was hit: *"a function is allowed digits"*. So only a folder counts. The classifier reports a second test of its own for every script it loads: "no folder of its path is named with a digit", severity 0.9, verified when no folder of the script's path holds a digit, not verified otherwise. A member with a digit (`base64` planted) is no fault. The first test, "it loads, so it can be classified", stays one row at 0.8. Red until the classifier reports the test at all.
+
+## A server's served verbs are exposed (goal/G49.70)
+
+Andy: *"even servers expose functions, by implication the handlers of every verb they expose, and those had better correspond to the verb names in a predictable pattern"*. A planted server script gives appServer.serve the verbs `item.get` and `model.add`; exposed.set is told, once, the exact spirit paths `spirit.zzclassify.served.item.get` and `spirit.zzclassify.served.model.add`: the script's own path, then the verb name as written. The pattern is wsl's proposal; Andy decides it.

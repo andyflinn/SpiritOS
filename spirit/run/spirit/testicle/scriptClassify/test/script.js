@@ -24,6 +24,7 @@ const DIGIT = 'spirit/zzclassify/digitName.js';
 const CAMEL = 'spirit/zzclassify/camelName.js';
 const FOLDER = 'spirit/zzclassify/dir2/inner.js';
 const BUILT = 'spirit/zzclassify/builtName.js';
+const SERVED = 'spirit/zzclassify/served/script.js';
 const PLANTED = {};
 PLANTED[NODE] = "'use strict';\nconst os = require('os');\nmodule.exports = { cpus: os.cpus().length, pid: process.pid };\n";
 PLANTED[PAGE] = "'use strict';\nmodule.exports = { title: window.document.title };\n";
@@ -32,9 +33,10 @@ PLANTED[DIGIT] = "'use strict';\nmodule.exports = { base64: 1 };\n";
 PLANTED[FOLDER] = "'use strict';\nmodule.exports = { plain: 1 };\n";
 PLANTED[CAMEL] = "'use strict';\nmodule.exports = { camelCase: 1, UpperCase: 2 };\n";
 PLANTED[BUILT] = "'use strict';\nconst o = {};\n['al' + 'pha', 'be' + 'ta'].forEach(function (k) { o[k] = 1; });\nmodule.exports = o;\n";
+PLANTED[SERVED] = "'use strict';\nconst spirit = require('../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ 'item.get': { handler: function () { return {}; } }, 'model.add': { handler: function () { return {}; } } });\n";
 PLANTED[NEVER] = "'use strict';\nmodule.exports = { unused: 1 };\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
-const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT];
+const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT, SERVED];
 const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
@@ -139,6 +141,12 @@ test.run('the node script\'s members, cpus and pid, are handed to testicle by ex
   const e = exposedOf(NODE);
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
   return (!!list && JSON.stringify(list) === JSON.stringify(['spirit.zzclassify.nodeside.cpus', 'spirit.zzclassify.nodeside.pid'])) || false;
+}, test.limit.quick);
+
+test.run('a server script that gives appServer.serve the verbs item.get and model.add has them handed by exposed.set as the exact spirit paths spirit.zzclassify.served.item.get and spirit.zzclassify.served.model.add: its path, then the verb name as it is written', 0.8, function () {
+  const e = exposedOf(SERVED);
+  const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
+  return (!!list && JSON.stringify(list) === JSON.stringify(['spirit.zzclassify.served.item.get', 'spirit.zzclassify.served.model.add'])) || false;
 }, test.limit.quick);
 
 test.run('exposed.set is told the script as it was loaded: its name, the hash the node named for that file, and its size in bytes', 0.8, function () {
