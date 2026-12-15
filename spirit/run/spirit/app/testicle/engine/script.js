@@ -100,6 +100,7 @@ let classifyMs = 0;
 let classifyNext = 0;
 let spentNow = 0;
 let recordedAt = 0;
+let periodMs = 0;
 let periodAt = 0;
 let workPending = false;
 let ceilAt = -1;
@@ -1036,9 +1037,11 @@ function ttlNow() {
 function ttlFigured() {
   const base = rawTtl();
   if (base === undefined) { ceilAt = -1; return base; }
-  if (ceilAt < 0) periodAt = Date.now();
-  spentNow = Math.min(base, Date.now() - Math.max(periodAt, recordedAt));
-  const v = Math.max(0, base - spentNow);
+  if (ceilAt < 0) { periodAt = Date.now(); periodMs = 0; }
+  const took = Date.now() - periodAt;
+  const ratio = periodMs >= 2000 && took >= 2000 ? Math.max(0.5, Math.min(30, took / periodMs)) : 1;
+  spentNow = Math.min(base, Math.max(0, Date.now() - recordedAt) * (periodMs >= 2000 ? 0 : 1));
+  const v = Math.max(0, Math.floor(base * ratio) - spentNow);
   if (ceilAt >= 0 && v > ceilAt && base <= ceilBase + Math.max(250, ceilBase * 0.05)) { ceilBase = Math.min(ceilBase, base); return ceilAt; }
   ceilAt = v;
   ceilBase = base;
@@ -1281,7 +1284,7 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; told(); }
+  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; periodMs += Number(a.ms) || 0; job.last = { script: script, test: name, ok: a.verified === true }; told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));
