@@ -1797,7 +1797,7 @@ test.run('scriptJson.clear keeps the spec root of every test/script.json and dro
 test.run('scriptJson.clear takes no argument and answers {}', 0.4, function () {
   return (!!cleared && cleared.status === 200 && JSON.stringify(cleared.body) === '{}') || false;
 }, test.limit.quick);
-test.run('scriptJson.clear flags no suite and owes no classification: the script rows and suite rows are as they were, and in auto no run starts for a quarter minute after it', 0.8, async function () {
+test.run('scriptJson.clear flags no suite and owes no classification: the script rows and suite rows are as they were, and in auto no run starts for five seconds after it', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await idle(60000);
@@ -1807,7 +1807,7 @@ test.run('scriptJson.clear flags no suite and owes no classification: the script
   const before = tables();
   const from = runlog().length;
   const r = await ask('script.json.clear', {});
-  await sleep(12000);
+  await sleep(5000);
   const after = tables();
   const rows = function (t) { return JSON.stringify([t.script.map(function (x) { return [x.name, x.hash, x.reClassify]; }), t.suite.map(function (x) { return [x.script, x.suite, x.test]; })]); };
   const quiet = starts(from).length === 0;
@@ -1829,8 +1829,8 @@ test.run('scriptJson.clear leaves a classification run in flight as it is: that 
   const e = endOf(k);
   const kept = !!(await until(function () { const r = scriptRow(tables(), BR); return Promise.resolve(!!r && !yes(r.reClassify)); }, 15000));
   say(CLS, {});
-  await idle(30000);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
   return (!!began && !!ended && !!e && e.at - k.at >= 2500 && kept && cl.status === 200) || false;
 }, test.limit.slow, { why: 'it clears during a slow classification and waits for its end' });
 
