@@ -414,7 +414,7 @@ async function main() {
   await step(4, 'measuring on lab nodes');
   if (!(wasInteractive && owed === 0)) {
     await ask('testicle.preferences', { preferences: { interactive: true } });
-    await step(4, 'measuring on lab nodes: testicle set to interactive; waiting for its run in progress to end (ten minutes at most)');
+    await step(4, 'waiting for testicle\'s run to end');
     const until = Date.now() + TESTICLE_IDLE_MS;
     const from = Date.now();
     let told = from;
