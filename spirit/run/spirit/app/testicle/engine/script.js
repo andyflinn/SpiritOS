@@ -871,6 +871,7 @@ function told() {
     busyTold = b;
     runningTold = r;
     appServer.publish({ testicle: { busy: b, running: r, ttl: ttlNow() } });
+    tellTtl();
   }
   toldOwed();
 }
@@ -974,12 +975,13 @@ const runAllKept = runAllResults.open(path.join(STATE, 'runAllResults.json'));
 let runAllNow = null;
 const CLASSIFY_MS_FILE = path.join(STATE, 'classifyMs.json');
 let classifyMs = 0;
+let classifyNext = 0;
 try { classifyMs = Number(JSON.parse(fs.readFileSync(CLASSIFY_MS_FILE, 'utf8')).ms) || 0; } catch (e) { classifyMs = 0; }
 function learnClassify(j) {
   if (!j.classify || !(j.done > 1) || !j.firstAt) return;
   const per = Math.round((Number(j.lastAt) - Number(j.firstAt)) / (j.done - 1));
   if (!(per > 0)) return;
-  classifyMs = per;
+  classifyNext = per;
   try { fs.writeFileSync(CLASSIFY_MS_FILE, JSON.stringify({ ms: per })); } catch (e) { logError('classifyMs', e); }
 }
 function testsMs(script, suite, since) {
@@ -998,9 +1000,9 @@ function ttlNow() {
     const ms = (job.batch ? job.scripts : [job.script]).reduce(function (a, s) { return a + testsMs(s, job.suite, job.started || 0); }, 0);
     if (ms > 0) { known = true; left += ms; }
   }
-  if (classifyMs > 0) {
-    if (job && job.classify) { known = true; left += Math.max(0, job.scripts.length - (job.done || 0)) * classifyMs; }
-    else if (auto && !held) { const owed = scripts.owed(); if (owed > 0) { known = true; left += owed * classifyMs; } }
+  if (classifyMs > 0 && ((job && job.classify) || (auto && !held && Date.now() >= classifyAfter))) {
+    const owed = scripts.unclassified().filter(function (r) { return there(r.name); }).length;
+    if (owed > 0) { known = true; left += owed * classifyMs; }
   }
   if (!held) {
     let queued = 0;
@@ -1013,6 +1015,7 @@ function ttlNow() {
 let ttlTold = 0;
 function tellTtl() {
   const v = ttlNow();
+  if (v === undefined && classifyNext > 0) classifyMs = classifyNext;
   if (v === undefined) { if (ttlTold) { ttlTold = 0; appServer.publish({ testicle: { ttl: 0 } }); } return; }
   ttlTold = v || 1;
   appServer.publish({ testicle: { ttl: v } });
