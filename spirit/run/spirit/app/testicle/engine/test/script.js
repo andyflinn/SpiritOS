@@ -718,18 +718,25 @@ const ttlsIn = function (text) {
   return out;
 };
 let unclassified = false;
+const BLOCKED = { idleAfterMs: -1, endsAll: false };
 test.run('a script the classifier cannot classify is red on "it loads, so it can be classified", and its own test does not run', 0.8, async function () {
   if (!hung) return false;
   say(CLS, { unclassifyable: [BR] });
   const from = runlog().length;
   touch(BR);
   const red = await until(function () { const c = current(tables(), BR, CLS, CLASSIFYABLE); return Promise.resolve(!!c && !yes(c.verified)); }, 15000);
-  await idle(15000);
+  const lastEnd = function () { const l = runlog().slice(from).filter(function (x) { return x.ev === 'end'; }); return l.length ? l[l.length - 1].at : 0; };
+  const settled = await until(function () { return notBusy(); }, 15000);
+  BLOCKED.idleAfterMs = settled ? Date.now() - lastEnd() : -1;
+  BLOCKED.endsAll = runlog().slice(from).filter(function (x) { return x.ev === 'start'; }).every(function (x) { return !!endOf(x); });
   const ran = starts(from).some(function (l) { return l.suite === BRS; });
   say(CLS, {});
   unclassified = !!red && !ran;
   return unclassified || false;
 }, test.limit.long, { why: 'it waits for a classifying run' });
+test.run('a suite that cannot run, its script unclassifiable, is no work: testicle is idle within three seconds of its last run ending', 0.8, function () {
+  return (unclassified && BLOCKED.endsAll && BLOCKED.idleAfterMs >= 0 && BLOCKED.idleAfterMs <= 3000) || false;
+}, test.limit.quick);
 
 test.run('when the classifier changes, every fake is classified again, browser too, which failed and did not change: now green', 0.8, async function () {
   if (!unclassified) return false;
