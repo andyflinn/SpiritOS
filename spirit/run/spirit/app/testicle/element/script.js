@@ -173,10 +173,10 @@
         function paint() {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(id) : null;
           var left = jobsNow && typeof jobsNow.aliveFor === 'function' ? jobsNow.aliveFor(id) : 0;
-          var ended = !(left > 0);
-          active = !ended;
+          active = left > 0;
           if (active) { if (aliveTimer) clearTimeout(aliveTimer); aliveTimer = setTimeout(function () { aliveTimer = null; paint(); }, left + 50); }
-          if (active) {
+          var works = !!jobsNow && typeof jobsNow.running === 'function' && jobsNow.running(id);
+          if (works) {
             st.seen = true;
             st.text = '';
             st.until = 0;
@@ -189,7 +189,7 @@
             st.until = Date.now() + 5000;
             arm();
           }
-          if (!active) {
+          if (!works) {
             var showing = st.text && Date.now() < st.until;
             row.span.textContent = showing ? st.text : '';
             if (showing && !timer) arm();
