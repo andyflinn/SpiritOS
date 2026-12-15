@@ -37,10 +37,12 @@ const head = function (paths) {
     "log('start', { alive: alive() });\ntest.after(function () { log('end'); });\n" +
     "function body(t) { return function () { if (t.outcome === 'throw') throw new Error('zz thrown, as a divide by zero would'); if (t.outcome === 'hang') return new Promise(function () {}); if (t.outcome === 'slow') return new Promise(function (r) { setTimeout(function () { r(true); }, t.ms || 300); }); return t.outcome !== 'red'; }; }\n";
 };
+const FAMILY_CHILD = "const c = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 60000)'], { detached: true, stdio: 'ignore' }); c.unref(); console.log(c.pid);";
 const OWN_FAKE = function (paths, name) {
   return head(paths) +
     "if (C.crash) process.exit(1);\n" +
     "if (C.orphan) { const k = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 30000)'], { detached: true, stdio: 'ignore' }); k.unref(); log('orphan', { orphan: k.pid }); }\n" +
+    "if (C.family) { const k = require('child_process').spawn(process.execPath, ['-e', " + JSON.stringify(FAMILY_CHILD) + "], { stdio: ['ignore', 'pipe', 'ignore'] }); k.stdout.on('data', function (d) { log('family', { family: Number(String(d).trim()) }); }); }\n" +
     "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
     "if (C.deep) fs.writeFileSync(require('path').join(process.cwd(), 'spirit', 'zzDeep.js'), 'left by a test\\n');\n" +
     "if (C.stray) require(" + JSON.stringify(paths.temp) + ").tempFolder(ME.replace(/\\.js$/, '') + '/kept');\n" +
@@ -1524,6 +1526,26 @@ test.run('after that cancel the suites the Run All had marked and not run stay m
   const busy = await ask('busy', {});
   return (kept && /false/.test(String(busy.text))) || false;
 }, test.limit.quick);
+test.run('a suite stopped by run.all.cancel leaves none of its family standing: the process its own child started, after that child ended, is ended too', 0.9, async function () {
+  if (!up()) return false;
+  say(NONES, { tests: [{ title: 'none is quick', outcome: 'green' }] });
+  say(BRS, { tests: [{ title: 'browser is quick', outcome: 'green' }] });
+  say(NDS, { family: true, tests: [{ title: 'node is slow now', outcome: 'slow', ms: 25000 }] });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  const from = runlog().length;
+  await ask('run.all', {});
+  const on = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NDS; })); }, 40000);
+  const fam = await until(function () { return Promise.resolve(runlog().slice(from).some(function (l) { return l.ev === 'family' && l.family > 0; })); }, 10000);
+  const pid = fam ? runlog().slice(from).filter(function (l) { return l.ev === 'family'; })[0].family : 0;
+  const stood = !!pid && isPidAlive(pid);
+  await ask('run.all.cancel', {});
+  const gone = !!pid && !!(await until(function () { return Promise.resolve(!isPidAlive(pid)); }, 12000));
+  if (pid && isPidAlive(pid)) { try { process.kill(pid, 'SIGKILL'); } catch (e) {  } }
+  say(NDS, {});
+  await idle(30000);
+  return (!!on && !!fam && stood && gone) || false;
+}, test.limit.long, { why: 'it stops a suite whose child started a process and ended, and waits to see that process gone' });
 test.run('in auto, run.all.cancel drops the forced queue and testicle goes on in its own cycle: the marked suites still run', 0.9, async function () {
   if (!up()) return false;
   CANCEL.a = await cancelSetup('auto');
@@ -1622,6 +1644,23 @@ test.run('in auto busy is one flag: with two suites flagged it is heard true fro
   const lastTrue = tail.lastIndexOf(true);
   return (lastTrue < tail.length - 1 && tail.slice(0, lastTrue + 1).every(function (x) { return x; }) && !tail[tail.length - 1]) || false;
 }, test.limit.long, { why: 'it changes two scripts in auto and reads the busy flags of testicle\'s stream until it is idle again' });
+test.run('in auto while testicle is busy no message of the stream carries a ttl of 0, and every message carries busy, running, ttl, owed, reds and blues', 0.9, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: false } });
+  await idle(30000);
+  const heard = listen();
+  await sleep(500);
+  touch(NONE);
+  touch(BR);
+  await sleep(12000);
+  heard.stop();
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  const parts = heard.text.split('"testicle":{').slice(1).filter(function (x) { return /^"(busy|running|ttl)"/.test(x); });
+  const busy = parts.filter(function (x) { return /"busy":true/.test(x); });
+  const whole = parts.every(function (x) { return ['"busy"', '"running"', '"ttl"', '"owed"', '"reds"', '"blues"'].every(function (f) { return x.indexOf(f) !== -1; }); });
+  const zero = busy.filter(function (x) { return /"ttl":0[,}]/.test(x); });
+  return (busy.length >= 1 && whole && zero.length === 0) || false;
+}, test.limit.slow, { why: 'it changes two scripts in auto, listens for twelve seconds and reads every status message of the stream' });
 test.run('the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not counted', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
