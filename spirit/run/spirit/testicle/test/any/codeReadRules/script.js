@@ -10,7 +10,7 @@ function appliesTo(scriptPath) {
 }
 
 function codeOf(text) {
-  return String(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
+  return String(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1').replace(/(\bbasename\s*\([^()]*?),\s*(['"`])\.js\2\s*\)/g, '$1)');
 }
 function firstArgument(code, i) {
   let depth = 0;

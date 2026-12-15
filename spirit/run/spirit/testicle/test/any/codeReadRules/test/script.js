@@ -23,6 +23,7 @@ const LOADFILE = plant('spirit/zz/loadFile/script.js', "'use strict';\nmodule.ex
 const LOADING = plant('spirit/zz/loading/script.js', HEAD + "module.exports = { code: function () { return require('../other/script.js'); }, again: function (S) { return S.requireScript(" + "'spirit/zz/other/script.js'" + "); } };\n");
 const SERVING = plant('spirit/zz/serving/script.js', HEAD + "module.exports = { serve: function (res) { res.sendFile(path.join(__dirname, '..', 'other', 'script.js')); } };\n");
 const DATA = plant('spirit/zz/data/script.js', HEAD + "module.exports = { rows: function () { return fs.readFileSync(path.join(__dirname, 'rows.json'), 'utf8') + fs.readFileSync(path.join(__dirname, 'script.md'), 'utf8'); } };\n");
+const NAMED_DATA = plant('spirit/zz/namedData/script.js', HEAD + "module.exports = { spec: function (script) { return fs.readFileSync(path.join(path.dirname(script), 'test', path.posix.basename(script, '.js') + '.md'), 'utf8'); } };\n");
 const COMMENT = plant('spirit/zz/comment/script.js', HEAD + "// it once did fs.readFileSync('spirit/zz/other/script.js', 'utf8'); it does not now\nmodule.exports = {};\n");
 const OTHER = plant('spirit/zz/other/script.js', "'use strict';\nmodule.exports = {};\n");
 const A_TEST = plant('spirit/zz/literal/test/script.js', HEAD + "module.exports = { code: function () { return fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8'); } };\n");
@@ -65,6 +66,7 @@ test.run('a script that asks loadFile for an app\'s cgi script (the line 84 of m
 test.run('a script that loads another (require, requireScript) is green: loading stays', 0.4, async function () { return (await verdict(LOADING)) === true; }, test.limit.quick);
 test.run('a script that serves a script file is green: serving stays', 0.4, async function () { return (await verdict(SERVING)) === true; }, test.limit.quick);
 test.run('a script that reads a json or a markdown file is green: what is no code', 0.4, async function () { return (await verdict(DATA)) === true; }, test.limit.quick);
+test.run('a script that reads the markdown named after a script (basename(script, ".js") + ".md") is green: the .js it strips is no file it reads', 0.4, async function () { return (await verdict(NAMED_DATA)) === true; }, test.limit.quick);
 test.run('a script whose comment names a read, and nothing else does, is green', 0.4, async function () { return (await verdict(COMMENT)) === true; }, test.limit.quick);
 test.run('a test script that reads code is green: tests are not production', 0.4, async function () { return (await verdict(A_TEST)) === true; }, test.limit.quick);
 test.run('a script that reads nothing is green, the one it might read too', 0.4, async function () { return (await verdict(OTHER)) === true; }, test.limit.quick);

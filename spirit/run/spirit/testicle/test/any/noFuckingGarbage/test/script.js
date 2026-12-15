@@ -17,6 +17,8 @@ plant('spirit/zz/script.js', "'use strict';\nmodule.exports = {};\n");
 plant('spirit/zz/test/script.md', '# zz\n');
 const KEEPS = plant('spirit/zz/test/script.js', "'use strict';\n");
 const BREAKS = plant('spirit/zz/test/orphan.js', "'use strict';\n");
+const RECORD = plant('spirit/zz/test/script.json', '{}\n');
+const LOST_RECORD = plant('spirit/zz/test/orphan2.json', '{}\n');
 const LAID = plant('spirit/zz/test/zz-laid.html', '<div></div>\n');
 const STRAY = plant('spirit/zz/test/nothing-laid.html', '<div></div>\n');
 
@@ -41,6 +43,12 @@ test.run('a planted test of the module beside its folder, its spec with it, keep
 }, test.limit.quick);
 test.run('a planted test named after no module is red', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
+}, test.limit.quick);
+test.run('the record testicle keeps beside a test (test/script.json beside test/script.js) keeps the rule', 0.4, async function () {
+  return (await verdict(RECORD, RULE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a json in a test folder beside no test of its name is red', 0.4, async function () {
+  return (await verdict(LOST_RECORD, RULE_TITLE)) === false;
 }, test.limit.quick);
 test.run('a laid page named after the folder of a script.js module keeps the rule', 0.4, async function () {
   return (await verdict(LAID, RULE_TITLE)) === true;

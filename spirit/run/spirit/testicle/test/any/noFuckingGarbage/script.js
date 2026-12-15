@@ -36,6 +36,8 @@ function garbage(rel) {
   const twin = m ? rel.slice(0, -m[2].length) + (m[2] === 'js' ? 'md' : 'js') : '';
   const named = stem.indexOf('-') > 0 ? stem.slice(0, stem.indexOf('-')) : '';
   if (SPIRIT_TEST_KEEPS.indexOf(rel) !== -1) return false;
+  const record = file.match(/^(.+)\.json$/);
+  if (record) return !exists(rel.slice(0, at) + 'test/' + record[1] + '.js');
   if (/(^|\/)test$/.test(dir)) {
     if (!m) return true;
     if (!exists(dir + '/' + stem + '.js') && named && exists(dir + '/' + named + '.js')) return true;
