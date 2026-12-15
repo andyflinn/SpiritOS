@@ -109,6 +109,8 @@ function scratchRoot(port) {
   return root;
 }
 const OBSERVE = `
+const P0 = process.ppid;
+setInterval(function () { if (process.ppid !== P0) process.exit(1); }, 500).unref();
 const s = require(process.argv[2] + '/spirit/script.js');
 const out = {};
 out.facts = s.nodeFacts;
@@ -237,11 +239,17 @@ function observe(root, mode, port) {
       { cwd: root, env: Object.assign({}, process.env, { SPIRIT_JOB_ID: 'spirit.app.zzjob' }) });
     let said = '';
     let errs = false;
+    observers.push(kid);
+    const late = setTimeout(function () { try { kid.kill('SIGKILL'); } catch (e) {  } }, OBSERVE_MS);
     kid.stdout.on('data', function (c) { said += c; });
     kid.stderr.on('data', function (c) { if (String(c) !== '') errs = true; });
-    kid.on('close', function () { try { resolve(JSON.parse(said)); } catch (e) { resolve({ threw: said !== '' || errs }); } });
+    kid.on('close', function () { clearTimeout(late); try { resolve(JSON.parse(said)); } catch (e) { resolve({ threw: said !== '' || errs }); } });
   });
 }
+const OBSERVE_MS = 20000;
+const observers = [];
+test.after(function () { observers.forEach(function (k) { try { if (k.exitCode === null) k.kill('SIGKILL'); } catch (e) {  } }); });
+process.on('exit', function () { observers.forEach(function (k) { try { if (k.exitCode === null) k.kill('SIGKILL'); } catch (e) {  } }); });
 
 const PLANTED = { 'spirit/zzdemo/script.js': DEMO, 'spirit/zzdemo/client/script.js': DEMO_CLIENT, 'spirit/app/zzApp/script.js': DEMO, 'spirit/app/zzApp/client/script.js': DEMO_CLIENT };
 function page(served) {
