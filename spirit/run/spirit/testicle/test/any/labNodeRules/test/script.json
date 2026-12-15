@@ -16,6 +16,7 @@
       "spirit/element/testicleWords/script.js",
       "spirit/fs/fileSystem/script.js",
       "spirit/job/processJob/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/script.js",
@@ -30,6 +31,7 @@
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
       "spirit/type/string/word/script.js"
     ],
@@ -467,13 +469,48 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

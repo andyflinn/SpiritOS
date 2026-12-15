@@ -5,34 +5,90 @@
       "hash": "9f1b6c10228813c405b9926e64cf5ecdcd01793a91598468c8c9b855f391ecfc",
       "size": 790
     },
-    "reds": 1,
+    "reds": 2,
     "browser": true,
     "node": true,
-    "exposed": [],
+    "exposed": [
+      "spirit.app.testicle.busy",
+      "spirit.app.testicle.client",
+      "spirit.app.testicle.debug",
+      "spirit.app.testicle.exposed.get",
+      "spirit.app.testicle.exposed.set",
+      "spirit.app.testicle.exposedGet",
+      "spirit.app.testicle.exposedSet",
+      "spirit.app.testicle.lab.give",
+      "spirit.app.testicle.lab.hand",
+      "spirit.app.testicle.lab.restart",
+      "spirit.app.testicle.labGive",
+      "spirit.app.testicle.labHand",
+      "spirit.app.testicle.labRestart",
+      "spirit.app.testicle.listener",
+      "spirit.app.testicle.preferences",
+      "spirit.app.testicle.red",
+      "spirit.app.testicle.remote",
+      "spirit.app.testicle.replies",
+      "spirit.app.testicle.run",
+      "spirit.app.testicle.run.all",
+      "spirit.app.testicle.run.all.cancel",
+      "spirit.app.testicle.run.limit.get",
+      "spirit.app.testicle.run.limit.set",
+      "spirit.app.testicle.runAll",
+      "spirit.app.testicle.runAllCancel",
+      "spirit.app.testicle.runLimitGet",
+      "spirit.app.testicle.runLimitSet",
+      "spirit.app.testicle.script.get",
+      "spirit.app.testicle.script.json.clear",
+      "spirit.app.testicle.script.search",
+      "spirit.app.testicle.script.set",
+      "spirit.app.testicle.scriptGet",
+      "spirit.app.testicle.scriptJsonClear",
+      "spirit.app.testicle.scriptSearch",
+      "spirit.app.testicle.scriptSet",
+      "spirit.app.testicle.subscribe",
+      "spirit.app.testicle.suite.search",
+      "spirit.app.testicle.suite.set",
+      "spirit.app.testicle.suiteSearch",
+      "spirit.app.testicle.suiteSet",
+      "spirit.app.testicle.testicle.hold",
+      "spirit.app.testicle.testicle.rename",
+      "spirit.app.testicle.testicle.result",
+      "spirit.app.testicle.testicle.search",
+      "spirit.app.testicle.testicle.time.limit",
+      "spirit.app.testicle.testicleHold",
+      "spirit.app.testicle.testicleRename",
+      "spirit.app.testicle.testicleResult",
+      "spirit.app.testicle.testicleSearch",
+      "spirit.app.testicle.testicleTimeLimit",
+      "spirit.app.testicle.unsubscribe",
+      "spirit.app.testicle.verb",
+      "spirit.app.testicle.verbs"
+    ],
     "requires": [
       "spirit/app/testicle/client/script.js",
       "spirit/element/testicleWords/script.js",
-      "spirit/server/app/verbs/script.js"
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
     ],
     "requiredBy": [
       "spirit/app/agent/element/script.js",
-      "spirit/app/agent/engine/script.js",
-      "spirit/app/agent/server/script.js",
       "spirit/app/chat/element/contactLabel/script.js",
       "spirit/app/chat/element/script.js",
-      "spirit/app/chat/engine/script.js",
-      "spirit/app/chat/server/script.js",
       "spirit/app/contact/element/script.js",
       "spirit/app/desk/element/desk/script.js",
       "spirit/app/desk/element/deskDetails/script.js",
       "spirit/app/desk/element/script.js",
-      "spirit/app/desk/engine/script.js",
-      "spirit/app/desk/server/script.js",
       "spirit/app/file/element/script.js",
       "spirit/app/grants/element/script.js",
-      "spirit/app/icons/cgi/script.js",
       "spirit/app/icons/element/script.js",
-      "spirit/app/icons/engine/script.js",
       "spirit/app/info/element/script.js",
       "spirit/app/introSpector/element/script.js",
       "spirit/app/job/element/script.js",
@@ -40,15 +96,10 @@
       "spirit/app/media/element/script.js",
       "spirit/app/monitor/element/script.js",
       "spirit/app/provider/element/script.js",
-      "spirit/app/pullOrigin/cgi/script.js",
-      "spirit/app/pushOrigin/cgi/script.js",
       "spirit/app/starter/element/script.js",
-      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
       "spirit/app/testicle/cognitive/job/gaps/element/script.js",
       "spirit/app/testicle/element/script.js",
-      "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/job/analyze/script.js",
-      "spirit/app/testicle/server/script.js",
       "spirit/app/text/element/script.js",
       "spirit/element/appInstaller/script.js",
       "spirit/element/bundleEditor/script.js",
@@ -61,6 +112,7 @@
       "spirit/element/inviteForm/script.js",
       "spirit/element/joinForm/script.js",
       "spirit/element/joinList/script.js",
+      "spirit/element/mdViewer/script.js",
       "spirit/element/monitor/job/connections/script.js",
       "spirit/element/monitor/job/cpu/script.js",
       "spirit/element/monitor/job/delay/script.js",
@@ -142,6 +194,7 @@
       "spirit/element/table/persona/row/script.js",
       "spirit/element/table/row/script.js",
       "spirit/element/testicleSetting/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/element/workBench/script.js",
       "spirit/server/script.js",
       "spirit/shell/boot/script.js",
@@ -674,19 +727,9 @@
             "severity": 0.5
           },
           {
-            "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "its code names no old search part name",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "a test with no time limit, or a number of its own, is found",
@@ -699,27 +742,12 @@
             "severity": 0.5
           },
           {
-            "title": "no script names the migration of times, its helper of old texts, or its copy",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "there are production scripts to judge",
             "green": true,
             "severity": 0.2
           },
           {
             "title": "it names neither spirit/run/process nor run://process, in code or comment",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its code reaches no element through spirit.elements",
             "green": true,
             "severity": 0.4
           },
@@ -734,16 +762,6 @@
             "severity": 0.4
           },
           {
-            "title": "every file in a test folder matches a production file: none is garbage",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "commas inside a body or a regular expression do not split its arguments",
             "green": true,
             "severity": 0.2
@@ -752,11 +770,6 @@
             "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "it finds every test of a planted suite, and none in a comment",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
@@ -770,11 +783,6 @@
           },
           {
             "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
             "green": true,
             "severity": 0.4
           },
@@ -804,34 +812,9 @@
             "severity": 0.4
           },
           {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no suite keeps an old way of saying a check",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no column list types a time as text",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no folder on its path is named by an old part name",
             "green": true,
             "severity": 0.6
-          },
-          {
-            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "'use strict' heads it",
@@ -839,22 +822,7 @@
             "severity": 0.2
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every test gives its severity, a number from 0.0 to 1.0",
             "green": true,
             "severity": 0.2
           },
@@ -869,29 +837,9 @@
             "severity": 0.4
           },
           {
-            "title": "its file is not one of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its first plain require is the spirit object, spirit/script.js",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "the module handed has test files of its own, and they are read",
@@ -900,11 +848,6 @@
           },
           {
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
             "green": true,
             "severity": 0.4
           },
@@ -919,22 +862,7 @@
             "severity": 0.2
           },
           {
-            "title": "no comment in the script",
-            "green": true,
-            "severity": 0.5
-          },
-          {
             "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no suite says one title twice",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the job branch, spirit/job/, holds api.js and data.js",
             "green": true,
             "severity": 0.4
           },
@@ -949,22 +877,12 @@
             "severity": 0.2
           },
           {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a product script is called <name>/script.js",
             "green": true,
             "severity": 0.81
           },
           {
             "title": "every title is one plain string, nothing built into it",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a quoted string and a plain template are plain titles",
             "green": true,
             "severity": 0.2
           },
@@ -995,26 +913,6 @@
           },
           {
             "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no check that loads a Chrome page has the quick limit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a title said twice in one suite is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a severity that is no number from 0.0 to 1.0 is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
             "green": true,
             "severity": 0.2
           },
@@ -1054,22 +952,12 @@
             "severity": 0.4
           },
           {
-            "title": "every suite says its tests through test.run",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
             "green": true,
             "severity": 0.4
           },
           {
             "title": "the app's manifest is there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
             "green": true,
             "severity": 0.4
           },
@@ -1099,17 +987,7 @@
             "severity": 0.4
           },
           {
-            "title": "it names no spirit/run/node_modules",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the job branch's face is spirit/app/job/",
             "green": true,
             "severity": 0.4
           },
@@ -1134,21 +1012,221 @@
             "severity": 0.5
           },
           {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared helper hands out no iso: no time is made text through it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch, spirit/job/, holds api.js and data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its first plain require is the spirit object, spirit/script.js",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "no file or folder is named jobs or events",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it leaves nothing new in the run folder",
+            "title": "every hash member of a type is typed spirit.type.string.hex",
             "green": true,
-            "severity": 0.7
+            "severity": 0.5
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the job branch's face is spirit/app/job/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

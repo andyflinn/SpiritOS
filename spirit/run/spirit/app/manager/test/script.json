@@ -5,7 +5,7 @@
       "hash": "014fd8d526ee2a6d9f22680f95bcaba32263253a7893218dcdf98e8496f6087f",
       "size": 6090
     },
-    "reds": 3,
+    "reds": 4,
     "browser": false,
     "node": true,
     "exposed": [
@@ -14,8 +14,17 @@
     "requires": [
       "spirit/app/client/script.js",
       "spirit/app/script.js",
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
       "spirit/search/object/script.js",
-      "spirit/search/string/script.js"
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
     ],
     "requiredBy": [],
     "testFile": {
@@ -672,11 +681,6 @@
             "severity": 0.2
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "its code names none of the three old probability files",
             "green": true,
             "severity": 0.4
@@ -1075,13 +1079,43 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

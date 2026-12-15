@@ -2,33 +2,55 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/script.js",
-      "hash": "127cb1b17c0ecdc7828e724adc59bf955b81435255787728ed4f48ab5f0f35c6",
-      "size": 73002
+      "hash": "683834ba2d6bb025b6a092e65aeeb4cb45586b07aaf4b94adb290118ae6b8025",
+      "size": 73062
     },
     "reds": 4,
     "browser": true,
     "node": true,
-    "exposed": [],
-    "requires": [],
+    "exposed": [
+      "spirit.branch",
+      "spirit.card",
+      "spirit.debug",
+      "spirit.listener",
+      "spirit.publish",
+      "spirit.remote",
+      "spirit.replies",
+      "spirit.rotate.cipher",
+      "spirit.rotateCipher",
+      "spirit.set.description",
+      "spirit.set.name",
+      "spirit.setDescription",
+      "spirit.setName",
+      "spirit.subscribe",
+      "spirit.unsubscribe",
+      "spirit.verb",
+      "spirit.verbs"
+    ],
+    "requires": [
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
+    ],
     "requiredBy": [
       "spirit/app/agent/element/script.js",
-      "spirit/app/agent/engine/script.js",
-      "spirit/app/agent/server/script.js",
       "spirit/app/chat/element/contactLabel/script.js",
       "spirit/app/chat/element/script.js",
-      "spirit/app/chat/engine/script.js",
-      "spirit/app/chat/server/script.js",
       "spirit/app/contact/element/script.js",
       "spirit/app/desk/element/desk/script.js",
       "spirit/app/desk/element/deskDetails/script.js",
       "spirit/app/desk/element/script.js",
-      "spirit/app/desk/engine/script.js",
-      "spirit/app/desk/server/script.js",
       "spirit/app/file/element/script.js",
       "spirit/app/grants/element/script.js",
-      "spirit/app/icons/cgi/script.js",
       "spirit/app/icons/element/script.js",
-      "spirit/app/icons/engine/script.js",
       "spirit/app/info/element/script.js",
       "spirit/app/introSpector/element/script.js",
       "spirit/app/job/element/script.js",
@@ -36,15 +58,10 @@
       "spirit/app/media/element/script.js",
       "spirit/app/monitor/element/script.js",
       "spirit/app/provider/element/script.js",
-      "spirit/app/pullOrigin/cgi/script.js",
-      "spirit/app/pushOrigin/cgi/script.js",
       "spirit/app/starter/element/script.js",
-      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
       "spirit/app/testicle/cognitive/job/gaps/element/script.js",
       "spirit/app/testicle/element/script.js",
-      "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/job/analyze/script.js",
-      "spirit/app/testicle/server/script.js",
       "spirit/app/text/element/script.js",
       "spirit/element/appInstaller/script.js",
       "spirit/element/bundleEditor/script.js",
@@ -57,6 +74,7 @@
       "spirit/element/inviteForm/script.js",
       "spirit/element/joinForm/script.js",
       "spirit/element/joinList/script.js",
+      "spirit/element/mdViewer/script.js",
       "spirit/element/monitor/job/connections/script.js",
       "spirit/element/monitor/job/cpu/script.js",
       "spirit/element/monitor/job/delay/script.js",
@@ -138,6 +156,7 @@
       "spirit/element/table/persona/row/script.js",
       "spirit/element/table/row/script.js",
       "spirit/element/testicleSetting/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/element/workBench/script.js",
       "spirit/server/script.js",
       "spirit/shell/boot/script.js",
@@ -195,8 +214,8 @@
       "spirit/testicle/test/node/testicleCheckRules/script.js"
     ],
     "testFile": {
-      "hash": "b7fc556ad108e46ed0845f426faeb3b45887e62282b359d16e9d0602d5695214",
-      "size": 160867
+      "hash": "172311deeeb125d3badf4a271a4897fceb2f4b8a5955ca351bee71d6617b7dcd",
+      "size": 161951
     },
     "tests": [
       {
@@ -1894,8 +1913,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

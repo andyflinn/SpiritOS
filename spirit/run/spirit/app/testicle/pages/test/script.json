@@ -5,13 +5,25 @@
       "hash": "88ede085cafb5906b99e3bb17872ca74e1c2603540ed3d25af28ea5bebbc4b37",
       "size": 417
     },
-    "reds": 15,
+    "reds": 3,
     "browser": true,
     "node": true,
     "exposed": [
       "spirit.app.testicle.pages.url"
     ],
-    "requires": [],
+    "requires": [
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
+    ],
     "requiredBy": [],
     "testFile": {
       "hash": "0081d74ec5f9288f8dfb379a2b06e673b1a466ec113f1b4343dab0a9d1e8a7fb",
@@ -19,54 +31,64 @@
     },
     "tests": [
       {
-        "title": "spirit/app/testicle/pages/script.js exists and loads, handing out address, mountPage and handle",
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "spirit/app/testicle/pages/script.js exists and loads, handing out url and nothing of the old route",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "address reads /page/<module>/mount.html as that module, and refuses a path that climbs, is encoded, or has a part outside letter",
+        "title": "url gives the address of the mount page on a node's own port, the module in its query",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "handle forwards /lab/<slot>/spirit to the held slot's node: method, path and body as sent, status and body as answered",
+        "title": "url refuses, answering null, a module that climbs, is encoded, has a part outside letters, digits, underscore, dot and dash, is ",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "mountPage is the bare page of a module: a mount-box, the spirit script, the shell style, and the module file mounted once, as th",
+        "title": "the mount page is a plain file in testicle's pages folder, and the node serves it: its fileServable is true",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "handle answers the mount page of a module as 200 text/html, and a page address with no module file as 404",
+        "title": "the mount page holds a mount-box, the spirit script and the shell style, reads its module from its query, and names no module of",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "handle forwards nothing to a slot that is free, or not in the lab, and answers 404",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "handle answers only this machine: a request from another address, or carrying a forwarded header, is refused 403 and forwards no",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "an address that is neither a page nor a lab call is not handle's: it answers null, so the server goes on as for any other addres",
+        "title": "the mount page accepts only a spirit path of letters, digits, dot, dash, underscore and slash: it holds the test of it",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "the module names neither spirit/DEBUG nor the /DEBUG/ route",
+        "title": "the route /DEBUG/ is gone: the folder spirit/DEBUG does not exist, and the core server names no DEBUG script",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the module names neither spirit/DEBUG nor the /DEBUG/ route, and holds no handle, forward or hook of its own",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "it leaves nothing new in the run folder",
+        "title": "a held lab node serves the mount page itself, as 200 text/html, and answers /DEBUG/ with nothing",
         "green": true,
-        "severity": 0.7
+        "severity": 0.9
+      },
+      {
+        "title": "a page opened on a held lab node mounts the module of its query: the box reports mounted",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a page opened with a module that has no file reports failed, and so does one that climbs out of spirit/",
+        "green": true,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -76,61 +98,6 @@
       {
         "title": "it leaves no process behind",
         "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "spirit/app/testicle/pages/script.js exists and loads, handing out url and nothing of the old route",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "url gives the address of the mount page on a node's own port, the module in its query",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "url refuses, answering null, a module that climbs, is encoded, has a part outside letters, digits, underscore, dot and dash, is ",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the mount page is a plain file in testicle's pages folder, and the node serves it: its fileServable is true",
-        "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "the mount page holds a mount-box, the spirit script and the shell style, reads its module from its query, and names no module of",
-        "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "the route /DEBUG/ is gone: the folder spirit/DEBUG does not exist, and the core server names no DEBUG script",
-        "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "the mount page accepts only a spirit path of letters, digits, dot, dash, underscore and slash: it holds the test of it",
-        "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "the module names neither spirit/DEBUG nor the /DEBUG/ route, and holds no handle, forward or hook of its own",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "a held lab node serves the mount page itself, as 200 text/html, and answers /DEBUG/ with nothing",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "a page opened on a held lab node mounts the module of its query: the box reports mounted",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "a page opened with a module that has no file reports failed, and so does one that climbs out of spirit/",
-        "green": false,
         "severity": 0.7
       }
     ],
@@ -246,11 +213,6 @@
             "title": "a script reaches another only through what spirit.requireScript hands back",
             "green": true,
             "severity": 0.81
-          },
-          {
-            "title": "its first plain require is the spirit object, spirit/script.js",
-            "green": false,
-            "severity": 0.2
           },
           {
             "title": "every spirit.requireScript of a written path in it names a file that exists",
@@ -388,11 +350,6 @@
             "severity": 0.4
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
             "green": true,
             "severity": 0.4
@@ -426,11 +383,6 @@
             "title": "every title is one plain string, nothing built into it",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": false,
-            "severity": 0.4
           },
           {
             "title": "the job branch's face is spirit/app/job/",
@@ -471,11 +423,6 @@
             "title": "the module handed has test files of its own, and they are read",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "it requires spirit.js first",
-            "green": false,
-            "severity": 0.4
           },
           {
             "title": "toISOString and toUTCString stand only in the doc writers",
@@ -623,11 +570,6 @@
             "severity": 0.4
           },
           {
-            "title": "every file in a test folder matches a production file: none is garbage",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "its file is not one of the three old probability files",
             "green": true,
             "severity": 0.4
@@ -716,13 +658,73 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "its first plain require is the spirit object, spirit/script.js",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

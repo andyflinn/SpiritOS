@@ -2,45 +2,36 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/chat/engine/script.js",
-      "hash": "543ef8b1e23c483cc43cccacbe3ca626e6ace46b4e76724bedfa486dfe085c29",
-      "size": 14246
+      "hash": "42420ebaad7a606e86cc13e34bcc9e8fd92e5f0909e856fe728eae052bf6d4ae",
+      "size": 14263
     },
     "reds": 1,
     "browser": false,
     "node": true,
-    "exposed": [],
-    "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/relayAuth/script.js",
-      "spirit/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+    "exposed": [
+      "spirit.app.chat.engine.chat.read",
+      "spirit.app.chat.engine.chat.search",
+      "spirit.app.chat.engine.chats.search",
+      "spirit.app.chat.engine.line.receive",
+      "spirit.app.chat.engine.line.write"
     ],
-    "requiredBy": [],
+    "requires": [
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/peer/packet/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
+    ],
+    "requiredBy": [
+      "spirit/app/chat/server/script.js"
+    ],
     "testFile": {
       "hash": "34b42e93f6fb76eaf07f4e9bfbb30ccccc4444bb6abb728e3a9ab73014ea14ec",
       "size": 9866
@@ -688,8 +679,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

@@ -349,11 +349,6 @@
             "severity": 0.4
           },
           {
-            "title": "a product script is called <name>/script.js",
-            "green": true,
-            "severity": 0.81
-          },
-          {
             "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
             "green": true,
             "severity": 0.2
@@ -370,11 +365,6 @@
           },
           {
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its file is named by its word, never by an old search part name",
             "green": true,
             "severity": 0.4
           },
@@ -739,11 +729,6 @@
             "severity": 0.4
           },
           {
-            "title": "commas inside a body or a regular expression do not split its arguments",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "no column list types a time as text",
             "green": true,
             "severity": 0.4
@@ -775,11 +760,6 @@
           },
           {
             "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are scripts to judge",
             "green": true,
             "severity": 0.2
           },
@@ -822,13 +802,33 @@
             "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

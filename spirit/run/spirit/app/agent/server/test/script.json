@@ -2,44 +2,55 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/agent/server/script.js",
-      "hash": "502d58de52529afc99d3dd5088ef885f4af5dabd49c87c2016b278bafa6bfacb",
-      "size": 109
+      "hash": "7ff4c65e856a815b0cd204f23d784508fcedcc05a767a65b28f1aa5cae49dd11",
+      "size": 126
     },
     "reds": 1,
     "browser": false,
     "node": true,
-    "exposed": [],
+    "exposed": [
+      "spirit.app.agent.server.job.run",
+      "spirit.app.agent.server.model.add",
+      "spirit.app.agent.server.model.delete",
+      "spirit.app.agent.server.model.fill",
+      "spirit.app.agent.server.model.get",
+      "spirit.app.agent.server.model.search",
+      "spirit.app.agent.server.model.set",
+      "spirit.app.agent.server.persona.add",
+      "spirit.app.agent.server.persona.delete",
+      "spirit.app.agent.server.persona.get",
+      "spirit.app.agent.server.persona.search",
+      "spirit.app.agent.server.persona.set"
+    ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headLessBrowser/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
-      "spirit/job/run/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/script.js",
+      "spirit/api/openaichat/client/script.js",
+      "spirit/api/openaichat/script.js",
+      "spirit/app/agent/answer/script.js",
+      "spirit/app/agent/engine/script.js",
+      "spirit/app/agent/model/script.js",
+      "spirit/app/agent/persona/script.js",
+      "spirit/app/agent/row/script.js",
+      "spirit/app/agent/run/script.js",
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/provider/client/script.js",
+      "spirit/provider/offer/client/script.js",
+      "spirit/provider/offer/script.js",
+      "spirit/provider/script.js",
+      "spirit/relayAuth/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
+      "spirit/streamBundle/script.js",
+      "spirit/time/script.js",
       "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/type/number/temperature/script.js",
+      "spirit/type/string/description/script.js"
     ],
     "requiredBy": [],
     "testFile": {
@@ -281,11 +292,6 @@
             "severity": 0.5
           },
           {
-            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
             "green": true,
             "severity": 0.4
@@ -317,11 +323,6 @@
           },
           {
             "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
             "green": true,
             "severity": 0.4
           },
@@ -431,11 +432,6 @@
             "severity": 0.4
           },
           {
-            "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
@@ -481,11 +477,6 @@
             "severity": 0.4
           },
           {
-            "title": "no column list types a time as text",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a quoted string and a plain template are plain titles",
             "green": true,
             "severity": 0.2
@@ -507,11 +498,6 @@
           },
           {
             "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app's manifest is there",
             "green": true,
             "severity": 0.4
           },
@@ -676,11 +662,6 @@
             "severity": 0.2
           },
           {
-            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "none of its require paths breaks the rule",
             "green": true,
             "severity": 0.4
@@ -702,11 +683,6 @@
           },
           {
             "title": "no script makes a time text with iso(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "toISOString and toUTCString stand only in the doc writers",
             "green": true,
             "severity": 0.4
           },
@@ -764,13 +740,48 @@
             "title": "the job branch's face is spirit/app/job/",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's manifest is there",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

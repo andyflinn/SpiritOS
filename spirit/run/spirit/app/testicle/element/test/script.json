@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/element/script.js",
-      "hash": "9f6684128cec8c4eb1495083eea78b9a0ce2147ae47d8f263af347be038bbf45",
-      "size": 18430
+      "hash": "d53ec7c2ec3712baddc2f9e799caf8a011d4669f3619e5dc7c93ea15fa3e4807",
+      "size": 21023
     },
     "reds": 58,
     "browser": true,
@@ -43,8 +43,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "140ee017636f6e9f8f52063a871a8166aafaed523c3779f5e72f48f656bde382",
-      "size": 134930
+      "hash": "b100e35c7a41677e449ab2e3d7f9f2a2b042abc56417e0adecc16fa4fdd63e8e",
+      "size": 142457
     },
     "tests": [
       {
@@ -1515,13 +1515,23 @@
             "title": "every folder on the way down to a verb file is a word, a to z",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

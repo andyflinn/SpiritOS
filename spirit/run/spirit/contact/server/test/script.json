@@ -20,10 +20,14 @@
       "spirit/fs/coreFiles/script.js",
       "spirit/fs/filter/live/script.js",
       "spirit/fs/server/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
       "spirit/nodeCard/script.js",
       "spirit/nodeSettings/script.js",
       "spirit/nodeStore/script.js",
       "spirit/peer/arrivals/script.js",
+      "spirit/peer/client/script.js",
       "spirit/peer/file/script.js",
       "spirit/peer/packet/script.js",
       "spirit/peer/relay/key/script.js",
@@ -33,7 +37,10 @@
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/seenPeers/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
       "spirit/server/script.js",
+      "spirit/streamBundle/script.js",
       "spirit/time/script.js",
       "spirit/type/string/description/script.js",
       "spirit/type/string/label/script.js"
@@ -601,8 +608,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

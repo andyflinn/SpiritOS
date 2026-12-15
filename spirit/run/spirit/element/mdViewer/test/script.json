@@ -5,13 +5,51 @@
       "hash": "396d80d2192439feb0b76ae82b7f9bf98e271c0cb21c9b063ac6ab7f74513f5a",
       "size": 2860
     },
-    "reds": 8,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
       "spirit.element.mdViewer.create"
     ],
-    "requires": [],
+    "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/testicleWords/script.js",
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
+    ],
     "requiredBy": [],
     "testFile": {
       "hash": "52bdcd1a48ec2232d79cf5e9ffc75203a4a3cde4e939119e97cf5a644d665638",
@@ -30,42 +68,42 @@
       },
       {
         "title": "it loads through spirit.requireScript and create answers an object with setText and destroy",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "a heading, a list, a table, a quote, a link and a code block are drawn as such",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "a code block is coloured by the CodeMirror mode of its language",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "raw html in the text is shown as text and never run: no tag of it is made, no script runs",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "it takes all the room its container gives, however short its text: in a row container its box reaches the bottom and the right e",
-        "green": false,
+        "green": true,
         "severity": 0.8
       },
       {
-        "title": "destroy empties its container",
-        "green": false,
-        "severity": 0.2
-      },
-      {
         "title": "it takes all the room its container gives, however short its text: in a column container its box reaches the bottom and the righ",
-        "green": false,
+        "green": true,
         "severity": 0.8
       },
       {
         "title": "setText replaces what is shown",
-        "green": false,
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "destroy empties its container",
+        "green": true,
         "severity": 0.2
       },
       {
@@ -608,8 +646,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

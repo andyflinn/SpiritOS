@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/server/script.js",
-      "hash": "18c00cf5f2d006fca0a5a17003a22bd5eabb6c62291b24c9f631b1f6643e84aa",
-      "size": 67295
+      "hash": "d04ce552129f654dd9e097f7a788166d3b175e787b487f4c06df46095390cf04",
+      "size": 67319
     },
-    "reds": 5,
+    "reds": 4,
     "browser": false,
     "node": true,
     "exposed": [],
@@ -16,8 +16,11 @@
       "spirit/app/testicle/cognitive/job/gaps/client/script.js",
       "spirit/app/testicle/cognitive/job/gaps/script.js",
       "spirit/app/testicle/job/headLessBrowser/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/job/publishData/client/script.js",
       "spirit/app/testicle/job/publishData/script.js",
+      "spirit/app/testicle/job/publishdata/client/script.js",
+      "spirit/app/testicle/job/publishdata/script.js",
       "spirit/app/testicle/script.js",
       "spirit/bundle/client/script.js",
       "spirit/bundle/entry/client/script.js",
@@ -40,7 +43,10 @@
       "spirit/job/client/script.js",
       "spirit/job/peerBranchSearch/client/script.js",
       "spirit/job/peerBranchSearch/script.js",
+      "spirit/job/peerbranchsearch/client/script.js",
+      "spirit/job/peerbranchsearch/script.js",
       "spirit/job/processJob/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
       "spirit/job/script.js",
       "spirit/limits/script.js",
@@ -74,15 +80,13 @@
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
       "spirit/type/string/testResult/script.js",
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
       "spirit/app/adapter/script.js",
-      "spirit/app/agent/engine/script.js",
-      "spirit/app/desk/engine/script.js",
-      "spirit/app/desk/server/script.js",
       "spirit/contact/faceHome/script.js",
       "spirit/contact/hub/script.js",
       "spirit/contact/server/script.js",
@@ -92,8 +96,8 @@
       "spirit/shell/boot/script.js"
     ],
     "testFile": {
-      "hash": "4cd4dacc783c64215c6efb5f8c90ba8fabb9761b24e9a9b5c16c47da924dd2f7",
-      "size": 100741
+      "hash": "02757d36284d711ae414e84e2fca2df1cd02ce8b3adb2b21a5ad7f523709ea85",
+      "size": 101842
     },
     "tests": [
       {
@@ -115,11 +119,6 @@
         "title": "a relay the launcher starts with --relay, whose store cannot open, exits 78 for systemd",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it serves spirit/zzLoaded/script.js, and never spirit/zzLoaded/server/script.js",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "sendFile answers 200, the file, and its type by extension",
@@ -245,11 +244,6 @@
         "title": "the throwaway node for the verbs that act comes up, with every app server it turned on named in its api",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "a scratch node comes up on a tree with planted trunk branches: spirit/zzLoaded, a folder of the old shape spirit/zzOld, and a ma",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "a reply its <verb>.json describes goes out from the node as the handler made it",
@@ -403,16 +397,6 @@
       },
       {
         "title": "with an app switched off, asked spirit.verb with that branch, the node names none of its verbs",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "its spirit.branch answer leaves out spirit.zzLoaded, a branch with no node work, whose verbs no call reaches",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "its spirit.branch answer names no zzOld: a folder of the old branch shape, api.js and data.js and no script.js, is no branch",
         "green": true,
         "severity": 0.4
       },
@@ -627,11 +611,6 @@
         "severity": 0.2
       },
       {
-        "title": "debugFirst is DEBUG.js's answer, handed every request first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a page outside spirit/ naming ../../spirit/state/identity.json makes its browser ask an address the node refuses",
         "green": true,
         "severity": 0.8
@@ -812,11 +791,6 @@
         "severity": 0.2
       },
       {
-        "title": "a POST to /DEBUG/../../spirit/state/node.json is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to * is answered, and the node still answers",
         "green": true,
         "severity": 0.2
@@ -873,11 +847,6 @@
       },
       {
         "title": "a GET of /#x is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /DEBUG/../../spirit/state/node.json is answered, and the node still answers",
         "green": true,
         "severity": 0.2
       },
@@ -1032,9 +1001,39 @@
         "severity": 0.4
       },
       {
+        "title": "a scratch node comes up on a tree with planted trunk branches: spirit/zzloaded, a folder of the old shape spirit/zzold, and a ma",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its spirit.branch answer leaves out spirit.zzloaded, a branch with no node work, whose verbs no call reaches",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its spirit.branch answer names no zzold: a folder of the old branch shape, api.js and data.js and no script.js, is no branch",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it serves spirit/zzloaded/script.js, and never spirit/zzloaded/server/script.js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "a link outside spirit/ to spirit/state/ does not serve identity.json through it",
-        "green": false,
+        "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "a POST to /zz/../../spirit/state/node.json is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /zz/../../spirit/state/node.json is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -1444,8 +1443,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

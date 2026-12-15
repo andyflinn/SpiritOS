@@ -8,14 +8,42 @@
     "reds": 0,
     "browser": true,
     "node": true,
-    "exposed": [],
+    "exposed": [
+      "spirit.app.icons.client",
+      "spirit.app.icons.debug",
+      "spirit.app.icons.icon.add",
+      "spirit.app.icons.icon.delete",
+      "spirit.app.icons.icon.get",
+      "spirit.app.icons.icon.search",
+      "spirit.app.icons.icon.set",
+      "spirit.app.icons.iconAdd",
+      "spirit.app.icons.iconDelete",
+      "spirit.app.icons.iconGet",
+      "spirit.app.icons.iconSearch",
+      "spirit.app.icons.iconSet",
+      "spirit.app.icons.listener",
+      "spirit.app.icons.remote",
+      "spirit.app.icons.replies",
+      "spirit.app.icons.subscribe",
+      "spirit.app.icons.unsubscribe",
+      "spirit.app.icons.verb",
+      "spirit.app.icons.verbs"
+    ],
     "requires": [
       "spirit/app/icons/client/script.js",
-      "spirit/server/app/verbs/script.js"
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
     ],
-    "requiredBy": [
-      "spirit/app/icons/cgi/script.js"
-    ],
+    "requiredBy": [],
     "testFile": {
       "hash": "b17ec13134f30f15150c155645cda07cccb62c2773e3c71abd8e23d60b11079d",
       "size": 15966
@@ -357,22 +385,7 @@
             "severity": 0.4
           },
           {
-            "title": "no script names the migration of times, its helper of old texts, or its copy",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app's api.js, or script.js in the new format, is valid",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the job branch, spirit/job/, holds api.js and data.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it hands every search the row whole",
             "green": true,
             "severity": 0.4
           },
@@ -413,16 +426,6 @@
           },
           {
             "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -517,11 +520,6 @@
             "severity": 0.2
           },
           {
-            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every production script has its own test",
             "green": true,
             "severity": 0.2
@@ -550,11 +548,6 @@
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "a product script is called <name>/script.js",
-            "green": true,
-            "severity": 0.81
           },
           {
             "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
@@ -627,11 +620,6 @@
             "severity": 0.4
           },
           {
-            "title": "it names neither spirit/run/process nor run://process, in code or comment",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
             "green": true,
             "severity": 0.4
@@ -687,11 +675,6 @@
             "severity": 0.4
           },
           {
-            "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every file in a test folder matches a production file: none is garbage",
             "green": true,
             "severity": 0.4
@@ -703,11 +686,6 @@
           },
           {
             "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it reaches through spirit.element only for elements the tree holds",
             "green": true,
             "severity": 0.4
           },
@@ -762,11 +740,6 @@
             "severity": 0.5
           },
           {
-            "title": "every hash member of a type is typed spirit.type.string.hex",
-            "green": true,
-            "severity": 0.5
-          },
-          {
             "title": "no verb file types its owner argument as a word: an owner is a route",
             "green": true,
             "severity": 0.5
@@ -775,13 +748,68 @@
             "title": "every folder on the way down to a verb file is a word, a to z",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's api.js, or script.js in the new format, is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

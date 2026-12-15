@@ -445,11 +445,6 @@
             "severity": 0.6
           },
           {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every table column that holds a time is INTEGER",
             "green": true,
             "severity": 0.4
@@ -710,11 +705,6 @@
             "severity": 0.4
           },
           {
-            "title": "there are suites to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
             "green": true,
             "severity": 0.2
@@ -773,13 +763,23 @@
             "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
             "green": false,
             "severity": 0.4
+          },
+          {
+            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/job/engine/script.js",
-      "hash": "2cfb5c376f7cb14574ddb7476c1867c5d420d3809552211ce011292e5e64c23b",
-      "size": 19378
+      "hash": "e0a744cda35c32d4287b4fd7ed17f90771a5c6bd7e19deb3a277104fbcd85e79",
+      "size": 20277
     },
     "reds": 4,
     "browser": false,
@@ -18,17 +18,26 @@
       "spirit/fs/coreFiles/script.js",
       "spirit/fs/filter/live/script.js",
       "spirit/fs/server/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
       "spirit/relayAuth/script.js",
       "spirit/relayRequest/script.js",
       "spirit/relayUrl/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
       "spirit/server/script.js",
+      "spirit/streamBundle/script.js",
       "spirit/time/script.js",
       "spirit/type/string/description/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "9d454524ab81b5d52865a86bf7c3723d04e2c9e7d28f338d53237e79b4b95395",
-      "size": 91807
+      "hash": "0a142f3fa22b8f3a55488a064a51d3934fb3813e4b9530ea5e811cf46e992cfa",
+      "size": 94705
     },
     "tests": [
       {
@@ -1253,8 +1262,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

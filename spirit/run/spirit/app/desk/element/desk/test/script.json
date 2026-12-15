@@ -507,11 +507,6 @@
             "severity": 0.2
           },
           {
-            "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
             "green": true,
             "severity": 0.4
@@ -525,16 +520,6 @@
             "title": "every production script has its own test",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "no comment in its test/script.js",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no script makes a time text with iso(ms)",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "it names no shell/js",
@@ -553,26 +538,6 @@
           },
           {
             "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the module handed has test files of its own, and they are read",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are suites to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
             "green": true,
             "severity": 0.4
           },
@@ -600,11 +565,6 @@
             "title": "it reads no spirit.dataStore and asks for no client script: its rows come from the branch it requires",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "a joined string, a template with ${} and a bare name are built titles",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "none of its require paths breaks the rule",
@@ -647,11 +607,6 @@
             "severity": 0.4
           },
           {
-            "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "its manifest says runArguments exactly when its run.json asks for arguments",
             "green": true,
             "severity": 0.4
@@ -662,17 +617,7 @@
             "severity": 0.4
           },
           {
-            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its file is named by its word, never by an old search part name",
             "green": true,
             "severity": 0.4
           },
@@ -688,16 +633,6 @@
           },
           {
             "title": "its code skips no node_modules by its own name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its code names none of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "toISOString and toUTCString stand only in the doc writers",
             "green": true,
             "severity": 0.4
           },
@@ -720,11 +655,6 @@
             "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "it hands every search the row whole",
@@ -755,11 +685,6 @@
             "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every table column that holds a time is INTEGER",
@@ -797,24 +722,9 @@
             "severity": 0.2
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "there are verb files to judge",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "it sends writes and watches the store",
@@ -827,19 +737,9 @@
             "severity": 0.4
           },
           {
-            "title": "every file in a test folder matches a production file: none is garbage",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a severity that is no number from 0.0 to 1.0 is found",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "a product script is called <name>/script.js",
@@ -902,11 +802,6 @@
             "severity": 0.2
           },
           {
-            "title": "no file or folder is named jobs or events",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
             "green": true,
             "severity": 0.4
@@ -933,11 +828,6 @@
           },
           {
             "title": "it requires, by its full path, the type file of every field it hands to fieldInput.attach",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
             "green": true,
             "severity": 0.4
           },
@@ -982,7 +872,117 @@
             "severity": 0.5
           },
           {
+            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no file or folder is named jobs or events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no comment in its test/script.js",
             "green": true,
             "severity": 0.5
           }
@@ -990,8 +990,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

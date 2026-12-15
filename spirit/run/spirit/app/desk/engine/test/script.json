@@ -2,56 +2,57 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/desk/engine/script.js",
-      "hash": "f3bd7fe7253227ccd3136a6436628413a7eb50c4a4cfa0cfcf98509bd3f63842",
-      "size": 52444
+      "hash": "f6c3aa47d85925e3d5c187e8832eacd52efc4e787d1ccacd75a5d2ef1223214e",
+      "size": 52461
     },
-    "reds": 5,
+    "reds": 1,
     "browser": false,
     "node": true,
-    "exposed": [],
-    "requires": [
-      "spirit/app/adapter/script.js",
-      "spirit/app/desk/client/cacheRules/script.js",
-      "spirit/app/desk/client/script.js",
-      "spirit/app/desk/script.js",
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/error/script.js",
-      "spirit/fs/chokidar/index.js",
-      "spirit/fs/coreFiles/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/fs/filter/live/script.js",
-      "spirit/fs/server/script.js",
-      "spirit/job/processJob/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/relayAuth/script.js",
-      "spirit/relayRequest/script.js",
-      "spirit/relayUrl/script.js",
-      "spirit/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/server/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/time/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+    "exposed": [
+      "spirit.app.desk.engine.box.write",
+      "spirit.app.desk.engine.chat.add",
+      "spirit.app.desk.engine.chat.reply",
+      "spirit.app.desk.engine.chat.search",
+      "spirit.app.desk.engine.check.add",
+      "spirit.app.desk.engine.check.set",
+      "spirit.app.desk.engine.goal.add",
+      "spirit.app.desk.engine.item.add",
+      "spirit.app.desk.engine.item.box",
+      "spirit.app.desk.engine.item.chat",
+      "spirit.app.desk.engine.item.checks",
+      "spirit.app.desk.engine.item.delete",
+      "spirit.app.desk.engine.item.get",
+      "spirit.app.desk.engine.item.rename",
+      "spirit.app.desk.engine.item.status",
+      "spirit.app.desk.engine.items.search",
+      "spirit.app.desk.engine.press.abandon",
+      "spirit.app.desk.engine.press.bring.back",
+      "spirit.app.desk.engine.press.close",
+      "spirit.app.desk.engine.press.design.complete",
+      "spirit.app.desk.engine.press.done",
+      "spirit.app.desk.engine.press.end.design",
+      "spirit.app.desk.engine.press.go",
+      "spirit.app.desk.engine.press.go.all",
+      "spirit.app.desk.engine.press.make.current",
+      "spirit.app.desk.engine.press.reopen",
+      "spirit.app.desk.engine.press.start.design"
     ],
-    "requiredBy": [],
+    "requires": [
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
+    ],
+    "requiredBy": [
+      "spirit/app/desk/server/script.js"
+    ],
     "testFile": {
       "hash": "41ec9794e69ec0a10435285fad6a74d087d614f402e92b8223f86413fcb5f780",
       "size": 13381
@@ -481,26 +482,6 @@
             "severity": 0.5
           },
           {
-            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "a joined string, a template with ${} and a bare name are built titles",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "every suite says its tests through test.run",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": false,
-            "severity": 0.2
-          },
-          {
             "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
             "green": true,
             "severity": 0.2
@@ -709,13 +690,33 @@
             "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are verb files to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

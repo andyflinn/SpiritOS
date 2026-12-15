@@ -2,47 +2,80 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/engine/script.js",
-      "hash": "2bd0afa6a3bfdc2c4c054a651df0b98e2f9b7943d2d9ef30cb255fe694577c3c",
-      "size": 72297
+      "hash": "062760cc4e93d4f313a35a15c0b810aac22a9ac780e2a6a02c686f4762e2e545",
+      "size": 78979
     },
-    "reds": 27,
+    "reds": 39,
     "browser": false,
     "node": true,
-    "exposed": [],
-    "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+    "exposed": [
+      "spirit.app.testicle.engine.CODES",
+      "spirit.app.testicle.engine.busy",
+      "spirit.app.testicle.engine.classify",
+      "spirit.app.testicle.engine.clearScriptJson",
+      "spirit.app.testicle.engine.exposedGet",
+      "spirit.app.testicle.engine.exposedSet",
+      "spirit.app.testicle.engine.hold",
+      "spirit.app.testicle.engine.redVerb",
+      "spirit.app.testicle.engine.reds",
+      "spirit.app.testicle.engine.refused",
+      "spirit.app.testicle.engine.run",
+      "spirit.app.testicle.engine.runAll",
+      "spirit.app.testicle.engine.runAllCancel",
+      "spirit.app.testicle.engine.runLimitGet",
+      "spirit.app.testicle.engine.runLimitSet",
+      "spirit.app.testicle.engine.scriptGet",
+      "spirit.app.testicle.engine.scriptSearch",
+      "spirit.app.testicle.engine.setPreferences",
+      "spirit.app.testicle.engine.suiteSearch",
+      "spirit.app.testicle.engine.suiteSuccess",
+      "spirit.app.testicle.engine.testSearch",
+      "spirit.app.testicle.engine.testSet",
+      "spirit.app.testicle.engine.testTitle",
+      "spirit.app.testicle.engine.timeLimit"
     ],
-    "requiredBy": [],
+    "requires": [
+      "spirit/app/testicle/dependency/script.js",
+      "spirit/app/testicle/exposed/script.js",
+      "spirit/app/testicle/job/classify/script.js",
+      "spirit/app/testicle/job/run/script.js",
+      "spirit/app/testicle/preferences/script.js",
+      "spirit/app/testicle/rowsServed/script.js",
+      "spirit/app/testicle/runAllResults/script.js",
+      "spirit/app/testicle/runLimit/script.js",
+      "spirit/app/testicle/script/script.js",
+      "spirit/app/testicle/scriptJsonClear/script.js",
+      "spirit/app/testicle/suite/script.js",
+      "spirit/app/testicle/testicle/script.js",
+      "spirit/app/testicle/titleRename/script.js",
+      "spirit/app/testicle/turn/script.js",
+      "spirit/error/script.js",
+      "spirit/fs/client/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/fs/dataset/script.js",
+      "spirit/fs/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/job/run/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js",
+      "spirit/testicle/labNodes/script.js",
+      "spirit/time/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/file/script/script.js",
+      "spirit/type/string/file/script/testicle/script.js"
+    ],
+    "requiredBy": [
+      "spirit/app/testicle/server/script.js"
+    ],
     "testFile": {
-      "hash": "b14a39b748ad0be9946bcf7d9d7b2f9dbeb95b064cc0524fd098963925a55d80",
-      "size": 127053
+      "hash": "8360f0a82273b40ee428f0972a5dfe2b59a766796a5b99baf10f5d5c407e8fd6",
+      "size": 135059
     },
     "tests": [
       {
@@ -291,16 +324,6 @@
         "severity": 0.6
       },
       {
-        "title": "runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "runLimit.set with a runLimit that is no count is refused",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a search for green leaves a failed row out, and a red answer of a suite not flagged has no pending word either",
         "green": true,
         "severity": 0.6
@@ -326,57 +349,12 @@
         "severity": 0.8
       },
       {
-        "title": "red answers at most 10 failed rows, the most severe first, and leaves out the two least severe of twelve planted",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "red leaves out a failed row whose suite is flagged to run again, though testicle.search still answers it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of testicle.search holds its key and the fields the testicle list draws, no hashes, no ids",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of the red verb holds its key and the fields the testicle list draws, no hashes, no ids",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of suite.search holds its key and the fields the suite list draws, no hashes",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "flagging the suite of a failed row to run again leaves the error count the stream tells as it was",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "turned on again, the tables follow the tree: nothing of browser's own suite is left in any of the four tables; none holds its ne",
         "green": true,
         "severity": 0.8
       },
       {
         "title": "a change shows one second later: the script row has the new bytes, its suites flagged needs running",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "script.search answers the script rows of the table as items and more, the engine of testicle among them",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "script.search with the full path of a script answers that script first",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of script.search holds its key and the fields the script list draws, no hash and no deleted",
         "green": true,
         "severity": 0.8
       },
@@ -662,6 +640,66 @@
       },
       {
         "title": "the stream tells as blues how many scripts hold a failed row of the cognitive suite: two on one script count once, passed ones l",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "while the classifier runs testicle's own stream carries ttl, the milliseconds left of the classify run, from above zero, never r",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a row of script.search holds its key and the fields the script list draws, no hash and no deleted",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "a row of suite.search holds its key and the fields the suite list draws, no hashes",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "a row of testicle.search holds its key and the fields the testicle list draws, no hashes, no ids",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "a row of the red verb holds its key and the fields the testicle list draws, no hashes, no ids",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "flagging the suite of a failed row to run again leaves the error count the stream tells as it was",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "red answers at most 10 failed rows, the most severe first, and leaves out the two least severe of twelve planted",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "red leaves out a failed row whose suite is flagged to run again, though testicle.search still answers it",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking",
+        "green": false,
+        "severity": 0.6
+      },
+      {
+        "title": "runLimit.set with a runLimit that is no count is refused",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "script.search answers the script rows of the table as items and more, the engine of testicle among them",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "script.search with the full path of a script answers that script first",
         "green": false,
         "severity": 0.8
       }
@@ -980,11 +1018,6 @@
             "severity": 0.2
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
             "green": true,
             "severity": 0.4
@@ -1258,13 +1291,43 @@
             "title": "it leaves no process behind",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/type/object/responseFormat/script.js",
-      "hash": "287e018e179ec4bec0d2b230caea8d64fba386ac576fc9baf4634985fdac2154",
-      "size": 730
+      "hash": "057f5813185f09c40f743752de83588fb3ca50af5cb453b369d022fc23918aae",
+      "size": 790
     },
     "reds": 0,
     "browser": true,
@@ -14,12 +14,24 @@
       "spirit.type.object.responseFormat.members",
       "spirit.type.object.responseFormat.ruleDescription"
     ],
-    "requires": [],
+    "requires": [
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
+    ],
     "requiredBy": [
       "spirit/testicle/test/browser/pageRules/script.js"
     ],
     "testFile": {
-      "hash": "21d5e7e853f8cb6e019684e88758fb076893e5497632e51051af5d7d612c5520",
+      "hash": "54bb4bd6d69dc6cf01f73f335283266bcd52fbefe41171fabd1ee15c62f95beb",
       "size": 1499
     },
     "tests": [
@@ -512,8 +524,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

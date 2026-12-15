@@ -21,17 +21,23 @@
       "spirit/fs/coreFiles/script.js",
       "spirit/fs/filter/live/script.js",
       "spirit/fs/server/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
       "spirit/relayAuth/script.js",
       "spirit/relayRequest/script.js",
       "spirit/relayUrl/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
       "spirit/server/script.js",
+      "spirit/streamBundle/script.js",
       "spirit/time/script.js",
       "spirit/type/string/description/script.js"
     ],
     "requiredBy": [
-      "spirit/app/agent/engine/script.js",
-      "spirit/app/desk/engine/script.js",
-      "spirit/app/desk/server/script.js",
       "spirit/job/engine/script.js"
     ],
     "testFile": {
@@ -208,11 +214,6 @@
             "severity": 0.2
           },
           {
-            "title": "it names no shell/js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
             "green": true,
             "severity": 0.2
@@ -328,11 +329,6 @@
             "severity": 0.5
           },
           {
-            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "there are scripts to judge",
             "green": true,
             "severity": 0.2
@@ -356,11 +352,6 @@
             "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "no suite keeps an old way of saying a check",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it names no spirit/run/node_modules",
@@ -484,11 +475,6 @@
           },
           {
             "title": "the app's manifest is there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
             "green": true,
             "severity": 0.4
           },
@@ -633,11 +619,6 @@
             "severity": 0.2
           },
           {
-            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "its code names no old search part name",
             "green": true,
             "severity": 0.4
@@ -698,12 +679,37 @@
             "severity": 0.2
           },
           {
-            "title": "its code names none of the three old probability files",
+            "title": "no production module loads or requires a test file",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "no production module loads or requires a test file",
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
             "green": true,
             "severity": 0.4
           }
@@ -711,8 +717,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

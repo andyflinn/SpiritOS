@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/search/icon/list/script.js",
-      "hash": "fe633a9567a7a7d45c532e9ccc7c5948b1e9e8c1433664452f161102e5893d7a",
-      "size": 5021
+      "hash": "84cc3771259602f3679dd682a7262d8173e7634a06e208ed31c330b53f34abcb",
+      "size": 4975
     },
     "reds": 0,
     "browser": true,
@@ -798,8 +798,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

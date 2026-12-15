@@ -5,21 +5,42 @@
       "hash": "a3299fb085c8920bc2dd4e9b65bb6c5c38359010521e5edae5d8e44236768561",
       "size": 504
     },
-    "reds": 17,
+    "reds": 48,
     "browser": true,
     "node": true,
-    "exposed": [],
+    "exposed": [
+      "spirit.app.testicle.cognitive.job.gaps.client",
+      "spirit.app.testicle.cognitive.job.gaps.complain",
+      "spirit.app.testicle.cognitive.job.gaps.debug",
+      "spirit.app.testicle.cognitive.job.gaps.listener",
+      "spirit.app.testicle.cognitive.job.gaps.remote",
+      "spirit.app.testicle.cognitive.job.gaps.replies",
+      "spirit.app.testicle.cognitive.job.gaps.run",
+      "spirit.app.testicle.cognitive.job.gaps.subscribe",
+      "spirit.app.testicle.cognitive.job.gaps.unsubscribe",
+      "spirit.app.testicle.cognitive.job.gaps.verb",
+      "spirit.app.testicle.cognitive.job.gaps.verbs"
+    ],
     "requires": [
       "spirit/app/testicle/cognitive/job/gaps/client/script.js",
-      "spirit/server/app/verbs/script.js"
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
     ],
     "requiredBy": [
-      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
       "spirit/server/script.js"
     ],
     "testFile": {
-      "hash": "7c42cc357d9a5023c1fda18314a1d7ddd393e64ab04b2a945401c7fdb5f607d5",
-      "size": 47731
+      "hash": "7ae678523e00e1b089244819e5dff45b1392a5d4305fef1abd8dd1bf573d3816",
+      "size": 48453
     },
     "tests": [
       {
@@ -73,99 +94,9 @@
         "severity": 0.4
       },
       {
-        "title": "the model is handed the three files whole in one prompt: @script, @test and @doc are the script's text, its test's text and its ",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the three files go out whole: the script's own text is in the prompt as it is on disc",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a judged script is reported to testicle: one current row with the job file as its suite and a test title, failed when gaps were ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script with no gaps is reported passed, under the same test title, with the time the examination took",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a sentence the model repeats is filed once, with the severity, confidence and quote of its higher-severity entry",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a sentence the model repeats at the same severity keeps the first entry's confidence and quote",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a gap whose quote is empty or missing is still filed: the quote is a reference the model is asked for, and no gap is dropped for",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the gaps are filed sorted by confidence, the surest first, and gaps of the same confidence keep the order the model gave",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a run filed by complain has its gaps sorted by confidence as well",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "a gap whose quote is found in none of the script, its test and its spec is still filed: the job does not match quotes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "two gaps with the same confidence are both filed: only the range 0 to 1 is checked of a confidence",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "while the model has not answered, nothing is in the test/script.json: no note that it was asked, the file is as it was; the answ",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a script whose test/script.json cannot be written does not stop the app: a script run after it is still filed",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "complain refuses a script that is no script, naming nothing written",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a failed judging leaves no row in testicle, so the script stays due",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "run with an empty script judges the scripts testicle has no current row of the job for, one agent run at a time, never two toget",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "run with an empty script asks the model nothing for a script testicle holds a current row of the job for",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "run with an empty script takes its scripts from testicle, not from the files: one whose test/script.json is up to date but has n",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the general test of the cognitive rows is gone: the job reports its own findings",
-        "green": true,
-        "severity": 0.6
       },
       {
         "title": "it leaves nothing new in the run folder",
@@ -184,111 +115,6 @@
       },
       {
         "title": "its complain.json describes the cognitive object with its job, hash, head, gaps, confidence and quote, names the file test/scrip",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a script is judged: its test/script.json holds cognitive, one object with the job id, the hash of its three files and the model'",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the cognitive object holds no prompt field: the prompt is the job file's, not repeated in the file",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the cognitive object names the job that filed it by its job id, spirit.app.testicle.cognitive.job.gaps, and holds job, hash, hea",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the cognitive object keeps the callback's own head as it came: the model that answered, the mode, the times and the tokens",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a script the model finds nothing wrong with is filed as the cognitive object with gaps [] and its hash, and the old staleDocumen",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a script with no test/script.json gets one holding only cognitive",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the severity reported is the average of the top 3 severities of the cognitive object's gaps: 0.9, 0.6 and 0.3 of the newest judg",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "an answer with a confidence outside 0 to 1 files no judgement: the cognitive object stays as it was and holds the failure beside",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "an answer with a gap that has no confidence files no judgement: the cognitive object stays as it was and its attempt holds the f",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "an answer that is no JSON files no judgement: the cognitive object stays as it was and its attempt holds the failure with its re",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "an answer whose severity is outside 0 to 1 files no judgement: the cognitive object stays as it was and its attempt holds the fa",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a script whose agent run fails keeps its cognitive object as it was and its attempt holds the failure with its reason",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "complain with an answered reply of valid JSON files the cognitive object: the job id, the hash, the reply's head as it came, and",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a cognitive object filed by complain holds no prompt field either",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a cognitive object filed by complain holds the job id, hash, head and gaps, in that order and nothing else",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "complain with an old-style answer, plain words and no JSON, files no judgement and notes the failure",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "complain with a not answered reply files no judgement and notes the failure: the cognitive object stays as it was",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "complain files nothing into a script.json that is no scriptJson, a fact with reds as a word: the file stays as it was",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a script holds only its newest judgement: after more of them the older ones are gone, one object (Andy: ONE object cognitive)",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "run with an empty script judges again a script whose hash is stale: the new judgement replaces the object and the old gap is gon",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "run with an empty script files nothing into a script.json holding an old gaps root, which scriptJson does not hold: the file sta",
         "green": true,
         "severity": 0.4
       },
@@ -318,11 +144,6 @@
         "severity": 0.8
       },
       {
-        "title": "on a node where testicle runs and nobody switched the gaps job on, pressing its Run is answered, not refused as an app that runs",
-        "green": true,
-        "severity": 0.9
-      },
-      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -331,6 +152,206 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "a script is judged: its test/script.json holds cognitive, one object with the job id, the hash of its three files and the model'",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the cognitive object holds no prompt field: the prompt is the job file's, not repeated in the file",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the cognitive object names the job that filed it by its job id, spirit.app.testicle.cognitive.job.gaps, and holds job, hash, hea",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the cognitive object keeps the callback's own head as it came: the model that answered, the mode, the times and the tokens",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the model is handed the three files whole in one prompt: @script, @test and @doc are the script's text, its test's text and its ",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the three files go out whole: the script's own text is in the prompt as it is on disc",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a script the model finds nothing wrong with is filed as the cognitive object with gaps [] and its hash, and the old staleDocumen",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a script with no test/script.json gets one holding only cognitive",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a judged script is reported to testicle: one current row with the job file as its suite and a test title, failed when gaps were ",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "a script with no gaps is reported passed, under the same test title, with the time the examination took",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "the severity reported is the average of the top 3 severities of the cognitive object's gaps: 0.9, 0.6 and 0.3 of the newest judg",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "a sentence the model repeats is filed once, with the severity, confidence and quote of its higher-severity entry",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a sentence the model repeats at the same severity keeps the first entry's confidence and quote",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a gap whose quote is empty or missing is still filed: the quote is a reference the model is asked for, and no gap is dropped for",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the gaps are filed sorted by confidence, the surest first, and gaps of the same confidence keep the order the model gave",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "a gap whose quote is found in none of the script, its test and its spec is still filed: the job does not match quotes",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "two gaps with the same confidence are both filed: only the range 0 to 1 is checked of a confidence",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "an answer with a confidence outside 0 to 1 files no judgement: the cognitive object stays as it was and holds the failure beside",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "an answer with a gap that has no confidence files no judgement: the cognitive object stays as it was and its attempt holds the f",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "an answer that is no JSON files no judgement: the cognitive object stays as it was and its attempt holds the failure with its re",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "an answer whose severity is outside 0 to 1 files no judgement: the cognitive object stays as it was and its attempt holds the fa",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a script whose agent run fails keeps its cognitive object as it was and its attempt holds the failure with its reason",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "while the model has not answered, nothing is in the test/script.json: no note that it was asked, the file is as it was; the answ",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a cognitive object filed by complain holds no prompt field either",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a cognitive object filed by complain holds the job id, hash, head and gaps, in that order and nothing else",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a failed judging leaves no row in testicle, so the script stays due",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "a script holds only its newest judgement: after more of them the older ones are gone, one object (Andy: ONE object cognitive)",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a script whose test/script.json cannot be written does not stop the app: a script run after it is still filed",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "complain files nothing into a script.json that is no scriptJson, a fact with reds as a word: the file stays as it was",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "complain refuses a script that is no script, naming nothing written",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "complain with a not answered reply files no judgement and notes the failure: the cognitive object stays as it was",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "complain with an answered reply of valid JSON files the cognitive object: the job id, the hash, the reply's head as it came, and",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "complain with an old-style answer, plain words and no JSON, files no judgement and notes the failure",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "on a node where testicle runs and nobody switched the gaps job on, pressing its Run is answered, not refused as an app that runs",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "run with an empty script asks the model nothing for a script testicle holds a current row of the job for",
+        "green": false,
+        "severity": 0.6
+      },
+      {
+        "title": "run with an empty script files nothing into a script.json holding an old gaps root, which scriptJson does not hold: the file sta",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "run with an empty script judges again a script whose hash is stale: the new judgement replaces the object and the old gap is gon",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "run with an empty script judges the scripts testicle has no current row of the job for, one agent run at a time, never two toget",
+        "green": false,
+        "severity": 0.6
+      },
+      {
+        "title": "run with an empty script takes its scripts from testicle, not from the files: one whose test/script.json is up to date but has n",
+        "green": false,
+        "severity": 0.6
+      },
+      {
+        "title": "the general test of the cognitive rows is gone: the job reports its own findings",
+        "green": false,
+        "severity": 0.6
       }
     ],
     "generalTests": [
@@ -472,6 +493,56 @@
             "severity": 0.6
           },
           {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shell downloads its client/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a copy of the tree with a node of its own is made to require the scripts in",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
             "title": "it leaves no temp folder behind",
             "green": true,
             "severity": 0.7
@@ -480,56 +551,6 @@
             "title": "it leaves no process behind",
             "green": true,
             "severity": 0.7
-          },
-          {
-            "title": "a copy of the tree with a node of its own is made to require the scripts in",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": false,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": false,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared scratch node comes up",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "the shell downloads its client/script.js",
-            "green": false,
-            "severity": 0.4
           }
         ]
       },
@@ -939,11 +960,6 @@
             "severity": 0.4
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "none of its verbs takes an op: each action is a verb of its own",
             "green": true,
             "severity": 0.4
@@ -1047,13 +1063,53 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

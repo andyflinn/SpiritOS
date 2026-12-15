@@ -2,44 +2,76 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/server/script.js",
-      "hash": "03c542ff1db7a5c869d1d3695776a710f94258b2c17516958a84cd59c7e72c90",
-      "size": 2821
+      "hash": "090eb3094b0db9d8376453b8c76f914608914819fb250fd2cbc914a2d3ddcbcc",
+      "size": 2838
     },
-    "reds": 1,
+    "reds": 2,
     "browser": false,
     "node": true,
-    "exposed": [],
+    "exposed": [
+      "spirit.app.testicle.server.busy",
+      "spirit.app.testicle.server.exposed.get",
+      "spirit.app.testicle.server.exposed.set",
+      "spirit.app.testicle.server.lab.give",
+      "spirit.app.testicle.server.lab.hand",
+      "spirit.app.testicle.server.lab.restart",
+      "spirit.app.testicle.server.preferences",
+      "spirit.app.testicle.server.red",
+      "spirit.app.testicle.server.run",
+      "spirit.app.testicle.server.run.all",
+      "spirit.app.testicle.server.run.all.cancel",
+      "spirit.app.testicle.server.run.limit.get",
+      "spirit.app.testicle.server.run.limit.set",
+      "spirit.app.testicle.server.script.get",
+      "spirit.app.testicle.server.script.json.clear",
+      "spirit.app.testicle.server.script.search",
+      "spirit.app.testicle.server.script.set",
+      "spirit.app.testicle.server.suite.search",
+      "spirit.app.testicle.server.suite.set",
+      "spirit.app.testicle.server.testicle.hold",
+      "spirit.app.testicle.server.testicle.rename",
+      "spirit.app.testicle.server.testicle.result",
+      "spirit.app.testicle.server.testicle.search",
+      "spirit.app.testicle.server.testicle.time.limit"
+    ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headLessBrowser/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/app/testicle/dependency/script.js",
+      "spirit/app/testicle/engine/script.js",
+      "spirit/app/testicle/exposed/script.js",
+      "spirit/app/testicle/job/classify/script.js",
+      "spirit/app/testicle/job/run/script.js",
+      "spirit/app/testicle/lab/script.js",
+      "spirit/app/testicle/preferences/script.js",
+      "spirit/app/testicle/rowsServed/script.js",
+      "spirit/app/testicle/runAllResults/script.js",
+      "spirit/app/testicle/runLimit/script.js",
+      "spirit/app/testicle/script/script.js",
+      "spirit/app/testicle/scriptJsonClear/script.js",
+      "spirit/app/testicle/suite/script.js",
+      "spirit/app/testicle/testicle/script.js",
+      "spirit/app/testicle/titleRename/script.js",
+      "spirit/app/testicle/turn/script.js",
+      "spirit/error/script.js",
+      "spirit/fs/client/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/fs/dataset/script.js",
+      "spirit/fs/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
       "spirit/job/run/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js",
       "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
       "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
+      "spirit/time/script.js",
       "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/type/string/file/script/script.js",
+      "spirit/type/string/file/script/testicle/script.js"
     ],
     "requiredBy": [],
     "testFile": {
@@ -253,11 +285,6 @@
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
             "green": true,
             "severity": 0.4
           },
@@ -735,13 +762,43 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
+            "green": false,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",

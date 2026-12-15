@@ -8,12 +8,48 @@
     "reds": 0,
     "browser": true,
     "node": true,
-    "exposed": [],
+    "exposed": [
+      "spirit.contact.accept",
+      "spirit.contact.add",
+      "spirit.contact.block",
+      "spirit.contact.claim",
+      "spirit.contact.client",
+      "spirit.contact.debug",
+      "spirit.contact.face",
+      "spirit.contact.faceable",
+      "spirit.contact.forget",
+      "spirit.contact.get",
+      "spirit.contact.join",
+      "spirit.contact.label",
+      "spirit.contact.leave",
+      "spirit.contact.listener",
+      "spirit.contact.remote",
+      "spirit.contact.replies",
+      "spirit.contact.search",
+      "spirit.contact.subscribe",
+      "spirit.contact.unblock",
+      "spirit.contact.unsubscribe",
+      "spirit.contact.verb",
+      "spirit.contact.verbs"
+    ],
     "requires": [
-      "spirit/contact/client/script.js"
+      "spirit/contact/client/script.js",
+      "spirit/error/script.js",
+      "spirit/fs/coreFiles/script.js",
+      "spirit/grant/client/script.js",
+      "spirit/grant/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/peer/client/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/streamBundle/script.js"
     ],
     "requiredBy": [
       "spirit/element/introSpector/script.js",
+      "spirit/job/peerBranchSearch/cgi/script.js",
+      "spirit/job/peerbranchsearch/cgi/script.js",
       "spirit/server/script.js"
     ],
     "testFile": {
@@ -555,8 +591,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e6bd052196d04de7e76fc5472aa9a40260665c23aa9d20264784c04a3e805dd4",
-        "size": 14898,
+        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
+        "size": 15343,
         "tests": [
           {
             "title": "it loads, so it can be classified",
