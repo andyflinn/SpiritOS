@@ -16,21 +16,12 @@ const LATE_MS = 2000;
 const RETRY_MS = 400;
 
 let plan = null;
-function earlierMs(script) {
-  try {
-    const head = JSON.parse(fs.readFileSync(stateFile(script), 'utf8'))[FIELD].head;
-    const n = Number(head && head.executionTime);
-    return n > 0 ? n : undefined;
-  } catch (e) { return undefined; }
-}
 let lastEta;
 function etaNow() {
   if (!plan) return lastEta;
   const mine = plan.took;
-  const earlier = plan.earlier.filter(function (x) { return typeof x === 'number'; });
-  const pool = mine.length ? mine : earlier;
-  if (!pool.length) return lastEta;
-  const mean = pool.reduce(function (x, y) { return x + y; }, 0) / pool.length;
+  if (!mine.length) return lastEta;
+  const mean = mine.reduce(function (x, y) { return x + y; }, 0) / mine.length;
   const after = Math.max(0, plan.list.length - plan.k - 1);
   lastEta = Math.round(Math.max(0, mean - (Date.now() - plan.startedAt)) + mean * after);
   return lastEta;
@@ -193,7 +184,7 @@ async function judge(list, sum) {
   sum.asked += list.length;
   let began = 0;
   const weights = list.map(weightOf);
-  plan = { list: list, earlier: list.map(earlierMs), k: 0, startedAt: Date.now(), took: [] };
+  plan = { list: list, k: 0, startedAt: Date.now(), took: [] };
   tell('running', 'judging ' + list.length + ' script' + (list.length === 1 ? '' : 's'));
   const total = weights.reduce(function (a, b) { return a + b; }, 0);
   let done = 0;
