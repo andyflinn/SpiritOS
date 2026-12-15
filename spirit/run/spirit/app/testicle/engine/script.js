@@ -866,7 +866,7 @@ function toldOwed() {
   let blues = 0;
   try {
     o = owedNow();
-    reds = testTable.redCount();
+    reds = testTable.reds().filter(function (r) { return there(r.script); }).length;
     blues = testTable.blueCount();
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
