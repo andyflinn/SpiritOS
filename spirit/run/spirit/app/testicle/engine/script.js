@@ -173,6 +173,7 @@ const CLASSIFY_SEVERITY = 0.8;
 const TOOL_DOWN = 3;
 const CLASSIFY_RETRY_MS = 60000;
 let classifyAfter = 0;
+function classifiable(name) { return !DEBUG || String(name).indexOf(DEBUG_SCOPE + 'temp/') === 0; }
 function blocked(script) { const r = testTable.current(script, CLASSIFY, CLASSIFYABLE); return !!r && !r.verified; }
 function fits(script, suite) {
   const kind = (RUNNER.exec(String(suite)) || [])[1];
@@ -227,7 +228,7 @@ function pruneUnfit(script) { suiteTable.ofScript(script).forEach(function (r) {
 function chooseJob() {
   if (preferences.get().labsHeld) return null;
   if ((!preferences.get().interactive || front.length > 0) && there(CLASSIFY) && Date.now() >= classifyAfter) {
-    const owed = scripts.unclassified().filter(function (r) { return there(r.name); });
+    const owed = scripts.unclassified().filter(function (r) { return classifiable(r.name) && there(r.name); });
     if (owed.length) {
       const hashes = Object.create(null);
       owed.forEach(function (r) { hashes[r.name] = r.hash; });
@@ -1113,7 +1114,7 @@ function rawTtl() {
     if (ms > 0) { known = true; left += ms; }
   }
   if (classifyMs > 0 && ((job && job.classify) || (auto && !held && Date.now() >= classifyAfter))) {
-    const owed = scripts.unclassified().filter(function (r) { return thereKeep(r.name); }).length;
+    const owed = scripts.unclassified().filter(function (r) { return classifiable(r.name) && thereKeep(r.name); }).length;
     if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; }
   }
   if (!held) {
