@@ -677,6 +677,7 @@ function judgeLeftovers(j) {
   }, LEFTOVER_WAIT_MS);
 }
 function setResult(script, suite, name, verified, severity, scriptHash, suiteHash, testHash, runMs) {
+  jobDebit(script, suite, name);
   const ownHash = String(testHash || '');
   const now = Date.now();
   const was = testTable.current(script, suite, name);
@@ -1044,6 +1045,25 @@ function testsMs(script, suite, since) {
   try { testTable.ofSuite(script, suite).forEach(function (r) { if (!(since && Number(r.tested) >= since)) sum += Number(r.ms) || 0; }); } catch (e) {  }
   return sum;
 }
+function jobLeftMs(j) {
+  if (!j.plan) {
+    j.plan = new Map();
+    j.left = 0;
+    (j.batch ? j.scripts : [j.script]).forEach(function (s) {
+      try { testTable.ofSuite(s, j.suite).forEach(function (r) { if (Number(r.tested) >= (j.started || 0)) return; const ms = Number(r.ms) || 0; if (!ms) return; j.plan.set(s + '\n' + r.test, ms); j.left += ms; }); } catch (e) {  }
+    });
+  }
+  return j.left;
+}
+function jobDebit(script, suite, name) {
+  const j = job;
+  if (!j || !j.plan || j.classify || j.suite !== suite) return;
+  const key = script + '\n' + name;
+  const ms = j.plan.get(key);
+  if (!ms) return;
+  j.plan.delete(key);
+  j.left = Math.max(0, j.left - ms);
+}
 var PAIR_KEEP_MS = 20000;
 var pairKept = new Map();
 function pairMs(r, fits) {
@@ -1068,7 +1088,7 @@ function rawTtl() {
   const mine = function (r) { return !!job && !job.classify && r.suite === job.suite && (job.batch || r.script === job.script); };
   const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && thereKeep(r.script) && thereKeep(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   if (job && !job.classify) {
-    const ms = (job.batch ? job.scripts : [job.script]).reduce(function (a, s) { return a + testsMs(s, job.suite, job.started || 0); }, 0);
+    const ms = jobLeftMs(job);
     if (ms > 0) { known = true; left += ms; }
   }
   if (classifyMs > 0 && ((job && job.classify) || (auto && !held && Date.now() >= classifyAfter))) {
@@ -1081,7 +1101,7 @@ function rawTtl() {
       let queued = 0;
       let pending = false;
       if (auto && !runAllNow) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits); if (ms >= 0) { pending = true; queued += ms; } } });
-      else front.forEach(function (f) { if (f.resume) { if (runAllNow && Number(f.ms) > 0) { pending = true; queued += Number(f.ms); } return; } if (!mine(f)) { const ms = pairMs(f, fits); if (ms >= 0) { pending = true; queued += ms; } } });
+      else front.forEach(function (f) { if (f.resume) { if (runAllNow && Number(f.ms) > 0) { pending = true; queued += Number(f.ms); } return; } if (!mine(f)) { const ms = runAllNow && Number(f.ms) > 0 ? Number(f.ms) : pairMs(f, fits); if (ms >= 0) { pending = true; queued += ms; } } });
       queuedKept = { key: key, at: Date.now(), queued: queued, pending: pending };
     }
     if (queuedKept.pending) workPending = true;
