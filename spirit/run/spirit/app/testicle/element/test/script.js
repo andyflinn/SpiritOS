@@ -1332,10 +1332,10 @@ test.run('the workbench holds a fixed tab with the 🕵 icon and the word status
 }, test.limit.slow, { why: 'it reads the tabs of the workbench' });
 test.run('the status tab shows four tiles, Unclassified ❓, Red 🔴, Blue 🔵 and Need running 📋, each a monitor value tile with its icon, and no other tile while no job runs', 0.8, async function () {
   if (!(await openStatusTab())) return false;
-  const r = await c.evaluate(TILES);
+  if (!(await feedNode(monitorRow({ suites: 0, classifications: 0 }, 0, 0)))) return false;
   const want = { Unclassified: '\u2753', Red: '\ud83d\udd34', Blue: '\ud83d\udd35', 'Need running': '\ud83d\udccb' };
-  const labels = r.tiles.map(function (x) { return x.label; }).sort();
-  return (JSON.stringify(labels) === JSON.stringify(Object.keys(want).sort()) && r.tiles.every(function (x) { return x.text.indexOf(want[x.label]) !== -1; })) || false;
+  const fits = function (r) { return !!r && JSON.stringify(r.tiles.map(function (x) { return x.label; }).sort()) === JSON.stringify(Object.keys(want).sort()) && r.tiles.every(function (x) { return x.text.indexOf(want[x.label]) !== -1; }); };
+  return !!(await until(function () { return c.evaluate(TILES).then(fits); }, 5000)) || false;
 }, test.limit.slow, { why: 'it selects the tab and reads its tiles' });
 test.run('the four tiles show the monitor row: unclassified the classifications owed, need running the suites owed, red the reds and blue the blues, and a new row writes them again at once', 0.8, async function () {
   if (!(await openStatusTab())) return false;
