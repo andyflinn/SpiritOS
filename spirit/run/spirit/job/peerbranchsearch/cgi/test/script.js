@@ -45,7 +45,7 @@ function child() {
       return Promise.resolve({ search: function () { return Promise.resolve({ items: CONTACTS.map(function (k) { return { key: k, name: k.slice(16, 24) }; }), more: false }); } });
     }
     if (/spirit\/grant\/script\.js$/.test(q)) return Promise.resolve({ add: function () { return Promise.resolve({ ok: true }); }, search: function () { return Promise.resolve({ items: [], more: false }); } });
-    if (/spirit\/job\/processJob\/script\.js$/.test(q)) {
+    if (/spirit\/job\/processjob\/script\.js$/.test(q)) {
       return { watch: function () {}, settled: function () { return Promise.resolve(); }, report: fake.processJob.report };
     }
     return LOADER.requireScript.apply(LOADER, arguments);
