@@ -1175,7 +1175,7 @@ function exposedGet(a) {
   return { script: name, exposed: got.exposed, stale: !got.hash || got.hash !== hashOf(name) };
 }
 const scriptJsonClear = spirit.requireScript('spirit/app/testicle/scriptJsonClear/script.js').open(RUN,
-  function (name, full) { return name === 'state' || name === 'app-state' || name === '.git' || name === 'node_modules' || VENDORED_FOLDERS.holds(full); },
+  function (name, full) { return name === 'state' || name === 'app-state' || name === '.git' || VENDORED_FOLDERS.holds(full); },
   function (file, e) { logError('scriptJson.clear ' + file, e); });
 function clearScriptJson() {
   scriptJsonClear.clear();
