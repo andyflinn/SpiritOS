@@ -1639,13 +1639,16 @@ test.run('in auto busy is one flag: with two suites flagged it is heard true fro
   await heardEnd(heard, 20000);
   heard.stop();
   await settle();
-  const seq = (heard.text.match(/"busy":\s*(true|false)/g) || []).map(function (m) { return /true/.test(m); });
-  const first = seq.indexOf(true);
-  const suites = Object.keys((heard.text.match(/suite\\*":\\*"[^"\\]+/g) || []).reduce(function (o, m) { o[m] = 1; return o; }, {}));
-  if (first === -1 || suites.length < 2) return false;
-  const tail = seq.slice(first);
-  const lastTrue = tail.lastIndexOf(true);
-  return (lastTrue < tail.length - 1 && tail.slice(0, lastTrue + 1).every(function (x) { return x; }) && !tail[tail.length - 1]) || false;
+  const flags = [];
+  heard.text.replace(/"busy":\s*(true|false)/g, function (m, v, at) { flags.push({ at: at, busy: v === 'true' }); return m; });
+  const lastRow = function (suite, title) { return heard.text.lastIndexOf('"suite":"' + suite + '","test":"' + title + '"'); };
+  const none = lastRow(NONES, 'none takes a second');
+  const browser = lastRow(BRS, 'browser takes a second and a half');
+  const end = Math.max(none, browser);
+  const first = flags.findIndex(function (f) { return f.busy; });
+  if (first === -1 || none === -1 || browser === -1 || flags[first].at > end) return false;
+  const between = flags.slice(first).filter(function (f) { return f.at <= end; });
+  return (between.every(function (f) { return f.busy; }) && flags.length > 0 && !flags[flags.length - 1].busy) || false;
 }, test.limit.long, { why: 'it changes two scripts in auto and reads the busy flags of testicle\'s stream until it is idle again' });
 test.run('in auto while testicle is busy no message of the stream carries a ttl of 0, and every message carries busy, running, ttl, owed, reds and blues', 0.9, async function () {
   if (!up()) return false;
