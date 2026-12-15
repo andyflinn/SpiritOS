@@ -562,6 +562,64 @@ test.run('a test with a best time gets no step: 1500 ms against a best of 100 ms
   return (/❌/.test(l) && !/needed/.test(l)) || false;
 }, test.limit.quick);
 
+const MANY = [
+  "'use strict';",
+  "const test = " + REPORTER_FROM(2) + ";",
+  "for (let k = 0; k < 5; k++) test.forScript('many/s' + k + '.js', function () { for (let i = 0; i < 10; i++) test.run('many ' + k + ' ' + i, 0.2, function () { process.stdout.write('ENDED ' + k + ' ' + Date.now() + '\\n'); return true; }, 1000); });",
+].join('\n') + '\n';
+function heldNode(ms) {
+  const results = {};
+  const sets = {};
+  const server = http.createServer(function (req, res) {
+    let body = '';
+    req.on('data', function (c) { body += c; });
+    req.on('end', function () {
+      let msg = null;
+      try { msg = JSON.parse(body); } catch (e) { msg = null; }
+      const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+      if (!msg || !msg.args) return send(404, { ok: false });
+      const script = String(msg.args.script || '');
+      if (msg.call === TESTICLE + '.testicle.result') { const t = String(msg.args.test || ''); results[script] = results[script] || {}; if (results[script][t] === undefined) results[script][t] = Date.now(); return setTimeout(function () { send(200, rowOf(msg.args)); }, ms); }
+      if (msg.call === TESTICLE + '.suite.set') { (sets[script] = sets[script] || []).push(Date.now()); return setTimeout(function () { send(200, successReply(msg.args)); }, ms); }
+      return send(404, { ok: false, code: 'no-such-verb' });
+    });
+  });
+  return new Promise(function (resolve) {
+    server.listen(0, '127.0.0.1', function () { resolve({ port: server.address().port, results: results, sets: sets, close: function () { server.close(); } }); });
+  });
+}
+const M = {};
+test.run('a planted suite of five scripts, ten quick tests each, runs against a node that takes half a second to answer each report', 0.2, async function () {
+  M.node = await heldNode(500);
+  M.tree = scratchTree(M.node.port);
+  fs.mkdirSync(path.join(M.tree.run, 'many', 'test'), { recursive: true });
+  for (let k = 0; k < 5; k++) fs.writeFileSync(path.join(M.tree.run, 'many', 's' + k + '.js'), "'use strict';\n");
+  fs.writeFileSync(path.join(M.tree.run, 'many', 'test', 'many.js'), MANY);
+  const r = await runSuite(M.tree.run, 'many/test/many.js');
+  M.ended = {};
+  String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d) (\d+)$/.exec(l.trim()); if (m) { const k = Number(m[1]); M.ended[k] = M.ended[k] || []; M.ended[k].push(Number(m[2])); } });
+  return [0, 1, 2, 3, 4].every(function (k) { return (M.ended[k] || []).length === 10; }) || false;
+}, test.limit.long, { why: 'it copies the tree and runs a planted suite of five scripts against a node that answers each report after half a second' });
+test.run('the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 2 s though each report takes half a second', 0.6, function () {
+  if (!M.ended || Object.keys(M.ended).length !== 5) return false;
+  const at = [].concat.apply([], Object.keys(M.ended).map(function (k) { return M.ended[k]; }));
+  return (Math.max.apply(null, at) - Math.min.apply(null, at) < 2000) || false;
+}, test.limit.quick);
+test.run('each script\'s suite.set reaches the node after every result of that script, and once', 0.6, function () {
+  if (!M.node) return false;
+  return [0, 1, 2, 3, 4].every(function (k) {
+    const script = 'many/s' + k + '.js';
+    const got = M.node.results[script] || {};
+    const at = Object.keys(got).map(function (t) { return got[t]; });
+    const set = M.node.sets[script] || [];
+    return at.length === 10 && set.length === 1 && set[0] >= Math.max.apply(null, at);
+  }) || false;
+}, test.limit.quick);
+test.after(function () {
+  try { if (M.node) M.node.close(); } catch (e) {  }
+  try { if (M.tree) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree({ root: M.tree.root }); } catch (e) {  }
+});
+
 test.after(function () {
   try { if (F.node) F.node.close(); } catch (e) {  }
   try { if (F.tree) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree({ root: F.tree.root }); } catch (e) {  }
