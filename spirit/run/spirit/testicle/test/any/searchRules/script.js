@@ -50,7 +50,7 @@ function judge(file) {
 }
 
 let reach = null;
-test.run('there is a module to judge', 0.2, function () {
+test.run('there is a module to judge for its searches', 0.2, function () {
   if (arg && !full) return false;
   if (full) { reach = [path.relative(RUN, full).split(path.sep).join('/')]; return true; }
   reach = SPIRIT.requireScript('spirit/testicle/testModule/script.js').testsFor('').filter(function (t) { return t.test === 'spirit/testicle/run/none/script.js' && t.file; }).map(function (t) { return t.file; });

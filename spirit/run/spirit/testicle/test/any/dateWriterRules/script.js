@@ -32,7 +32,7 @@ function callers() {
   return FILES.filter(function (f) { return /\.js$/.test(f) && CALLS.test(code(read(f))); });
 }
 let all = null;
-test.run('there are production scripts to judge', 0.2, function () { all = all || callers(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; }, test.limit.quick);
+test.run('there are production scripts to judge for the dates they write', 0.2, function () { all = all || callers(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; }, test.limit.quick);
 test.run('the one shared painter, spirit/time/script.js, is there, handing out utc', 0.2, function () {
   return /\butc\b/.test(read('spirit/time/script.js')) || false;
 }, test.limit.quick);

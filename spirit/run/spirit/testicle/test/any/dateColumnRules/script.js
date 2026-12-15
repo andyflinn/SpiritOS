@@ -62,7 +62,7 @@ function expected() {
   return out;
 }
 let all = null;
-test.run('there are production scripts to judge', 0.2, function () { all = all || columns(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; }, test.limit.quick);
+test.run('there are production scripts to judge for their date columns', 0.2, function () { all = all || columns(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; }, test.limit.quick);
 test.over('every table column that holds a time is INTEGER', 0.4, function () { all = all || columns(); return all.length ? all.map(function (x) { return x.key; }) : null; }, function (key) {
   const hit = (all || []).filter(function (x) { return x.key === key; })[0];
   return !!hit && hit.type === 'INTEGER';
