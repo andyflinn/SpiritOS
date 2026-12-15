@@ -1391,20 +1391,33 @@ ETAJOBS.forEach(function (j, i) {
   }, test.limit.slow, { why: 'it feeds a running job with an eta and reads the tile' });
 });
 ETAJOBS.forEach(function (j) {
-  test.run('while the job ' + j[1] + ' runs and reports no new row, its tile ' + j[0] + ' falls with the clock: four seconds after the eta 120 s was fed it reads between 114 s and 117 s', 0.9, async function () {
+  test.run('while the job ' + j[1] + ' runs and reports no new row, its tile ' + j[0] + ' holds the job\'s own figure: four seconds after the eta 120 s was fed it still reads 2m', 0.9, async function () {
     if (!(await openStatusTab())) return false;
     const first = await formatted(120000);
     if (!first) return false;
     if (!(await feedNode(etaJob(j[1], 120000, 'running', Date.now() + 60)))) return false;
     if (!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === first; }); }, 10000))) return false;
-    const allowed = [];
-    for (let ms = 114000; ms <= 117000; ms += 1000) allowed.push(await formatted(ms));
     await sleep(4000);
     const t = await etaTile(j[0]);
-    const ok = !!t && t.value !== first && allowed.indexOf(t.value) !== -1;
+    const ok = !!t && t.value === first;
     await feedNode(etaJob(j[1], 120000, 'completed', Date.now() + 90));
     return ok || false;
   }, test.limit.slow, { why: 'it feeds a running job with an eta, waits four seconds without a new row and reads the tile' });
+  test.run('the tile ' + j[0] + ' stays for the whole run of ' + j[1] + ': a dash while the running job has no figure yet, the figure once it has one, and none once the job is over', 0.9, async function () {
+    if (!(await openStatusTab())) return false;
+    const fig = await formatted(90000);
+    if (!fig) return false;
+    if (!(await feedNode(etaJob(j[1], undefined, 'running', Date.now() + 100)))) return false;
+    const dash = await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === '\u2013'; }); }, 10000);
+    if (!(await feedNode(etaJob(j[1], 90000, 'running', Date.now() + 200)))) return false;
+    const figure = await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === fig; }); }, 10000);
+    if (!(await feedNode(etaJob(j[1], undefined, 'running', Date.now() + 300)))) return false;
+    await sleep(1500);
+    const kept = await etaTile(j[0]);
+    await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 400));
+    const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 10000);
+    return (!!dash && !!figure && !!kept && !!gone) || false;
+  }, test.limit.slow, { why: 'it feeds a running job without and with a figure, then a completed one, and reads the tile each time' });
 });
 const RUNNING_SUITE = JSON.stringify({ suite: 'spirit/zz/test/script.js', scripts: ['spirit/zz/script.js'], started: 1, tested: 0, script: 'spirit/zz/script.js' });
 const RUNNING_CLASSIFY = JSON.stringify({ classifier: 'classify', total: 5, classified: 1, script: 'spirit/zz/script.js' });
