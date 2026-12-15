@@ -49,12 +49,14 @@ const standIn = function (answer, plant) {
   fs.writeFileSync(path.join(dir, 'test', 'script.json'), JSON.stringify({ spec: { title: 'zz' }, cognitive: { job: 'older', gaps: [{ sentence: 'old judgement' }] } }));
   const before = filesUnder(root);
   const seen = { asked: null, verbs: null, published: [], leftover: null };
-  const left = path.join(home, 'spirit.app.testicle.cognitive.job.gaps', 'facts', 'zzleft.json');
+  const left = path.join(root, 'spirit', 'state', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'facts', 'zzleft.json');
   if (plant) { fs.mkdirSync(path.dirname(left), { recursive: true }); fs.writeFileSync(left, '{}\n'); }
   const spiritStub = {
     requireScript: function (name) {
       if (name === 'spirit/server/app/script.js') return { serve: function (v) { seen.verbs = v; }, publish: function (m) { seen.published.push(m); }, leave: function () { return Promise.resolve(); } };
       if (name === 'spirit/app/agent/script.js') return { 'job.run': function (args) {
+        const rule = SPIRIT.requireScript('spirit/type/string/file/script.js');
+        for (let i = 0; i < args.files.length; i += 1) { try { rule.isValid(args.files[i].file); } catch (e) { return Promise.reject(new Error('files[' + i + '].file must be ' + e.message)); } }
         const files = {};
         args.files.forEach(function (x) { const p = path.isAbsolute(x.file) ? x.file : path.join(root, x.file); files[x.word] = { file: x.file, path: p, exists: fs.existsSync(p), text: fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '' }; });
         seen.leftover = fs.existsSync(left);
@@ -88,13 +90,13 @@ const finished = function (w, ms) {
   });
 };
 const ANSWER = { head: { model: 'zz', startTime: Date.now(), executionTime: 5 }, reply: JSON.stringify({ gaps: [{ sentence: 'zz gap', severity: 0.5, confidence: 0.5, quote: '' }] }) };
-test.run('the job hands the model the facts of the script as a fourth file, its test/script.json without the cognitive section, and the facts copy lies in a temp folder outside the checkout while the model reads it', 0.9, async function () {
+test.run('the job hands the model the facts of the script as a fourth file, its test/script.json without the cognitive section, and the facts copy lies under spirit/state, which git ignores, and the file rule of the agent app holds for all four while the model reads it', 0.9, async function () {
   const w = standIn(ANSWER);
   w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
   const done = await finished(w, 15000);
   const a = w.seen.asked;
   const f = a && a.files.facts;
-  let ok = !!done && !!a && JSON.stringify(a.words) === JSON.stringify(['script', 'test', 'doc', 'facts']) && !!f && f.exists && !/cognitive/.test(f.text) && /zz spec|"zz"/.test(f.text) && f.path.indexOf(w.root + path.sep) !== 0;
+  let ok = !!done && !!a && JSON.stringify(a.words) === JSON.stringify(['script', 'test', 'doc', 'facts']) && !!f && f.exists && !/cognitive/.test(f.text) && /zz spec|"zz"/.test(f.text) && path.relative(w.root, f.path).split(path.sep).slice(0, 2).join('/') === 'spirit/state';
   fs.rmSync(w.base, { recursive: true, force: true });
   return ok || false;
 }, test.limit.slow, { why: 'it runs the job with a stand-in agent that reads the files it is given' });
@@ -104,7 +106,7 @@ test.run('after a run of the job that ends in an answer, the checkout holds no f
   const done = await finished(w, 15000);
   const after = filesUnder(w.root);
   const kept = JSON.stringify(after) === JSON.stringify(w.before);
-  const left = filesUnder(w.home);
+  const left = filesUnder(path.join(w.root, 'spirit', 'state'));
   fs.rmSync(w.base, { recursive: true, force: true });
   return (!!done && kept && left.length === 0) || false;
 }, test.limit.slow, { why: 'it runs the job with a stand-in agent and lists the files after' });
@@ -114,7 +116,7 @@ test.run('after a run of the job whose answer is refused, the checkout holds no 
   const done = await finished(w, 15000);
   const after = filesUnder(w.root);
   const kept = JSON.stringify(after) === JSON.stringify(w.before);
-  const left = filesUnder(w.home);
+  const left = filesUnder(path.join(w.root, 'spirit', 'state'));
   fs.rmSync(w.base, { recursive: true, force: true });
   return (!!done && kept && left.length === 0) || false;
 }, test.limit.slow, { why: 'it runs the job with a stand-in agent that refuses and lists the files after' });
