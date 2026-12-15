@@ -7,7 +7,7 @@
   var T = {
     members: ROOTS,
     defaultValue: function () { return {}; },
-    ruleDescription: function () { return 'a test/script.json: up to three roots, spec (a doc), fact (the facts of the script) and cognitive (the judgement of a cognitive job), each written by its own writer, and nothing else'; },
+    ruleDescription: function () { return 'a test/script.json: only the roots spec (a doc), fact (script facts) and cognitive (a judgement), each by its own writer'; },
     isValid: function (v) {
       if (!plain(v)) no('a test/script.json is an object');
       Object.keys(v).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(ROOTS, k)) no('a test/script.json holds no root ' + k); });

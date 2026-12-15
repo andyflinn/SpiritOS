@@ -58,7 +58,7 @@
   var T = {
     members: { segment: 'spirit/type/string/word/script.js', title: 'spirit/type/string/label/script.js', paragraph: 'spirit/type/string/paragraph/script.js', detail: ['spirit/type/object/doc/script.js'] },
     defaultValue: function () { return { segment: 'doc', title: 'a script', paragraph: 'what it does' }; },
-    ruleDescription: function () { return 'a doc: a segment, a title and a paragraph, and optionally detail, a list of docs with their own segments; a link {link:route:text} points to a section of the same doc'; },
+    ruleDescription: function () { return 'a doc: segment, title, paragraph and an optional detail list of docs; {link:route:text} points to a section of it'; },
     isValid: function (v) { return judge(v); },
   };
   module.exports = T;

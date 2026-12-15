@@ -17,7 +17,7 @@
   var T = {
     members: { scriptFile: 'spirit/type/object/scriptFile/script.js', reds: 'spirit/type/number/count/script.js', browser: 'spirit/type/boolean/script.js', node: 'spirit/type/boolean/script.js', exposed: ['spirit/type/string/path/script.js'], requires: ['spirit/type/string/file/script.js'], requiredBy: ['spirit/type/string/file/script.js'], testFile: 'a hash and a size', tests: 'a list of test entries', generalTests: 'a list of general tests' },
     defaultValue: function () { return { scriptFile: { name: 'spirit/script.js', hash: '', size: 0 }, reds: 0, browser: true, node: true, exposed: [], requires: [], requiredBy: [], testFile: { hash: '', size: 0 }, tests: [], generalTests: [] }; },
-    ruleDescription: function () { return 'the facts of a script, every member required: scriptFile, reds, browser, node, exposed, requires, requiredBy, testFile, tests and generalTests'; },
+    ruleDescription: function () { return 'a script\'s facts, all required: scriptFile, reds, browser, node, exposed, requires, requiredBy, testFile, tests, generalTests'; },
     isValid: function (v) {
       if (!plain(v)) no('a fact is an object');
       only(v, Object.keys(T.members), 'a fact');

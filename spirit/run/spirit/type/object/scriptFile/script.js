@@ -9,7 +9,7 @@
   function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }
   var T = {
     members: MEMBERS,
-    defaultValue: function () { return { name: 'spirit/script.js', hash: '', size: 0 }; },
+    defaultValue: function () { return { name: 'spirit/script.js', hash: '0', size: 0 }; },
     ruleDescription: function () { return 'a script file as it was loaded: name, hash and size in bytes, and nothing else'; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no('a script file is an object');
