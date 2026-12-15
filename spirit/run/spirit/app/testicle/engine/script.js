@@ -1087,7 +1087,11 @@ function ttlNow() {
 }
 function ttlFigured() {
   const base = rawTtl();
-  if (base === undefined) { ceilAt = -1; return base; }
+  if (base === undefined) {
+    if (job || working || timer) { if (ceilAt >= 0) return ceilAt; return base; }
+    ceilAt = -1;
+    return base;
+  }
   if (ceilAt < 0) { periodAt = Date.now(); periodMs = 0; }
   const took = Date.now() - periodAt;
   const ratio = periodMs >= 2000 && took >= 2000 ? Math.max(0.5, Math.min(30, took / periodMs)) : 1;
