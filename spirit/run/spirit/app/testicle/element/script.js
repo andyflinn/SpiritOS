@@ -79,12 +79,10 @@
       var TILE_GRACE_MS = 6000;
       var jobGrace = null;
       function heard(id) {
-        var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(id) : null;
-        var running = jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(id) : !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
-        if (running || !j) return running;
-        var quiet = Date.now() - (Number(j.updatedAt) || 0);
-        if (quiet >= TILE_GRACE_MS) return false;
-        if (!jobGrace) jobGrace = setTimeout(function () { jobGrace = null; paintRows(); paintEta(); }, TILE_GRACE_MS - quiet + 50);
+        var left = jobsNow && typeof jobsNow.aliveFor === 'function' ? jobsNow.aliveFor(id) : 0;
+        if (left <= 0) return false;
+        if (jobGrace) clearTimeout(jobGrace);
+        jobGrace = setTimeout(function () { jobGrace = null; paintRows(); paintEta(); }, left + 50);
         return true;
       }
       function paintEta() {

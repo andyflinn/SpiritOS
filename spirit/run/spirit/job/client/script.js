@@ -73,7 +73,7 @@
         if (!gone || !gone.id) return;
         var id = String(gone.id);
         var row = HOME.get(JOBS + '/' + id);
-        if (row && !endedRow(row)) { held[id] = true; watchHold(id); return; }
+        if (row) { held[id] = true; watchHold(id); return; }
         drop(id);
       },
     });
@@ -91,6 +91,11 @@
         return endedRow(job) ? 0.5 : 1;
       },
       hear: hear,
+      aliveFor: function (id) {
+        var key = String(id || '');
+        if (!key || !HOME.get(JOBS + '/' + key)) return 0;
+        return Math.max(0, TICK_MS - (Date.now() - (lastAt[key] || 0)));
+      },
       job: function (id) { return id && !expired(String(id)) ? HOME.get(JOBS + '/' + id) || null : null; },
       running: function (id) {
         var row = id && !expired(String(id)) ? HOME.get(JOBS + '/' + id) : null;
