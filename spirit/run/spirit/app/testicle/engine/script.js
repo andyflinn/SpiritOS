@@ -915,7 +915,8 @@ function told() {
   if (b !== busyTold || r !== runningTold) {
     busyTold = b;
     runningTold = r;
-    appServer.publish({ testicle: stateMessage(ttlNow()) });
+    const said = stateMessage(ttlNow());
+    if (said) appServer.publish({ testicle: said });
     tellTtl();
   }
   toldOwed();
@@ -1099,14 +1100,16 @@ function ttlFigured() {
 }
 function stateMessage(v) {
   const b = busyNow();
-  return Object.assign({ busy: b, running: runningNow() }, heldState, { ttl: b && !(v > 0) ? 1000 : (v || 0) });
+  if (b && !(v > 0)) return null;
+  return Object.assign({ busy: b, running: runningNow() }, heldState, { ttl: v || 0 });
 }
 function tellTtl() {
   const v = ttlNow();
   if (v === undefined && classifyNext > 0) classifyMs = classifyNext;
-  if (v === undefined) { if (ttlTold) { ttlTold = 0; appServer.publish({ testicle: stateMessage(0) }); } return; }
+  const said = stateMessage(v);
+  if (v === undefined) { if (ttlTold && said) { ttlTold = 0; appServer.publish({ testicle: said }); } return; }
   ttlTold = v || 1;
-  appServer.publish({ testicle: stateMessage(v) });
+  if (said) appServer.publish({ testicle: said });
 }
 setInterval(tellTtl, 1000).unref();
 function runAllEnds() {
