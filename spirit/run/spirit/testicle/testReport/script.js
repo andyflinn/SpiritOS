@@ -172,7 +172,7 @@ const queue = [];
 const afters = [];
 let started = false;
 function start() { if (!started) { started = true; ownImmediate(runAll); } }
-test.limit = Object.freeze({ quick: 1000, slow: 60000, long: 300000 });
+test.limit = Object.freeze({ quick: 1000, slow: 30000, long: 55000 });
 let forScript = '';
 test.forScript = function (script, fn) {
   const was = forScript;
@@ -281,18 +281,16 @@ function limitOf(t) {
   return Math.min(fixed, Math.max(TIMED_FLOOR_MS, Math.ceil(best * TIMED_FACTOR)));
 }
 
-const TRIES = 2;
 function one(t) {
   return new Promise(function (resolve) {
     t.resolve = resolve;
     current = t;
     const limit = limitOf(t);
     const unsaid = Number(t.limit) > test.limit.quick && !t.why;
-    const grows = Number(bestTimes()[t.title]) > 0 || Number(handLimits()[t.title]) > 0 ? 1 : TRIES;
     const hung = function () { settle(t, { pass: false, crash: true, hung: true }); };
-    const timer = ownTimeout(hung, limit * grows);
+    const timer = ownTimeout(hung, limit);
     const began = Date.now();
-    const late = function () { return Date.now() - began > limit * grows; };
+    const late = function () { return Date.now() - began > limit; };
     let answered;
     try { answered = Promise.resolve(t.body()); } catch (e) { answered = Promise.reject(e); }
     answered.then(function (v) {
