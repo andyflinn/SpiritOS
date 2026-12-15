@@ -18,6 +18,8 @@ function guard(parent, child, remove) {
   try { cp.spawn(process.execPath, ['-e', code, String(parent), String(child), JSON.stringify(remove || [])], { stdio: 'ignore', detached: true, windowsHide: true }).unref(); } catch (e) { }
 }
 
+const EXIT_FLUSH_MS = 300;
+
 function run(options) {
   const o = options || {};
   const began = Date.now();
@@ -52,9 +54,13 @@ function run(options) {
   child.stderr.on('data', function (d) { feed(d.toString('utf8')); });
   child.on('message', function (m) { messageFns.forEach(function (f) { f(m); }); });
   child.on('error', function () { finish(-1); });
+  const rest = function () { if (pending) { const r = pending; pending = ''; lineFns.forEach(function (f) { f(r); }); } };
   child.on('close', function (code) {
-    if (pending) { const rest = pending; pending = ''; lineFns.forEach(function (f) { f(rest); }); }
+    rest();
     finish(code);
+  });
+  child.on('exit', function (code) {
+    setTimeout(function () { rest(); finish(code); }, EXIT_FLUSH_MS);
   });
   if (o.limitMs > 0) timer = setTimeout(function () { stop('limit'); }, o.limitMs);
   return {
