@@ -886,6 +886,9 @@ function countsNow() {
   redsKept = { at: Date.now(), reds: reds, blues: testTable.blueCount() };
   return redsKept;
 }
+var OWED_GAP_MS = 1000;
+var owedToldAt = 0;
+var owedLater = null;
 function owedNow() { return { suites: suiteTable.owedRows(), classifications: scripts.owed() }; }
 function toldOwed() {
   let o = null;
@@ -902,7 +905,13 @@ function toldOwed() {
   heldState = { owed: o, reds: reds, blues: blues, leaders: top };
   const s = JSON.stringify([o, reds, blues, top]);
   if (s === owedTold) return;
+  const since = Date.now() - owedToldAt;
+  if (since < OWED_GAP_MS) {
+    if (!owedLater) owedLater = setTimeout(function () { owedLater = null; toldOwed(); }, OWED_GAP_MS - since + 5);
+    return;
+  }
   owedTold = s;
+  owedToldAt = Date.now();
   const say = function () { if (owedTold === s) appServer.publish({ testicle: { owed: o, reds: reds, blues: blues, leaders: top, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); };
   Promise.resolve(spirit.requireScript('spirit/server/app/script.js').job.report({ data: { owed: o, reds: reds, blues: blues, leaders: top } })).then(say, say);
 }
