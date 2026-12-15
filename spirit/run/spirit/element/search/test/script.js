@@ -1098,16 +1098,18 @@ async function publishedRemote(face) {
   return { first: first, came: came, went: went };
 }
 const SAID = {};
-FACES.forEach(function (face) {
-  test.run("in a " + face[0] + ", a row published on its branch shows in the open list, the caller wiring nothing", 0.2, async function () {
-    SAID[face[0]] = await publishedRemote(face);
-    return SAID[face[0]].first === "here" && SAID[face[0]].came === "granted,here" || false;
-  }, test.limit.quick);
-  test.run("in a " + face[0] + ", a row the published list no longer holds leaves the open list", 0.2, function () {
-    const o = SAID[face[0]];
-    return !!o && o.came === "granted,here" && o.went === "here" || false;
-  }, test.limit.quick);
-});
+const publishedShows = function (face) { return async function () {
+  SAID[face[0]] = await publishedRemote(face);
+  return SAID[face[0]].first === "here" && SAID[face[0]].came === "granted,here" || false;
+}; };
+const publishedLeaves = function (face) { return function () {
+  const o = SAID[face[0]];
+  return !!o && o.came === "granted,here" && o.went === "here" || false;
+}; };
+test.run("in a pane, a row published on its branch shows in the open list, the caller wiring nothing", 0.2, publishedShows(FACES[0]), test.limit.quick);
+test.run("in a pane, a row the published list no longer holds leaves the open list", 0.2, publishedLeaves(FACES[0]), test.limit.quick);
+test.run("in a dropdown, a row published on its branch shows in the open list, the caller wiring nothing", 0.2, publishedShows(FACES[1]), test.limit.quick);
+test.run("in a dropdown, a row the published list no longer holds leaves the open list", 0.2, publishedLeaves(FACES[1]), test.limit.quick);
 reconnectPart();
 
 async function keptPart() {
