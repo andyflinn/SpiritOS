@@ -72,11 +72,14 @@ function step(done, text) {
   say(text);
   return tell(done, text);
 }
-function tell(done, text) {
+function tell(done, text, unitsDone, unitsTotal) {
   if (stamps[done] === undefined) stamps[done] = Date.now();
   const J = spirit.requireScript('spirit/server/app/script.js').job;
   if (!J || typeof J.progress !== 'function') return Promise.resolve();
-  const eta = times.read(STEPS, done - 1, Date.now() - stamps[done]);
+  const into = Date.now() - stamps[done];
+  const eta = unitsTotal > 0 && unitsDone > 0 && unitsDone <= unitsTotal
+    ? Math.round(into / unitsDone * (unitsTotal - unitsDone)) + (times.read(STEPS, done, 0) || 0)
+    : times.read(STEPS, done - 1, into);
   return Promise.resolve(J.progress(done, STEPS, text, eta)).catch(function () {  });
 }
 function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true }); }
@@ -367,8 +370,8 @@ async function main() {
       await new Promise(function (r) { setTimeout(r, 2000); });
       let now = left;
       try { now = owedClassifications(); } catch (e) { now = left; }
-      if (now < left) { await step(1, 'waiting for the classification: ' + now + ' left'); toldAt = Date.now(); }
-      else if (Date.now() - toldAt >= 30000) { await tell(1, 'waiting for the classification: ' + now + ' left'); toldAt = Date.now(); }
+      if (now < left) { await tell(1, 'waiting for the classification: ' + now + ' left', owed - now, owed); toldAt = Date.now(); }
+      else if (Date.now() - toldAt >= 30000) { await tell(1, 'waiting for the classification: ' + now + ' left', owed - now, owed); toldAt = Date.now(); }
       left = now;
     }
   }
@@ -479,7 +482,7 @@ async function main() {
     let seen = 0;
     for (const f of records.files) {
       seen += 1;
-      if (Date.now() - toldAt >= 3000) { toldAt = Date.now(); await tell(5, 'committing and pushing platform/' + platform + '/: ' + seen + ' of ' + records.files.length + ' script records'); }
+      if (Date.now() - toldAt >= 3000) { toldAt = Date.now(); await tell(5, 'committing and pushing platform/' + platform + '/: ' + seen + ' of ' + records.files.length + ' script records', seen, records.files.length); }
       const repoPath = 'spirit/run/' + f;
       const held = git(['show', base + ':' + repoPath], clone);
       const was = held.status === 0 ? held.stdout : '';
