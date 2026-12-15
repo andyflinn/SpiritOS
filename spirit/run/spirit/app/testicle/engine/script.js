@@ -1087,16 +1087,17 @@ function jobDebit(script, suite, name) {
 var PAIR_KEEP_MS = 20000;
 var pairKept = new Map();
 function pairMs(r, fits) {
+  if (!fits(r)) return -1;
   const key = r.script + '\n' + r.suite;
   const at = Date.now();
   const k = pairKept.get(key);
   if (k && at - k.at < PAIR_KEEP_MS) return k.ms;
   if (pairKept.size > 5000) pairKept.clear();
-  const ms = fits(r) ? testsMs(r.script, r.suite, 0) : -1;
+  const ms = testsMs(r.script, r.suite, 0);
   pairKept.set(key, { at: at, ms: ms });
   return ms;
 }
-var QUEUED_KEEP_MS = 5000;
+var QUEUED_KEEP_MS = 2000;
 var queuedKept = null;
 function rawTtl() {
   let left = 0;
