@@ -1615,6 +1615,9 @@ const learnTimes = async function () {
   say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true, labsHeld: false } });
   await idle(30000);
+  const t = tables();
+  const known = function (script, suite, title, ms) { const r = current(t, script, suite, title); return !!r && Number(r.ms) >= ms; };
+  if (known(NONE, NONES, 'none takes a second', 900) && known(BR, BRS, 'browser takes a second and a half', 1400)) return;
   for (const o of [[NONE, NONES], [BR, BRS]]) { await press(o[0], o[1]); await idle(30000); }
 };
 const heardEnd = function (heard, ms) {
