@@ -82,10 +82,11 @@
           var running = jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(x.id) : !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
           var eta = running && j.app && typeof j.app === 'object' && j.app.job ? j.app.job.eta : undefined;
           if (typeof eta === 'number' && isFinite(eta) && eta >= 0) {
+            if (x.said !== eta) { x.said = eta; x.at = Date.now(); }
             if (!x.tile) x.tile = V.create(grid, { icon: '⏳', label: x.label });
-            var s = window.spirit.formatTime(eta);
+            var s = window.spirit.formatTime(Math.max(0, eta - (Date.now() - x.at)));
             if (x.last !== s) { x.last = s; x.tile.set(s); }
-          } else if (x.tile) { x.tile.destroy(); x.tile = null; x.last = undefined; }
+          } else { x.said = undefined; if (x.tile) { x.tile.destroy(); x.tile = null; x.last = undefined; } }
         });
       }
       var newest = [];
@@ -134,8 +135,9 @@
       try { (window.spirit.client.rowsOf('spirit.app.testicle/testicle') || []).forEach(function (r) { noteTest(String(r.key), r); }); } catch (e) {  }
       var offTests = D.testicle && typeof D.testicle.watch === 'function' ? D.testicle.watch(function (key, row) { noteTest(String(key), row); paintRuns(); }) : null;
       var offTiles = D.monitor.watch(function () { paintTiles(); paintRuns(); });
+      var etaClock = setInterval(paintEta, 1000);
       var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
-      return { destroy: function () { if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+      return { destroy: function () { clearInterval(etaClock); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
     }
     function open(file) {
       if (gone || !tabs) return;
