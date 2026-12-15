@@ -99,6 +99,7 @@ let job = null;
 let classifyMs = 0;
 let classifyNext = 0;
 let spentNow = 0;
+let heldState = {};
 let recordedAt = 0;
 let periodMs = 0;
 let periodAt = 0;
@@ -870,6 +871,7 @@ function toldOwed() {
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
   const top = leaders;
+  heldState = { owed: o, reds: reds, blues: blues, leaders: top };
   const s = JSON.stringify([o, reds, blues, top]);
   if (s === owedTold) return;
   owedTold = s;
@@ -1050,9 +1052,10 @@ function ttlFigured() {
 function tellTtl() {
   const v = ttlNow();
   if (v === undefined && classifyNext > 0) classifyMs = classifyNext;
-  if (v === undefined) { if (ttlTold) { ttlTold = 0; appServer.publish({ testicle: { ttl: 0 } }); } return; }
+  const whole = Object.assign({ busy: busyNow(), running: runningNow() }, heldState);
+  if (v === undefined) { if (ttlTold) { ttlTold = 0; appServer.publish({ testicle: Object.assign(whole, { ttl: 0 }) }); } return; }
   ttlTold = v || 1;
-  appServer.publish({ testicle: { ttl: v } });
+  appServer.publish({ testicle: Object.assign(whole, { ttl: v }) });
 }
 setInterval(tellTtl, 1000).unref();
 function runAllEnds() {
