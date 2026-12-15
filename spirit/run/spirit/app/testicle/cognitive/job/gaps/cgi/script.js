@@ -75,6 +75,19 @@ function report(script, verified, ms) {
   return reporting[script];
 }
 
+const COPY = 'test/script.uninfluenced.json';
+function copyWithoutJudgement(script) {
+  const dir = path.posix.dirname(script);
+  let value = null;
+  try { value = JSON.parse(fs.readFileSync(stateFile(script), 'utf8')); } catch (e) { return ''; }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
+  delete value[FIELD];
+  const rel = dir + '/' + COPY;
+  try { fs.writeFileSync(path.join(RUN, rel), JSON.stringify(value, null, 2) + '\n'); } catch (e) { return ''; }
+  return rel;
+}
+function dropCopy(script) { try { fs.rmSync(path.join(RUN, path.posix.dirname(script) + '/' + COPY), { force: true }); } catch (e) {  } }
+
 async function ask(script, agent) {
   const dir = path.posix.dirname(script);
   const doc = dir + '/test/script.md';
@@ -82,7 +95,8 @@ async function ask(script, agent) {
   if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no test/script.md' };
   const sizes = [sizeOf(script), sizeOf(own), sizeOf(doc)];
   tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
-  const args = { job: JOB_FILE, json: true, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }], callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
+  const record = copyWithoutJudgement(script);
+  const args = { job: JOB_FILE, json: true, values: {}, files: [{ word: 'script', file: script }, { word: 'test', file: own }, { word: 'doc', file: doc }].concat(record ? [{ word: 'record', file: record }] : []), callback: { call: APP + '.complain', args: { script: script }, into: 'answer' } };
   const until = Date.now() + WAIT_MS;
   for (;;) {
     try { await agent['job.run'](args); return null; } catch (e) {
@@ -205,6 +219,7 @@ async function judge(list, sum) {
     else if (refused) { sum.failed += 1; note(list[k], { state: 'failed', by: 'the agent app, refusing the run', why: refused }); tell('progress', list[k] + ' failed: ' + refused); if (reasons.indexOf(refused) === -1) reasons.push(refused); }
     else if (await waitedFor(list[k], askedAt)) plan.took.push(Date.now() - askedAt);
     else { sum.failed += 1; const lost = gaveUp || 'no answer in time'; if (reasons.indexOf(lost) === -1) reasons.push(lost); }
+    dropCopy(list[k]);
     await reporting[list[k]];
   }
   plan = null;
