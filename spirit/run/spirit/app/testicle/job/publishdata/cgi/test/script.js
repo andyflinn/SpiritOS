@@ -107,6 +107,8 @@ function plantTree() {
   });
   fs.mkdirSync(path.dirname(PD_FILE), { recursive: true });
   fs.copyFileSync(FILE, PD_FILE);
+  fs.mkdirSync(path.dirname(IDENTITY_FILE), { recursive: true });
+  fs.writeFileSync(IDENTITY_FILE, JSON.stringify({ publicKey: OWNER_KEY }));
   const TIMES_REL = path.join('spirit', 'app', 'testicle', 'job', 'publishdata', 'times', 'script.js');
   if (fs.existsSync(path.join(RUN, TIMES_REL))) { fs.mkdirSync(path.dirname(path.join(TREE_RUN, TIMES_REL)), { recursive: true }); fs.copyFileSync(path.join(RUN, TIMES_REL), path.join(TREE_RUN, TIMES_REL)); }
   fs.writeFileSync(PLANTED_SPIRIT, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n");
@@ -241,7 +243,9 @@ function setup() {
   fs.mkdirSync(path.dirname(path.join(CLONE, LIMITS_REL)), { recursive: true });
   fs.writeFileSync(path.join(CLONE, LIMITS_REL), REAL_LIMITS);
   fs.writeFileSync(path.join(CLONE, '.gitignore'), 'spirit/run/spirit/state/\n');
-  git(CLONE, ['add', 'README.md', '.gitignore', LIMITS_REL]);
+  fs.mkdirSync(path.dirname(path.join(CLONE, OWNER_REL)), { recursive: true });
+  fs.writeFileSync(path.join(CLONE, OWNER_REL), JSON.stringify({ key: OWNER_KEY }) + '\n');
+  git(CLONE, ['add', 'README.md', '.gitignore', LIMITS_REL, OWNER_REL]);
   git(CLONE, ['commit', '-q', '-m', 'the first']);
   git(CLONE, ['push', '-q', '-u', 'origin', 'master']);
   git(BARE_CLONE, ['pull', '-q', 'origin', 'master']);
@@ -249,6 +253,9 @@ function setup() {
   plantTree();
 }
 const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
+const OWNER_REL = 'spirit/run/spirit/repo/owner.json';
+const OWNER_KEY = 'zz-the-owners-public-key';
+const IDENTITY_FILE = path.join(TREE_RUN, 'spirit', 'state', 'identity.json');
 const REAL_LIMITS_FILE = path.join(RUN, 'spirit', 'limits', 'script.js');
 const REAL_LIMITS = fs.readFileSync(REAL_LIMITS_FILE);
 const WR = {};
@@ -1338,3 +1345,15 @@ test.run('while the classification never falls, a job that waits speaks at least
   for (let i = 1; i < at.length; i++) widest = Math.max(widest, at[i] - at[i - 1]);
   return (at.length >= 3 && widest <= 32000) || false;
 }, test.limit.long, { why: 'it runs publishdata as a process for 70 seconds, nothing ever classified' });
+
+test.run('a node whose key is not the repo owner\'s makes no commit and no push in step 5, says so, and ends 0 with its platform files written', 0.9, function () {
+  if (!WR.ready) return false;
+  const was = fs.readFileSync(IDENTITY_FILE, 'utf8');
+  const heads = function () { return git(CLONE, ['rev-parse', 'HEAD']).out + ' ' + git(TMP, ['--git-dir', ORIGIN, 'rev-parse', 'master']).out; };
+  const before = heads();
+  fs.writeFileSync(IDENTITY_FILE, JSON.stringify({ publicKey: 'zz-somebody-elses-key' }));
+  let run = null;
+  try { run = publish(CLONE, ['45440', '--asks', '2'], STOOD_IN); } finally { fs.writeFileSync(IDENTITY_FILE, was); }
+  const after = heads();
+  return (run.status === 0 && after === before && /no commit and no push/.test(run.out + run.err + JSON.stringify(run.all)) && fs.existsSync(path.join(CLONE, 'platform', PLATFORM, 'README.md'))) || false;
+}, test.limit.slow, { why: 'it runs publishdata and git as processes, its measurement stood in, with a node key that is not the owner\'s' });
