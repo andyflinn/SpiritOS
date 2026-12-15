@@ -75,18 +75,22 @@ function report(script, verified, ms) {
   return reporting[script];
 }
 
-const COPY = 'test/script.uninfluenced.json';
+const TEMP_ROUTE = APP + '/facts';
+function tempFolder() { return spirit.requireScript('spirit/tempFolder/script.js').tempFolder(TEMP_ROUTE); }
+function clearTemp() { try { fs.rmSync(spirit.requireScript('spirit/tempFolder/script.js').path(TEMP_ROUTE), { recursive: true, force: true }); } catch (e) {  } }
+function copyName(script) { return String(script).replace(/[^A-Za-z0-9._-]/g, '_') + '.json'; }
 function copyWithoutJudgement(script) {
-  const dir = path.posix.dirname(script);
   let value = {};
   try { value = JSON.parse(fs.readFileSync(stateFile(script), 'utf8')); } catch (e) { value = {}; }
   if (!value || typeof value !== 'object' || Array.isArray(value)) value = {};
   delete value[FIELD];
-  const rel = dir + '/' + COPY;
-  try { fs.writeFileSync(path.join(RUN, rel), JSON.stringify(value, null, 2) + '\n'); } catch (e) { return ''; }
-  return rel;
+  try {
+    const file = path.join(tempFolder(), copyName(script));
+    fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
+    return path.relative(RUN, file);
+  } catch (e) { return ''; }
 }
-function dropCopy(script) { try { fs.rmSync(path.join(RUN, path.posix.dirname(script) + '/' + COPY), { force: true }); } catch (e) {  } }
+function dropCopy(script) { try { fs.rmSync(path.join(spirit.requireScript('spirit/tempFolder/script.js').path(TEMP_ROUTE), copyName(script)), { force: true }); } catch (e) {  } }
 
 async function ask(script, agent) {
   const dir = path.posix.dirname(script);
@@ -174,6 +178,11 @@ function weightOf(script) {
 }
 
 async function goThrough(given) {
+  try { tempFolder(); } catch (e) {  }
+  try { return await goThroughRun(given); } finally { clearTemp(); }
+}
+
+async function goThroughRun(given) {
   hearAgent();
   await refreshSwitch();
   const tried = {};
