@@ -62,7 +62,7 @@ function work(target) {
     .then(function () { appServer.leave(0); });
 }
 
-appServer.serve({
+appServer.serve(module.exports = {
   run: { handler: function (args, caller) {
     if (!caller || caller.owner !== true) throw Object.assign(new Error('owner-only'), { refusal: 'owner-only', extra: { why: 'the search is the owner\'s alone' } });
     setImmediate(function () { work(String(args.targetBranch)); });

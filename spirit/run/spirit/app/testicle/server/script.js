@@ -10,7 +10,7 @@ const isPlain = function (v) { return v !== null && typeof v === 'object' && !Ar
 const anObject = function (a) { return isPlain(a); };
 function verb(handler) { return { accepts: anObject, handler: handler }; }
 
-appServer.serve({
+appServer.serve(module.exports = {
   'script.get': verb(function (a) { return engine.scriptGet({ name: a.script }); }),
   'script.set': verb(function (a) { return engine.classify(a); }),
   'script.search': verb(function (a) { return engine.scriptSearch(Object.assign({ text: '' }, a)); }),

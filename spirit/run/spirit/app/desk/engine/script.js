@@ -810,7 +810,7 @@ function pressVerb(what) {
   };
 }
 
-appServer.serve({
+appServer.serve(module.exports = {
   'items.search': tableSearch({
     rows: function (a) { return searchItems(a).map(function (x) { return { key: JSON.parse(x.json).id, label: x.json, probability: x.probability }; }); },
   }),

@@ -149,7 +149,7 @@ function peerRows() {
   return out.sort(function (x, y) { return y.created - x.created; });
 }
 
-appServer.serve({
+appServer.serve(module.exports = {
   'line.write': {
     handler: function (a, caller) {
       ownerOnly(caller);

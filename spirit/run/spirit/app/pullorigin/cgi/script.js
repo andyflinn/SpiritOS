@@ -29,7 +29,7 @@ function once() {
     return tell('failed', text);
   }).then(function () { appServer.leave(0); });
 }
-appServer.serve({
+appServer.serve(module.exports = {
   run: {
     handler: function () { setImmediate(once); return { started: true }; },
   },

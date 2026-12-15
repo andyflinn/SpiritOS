@@ -104,4 +104,4 @@ Object.keys(TAKES).forEach(function (action) {
     },
   };
 });
-appServer.serve(verbs, {});
+appServer.serve(module.exports = verbs, {});

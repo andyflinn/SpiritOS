@@ -530,7 +530,7 @@ function work() {
   return main().catch(crashed);
 }
 if (process.argv.indexOf('--pipe') !== -1) {
-  spirit.requireScript('spirit/server/app/script.js').serve({
+  spirit.requireScript('spirit/server/app/script.js').serve(module.exports = {
     run: { handler: function () { setImmediate(work); return { started: true }; } },
   });
 } else if (require.main === module) work();

@@ -25,7 +25,7 @@ const verbs = {};
 verbs['job.run'] = { accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); }, handler: function (a) { return running.run(a, running.jobFile(a.job)); } };
 Object.keys(tables).forEach(function (name) { Object.keys(tables[name].verbs).forEach(function (action) { verbs[name + '.' + action] = tables[name].verbs[action]; }); });
 
-appServer.serve(verbs, {
+appServer.serve(module.exports = verbs, {
   codes: { 'no-such-row': { status: 404, text: 'no such row' }, 'provider-failed': { status: 502, text: 'the provider gave no model list' } },
   publisher: { bootstrap: function () { return []; } },
 });
