@@ -846,7 +846,7 @@ function apply(changed, P) {
   if (written.size || wake) soon();
 }
 
-function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || !!quiet || ttlLeft() > 0 || workPending; }
+function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || !!quiet || runAllAsked > 0 || ttlLeft() > 0 || workPending; }
 function ttlLeft() { try { return ttlNow() || 0; } catch (e) { return 0; } }
 function runningNow() {
   if (!job) return '';
@@ -1197,11 +1197,14 @@ function runAllCancel() {
   if (job && !job.classify) stopJob(job, 'run.all.cancel', true);
   return { cancelled: true };
 }
+var runAllAsked = 0;
 function runAll() {
+  runAllAsked += 1;
+  told();
   pairs().then(function (P) {
     const missing = Object.keys(P.byFile).filter(function (rel) { const row = scripts.get(rel); return inScope(rel) && there(rel) && (!row || row.deleted); });
     if (missing.length) apply(missing, P);
-  }, function () {  }).then(startRunAll).then(null, function (e) { logError('run.all', e); });
+  }, function () {  }).then(startRunAll).then(null, function (e) { logError('run.all', e); }).then(function () { runAllAsked -= 1; told(); });
   return { started: true };
 }
 function timeLimit(a) {
