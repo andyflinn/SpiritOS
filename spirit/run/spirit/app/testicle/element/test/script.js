@@ -1419,6 +1419,24 @@ ETAJOBS.forEach(function (j) {
     return (!!dash && !!figure && !!kept && !!gone) || false;
   }, test.limit.slow, { why: 'it feeds a running job without and with a figure, then a completed one, and reads the tile each time' });
 });
+ETAJOBS.forEach(function (j) {
+  test.run('the tile ' + j[0] + ' of ' + j[1] + ' lives by the node\'s ticks of the job and by nothing else: while updates of the job keep coming it stays, even when the job says completed, and it is gone within eight seconds after the last one', 0.9, async function () {
+    if (!(await openStatusTab())) return false;
+    if (!(await feedNode(etaJob(j[1], 90000, 'running', Date.now() + 100)))) return false;
+    if (!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t; }); }, 10000))) return false;
+    for (let k = 0; k < 6; k += 1) { await sleep(2000); if (!(await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 200 + k)))) return false; }
+    const kept = await etaTile(j[0]);
+    const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 8000);
+    return (!!kept && !!gone) || false;
+  }, test.limit.slow, { why: 'it feeds updates of a job for twelve seconds, the last ones saying completed, then stops and waits for the tile to go' });
+  test.run('the tile ' + j[0] + ' of ' + j[1] + ' goes within eight seconds when its job reports nothing more, with no end signal ever sent', 0.9, async function () {
+    if (!(await openStatusTab())) return false;
+    if (!(await feedNode(etaJob(j[1], 90000, 'running', Date.now() + 1000)))) return false;
+    const was = await until(function () { return etaTile(j[0]).then(function (t) { return !!t; }); }, 10000);
+    const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 8000);
+    return (!!was && !!gone) || false;
+  }, test.limit.slow, { why: 'it feeds one running update and waits for the tile to go' });
+});
 const RUNNING_SUITE = JSON.stringify({ suite: 'spirit/zz/test/script.js', scripts: ['spirit/zz/script.js'], started: 1, tested: 0, script: 'spirit/zz/script.js' });
 const RUNNING_CLASSIFY = JSON.stringify({ classifier: 'classify', total: 5, classified: 1, script: 'spirit/zz/script.js' });
 const monitorTtl = function (running, ttl) { const row = monitorRow({ suites: 0, classifications: 0 }, 0, 0); row.updatedAt = Date.now() + 1; row.app.testicle.running = running; if (ttl !== undefined) row.app.testicle.ttl = ttl; return row; };
