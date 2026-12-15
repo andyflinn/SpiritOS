@@ -98,7 +98,7 @@ test.run('limitMs ends the whole tree as kill does', 0.8, async function () {
   h.onLine(function (l) { grand = Number(l); });
   const d = await h.done;
   return (grand > 0 && d.ended === 'limit' && (await gone(grand, 3000))) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'its limit of 1200 ms ends the tree, then the grandchild is waited for' });
 test.run('a process that ends while a grandchild of its own still holds its output is done when the process ends, not when the grandchild lets go', 0.9, async function () {
   if (!M) return false;
   const began = Date.now();
