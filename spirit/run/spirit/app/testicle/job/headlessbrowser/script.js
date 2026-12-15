@@ -64,9 +64,19 @@ async function start() {
   return b;
 }
 
+async function borrow(port) {
+  const version = await fetch('http://127.0.0.1:' + port + '/json/version').then(function (r) { return r.json(); });
+  if (!version || !version.webSocketDebuggerUrl) throw new Error('the handed Chrome on port ' + port + ' answered no version');
+  const b = { handle: null, profile: '', ws: version.webSocketDebuggerUrl, port: Number(port), pid: 0, control: null, dead: false, borrowed: true };
+  b.control = await socketOf(b.ws);
+  browser = b;
+  return b;
+}
+
 async function ensure() {
   if (browser && !browser.dead) return { port: browser.port, pid: browser.pid };
-  if (!starting) starting = start().finally(function () { starting = null; });
+  const handed = process.env.SPIRIT_CHROME_PORT;
+  if (!starting) starting = (handed ? borrow(handed) : start()).finally(function () { starting = null; });
   const b = await starting;
   return { port: b.port, pid: b.pid };
 }
@@ -95,6 +105,7 @@ async function stop() {
   browser = null;
   if (!b) return;
   try { b.control.close(); } catch (e) { }
+  if (b.borrowed) return;
   b.handle.kill();
   await b.handle.done;
   fs.rmSync(b.profile, { recursive: true, force: true });
