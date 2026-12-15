@@ -872,8 +872,16 @@ function thereKeep(rel) {
 }
 var COUNTS_KEEP_MS = 2000;
 var redsKept = null;
+var COUNTS_GAP_MS = 250;
+var countsDirty = false;
+var countsLater = null;
 function countsNow() {
-  if (redsKept && Date.now() - redsKept.at < COUNTS_KEEP_MS) return redsKept;
+  const age = redsKept ? Date.now() - redsKept.at : Infinity;
+  if (redsKept && age < COUNTS_KEEP_MS && !(countsDirty && age >= COUNTS_GAP_MS)) {
+    if (countsDirty && !countsLater) countsLater = setTimeout(function () { countsLater = null; toldOwed(); }, COUNTS_GAP_MS - age + 5);
+    return redsKept;
+  }
+  countsDirty = false;
   const reds = testTable.reds().filter(function (r) { return thereKeep(r.script); }).length;
   redsKept = { at: Date.now(), reds: reds, blues: testTable.blueCount() };
   return redsKept;
@@ -912,7 +920,7 @@ function told() {
   }
   toldOwed();
 }
-function tell(table, row, change) { ttlDirty = true; appServer.publish({ testicle: { table: table, row: row, change: change, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); toldOwed(); }
+function tell(table, row, change) { ttlDirty = true; if (table === 'testicle') countsDirty = true; appServer.publish({ testicle: { table: table, row: row, change: change, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); toldOwed(); }
 
 const pending = new Set();
 let working = false;
