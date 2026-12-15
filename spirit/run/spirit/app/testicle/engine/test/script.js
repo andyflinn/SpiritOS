@@ -137,7 +137,7 @@ async function boot() {
 }
 function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null || c.signalCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 const notBusy = function () { return call('spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200 && (r.body === false || (!!r.body && r.body.busy === false)); }); };
-const idle = function (ms) { return until(function () { return notBusy().then(function (a) { return a ? sleep(1500).then(notBusy) : false; }); }, ms || 30000); };
+const idle = function (ms) { return until(notBusy, ms || 30000); };
 
 function db() { return new DatabaseSync(DB, { readOnly: true, timeout: 5000 }); }
 function tables() {
