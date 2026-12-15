@@ -8,7 +8,7 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REL = 'spirit/app/testicle/job/publishdata/times/script.js';
-const STATE = path.join('spirit', 'state', 'job', 'publishdata', 'times.json');
+const STATE = path.join('spirit', 'state', 'app', 'testicle', 'job', 'publishdata', 'data', 'times.json');
 const W = {};
 
 const there = function () { try { return fs.statSync(path.join(RUN, REL)).isFile(); } catch (e) { return false; } };
@@ -37,7 +37,7 @@ test.run('a scratch tree holds a copy of it', 0.2, function () {
   fs.copyFileSync(path.join(RUN, REL), to);
   return fs.existsSync(to) || false;
 }, test.limit.slow, { why: 'it hands out a scratch tree' });
-test.run('write puts the saved times in spirit/state/job/publishdata/times.json, as {ms, steps}', 0.8, function () {
+test.run('write puts the saved times in spirit/state/app/testicle/job/publishdata/data/times.json, as {ms, steps}', 0.8, function () {
   if (!W.tree) return false;
   saved({ ms: 12345, steps: [100, 2000, 30000, 400] });
   let f = null;
