@@ -17,6 +17,7 @@
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.job', function (HOME) {
     var lastAt = {};
+    var tickAt = {};
     var held = {};
     var timers = {};
     function endedRow(row) {
@@ -27,6 +28,7 @@
       HOME.del(JOBS + '/' + id);
       delete held[id];
       delete lastAt[id];
+      delete tickAt[id];
       if (timers[id] && typeof clearTimeout === 'function') { clearTimeout(timers[id]); delete timers[id]; }
     }
     function expired(id) { return !!held[id] && Date.now() - (lastAt[id] || 0) >= TICK_MS; }
@@ -45,6 +47,7 @@
         var V = HOME;
         var id = String(job.id);
         if (job.alive === true && Object.keys(job).length === 2) {
+          tickAt[id] = Date.now();
           if (V.get(JOBS + '/' + id)) lastAt[id] = Date.now();
           return;
         }
@@ -94,7 +97,7 @@
       aliveFor: function (id) {
         var key = String(id || '');
         if (!key || !HOME.get(JOBS + '/' + key)) return 0;
-        return Math.max(0, TICK_MS - (Date.now() - (lastAt[key] || 0)));
+        return Math.max(0, TICK_MS - (Date.now() - (tickAt[key] || 0)));
       },
       job: function (id) { return id && !expired(String(id)) ? HOME.get(JOBS + '/' + id) || null : null; },
       running: function (id) {
