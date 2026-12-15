@@ -61,11 +61,13 @@
 
   function index(subscribe) {
     var byKey = Object.create(null);
+    var keyCount = 0;
     var subscribed = false;
     var release = null;
     var idx = {
       add: function (key, el) {
-        (byKey[key] = byKey[key] || []).push(el);
+        if (!byKey[key]) { byKey[key] = []; keyCount += 1; }
+        byKey[key].push(el);
         if (!subscribed && typeof subscribe === 'function') { subscribed = true; release = subscribe(idx); }
       },
       remove: function (key, el) {
@@ -73,8 +75,8 @@
         if (!list) return;
         var i = list.indexOf(el);
         if (i !== -1) list.splice(i, 1);
-        if (!list.length) delete byKey[key];
-        if (subscribed && !Object.keys(byKey).length) {
+        if (!list.length) { delete byKey[key]; keyCount -= 1; }
+        if (subscribed && !keyCount) {
           subscribed = false;
           if (typeof release === 'function') release();
           release = null;
