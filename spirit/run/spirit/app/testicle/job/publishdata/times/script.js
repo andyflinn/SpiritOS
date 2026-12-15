@@ -12,7 +12,9 @@ function write(times) {
   if (!number(given.ms) || !Array.isArray(given.steps) || !given.steps.every(number)) throw new Error('times needs ms and a list of step times, all numbers');
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
   const tmp = FILE + '.' + process.pid + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify({ ms: given.ms, steps: given.steps }));
+  const saved = { ms: given.ms, steps: given.steps };
+  if (number(given.perFile) && given.perFile > 0) saved.perFile = given.perFile;
+  fs.writeFileSync(tmp, JSON.stringify(saved));
   fs.renameSync(tmp, FILE);
 }
 
@@ -24,4 +26,8 @@ function read(count, done, into) {
   return Math.max(0, left - (Number(into) || 0));
 }
 
-module.exports = { write: write, read: read };
+function perFile() {
+  try { const saved = JSON.parse(fs.readFileSync(FILE, 'utf8')); return number(saved && saved.perFile) ? saved.perFile : 0; } catch (e) { return 0; }
+}
+
+module.exports = { write: write, read: read, perFile: perFile };

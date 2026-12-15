@@ -59,6 +59,9 @@ const STEPS = 5;
 const times = require(path.join(__dirname, '..', 'times', 'script.js'));
 const startedAt = Date.now();
 const stamps = {};
+let filedPerFile = 0;
+let loopFrom = 0;
+const STORED_PER_FILE = times.perFile();
 function saveTimes() {
   const now = Date.now();
   const steps = [];
@@ -66,11 +69,15 @@ function saveTimes() {
     const from = stamps[k], to = k < STEPS ? stamps[k + 1] : now;
     steps.push(from !== undefined && to !== undefined ? Math.max(0, to - from) : 0);
   }
-  try { times.write({ ms: Math.max(1, now - startedAt), steps: steps }); } catch (e) {  }
+  try { times.write({ ms: Math.max(1, now - startedAt), steps: steps, perFile: filedPerFile }); } catch (e) {  }
 }
 function step(done, text) {
   say(text);
   return tell(done, text);
+}
+function rateOf(step, into, unitsDone) {
+  if (step === 5 && STORED_PER_FILE > 0 && unitsDone < 20) return STORED_PER_FILE;
+  return (step === 5 && loopFrom ? Date.now() - loopFrom : into) / unitsDone;
 }
 function tell(done, text, unitsDone, unitsTotal) {
   if (stamps[done] === undefined) stamps[done] = Date.now();
@@ -78,7 +85,7 @@ function tell(done, text, unitsDone, unitsTotal) {
   if (!J || typeof J.progress !== 'function') return Promise.resolve();
   const into = Date.now() - stamps[done];
   const eta = unitsTotal > 0 && unitsDone > 0 && unitsDone <= unitsTotal
-    ? Math.round(into / unitsDone * (unitsTotal - unitsDone)) + (times.read(STEPS, done, 0) || 0)
+    ? Math.round(rateOf(done, into, unitsDone) * (unitsTotal - unitsDone)) + (times.read(STEPS, done, 0) || 0)
     : times.read(STEPS, done - 1, into);
   return Promise.resolve(J.progress(done, STEPS, text, eta)).catch(function () {  });
 }
@@ -480,6 +487,7 @@ async function main() {
     const put = function (relPath, text) { spawnSync('git', ['update-index', '--add', '--cacheinfo', '100644,' + blob(text) + ',' + relPath], withIndex); };
     mine.forEach(function (f) { put(rel + '/' + f, fs.readFileSync(path.join(out, f))); });
     let seen = 0;
+    loopFrom = Date.now();
     for (const f of records.files) {
       seen += 1;
       if (Date.now() - toldAt >= 3000) { toldAt = Date.now(); await tell(5, 'committing and pushing platform/' + platform + '/: ' + seen + ' of ' + records.files.length + ' script records', seen, records.files.length); }
@@ -490,6 +498,7 @@ async function main() {
       try { text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact }); } catch (e) { continue; }
       if (text !== was) put(repoPath, text);
     }
+    if (records.files.length) filedPerFile = Math.round((Date.now() - loopFrom) / records.files.length * 1000) / 1000;
     const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')
       .map(function (l) { return l.trim().split('/').pop(); })
       .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).status === 0; });
