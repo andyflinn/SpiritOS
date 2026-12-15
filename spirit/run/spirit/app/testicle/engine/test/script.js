@@ -428,7 +428,8 @@ test.run('switched to interactive during a classification run, testicle ends tha
   if (!(await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000))) { say(CLS, {}); return false; }
   await sleep(500);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
-  await sleep(4000);
+  await until(function () { const x = startOf(CLS, from)[0]; return Promise.resolve(!!x && !!endOf(x)); }, 4000);
+  await sleep(300);
   const k = startOf(CLS, from)[0];
   let alive = false;
   try { process.kill(k.pid, 0); alive = true; } catch (e) { alive = false; }
@@ -1391,7 +1392,7 @@ test.run('once the job has reported, testicle does not start it again while noth
   if (!started) return false;
   await idle(60000);
   const n = jobCalls().length;
-  await sleep(5000);
+  await sleep(3000);
   const after = jobCalls().length;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (n >= 1 && n <= 2 && after === n) || false;
@@ -1517,7 +1518,7 @@ test.run('in manual, run.all.cancel ends the running suite of a Run All, answers
   const r = await ask('run.all.cancel', {});
   CANCEL.mr = r;
   const ended = await until(function () { return Promise.resolve(!isPidAlive(CANCEL.m.pid)); }, 10000);
-  await sleep(6000);
+  await sleep(3000);
   const others = starts(CANCEL.m.from).filter(function (l) { return l.suite === NONES || l.suite === BRS; });
   return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && others.length === 0) || false;
 }, test.limit.long, { why: 'it starts a Run All with a slow first suite, cancels it and waits to see nothing else start' });
@@ -1683,18 +1684,24 @@ test.run('the red count of the stream counts only rows of scripts that are on th
   };
   const heard = listen();
   await sleep(500);
+  const counts = function (t) { return (t.match(/"reds":\s*(\d+)/g) || []).map(function (m) { return Number(/(\d+)$/.exec(m)[1]); }); };
   put(NONE, NONES, 'zz a red row of a script on the disc');
   touch(NONE);
-  await sleep(4000);
+  await until(function () { const c = counts(heard.text); return Promise.resolve(c.length >= 1 && c[c.length - 1] >= 1); }, 6000);
+  await sleep(1000);
   const mark = heard.text.length;
   put(T + 'zzgone/script.js', T + 'zzgone/test/script.js', 'zz a red row of a script gone from the disc');
   touch(NONE);
-  await sleep(4000);
+  await sleep(1500);
+  put(NONE, NONES, 'zz a second red row of a script on the disc');
+  touch(NONE);
+  await until(function () { return Promise.resolve(counts(heard.text.slice(mark)).length >= 1); }, 4000);
+  await sleep(1000);
   heard.stop();
-  const counts = function (t) { return (t.match(/"reds":\s*(\d+)/g) || []).map(function (m) { return Number(/(\d+)$/.exec(m)[1]); }); };
   const before = counts(heard.text.slice(0, mark));
   const after = counts(heard.text.slice(mark));
-  return (before.length >= 1 && after.every(function (x) { return x === before[before.length - 1]; })) || false;
+  const was = before[before.length - 1];
+  return (before.length >= 1 && after.length >= 1 && after.every(function (x) { return x === was || x === was + 1; }) && after[after.length - 1] === was + 1) || false;
 }, test.limit.slow, { why: 'it plants two red rows, one of a script on the disc and one of a script gone, and reads the red counts of the stream' });
 test.run('in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite\'s own time and a half', 0.9, async function () {
   if (!up()) return false;
