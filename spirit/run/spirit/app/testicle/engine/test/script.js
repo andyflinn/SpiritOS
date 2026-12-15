@@ -1602,6 +1602,26 @@ test.run('in auto the ttl counts every suite flagged to run, less the one runnin
   await settle();
   return (seen.length >= 2 && Math.max.apply(null, seen) >= 2000 && Math.max.apply(null, seen) <= 12000 && seen[seen.length - 1] === 0) || false;
 }, test.limit.long, { why: 'it changes two scripts in auto and listens to testicle\'s stream until it is idle again' });
+test.run('in auto busy is one flag: with two suites flagged it is heard true from the first job and never false between them, and false at the end', 0.9, async function () {
+  if (!up()) return false;
+  await learnTimes();
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(30000);
+  const heard = listen();
+  await sleep(500);
+  touch(NONE);
+  touch(BR);
+  await sleep(40000);
+  heard.stop();
+  await settle();
+  const seq = (heard.text.match(/"busy":\s*(true|false)/g) || []).map(function (m) { return /true/.test(m); });
+  const first = seq.indexOf(true);
+  const suites = Object.keys((heard.text.match(/suite\\*":\\*"[^"\\]+/g) || []).reduce(function (o, m) { o[m] = 1; return o; }, {}));
+  if (first === -1 || suites.length < 2) return false;
+  const tail = seq.slice(first);
+  const lastTrue = tail.lastIndexOf(true);
+  return (lastTrue < tail.length - 1 && tail.slice(0, lastTrue + 1).every(function (x) { return x; }) && !tail[tail.length - 1]) || false;
+}, test.limit.long, { why: 'it changes two scripts in auto and reads the busy flags of testicle\'s stream until it is idle again' });
 test.run('in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite\'s own time and a half', 0.9, async function () {
   if (!up()) return false;
   await learnTimes();
