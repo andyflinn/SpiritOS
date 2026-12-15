@@ -370,11 +370,13 @@ function nextJob() {
     if (j.release) j.release();
     clearTimeout(j.timer);
     if (job === j) job = null;
+    ending += 1;
     learnClassify(j);
     dropTimes(j);
     judgeStray(j);
     judgeLeftovers(j);
     try { jobEnded(j); } catch (e) { logError('jobEnded ' + j.script + ' ' + j.suite, e); }
+    ending -= 1;
     try { nextJob(); } catch (e) { logError('nextJob', e); }
     told();
   };
@@ -846,7 +848,7 @@ function apply(changed, P) {
   if (written.size || wake) soon();
 }
 
-function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || !!quiet || runAllAsked > 0 || ttlLeft() > 0 || workPending; }
+function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || ending > 0 || !!quiet || runAllAsked > 0 || ttlLeft() > 0 || workPending; }
 function ttlLeft() { try { return ttlNow() || 0; } catch (e) { return 0; } }
 function runningNow() {
   if (!job) return '';
@@ -1198,6 +1200,7 @@ function runAllCancel() {
   return { cancelled: true };
 }
 var runAllAsked = 0;
+var ending = 0;
 function runAll() {
   runAllAsked += 1;
   told();
