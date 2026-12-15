@@ -8,6 +8,8 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/app/testicle/job/headlessbrowser/script.js';
 const APP = path.resolve(__dirname, '..');
 const WHY = { why: 'it starts and ends a real browser' };
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+delete process.env.SPIRIT_CHROME_PORT;
 
 let B = null;
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -113,4 +115,29 @@ test.run('stop ends the browser and its processes: the port no longer answers an
   await B.stop();
   await sleep(300);
   return (B.isUp() === false && !alive(b.pid) && !(await listening(b.port))) || false;
+}, test.limit.slow, WHY);
+test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
+  if (!B) return false;
+  const { spawn, execFileSync } = require('child_process');
+  const holder = spawn(process.execPath, ['-e', 'const B = require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ').requireScript(' + JSON.stringify(SUBJECT) + '); B.ensure().then(function (b) { console.log("port " + b.port); }); process.stdin.on("data", function () { B.stop().then(function () { process.exit(0); }); });'], { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
+  let out = '';
+  holder.stdout.on('data', function (d) { out += String(d); });
+  const chromesOf = function (pid) { try { return execFileSync('pgrep', ['-P', String(pid), '-f', '--headless'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean); } catch (e) { return []; } };
+  try {
+    for (let i = 0; i < 300 && !/port \d+/.test(out); i++) await sleep(100);
+    const handed = (/port (\d+)/.exec(out) || [])[1];
+    if (!handed) return false;
+    process.env.SPIRIT_CHROME_PORT = handed;
+    const b = await B.ensure();
+    const own = chromesOf(process.pid);
+    await B.stop();
+    await sleep(300);
+    return (String(b.port) === handed && own.length === 0 && await answers(handed)) || false;
+  } finally {
+    delete process.env.SPIRIT_CHROME_PORT;
+    await B.stop();
+    try { holder.stdin.write('stop\n'); } catch (e) { }
+    for (let i = 0; i < 100 && holder.exitCode === null; i++) await sleep(100);
+    if (holder.exitCode === null) holder.kill('SIGKILL');
+  }
 }, test.limit.slow, WHY);

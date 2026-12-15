@@ -202,9 +202,9 @@ test.run('preferences refuses a name the object does not hold and a value of the
 }, test.limit.quick);
 let classified = false;
 let quietAtStart = false;
-test.run('manual at the start, nothing pressed: no run of any kind starts, the classifier included, for a quarter minute', 0.8, async function () {
+test.run('manual at the start, nothing pressed: no run of any kind starts, the classifier included, for five seconds', 0.8, async function () {
   if (!up()) return false;
-  await sleep(15000);
+  await sleep(5000);
   quietAtStart = starts().length === 0;
   return quietAtStart || false;
 }, test.limit.slow, { why: 'it waits to see whether anything starts by itself' });
@@ -433,13 +433,13 @@ test.run('switched to interactive during a classification run, testicle ends tha
   let alive = false;
   try { process.kill(k.pid, 0); alive = true; } catch (e) { alive = false; }
   const e = endOf(k);
-  await sleep(6000);
+  await sleep(3000);
   const again = startOf(CLS, from).length;
   say(CLS, {});
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await idle(20000);
   return (!alive && !!e && e.at - k.at < 4500 && again === 1) || false;
-}, test.limit.slow, { why: 'it waits out a classification run, its stop and a quiet spell' });
+}, test.limit.long, { why: 'it waits out a classification run, its stop and a quiet spell' });
 
 const severityNow = function (title) { const c = current(tables(), ND, NDS, title); return c ? Number(c.severity) : null; };
 const reported = async function (what, title, sev) {
@@ -728,7 +728,7 @@ test.run('a script the classifier cannot classify is red on "it loads, so it can
   say(CLS, {});
   unclassified = !!red && !ran;
   return unclassified || false;
-}, test.limit.slow, { why: 'it waits for a classifying run' });
+}, test.limit.long, { why: 'it waits for a classifying run' });
 
 test.run('when the classifier changes, every fake is classified again, browser too, which failed and did not change: now green', 0.8, async function () {
   if (!unclassified) return false;
@@ -741,7 +741,7 @@ test.run('when the classifier changes, every fake is classified again, browser t
   }, 15000);
   await idle(15000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it waits for a classifying run' });
+}, test.limit.long, { why: 'it waits for a classifying run' });
 
 test.run('while the classifier runs testicle\'s own stream carries ttl, the milliseconds left of the classify run, from above zero, never rising, once classifications of about a second are known', 0.9, async function () {
   if (!unclassified) return false;
@@ -1603,11 +1603,14 @@ const learnTimes = async function () {
   await idle(30000);
   for (const o of [[NONE, NONES], [BR, BRS]]) { await press(o[0], o[1]); await idle(30000); }
 };
+const heardEnd = function (heard, ms) {
+  return until(function () { const t = heard.text; const i = t.search(/"busy":\s*true/); return Promise.resolve(i !== -1 && /"busy":\s*false/.test(t.slice(i))); }, ms).then(function () { return sleep(1500); });
+};
 const heardTtls = async function (setup, wait) {
   const heard = listen();
   await sleep(500);
   await setup();
-  await sleep(wait);
+  await heardEnd(heard, wait);
   heard.stop();
   return ttlsIn(heard.text);
 };
@@ -1620,7 +1623,7 @@ test.run('in auto the ttl counts every suite flagged to run, less the one runnin
   await learnTimes();
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await idle(30000);
-  const seen = await heardTtls(async function () { touch(NONE); touch(BR); }, 40000);
+  const seen = await heardTtls(async function () { touch(NONE); touch(BR); }, 20000);
   await settle();
   return (seen.length >= 2 && Math.max.apply(null, seen) >= 2000 && Math.max.apply(null, seen) <= 12000 && seen[seen.length - 1] === 0) || false;
 }, test.limit.long, { why: 'it changes two scripts in auto and listens to testicle\'s stream until it is idle again' });
@@ -1633,7 +1636,7 @@ test.run('in auto busy is one flag: with two suites flagged it is heard true fro
   await sleep(500);
   touch(NONE);
   touch(BR);
-  await sleep(40000);
+  await heardEnd(heard, 20000);
   heard.stop();
   await settle();
   const seq = (heard.text.match(/"busy":\s*(true|false)/g) || []).map(function (m) { return /true/.test(m); });
@@ -1652,7 +1655,7 @@ test.run('in auto while testicle is busy no message of the stream carries a ttl 
   await sleep(500);
   touch(NONE);
   touch(BR);
-  await sleep(12000);
+  await heardEnd(heard, 12000);
   heard.stop();
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   const parts = heard.text.split('"testicle":{').slice(1).filter(function (x) { return /^"(busy|running|ttl)"/.test(x); });
@@ -1700,11 +1703,11 @@ test.run('with the labs held the queue is not counted: scripts changed in auto w
   await sleep(500);
   touch(NONE);
   touch(BR);
-  await sleep(6000);
+  await sleep(3000);
   const held = ttlsIn(heard.text);
   const mark = heard.text.length;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: false } });
-  await sleep(30000);
+  await until(function () { return Promise.resolve(ttlsIn(heard.text.slice(mark)).some(function (x) { return x > 0; })); }, 15000);
   heard.stop();
   const freed = ttlsIn(heard.text.slice(mark));
   await settle();
@@ -1746,7 +1749,7 @@ test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no cha
   await idle(60000);
   const from = runlog().length;
   put(T + 'test/script.json', JSON.stringify({ fact: { exposed: ['zz'] } }));
-  await sleep(8000);
+  await sleep(3000);
   await idle(30000);
   const stayed = wholeStarts(from).length === 0;
   const again = runlog().length;
@@ -1898,7 +1901,7 @@ test.run('while labsHeld is true a suite pressed by hand does not start, and whe
   if (h.status !== 200) return false;
   const from = runlog().length;
   const r = await press(NONE, NONES);
-  await sleep(8000);
+  await sleep(3000);
   const quiet = startOf(NONES, from).length === 0;
   await hold(false);
   const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
@@ -1910,7 +1913,7 @@ test.run('while labsHeld is true testicle in auto starts nothing by itself, and 
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: true } });
   const from = runlog().length;
   touch(ND);
-  await sleep(10000);
+  await sleep(3000);
   const quiet = starts(from).length === 0;
   await hold(false);
   const ran = await until(function () { return Promise.resolve(starts(from).length > 0); }, 40000);

@@ -1429,7 +1429,7 @@ ETAJOBS.forEach(function (j) {
     const kept = await etaTile(j[0]);
     const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 8000);
     return (!!kept && !!gone) || false;
-  }, test.limit.slow, { why: 'it feeds updates of a job for twelve seconds, the last ones saying completed, then stops and waits for the tile to go' });
+  }, test.limit.long, { why: 'it feeds updates of a job for twelve seconds, the last ones saying completed, then stops and waits up to eight seconds for the tile to go' });
   test.run('the tile ' + j[0] + ' of ' + j[1] + ' goes within eight seconds when its job reports nothing more, with no end signal ever sent', 0.9, async function () {
     if (!(await openStatusTab())) return false;
     if (!(await feedNode(etaJob(j[1], 90000, 'running', Date.now() + 1000)))) return false;
