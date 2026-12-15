@@ -1080,8 +1080,8 @@ function rawTtl() {
     if (!queuedKept || queuedKept.key !== key || Date.now() - queuedKept.at > QUEUED_KEEP_MS) {
       let queued = 0;
       let pending = false;
-      if (auto) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits); if (ms >= 0) { pending = true; queued += ms; } } });
-      else front.forEach(function (f) { if (f.resume) return; if (!mine(f)) { const ms = pairMs(f, fits); if (ms >= 0) { pending = true; queued += ms; } } });
+      if (auto && !runAllNow) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits); if (ms >= 0) { pending = true; queued += ms; } } });
+      else front.forEach(function (f) { if (f.resume) { if (runAllNow && Number(f.ms) > 0) { pending = true; queued += Number(f.ms); } return; } if (!mine(f)) { const ms = pairMs(f, fits); if (ms >= 0) { pending = true; queued += ms; } } });
       queuedKept = { key: key, at: Date.now(), queued: queued, pending: pending };
     }
     if (queuedKept.pending) workPending = true;
