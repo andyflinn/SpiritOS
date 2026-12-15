@@ -154,7 +154,8 @@ async function loadOnPage(rel) {
     if (!w.page || w.page.error) { w.page = null; return { err: true, tool: true }; }
   }
   await w.page.send('Page.navigate', { url: w.node.base + '/spirit/test/' + BARE });
-  const ready = await until(function () { return w.page.evaluate('!!(window.spirit && typeof window.spirit.requireScript === "function")').then(Boolean); }, WAIT);
+  const up = w.page.evaluate('new Promise(function (r) { (function look() { if (window.spirit && typeof window.spirit.requireScript === "function") return r(true); setTimeout(look, 10); }()); })').then(Boolean, function () { return false; });
+  const ready = await Promise.race([up, new Promise(function (r) { setTimeout(function () { r(false); }, WAIT); })]);
   if (!ready) return { err: true, tool: true };
   await w.page.evaluate('window.scriptToClassify = ' + JSON.stringify(rel));
   const ask = w.page.evaluate('Promise.resolve(window.spirit.startPage()).then(function () { window.pageErrors = [];' +
