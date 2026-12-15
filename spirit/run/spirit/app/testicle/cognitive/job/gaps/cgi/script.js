@@ -23,21 +23,21 @@ function earlierMs(script) {
     return n > 0 ? n : undefined;
   } catch (e) { return undefined; }
 }
+let lastEta;
 function etaNow() {
-  if (!plan) return undefined;
-  const known = plan.earlier.filter(function (x) { return typeof x === 'number'; }).concat(plan.took);
-  if (!known.length) return undefined;
-  const mean = known.reduce(function (a, b) { return a + b; }, 0) / known.length;
-  let sum = 0;
-  for (let j = plan.k; j < plan.list.length; j += 1) {
-    const one = typeof plan.earlier[j] === 'number' ? plan.earlier[j] : mean;
-    sum += j === plan.k ? Math.max(0, one - (Date.now() - plan.startedAt)) : one;
-  }
-  return Math.round(sum);
+  if (!plan) return lastEta;
+  const mine = plan.took;
+  const earlier = plan.earlier.filter(function (x) { return typeof x === 'number'; });
+  const pool = mine.length ? mine : earlier;
+  if (!pool.length) return lastEta;
+  const mean = pool.reduce(function (x, y) { return x + y; }, 0) / pool.length;
+  const after = Math.max(0, plan.list.length - plan.k - 1);
+  lastEta = Math.round(Math.max(0, mean - (Date.now() - plan.startedAt)) + mean * after);
+  return lastEta;
 }
 function tell(state, text) {
   const job = { state: state, text: text };
-  if (state === 'progress' || state === 'running') { const eta = etaNow(); if (eta !== undefined) job.eta = eta; }
+  if (state === 'progress' || state === 'running') { const eta = etaNow(); if (eta !== undefined) job.eta = eta; } else lastEta = undefined;
   spirit.requireScript('spirit/server/app/script.js').publish({ job: job });
 }
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
@@ -187,7 +187,6 @@ async function goThrough(given) {
 }
 
 async function judge(list, sum) {
-  tell('running', 'judging ' + list.length + ' script' + (list.length === 1 ? '' : 's'));
   let agent = null;
   try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { list.forEach(function (one) { note(one, { state: 'failed', by: 'the job', why: 'the agent app is not there: ' + why(e) }); }); tell('failed', 'the agent app is not there: ' + why(e)); return false; }
   const reasons = sum.reasons;
@@ -195,6 +194,7 @@ async function judge(list, sum) {
   let began = 0;
   const weights = list.map(weightOf);
   plan = { list: list, earlier: list.map(earlierMs), k: 0, startedAt: Date.now(), took: [] };
+  tell('running', 'judging ' + list.length + ' script' + (list.length === 1 ? '' : 's'));
   const total = weights.reduce(function (a, b) { return a + b; }, 0);
   let done = 0;
   for (let k = 0; k < list.length; k += 1) {
