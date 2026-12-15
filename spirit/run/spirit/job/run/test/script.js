@@ -99,3 +99,10 @@ test.run('limitMs ends the whole tree as kill does', 0.8, async function () {
   const d = await h.done;
   return (grand > 0 && d.ended === 'limit' && (await gone(grand, 3000))) || false;
 }, test.limit.quick);
+test.run('a process that ends while a grandchild of its own still holds its output is done when the process ends, not when the grandchild lets go', 0.9, async function () {
+  if (!M) return false;
+  const began = Date.now();
+  const h = start("require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 6000)'], { detached: true, stdio: 'inherit' }).unref(); process.exit(0)");
+  const d = await h.done;
+  return (d.exitCode === 0 && d.ended === 'exit' && Date.now() - began < 3000) || false;
+}, test.limit.slow, { why: 'a grandchild lives six seconds beyond the process it started' });
