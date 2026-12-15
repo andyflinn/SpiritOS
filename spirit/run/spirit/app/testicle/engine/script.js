@@ -1193,6 +1193,7 @@ function setPreferences(a) {
   if (r.changed) {
     appServer.publish({ testicle: { preferences: r.preferences, busy: busyNow() } });
     if (!r.preferences.labsHeld) soon();
+    else if (!r.was.labsHeld && job && !job.classify) stopJob(job, 'the labs are held', true);
     if (r.preferences.interactive !== r.was.interactive) {
       if (!r.preferences.interactive) soon();
       else if (job) stopJob(job, 'switched to interactive', true);

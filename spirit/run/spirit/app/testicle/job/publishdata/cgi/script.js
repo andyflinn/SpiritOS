@@ -413,7 +413,8 @@ async function main() {
   } catch (e) { say('testState not written: ' + ((e && e.message) || e)); }
   await step(4, 'measuring on lab nodes');
   if (!(wasInteractive && owed === 0)) {
-    await ask('testicle.preferences', { preferences: { interactive: true } });
+    await ask('testicle.run.all.cancel', {});
+    await ask('testicle.preferences', { preferences: { interactive: true, labsHeld: true } });
     await step(4, 'waiting for testicle\'s run to end');
     const until = Date.now() + TESTICLE_IDLE_MS;
     const from = Date.now();
