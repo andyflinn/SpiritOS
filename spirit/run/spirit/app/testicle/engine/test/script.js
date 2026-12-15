@@ -1622,6 +1622,29 @@ test.run('in auto busy is one flag: with two suites flagged it is heard true fro
   const lastTrue = tail.lastIndexOf(true);
   return (lastTrue < tail.length - 1 && tail.slice(0, lastTrue + 1).every(function (x) { return x; }) && !tail[tail.length - 1]) || false;
 }, test.limit.long, { why: 'it changes two scripts in auto and reads the busy flags of testicle\'s stream until it is idle again' });
+test.run('the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not counted', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  const put = function (script, suite, name) {
+    const w = new DatabaseSync(DB, { timeout: 5000 });
+    try { w.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, 0, ?, ?, 0.5, ?, ?, 5, 1000)').run(script, suite, name, Date.now(), 'zz', 'zz', 'zz'); } finally { w.close(); }
+  };
+  const heard = listen();
+  await sleep(500);
+  put(NONE, NONES, 'zz a red row of a script on the disc');
+  touch(NONE);
+  await sleep(4000);
+  const mark = heard.text.length;
+  put(T + 'zzgone/script.js', T + 'zzgone/test/script.js', 'zz a red row of a script gone from the disc');
+  touch(NONE);
+  await sleep(4000);
+  heard.stop();
+  const counts = function (t) { return (t.match(/"reds":\s*(\d+)/g) || []).map(function (m) { return Number(/(\d+)$/.exec(m)[1]); }); };
+  const before = counts(heard.text.slice(0, mark));
+  const after = counts(heard.text.slice(mark));
+  return (before.length >= 1 && after.every(function (x) { return x === before[before.length - 1]; })) || false;
+}, test.limit.slow, { why: 'it plants two red rows, one of a script on the disc and one of a script gone, and reads the red counts of the stream' });
 test.run('in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite\'s own time and a half', 0.9, async function () {
   if (!up()) return false;
   await learnTimes();
