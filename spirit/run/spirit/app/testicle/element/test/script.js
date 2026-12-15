@@ -1390,6 +1390,22 @@ ETAJOBS.forEach(function (j, i) {
     return !!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === want && t.text.indexOf('\u23f3') !== -1; }); }, 10000)) || false;
   }, test.limit.slow, { why: 'it feeds a running job with an eta and reads the tile' });
 });
+ETAJOBS.forEach(function (j) {
+  test.run('while the job ' + j[1] + ' runs and reports no new row, its tile ' + j[0] + ' falls with the clock: four seconds after the eta 120 s was fed it reads between 114 s and 117 s', 0.9, async function () {
+    if (!(await openStatusTab())) return false;
+    const first = await formatted(120000);
+    if (!first) return false;
+    if (!(await feedNode(etaJob(j[1], 120000, 'running', Date.now() + 60)))) return false;
+    if (!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === first; }); }, 10000))) return false;
+    const allowed = [];
+    for (let ms = 114000; ms <= 117000; ms += 1000) allowed.push(await formatted(ms));
+    await sleep(4000);
+    const t = await etaTile(j[0]);
+    const ok = !!t && t.value !== first && allowed.indexOf(t.value) !== -1;
+    await feedNode(etaJob(j[1], 120000, 'completed', Date.now() + 90));
+    return ok || false;
+  }, test.limit.slow, { why: 'it feeds a running job with an eta, waits four seconds without a new row and reads the tile' });
+});
 const RUNNING_SUITE = JSON.stringify({ suite: 'spirit/zz/test/script.js', scripts: ['spirit/zz/script.js'], started: 1, tested: 0, script: 'spirit/zz/script.js' });
 const RUNNING_CLASSIFY = JSON.stringify({ classifier: 'classify', total: 5, classified: 1, script: 'spirit/zz/script.js' });
 const monitorTtl = function (running, ttl) { const row = monitorRow({ suites: 0, classifications: 0 }, 0, 0); row.updatedAt = Date.now() + 1; row.app.testicle.running = running; if (ttl !== undefined) row.app.testicle.ttl = ttl; return row; };
