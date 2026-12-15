@@ -14,9 +14,11 @@ function load(rel, tell) {
   };
   let told = null;
   try {
+    let served = [];
+    try { const A = SPIRIT.requireScript('spirit/server/app/script.js'); if (A && typeof A.serve === 'function') A.serve = function (verbs) { served = Object.keys(verbs && typeof verbs === 'object' ? verbs : {}); }; } catch (e) {  }
     const loaded = SPIRIT.requireScript(rel);
     const names = loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [];
-    told = { err: '', requires: pulled(), exposed: names };
+    told = { err: '', requires: pulled(), exposed: names.concat(served.filter(function (v) { return names.indexOf(v) === -1; })) };
   } catch (e) { told = { err: String(e && e.message || e) }; }
   say(told);
   return told;

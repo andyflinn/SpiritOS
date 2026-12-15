@@ -32,7 +32,13 @@ const NODE_LOAD = 'spirit/testicle/scriptClassify/nodeLoad/script.js';
 function loadOnNode(run, rel) {
   return new Promise(function (resolve) {
     let w = null;
-    try { w = new Worker(path.join(run, NODE_LOAD), { workerData: { rel: rel }, stdout: true, stderr: true }); } catch (e) { return resolve({ err: String(e && e.message || e) }); }
+    let given = [];
+    try {
+      const state = path.join(require('os').tmpdir(), 'spirit-classify-state');
+      fs.mkdirSync(state, { recursive: true });
+      given = ['--state', state, '--pipe', process.platform === 'win32' ? '\\\\.\\pipe\\spirit-classify-' + process.pid : path.join(state, 'classify.sock')];
+    } catch (e) { given = []; }
+    try { w = new Worker(path.join(run, NODE_LOAD), { workerData: { rel: rel }, argv: given, stdout: true, stderr: true }); } catch (e) { return resolve({ err: String(e && e.message || e) }); }
     w.stdout.resume(); w.stderr.resume();
     let told = null;
     let done = false;
