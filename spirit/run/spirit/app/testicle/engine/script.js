@@ -859,6 +859,25 @@ function leadersNow() {
 let owedTold = '';
 let leadersAt = -1;
 let leaders = { test: null, script: null };
+var THERE_KEEP_MS = 3000;
+var thereKept = new Map();
+function thereKeep(rel) {
+  const at = Date.now();
+  const k = thereKept.get(rel);
+  if (k && at - k.at < THERE_KEEP_MS) return k.is;
+  if (thereKept.size > 5000) thereKept.clear();
+  const is = there(rel);
+  thereKept.set(rel, { at: at, is: is });
+  return is;
+}
+var redsKept = null;
+function redsOnDisc() {
+  const n = testTable.redCount();
+  if (redsKept && redsKept.n === n && Date.now() - redsKept.at < THERE_KEEP_MS) return redsKept.count;
+  const count = testTable.reds().filter(function (r) { return thereKeep(r.script); }).length;
+  redsKept = { n: n, at: Date.now(), count: count };
+  return count;
+}
 function owedNow() { return { suites: suiteTable.owedRows(), classifications: scripts.owed() }; }
 function toldOwed() {
   let o = null;
@@ -866,7 +885,7 @@ function toldOwed() {
   let blues = 0;
   try {
     o = owedNow();
-    reds = testTable.reds().filter(function (r) { return there(r.script); }).length;
+    reds = redsOnDisc();
     blues = testTable.blueCount();
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
@@ -1004,6 +1023,8 @@ function testsMs(script, suite, since) {
   try { testTable.ofSuite(script, suite).forEach(function (r) { if (!(since && Number(r.tested) >= since)) sum += Number(r.ms) || 0; }); } catch (e) {  }
   return sum;
 }
+var QUEUED_KEEP_MS = 5000;
+var queuedKept = null;
 function rawTtl() {
   let left = 0;
   spentNow = 0;
@@ -1012,20 +1033,26 @@ function rawTtl() {
   const held = !!preferences.get().labsHeld;
   const auto = !preferences.get().interactive || !!runAllNow;
   const mine = function (r) { return !!job && !job.classify && r.suite === job.suite && (job.batch || r.script === job.script); };
-  const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
+  const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && thereKeep(r.script) && thereKeep(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   if (job && !job.classify) {
     const ms = (job.batch ? job.scripts : [job.script]).reduce(function (a, s) { return a + testsMs(s, job.suite, job.started || 0); }, 0);
     if (ms > 0) { known = true; left += ms; }
   }
   if (classifyMs > 0 && ((job && job.classify) || (auto && !held && Date.now() >= classifyAfter))) {
-    const owed = scripts.unclassified().filter(function (r) { return there(r.name); }).length;
+    const owed = scripts.unclassified().filter(function (r) { return thereKeep(r.name); }).length;
     if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; }
   }
   if (!held) {
-    let queued = 0;
-    if (auto) suiteTable.flagged().forEach(function (r) { if (fits(r) && !mine(r)) { workPending = true; queued += testsMs(r.script, r.suite, 0); } });
-    else front.forEach(function (f) { if (f.resume) return; if (fits(f) && !mine(f)) { workPending = true; queued += testsMs(f.script, f.suite, 0); } });
-    if (queued > 0) { known = true; left += queued; }
+    const key = [auto, job ? [job.script, job.suite, job.batch, job.classify].join('|') : '', front.length, suiteTable.owedRows()].join('~');
+    if (!queuedKept || queuedKept.key !== key || Date.now() - queuedKept.at > QUEUED_KEEP_MS) {
+      let queued = 0;
+      let pending = false;
+      if (auto) suiteTable.flagged().forEach(function (r) { if (fits(r) && !mine(r)) { pending = true; queued += testsMs(r.script, r.suite, 0); } });
+      else front.forEach(function (f) { if (f.resume) return; if (fits(f) && !mine(f)) { pending = true; queued += testsMs(f.script, f.suite, 0); } });
+      queuedKept = { key: key, at: Date.now(), queued: queued, pending: pending };
+    }
+    if (queuedKept.pending) workPending = true;
+    if (queuedKept.queued > 0) { known = true; left += queuedKept.queued; }
   }
   return known ? Math.floor(left) : undefined;
 }
