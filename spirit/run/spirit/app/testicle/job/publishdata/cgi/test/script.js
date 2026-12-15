@@ -161,6 +161,9 @@ const STUB = [
   "  const b = busyLeft > 0; if (b) busyLeft -= 1;",
   "  log({ verb: 'busy', args: a, answer: b });",
   "  return Promise.resolve(b);",
+  "}, 'run.all.cancel': function (a) {",
+  "  log({ verb: 'run.all.cancel', args: a, answer: { cancelled: false } });",
+  "  return Promise.resolve({ cancelled: false });",
   "}, preferences: function (a) {",
   "  const modeNow = function () { try { return JSON.parse(fs.readFileSync(" + JSON.stringify(MODE_FILE) + ", 'utf8')); } catch (e) { return null; } };",
   "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') log({ modeFileAtSet: modeNow() });",
@@ -319,10 +322,10 @@ test.run('publishdata names its platform, and its commit by the tree it runs fro
   if (!WR.ready) return false;
   return onJob(r, 'platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) || false;
 }, test.limit.quick);
-test.run('publishdata asks testicle busy at least 3 times, read-only, and nothing but busy and preferences', 0.2, function () {
+test.run('publishdata asks testicle busy at least 3 times, read-only, and nothing but busy, run.all.cancel and preferences', 0.2, function () {
   if (!WR.ready) return false;
   pg = r.asks.filter(function (a) { return a.verb === 'busy'; });
-  return (pg.length >= 3 && pg.every(function (a) { return JSON.stringify(a.args) === '{}'; }) && r.asks.every(function (a) { return a.verb === 'busy' || a.verb === 'preferences'; })) ? true : false;
+  return (pg.length >= 3 && pg.every(function (a) { return JSON.stringify(a.args) === '{}'; }) && r.asks.every(function (a) { return a.verb === 'busy' || a.verb === 'run.all.cancel' || a.verb === 'preferences'; })) ? true : false;
 }, test.limit.quick);
 test.run('every ask goes through the testicle branch, on the spirit object', 0.2, function () {
   if (!WR.ready) return false;
@@ -946,7 +949,7 @@ test.run('a look prints nothing: nothing on its stdout or its stderr', 0.2, func
 }, test.limit.quick);
 test.run('no summary line is posted to Desk', 0.2, function () {
   if (!WR.ready) return false;
-  post = w.asks.filter(function (a) { return a.verb !== 'busy' && a.verb !== 'preferences'; });
+  post = w.asks.filter(function (a) { return a.verb !== 'busy' && a.verb !== 'run.all.cancel' && a.verb !== 'preferences'; });
   return (w.asks.length > 0 && post.length === 0) ? true : false;
 }, test.limit.quick);
 
@@ -1009,6 +1012,14 @@ test.run('with a run in progress, it measures only once testicle has stopped bei
   const between = all.slice(set + 1, m).filter(function (x) { return x.verb === 'busy'; });
   return (set !== -1 && m > set && between.some(function (x) { return x.answer === true; }) && between.length > 0 && between[between.length - 1].answer === false) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+test.run('with a run in progress, publishdata cancels it and holds the labs in one ask: run.all.cancel, then preferences interactive true with labsHeld true, both before it measures', 0.9, function () {
+  if (!PAUSE.busy) return false;
+  const all = PAUSE.busy.all || [];
+  const cancel = firstAt(all, function (x) { return x.verb === 'run.all.cancel'; });
+  const hold = firstAt(all, function (x) { return setsInteractive(true)(x) && x.args.preferences.labsHeld === true; });
+  const m = firstAt(all, isMeasure);
+  return (cancel !== -1 && hold > cancel && m > hold) || false;
+}, test.limit.quick);
 test.run('with a run in progress, its job says it waits for testicle, after the pause and before it measures', 0.4, function () {
   if (!PAUSE.busy) return false;
   const all = PAUSE.busy.all || [];
@@ -1248,15 +1259,14 @@ test.run('with testicle writing its database as it reads, the test state is stil
   return (!!run && run.status === 0 && fs.existsSync(path.join(dir, 'testState.json'))) || false;
 }, test.limit.slow, { why: 'it holds the database locked and runs publishdata as a process' });
 const heldOf = function (a) { return !!a && a.verb === 'preferences' && !!a.args && !!a.args.preferences && 'labsHeld' in a.args.preferences ? a.args.preferences.labsHeld : null; };
-test.run('publishdata sets labsHeld true through testicle\'s preferences before it measures, once testicle was not busy, and false after it ended (Andy: testicle keeps publishdata and its test processes off the lab nodes)', 0.9, function () {
+test.run('publishdata sets labsHeld true through testicle\'s preferences before it measures, and false after it ended (Andy: testicle keeps publishdata and its test processes off the lab nodes)', 0.9, function () {
   if (!WR.ready) return false;
   const run = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'held'), '--asks', '1'], STOOD_IN);
   const all = run.all;
   const at = all.findIndex(function (a) { return a.measure === true; });
   const took = all.findIndex(function (a) { return heldOf(a) === true; });
   const gave = all.length - 1 - all.slice().reverse().findIndex(function (a) { return heldOf(a) === false; });
-  const lastBusy = all.length - 1 - all.slice().reverse().findIndex(function (a) { return a.verb === 'busy'; });
-  return (run.status === 0 && at !== -1 && took !== -1 && took < at && gave > at && lastBusy < took) || false;
+  return (run.status === 0 && at !== -1 && took !== -1 && took < at && gave > at) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('publishdata sets labsHeld false when its measurement fails, so testicle is never held for good', 0.9, function () {
   if (!WR.ready) return false;

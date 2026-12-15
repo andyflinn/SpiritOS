@@ -288,3 +288,5 @@ Cancel kills the process and its whole tree, so its undo never runs. Before it f
 ## The lab hold of a killed run (goal/G49.70, Andy)
 
 A Cancel kills the process tree before it gives the lab hold back, and while `labsHeld` is on testicle starts nothing, not the classifier either, so the next run waits for a classification that never starts. The simple answer, Andy's: a run clears the hold as its first act, `preferences {labsHeld: false}` before it asks busy or reads or sets the mode. The stand-in testicle's first logged ask must be that, found interactive and found in auto.
+
+- With a run in progress, publishdata cancels it instead of waiting for it (goal/G49.70, Andy: *"you don't cancel the testing run?????"*; the order is the one of Run All: cancel what runs, then go on). Step 4 asks testicle `run.all.cancel`, then sets `preferences` interactive true with `labsHeld` true in one ask, and only then measures. The stand-in testicle answers `run.all.cancel` with cancelled false and logs the ask.
