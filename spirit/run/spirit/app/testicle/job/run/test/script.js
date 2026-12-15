@@ -64,3 +64,19 @@ test.run('a suite that does not exist ends at once with a non-zero exit code, an
   const d = await start('nowhere.js').done;
   return (d.exitCode !== 0 && d.ended === 'exit') || false;
 }, test.limit.quick);
+test.run('a suite whose starter dies (testicle switched off, its node gone) does not run on alone: it ends within five seconds', 0.9, async function () {
+  if (!J) return false;
+  const holder = "const J = require(" + JSON.stringify(path.join(path.resolve(__dirname, '..', '..', '..', '..', '..', '..'), 'spirit', 'script.js')) + ").requireScript('" + SUBJECT + "'); const h = J.start({ suite: 'hang.js', cwd: " + JSON.stringify(ROOT) + " }); console.log('suite ' + h.pid); setInterval(function () {}, 1000);";
+  const starter = require('child_process').spawn(process.execPath, ['-e', holder], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] });
+  let pid = 0;
+  starter.stdout.on('data', function (d) { const m = /suite (\d+)/.exec(String(d)); if (m) pid = Number(m[1]); });
+  const until = Date.now() + 8000;
+  while (!pid && Date.now() < until) await sleep(100);
+  if (!pid || !alive(pid)) { try { starter.kill('SIGKILL'); } catch (e) { } return false; }
+  starter.kill('SIGKILL');
+  const end = Date.now() + 5000;
+  while (alive(pid) && Date.now() < end) await sleep(200);
+  const left = alive(pid);
+  if (left) { try { process.kill(pid, 'SIGKILL'); } catch (e) { } }
+  return !left || false;
+}, test.limit.slow, { why: 'it starts a starter that starts a suite, kills the starter and waits five seconds for the suite to end' });
