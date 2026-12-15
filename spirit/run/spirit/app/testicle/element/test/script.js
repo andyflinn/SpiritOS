@@ -1424,6 +1424,23 @@ test.run('a monitor row with a run and no ttl gives no ETA tile, and a row with 
   if (!(await feedNode(monitorTtl('')))) return false;
   return !!(await until(function () { return etaTile('ETA tests').then(function (t) { return !t; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds runs with and without ttl and reads the tab' });
+const testRowFed = function (n, ms, tested) { const row = monitorRow({ suites: 0, classifications: 0 }, 0, 0); row.updatedAt = Date.now() + 1; row.app.testicle = { table: 'testicle', change: 'updated', row: { key: 'zz-' + n, id: 900 + n, script: 'spirit/zz/script.js', suite: 'spirit/zz/test/script.js', test: 'zz ' + n, ms: ms, tested: tested, current: true, verified: true, severity: 0.2 } }; return row; };
+test.run('the status tab shows a tile time/test with the average ms of the 128 test rows most recently tested, it changes with each new test row, and it stays while ttl is above 0 and goes at ttl 0', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  const base = Date.now();
+  if (!(await feedNode(monitorTtl(RUNNING_SUITE, 90000)))) return false;
+  for (let n = 1; n <= 129; n++) if (!(await feedNode(testRowFed(n, n === 1 ? 1000000 : 10000, base + n)))) return false;
+  const want = await formatted(10000);
+  if (!want || !(await until(function () { return etaTile('time/test').then(function (t) { return !!t && t.value === want; }); }, 10000))) return false;
+  if (!(await feedNode(testRowFed(130, 138000, base + 130)))) return false;
+  const next = await formatted(11000);
+  if (!next || next === want || !(await until(function () { return etaTile('time/test').then(function (t) { return !!t && t.value === next; }); }, 10000))) return false;
+  if (!(await feedNode(monitorTtl('', 60000)))) return false;
+  await sleep(1500);
+  if (!(await etaTile('time/test'))) return false;
+  if (!(await feedNode(monitorTtl('', 0)))) return false;
+  return !!(await until(function () { return etaTile('time/test').then(function (t) { return !t; }); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds a run, 129 test rows with tested times and one more, then a gap with ttl and an end, and reads the tile after each' });
 test.run('when the job ends its ETA tile goes', 0.8, async function () {
   if (!(await openStatusTab())) return false;
   const id = ETAJOBS[1][1];
