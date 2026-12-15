@@ -102,7 +102,9 @@ const NODE_STATE = path.join(__dirname, '..', '..', '..', '..', '..', 'state');
 function ownerHolds(clone) {
   let owner = '';
   let mine = '';
-  try { owner = String(JSON.parse(fs.readFileSync(path.join(clone, 'spirit', 'run', 'spirit', 'repo', 'owner.json'), 'utf8')).key || ''); } catch (e) { return { ok: false, why: 'the repo has no spirit/repo/owner.json with a key' }; }
+  git(['fetch', '--quiet', 'origin', 'master'], clone);
+  const shown = git(['show', 'origin/master:spirit/run/spirit/repo/owner.json'], clone);
+  try { if (shown.status !== 0) throw new Error('none'); owner = String(JSON.parse(shown.stdout).key || ''); } catch (e) { return { ok: false, why: 'origin master has no spirit/repo/owner.json with a key' }; }
   try { mine = String(JSON.parse(fs.readFileSync(path.join(NODE_STATE, 'identity.json'), 'utf8')).publicKey || ''); } catch (e) { return { ok: false, why: 'this node has no identity key' }; }
   if (!owner || owner !== mine) return { ok: false, why: 'this node\'s key is not the repo owner\'s' };
   return { ok: true, why: '' };
