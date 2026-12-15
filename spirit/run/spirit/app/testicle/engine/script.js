@@ -73,7 +73,25 @@ const serve = spirit.requireScript('spirit/app/testicle/rowsServed/script.js');
 
 function posix(p) { return String(p).split(path.sep).join('/'); }
 function hashOf(rel) { try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(RUN, rel))).digest('hex'); } catch (e) { return ''; } }
-function there(rel) { if (!inScope(posix(rel))) return false; try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } }
+var NAMES_KEEP_MS = 3000;
+var namesKept = new Map();
+function namesIn(dir) {
+  const at = Date.now();
+  const k = namesKept.get(dir);
+  if (k && at - k.at < NAMES_KEEP_MS) return k.names;
+  if (namesKept.size > 5000) namesKept.clear();
+  let names = null;
+  try { names = new Set(fs.readdirSync(dir)); } catch (e) { names = new Set(); }
+  namesKept.set(dir, { at: at, names: names });
+  return names;
+}
+function exactCase(rel) {
+  const parts = posix(rel).split('/').filter(Boolean);
+  let dir = RUN;
+  for (const p of parts) { if (!namesIn(dir).has(p)) return false; dir = path.join(dir, p); }
+  return true;
+}
+function there(rel) { if (!inScope(posix(rel))) return false; try { return fs.statSync(path.join(RUN, rel)).isFile() && exactCase(rel); } catch (e) { return false; } }
 function ignored(full) {
   const rel = posix(path.relative(RUN, path.resolve(full)));
   if (!rel || rel.indexOf('..') === 0) return false;
