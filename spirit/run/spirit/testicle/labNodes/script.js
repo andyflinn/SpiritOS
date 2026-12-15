@@ -27,6 +27,7 @@ function labGit(args) { return git(['--git-dir=' + path.join(LAB_REPO, '.git'), 
 function alive(pid) { if (!pid) return false; try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
 const LAB_LOCK_STALE_MS = 30000;
+const TAKE_WAIT_MS = 10000;
 function tryLabLock(at) {
   try { fs.writeFileSync(at, String(process.pid), { flag: 'wx' }); return true; } catch (e) {
     if (e.code !== 'EEXIST') throw e;
@@ -108,10 +109,12 @@ async function take(kind, skip) {
   if (!POOLS[kind]) throw new Error('no lab pool ' + kind);
   if (!pool.length) return '';
   fs.mkdirSync(NODES, { recursive: true });
+  const until = Date.now() + TAKE_WAIT_MS;
   for (;;) {
     const name = await withLabLock(function () { return firstFree(pool); });
     if (name) return name;
     selfStarved(kind, pool);
+    if (Date.now() > until) throw new Error('no free lab ' + kind + ' within ' + TAKE_WAIT_MS + ' ms: ' + pool.map(function (n) { let pid = ''; try { pid = fs.readFileSync(lockPath(n), 'utf8').trim(); } catch (e) { pid = ''; } return n + ' held by ' + (pid || 'nobody'); }).join(', '));
     await sleep(250);
   }
 }
