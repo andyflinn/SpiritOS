@@ -78,9 +78,9 @@ function report(script, verified, ms) {
 const COPY = 'test/script.uninfluenced.json';
 function copyWithoutJudgement(script) {
   const dir = path.posix.dirname(script);
-  let value = null;
-  try { value = JSON.parse(fs.readFileSync(stateFile(script), 'utf8')); } catch (e) { return ''; }
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
+  let value = {};
+  try { value = JSON.parse(fs.readFileSync(stateFile(script), 'utf8')); } catch (e) { value = {}; }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) value = {};
   delete value[FIELD];
   const rel = dir + '/' + COPY;
   try { fs.writeFileSync(path.join(RUN, rel), JSON.stringify(value, null, 2) + '\n'); } catch (e) { return ''; }
