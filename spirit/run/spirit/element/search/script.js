@@ -8,6 +8,7 @@
   }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
+  var DRAW_GAP_MS = 50;
   function viewOf(d) { return d && typeof d === 'object' && typeof d.whole === 'function' ? d : null; }
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); }
   var fieldInputIn = null;
@@ -665,7 +666,9 @@
         if (live && reads && typeof reads.watchList === 'function') off = reads.watchList(o.verb, received);
       }, function () {  });
     }
-    var unwatch = viewOf(o.data) ? o.data.watch(function () { draw(); }) : null;
+    var drawLater = null;
+    var drawOwed = false;
+    var unwatch = viewOf(o.data) ? o.data.watch(function () { if (drawLater) { drawOwed = true; return; } draw(); drawLater = setTimeout(function again() { drawLater = null; if (!drawOwed || !live) return; drawOwed = false; draw(); drawLater = setTimeout(again, DRAW_GAP_MS); }, DRAW_GAP_MS); }) : null;
     var unreconnect = null;
     if (viewOf(o.data) && typeof o.data.whenReconnected === 'function') unreconnect = o.data.whenReconnected(function () { if (live) ask(); });
     else if (window.spirit && window.spirit.eventStream && typeof window.spirit.eventStream.subscribe === 'function') {
@@ -681,6 +684,7 @@
     self.press = function (key) { if (key != null && byKey[key]) pressRow(byKey[key]); };
     self.destroy = function () {
       live = false;
+      if (drawLater) { clearTimeout(drawLater); drawLater = null; }
       selectors.forEach(function (s) { if (typeof s.element.removeEventListener === 'function') s.element.removeEventListener('change', onSelector); });
       if (typeof off === 'function') off();
       if (typeof unwatch === 'function') unwatch();
