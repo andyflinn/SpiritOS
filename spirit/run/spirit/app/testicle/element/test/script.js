@@ -1081,7 +1081,7 @@ test.run('the Publish data row says cancelled when the publishdata job is stoppe
   return pubRowSays({ id: PUBJOB, status: 'stopped', updatedAt: Date.now() + 4, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzstopped' } } }, 'cancelled');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
 const feedPub = async function (job) {
-  await c.evaluate('(function () { window.__pubFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__pubFed = true; }); return true; }())');
+  await c.evaluate('(function () { window.__pubFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); ' + (job.status === 'running' ? 'm.takeJob(' + JSON.stringify({ id: job.id, alive: true }) + '); ' : '') + 'window.__pubFed = true; }); return true; }())');
   return !!(await until(function () { return c.evaluate('window.__pubFed === true'); }, 10000));
 };
 const pubRow = function () { return c.evaluate(PUBROW); };
@@ -1313,7 +1313,8 @@ test.run('in auto the run panel shows no Erase All Data button, and in manual it
 }, test.limit.slow, { why: 'it switches to auto and back and looks at the panel' });
 const STATUS_TAB = function () { return T('tabs()').then(function (ts) { return (ts || []).filter(function (x) { return /\ud83d\udd75/.test(x.label) && /status/i.test(x.label); })[0] || null; }); };
 const TILES = '(function () { var c = window.__t.center(); if (!c) return null; var seen = function (e) { return e.getClientRects().length > 0; }; var tab = Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(seen)[0]; if (!tab) return null; var tiles = Array.prototype.slice.call(tab.querySelectorAll("[data-tile]")).filter(seen).map(function (e) { var v = e.querySelector(".value"); return { label: e.getAttribute("data-tile"), value: v ? String(v.textContent || "").trim() : "", text: String(e.innerText || e.textContent || "") }; }); return { tiles: tiles, text: String(tab.innerText || "") }; }())';
-const feedNode = function (job) { return c.evaluate('(function () { window.__nodeFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__nodeFed = true; }); return true; }())').then(function () { return until(function () { return c.evaluate('window.__nodeFed === true'); }, 10000); }); };
+const ENDED_WORDS = ['completed', 'failed', 'cancelled', 'stopped'];
+const feedNode = function (job, tick) { const ticks = tick === undefined ? ENDED_WORDS.indexOf(String(job.status)) === -1 : tick === true; return c.evaluate('(function () { window.__nodeFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); ' + (ticks ? 'm.takeJob(' + JSON.stringify({ id: job.id, alive: true }) + '); ' : '') + 'window.__nodeFed = true; }); return true; }())').then(function () { return until(function () { return c.evaluate('window.__nodeFed === true'); }, 10000); }); };
 const monitorRow = function (owed, reds, blues) { return { id: 'spirit.app.testicle', module: 'spirit.app.testicle', kind: 'server', status: 'running', updatedAt: Date.now(), app: { testicle: { busy: false, running: '', owed: owed, reds: reds, blues: blues } } }; };
 async function openStatusTab() {
   if (!face()) return false;
@@ -1424,7 +1425,7 @@ ETAJOBS.forEach(function (j) {
     if (!(await openStatusTab())) return false;
     if (!(await feedNode(etaJob(j[1], 90000, 'running', Date.now() + 100)))) return false;
     if (!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t; }); }, 10000))) return false;
-    for (let k = 0; k < 6; k += 1) { await sleep(2000); if (!(await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 200 + k)))) return false; }
+    for (let k = 0; k < 6; k += 1) { await sleep(2000); if (!(await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 200 + k), true))) return false; }
     const kept = await etaTile(j[0]);
     const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 8000);
     return (!!kept && !!gone) || false;

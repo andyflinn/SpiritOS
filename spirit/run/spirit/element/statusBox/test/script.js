@@ -184,7 +184,7 @@ test.run('big counts never widen the bar: in a 520 px space it stays 520 px wide
 const JOBS = { run: ['spirit.app.testicle.job.run', '▶️', /run/i], classify: ['spirit.app.testicle.job.classify', '🧮', /classify/i], gaps: ['spirit.app.testicle.cognitive.job.gaps', '🔎', /gaps/i], publishdata: ['spirit.app.testicle.job.publishdata', '📝', /publish/i] };
 const feedJob = function (name, status) {
   const row = { id: JOBS[name][0], status: status || 'running', updatedAt: Date.now(), app: { job: { state: status === 'completed' ? 'done' : 'progress' } } };
-  return ev('(function () { window.__jobFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(row) + '); window.__jobFed = true; }); return true; }())').then(function () { return H.until(function () { return ev('window.__jobFed === true'); }, H.WAIT); });
+  return ev('(function () { window.__jobFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(row) + '); ' + (status === 'completed' ? '' : 'm.takeJob(' + JSON.stringify({ id: row.id, alive: true }) + '); ') + 'window.__jobFed = true; }); return true; }())').then(function () { return H.until(function () { return ev('window.__jobFed === true'); }, H.WAIT); });
 };
 const JOB_ICONS = '(function () { return JSON.stringify(Array.prototype.map.call(document.querySelectorAll("#zzA [data-job]"), function (e) { return { job: e.getAttribute("data-job"), text: String(e.textContent || "").trim(), title: String(e.title || ""), size: parseFloat(getComputedStyle(e).fontSize), left: e.getBoundingClientRect().left, centre: (e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 2 }; })); }())';
 const jobIcons = function () { return ev(JOB_ICONS).then(function (s) { return s ? JSON.parse(s) : null; }); };
@@ -218,7 +218,9 @@ test.run('the job icons are drawn at 2em, vertically centred in the bar, right o
   return r === true || false;
 }, test.limit.quick);
 test.run('a job that ends takes its icon away, the others stay', 0.8, async function () {
-  if (!W.ok || !(await feedJob('gaps', 'completed'))) return false;
+  if (!W.ok) return false;
+  for (const n of ['run', 'classify', 'publishdata']) if (!(await feedJob(n))) return false;
+  if (!(await feedJob('gaps', 'completed'))) return false;
   if (!(await jobIconsAre(['run', 'classify', 'publishdata']))) return false;
   for (const n of ['run', 'classify', 'publishdata']) if (!(await feedJob(n, 'completed'))) return false;
   return !!(await jobIconsAre([])) || false;
