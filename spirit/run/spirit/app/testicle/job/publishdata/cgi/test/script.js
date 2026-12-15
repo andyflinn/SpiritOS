@@ -269,6 +269,7 @@ test.run('a scratch clone is made with a bare origin beside it and a traffic log
   return WR.ready || false;
 }, test.limit.slow, { why: 'it makes a bare origin and two clones with git, and commits and pushes in one' });
 
+const TIMES_FILE = path.join(TREE_RUN, 'spirit', 'state', 'app', 'testicle', 'job', 'publishdata', 'data', 'times.json');
 const WHEN = { start: 0, end: 0 };
 let u, nogit, nolog, OUT, headBefore, r, pg, p, pmd, plat, ts, tsmd, readmeMd, origDb, rowsNow, before, w, head, files, post;
 
@@ -299,6 +300,10 @@ test.run('a failed run\'s job holds the reason: run outside a git clone, its err
   if (!nogit) return false;
   return nogit.jobs.some(function (j) { return j.status === 'failed' && /not in a git clone/.test(j.error); }) || false;
 }, test.limit.quick);
+test.run('a run that fails before any step finished stores no times: run outside a git clone, no times.json', 0.4, function () {
+  if (!nogit) return false;
+  return (nogit.status === 1 && !fs.existsSync(TIMES_FILE)) || false;
+}, test.limit.quick);
 test.run('in a clone with no traffic log, publishdata exits 1 naming where it looked', 0.2, function () {
   if (!WR.ready) return false;
   nolog = publish(BARE_CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'y'), '--asks', '1']);
@@ -320,11 +325,6 @@ test.run('run with --only packets and --out, publishdata exits 0 saying it wrote
   r = publish(CLONE, ['45440', '--only', 'packets', '--out', OUT, '--asks', '3'], STOOD_IN);
   return (r.status === 0 && onJob(r, 'written to ' + OUT)) ? true : false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
-const TIMES_FILE = path.join(TREE_RUN, 'spirit', 'state', 'job', 'publishdata', 'times.json');
-test.run('the runs that failed and the run with --only packets wrote no times.json: they are not a whole finished run', 0.4, function () {
-  if (!WR.ready || !r) return false;
-  return !fs.existsSync(TIMES_FILE) || false;
-}, test.limit.quick);
 test.run('publishdata names its platform, and its commit by the tree it runs from', 0.2, function () {
   if (!WR.ready) return false;
   return onJob(r, 'platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) || false;
@@ -1287,6 +1287,14 @@ const planTimes = function (steps) { fs.mkdirSync(path.dirname(TIMES_FILE), { re
 const noTimes = function () { try { fs.unlinkSync(TIMES_FILE); } catch (e) {  } };
 const etaLook = function (name) { return publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'eta-' + name), '--asks', '1'], STOOD_IN); };
 const ETA = {};
+test.run('a run keeps what it measured: the steps it finished are stored as it goes, the steps it did not reach keep their earlier values, and its stored total stays', 0.6, function () {
+  if (!WR.ready) return false;
+  planTimes([111111, 111111, 111111, 111111, 111111]);
+  const q = etaLook('kept');
+  let f = null;
+  try { f = JSON.parse(fs.readFileSync(TIMES_FILE, 'utf8')); } catch (e) { f = null; }
+  return (q.status === 0 && !!f && f.ms === 1 && Array.isArray(f.steps) && f.steps.length === 5 && f.steps[0] !== 111111 && f.steps[4] === 111111) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('with no times.json saved, no progress of the job carries an eta', 0.6, function () {
   if (!WR.ready) return false;
   noTimes();
