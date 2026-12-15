@@ -1042,7 +1042,7 @@ function ttlFigured() {
   if (ceilAt < 0) { periodAt = Date.now(); periodMs = 0; }
   const took = Date.now() - periodAt;
   const ratio = periodMs >= 2000 && took >= 2000 ? Math.max(0.5, Math.min(30, took / periodMs)) : 1;
-  spentNow = Math.min(base, Math.max(0, Date.now() - recordedAt) * (periodMs >= 2000 ? 0 : 1));
+  spentNow = Math.min(base, Math.max(0, Date.now() - Math.max(periodAt, recordedAt)) * (periodMs >= 2000 ? 0 : 1));
   const v = Math.max(0, Math.floor(base * ratio) - spentNow);
   if (ceilAt >= 0 && v > ceilAt && base <= ceilBase + Math.max(250, ceilBase * 0.05)) { ceilBase = Math.min(ceilBase, base); return ceilAt; }
   ceilAt = v;
