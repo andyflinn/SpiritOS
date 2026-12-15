@@ -1393,36 +1393,36 @@ ETAJOBS.forEach(function (j, i) {
 const RUNNING_SUITE = JSON.stringify({ suite: 'spirit/zz/test/script.js', scripts: ['spirit/zz/script.js'], started: 1, tested: 0, script: 'spirit/zz/script.js' });
 const RUNNING_CLASSIFY = JSON.stringify({ classifier: 'classify', total: 5, classified: 1, script: 'spirit/zz/script.js' });
 const monitorTtl = function (running, ttl) { const row = monitorRow({ suites: 0, classifications: 0 }, 0, 0); row.updatedAt = Date.now() + 1; row.app.testicle.running = running; if (ttl !== undefined) row.app.testicle.ttl = ttl; return row; };
-[['ETA tests', RUNNING_SUITE, 'ETA classify', 'a suite run'], ['ETA classify', RUNNING_CLASSIFY, 'ETA tests', 'a classify run']].forEach(function (k, i) {
-  test.run('while the monitor row says ' + k[3] + ' runs and carries ttl, the status tab shows a tile ' + k[0] + ' with \u23f3 and the ttl as spirit.formatTime writes it, and no tile ' + k[2], 0.8, async function () {
+[['ETA', RUNNING_SUITE, 'a suite run'], ['ETA', RUNNING_CLASSIFY, 'a classify run']].forEach(function (k, i) {
+  test.run('while the monitor row says ' + k[3] + ' runs and carries ttl, the status tab shows the one tile ' + k[0] + ' with \u23f3 and the ttl as spirit.formatTime writes it', 0.8, async function () {
     if (!(await openStatusTab())) return false;
     const ttl = 125000 + i * 73000;
     const want = await formatted(ttl);
     if (!want) return false;
     if (!(await feedNode(monitorTtl(k[1], ttl)))) return false;
     if (!(await until(function () { return etaTile(k[0]).then(function (t) { return !!t && t.value === want && t.text.indexOf('\u23f3') !== -1; }); }, 10000))) return false;
-    return !(await etaTile(k[2])) || false;
-  }, test.limit.slow, { why: 'it feeds the monitor row with a run and a ttl and reads the tiles' });
+    return true;
+  }, test.limit.slow, { why: 'it feeds the monitor row with a run and a ttl and reads the tile' });
 });
-test.run('a new ttl in the monitor row writes the ETA tests tile again at once', 0.8, async function () {
+test.run('a new ttl in the monitor row writes the ETA tile again at once', 0.8, async function () {
   if (!(await openStatusTab())) return false;
   const first = await formatted(300000), second = await formatted(45000);
   if (!first || !second || first === second) return false;
   if (!(await feedNode(monitorTtl(RUNNING_SUITE, 300000)))) return false;
-  if (!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t && t.value === first; }); }, 10000))) return false;
+  if (!(await until(function () { return etaTile('ETA').then(function (t) { return !!t && t.value === first; }); }, 10000))) return false;
   if (!(await feedNode(monitorTtl(RUNNING_SUITE, 45000)))) return false;
-  return !!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t && t.value === second; }); }, 10000)) || false;
+  return !!(await until(function () { return etaTile('ETA').then(function (t) { return !!t && t.value === second; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds two ttls and reads the tile after each' });
 test.run('a monitor row with a run and no ttl gives no ETA tile, and a row with no run takes the tile away', 0.8, async function () {
   if (!(await openStatusTab())) return false;
   if (!(await feedNode(monitorTtl(RUNNING_CLASSIFY, 90000)))) return false;
-  if (!(await until(function () { return etaTile('ETA classify').then(function (t) { return !!t; }); }, 10000))) return false;
+  if (!(await until(function () { return etaTile('ETA').then(function (t) { return !!t; }); }, 10000))) return false;
   if (!(await feedNode(monitorTtl(RUNNING_CLASSIFY)))) return false;
-  if (!(await until(function () { return etaTile('ETA classify').then(function (t) { return !t; }); }, 10000))) return false;
+  if (!(await until(function () { return etaTile('ETA').then(function (t) { return !t; }); }, 10000))) return false;
   if (!(await feedNode(monitorTtl(RUNNING_SUITE, 90000)))) return false;
-  if (!(await until(function () { return etaTile('ETA tests').then(function (t) { return !!t; }); }, 10000))) return false;
+  if (!(await until(function () { return etaTile('ETA').then(function (t) { return !!t; }); }, 10000))) return false;
   if (!(await feedNode(monitorTtl('')))) return false;
-  return !!(await until(function () { return etaTile('ETA tests').then(function (t) { return !t; }); }, 10000)) || false;
+  return !!(await until(function () { return etaTile('ETA').then(function (t) { return !t; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds runs with and without ttl and reads the tab' });
 const testRowFed = function (n, ms, tested) { const row = monitorRow({ suites: 0, classifications: 0 }, 0, 0); row.updatedAt = Date.now() + 1; row.app.testicle = { table: 'testicle', change: 'updated', row: { key: 'zz-' + n, id: 900 + n, script: 'spirit/zz/script.js', suite: 'spirit/zz/test/script.js', test: 'zz ' + n, ms: ms, tested: tested, current: true, verified: true, severity: 0.2 } }; return row; };
 test.run('the status tab shows a tile time/test with the average ms of the 128 test rows most recently tested, it changes with each new test row, and it stays while ttl is above 0 and goes at ttl 0', 0.8, async function () {

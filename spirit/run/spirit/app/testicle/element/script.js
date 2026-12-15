@@ -75,7 +75,7 @@
         { id: 'spirit.app.testicle.cognitive.job.gaps', label: 'Gaps', words: function (c) { return String((c && c.text) || 'started'); } },
       ];
       var etaJobs = [['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']].map(function (d) { return { label: d[0], id: d[1], tile: null }; });
-      var etaRuns = [['ETA tests', 'suite'], ['ETA classify', 'classifier']].map(function (d) { return { label: d[0], member: d[1], tile: null, last: undefined }; });
+      var eta = { tile: null, last: undefined };
       function paintEta() {
         etaJobs.forEach(function (x) {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(x.id) : null;
@@ -88,7 +88,6 @@
           } else if (x.tile) { x.tile.destroy(); x.tile = null; x.last = undefined; }
         });
       }
-      var lastKind = '';
       var newest = [];
       var avg = { tile: null, last: undefined };
       function noteTest(key, row) {
@@ -101,19 +100,16 @@
       }
       function paintRuns() {
         var m = D.monitor.get();
-        var run = null;
-        try { run = m && typeof m.running === 'string' && m.running ? JSON.parse(m.running) : null; } catch (e) { run = null; }
-        var left = m && typeof m.ttl === 'number' && isFinite(m.ttl) && m.ttl > 0;
-        if (run && typeof run === 'object') lastKind = run.classifier !== undefined ? 'classifier' : run.suite !== undefined ? 'suite' : lastKind;
-        if (!left) lastKind = '';
-        etaRuns.forEach(function (x) {
-          var on = left && lastKind === x.member;
-          if (!on) { if (x.tile) { x.tile.destroy(); x.tile = null; x.last = undefined; } return; }
-          if (!x.tile) x.tile = V.create(grid, { icon: '⏳', label: x.label });
-          var s = window.spirit.formatTime(m.ttl);
-          if (x.last !== s) { x.last = s; x.tile.set(s); }
-        });
-        if (!left) { if (avg.tile) { avg.tile.destroy(); avg.tile = null; avg.last = undefined; } return; }
+        var left = !!m && typeof m.ttl === 'number' && isFinite(m.ttl) && m.ttl > 0;
+        var working = left || !!(m && m.busy === true);
+        if (!working) {
+          if (eta.tile) { eta.tile.destroy(); eta.tile = null; eta.last = undefined; }
+          if (avg.tile) { avg.tile.destroy(); avg.tile = null; avg.last = undefined; }
+          return;
+        }
+        if (!eta.tile) eta.tile = V.create(grid, { icon: '⏳', label: 'ETA' });
+        var s = left ? window.spirit.formatTime(m.ttl) : '–';
+        if (eta.last !== s) { eta.last = s; eta.tile.set(s); }
         if (!avg.tile) avg.tile = V.create(grid, { icon: '⏱', label: 'time/test' });
         var total = newest.reduce(function (acc, x) { return acc + x.ms; }, 0);
         var s2 = newest.length ? window.spirit.formatTime(total / newest.length) : '–';
@@ -139,7 +135,7 @@
       var offTests = D.testicle && typeof D.testicle.watch === 'function' ? D.testicle.watch(function (key, row) { noteTest(String(key), row); paintRuns(); }) : null;
       var offTiles = D.monitor.watch(function () { paintTiles(); paintRuns(); });
       var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
-      return { destroy: function () { if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); etaRuns.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+      return { destroy: function () { if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
     }
     function open(file) {
       if (gone || !tabs) return;
