@@ -54,3 +54,4 @@ Andy, 2026-12-15: *"fileServable MUST be adjusted to serve anything that can als
 
 - Every file of the tree is served to a browser, `spirit/server/` and every `server/` folder included, so a page can show a server's `test/script.json`.
 - `spirit/state/`, `relay-state`, and a sidecar's own path stay refused.
+- The tricks on a served name stay refused: an 8.3 short name, a trailing dot, `::$DATA` (wsl's red holds the tracked server files served; the tests that said a server folder is refused are gone).

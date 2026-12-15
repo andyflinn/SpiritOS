@@ -11,9 +11,9 @@ test.run('spirit/fs/fileSystem/script.js stands, and spirit/fileSystem.js is gon
   const oldPlace = path.join(RUN, 'spirit', 'file' + 'System.js');
   return (fs.existsSync(path.join(RUN, 'spirit', 'fs', 'fileSystem', 'script.js')) && !fs.existsSync(oldPlace)) || false;
 }, test.limit.quick);
-test.run('fileServable refuses spirit/fs/fileSystem/script.js at its new place, in any case', 0.8, function () {
+test.run('fileServable serves spirit/fs/fileSystem/script.js at its new place, in any case: the file is on github', 0.8, function () {
   const p = 'spirit/fs/fileSystem/script.js';
-  return (typeof FS.fileServable === 'function' && FS.fileServable(p) === false && FS.fileServable(p.toUpperCase()) === false) || false;
+  return (typeof FS.fileServable === 'function' && FS.fileServable(p) === true && FS.fileServable(p.toUpperCase()) === true) || false;
 }, test.limit.quick);
 test.run('fileServable still serves the fs branch\'s api.js and data.js beside it, which pages load', 0.8, function () {
   return (typeof FS.fileServable === 'function' && FS.fileServable('spirit/fs/script.js') === true && FS.fileServable('spirit/fs/client/script.js') === true) || false;
@@ -40,14 +40,12 @@ const SHARED_VERBS = ['script.js', 'debug.json', 'listener.json', 'remote.json',
 test.run('fileServable serves spirit/server/app/verbs: its script.js and the five verb files', 0.8, function () {
   return SHARED_VERBS.every(function (p) { return ask('fileServable', p) === true; }) || false;
 }, test.limit.quick);
-test.run('fileServable refuses every other file under spirit/server/: node.js, relay.js, app.js and serveCommon.js', 0.8, function () {
-  return SERVER_FOLDER_FILES.every(function (p) { return ask('fileServable', p) === false && cases(p).every(function (c) { return ask('fileServable', c) === false; }); }) || false;
+const ON_GITHUB = ['spirit/server/app/script.js', 'spirit/server/route.md', 'spirit/app/agent/server/script.js', 'spirit/app/agent/server/test/script.json', 'spirit/app/chat/server/test/script.json', 'spirit/app/desk/server/script.js', 'spirit/app/testicle/server/script.js', 'spirit/app/testicle/server/test/script.json', 'spirit/server/script.js', 'spirit/fs/fileSystem/script.js', 'spirit/fs/server/script.js', 'spirit/job/engine/script.js', 'spirit/relay/configHelper/script.js', 'spirit/relay/processor/script.js', 'spirit/contact/hub/script.js', 'spirit/relayAuth/script.js'];
+test.run('fileServable serves every file that is also on github under a server folder: a branch\'s server code and an app\'s server script and its test/script.json (Andy: anything that can also be found on github, not spirit.state)', 0.8, function () {
+  return ON_GITHUB.every(function (p) { return ask('fileServable', p) === true; }) || false;
 }, test.limit.quick);
-test.run('fileServable refuses every file under an app\'s server/ folder: its server.js and its helpers, of any app', 0.8, function () {
-  return APP_SERVER_FILES.every(function (p) { return ask('fileServable', p) === false && cases(p).every(function (c) { return ask('fileServable', c) === false; }); }) || false;
-}, test.limit.quick);
-test.run('fileServable still serves an app\'s own <name>.js, the loader, and spirit/server/script.js stays refused', 0.4, function () {
-  return (ask('fileServable', 'spirit/app/testicle/testicle.js') === true && ask('fileServable', 'spirit/server/script.js') === false) || false;
+test.run('fileServable still serves an app\'s own <name>.js, the loader, and refuses spirit/state, where the node keeps its own data', 0.4, function () {
+  return (ask('fileServable', 'spirit/app/testicle/testicle.js') === true && ask('fileServable', 'spirit/state/identity.json') === false && ask('fileServable', 'spirit/app/agent/spirit/state/identity.json') === false) || false;
 }, test.limit.quick);
 
 test.run('fileServable refuses spirit/state/identity.json, the node\'s private key, as written', 0.8, function () { return (ask('fileServable', 'spirit/state/identity.json') === false) ? true : false; }, test.limit.quick);
@@ -56,9 +54,8 @@ test.run('fileServable refuses Spirit/State/Identity.json, the node\'s private k
 test.run('fileServable refuses spirit/app/desk/spirit/state/identity.json, an app server\'s private key deep in the tree, as written', 0.8, function () { return (ask('fileServable', 'spirit/app/desk/spirit/state/identity.json') === false) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses SPIRIT/APP/DESK/SPIRIT/STATE/IDENTITY.JSON, an app server\'s private key in another letter case', 0.8, function () { return (ask('fileServable', 'SPIRIT/APP/DESK/SPIRIT/STATE/IDENTITY.JSON') === false) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses Spirit/App/Desk/Spirit/State/Identity.json, an app server\'s private key in another letter case', 0.8, function () { return (ask('fileServable', 'Spirit/App/Desk/Spirit/State/Identity.json') === false) ? true : false; }, test.limit.quick);
-test.run('fileServable refuses spirit/server/script.js, a server script, as written', 0.8, function () { return (ask('fileServable', 'spirit/server/script.js') === false) ? true : false; }, test.limit.quick);
-test.run('fileServable refuses SPIRIT/SERVER/SCRIPT.JS, a server script in another letter case', 0.8, function () { return (ask('fileServable', 'SPIRIT/SERVER/SCRIPT.JS') === false) ? true : false; }, test.limit.quick);
-test.run('fileServable refuses Spirit/Server/Script.js, a server script in another letter case', 0.8, function () { return (ask('fileServable', 'Spirit/Server/Script.js') === false) ? true : false; }, test.limit.quick);
+test.run('fileServable serves SPIRIT/SERVER/SCRIPT.JS, spirit/server/script.js in another letter case: the file is on github', 0.8, function () { return (ask('fileServable', 'SPIRIT/SERVER/SCRIPT.JS') === true) ? true : false; }, test.limit.quick);
+test.run('fileServable serves Spirit/Server/Script.js, spirit/server/script.js in another letter case: the file is on github', 0.8, function () { return (ask('fileServable', 'Spirit/Server/Script.js') === true) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses spirit/app/desk/element/desk/script.js.sidecar.json, a sidecar\'s own path, as written', 0.8, function () { return (ask('fileServable', 'spirit/app/desk/element/desk/script.js.sidecar.json') === false) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses SPIRIT/APP/DESK/ELEMENT/DESK/DESK.JS.SIDECAR.JSON, a sidecar\'s own path in another letter case', 0.8, function () { return (ask('fileServable', 'SPIRIT/APP/DESK/ELEMENT/DESK/DESK.JS.SIDECAR.JSON') === false) ? true : false; }, test.limit.quick);
 test.run('fileServable refuses Spirit/App/Desk/Element/Desk/Desk.js.sidecar.json, a sidecar\'s own path in another letter case', 0.8, function () { return (ask('fileServable', 'Spirit/App/Desk/Element/Desk/Desk.js.sidecar.json') === false) ? true : false; }, test.limit.quick);

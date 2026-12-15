@@ -1235,6 +1235,10 @@ function interfacePart() {
   test.run('the tree holds scripts that call appServer.serve, and a check that finds none is not a check', 0.2, function () {
     return servers.length >= 8;
   }, test.limit.quick);
+  test.run('every app\'s server/script.js, the file the node starts, exports its interface: agent, chat, desk and testicle each assign module.exports', 0.8, function () {
+    const apps = fs.readdirSync(path.join(RUN, 'spirit', 'app')).filter(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'app', n, 'server', 'script.js')); });
+    return (apps.length >= 4 && apps.every(function (n) { return /module\.exports\s*=/.test(fs.readFileSync(path.join(RUN, 'spirit', 'app', n, 'server', 'script.js'), 'utf8')); })) || false;
+  }, test.limit.quick);
   test.run('every script that calls appServer.serve exports what it serves: serve is handed module.exports = the verbs, or the very object the file exports', 0.8, function () {
     return (servers.length >= 8 && servers.every(exported)) || false;
   }, test.limit.quick);
