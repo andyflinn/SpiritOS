@@ -4,12 +4,13 @@
 const SPIRIT = require('../../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const APP = path.join(__dirname, '..', '..');
 const code = function () { return fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); };
 
 test.run('it serves the verbs the app declares, run and complain, and no other', 0.4, function () {
-  const served = /appServer\.serve\(\{([\s\S]*)\}\);/.exec(code());
+  const served = /appServer\.serve\((?:module\.exports = )?\{([\s\S]*)\}\);/.exec(code());
   if (!served) return false;
   const names = (served[1].match(/^\s{2}([a-z]+): \{/gm) || []).map(function (l) { return l.replace(/[\s:{]/g, ''); });
   const declared = require(path.join(APP, 'script.js')).verbs;
@@ -28,3 +29,89 @@ test.run('its time left is written with spirit.formatTime and it keeps no time f
   const own = code();
   return (/\bformatTime\(/.test(own) && !/\blasting\b/.test(own)) || false;
 }, test.limit.quick);
+
+const filesUnder = function (dir) {
+  const out = [];
+  const walk = function (d) { fs.readdirSync(d, { withFileTypes: true }).forEach(function (e) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else out.push(p); }); };
+  try { walk(dir); } catch (e) {  }
+  return out.sort();
+};
+const standIn = function (answer) {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'zzgaps-'));
+  const root = path.join(base, 'run');
+  const home = path.join(base, 'temp');
+  const dir = path.join(root, 'spirit', 'zzjob');
+  fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
+  fs.mkdirSync(home, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'script.js'), 'module.exports = 1;\n');
+  fs.writeFileSync(path.join(dir, 'test', 'script.js'), 'x\n');
+  fs.writeFileSync(path.join(dir, 'test', 'script.md'), 'spec\n');
+  fs.writeFileSync(path.join(dir, 'test', 'script.json'), JSON.stringify({ spec: { title: 'zz' }, cognitive: { job: 'older', gaps: [{ sentence: 'old judgement' }] } }));
+  const before = filesUnder(root);
+  const seen = { asked: null, verbs: null, published: [] };
+  const spiritStub = {
+    requireScript: function (name) {
+      if (name === 'spirit/server/app/script.js') return { serve: function (v) { seen.verbs = v; }, publish: function (m) { seen.published.push(m); }, leave: function () { return Promise.resolve(); } };
+      if (name === 'spirit/app/agent/script.js') return { 'job.run': function (args) {
+        const files = {};
+        args.files.forEach(function (x) { const p = path.isAbsolute(x.file) ? x.file : path.join(root, x.file); files[x.word] = { file: x.file, path: p, exists: fs.existsSync(p), text: fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '' }; });
+        seen.asked = { words: args.files.map(function (x) { return x.word; }), files: files };
+        setTimeout(function () { seen.verbs.complain.handler({ script: 'spirit/zzjob/script.js', answer: answer }); }, 50);
+        return Promise.resolve({});
+      } };
+      if (name === 'spirit/app/testicle/script.js') return { preferences: function () { return Promise.resolve({ preferences: { scriptJson: true } }); }, 'testicle.result': function () { return Promise.resolve({}); }, 'testicle.search': function () { return Promise.resolve({ items: [], more: false }); } };
+      if (name === 'spirit/job/script.js') return { get: function () { return { body: { job: { status: 'running', log: [] } } }; } };
+      if (name === 'spirit/type/object/scriptJson/script.js') return { isValid: function () { return true; } };
+      if (name === 'spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js') return { judgedHash: function () { return 'h'; } };
+      if (name === 'spirit/tempFolder/script.js') { const f = function (route) { const p = path.join(home, route); fs.mkdirSync(p, { recursive: true }); return p; }; f.tempFolder = f; return f; }
+      return {};
+    },
+    callOutcome: function (x) { return Promise.resolve(x); },
+    formatTime: function (ms) { return String(ms); },
+    eventStream: { subscribe: function () {} },
+  };
+  const own = path.join(root, 'spirit', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'cgi');
+  const fakeRequire = function (name) { return /script\.js$/.test(name) ? {} : require(name); };
+  const run = new Function('require', 'module', '__dirname', 'spirit', 'setImmediate', fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8'));
+  const mod = { exports: {} };
+  run(fakeRequire, mod, own, spiritStub, setImmediate);
+  return { base: base, root: root, home: home, dir: dir, before: before, seen: seen, mod: mod };
+};
+const finished = function (w, ms) {
+  return new Promise(function (resolve) {
+    const t0 = Date.now();
+    const look = function () { if (w.seen.published.some(function (m) { return m && m.job && (m.job.state === 'done' || m.job.state === 'failed'); })) return setTimeout(resolve, 200, true); if (Date.now() - t0 > ms) return resolve(false); setTimeout(look, 100); };
+    look();
+  });
+};
+const ANSWER = { head: { model: 'zz', startTime: Date.now(), executionTime: 5 }, reply: JSON.stringify({ gaps: [{ sentence: 'zz gap', severity: 0.5, confidence: 0.5, quote: '' }] }) };
+test.run('the job hands the model the facts of the script as a fourth file, its test/script.json without the cognitive section, and the facts copy lies in a temp folder outside the checkout while the model reads it', 0.9, async function () {
+  const w = standIn(ANSWER);
+  w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
+  const done = await finished(w, 15000);
+  const a = w.seen.asked;
+  const f = a && a.files.facts;
+  let ok = !!done && !!a && JSON.stringify(a.words) === JSON.stringify(['script', 'test', 'doc', 'facts']) && !!f && f.exists && !/cognitive/.test(f.text) && /zz spec|"zz"/.test(f.text) && f.path.indexOf(w.root + path.sep) !== 0;
+  fs.rmSync(w.base, { recursive: true, force: true });
+  return ok || false;
+}, test.limit.slow, { why: 'it runs the job with a stand-in agent that reads the files it is given' });
+test.run('after a run of the job that ends in an answer, the checkout holds no file of the job but the script\'s own script.json, and its temp folder holds no file', 0.9, async function () {
+  const w = standIn(ANSWER);
+  w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
+  const done = await finished(w, 15000);
+  const after = filesUnder(w.root);
+  const kept = JSON.stringify(after) === JSON.stringify(w.before);
+  const left = filesUnder(w.home);
+  fs.rmSync(w.base, { recursive: true, force: true });
+  return (!!done && kept && left.length === 0) || false;
+}, test.limit.slow, { why: 'it runs the job with a stand-in agent and lists the files after' });
+test.run('after a run of the job whose answer is refused, the checkout holds no file of the job but the script\'s own script.json, and its temp folder holds no file', 0.9, async function () {
+  const w = standIn({ head: { mode: 'not answered', why: 'zz refused' } });
+  w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
+  const done = await finished(w, 15000);
+  const after = filesUnder(w.root);
+  const kept = JSON.stringify(after) === JSON.stringify(w.before);
+  const left = filesUnder(w.home);
+  fs.rmSync(w.base, { recursive: true, force: true });
+  return (!!done && kept && left.length === 0) || false;
+}, test.limit.slow, { why: 'it runs the job with a stand-in agent that refuses and lists the files after' });

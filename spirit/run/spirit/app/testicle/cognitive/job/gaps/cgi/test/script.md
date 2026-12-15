@@ -13,3 +13,5 @@ goal/G49.70 (Andy: *"all time formatters will switch to that"*): the words of it
 ## What its test must try to break
 
 A third verb served; a callback to another verb; a database opened.
+
+The job is also run here whole, with a stand-in agent that reads the files it is handed, in a temp tree: it passes the model four files, script, test, doc and facts, the facts being the script's test/script.json without its cognitive section; that copy lies in a temp folder outside the checkout while the model reads it, and after a run that ends in an answer or in a refusal the checkout holds no file of the job but the script's own script.json and its temp folder holds no file (Andy: the extra file goes in the temp folder, and the job deletes every file).
