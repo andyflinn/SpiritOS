@@ -23,7 +23,7 @@ then said once per script, and the same title for two scripts is no repeat.
 *"A TEST ANSWERS SUCCESS OR FAILURE WITH IT's FUCKING TITLE STRING, THE FUCKING FAILURE STRING GETS DELETED FROM EVERY FUCKING
 TEST"*): anything a body returns but `true` is a fail, and its text is thrown away, printed and reported nowhere. `limit` is the
 test's time limit, one of the reporter's named limits, `test.limit.quick` (1 s, a test that asks and answers, and the limit of a test given none),
-`.slow` (30 s, one that starts a scratch node, a desk or a Chrome page) or `.long` (55 s, a whole world end to end); a test has one try: past its limit it is red, hung, at once;
+`.slow` (15 s, one that starts a scratch node, a desk or a Chrome page) or `.long` (30 s, a whole world end to end); a test has one try: past its limit it is red, hung, at once;
 they sit in the reporter alone, so one change there moves every suite (Andy, 2026-11-11: *"i hope you have those as
 relatively central constants"*). A limit catches a hang, not a slow machine. A test given more than quick says why in
 `opts.why`, or it fails whatever its body answers, its title as it is (goal/G49.27, Q5, Andy: *"good idea!"* to every

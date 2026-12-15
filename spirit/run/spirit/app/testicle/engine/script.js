@@ -85,7 +85,7 @@ function ownTestOf(file) { return path.posix.join(path.posix.dirname(file), 'tes
 function fileOfOwnTest(suite) { return path.posix.join(path.posix.dirname(path.posix.dirname(suite)), path.posix.basename(suite)); }
 
 const QUIET_MS = 1000;
-const JOB_LIMIT_MS = 10 * 60 * 1000;
+const JOB_LIMIT_MS = 5 * 60 * 1000;
 const GENERAL_SCRIPT_LIMIT_MS = 60 * 1000;
 const DEBUG_LIMIT_MS = 10000;
 function jobLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : JOB_LIMIT_MS; }
