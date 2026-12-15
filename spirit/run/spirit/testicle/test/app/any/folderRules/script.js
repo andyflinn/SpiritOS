@@ -135,7 +135,7 @@ function appRules(all) {
     }, test.limit.quick);
   }
   if (withApi.length) {
-    test.run('the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server', 0.4, async function () {
+    test.run('the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server', 0.4, async function () {
       let console0 = null;
       try { console0 = SPIRIT.requireScript('spirit/console/command/script.js'); } catch (e) { console0 = null; }
       if (!console0 || typeof console0.verbsAt !== 'function') return false;
@@ -145,11 +145,11 @@ function appRules(all) {
         let offered = null;
         try { offered = await console0.verbsAt(SPIRIT.childPath('spirit.app', f.n)); } catch (e) { offered = null; }
         if (!own || !offered || typeof offered !== 'object') return false;
-        const want = f.server ? own.concat(['remote', 'DEBUG']) : own;
+        const want = f.server ? own.concat(['remote', 'debug']) : own;
         if (sorted(Object.keys(offered)) !== sorted(want)) return false;
       }
       return true;
-    }, test.limit.slow, { why: 'it loads each app api.js through the node fs' });
+    }, test.limit.slow, { why: 'it asks the console for the verbs of each app' });
   }
 }
 

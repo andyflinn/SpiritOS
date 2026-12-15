@@ -64,8 +64,8 @@ every other sub-folder `spirit/app/<name>/`:
   verbs and `data.js` is there. Each verb's `<verb>.json` is judged by `spirit/testicle/test/any/branchRules/script.js` on every branch, apps
   and system alike, both ways and with its arguments (goal/G47.4).
 - Rule 8 (goal/G48.8; Andy: *"wsl, let the verb list be checked by a general test like app-child-general"*): what the
-  console offers at `spirit.app.<name>`, asked of `spirit/console/command/script.js`'s `verbsAt`, is the app's `api.js` verbs,
-  and beside them `remote` and `DEBUG`, the auto-verbs every app server serves, when the app has a server, and only then.
+  console offers at `spirit.app.<name>`, asked of `spirit/console/command/script.js`'s `verbsAt`, is the app's verbs (its verb files),
+  and beside them `remote` and `debug`, the auto-verbs every app server serves, when the app has a server, and only then.
 
 ### What its test must try to break
 
@@ -75,7 +75,7 @@ every other sub-folder `spirit/app/<name>/`:
 - A face whose main element is `<name>.js` or `browser<Name>.js` instead of `element.js`.
 - An element left in an intrinsic app's folder, or outside a non-intrinsic app's `element/`.
 - A verb served with no description file, or an app with a server and no `api.js`.
-- The console offering `remote` or `DEBUG` on an app with no server, or leaving out a verb of its `api.js`.
+- The console offering `remote` or `debug` on an app with no server, or leaving out one of its verbs.
 - A new-format app (goal/G49.29; goal/G49.31) read as the old: its `manifest.json` taken for missing, or its face,
   `element/script.js`, not judged as its main element. Its manifest is valid by `spirit/type/object/manifest/script.js`; its
   folders say what it is: `element/script.js` a face, `server/script.js` a server, `cgi/script.js` a run per call.
