@@ -143,7 +143,8 @@
       var offTests = D.testicle && typeof D.testicle.watch === 'function' ? D.testicle.watch(function (key, row) { noteTest(String(key), row); paintRuns(); }) : null;
       var offTiles = D.monitor.watch(function () { paintTiles(); paintRuns(); });
       var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
-      return { destroy: function () { if (jobGrace) clearTimeout(jobGrace); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+      var offHear = jobsNow && typeof jobsNow.hear === 'function' ? jobsNow.hear(function () { paintRows(); paintEta(); }) : null;
+      return { destroy: function () { if (jobGrace) clearTimeout(jobGrace); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); if (typeof offHear === 'function') offHear(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
     }
     function open(file) {
       if (gone || !tabs) return;
@@ -197,8 +198,9 @@
           row.button.textContent = active ? 'Cancel' : idle;
         }
         var stop = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function (changed) { if (!changed || changed === id) paint(); }) : null;
+        var stopHear = jobsNow && typeof jobsNow.hear === 'function' ? jobsNow.hear(function (j) { if (j && String(j.id) === id) paint(); }) : null;
         paint();
-        bound.push(function () { if (timer) clearTimeout(timer); if (typeof stop === 'function') stop(); });
+        bound.push(function () { if (timer) clearTimeout(timer); if (aliveTimer) clearTimeout(aliveTimer); if (typeof stop === 'function') stop(); if (typeof stopHear === 'function') stopHear(); });
         return row;
       }
       bindJobRow(box.querySelector('[data-run="all"]'), '🏃‍♂️', 'Run All Suites', 'spirit.app.testicle.job.run',
