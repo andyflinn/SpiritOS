@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = tools.run;
 const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-const SKIP_DIRS = ['test', 'node_modules', 'state', 'temp', '.git'];
+const SKIP_DIRS = ['test', 'state', 'temp', '.git'];
 function walk(dir, rel, out) {
   let names = [];
   try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }

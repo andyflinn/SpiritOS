@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 const SCOPE = /^spirit\/app\/testicle\/(?!test\/|temp\/).+\.js$/;
 

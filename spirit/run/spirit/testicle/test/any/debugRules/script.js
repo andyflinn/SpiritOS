@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 function appliesTo(scriptPath) {
   return false;
@@ -8,7 +9,7 @@ function checks(scriptPath, tools) {
   const test = tools.test;
   const fs = require('fs');
   const path = require('path');
-  const SKIP = ['node_modules', 'state', 'app-state', '.git', 'lab'];
+  const SKIP = ['state', 'app-state', '.git', 'lab'];
   const OWN = 'spirit/testicle/test/any/debugRules/';
   const NAMES = new RegExp('spirit/' + 'DEBUG|/' + 'DEBUG/');
   function walk(dir, visit) {

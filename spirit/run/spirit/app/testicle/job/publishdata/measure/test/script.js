@@ -8,7 +8,7 @@ const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
-const LAB_NODES = path.resolve(RUN, '..', '..', 'lab', 'node');
+const LAB_NODES = S.requireScript('spirit/testicle/labNodes/script.js').NODES;
 
 const M = { mod: null, got: null, said: [], threw: false };
 

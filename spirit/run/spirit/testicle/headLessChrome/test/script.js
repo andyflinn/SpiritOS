@@ -7,7 +7,7 @@ const { spawn, execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const REPO = path.resolve(RUN, '..', '..');
-const LAB_NODES = path.join(REPO, 'lab', 'node');
+const LAB_NODES = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES;
 const HELPER = path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
@@ -57,7 +57,7 @@ test.run('a path pageSpirit was not told to load goes to the test\'s own require
   return (v === 'own' && PS.other === 'spirit/fs/script.js') || false;
 }, test.limit.quick);
 
-test.run('scratchNode hands out a lab node: its tree lies under repo://lab/node/', 0.4, async function () {
+test.run('scratchNode hands out a lab node: its tree lies under the node folder of labNodes', 0.4, async function () {
   const before = tempCopies();
   const a = ask('node', 1000);
   W.first = await within(a.got, 120000);
@@ -276,7 +276,7 @@ test.run('asked from inside a lab node\'s tree, scratchNode hands out another no
   if (fs.existsSync(path.join(n.run, 'spirit', 'word', 'script.js'))) return false;
   return true;
 }, test.limit.long, { why: 'it asks lab for a node, then one inside it' });
-test.run('scratchRelay hands out one of lab\'s two relays, under repo://lab/node/; two asked at once are two different relays', 0.4, async function () {
+test.run('scratchRelay hands out one of lab\'s two relays, under the node folder of labNodes; two asked at once are two different relays', 0.4, async function () {
   const a = ask('relay', 3000), b = ask('relay', 3000);
   const ra = await within(a.got, 120000), rb = await within(b.got, 120000);
   await Promise.all([a.ended, b.ended]);

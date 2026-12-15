@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 function appliesTo(scriptPath) {
   return false;
@@ -8,8 +9,8 @@ function checks(scriptPath, tools) {
   const test = tools.test;
   const fs = require('fs');
   const path = require('path');
-  const SKIP = ['node_modules', 'state', 'app-state', '.git', 'lab'];
-  const OWN = ['spirit/testicle/labNodes/', 'spirit/testicle/test/any/labNodeRules/'];
+  const SKIP = ['state', 'app-state', '.git', 'lab'];
+  const OWN = ['spirit/testicle/labNodes/', 'spirit/app/testicle/lab/', 'spirit/testicle/test/any/labNodeRules/'];
   const A = 'la' + 'b';
   const B = 'no' + 'de';
   const NAMES = new RegExp('[\'"]' + A + '[\'"]\\s*,\\s*[\'"]' + B + '[\'"]|' + A + '[/\\\\]' + B + '(?![A-Za-z])');
@@ -32,7 +33,7 @@ function checks(scriptPath, tools) {
     return out;
   }
   if (scriptPath) return;
-  test.run('no script outside spirit/testicle/labNodes names the lab node folders', 0.8, function () {
+  test.run('no script outside the lab module names the lab node folders', 0.8, function () {
     return named().length === 0 || false;
   }, test.limit.quick);
 }

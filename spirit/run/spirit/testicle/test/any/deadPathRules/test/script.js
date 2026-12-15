@@ -18,13 +18,15 @@ function write(at, text) { fs.mkdirSync(path.dirname(at), { recursive: true }); 
 write(path.join(RUN, 'spirit', 'zzStands', 'script.js'), "'use strict';\nmodule.exports = {};\n");
 write(path.join(RUN, 'spirit', 'here', 'script.js'), "'use strict';\nmodule.exports = {};\n");
 write(path.join(ROOT, 'bash', 'tool'), '#!/bin/sh\n');
+const LABNODES = SPIRIT.requireScript('spirit/testicle/labNodes/script.js');
+const LAB_TREE = path.relative(LABNODES.REPO, LABNODES.NODES).split(path.sep).join('/');
 const DOCS = {
   'KEEPS.md': 'The script `spirit/here/script.js`, run by bash/tool, and its folder spirit/here/.\n',
   'spirit/run/spirit/here/NEAR.md': 'Beside me: script.js. From the run: spirit/here/script.js.\n',
   'QUOTED.md': 'Andy: *"spirit/gone/script.js moves to spirit/here/script.js"*.\n> spirit/alsoGone/script.js was the old place.\n',
   'SHAPES.md': 'Each branch has spirit/<name>/script.js; a test is spirit/*/test/script.js; the root is $RUN/spirit/x.js.\n',
   'PLANTED.md': 'Its test plants spirit/zzGarbage/has.js in a scratch tree.\n',
-  'RUNTIME.md': 'The key is spirit/state/identity.json; a lab tree is lab/node/personal1/spirit/run; npm fills spirit/fs/chokidar/node_modules.\n',
+  'RUNTIME.md': 'The key is spirit/state/identity.json; a lab tree is ' + LAB_TREE + '/personal1/spirit/run; npm fills spirit/fs/chokidar/node_modules.\n',
   'GONE.md': 'The old file spirit/gone/script.js said so.\n',
   'GONEHOST.md': 'Run bash/goneTool first.\n',
   'GONEFOLDER.md': 'Helpers sat in spirit/goneFolder/.\n',

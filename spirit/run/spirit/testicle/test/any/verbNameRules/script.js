@@ -74,7 +74,7 @@ function checks(scriptPath, tools) {
       try { names = fs.readdirSync(path.join(RUN, ...dir.split('/')), { withFileTypes: true }); } catch (e) { return; }
       names.forEach(function (d) {
         const rel = dir + '/' + d.name;
-        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && d.name !== 'node_modules' && !VENDORED.holds(rel)) walk(rel); }
+        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)) walk(rel); }
         else if (d.name === 'script.js' && namesOf(rel)) out.push(rel);
       });
     }('spirit'));
@@ -110,7 +110,7 @@ function checks(scriptPath, tools) {
       }
       names.forEach(function (d) {
         const rel = dir + '/' + d.name;
-        if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && d.name !== 'node_modules' && !VENDORED.holds(rel)) walk(rel);
+        if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)) walk(rel);
       });
     }('spirit'));
     return out.length ? out.sort() : null;

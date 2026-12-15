@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 const path = require('path');
 
 function appliesTo(scriptPath) {

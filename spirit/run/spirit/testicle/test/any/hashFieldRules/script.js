@@ -22,7 +22,7 @@ function checks(scriptPath, tools) {
       try { names = fs.readdirSync(path.join(RUN, ...dir.split('/')), { withFileTypes: true }); } catch (e) { return; }
       names.forEach(function (d) {
         const rel = dir + '/' + d.name;
-        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && d.name !== 'node_modules' && !VENDORED.holds(rel)) down(rel); }
+        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)) down(rel); }
         else if (accept(rel)) out.push(rel);
       });
     }('spirit'));

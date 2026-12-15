@@ -1,4 +1,5 @@
 'use strict';
+require('../../../../script.js');
 
 function appliesTo(scriptPath) {
   return false;
@@ -10,7 +11,7 @@ function checks(scriptPath, tools) {
   const path = require('path');
   const REPO = path.resolve(tools.run, '..', '..');
   const LINE = '**/test/script.json merge=theirs';
-  const SKIP = ['node_modules', 'state', 'app-state', '.git', 'lab'];
+  const SKIP = ['state', 'app-state', '.git', 'lab'];
   function held() {
     let found = false;
     (function walk(dir) {
