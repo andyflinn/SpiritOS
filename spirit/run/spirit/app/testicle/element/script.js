@@ -76,10 +76,21 @@
       ];
       var etaJobs = [['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']].map(function (d) { return { label: d[0], id: d[1], tile: null }; });
       var eta = { tile: null, last: undefined };
+      var TILE_GRACE_MS = 6000;
+      var jobGrace = null;
+      function heard(id) {
+        var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(id) : null;
+        var running = jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(id) : !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
+        if (running || !j) return running;
+        var quiet = Date.now() - (Number(j.updatedAt) || 0);
+        if (quiet >= TILE_GRACE_MS) return false;
+        if (!jobGrace) jobGrace = setTimeout(function () { jobGrace = null; paintRows(); paintEta(); }, TILE_GRACE_MS - quiet + 50);
+        return true;
+      }
       function paintEta() {
         etaJobs.forEach(function (x) {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(x.id) : null;
-          var running = jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(x.id) : !!j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1;
+          var running = heard(x.id);
           var eta = running && j.app && typeof j.app === 'object' && j.app.job ? j.app.job.eta : undefined;
           if (running) {
             if (!x.tile) x.tile = V.create(grid, { icon: '⏳', label: x.label });
@@ -98,7 +109,6 @@
           if (newest.length > 128) newest.length = 128;
         }
       }
-      var TILE_GRACE_MS = 6000;
       var workedAt = 0;
       var graceTimer = null;
       function paintRuns() {
@@ -128,7 +138,7 @@
       function paintRows() {
         jobsShown.forEach(function (d) {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(d.id) : null;
-          var on = !!j && (jobsNow && typeof jobsNow.running === 'function' ? jobsNow.running(d.id) : ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) === -1);
+          var on = !!j && heard(d.id);
           if (!on) { if (shown[d.id]) { if (shown[d.id].parentNode) shown[d.id].parentNode.removeChild(shown[d.id]); delete shown[d.id]; } return; }
           var text = d.label + ': ' + d.words(j.app && typeof j.app === 'object' ? j.app.job : null);
           if (!shown[d.id]) { shown[d.id] = document.createElement('div'); shown[d.id].className = 'shell-bubble'; rows.appendChild(shown[d.id]); }
@@ -143,7 +153,7 @@
       var offTests = D.testicle && typeof D.testicle.watch === 'function' ? D.testicle.watch(function (key, row) { noteTest(String(key), row); paintRuns(); }) : null;
       var offTiles = D.monitor.watch(function () { paintTiles(); paintRuns(); });
       var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
-      return { destroy: function () { if (graceTimer) clearTimeout(graceTimer); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+      return { destroy: function () { if (jobGrace) clearTimeout(jobGrace); if (graceTimer) clearTimeout(graceTimer); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
     }
     function open(file) {
       if (gone || !tabs) return;
