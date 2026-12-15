@@ -870,13 +870,13 @@ function thereKeep(rel) {
   thereKept.set(rel, { at: at, is: is });
   return is;
 }
+var COUNTS_KEEP_MS = 2000;
 var redsKept = null;
-function redsOnDisc() {
-  const n = testTable.redCount();
-  if (redsKept && redsKept.n === n && Date.now() - redsKept.at < THERE_KEEP_MS) return redsKept.count;
-  const count = testTable.reds().filter(function (r) { return thereKeep(r.script); }).length;
-  redsKept = { n: n, at: Date.now(), count: count };
-  return count;
+function countsNow() {
+  if (redsKept && Date.now() - redsKept.at < COUNTS_KEEP_MS) return redsKept;
+  const reds = testTable.reds().filter(function (r) { return thereKeep(r.script); }).length;
+  redsKept = { at: Date.now(), reds: reds, blues: testTable.blueCount() };
+  return redsKept;
 }
 function owedNow() { return { suites: suiteTable.owedRows(), classifications: scripts.owed() }; }
 function toldOwed() {
@@ -885,8 +885,9 @@ function toldOwed() {
   let blues = 0;
   try {
     o = owedNow();
-    reds = redsOnDisc();
-    blues = testTable.blueCount();
+    const counts = countsNow();
+    reds = counts.reds;
+    blues = counts.blues;
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
   const top = leaders;
@@ -1023,6 +1024,18 @@ function testsMs(script, suite, since) {
   try { testTable.ofSuite(script, suite).forEach(function (r) { if (!(since && Number(r.tested) >= since)) sum += Number(r.ms) || 0; }); } catch (e) {  }
   return sum;
 }
+var PAIR_KEEP_MS = 20000;
+var pairKept = new Map();
+function pairMs(r, fits) {
+  const key = r.script + '\n' + r.suite;
+  const at = Date.now();
+  const k = pairKept.get(key);
+  if (k && at - k.at < PAIR_KEEP_MS) return k.ms;
+  if (pairKept.size > 5000) pairKept.clear();
+  const ms = fits(r) ? testsMs(r.script, r.suite, 0) : -1;
+  pairKept.set(key, { at: at, ms: ms });
+  return ms;
+}
 var QUEUED_KEEP_MS = 5000;
 var queuedKept = null;
 function rawTtl() {
@@ -1047,8 +1060,8 @@ function rawTtl() {
     if (!queuedKept || queuedKept.key !== key || Date.now() - queuedKept.at > QUEUED_KEEP_MS) {
       let queued = 0;
       let pending = false;
-      if (auto) suiteTable.flagged().forEach(function (r) { if (fits(r) && !mine(r)) { pending = true; queued += testsMs(r.script, r.suite, 0); } });
-      else front.forEach(function (f) { if (f.resume) return; if (fits(f) && !mine(f)) { pending = true; queued += testsMs(f.script, f.suite, 0); } });
+      if (auto) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits); if (ms >= 0) { pending = true; queued += ms; } } });
+      else front.forEach(function (f) { if (f.resume) return; if (!mine(f)) { const ms = pairMs(f, fits); if (ms >= 0) { pending = true; queued += ms; } } });
       queuedKept = { key: key, at: Date.now(), queued: queued, pending: pending };
     }
     if (queuedKept.pending) workPending = true;
