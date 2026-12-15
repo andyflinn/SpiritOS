@@ -846,7 +846,7 @@ function apply(changed, P) {
   if (written.size || wake) soon();
 }
 
-function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || ttlLeft() > 0 || workPending; }
+function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || !!quiet || ttlLeft() > 0 || workPending; }
 function ttlLeft() { try { return ttlNow() || 0; } catch (e) { return 0; } }
 function runningNow() {
   if (!job) return '';
