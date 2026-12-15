@@ -1,7 +1,7 @@
 'use strict';
+const spirit = require('../../../../script.js');
 const fs = require('fs');
 const crypto = require('crypto');
-const spirit = require('../../../../script.js');
 
 const JOB = spirit.requireScript('spirit/job/run/script.js');
 const tempFolder = spirit.requireScript('spirit/tempFolder/script.js').tempFolder;

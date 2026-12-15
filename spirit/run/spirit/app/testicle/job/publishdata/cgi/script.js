@@ -56,7 +56,7 @@ function moved(text) {
   }, STALL_MS);
 }
 const STEPS = 5;
-const times = require(path.join(__dirname, '..', 'times', 'script.js'));
+const times = spirit.requireScript('spirit/app/testicle/job/publishdata/times/script.js');
 const startedAt = Date.now();
 const stamps = {};
 let filedPerFile = 0;

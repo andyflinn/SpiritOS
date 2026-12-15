@@ -1,4 +1,5 @@
 'use strict';
+require('../../script.js');
 const cp = require('child_process');
 
 function endTree(pid) {
