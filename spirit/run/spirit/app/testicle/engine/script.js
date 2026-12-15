@@ -389,7 +389,6 @@ function nextJob() {
     const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, timesEnv(j)));
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: RUN, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: RUN, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
-    if (j.batch) armLimit(j);
   };
   held.then(function () {
     if (DEBUG) launch(null);
