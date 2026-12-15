@@ -559,5 +559,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fd848891d12facbb24fd683e3c49d61f2a5e92c42d758603b4e1f316c60c870c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797325338902,
+      "executionTime": 26443,
+      "tokensIn": 4936,
+      "tokensOut": 1238
+    },
+    "gaps": [
+      {
+        "sentence": "The worktree guard (isWorktree) branch, which returns 'is a worktree of another repository', is never exercised by any test and is not documented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (isWorktree(repo)) return { ok: false, reason: repo + ' is a worktree of another repository, not a clone of its own: nothing pulled' };"
+      },
+      {
+        "sentence": "The failure path (pullorigin not ok, 'failed' state, 'pullorigin: failed' text) is never tested nor documented; only the success path is covered",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return tell(r && r.ok ? 'done' : 'failed', text);"
+      },
+      {
+        "sentence": "No test calls run with garbage or non-empty arguments; args are ignored and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "handler: function () { setImmediate(once); return { started: true }; }"
+      },
+      {
+        "sentence": "The rejection handler (pullorigin throwing) is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "}, function (e) {\n    const text = 'pullorigin: ' + ((e && e.message) || e);"
+      },
+      {
+        "sentence": "The 'running' / 'pulling' job state telling is not documented or tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return tell('running', 'pulling').then"
+      },
+      {
+        "sentence": "After finishing, the script calls appServer.leave(0), shutting down the server. Not documented nor tested explicitly",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "}).then(function () { appServer.leave(0); });"
+      },
+      {
+        "sentence": "Spec says 'run answers at once' but test allows up to 5000ms, a loose threshold not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "W.answerMs < 5000"
+      },
+      {
+        "sentence": "The tell function swallows job-cycle errors silently; undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "then(null, function () {  })"
+      },
+      {
+        "sentence": "Spec claims one line is printed; the test filters out 'job created' lines and the filter is not documented, which weakens the check",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "filter(function (m) { return m !== 'job created'; })"
+      },
+      {
+        "sentence": "The first test (scratch node setup) is not listed in the doc's bullet list; the test is partially documented only in prose. The test of ownClone, a 'sloppy' returning empty string when git fails, is unhandled",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('a scratch node with pullorigin on, its folder in the tree a clone of its own with a bare origin in the temp folder'"
+      },
+      {
+        "sentence": "Doc claims run's repo is the clone the app stands in, but ownClone returns an empty string if git fails, and that case is untested and unmentioned",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function ownClone() { return (spawnSync('git', ['rev-parse', '--show-toplevel']"
+      },
+      {
+        "sentence": "Duplicate redundant spawnSync import (gitRun) and duplicate requireScript for server app (JOB) are dead/redundant code not flagged",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const { spawnSync: gitRun } = require('child_process');"
+      },
+      {
+        "sentence": "Doc claims the repo is unaffected, but the test only checks HEAD and origin/master, a sloppy check; also the check occurs at the module load time",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "W.repoBefore = repoState();"
+      }
+    ]
   }
 }

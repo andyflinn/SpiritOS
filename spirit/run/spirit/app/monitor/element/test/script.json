@@ -786,5 +786,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "65b222c9a8e061cc3560978777f4bb296be208b30d6f249a45029dac86deebd3",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797325165405,
+      "executionTime": 29796,
+      "tokensIn": 4966,
+      "tokensOut": 1487
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says manifest has intrinsic true (Andy's 7f6ebbbe), but no test checks intrinsic",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "intrinsic true (Andy's 7f6ebbbe)"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null/undefined container); script would throw on container.innerHTML in destroy or on create",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container)"
+      },
+      {
+        "sentence": "Error paths are untested and undocumented: the swallowed rejection of requireScript (catch(function(){})) and a failing load of the job monitor element",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": ".catch(function () {}); });"
+      },
+      {
+        "sentence": "Destroy before parts load (gone flag path) is never tested; only destroy after tiles are shown",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (gone) return;"
+      },
+      {
+        "sentence": "Tests for 'no shell/valued/elements' are regex text greps on comment-stripped source, a weak and sloppy check not documented; the doc claims 'requires no old code'",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "!/['\"]\\/?shell\\//.test(code)"
+      },
+      {
+        "sentence": "Test 'six tiles' is weak: only counts [data-tile] elements, does not check what they show; the doc delegates to another md without noting it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "querySelectorAll(\"[data-tile]\").length === 6"
+      },
+      {
+        "sentence": "The 'later reading paints nothing' test is sloppy: compares text after 6 s sleep and passes trivially if both readings are empty; the timing is arbitrary and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return String(still.text) === String(quiet.text)"
+      },
+      {
+        "sentence": "Doc says the test is ./element.js and runs on the node's own server-stats job; the test never references server-stats, and the file is test/script.js-style, not verified",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "on the node's own `server-stats` job"
+      },
+      {
+        "sentence": "Doc says the manifest is flat like spirit/type/object/manifest/script.js; no test verifies the flat format",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "flat, as spirit/type/object/manifest/script.js has it"
+      },
+      {
+        "sentence": "Destroy called twice, or the shown.destroy call, is untested and undocumented; destroy empties the container only by innerHTML=''",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (shown) shown.destroy();\n        container.innerHTML = '';"
+      },
+      {
+        "sentence": "Script's duplicate preloading (top-level forEach requireScript plus keepAnswer) is redundant, and the ANSWER cache plus the top-level preload is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['spirit/element/monitor/job/script.js'].forEach"
+      },
+      {
+        "sentence": "Doc does not mention that the script also sets window.spirit (S) and that a missing window.spirit would throw; S is unused (dead code)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var S = window.spirit = window.spirit || {};"
+      },
+      {
+        "sentence": "Tests 'monitor.js is there' and 'its face is element/script.js' are not documented explicitly; the test says monitor.js while the file is element/script.js",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "test.run('monitor.js is there'"
+      },
+      {
+        "sentence": "The icon is only checked as a non-empty string; doc says 🦻 (untested, noted as Andy's). Sloppy check of the icon",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof m.icon === 'string' && m.icon.trim() !== ''"
+      },
+      {
+        "sentence": "Test 'monitor.js loads on a page' also requires spirit/job/script.js, an undocumented dependency",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "window.spirit.requireScript(\"spirit/job/script.js\")"
+      },
+      {
+        "sentence": "Doc claim 'it opens no other app' is only tested by grep for launchApp, not by behaviour",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "launchApp|data-launch-app"
+      }
+    ]
   }
 }

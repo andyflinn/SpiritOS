@@ -559,5 +559,129 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ce6a4f45f129cf927341fdccb01c112f5567d3b2fdd3f6156fc841f823a87f71",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797325445155,
+      "executionTime": 15644,
+      "tokensIn": 4679,
+      "tokensOut": 3471
+    },
+    "gaps": [
+      {
+        "sentence": "The worktree guard branch that refuses to push and reports 'is a worktree of another repository' is never exercised by any test, and the spec does not document it.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "if (isWorktree(repo)) return { ok: false, reason: repo + ' is a worktree of another repository, not a clone of its own: nothing pushed' };"
+      },
+      {
+        "sentence": "The failure path where pushorigin returns ok:false or rejects is never tested; the job's 'failed' state and the 'pushorigin: failed' text are undocumented and unverified.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "const text = r && r.ok ? 'pushorigin: ok' : 'pushorigin: ' + ((r && r.reason) || 'failed');"
+      },
+      {
+        "sentence": "The run handler accepts any arguments, but no test calls run with garbage arguments (non-object, unknown keys, wrong types) and the spec does not mention it.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "run: { handler: function () { setImmediate(once); return { started: true }; } }"
+      },
+      {
+        "sentence": "The catch branch that handles a thrown exception (text 'pushorigin: ' + e.message) is untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "}, function (e) {\n    const text = 'pushorigin: ' + ((e && e.message) || e);"
+      },
+      {
+        "sentence": "tell() silently swallows every rejection of JOB.cycle; this error-hiding behaviour is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "function tell(state, text) { return Promise.resolve(JOB.cycle({ state: state, text: text })).then(null, function () {  }); }"
+      },
+      {
+        "sentence": "appServer.leave(0) always exits with code 0, even after a failed push; the spec says nothing about the exit status and no test checks it.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "}).then(function () { appServer.leave(0); });"
+      },
+      {
+        "sentence": "Repeated calls to run each schedule another once() with no guard, so concurrent pushes are possible; the spec says 'one push per call' but no test calls run twice or checks concurrency.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "handler: function () { setImmediate(once); return { started: true }; },"
+      },
+      {
+        "sentence": "The test for 'answers started at once' accepts any answer under 5000 ms, which is loose and does not verify 'at once' as the spec claims.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "W.answerMs < 5000"
+      },
+      {
+        "sentence": "Several tests return false silently when a prerequisite failed (e.g. !W.safe, !W.node.up), so cascading failures are reported as plain failures without a reason; this sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (!W.safe || !W.node || !W.node.up) return false;"
+      },
+      {
+        "sentence": "The log-line test matches the line only with a prefix regex /^pushorigin: ok/, so text such as 'pushorigin: ok extra' passes; the spec states the line says exactly 'pushorigin: ok'.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "return (W.lines.length === 1 && /^pushorigin: ok/.test(W.lines[0])) || false;"
+      },
+      {
+        "sentence": "The polling loop gives up after 60 seconds and then checks the lines anyway; a timeout is not reported as a distinct failure and the spec does not mention the timeout.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "while (Date.now() - t0 < 60000) {"
+      },
+      {
+        "sentence": "The printed() helper hard-codes the filter 'job created' to drop job-log lines, an undocumented assumption about the job stream.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "filter(function (m) { return m !== 'job created'; });"
+      },
+      {
+        "sentence": "The test for the job's state only checks 'done' on success; the spec's claim that the job says done is verified only for the happy path.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "return (!!W.job && W.job.state === 'done' && String(W.job.text || '') === W.lines[0]) || false;"
+      },
+      {
+        "sentence": "The spec does not document that the script imports pushorigin and ownClone from the engine script, nor the helper isWorktree, which together determine what is pushed.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "const { pushorigin, ownClone } = spirit.requireScript('spirit/app/pushorigin/engine/script.js');"
+      },
+      {
+        "sentence": "The spec says the scratch clone is made the nearest clone 'its cgi/script.js finds', but the test verifies only the top-level via git rev-parse from the cgi folder, not the ownClone choice made by the engine; the ownClone selection logic is untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const repo = ownClone();"
+      },
+      {
+        "sentence": "The cleanup removes the planted .git only if W.root is set and ignores errors silently, so a failed removal leaves the planted repository behind; the spec says the .git goes after, without noting this failure mode.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (W.root) { try { fs.rmSync(path.join(W.root, '.git'), { recursive: true, force: true }); } catch (e) {  } }"
+      },
+      {
+        "sentence": "The script loads the server module twice (appServer and JOB from the same file); the duplicate require is undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.35,
+        "quote": "const JOB = spirit.requireScript('spirit/server/app/script.js').job;"
+      },
+      {
+        "sentence": "The spec claims the repo's HEAD and origin/master are untouched, but the test compares only the state before and after the run, not the repo's working tree or other refs.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return (!!W.repoBefore.trim() && repoState() === W.repoBefore) || false;"
+      }
+    ]
   }
 }

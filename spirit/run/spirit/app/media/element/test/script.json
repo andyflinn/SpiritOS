@@ -788,5 +788,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "614b9845c88a0b3c1f3e232425da54041df252fdd7d210fe8b73103cfb7123cb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797325136791,
+      "executionTime": 28203,
+      "tokensIn": 7089,
+      "tokensOut": 1284
+    },
+    "gaps": [
+      {
+        "sentence": "The spec defers behavior with a file (viewing media) to another test; this test never mounts with a path, so view(), MediaSource streaming, Blob fallback and the audio/video/img tag choice are untested and undocumented",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "shown = view(area, String(o.path))"
+      },
+      {
+        "sentence": "The title option callback (file name and icon) is not documented or tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "title({ file: key.split('/').pop(), icon: FS.iconOf(key) });"
+      },
+      {
+        "sentence": "The load-failure message 'Media could not be loaded.' is undocumented and no test provokes the failure",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "box.textContent = 'Media could not be loaded.'"
+      },
+      {
+        "sentence": "The MediaSource streaming path with fallback to a Blob when failed is not tested or documented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (failed) el.src = url(new Blob([r.bytes], { type: mime }));"
+      },
+      {
+        "sentence": "The fallback when S.transport is missing (direct URL src) is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "el.src = '/' + encodeURI(path);"
+      },
+      {
+        "sentence": "The picker's accept filter (excludes code kinds), pick handler and placeholder text are not documented or tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "accept: function (row) { var kind = FS.kindOf(FS.mimeOf(row.path)); return !!kind && kind !== 'code'; }"
+      },
+      {
+        "sentence": "The create opts argument (path, title) is undocumented; spec says create(container) only; no garbage-argument tests (null container, non-string path, non-function title)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var o = opts || {};"
+      },
+      {
+        "sentence": "Error-handling branches (appendBuffer failure, addSourceBuffer failure, non-200 status silently ignored) are not tested or documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (live && r.status === 200)"
+      },
+      {
+        "sentence": "Tests are sloppy: the 'create' test only checks destroy is a function; 'destroy leaves container empty' does not check the picker or shown view is destroyed, and the fold test passes if the row is missing in a weak way",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "window.__m && typeof window.__m.destroy === \"function\" ? \"ok\" : \"\""
+      },
+      {
+        "sentence": "Several script-reading tests are only regex checks on source text (no shell path, loads file search), weak verification",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!(/shell\\/|spirit\\.shell\\b|\\.shell\\./).test(own)"
+      },
+      {
+        "sentence": "The spec says the test is './media.js' but the test file is a generic one parameterised by NAME; tests for app.active, tile pressed and the exception check are beyond the stated requirements (app.active test undocumented)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('app.active switches the media app on'"
+      },
+      {
+        "sentence": "destroy of the inner view (revoking object URLs, load reset) is untested and undocumented; destroy twice is not handled/tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "urls.forEach(function (u) { URL.revokeObjectURL(u); });"
+      },
+      {
+        "sentence": "Spec says picker is a 'dropdown' face of the files list, but the test only checks a button[id$=field] is visible, not that it is a dropdown",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "face: 'dropdown'"
+      }
+    ]
   }
 }

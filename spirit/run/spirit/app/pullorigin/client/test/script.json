@@ -564,5 +564,75 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f50a1a178e867d77e4b6034cdd8259d5f9677c243497869a937b5517f2321761",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797325366451,
+      "executionTime": 28442,
+      "tokensIn": 3142,
+      "tokensOut": 1196
+    },
+    "gaps": [
+      {
+        "sentence": "Spec claims the test must try to break a store kept in it, a translator keeping job rows, and reads at an old .data place; the tests do not try the translator or the old .data place, and only check the store through a single job",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "A store kept in it; a translator that keeps a job's rows; its reads at an old `.data` place."
+      },
+      {
+        "sentence": "The 'writes nothing' test only checks that the row count is 0 on W.B, a client object from a different world than the one the job was fed to (w.B is not used, W.B is). The check is sloppy and nearly vacuous, and the sloppiness is not documented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const w = world();\n  w.D.takeJob({ id: 'j1'... return rowsHeld(w.B) === 0 || false;"
+      },
+      {
+        "sentence": "The code-inspection test is a regex over source with comment stripping, a fragile check that the doc does not mention. The doc says 'in its code' but does not say that it is a regex check on the source text, which is brittle.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "/makeStore\\(\\s*OUT\\s*,\\s*'spirit\\.app\\.pullorigin'"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null, non-object out, missing D) to the client function; the fallback branch for a missing D (window.spirit.requireScript promise path) is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+      },
+      {
+        "sentence": "rowsHeld returns -1 when no _store exists, and the test only accepts 0, so it passes or fails on an implementation detail not mentioned in the doc; the spec says '<node>/spirit.app.pullorigin holds nothing' but the test inspects the _store tables of the client object",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return T ? Object.keys(T)...: -1; };"
+      },
+      {
+        "sentence": "The script has a reachable code path when out is passed in, and a module.exports path in node; the doc only says it is in node 'with its branch's interface', and does not document the exported OUT behaviour or the async loading fallback.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+      },
+      {
+        "sentence": "The doc cites goal/G49.32 and box v7 and goal/G49.23 claims about the loader/cgi app convention; no test verifies those claims, nor the claim that the job's run outcomes go out on the app's job.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "what its runs did goes out on its app's job"
+      },
+      {
+        "sentence": "The test for a window load swallows errors and the first test leaves shared state W that all later tests depend on; if it fails, the other tests fail without independent verification. Undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "Doc says it runs 'beside the real spirit/client/script.js', but the test uses a hand-made win with a limited global set, not a real page; also the 'keeps nothing' test checks only four names, not any other keys on the object.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "['keep', 'status', 'watch', 'branch'].every"
+      }
+    ]
   }
 }
