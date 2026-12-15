@@ -53,11 +53,6 @@ function isCoreFile(canonical) {
 }
 const SIDECAR_SUFFIX = '.sidecar.json';
 
-const UNSERVABLE_FILES = ['spirit/fs/fileSystem/script.js', 'spirit/fs/server/script.js', 'spirit/job/engine/script.js', 'spirit/server/script.js', 'spirit/relay/configHelper/script.js', 'spirit/relay/processor/script.js', 'spirit/contact/hub/script.js', 'spirit/relayAuth/script.js'].map(function (p) { return p.toLowerCase(); });
-const UNSERVABLE_FOLDERS = ['spirit/state/', 'spirit/server/'].map(function (p) { return p.toLowerCase(); });
-const SHARED_DESCRIPTION = /^spirit\/server\/app\/verbs\/[^/]+$/;
-const APP_SERVER_FOLDER = /^spirit\/app\/[^/]+\/server\//;
-const BRANCH_SERVER_FOLDER = /^spirit\/[^/]+\/server\//;
 
 const REAL_ROOT = (function () { try { return fs.realpathSync(ROOT_DIR); } catch (e) { return ROOT_DIR; } }());
 function realOf(resolved) {
@@ -107,9 +102,6 @@ function fileServable(filePath, owner) {
   const canonical = gatePath(filePath);
   if (canonical === null) return false;
   if (owner === true) return true;
-  if (UNSERVABLE_FILES.indexOf(canonical) !== -1) return false;
-  if (!SHARED_DESCRIPTION.test(canonical) && UNSERVABLE_FOLDERS.some(function (f) { return canonical.indexOf(f) === 0; })) return false;
-  if (APP_SERVER_FOLDER.test(canonical) || BRANCH_SERVER_FOLDER.test(canonical)) return false;
   if (canonical.endsWith(SIDECAR_SUFFIX)) return false;
   if (canonical.split('/').indexOf('relay-state') !== -1 || NODE_STATE.test(canonical)) return false;
   return true;

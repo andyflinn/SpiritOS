@@ -46,11 +46,11 @@ tree's `spirit/state/`. Nothing is written into the checkout.
   that refusal passes; any other failure to make it is red.
 - A second name of a file in `spirit/state/`, a hard link: fileServable refuses, loadFile and statFile answer null.
 
-## One folder under spirit/server/ is served (goal/G49.68)
+## Everything on github is served, state is not (goal/G49.70)
 
-Andy: *"the node has to allow spirit.server.app.verbs, THAT'S FOR SURE. that must be fileServable"*
+Andy, 2026-12-15: *"fileServable MUST be adjusted to serve anything that can also be found on github. NOT spirit.state."*
 
 ### Requirements
 
-- `spirit/server/app/verbs/script.js` and its five `<verb>.json` are served to a browser.
-- Everything else under `spirit/server/` stays refused.
+- Every file of the tree is served to a browser, `spirit/server/` and every `server/` folder included, so a page can show a server's `test/script.json`.
+- `spirit/state/`, `relay-state`, and a sidecar's own path stay refused.

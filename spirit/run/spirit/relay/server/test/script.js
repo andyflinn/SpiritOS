@@ -57,9 +57,9 @@ test.run('the relay serves /spirit/shell/boot/script.js as the node does', 0.2, 
 test.run('the relay serves /spirit/shell/shell.css as the node does', 0.2, function () { return sameAsNode('/spirit/shell/shell.css'); }, test.limit.quick);
 test.run('the relay serves /spirit/element/codeMirror/lib/codemirror.js as the node does', 0.2, function () { return sameAsNode('/spirit/element/codeMirror/lib/codemirror.js'); }, test.limit.quick);
 test.run('the relay refuses /spirit/state/identity.json as the node does', 0.8, function () { return sameAsNode('/spirit/state/identity.json'); }, test.limit.quick);
-test.run('the relay refuses /spirit/relay/server/script.js, its node work, as the node does', 0.8, function () { return sameAsNode('/spirit/relay/server/script.js'); }, test.limit.quick);
-test.run('the relay refuses /spirit/server/script.js, the one server, as the node does', 0.8, function () { return sameAsNode('/spirit/server/script.js'); }, test.limit.quick);
-test.run('the relay refuses /spirit/fs/fileSystem/script.js as the node does', 0.8, function () { return sameAsNode('/spirit/fs/fileSystem/script.js'); }, test.limit.quick);
+test.run('the relay answers /spirit/relay/server/script.js as the node does', 0.8, function () { return sameAsNode('/spirit/relay/server/script.js'); }, test.limit.quick);
+test.run('the relay answers /spirit/server/script.js as the node does', 0.8, function () { return sameAsNode('/spirit/server/script.js'); }, test.limit.quick);
+test.run('the relay answers /spirit/fs/fileSystem/script.js as the node does', 0.8, function () { return sameAsNode('/spirit/fs/fileSystem/script.js'); }, test.limit.quick);
 test.run('the relay refuses /spirit/state/face.json, its own state, as the node does', 0.8, function () { return sameAsNode('/spirit/state/face.json'); }, test.limit.quick);
 test.run('the relay serves face.html at / as the node does', 0.2, function () { return sameAsNode('/'); }, test.limit.quick);
 let tokened = null;
