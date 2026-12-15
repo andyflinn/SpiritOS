@@ -20,10 +20,10 @@ test.run('it hands the agent the job file the app holds, and the callback is its
   const own = code();
   return (own.indexOf("'/cognitive/job/gaps.json'") !== -1 && fs.existsSync(path.join(APP, 'cognitive', 'job', 'gaps.json')) && /APP \+ '\.complain'/.test(own)) || false;
 }, test.limit.quick);
-test.run('it keeps no store of its own: no database and no file of its own is opened but the state.json of a script', 0.4, function () {
+test.run('it keeps no store of its own: no database and no file of its own is opened but the state.json of a script and the facts copy in its temp folder', 0.4, function () {
   const own = code();
   const writes = own.match(/writeFileSync\([^,]*,/g) || [];
-  return (!/node:sqlite|DatabaseSync/.test(own) && writes.length > 0 && writes.every(function (w) { return w === 'writeFileSync(here.file,'; })) || false;
+  return (!/node:sqlite|DatabaseSync/.test(own) && writes.length > 0 && writes.every(function (w) { return w === 'writeFileSync(here.file,' || w === 'writeFileSync(file,'; })) || false;
 }, test.limit.quick);
 test.run('its time left is written with spirit.formatTime and it keeps no time formatter of its own', 0.4, function () {
   const own = code();
@@ -63,7 +63,7 @@ const standIn = function (answer) {
       if (name === 'spirit/job/script.js') return { get: function () { return { body: { job: { status: 'running', log: [] } } }; } };
       if (name === 'spirit/type/object/scriptJson/script.js') return { isValid: function () { return true; } };
       if (name === 'spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js') return { judgedHash: function () { return 'h'; } };
-      if (name === 'spirit/tempFolder/script.js') { const f = function (route) { const p = path.join(home, route); fs.mkdirSync(p, { recursive: true }); return p; }; f.tempFolder = f; return f; }
+      if (name === 'spirit/tempFolder/script.js') { const f = function (route) { const p = path.join(home, route); fs.mkdirSync(p, { recursive: true }); return p; }; f.tempFolder = f; f.path = function (route) { return path.join(home, route); }; return f; }
       return {};
     },
     callOutcome: function (x) { return Promise.resolve(x); },
