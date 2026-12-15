@@ -21,7 +21,7 @@ test.run('its defaultValue and {type: json_object} pass the argument check', 0.4
   if (!T) return false;
   return (fault(T.defaultValue()) === null && fault({ type: 'json_object' }) === null) || false;
 }, test.limit.quick);
-test.run('a type that is no word, a missing type, an unnamed member and what is no object are refused', 0.4, function () {
+test.run('a type that is no text, a missing type, an unnamed member and what is no object are refused', 0.4, function () {
   if (!T) return false;
   return (!!fault({ type: 1 }) && !!fault({}) && !!fault({ type: 'json_object', zzExtra: 1 }) && !!fault('json_object')) || false;
 }, test.limit.quick);
