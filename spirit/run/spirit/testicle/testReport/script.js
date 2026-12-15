@@ -113,6 +113,8 @@ let testicle = null;
   } catch (e) {  }
 }());
 let reportsOut = 0;
+const REPORTS_AHEAD = 200;
+let reportGate = Promise.resolve();
 const reportsLanded = [];
 let reportChain = Promise.resolve();
 const pendingOf = Object.create(null);
@@ -354,7 +356,7 @@ async function runAll() {
     const title = cutTitle(String(t.title));
     let sev = Number(t.severity);
     const script = t.script || SCRIPT;
-    if (doing !== null && doing !== script) { succeeded(doing); if (!byOver[doing]) await reportChain; }
+    if (doing !== null && doing !== script) { succeeded(doing); if (!byOver[doing]) { reportGate = reportChain; if (reportsOut > REPORTS_AHEAD) await reportChain; } }
     if (doing !== script) { doing = script; if (!(script in held)) held[script] = true; line(script); }
     since[script] = (since[script] || 0) + 1;
     const once = script + '|' + title;
@@ -374,7 +376,7 @@ async function runAll() {
       if (!pass) held[rowScript] = false;
       const result = { script: rowScript, suite: t.suite || SUITE_FILE, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
       if (pass && t.tookMs > 0) result.ms = t.tookMs;
-      reportToTesticle(result);
+      reportToTesticle(result, undefined, reportGate);
     };
     const perFile = !!t.over && !v.pass && !v.crash && Array.isArray(t.failing) && t.failing.length > 0;
     const ownRows = perFile ? t.failing.filter(takesRow) : [];
