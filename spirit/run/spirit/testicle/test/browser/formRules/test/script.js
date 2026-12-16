@@ -42,6 +42,10 @@ test.run('fields saved when they are left, showing their old value again at once
   const f = await walked(GOOD);
   return (!!f && f.fields === 2 && f.saved === 2 && none(f)) || false;
 }, test.limit.slow, SLOW);
+test.run('a field saved through the page\'s one door, spirit\'s transport, is answered by the rules\' stand-in at once, with no node', 0.2, async function () {
+  const f = await walked("window.fetch = function () { return new Promise(function () {}); }; var i = input(root); i.onchange = function () { var v = i.value; i.value = ''; self.transport.ask('zz.set', { v: v }).then(function (r) { window.zzAnswered = !!r && r.status === 200; }); };");
+  return (!!f && f.saved === 1 && none(f) && (await W.page.evaluate('window.zzAnswered === true'))) || false;
+}, test.limit.slow, SLOW);
 test.run('a field that sends nothing when left, with no button to send it, is faulted', 0.2, async function () {
   const f = await walked("input(root);");
   return (!!f && f.fields === 1 && f.lost.length === 1) || false;

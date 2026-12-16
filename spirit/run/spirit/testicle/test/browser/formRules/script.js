@@ -36,6 +36,8 @@ const PAGE = "(function () { if (window.zzF) return true; var Z = window.zzF = {
   " Z.rows = function () { var tables = []; return Array.prototype.filter.call(Z.root().querySelectorAll('tr[data-key]'), function (r) { var t = r.closest('table'); if (!Z.seen(r) || tables.indexOf(t) !== -1) return false; tables.push(t); return true; }).map(function (r) { return Z.id(r.querySelector('td[data-field=label]') || r.querySelector('td') || r); }); };" +
   " return true; }())";
 
+const SERVER = "(function () { self.transport = { ask: function (verb, args) { var a = args || {}; zzF.calls.push({ body: JSON.stringify({ call: String(verb), args: a }) }); return Promise.resolve({ status: 200, text: JSON.stringify(a), body: a }); } }; return true; }())";
+
 function wordsFor(field, n) {
   if (field.input === 'number') return String(7000 + n);
   if (field.input === 'email' || /\/email\//.test(field.type)) return 'zz' + n + '@zz.example';
@@ -52,6 +54,7 @@ async function walk(page) {
   const done = new Set();
   let n = 0;
   await ev(PAGE);
+  await ev(SERVER);
   const type = async function (field, over) {
     if (!(await Z('enter', field.id, over))) return '';
     const words = wordsFor(field, ++n);

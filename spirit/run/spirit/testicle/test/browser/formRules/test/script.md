@@ -24,3 +24,5 @@ A module that passes a form drawn anew, a field nobody saves or a dead button; a
 behind Add or behind a row never reached.
 
 - No wait on a clock and none on the node (goal/G49.70, Andy: *"why wait for anything???"*, *"no waits for server in field and form rules"*): after typing it waits until the field holds what was typed (a page condition); after leaving a field, pressing a button, a tool, Add or a row, it looks two drawn frames later; a save counts when the page sent it. No check waits for an answer from the node; the refused-save checks, which needed one, are gone.
+
+- No node answers anything (goal/G49.70, Andy: *"replace the common request code(function) at the beginning of the test"*, *"just pretend there is a server"*): before the walk the rules set the page's one door, spirit's transport, to a stand-in that records each call and answers it at once with what it was given; the node only served the files. The data arriving from a server is pretended by the page rules' probe, which writes into what an element watches and needs its redraw.
