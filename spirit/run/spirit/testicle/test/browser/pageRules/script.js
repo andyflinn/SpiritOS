@@ -45,8 +45,6 @@ const MOST_BYTES = (function () {
 })();
 const LOADER_REL = path.relative(RUN, require.resolve('../../../../script.js')).split(path.sep).join('/');
 const WATCH = String.raw`(function () {
-  // The watch keeps to the page's document, under the rules' own path (goal/G49.42): nothing of it on the window, nothing in
-  // the spirit object, where a plain object would stand in the loader's way.
   var PR = document["spirit/testicle/test/browser/pageRules"] = {};
   var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [], required: [], selfCalls: [] };
   W.listeners = []; W.intervals = [];
@@ -58,9 +56,7 @@ const WATCH = String.raw`(function () {
   var setI = window.setInterval, clearI = window.clearInterval;
   window.setInterval = function () { var id = setI.apply(window, arguments); W.intervals.push({ id: id, live: true }); return id; };
   window.clearInterval = function (id) { W.intervals.forEach(function (x) { if (x.id === id) x.live = false; }); return clearI.apply(window, arguments); };
-  // What lives now: listeners, intervals, and the elements on the page.
   W.held = function () { return { listeners: W.listeners.filter(function (x) { return x.live; }).length, intervals: W.intervals.filter(function (x) { return x.live; }).length, nodes: document.querySelectorAll('*').length }; };
-  // goal/G49.23: the loader's own file as this process resolved it (spirit/script.js since it moved into the spirit folder).
   var SPIRIT = new RegExp('(\\/' + ${JSON.stringify(LOADER_REL)}.replace(/[.\/]/g, '\\$&') + '|spirit-interface\\/|spirit\\/client\\/|spirit\\/client\\/script\\.js|shell\\/boot\\.js)$');
   function frames() { return String(new Error().stack || '').split('\n').slice(1).map(function (l) { return l.trim(); }).filter(function (l) { return l.indexOf('spiritWatch.js') === -1 && /^at /.test(l); }); }
   function file(f) { var m = /\(?([^()\s]+?):\d+:\d+\)?$/.exec(f); return m ? m[1].replace(/^https?:\/\/[^/]+/, '') : ''; }
@@ -68,28 +64,23 @@ const WATCH = String.raw`(function () {
   function caller() { var f = frames()[0] || ''; return { file: file(f), spirit: spirits(f) }; }
   function moduleMade() { return frames().some(function (f) { var x = file(f); return !!x && !SPIRIT.test(x); }); }
   var REL = String(new URLSearchParams(location.search).get('module') || '') + '.js';
-  function itself() { return frames().some(function (f) { return file(f).replace(/^\//, '') === REL; }); }
+  var PASSING = ['spirit/element/search/script.js'];
+  function itself() { var own = frames().map(function (f) { return file(f).replace(/^\//, ''); }).filter(function (x) { return !!x && !SPIRIT.test('/' + x) && PASSING.indexOf(x) === -1; })[0]; return own === REL; }
   var READ_OPS = ['search', 'get', 'list', 'status', 'card', 'read', 'tree', 'history'];
   var READ_VERB = /\.(search|get|list|status|card|read|tree|history|load|loadFile|ls|stat)$/;
   function isWrite(body) {
     var b = null; try { b = JSON.parse(String(body || '')); } catch (e) { return null; }
-    // Spirit's own asks are no write: the stream (spirit.subscribe, event.subscribe before goal/G49.23) and the node's lists, spirit.branch
-    // and spirit.verb (api before goal/G49.45).
     if (!b || typeof b.call !== 'string' || b.call === 'spirit.subscribe' || b.call === 'spirit.branch' || b.call === 'spirit.verb') return null;
     var op = b.args && b.args.op;
     if (op ? READ_OPS.indexOf(String(op)) !== -1 : READ_VERB.test(b.call)) return null;
-    // DEBUG asked without on reads the switch; only DEBUG with on writes it (goal/G49.41, cw's trace of serverDEBUG's ask).
     if (/\.DEBUG$/.test(b.call) && !(b.args && Object.prototype.hasOwnProperty.call(b.args, 'on'))) return null;
     return b.call + (op ? ' ' + op : '');
   }
-  // A PRESS WATCHED: from the press until the node has answered every write it sent; judged only when it sent one.
   var watching = null; var buf = []; var w0 = 0;
   function allowed(r) {
     var t = r.target && r.target.nodeType === 1 ? r.target : r.target && r.target.parentElement;
     if (!t) return true;
     if (r.type === 'attributes' && t.tagName === 'BUTTON' && /^(disabled|aria-busy|class)$/.test(r.attributeName)) return true;
-    // A CHILD ADDED OR TAKEN IS JUDGED BY ITSELF, not by the node it went into: a busy mark put into a button is a busy mark
-    // (busyButton.js inserts its .shell-busy span into the button it marks, and takes it out after).
     var moved = Array.prototype.slice.call(r.addedNodes || []).concat(Array.prototype.slice.call(r.removedNodes || []));
     var nodes = r.type === 'childList' && moved.length ? moved : [t];
     if (nodes.every(function (n) { return n.nodeType === 1 ? (n.classList.contains('shell-busy') || !!n.closest('.shell-busy')) : !!(t.closest && t.closest('.shell-busy')); })) return true;
@@ -98,24 +89,17 @@ const WATCH = String.raw`(function () {
   function stop() { if (!watching) return; buf = buf.concat(watching.takeRecords()); watching.disconnect(); watching = null; }
   function opened() { W.out += 1; }
   function closed() { W.out = Math.max(0, W.out - 1); if (!W.out && W.writes.length > w0) stop(); }
-  // THE STREAM ANSWERED (rule/19, the box: "after a press, until the stream answers"): a stream event that comes while a write
-  // is out ends the watch, even before the write's own reply; what the element draws from it is its stream's, not its own.
-  // So does a search answer seated into the store (spirit.client), "merged into the tree like any event" (spirit/client/script.js seatRows): what it
-  // brings is the node's word, drawn from the store.
   function streamed() { if (watching && W.writes.length > w0) stop(); }
   var STREAMED = ['onSnapshot', 'onUpdate', 'onDelete', 'onPacket', 'onRelayEvent', 'onContactRename'];
   W.press = function (i) {
     var box = document.getElementById("mount-box").report && document.getElementById("mount-box").report.box;
     var b = box && Array.prototype.slice.call(box.querySelectorAll('button')).filter(function (x) { return x.isConnected && !x.disabled && x.getClientRects().length; })[i];
     if (!b) return false;
-    // AN OPEN DROPDOWN SHUT FIRST, BEFORE THE WATCH (wsl, on the model row's red: "It presses the icon dropdown first, which
-    // opens and stays open. Then it presses Add; that click closes the dropdown, and the close is counted as drawing while the
-    // add is out"): a press on the page outside every element shuts it, as a press elsewhere does (spirit/element/search/script.js).
-    try { document.body.click(); } catch (e) { /* nothing open */ }
+    try { document.body.click(); } catch (e) {  }
     stop(); buf = []; w0 = W.writes.length;
     watching = new MutationObserver(function (list) { buf = buf.concat(list); });
     watching.observe(box, { subtree: true, childList: true, attributes: true, characterData: true });
-    try { b.click(); } catch (e) { /* its own fault, judged above */ }
+    try { b.click(); } catch (e) {  }
     return true;
   };
   W.settle = function () {
@@ -127,11 +111,7 @@ const WATCH = String.raw`(function () {
   var realFetch = window.fetch;
   window.fetch = function (url, o) {
     W.net.push(Object.assign({ kind: 'fetch', url: String(url) }, caller()));
-    // A write is the module's: made with its code on the way, spirit carrying it.
-    // EVERY BRANCH IT CALLS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT FUCKING NEEDS"): the
-    // branch of each call its code made, read or write, spirit's own asks (the stream, the node's lists spirit.branch and spirit.verb;
-    // goal/G49.45) left out.
-    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'spirit.branch' && cb.call !== 'spirit.verb' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); if (fam && itself()) W.selfCalls.push({ name: fam, req: W.required.slice() }); } catch (e) { /* no call */ } }
+    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'spirit.branch' && cb.call !== 'spirit.verb' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); if (fam && itself()) W.selfCalls.push({ name: fam, req: W.required.slice() }); } catch (e) {  } }
     var w = moduleMade() ? isWrite(o && o.body) : null;
     if (!w) return realFetch.apply(this, arguments);
     W.writes.push(w); opened();
@@ -145,75 +125,53 @@ const WATCH = String.raw`(function () {
     return function () {
       var watching = kind === 'data.watch' || kind === 'data.watchPath';
       var s = { kind: kind, mine: moduleMade(), self: watching && itself(), req: W.required.slice(), live: true, path: watching ? String(arguments[0] || '') : '' }; W.subs.push(s);
-      // A WATCH ANSWERED IS THE NODE'S WORD (rule/19: "what it draws from the stream is its stream's, not its own"): the store's change reaches
-      // a watcher while a write is out, and what the watcher then draws ends the watch, as a stream event does.
       var args = Array.prototype.map.call(arguments, function (a) { return kind === 'data.watch' && typeof a === 'function' ? function () { streamed(); return a.apply(this, arguments); } : a; });
       var off = fn.apply(this, args);
       return function () { s.live = false; return typeof off === 'function' ? off.apply(this, arguments) : undefined; };
     };
   }
-  // EVERY SEARCH THE PAGE MAKES, as it is made (goal/G41.28): its branch of the store, and whether it ranks rows of its own.
   function searches(els) {
     if (!els || typeof els !== 'object' || els.__searched) return;
     try { Object.defineProperty(els, '__searched', { value: true }); } catch (e) { return; }
-    // The search element stands at its path, spirit.element.search since goal/G49.23 (no spirit.required), searches handed
-    // spirit.element: every step of the path is followed as it is made, and the element wrapped when it is placed or read.
     function along(o, keys, done) {
       if (!o || typeof o !== 'object') return;
       var k = keys[0];
       var last = keys.length === 1;
       var at = o[k];
       function took(v) { if (last) done(v); else along(v, keys.slice(1), done); }
-      try { Object.defineProperty(o, k, { configurable: true, enumerable: true, get: function () { if (last) done(at); return at; }, set: function (v) { at = v; took(v); } }); } catch (e) { /* kept as it is */ }
+      try { Object.defineProperty(o, k, { configurable: true, enumerable: true, get: function () { if (last) done(at); return at; }, set: function (v) { at = v; took(v); } }); } catch (e) {  }
       if (at) took(at);
     }
     function wrap(v) { if (v && typeof v.create === 'function' && !v.create.__kept) { var c = v.create; v.create = function (host, o) { var x = o || {}; var hd = x.data && typeof x.data === 'object' && typeof x.data.rows === 'function' ? x.data : null; (document["spirit/testicle/test/browser/pageRules"].searchHandles = document["spirit/testicle/test/browser/pageRules"].searchHandles || [])[W.searches.length] = hd; W.searches.push({ data: typeof x.data === 'string' ? x.data : hd ? String(hd.path || '') : '', rows: typeof x.rows === 'function', verb: String(x.verb || ''), face: String(x.face || 'pane'), mount: !!host && (host === (document.getElementById("mount-box").report && document.getElementById("mount-box").report.box) || (typeof host.hasAttribute === 'function' && host.hasAttribute('data-spirit-cycle'))) }); (document["spirit/testicle/test/browser/pageRules"].searchHosts = document["spirit/testicle/test/browser/pageRules"].searchHosts || []).push(host); return c.apply(this, arguments); }; v.create.__kept = true; } }
-  // WHAT IT WATCHES, IT DRAWS FROM: a marked row written into each path of the store (spirit.client) the module watches, and whether its
-  // box changed for it within a second. A watch path is the branch path, then its table, then the row (goal/G49.39: no node in it):
-  // '<branch path>/<table>' a table, '<branch path>/<table>/<row>' a row.
   W.probe = function () {
     var D = window.spirit && window.spirit.client;
     var box = document.getElementById("mount-box").report && document.getElementById("mount-box").report.box;
     var paths = []; W.subs.forEach(function (x) { if (x.mine && x.live && x.kind === 'data.watch' && x.path && paths.indexOf(x.path) === -1) paths.push(x.path); });
     if (!D || !box || typeof D.setPath !== 'function') return Promise.resolve([]);
-    // A box that shows nothing (a selector hidden until its branch is chosen) has nothing to redraw: not judged.
     var shown = Array.prototype.some.call(box.querySelectorAll('*'), function (el) { return el.getClientRects().length > 0; });
     if (!shown) return Promise.resolve(paths.slice(0, 6).map(function (p) { return { path: p, hidden: true }; }));
     return paths.slice(0, 6).reduce(function (chain, p, i) {
       return chain.then(function (out) {
-        // A STORE PATH IS <branch path>/<table>/<row> (goal/G49.39: no node in it): the path watched is the path written.
         var real = String(p);
         var parts = real.split('/');
-        // A row's path names its row; a branch's gets a marked row of its own; a branch's whole watch, a branch of its own.
         var whole = parts.length >= 3 && parts[2] !== '';
         var at = whole ? real : parts.length >= 2 && parts[1] !== '' ? parts.slice(0, 2).join('/') + '/zz-probe-' + i : parts[0] + '/zz-probe/zz-probe-' + i;
         var before = whole && typeof D.getPath === 'function' ? D.getPath(at) : undefined;
         var mark = 'zzprobe' + i;
         var changed = 0;
-        // ENDED BY ITS REDRAW (box v144: no fixed sleeps): the wait ends at the first change of its box; one that never
-        // redraws by the second drawn frame is red (goal/G49.70: no wait on a clock).
         var redrawn = null;
         var mo = new MutationObserver(function (l) { changed += l.length; if (redrawn) redrawn(); });
         mo.observe(box, { subtree: true, childList: true, attributes: true, characterData: true });
-        // A row that is there keeps its shape, each of its text fields marked and each true or false field flipped, so a
-        // reader that checks its fields still takes it; a new row is the marked fields alone. Flipped (goal/G47.1; wsl, of
-        // testicle's settings panel: "the preferences row holds only interactive, true or false, so it writes the same row
-        // back and nothing can redraw").
         var probe = { key: whole ? undefined : 'zz-probe-' + i, label: mark, name: mark, title: mark, text: mark, id: whole ? undefined : 'zz-probe-' + i };
         if (whole && before && typeof before === 'object') {
           probe = Object.assign({}, before);
           Object.keys(probe).forEach(function (k) { if (typeof probe[k] === 'string') probe[k] = mark; else if (typeof probe[k] === 'boolean') probe[k] = !probe[k]; });
         }
-        try { D.setPath(at, probe); } catch (e) { /* the branch refused it */ }
-        // A TABLE'S NEW ROW, NOT DRAWN, IS TRIED AGAIN AS A COPY OF ONE THE TABLE HOLDS (goal/G49.41, cw: "on a table watch it writes a
-        // bare row, and the email form shows relay rows only, so it rightly redraws nothing", "a copy of the table's first held row under
-        // the new key, its text fields marked, info redrew at once"): its text fields marked, its true or false fields as they are, so a
-        // list that shows only some rows still takes it. A table holding none has no row of the shape its element shows: not judged,
-        // as a box that shows nothing is not.
+        try { D.setPath(at, probe); } catch (e) {  }
         var table = !whole && parts.length >= 2 && parts[1] !== '' ? parts.slice(0, 2).join('/') : '';
         function waited() { return new Promise(function (r) { redrawn = r; requestAnimationFrame(function () { requestAnimationFrame(r); }); }); }
         return waited().then(function () {
-          try { if (whole && before !== undefined) D.setPath(at, before); else D.delPath(at); } catch (e) { /* left */ }
+          try { if (whole && before !== undefined) D.setPath(at, before); else D.delPath(at); } catch (e) {  }
           if (changed > 0 || !table || typeof D.rowsOf !== 'function') return { redrew: changed > 0 };
           var held = (D.rowsOf(table) || []).filter(function (r) { return r && typeof r === 'object' && !/^zz-probe-/.test(String(r.key)); })[0];
           if (!held) return { hidden: true };
@@ -223,8 +181,8 @@ const WATCH = String.raw`(function () {
           copy.id = 'zz-probe-copy-' + i;
           var copyAt = table + '/' + copy.key;
           changed = 0;
-          try { D.setPath(copyAt, copy); } catch (e) { /* the branch refused it */ }
-          return waited().then(function () { try { D.delPath(copyAt); } catch (e) { /* left */ } return { redrew: changed > 0 }; });
+          try { D.setPath(copyAt, copy); } catch (e) {  }
+          return waited().then(function () { try { D.delPath(copyAt); } catch (e) {  } return { redrew: changed > 0 }; });
         }).then(function (r) {
           mo.disconnect();
           out.push(r.hidden ? { path: p, hidden: true } : { path: p, redrew: r.redrew });
@@ -233,20 +191,14 @@ const WATCH = String.raw`(function () {
       });
     }, Promise.resolve([]));
   };
-  // What each search draws that its branch of the store does not hold: the keys of its rows on screen, against the branch.
   W.drawnOutside = function () {
     var D = window.spirit && window.spirit.client;
     return W.searches.map(function (x, i) {
       var host = (document["spirit/testicle/test/browser/pageRules"].searchHosts || [])[i];
-      // goal/G49.23: a search is handed a handle on its branch (<client>.handle(branch)): its rows are the handle's own.
       var hd = (document["spirit/testicle/test/browser/pageRules"].searchHandles || [])[i];
       if (!host || !host.isConnected || !x.data || (!hd && (!D || typeof D.rowsOf !== 'function'))) return { verb: x.verb, data: x.data, drawn: 0, outside: [] };
       var held = {}; ((hd ? hd.rows() : D.rowsOf(x.data)) || []).forEach(function (r) { held[String(r.key)] = true; });
-      // A search mounted inside another's host (branch's branch filter in its 🪣 row) draws its own rows: they are judged
-      // against its own branch, not this one's.
       var inner = (document["spirit/testicle/test/browser/pageRules"].searchHosts || []).filter(function (h, j) { return j !== i && h && h !== host && host.contains(h); });
-      // DRAWN MEANS SHOWN: a list hides a row its branch no longer holds where it stands (spirit/element/search/script.js), so a
-      // row hidden is no row drawn.
       var keys = Array.prototype.filter.call(host.querySelectorAll('[data-key]'), function (el) { return !inner.some(function (h) { return h.contains(el); }) && el.getClientRects().length > 0; }).map(function (el) { return String(el.getAttribute('data-key')); });
       return { verb: x.verb, data: x.data, drawn: keys.length, outside: keys.filter(function (k) { return !held[k]; }).slice(0, 5) };
     });
@@ -263,10 +215,6 @@ const WATCH = String.raw`(function () {
     var els = o.element;
     Object.defineProperty(o, 'element', { configurable: true, enumerable: true, get: function () { return els; }, set: function (v) { els = v; searches(v); } });
     searches(els);
-    // THE DATA SET STANDS AT ITS PATH (goal/G49.4, step 1; Andy: "spirit.requireScript() places the loaded script at the exact
-    // same location/path in the spirit object"), since goal/G49.23 on the spirit object itself, spirit.client (no
-    // spirit.required): its watches are kept there, the stream's on spirit; a watch on it is kept as a data watch.
-    // A level not made yet is waited for, as spirit.js places it as it goes.
     function at(obj, keys, then) {
       if (!obj || typeof obj !== 'object') return;
       if (!keys.length) return then(obj);
@@ -274,7 +222,6 @@ const WATCH = String.raw`(function () {
       if (cur && typeof cur === 'object') return at(cur, keys.slice(1), then);
       Object.defineProperty(obj, key, { configurable: true, enumerable: true, get: function () { return cur; }, set: function (v) { cur = v; Object.defineProperty(obj, key, { configurable: true, enumerable: true, writable: true, value: v }); at(v, keys.slice(1), then); } });
     }
-    // The store's watch is watchPath (spirit/client/script.js, goal/G49.39).
     [[['event', 'subscribe'], []], [['client', 'watchPath'], []]].forEach(function (kk) {
       var k = kk[0];
       var kind = k[0] === 'client' ? 'data' : k[0];
@@ -288,16 +235,10 @@ const WATCH = String.raw`(function () {
           }
           if (v && typeof v[k[1]] === 'function' && !v[k[1]].__kept) {
             var f = kept(kind + '.' + k[1], v[k[1]]);
-            // Each stream handler told first that the stream spoke (streamed, above).
             if (k[0] === 'event') f = (function (inner) { return function (h) { var hh = {}; Object.keys(h || {}).forEach(function (n) { hh[n] = typeof h[n] === 'function' && STREAMED.indexOf(n) !== -1 ? function () { streamed(); return h[n].apply(this, arguments); } : h[n]; }); return inner.call(this, hh); }; }(f));
             f.__kept = true; v[k[1]] = f;
           }
-          // A branch's view (goal/G41.28), the store's viewAt(branch path): a manager watches through it, so its watch is kept
-          // as one on the store, under the whole path it watches.
-          // The store names it viewAt (spirit/client/script.js); a watch through the view is the module's own watch.
           var VIEW = v && typeof v.viewAt === 'function' ? 'viewAt' : 'at';
-          // A view's watch kept as one on the store, under the whole path it watches: the branch path the view is of, then p
-          // (goal/G49.39: no node in it).
           function keepView(view) {
             if (!view || typeof view.watch !== 'function' || view.watch.__kept) return view;
             var own = view.watch;
@@ -315,8 +256,6 @@ const WATCH = String.raw`(function () {
             v[VIEW] = function () { return keepView(at.apply(this, arguments)); };
             v[VIEW].__kept = true;
           }
-          // EVERY BRANCH CLIENT WATCHES THROUGH THE VIEW makeStore HANDS IT (goal/G49.39, box v12; cw's trace, goal/G49.41): that view,
-          // and its tables' handles, which watch through the same view, are kept as it is made.
           if (kind === 'data' && v && typeof v.makeStore === 'function' && !v.makeStore.__kept) {
             var mk = v.makeStore;
             v.makeStore = function (out, name, make) { return mk.call(this, out, name, typeof make === 'function' ? function (view) { return make(keepView(view)); } : make); };
