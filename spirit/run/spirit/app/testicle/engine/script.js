@@ -1131,8 +1131,11 @@ function kindMs(suite) {
 }
 var QUEUED_KEEP_MS = 2000;
 var queuedKept = null;
+let ttlParts = null;
 function rawTtl() {
   let left = 0;
+  const parts = { job: 0, classify: 0, queued: 0, runAll: !!runAllNow };
+  ttlParts = parts;
   spentNow = 0;
   workPending = false;
   let known = false;
@@ -1142,11 +1145,11 @@ function rawTtl() {
   const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && thereKeep(r.script) && thereKeep(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   if (job && !job.classify) {
     const ms = jobLeftMs(job);
-    if (ms > 0) { known = true; left += ms; }
+    if (ms > 0) { known = true; left += ms; parts.job = ms; }
   }
   if (classifyMs > 0 && ((job && job.classify) || (auto && !held && Date.now() >= classifyAfter))) {
     const owed = scripts.unclassified().filter(function (r) { return classifiable(r.name) && thereKeep(r.name); }).length;
-    if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; }
+    if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; parts.classify = owed * classifyMs; }
   }
   if (!held) {
     const key = [auto, job ? [job.script, job.suite, job.batch, job.classify].join('|') : '', front.length, suiteTable.owedRows()].join('~');
@@ -1158,7 +1161,7 @@ function rawTtl() {
       queuedKept = { key: key, at: Date.now(), queued: queued, pending: pending };
     }
     if (queuedKept.pending) workPending = true;
-    if (queuedKept.queued > 0) { known = true; left += queuedKept.queued; }
+    if (queuedKept.queued > 0) { known = true; left += queuedKept.queued; parts.queued = queuedKept.queued; }
   }
   return known ? Math.floor(left) : undefined;
 }
@@ -1189,7 +1192,7 @@ function ttlFigured() {
 function stateMessage(v) {
   const b = busyNow();
   if (b && !(v > 0)) return null;
-  return Object.assign({ busy: b, running: runningNow() }, heldState, { ttl: v || 0 });
+  return Object.assign({ busy: b, running: runningNow() }, heldState, { ttl: v || 0 }, ttlParts ? { ttlParts: ttlParts } : {});
 }
 function tellTtl() {
   const v = ttlNow();
