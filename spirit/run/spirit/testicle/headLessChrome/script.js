@@ -169,9 +169,16 @@ async function handed(opts) {
     return !!(await until(function () { return answers().then(function (a) { return !a; }); }, 10000));
   };
   n.start = async function () {
-    const child = spawn(process.execPath, ['spirit/server/script.js', '--port', String(port)], { cwd: run, stdio: 'ignore', detached: true, windowsHide: true });
-    child.unref();
-    LAB.get().noteNode(name, child.pid);
+    const env = Object.assign({}, process.env);
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+    const launch = "const k = require('child_process').spawn(process.execPath, ['spirit/server/script.js', '--port', " + JSON.stringify(String(port)) + "], { cwd: process.cwd(), stdio: 'ignore', detached: true, windowsHide: true }); k.unref(); process.stdout.write(String(k.pid));";
+    const pid = await new Promise(function (r) {
+      let out = '';
+      const l = spawn(process.execPath, ['-e', launch], { cwd: run, env: env, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+      l.stdout.on('data', function (d) { out += d; });
+      l.on('exit', function () { r(Number(out.trim()) || 0); });
+    });
+    if (pid) LAB.get().noteNode(name, pid);
     n.up = !!(await until(answers, 60000));
     if (n.up) await post('spirit.debug', { debug: { on: true } });
     return n.up;

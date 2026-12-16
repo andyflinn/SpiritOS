@@ -344,6 +344,25 @@ test.run('the node started again is noted as the lab node\'s, so the world\'s re
   const now = pidOf(RS.n);
   return (!!now && now !== RS.pid) || false;
 }, test.limit.quick);
+const parentOf = function (pid) {
+  const cp = require('child_process');
+  try {
+    if (process.platform === 'win32') return Number(cp.execFileSync('powershell', ['-NoProfile', '-Command', '(Get-CimInstance Win32_Process -Filter "ProcessId=' + pid + '").ParentProcessId'], { encoding: 'utf8' }).trim());
+    return Number(require('fs').readFileSync('/proc/' + pid + '/stat', 'utf8').replace(/^.*\)\s+\S+\s+/, '').split(' ')[0]);
+  } catch (e) { return NaN; }
+};
+const envOf = function (pid) {
+  if (process.platform === 'win32') return null;
+  try { return require('fs').readFileSync('/proc/' + pid + '/environ', 'latin1'); } catch (e) { return null; }
+};
+test.run('the node started again is no process the suite left: its parent is not the suite, and where its environment can be read it holds no SPIRIT_ variable', 0.4, function () {
+  if (!RS.started) return false;
+  const pid = Number(pidOf(RS.n));
+  const p = parentOf(pid);
+  const e = envOf(pid);
+  const clean = e === null ? process.platform === 'win32' : e.split('\0').every(function (kv) { return !/^SPIRIT_/.test(kv); });
+  return (Number.isFinite(p) && p !== process.pid && clean) || false;
+}, test.limit.slow, { why: 'on Windows it asks PowerShell for the parent' });
 test.run('the provided node\'s restart stops it and brings it back on the same address', 0.4, async function () {
   if (!RS.started) return false;
   const before = pidOf(RS.n);
