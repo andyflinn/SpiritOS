@@ -1,7 +1,6 @@
 # spirit/provider — its tests
 
-The provider table branch, `spirit.provider` (goal/G49.47): outside services are reached through providers. Judged on a
-scratch node at its one door. The names are the item's box's.
+The provider table branch, `spirit.provider` (goal/G49.47): outside services are reached through providers. Judged on the provided node at its one door. The names are the item's box's.
 
 ## Requirements
 
@@ -11,7 +10,7 @@ scratch node at its one door. The names are the item's box's.
 - No cost is kept: a row holds no `spent` and no `spentSince`.
 - Secrets go in as names and values and never come out of `get` or `search`; `get` answers the names set, `secretsSet`.
 - `set {id, ...}` answers `{id}` and changes what it names; secrets not named are kept.
-- `search {text}` answers `{items, more}`.
+- `search {text}` answers `{items, more}`, every row ranked by the words; a row whose label holds the text comes first.
 - `delete {id}` answers `{id}`.
 - Rows and secrets are there after a restart.
 

@@ -5,13 +5,12 @@ const LOADER = require('../../script.js');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const SECRET = 'sk-provider-red-0123456789abcdef';
 const SECOND = 'second-secret-9876543210';
 const URL_ONE = 'http://127.0.0.1:8888/v1';
 const W = { node: null, id: '', twin: '' };
-test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });
 
 const parsed = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 async function ask(verb, args) {
@@ -28,10 +27,10 @@ const row = async function (id) { const r = await ask('get', { id: id }); return
 const full = function (more) { return Object.assign({ icon: '🦙', label: 'local', url: URL_ONE }, more || {}); };
 const namesOf = function (x) { return Array.isArray(x) ? x.slice().sort().join(',') : ''; };
 
-test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await scratchNode();
+test.run('the provided node answers', 0.2, async function () {
+  W.node = await providedNode();
   return (!!W.node && W.node.up === true) || false;
-}, test.limit.slow, { why: 'a node is started' });
+}, test.limit.quick);
 
 test.run('add with an icon, a label and a url answers the new row\'s id', 0.2, async function () {
   const r = await ask('add', full({ secrets: { key: SECRET } }));
@@ -136,9 +135,9 @@ test.run('set changes refuseMultipleRequests both ways, and a set not naming it 
   return (!!on && on.row.refuseMultipleRequests === true && !!off && off.row.refuseMultipleRequests === false) || false;
 }, test.limit.quick);
 
-test.run('search answers items and more, and finds a row by text of its label', 0.2, async function () {
+test.run('search answers items and more, ranked by the words: a row whose label holds the text comes first', 0.2, async function () {
   const r = await ask('search', { text: 'renamed' });
-  return (ok(r) && Array.isArray(r.body.items) && typeof r.body.more === 'boolean' && r.body.items.length === 1 && r.text.indexOf(W.id) !== -1) || false;
+  return (ok(r) && Array.isArray(r.body.items) && typeof r.body.more === 'boolean' && r.body.items.length > 0 && r.body.items[0].key === W.id) || false;
 }, test.limit.quick);
 test.run('a secret never comes out of search', 0.2, async function () {
   const r = await ask('search', { text: '' });
@@ -156,4 +155,4 @@ test.run('a row and its secrets are there after the node restarts', 0.2, async f
   await W.node.restart();
   const g = await row(W.id);
   return (!!g && namesOf(g.row.secretsSet) === 'key,other') || false;
-}, test.limit.slow, { why: 'a node is started' });
+}, test.limit.slow, { why: 'the provided node is restarted' });
