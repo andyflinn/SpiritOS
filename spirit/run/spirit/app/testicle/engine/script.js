@@ -1105,9 +1105,21 @@ function pairMs(r, fits) {
   if (pairKept.size > 5000) pairKept.clear();
   const row = suiteTable.get(r.script, r.suite);
   const whole = row && Number(row.ms) > 0 ? Number(row.ms) : 0;
-  const ms = whole || testsMs(r.script, r.suite, 0);
+  const ms = whole || testsMs(r.script, r.suite, 0) || kindMs(r.suite);
   pairKept.set(key, { at: at, ms: ms });
   return ms;
+}
+var KIND_KEEP_MS = 60000;
+var kindKept = null;
+function kindOf(suite) { return KIND.underTest(String(suite || '')) ? '' : suite; }
+function kindMs(suite) {
+  if (!kindKept || Date.now() - kindKept.at > KIND_KEEP_MS) {
+    const sums = Object.create(null);
+    try { suiteTable.timed().forEach(function (r) { const k = kindOf(r.suite); const s = sums[k] || (sums[k] = { ms: 0, n: 0 }); s.ms += Number(r.ms) || 0; s.n += 1; }); } catch (e) {  }
+    kindKept = { at: Date.now(), sums: sums };
+  }
+  const s = kindKept.sums[kindOf(suite)];
+  return s && s.n > 0 ? Math.round(s.ms / s.n) : 0;
 }
 var QUEUED_KEEP_MS = 2000;
 var queuedKept = null;

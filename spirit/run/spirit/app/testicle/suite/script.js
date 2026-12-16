@@ -11,6 +11,7 @@ function open(db) {
   const one = db.prepare('SELECT * FROM suite WHERE script = ? AND suite = ?');
   const ofScriptRows = db.prepare('SELECT * FROM suite WHERE script = ? ORDER BY suite');
   const ofSuiteRows = db.prepare('SELECT * FROM suite WHERE suite = ?');
+  const timedRows = db.prepare('SELECT suite, ms FROM suite WHERE deleted = 0 AND ms > 0');
   const goneScript = db.prepare('UPDATE suite SET deleted = 1, changed = ? WHERE script = ? AND deleted = 0');
   const goneSuite = db.prepare('UPDATE suite SET deleted = 1, changed = ? WHERE suite = ? AND deleted = 0');
   const dropOne = db.prepare('UPDATE suite SET deleted = 1, changed = ? WHERE script = ? AND suite = ? AND deleted = 0');
@@ -34,6 +35,7 @@ function open(db) {
     get: function (script, suite) { return one.get(script, suite) || null; },
     ofScript: function (script) { return ofScriptRows.all(script); },
     ofSuite: function (suite) { return ofSuiteRows.all(suite); },
+    timed: function () { return timedRows.all(); },
     goneOfScript: function (script, changed) { goneScript.run(changed, script); },
     goneOfSuite: function (suite, changed) { goneSuite.run(changed, suite); },
     drop: function (script, suite, changed) { return dropOne.run(changed, script, suite).changes > 0; },

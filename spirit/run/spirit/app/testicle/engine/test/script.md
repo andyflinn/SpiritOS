@@ -526,3 +526,7 @@ Cancel kills publishdata's whole process tree, so its own undo never runs, and t
 Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or crashed is not flagged again when the tree changes shape (a json or md written anywhere, a script come or gone); it is owed again only when its own script or its suite changes. Before, every red general row came back on each such change, and a batch that hung started over on the same scripts without end.
 
 - Its test must kill a general batch on a hung script, write a json into the scope, and find the row still unflagged; then change that script and find it flagged.
+
+## The ETA guesses a suite with no time (goal/G49.70, Andy: "the ETA should guess at unknown time, averaging known times")
+
+- An owed suite counts its last whole run; with none, the sum of its tests' times; with none of those either, the average whole run of its kind: of the same general runner for a general suite, of every own suite for an own suite. Never nothing.
