@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const { freePort, until } = LABH;
+const { providedNode, until } = LABH;
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 async function call(base, verb, args) {
@@ -16,7 +16,16 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null || c.signalCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
+const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
+const filesIn = function (dir) {
+  const out = [];
+  (function walk(d) {
+    let l = [];
+    try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    l.forEach(function (e) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else out.push(f); });
+  }(dir));
+  return out;
+};
 const codeOf = function (r) { return (r && r.body && r.body.code) || ''; };
 const itemsOf = function (r) {
   return ((r && r.body && r.body.items) || []).map(function (i) {
@@ -32,27 +41,29 @@ const SUITE = 'spirit/app/testicle/job/analyze/test/script.js';
 const TITLE = 'zz a result the server test sets';
 const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
 const GONE = ['script', 'suite', 'testicle', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title', 'hold'];
-const W = { s: null, child: null, base: '', up: false, none: null };
+const W = { node: null, on: '', P: null, base: '', up: false, none: null };
 const ask = function (verb, args) { return call(W.base, 'spirit.app.testicle.' + verb, args || {}); };
 test.after(async function () {
-  await stop(W.child);
-  try { if (W.s) LABH.freeTree(W.s); } catch (e) {  }
+  if (!W.P) return;
+  await W.node.stop();
+  W.P.restore();
+  await W.node.start();
 });
 
-test.run('a scratch node comes up with testicle switched on, its server answering', 0.2, async function () {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
-  W.s = { root: root, run: run };
-  const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
-  fs.mkdirSync(path.join(on, 'data'), { recursive: true });
-  fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
-  fs.writeFileSync(path.join(on, 'data', 'preferences.json'), JSON.stringify({ debug: true }));
-  const port = await freePort();
-  W.child = LABH.startNodeOn(run, port, { stdio: ['ignore', 'ignore', 'ignore'] });
-  W.base = 'http://127.0.0.1:' + port;
+test.run('the provided node comes up again with testicle switched on over its own state, its server answering', 0.2, async function () {
+  W.node = await providedNode({});
+  if (!W.node.up || !W.node.run) return false;
+  W.on = path.join(W.node.run, 'spirit', 'state', 'app', 'testicle');
+  if (!(await W.node.stop())) return false;
+  W.P = planter(W.node.run, test);
+  filesIn(W.on).forEach(function (f) { W.P.remove(path.relative(W.node.run, f)); });
+  W.P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
+  W.P.plant('spirit/state/app/testicle/data/preferences.json', JSON.stringify({ debug: true }));
+  if (!(await W.node.start())) return false;
+  W.base = W.node.base;
   W.up = !!(await until(function () { return call(W.base, 'spirit.app.testicle.preferences', {}).then(function (r) { return r.status === 200; }); }, 90000));
   return W.up || false;
-}, test.limit.long, { why: 'it starts a scratch node and waits for testicle to answer' });
+}, test.limit.long, { why: 'it restarts the provided node over a state of its own and waits for testicle to answer' });
 test.run('a verb testicle has not is refused, and that refusal is known', 0.2, async function () {
   if (!W.up) return false;
   W.none = await call(W.base, 'spirit.app.testicle.zzNoSuchVerb', {});
