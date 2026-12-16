@@ -559,4 +559,4 @@ Andy, 2026-12-16: the lab nodes are updated once per run. Testicle takes the lab
 
 - Every process testicle starts gets NODE_OPTIONS=--require=spirit/testicle/hidden/script.js, so every child of a suite, and their children, start with their window hidden (goal/G49.70, Andy: *"i have consol windows popping up all over my screen!"*).
 
-- Before every suite but the first on a world, testicle tells the world reset and waits for its answer (at most 60 s), then repairs it; a reset that fails starts a new world (goal/G49.70, Andy: *"after a suite most of spirit.state (except the key pairs) must be cleared"*).
+- Before every suite but the first on a world, testicle tells the world reset and waits for its answer (at most 60 s), then repairs it; a reset or repair that fails starts no new world: testicle logs which suite left the world broken, holds the labs (labsHeld), and runs nothing until that is fixed (Andy: *"if a reset fails no new world is created, then we fucking fix the problem."*; goal/G49.70, Andy: *"after a suite most of spirit.state (except the key pairs) must be cleared"*).

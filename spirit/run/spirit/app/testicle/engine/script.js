@@ -417,7 +417,7 @@ function nextJob() {
   held.then(labEnv).then(function (lab) {
     if (DEBUG) launch(lab);
     else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(lab); }
-    else handWorld().then(repairWorld).then(function (w) { w.used = true; launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
+    else handWorld().then(repairWorld).then(function (w) { if (!w) { j.stopped = true; launch(lab); return; } w.used = true; w.lastSuite = j.suite; launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
   });
   armLimit(j, jobLimitMs());
 }
@@ -485,9 +485,10 @@ function repairWorld(w) {
     return { alive: false };
   }).then(function (r) {
     if (r.alive) return w;
-    logError('runner: the world node did not answer; started again', null);
-    dropWorld();
-    return handWorld();
+    logError('runner: the world is broken after ' + (w.lastSuite || 'the first suite') + ' (its node did not come back from the reset or the repair); testicle holds the labs until that is fixed', null);
+    const held = preferences.set({ labsHeld: true });
+    appServer.publish({ testicle: { preferences: held.preferences, busy: busyNow() } });
+    return null;
   });
 }
 let worldDrop = false;
