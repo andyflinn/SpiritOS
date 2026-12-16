@@ -133,7 +133,7 @@ const OVER = [
   "test.over('over, a walk past its limit', 0.4, ['probe/probe.js', 'probe/twice.js'], function () { const end = Date.now() + 1300; while (Date.now() < end) { /* busy */ } return true; }, test.limit.quick);",
 ].join('\n');
 
-function scratchTree(port) {
+function probeTree(port) {
   const root = ownTemp('g472-report-');
   const run = path.join(root, 'run');
   const SKIP = ['state', 'test'];
@@ -233,7 +233,7 @@ const failed = function (title) { return !!W.probe && markIn(W.probe.out, title)
 
 test.run('a fake node and a scratch tree with planted suites stand up', 0.2, async function () {
   W.node = await fakeNode();
-  W.tree = scratchTree(W.node.port);
+  W.tree = probeTree(W.node.port);
   return fs.existsSync(path.join(W.tree.run, 'probe', 'test', 'probe.js')) && W.node.port > 0 || false;
 }, test.limit.slow, { why: 'it copies the tree and starts a fake node' });
 
@@ -481,7 +481,7 @@ test.run('an empty title fails its test', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a checkout with no node runs the probe suite', 0.2, async function () {
-  W.quietTree = scratchTree(0);
+  W.quietTree = probeTree(0);
   W.quiet = await runSuite(W.quietTree.run, 'probe/test/probe.js');
   return true;
 }, test.limit.slow, { why: 'it copies a second tree and runs a planted suite in it' });
@@ -519,7 +519,7 @@ function slowNode(ms) {
 const F = {};
 test.run('a planted suite of 100 quick tests runs against a node that takes 60 ms to answer each report', 0.2, async function () {
   F.node = await slowNode(60);
-  F.tree = scratchTree(F.node.port);
+  F.tree = probeTree(F.node.port);
   fs.mkdirSync(path.join(F.tree.run, 'flood', 'test'), { recursive: true });
   fs.writeFileSync(path.join(F.tree.run, 'flood', 'flood.js'), "'use strict';\n");
   fs.writeFileSync(path.join(F.tree.run, 'flood', 'test', 'flood.js'), FLOOD);
@@ -629,7 +629,7 @@ function heldNode(ms) {
 const M = {};
 test.run('a planted suite of five scripts, ten quick tests each, runs against a node that takes 90 ms to answer each report, under the bar for a sleep', 0.2, async function () {
   M.node = await heldNode(90);
-  M.tree = scratchTree(M.node.port);
+  M.tree = probeTree(M.node.port);
   fs.mkdirSync(path.join(M.tree.run, 'many', 'test'), { recursive: true });
   for (let k = 0; k < 5; k++) fs.writeFileSync(path.join(M.tree.run, 'many', 's' + k + '.js'), "'use strict';\n");
   fs.writeFileSync(path.join(M.tree.run, 'many', 'test', 'many.js'), MANY);

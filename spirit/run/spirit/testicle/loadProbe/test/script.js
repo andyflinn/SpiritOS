@@ -7,7 +7,11 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const LOAD = SPIRIT.requireScript('spirit/testicle/loadProbe/script.js');
 const LAB = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const T = { tree: null };
-test.after(function () { try { if (T.tree) LAB.freeTree(T.tree); } catch (e) {  } });
+test.after(function () {
+  if (!T.tree) return;
+  try { fs.rmSync(path.join(T.tree.run, 'spirit', 'zz'), { recursive: true, force: true }); } catch (e) {  }
+  try { fs.rmSync(path.join(T.tree.run, 'zzWritten.txt'), { force: true }); } catch (e) {  }
+});
 function plantIn(rel, text) { const at = path.join(T.tree.run, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); }
 
 const KEEPS = 'spirit/zz/keeps/script.js';
@@ -31,10 +35,8 @@ FILES[PROMISES] = HEAD + 'module.exports = Promise.resolve({});\n';
 
 const R = {};
 async function probed(rel) {
-  if (!T.tree) {
-    T.tree = LAB.scratchTree();
-    Object.keys(FILES).forEach(function (f) { plantIn(f, FILES[f]); });
-  }
+  if (!T.planted) T.planted = LAB.providedNode().then(function (n) { T.tree = n; Object.keys(FILES).forEach(function (f) { plantIn(f, FILES[f]); }); });
+  await T.planted;
   if (!R[rel]) { const run = T.tree.run; R.queue = R[rel] = (R.queue || Promise.resolve()).then(function () { return LOAD.spawned(run, { rel: rel, iface: false }); }); }
   return R[rel];
 }
