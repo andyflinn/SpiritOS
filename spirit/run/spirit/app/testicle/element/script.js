@@ -68,7 +68,7 @@
         { label: 'Unclassified', icon: '❓', of: function (m) { return m && m.owed && m.owed.classifications; } },
         { label: 'Red', icon: '🔴', of: function (m) { return m && m.reds; } },
         { label: 'Blue', icon: '🔵', of: function (m) { return m && m.blues; } },
-        { label: 'Need running', icon: '📋', of: function (m) { return m && m.owed && m.owed.suites; } },
+        { label: 'Need running', icon: '🟢', of: function (m) { return m && m.owed && m.owed.suites; } },
       ].map(function (d) { return { of: d.of, tile: V.create(grid, { icon: d.icon, label: d.label }) }; });
       var jobsShown = [
         { id: 'spirit.app.testicle.job.publishdata', label: 'Publish data', words: function (c) { return c && c.state === 'progress' ? 'step ' + (Number(c.done) || 0) + ' of ' + (Number(c.total) || 0) + ': ' + String(c.text || '') : 'started'; } },
