@@ -4,8 +4,6 @@
     "key": "spirit/type/string/path/script.js",
     "label": "spirit/type/string/labelSelect/script.js"
   },
-  "reply": {
-    "ok": "spirit/type/boolean/script.js"
-  },
+  "reply": "spirit/type/object/script.js",
   "parameters": "key is the app's id, a spirit path (spirit.app.<name>), label its new label; an empty label goes back to <key>.json's, which node.json then holds: node.json always holds a valid label, never an empty one."
 }

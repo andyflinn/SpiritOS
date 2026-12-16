@@ -239,7 +239,7 @@ function verbs(node) {
       return readJsonBody(req).then(function (body) {
         const stats = fileSystem.statFile(String((body && body.path) || ''), isOwner(req));
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify(stats || { ok: false, code: 'not-found', error: 'no such file' }));
+        res.end(JSON.stringify(stats || {}));
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     'load': { handler: function (req, res) {

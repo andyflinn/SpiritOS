@@ -67,7 +67,7 @@ test.run('get answers a job by its id, {ok, key, job}, the job with its id, kind
   if (!first) return false;
   const r = await ask(NAME + '.get', { key: first.key });
   const j = r.body && r.body.job;
-  return (r.status === 200 && r.body.ok === true && r.body.key === first.key && !!j && j.id === first.key &&
+  return (r.status === 200 && !('ok' in r.body) && r.body.key === first.key && !!j && j.id === first.key &&
     ['id', 'kind', 'status', 'createdAt', 'updatedAt', 'log'].every(function (k) { return Object.prototype.hasOwnProperty.call(j, k); }) &&
     !Object.prototype.hasOwnProperty.call(j, 'type') && !('data' in j) && !('app' in j)) || false;
 }, test.limit.quick);

@@ -8,7 +8,7 @@ const limits = spirit.requireScript('spirit/limits/script.js');
 const probabilityStringObjectMatch = spirit.requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;
 const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.js').createProbabilityBucket;
 
-const ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ ok: true, items: [], more: false }), 'utf8');
+const ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ items: [], more: false }), 'utf8');
 function isManifest(p) { const parts = String(p).split('/'); return parts.length > 1 && parts[parts.length - 1] === 'manifest.json'; }
 
 let VERBS = {};
@@ -66,7 +66,7 @@ function createApp(opts) {
       bucket.seatFor(p, { key: row.key, label: JSON.stringify(row) });
     });
     const r = bucket.serialize(null, ROOM);
-    return { ok: true, status: 200, items: r.items, more: !!r.more };
+    return { status: 200, items: r.items, more: !!r.more };
   }
 
   function table() {
@@ -78,7 +78,7 @@ function createApp(opts) {
   function write(body, change) {
     const key = String((body && body.key) || '');
     const dir = dirOf(key);
-    if (!dir || !rowOf(dir)) return { ok: false, status: 404, code: 'not-found', error: 'no app ' + key };
+    if (!dir || !rowOf(dir)) return { status: 404, code: 'not-found', error: 'no app ' + key };
     const state = Object.assign(stateOf(dir), change);
     const own = spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(o.rootDir, '..', '..'), dir) || {};
     if (state.label === '') state.label = String(own.label || baseOf(dir));
@@ -88,7 +88,7 @@ function createApp(opts) {
     fs.writeFileSync(stateFile(dir), JSON.stringify(state, null, 2) + '\n');
     publish();
     if (o.jobs && typeof o.jobs.followApp === 'function') o.jobs.followApp(o.rootDir, dir);
-    return { ok: true, status: 200 };
+    return { status: 200 };
   }
   function active(body) {
     const on = !!(body && body.active === true);
@@ -96,7 +96,7 @@ function createApp(opts) {
     const dir = dirOf(key);
     const facts = dir ? spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(o.rootDir, '..', '..'), dir) : null;
     if (facts && facts.intrinsic === true && facts.server !== true) {
-      return { ok: false, status: 409, code: 'app-intrinsic', error: 'app ' + key + ' is intrinsic: it is always active' };
+      return { status: 409, code: 'app-intrinsic', error: 'app ' + key + ' is intrinsic: it is always active' };
     }
     const row = on && dir ? rowOf(dir) : null;
     return write(body, row ? { active: true, label: row.label, icon: row.icon } : { active: on });

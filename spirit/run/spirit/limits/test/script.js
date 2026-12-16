@@ -70,7 +70,7 @@ test.run('boundedGet refuses an entry too big by name, with its size in bytes, a
   const a = { value: 'é'.repeat(60) };
   const bytes = Buffer.byteLength(JSON.stringify(a), 'utf8');
   const r = L.boundedGet(a, 100);
-  return (r.ok === false && r.status === 413 && r.code === 'answer-too-large' && r.bytes === bytes && !('value' in r)) || false;
+  return (!('ok' in r) && r.status === 413 && r.code === 'answer-too-large' && r.bytes === bytes && !('value' in r)) || false;
 }, test.limit.quick);
 test.run('boundedGet with no cap given bounds at the plaintext maximum', 0.2, function () {
   const under = { v: 'x'.repeat(L.PLAINTEXT_MAX - 20) };

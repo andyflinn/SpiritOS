@@ -38,7 +38,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         if (api) ask.api = api;
         if (provider) ask.provider = provider;
         return ANSWER[BRANCH].search(ask).then(function (got) {
-          return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+          return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
         });
       },
       filters: api || provider ? [{ name: 'mounter', when: function () { return false; }, test: function (r) { return r && (!api || r.api === api) && (!provider || r.provider === provider) ? 1 : 0; } }] : [],

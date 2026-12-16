@@ -4,14 +4,5 @@
     "q": "spirit/type/string/descriptionSelect/script.js?",
     "contents": "spirit/type/boolean/script.js?"
   },
-  "reply": {
-    "ok": "spirit/type/boolean/script.js",
-    "items": [
-      {
-        "key": "spirit/type/string/fileContent/script.js",
-        "label": "spirit/type/string/fileContent/script.js"
-      }
-    ],
-    "more": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/filePage/script.js"
 }

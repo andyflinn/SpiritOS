@@ -407,6 +407,8 @@ Andy: *"an object has members, and members have a type which can be another obje
 - An object type with an object member inside an object member inside a list takes a right value and refuses a wrong one at the bottom, naming its place whole (v.rows[1].inner.word).
 - A member the type does not hold is refused no-such-argument, naming it; one it needs and lacks is refused.
 - Four objects nested are taken; a fifth is refused, saying it is too deep and naming its place.
+- An answer typed as one object type, a verb file's reply naming one type path, is checked against that type's members as a reply of fields is, its rows too: a right one passes, an unnamed member is refused bad-reply naming its place (reply.ok, reply.items[0].zz), a missing one is refused (goal/G49.70: every verb answers a defined type, and typing it must not switch its check off).
+- An answer typed as the empty object, spirit/type/object/script.js, passes empty and is refused with any member; one typed as a plain type, a boolean, is judged by that type's rule.
 
 ## The sweep (goal/G49.52)
 

@@ -24,7 +24,7 @@
     function search(args) {
       var text = String((args && args.text) || '').trim();
       return Promise.resolve(g.search(text)).then(function (got) {
-        return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+        return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
       });
     }
     var list = ANSWER['spirit/element/search/script.js'].create(host, {

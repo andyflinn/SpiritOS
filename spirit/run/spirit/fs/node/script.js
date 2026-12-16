@@ -16,7 +16,7 @@ function answer(verb, args, caller) {
   const owner = !caller || caller.owner === true;
   if (verb === 'stat') {
     const s = FS.statFile(path(args), owner);
-    return { status: 200, body: s || { ok: false, code: 'not-found', error: 'no such file' } };
+    return { status: 200, body: s || {} };
   }
   if (verb === 'load') {
     const p = path(args);

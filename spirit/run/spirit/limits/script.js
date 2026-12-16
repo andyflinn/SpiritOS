@@ -54,7 +54,7 @@ function boundedGet(answer, maxBytes) {
   var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;
   var bytes = unescape(encodeURIComponent(JSON.stringify(answer))).length;
   if (bytes <= cap) return answer;
-  return { ok: false, status: 413, code: 'answer-too-large', bytes: bytes, error: 'answer too large for a packet' };
+  return { status: 413, code: 'answer-too-large', bytes: bytes, error: 'answer too large for a packet' };
 }
 
 var SEAT_STREAMS = 3;

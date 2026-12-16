@@ -118,7 +118,7 @@ function createApiAuth(opts) {
           { key: r.key + '\n' + r.path, label: JSON.stringify(served) });
       }
       const res = bucket.serialize(null, SEARCH_ROOM);
-      return { ok: true, items: res.items, more: !!res.more };
+      return { items: res.items, more: !!res.more };
     },
 
     grant: function (a) {

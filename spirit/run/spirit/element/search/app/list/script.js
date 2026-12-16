@@ -21,7 +21,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function search(args) {
       var q = String((args && args.text) || '').trim();
       return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/app/script.js'); }).then(function (s) { return s.searchApp({ q: q }); }).then(function (got) {
-        return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+        return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
       });
     }
     var list = ANSWER['spirit/element/search/script.js'].create(host, {

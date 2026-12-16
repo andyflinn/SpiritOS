@@ -25,7 +25,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var text = String((args && args.text) || '').trim();
       var ask = owner ? { text: text, owner: owner } : { text: text };
       return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/bundle/script.js'); }).then(function (s) { return s.search(ask); }).then(function (got) {
-        return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+        return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
       });
     }
     var names = Array.isArray(o.columns) && o.columns.length ? o.columns : ['label', 'owner'];

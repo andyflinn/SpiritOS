@@ -90,10 +90,10 @@ test.run('the world: a run root with no node, and a process asking its spirit.fs
   try { LOCAL.o = JSON.parse(r.stdout); } catch (e) { LOCAL.o = null; }
   return !!LOCAL.o && !LOCAL.o.threw;
 }, test.limit.slow, { why: 'it copies the tree and runs a child process' });
-test.run('with no node, the spirit.fs branch\'s stat answers a promise of {size, mtimeMs, birthtimeMs} from the process\'s own disc', 0.2, function () {
+test.run('with no node, the spirit.fs branch\'s stat answers a promise of {size, changed, created} from the process\'s own disc', 0.2, function () {
   const o = LOCAL.o; if (!o) return false;
   const v = o.stat && o.stat.ok;
-  return (o.statIsPromise === true && !!v && v.size === Buffer.byteLength('hello local') && typeof v.mtimeMs === 'number' && typeof v.birthtimeMs === 'number') || false;
+  return (o.statIsPromise === true && !!v && v.size === Buffer.byteLength('hello local') && typeof v.changed === 'number' && typeof v.created === 'number') || false;
 }, test.limit.quick);
 test.run('with no node, the spirit.fs branch\'s load answers {path, text} from the process\'s own disc', 0.2, function () {
   const o = LOCAL.o; if (!o) return false;
@@ -110,10 +110,10 @@ test.run('with no node, the spirit.fs branch\'s delete removes the file from the
   const o = LOCAL.o; if (!o) return false;
   return (!!o.del && 'ok' in o.del && !fsNode.existsSync(path.join(LOCAL.root, 'media', 'zzLocal', 'hello.txt'))) || false;
 }, test.limit.quick);
-test.run('with no node, the spirit.fs branch\'s stat of a file that is not there answers ok false, code not-found', 0.2, function () {
+test.run('with no node, the spirit.fs branch\'s stat of a file that is not there answers the empty object', 0.2, function () {
   const o = LOCAL.o; if (!o) return false;
   const v = o.missing && o.missing.ok;
-  return (!!v && v.ok === false && v.code === 'not-found') || false;
+  return (!!v && typeof v === 'object' && Object.keys(v).length === 0) || false;
 }, test.limit.quick);
 
 const fsNew = require('fs');

@@ -39,7 +39,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
     });
     Promise.all([window.spirit.requireScript('spirit/fs/script.js'), window.spirit.requireScript('spirit/time/script.js')]).then(function (m) {
       lines.forEach(function (l, i) {
-        Promise.resolve(m[0].statFile(l[1])).then(function (st) { cells[i].textContent = st && typeof st.mtimeMs === 'number' ? m[1].local(st.mtimeMs) : ''; }, function () {  });
+        Promise.resolve(m[0].statFile(l[1])).then(function (st) { cells[i].textContent = st && typeof st.changed === 'number' ? m[1].local(st.changed) : ''; }, function () {  });
       });
     }, function () {  });
   }

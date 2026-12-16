@@ -20,14 +20,14 @@ const ask = function (verb, args) { try { return N.answer(verb, args); } catch (
 test.run('spirit.requireScript of its path hands back answer, and nothing else', 0.2, function () {
   return (typeof N.answer === 'function' && same(Object.keys(N), ['answer'])) || false;
 }, test.limit.quick);
-test.run('stat of a file there answers 200 with its size, mtimeMs and birthtimeMs', 0.2, function () {
+test.run('stat of a file there answers 200 with its size, changed and created', 0.2, function () {
   const r = ask('stat', { path: SUBJECT });
   const size = fs.statSync(path.join(RUN, SUBJECT)).size;
-  return (!!r && r.status === 200 && same(Object.keys(r.body).sort(), ['birthtimeMs', 'mtimeMs', 'size']) && r.body.size === size && typeof r.body.mtimeMs === 'number') || false;
+  return (!!r && r.status === 200 && same(Object.keys(r.body).sort(), ['changed', 'created', 'size']) && r.body.size === size && typeof r.body.changed === 'number' && typeof r.body.created === 'number') || false;
 }, test.limit.quick);
-test.run('stat of a file not there answers 200, ok false, code not-found', 0.2, function () {
+test.run('stat of a file not there answers 200 and the empty object', 0.2, function () {
   const r = ask('stat', { path: 'spirit/fs/node/test/zzNoSuchFile.txt' });
-  return (!!r && r.status === 200 && !!r.body && r.body.ok === false && r.body.code === 'not-found') || false;
+  return (!!r && r.status === 200 && same(r.body, {})) || false;
 }, test.limit.quick);
 test.run('load of a file there answers 200 with its path and text', 0.2, function () {
   const r = ask('load', { path: SUBJECT });
@@ -53,6 +53,8 @@ test.run('the world: a copy of the tree asks its own node half to save and delet
   fs.writeFileSync(path.join(root, 'media', 'zzNode', 'gone.txt'), 'to be deleted');
   fs.mkdirSync(path.join(root, 'spirit', 'state'), { recursive: true });
   fs.writeFileSync(path.join(root, 'spirit', 'state', 'zzOwnerState.json'), 'state kept');
+  fs.mkdirSync(path.join(root, 'spirit', 'relay-state'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'spirit', 'relay-state', 'zzKept.json'), 'relay kept');
   W.root = root;
   const script = `
     const s = require(${JSON.stringify(path.join(root, 'spirit', 'script.js'))});
@@ -67,8 +69,8 @@ test.run('the world: a copy of the tree asks its own node half to save and delet
     out.mSaveSidecar = N.answer('save', { path: 'media/zzNode/zzMember.txt.sidecar.json', content: 'x' }, M);
     out.mSaveState = N.answer('save', { path: 'spirit/state/zzMemberNew.json', content: 'x' }, M);
     out.mDelCore = N.answer('delete', { path: 'spirit/element/icon/script.js' }, M);
-    out.mLoadUnserved = N.answer('load', { path: 'spirit/fs/fileSystem/script.js' }, M);
-    out.mStatUnserved = N.answer('stat', { path: 'spirit/fs/fileSystem/script.js' }, M);
+    out.mLoadUnserved = N.answer('load', { path: 'spirit/relay-state/zzKept.json' }, M);
+    out.mStatUnserved = N.answer('stat', { path: 'spirit/relay-state/zzKept.json' }, M);
     out.mLoadState = N.answer('load', { path: 'spirit/state/zzOwnerState.json' }, M);
     out.mLoadOwn = N.answer('load', { path: 'media/zzNode/zzMember.txt' }, M);
     out.save = N.answer('save', { path: 'media/zzNode/saved.txt', content: 'saved here' });
@@ -180,8 +182,8 @@ test.run('a member is refused 403 forbidden a delete of a core file and a save i
   const no = { status: 403, body: { code: 'forbidden' } };
   return (same(o.mDelCore, no) && same(o.mSaveState, no)) || false;
 }, test.limit.quick);
-test.run('a member is answered 404 not-found for a load, and not-found for a stat, of a file never served, and of spirit/state/', 0.2, function () {
+test.run('a member is answered 404 not-found for a load, and the empty object for a stat, of a file under relay-state, and of spirit/state/', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.mLoadUnserved, { status: 404, body: { code: 'not-found' } }) && same(o.mLoadState, { status: 404, body: { code: 'not-found' } })
-    && !!o.mStatUnserved && o.mStatUnserved.status === 200 && !!o.mStatUnserved.body && o.mStatUnserved.body.ok === false && o.mStatUnserved.body.code === 'not-found') || false;
+    && !!o.mStatUnserved && o.mStatUnserved.status === 200 && same(o.mStatUnserved.body, {})) || false;
 }, test.limit.quick);

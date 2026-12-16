@@ -8,7 +8,7 @@
   }
   function stat(args) {
     return (window.spirit && window.spirit.readyPromise ? window.spirit.readyPromise : Promise.reject(new Error('no spirit object')))
-      .then(function () { return window.spirit.requireScript('spirit/fs/script.js'); }).then(function (f) { return f.stat(args); }).then(function (body) { return body && body.ok === false ? null : body; }, function () { return null; });
+      .then(function () { return window.spirit.requireScript('spirit/fs/script.js'); }).then(function (f) { return f.stat(args); }).then(function (body) { return body && typeof body.size === 'number' ? body : null; }, function () { return null; });
   }
 
   function mimeOf(path) {
@@ -74,7 +74,7 @@
       var s = r[0], T = r[1];
       if (!s || typeof s.size !== 'number') return;
       var bytes = sp().formatBytes ? sp().formatBytes(s.size) : s.size + ' B';
-      facts.push(['Size', bytes], ['Changed', T.local(s.mtimeMs)], ['Created', T.local(s.birthtimeMs)]);
+      facts.push(['Size', bytes], ['Changed', T.local(s.changed)], ['Created', T.local(s.created)]);
       draw();
     });
   }

@@ -71,7 +71,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     }, function () { if (!gone) host.textContent = 'The icons could not be loaded.'; });
     function make() {
     list = ANSWER['spirit/element/search/script.js'].create(host, {
-      search: function () { return Promise.resolve({ status: 200, body: { ok: true, items: [], more: false } }); },
+      search: function () { return Promise.resolve({ status: 200, body: { items: [], more: false } }); },
       branch: 'spirit/fs/script.js',
       verb: 'search',
       data: F().handle('icons'),

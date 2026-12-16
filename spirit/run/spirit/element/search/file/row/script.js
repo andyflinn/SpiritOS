@@ -118,7 +118,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       expand: function (el) {
         return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/fs/script.js'); }).then(function (f) {
           return f.stat({ path: el.row.path });
-        }).then(function (stat) { return { stat: stat && stat.ok === false ? null : stat }; });
+        }).then(function (stat) { return { stat: stat && typeof stat.size === 'number' ? stat : null }; });
       },
     });
     var live = true;

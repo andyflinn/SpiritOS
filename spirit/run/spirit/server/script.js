@@ -1077,10 +1077,11 @@ catch (e) {
     return function (rq, rs) {
       readJsonBody(rq).then((body) => {
         return Promise.resolve(work(body || {})).then(function (out) {
-          rs.writeHead(out.status || (out.ok ? 200 : 400), { 'Content-Type': 'application/json; charset=utf-8' });
+          const status = out.status || (out.error ? 400 : 200);
+          rs.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
           const answer = {};
           Object.keys(out).forEach(function (k) { if (k !== 'status') answer[k] = out[k]; });
-          rs.end(JSON.stringify(out.ok ? answer : { error: out.error, code: out.code, bytes: out.bytes }));
+          rs.end(JSON.stringify(status < 400 ? answer : { error: out.error, code: out.code, bytes: out.bytes }));
         }, function (err) {
           rs.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
           rs.end(JSON.stringify({ error: String((err && err.message) || err) }));
@@ -1088,7 +1089,7 @@ catch (e) {
       }, (e) => bodyRefused(rq, rs, e));
     };
   }
-  const LIST = { ok: true, items: [{ key: '', label: '' }], more: false };
+  const LIST = { items: [{ key: '', label: '' }], more: false };
   const nodeSearches = searches.createNodeSearches({ jobs: jobs, rootDir: ROOT_DIR, mimeTypes: spirit.MIME_TYPES });
   const apiAuth = grantAuth.createApiAuth({
     rootDir: ROOT_DIR,
@@ -1159,7 +1160,7 @@ catch (e) {
     'card': { handler: function (rq, rs) { hub.handleNodeCard(rq, rs); } },
     'debug': { handler: proxyVerb(function (b) {
       const d = b && b.debug;
-      return { ok: true, debug: spirit.debugLog(d && typeof d.on === 'boolean' ? d.on : undefined) };
+      return { status: 200, debug: spirit.debugLog(d && typeof d.on === 'boolean' ? d.on : undefined) };
     }) },
     'set.name': { handler: function (rq, rs) { hub.handleNodeName(rq, rs, readJsonBody); } },
     'set.description': { handler: function (rq, rs) {

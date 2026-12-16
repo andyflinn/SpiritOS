@@ -85,7 +85,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       list = ANSWER['spirit/element/search/script.js'].create(part('pane'), {
         search: function (args) {
           return icon('search', { text: String((args && args.text) || '') }).then(function (b) {
-            return { status: 200, body: { ok: true, items: (b && b.items) || [], more: !!(b && b.more) } };
+            return { status: 200, body: { items: (b && b.items) || [], more: !!(b && b.more) } };
           }, function (e) { return { status: (e && e.status) || 500, body: { ok: false, error: String((e && e.message) || e) } }; });
         },
         data: keptRows('spirit/app/icons/script.js').handle('icons'),

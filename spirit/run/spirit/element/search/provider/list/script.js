@@ -30,7 +30,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }
   function searched(args) {
     return ANSWER[BRANCH].search({ text: String((args && args.text) || '').trim() }).then(function (got) {
-      return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+      return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
     });
   }
   function serving(ofApi) {

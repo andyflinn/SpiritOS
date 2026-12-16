@@ -88,11 +88,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (table) {
         return spirit.readyPromise.then(function () { return tableApi(table); }).then(function (s) { return s[table.verb]({ text: q }); }).then(function (got) {
           var items = ((got && got.items) || []).filter(function (i) { return i && i.key; }).map(function (i) { var r = idRow(i, o); return { key: String(r.key), label: JSON.stringify(r) }; });
-          return { status: 200, body: { ok: true, items: items, more: !!(got && got.more) } };
+          return { status: 200, body: { items: items, more: !!(got && got.more) } };
         });
       }
       return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.search({ q: q }); }).then(function (got) {
-        return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+        return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
       });
     }
 

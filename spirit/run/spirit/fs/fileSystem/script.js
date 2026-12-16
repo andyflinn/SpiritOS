@@ -41,7 +41,7 @@ function statFile(filePath, owner) {
   if (!resolved) return null;
   try {
     const stats = fs.statSync(resolved);
-    return { size: stats.size, mtimeMs: Math.floor(stats.mtimeMs), birthtimeMs: Math.floor(stats.birthtimeMs) };
+    return { size: stats.size, changed: Math.floor(stats.mtimeMs), created: Math.floor(stats.birthtimeMs) };
   } catch (err) {
     return null;
   }

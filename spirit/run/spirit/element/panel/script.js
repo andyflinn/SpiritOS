@@ -77,7 +77,7 @@
               return fam().then(function (f) { return f.remote({}); }).then(function (r) {
                 take(r);
                 var items = ((r && r.items) || []).map(function (i) { return { key: String(i.key), label: JSON.stringify({ key: String(i.key), label: String(i.label || '') }) }; });
-                return { status: 200, body: { ok: true, items: items, more: !!(r && r.more) } };
+                return { status: 200, body: { items: items, more: !!(r && r.more) } };
               });
             },
             branch: serverFile, verb: 'remote',

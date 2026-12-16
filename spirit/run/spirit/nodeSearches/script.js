@@ -11,7 +11,7 @@ var probabilityStringMatch = spirit.requireScript('spirit/search/string/script.j
 var createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.js').createProbabilityBucket;
 var fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 var CONTENTS_MAX_BYTES = 1024 * 1024;
-var FS_SEARCH_ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ ok: true, items: [], more: false }), 'utf8');
+var FS_SEARCH_ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ items: [], more: false }), 'utf8');
 
 function createNodeSearches(opts) {
   var o = opts || {};
@@ -33,17 +33,17 @@ function createNodeSearches(opts) {
       bucket.seatFor(p, { key: j.id, label: jobLabel(j) });
     }
     var r = bucket.serialize(null, FS_SEARCH_ROOM);
-    return { ok: true, status: 200, items: r.items, more: !!r.more };
+    return { status: 200, items: r.items, more: !!r.more };
   }
 
   function jobsGet(body) {
     var key = String((body && body.key) || '');
-    if (!key) return { ok: false, status: 400, error: 'key required' };
+    if (!key) return { status: 400, error: 'key required' };
     var job = jobs.getJob(key);
-    if (!job) return { ok: false, status: 404, error: 'job not found' };
+    if (!job) return { status: 404, error: 'job not found' };
     var out = {};
     Object.keys(job).forEach(function (k) { if (k.charAt(0) !== '_' && k !== 'data' && k !== 'app') out[k] = job[k]; });
-    return limits.boundedGet({ ok: true, status: 200, key: key, job: out });
+    return limits.boundedGet({ status: 200, key: key, job: out });
   }
 
   var CONTENTS_K = 10;
@@ -93,7 +93,7 @@ function createNodeSearches(opts) {
       bucket.seatFor(words ? score * (1 - 1e-9) + 1e-9 / (1 + i) : 1 / (1 + i), { key: p, label: p });
     }
     var r = bucket.serialize(null, FS_SEARCH_ROOM);
-    return { ok: true, status: 200, items: r.items, more: r.more };
+    return { status: 200, items: r.items, more: r.more };
   }
 
   return { jobsSearch: jobsSearch, jobsGet: jobsGet, fsSearch: fsSearch };

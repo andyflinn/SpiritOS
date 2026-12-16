@@ -12,7 +12,7 @@ module.exports = {
           throw e;
         });
       },
-      statFile: function (path) { return orNull(call('stat', { path: path })).then(function (b) { return b && b.ok === false ? null : b; }); },
+      statFile: function (path) { return orNull(call('stat', { path: path })).then(function (b) { return b && typeof b.size === 'number' ? b : null; }); },
       saveFile: function (path, content) { return call('save', { path: path, content: content }).then(function () { return { ok: true }; }, function (e) { if (e && e.status) return { ok: false, reason: e.message || e.code }; throw e; }); },
       deleteFile: function (path) { return call('delete', { path: path }).then(function () { return { ok: true }; }, function (e) { if (e && e.status) return { ok: false, reason: e.message || e.code }; throw e; }); },
       loadDataUrl: function (path) {

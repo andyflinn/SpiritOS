@@ -579,6 +579,21 @@ test.run('an unnamed argument is no-such-argument; a missing one, a non-object o
   const c5 = s.checkArgs('t', { a: 'nosuchrule' }, { a: 'x' });
   return (!!c1 && c1.code === 'no-such-argument' && c1.argument === 'b' && !!c2 && c2.code === 'bad-request' && c3 === null && !!c4 && c4.code === 'bad-request' && !!c5 && c5.code === 'bad-request') || false;
 }, test.limit.quick);
+test.run('an answer typed as one object type is checked against that type\'s members, its rows too: a right one passes, an unnamed member is refused bad-reply naming its place', 0.2, function () {
+  const page = 'spirit/type/object/jobPage/script.js';
+  const good = s.checkReply('spirit.job.search', page, { items: [{ key: 'spirit.app.desk', label: 'spirit.app.desk (idle)' }], more: false });
+  const loose = s.checkReply('spirit.job.search', page, { ok: true, items: [], more: false });
+  const deep = s.checkReply('spirit.job.search', page, { items: [{ key: 'spirit.app.desk', zz: 1 }], more: false });
+  const lacking = s.checkReply('spirit.job.search', page, { items: [] });
+  return (good === null && !!loose && loose.code === 'bad-reply' && loose.argument === 'reply.ok' && !!deep && deep.code === 'bad-reply' && deep.argument === 'reply.items[0].zz' && !!lacking && lacking.code === 'bad-reply') || false;
+}, test.limit.quick);
+test.run('an answer typed as the empty object passes empty and is refused with any member; one typed as a plain type is judged by its rule', 0.2, function () {
+  const empty = s.checkReply('spirit.app.active', 'spirit/type/object/script.js', {});
+  const loose = s.checkReply('spirit.app.active', 'spirit/type/object/script.js', { ok: true });
+  const yes = s.checkReply('spirit.app.testicle.busy', 'spirit/type/boolean/script.js', true);
+  const no = s.checkReply('spirit.app.testicle.busy', 'spirit/type/boolean/script.js', 'yes');
+  return (empty === null && !!loose && loose.code === 'bad-reply' && yes === null && !!no && no.code === 'bad-reply') || false;
+}, test.limit.quick);
 
 test.run('the instance of a scratch run root that names a fake node answers what it saw', 0.2, async function () {
   T.node = await fakeNode();
@@ -1245,7 +1260,7 @@ test.run('a planted folder of the old branch shape, api.js and data.js and no sc
 
 test.run('desk, off at load, is switched on from the page with app.active', 0.2, async function () {
   if (!L.atLoad) return false;
-  L.on = await L.page.evaluate("window.spirit.readyPromise.then(function (s) { return Promise.resolve(s.requireScript('spirit/app/script.js')).then(function (app) { return app.activeApp({ key: 'spirit.app.desk', active: true }); }); }).then(function (r) { return !!(r && r.ok); }, function () { return false; })");
+  L.on = await L.page.evaluate("window.spirit.readyPromise.then(function (s) { return Promise.resolve(s.requireScript('spirit/app/script.js')).then(function (app) { return app.activeApp({ key: 'spirit.app.desk', active: true }); }); }).then(function (r) { return !!r && typeof r === 'object' && !('ok' in r); }, function () { return false; })");
   return L.on === true || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the desk server answers the page once switched on', 0.2, async function () {

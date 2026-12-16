@@ -61,7 +61,7 @@ const N = searches(JOBS, TREE);
 test.run('spirit.job.search with no words, or *, is every job in the listing\'s order, key and label', 0.2, function () {
   const a = N.jobsSearch({ q: '' }), b = N.jobsSearch({ q: '*' });
   const want = [{ key: 'spirit.fs', label: 'spirit.fs (running)' }, { key: 'natter.relay', label: 'natter.relay (idle)' }, { key: 'desk.loop', label: 'desk.loop (running)' }];
-  return (a.ok && short(a.items) === short(want) && short(b.items) === short(want) && a.more === false) || false;
+  return (a.status === 200 && !('ok' in a) && short(a.items) === short(want) && short(b.items) === short(want) && a.more === false) || false;
 }, test.limit.quick);
 test.run('spirit.job.search ranks the words over the whole job as it is served, the match first', 0.2, function () {
   const got = keys(N.jobsSearch({ q: 'zanzibar' }));
@@ -71,13 +71,13 @@ test.run('spirit.job.search is cut by bytes, never by rows: what does not fit sa
   const many = [];
   for (let i = 0; i < 2000; i += 1) many.push({ id: 'job.' + i, status: 'idle' });
   const r = searches(many, []).jobsSearch({ q: '' });
-  const bytes = Buffer.byteLength(JSON.stringify({ ok: true, items: r.items, more: r.more }), 'utf8');
+  const bytes = Buffer.byteLength(JSON.stringify({ items: r.items, more: r.more }), 'utf8');
   return (r.more === true && r.items.length > 0 && r.items.length < 2000 && bytes <= limits.PLAINTEXT_MAX) || false;
 }, test.limit.quick);
 
 test.run('spirit.job.get answers one job, without its internals whose names start with an underscore', 0.2, function () {
   const r = N.jobsGet({ key: 'natter.relay' }), fsJob = N.jobsGet({ key: 'spirit.fs' });
-  return (r.ok && r.key === 'natter.relay' && !('data' in r.job) && !('app' in r.job) && fsJob.ok && !('_timer' in fsJob.job)) || false;
+  return (r.status === 200 && !('ok' in r) && r.key === 'natter.relay' && !('data' in r.job) && !('app' in r.job) && fsJob.status === 200 && !('_timer' in fsJob.job)) || false;
 }, test.limit.quick);
 test.run('the file watcher hands on nothing of what it published: no data, so no file list and no last command', 0.2, function () {
   const j = N.jobsGet({ key: 'spirit.fs' }).job || {};
@@ -89,7 +89,7 @@ test.run('spirit.job.get with no key answers 400 key required, and with an unkno
 }, test.limit.quick);
 test.run('spirit.job.get of a job too big for a packet is refused, never cut', 0.2, function () {
   const r = searches([{ id: 'huge', status: 'idle', log: [{ timestamp: 1, message: 'x'.repeat(limits.PLAINTEXT_MAX + 10) }] }], []).jobsGet({ key: 'huge' });
-  return (r.ok === false && r.status === 413) || false;
+  return (!('ok' in r) && r.status === 413) || false;
 }, test.limit.quick);
 
 test.run('fs.search with no words is the whole tree in path order, a folder with its trailing slash', 0.2, function () {

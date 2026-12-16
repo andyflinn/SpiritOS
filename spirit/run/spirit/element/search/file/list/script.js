@@ -29,7 +29,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
   function search(args, found) {
     var a = args || {};
-    if (!a.contents) { found(Object.create(null), Object.create(null)); return Promise.resolve({ status: 200, body: { ok: true, items: [], more: false } }); }
+    if (!a.contents) { found(Object.create(null), Object.create(null)); return Promise.resolve({ status: 200, body: { items: [], more: false } }); }
     return spirit.readyPromise.then(function () { return keepAnswer('spirit/fs/script.js'); }).then(function (s) { return s.search({ q: a.q || '', contents: a.contents || '' }); }).then(function (body) {
       body = body || {};
       var F = fsReads();
@@ -48,7 +48,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           size: k.size, modified: k.modified, line: (row && row.line) || 0 }) };
       });
       found(next, lines);
-      return { status: 200, body: { ok: true, items: items, more: !!body.more } };
+      return { status: 200, body: { items: items, more: !!body.more } };
     });
   }
 

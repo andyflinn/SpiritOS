@@ -54,7 +54,7 @@ function relative(p) { return p === ROOT ? '' : p.slice(ROOT.length + 1); }
 
 function there(p) {
   return fsAsked.then(function (f) { return f.stat({ path: spirit.slashedPath(p) }); })
-    .then(function (b) { return !(b && b.ok === false); }, function () { return false; });
+    .then(function (b) { return !!b && typeof b.size === 'number'; }, function () { return false; });
 }
 
 function refused(s, code, why) { return { ok: false, out: JSON.stringify({ ok: false, code: code, error: why }, null, 2), path: s.path }; }
@@ -94,7 +94,7 @@ function apiAt(p) {
     if (i >= files.length) return Promise.resolve(null);
     const file = files[i];
     return fsAsked.then(function (f) { return f.stat({ path: file }); }).then(function (b) {
-      if (b && b.ok === false) return null;
+      if (!b || typeof b.size !== 'number') return null;
       return branchAt(file);
     }).then(function (at) {
       return at && at.verbs && typeof at.verbs === 'object' ? at : null;

@@ -32,7 +32,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (b) { ask.owner = b.owner; ask.label = b.label; }
       if (branch.value) ask.path = branch.value;
       return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/bundle/entry/script.js'); }).then(function (s) { return s.search(ask); }).then(function (got) {
-        return { status: 200, body: { ok: true, items: (got && got.items) || [], more: !!(got && got.more) } };
+        return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
       });
     }
     var names = Array.isArray(o.columns) && o.columns.length ? o.columns : ['path'];

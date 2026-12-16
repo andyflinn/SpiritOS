@@ -203,8 +203,7 @@
     return refusal('bad-request', name + ': no rule for ' + place);
   }
   function checkReply(name, spec, value) {
-    if (typeof spec === 'string') return null;
-    var bad = check(name + ' reply', spec, value);
+    var bad = typeof spec === 'string' ? valueFault(name + ' reply', spec, value, 'reply', 0) : check(name + ' reply', spec, value);
     if (!bad) return null;
     return refusal('bad-reply', bad.message, bad.argument !== undefined ? { argument: bad.argument } : null);
   }
