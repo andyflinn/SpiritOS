@@ -15,8 +15,13 @@ function verbs(node) {
   }
   function badBody(res) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Invalid JSON body'); }
 
+  function picked(result, names) {
+    const out = {};
+    names.forEach(function (k) { if (result[k] !== undefined) out[k] = result[k]; });
+    return out;
+  }
   function writePosted(res, result) {
-    json(res, result.status, result.ok ? result : {
+    json(res, result.status, result.ok ? picked(result, ['status', 'hash', 'grantedMs', 'from', 'text', 'sig']) : {
       error: result.error,
       inFlight: !!result.inFlight,
       busy: !!result.busy,
@@ -81,7 +86,7 @@ function verbs(node) {
         req.resume();
         return;
       }
-      req.on('end', function () { json(res, 200, { ok: true }); });
+      req.on('end', function () { json(res, 200, {}); });
     };
   }
 
@@ -91,7 +96,7 @@ function verbs(node) {
       readJsonBody(req).then(function (b) {
         const body = b || {};
         const result = relay.routeReply(body.from, body.hash, body.text, body.sig);
-        json(res, result.status, result.ok ? result : { error: result.error, code: spiritErrors.classify(result.status, result.error, result).code });
+        json(res, result.status, result.ok ? picked(result, ['status', 'delivered']) : { error: result.error, code: spiritErrors.classify(result.status, result.error, result).code });
       }).catch(function () { badBody(res); });
     } },
     'stream': { handler: function (req, res) {
@@ -141,7 +146,7 @@ function verbs(node) {
       const at = faceOf(req, res);
       if (!at) return;
       const s = relay.faceSession(faceCookie(req));
-      json(res, 200, { ok: true, face: at.name, loggedIn: !!(s.ok && s.name === at.name) });
+      json(res, 200, { face: at.name, loggedIn: !!(s.ok && s.name === at.name) });
     } },
     'face.login': { handler: function (req, res) {
       const at = faceOf(req, res);
@@ -149,7 +154,7 @@ function verbs(node) {
       readJsonBody(req).then(function (b) {
         const said = relay.faceLogin(at.name, String((b && b.text) || ''));
         if (said.loggedIn) faceSetCookie(res, said.session);
-        json(res, 200, { ok: true, loggedIn: !!said.loggedIn });
+        json(res, 200, { loggedIn: !!said.loggedIn });
       }).catch(function () { json(res, 400, { ok: false, error: 'the body is not json' }); });
     } },
     'face.logout': { handler: function (req, res) {
@@ -157,7 +162,7 @@ function verbs(node) {
       if (!at) return;
       relay.faceLogout(faceCookie(req));
       res.setHeader('Set-Cookie', 'spirit_face=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
-      json(res, 200, { ok: true, loggedIn: false });
+      json(res, 200, { loggedIn: false });
     } },
   };
   OWN.forEach(function (v) { out[v] = { handler: function (req, res) { posted(req, res, 'spirit.relay.' + v); } }; });

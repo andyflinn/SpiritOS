@@ -3,8 +3,5 @@
   "request": {
     "text": "spirit/type/string/fileContent/script.js"
   },
-  "reply": {
-    "ok": "spirit/type/boolean/script.js",
-    "loggedIn": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/faceState/script.js"
 }

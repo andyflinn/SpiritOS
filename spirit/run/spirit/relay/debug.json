@@ -7,10 +7,5 @@
     "sig": "spirit/type/string/signature/script.js",
     "budgetMs": "spirit/type/number/integer/script.js?"
   },
-  "reply": {
-    "ok": "spirit/type/boolean/script.js",
-    "status": "spirit/type/number/integer/script.js",
-    "hash": "spirit/type/string/hex/script.js",
-    "grantedMs": "spirit/type/number/integer/script.js"
-  }
+  "reply": "spirit/type/object/relayReceipt/script.js"
 }

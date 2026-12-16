@@ -1,9 +1,5 @@
 {
   "description": "Whether this browser holds a face login on this relay, and for which home node.",
   "request": {},
-  "reply": {
-    "ok": "spirit/type/boolean/script.js",
-    "face": "spirit/type/string/label/script.js",
-    "loggedIn": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/faceState/script.js"
 }
