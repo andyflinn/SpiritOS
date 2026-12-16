@@ -5,7 +5,7 @@ const LOADER = require('../../../script.js');
 const http = require('http');
 const os = require('os');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/net/server/script.js';
 const BRANCH = 'spirit/net/script.js';
 const NAME = 'spirit.net';
@@ -57,7 +57,7 @@ test.run('on a relay it hands the same answers as on a node', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a scratch node comes up, and a server of the test\'s own on this machine', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   W.target = http.createServer(function (q, s) { W.reached += 1; s.end('reached'); });
   await new Promise(function (r) { W.target.listen(0, '0.0.0.0', r); });
   W.port = W.target.address().port;

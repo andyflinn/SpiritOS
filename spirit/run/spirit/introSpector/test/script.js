@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const CORE = [
   { branch: 'contact', path: 'api.js', run: 'spirit/contact/script.js' },
@@ -23,7 +23,7 @@ const post = function (call, args) {
 function noNode() { return !(W.N && W.N.up && W.N.root); }
 
 test.run('a scratch node comes up on a copy of the tree of its own', 0.2, async function () {
-  W.N = await scratchNode({ servers: ['spirit.app.desk'] });
+  W.N = await providedNode({ servers: ['spirit.app.desk'] });
   if (!(W.N.up && !!W.N.root)) return false;
   W.run = path.join(W.N.root, 'spirit', 'run');
   return true;

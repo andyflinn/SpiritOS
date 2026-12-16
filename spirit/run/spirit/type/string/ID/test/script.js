@@ -42,7 +42,7 @@ async function call(verb, args) {
 }
 const typeRefused = function (r, arg) { arg = arg || 'key'; return !!r && r.status === 400 && !!r.body && r.body.code === 'bad-request' && (r.body.argument === arg || (r.body.extra && r.body.extra.argument === arg) || String(r.body.error || '').indexOf(arg) !== -1); };
 test.run('a scratch node comes up and answers its card', 0.2, async function () {
-  N.node = await H.scratchNode({});
+  N.node = await H.providedNode({});
   if (!N.node || !N.node.up) return false;
   N.card = await call('spirit.card');
   return (N.card.status === 200 && typeof N.card.body.publicKey === 'string') || false;

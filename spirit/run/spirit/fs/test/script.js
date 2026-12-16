@@ -168,7 +168,7 @@ function askNode(call, args) {
   return fetch(NODE.n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) })
     .then(function (r) { return r.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: r.status, body: b }; }); }, function () { return { status: 0, body: null }; });
 }
-test.run('a scratch node comes up', 0.2, async function () { NODE.n = await H.scratchNode(); return (!!NODE.n && NODE.n.up) || false; }, test.limit.long, { why: 'it starts a scratch node' });
+test.run('a scratch node comes up', 0.2, async function () { NODE.n = await H.providedNode(); return (!!NODE.n && NODE.n.up) || false; }, test.limit.long, { why: 'it takes the node testicle provides' });
 test.run('the node answers spirit.fs.stat of spirit/script.js', 0.2, async function () {
   if (!NODE.n || !NODE.n.up) return false;
   const r = await askNode('spirit.fs.stat', { path: 'spirit/script.js' });

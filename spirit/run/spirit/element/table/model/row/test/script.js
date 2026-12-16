@@ -145,7 +145,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
 }, test.limit.quick);
 
 (function () {
-  const { scratchNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
   const B = { node: null, chrome: null, server: null, model: '' };
   test.after(async function () {
     try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }
@@ -168,7 +168,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   test.run('in a real browser, a model row is drawn on a node whose Fill added a model', 0.2, async function () {
     B.server = require('http').createServer(function (q, s) { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-rated' }] })); });
     await new Promise(function (r) { B.server.listen(0, '127.0.0.1', r); });
-    B.node = await scratchNode({ servers: ['spirit.app.agent'] });
+    B.node = await providedNode({ servers: ['spirit.app.agent'] });
     if (!B.node || !B.node.up) return false;
     await until(async function () { return !!(await call('spirit.app.agent.debug', {})); }, 30000);
     const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });

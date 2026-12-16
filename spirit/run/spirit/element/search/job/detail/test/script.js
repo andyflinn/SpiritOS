@@ -5,7 +5,7 @@ const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -45,7 +45,7 @@ test.after(function () {
   try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 test.run('a scratch node of its own comes up with two planted apps, and Chrome opens its face page', 0.2, async function () {
-  node = await scratchNode();
+  node = await providedNode();
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error || !node.root) return false;
   const run = path.join(node.root, 'spirit', 'run');

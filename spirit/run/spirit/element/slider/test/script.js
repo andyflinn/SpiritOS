@@ -41,7 +41,7 @@ test.run('Chrome is on this machine', 0.2, function () {
 }, test.limit.quick);
 test.run('a scratch node comes up, and a Chrome opens its page with the slider loaded', 0.2, async function () {
   if (!fs.existsSync(FILE) || !B.found) return false;
-  B.node = await H.scratchNode();
+  B.node = await H.providedNode();
   if (!B.node || !B.node.up) return false;
   B.chrome = await H.providedPage(B.found);
   if (!B.chrome || B.chrome.error) return false;

@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const FOLDER = path.join(RUN, 'spirit', 'bundle', 'entry');
 const SUBJECT = path.join(FOLDER, 'script.js');
 const BRANCH = 'spirit.bundle.entry';
@@ -72,7 +72,7 @@ test.after(function () {
 });
 const verbsOf = async function (branch) { const r = await ask(W.node.base, 'spirit.verb', { branch: branch, which: '' }); return r.body && Array.isArray(r.body.verbs) ? r.body.verbs : []; };
 test.run('a scratch node comes up, and its api is read', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   if (!W.node.up) return false;
   const list = (await ask(W.node.base, 'spirit.branch', {})).body;
   W.list = list && Array.isArray(list.branches) ? list.branches : null;

@@ -239,10 +239,10 @@ test.run('Chrome is on this machine', 0.2, function () {
   CH.chrome = H.findChrome();
   return !!CH.chrome || false;
 }, test.limit.quick);
-test.run('a scratch node comes up with its DEBUG on', 0.2, async function () {
-  CH.node = await H.scratchNode();
+test.run('the node testicle provides is there with its DEBUG on', 0.2, async function () {
+  CH.node = await H.providedNode();
   return (CH.node.up && CH.node.debug) || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.slow, { why: 'it takes the node testicle provides' });
 test.run('the page measures a workBench in each container', 0.2, async function () {
   if (!CH.chrome || !CH.node || !CH.node.up) return false;
   CH.page = await H.providedPage(CH.chrome);

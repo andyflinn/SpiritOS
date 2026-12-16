@@ -15,7 +15,7 @@ try { contacts = LOADER.requireScript('spirit/contact/engine/script.js'); } catc
 const nodeStore = LOADER.requireScript('spirit/nodeStore/script.js');
 const nodeCard = LOADER.requireScript('spirit/nodeCard/script.js');
 const auth = LOADER.requireScript('spirit/relayAuth/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 
 function cardOf(id, owner, at) {
@@ -64,9 +64,9 @@ const starred = async function (key) { const g = await call('spirit.contact.sear
 const refused = function (r) { return r.status >= 400 && r.status < 500 && !!(r.body && r.body.code) && r.body.code !== 'no-such-verb' && r.body.code !== 'no-such-branch'; };
 function noNode() { return !(W.node && W.node.up); }
 test.run('the scratch node comes up', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   return W.node.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.slow, { why: 'it takes the node testicle provides' });
 test.after(function () {
   try { if (W.home) fs.rmSync(W.home, { recursive: true, force: true }); } catch (e) {  }
   const node = W.node || {};

@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'monitor', 'value', 'script.js');
 const W = {};
@@ -25,7 +25,7 @@ const read = async function (name) {
 
 test.run('a scratch node comes up with a Chrome page on its face', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
-  W.node = await scratchNode();
+  W.node = await providedNode();
   W.chrome = await providedPage(findChrome());
   if (!W.node.up || !W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });

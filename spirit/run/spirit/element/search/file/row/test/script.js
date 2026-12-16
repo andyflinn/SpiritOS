@@ -213,7 +213,7 @@ test.after(function () {
 test.run('a scratch node comes up with its DEBUG on, and Chrome opens the words page', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
-  node = await H.scratchNode();
+  node = await H.providedNode();
   put = function (rel, text) { const f = path.join(node.root, 'spirit', 'run', rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   del = function (rel) { fs.rmSync(path.join(node.root, 'spirit', 'run', rel), { force: true }); };
   const p = node.up && node.debug ? await H.providedPage(chrome) : null;

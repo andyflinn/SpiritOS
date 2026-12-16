@@ -3,7 +3,7 @@
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const API = 'spirit/api/openaichat';
 const W = { node: null, one: '', two: '', first: '', second: '' };
@@ -26,7 +26,7 @@ const row = async function (id) { const r = await ask('get', { id: id }); return
 const full = function (provider, more) { return Object.assign({ api: API, provider: provider, icon: '💬', label: 'chat' }, more || {}); };
 
 test.run('a scratch node comes up, with two provider rows', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
   W.one = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'one', url: 'http://127.0.0.1:8888/v1' }));
   W.two = idOf(await call('spirit.provider.add', { icon: '☁', label: 'two', url: 'http://127.0.0.1:9999/v1' }));

@@ -3,7 +3,7 @@
 
 const S = require('../../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/row/script.js';
 const API = 'spirit/api/openaichat';
@@ -19,7 +19,7 @@ const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.eval
 const soon = async function (x) { return !!(await until(function () { return page(x); }, 6000)); };
 const idOf = function (r) { return (r && r.id) || ''; };
 async function up() {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
   W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
