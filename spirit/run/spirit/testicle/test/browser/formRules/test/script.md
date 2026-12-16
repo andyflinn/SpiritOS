@@ -8,7 +8,7 @@ form or a group of inputs has a \"send\" button"*, *"wsl, write that test. i wan
 
 ## Requirements
 
-It judges each app's own face, `spirit/app/<name>/element/script.js`, mounted on a node of its own. It knows no form by
+It judges each app's own face, `spirit/app/<name>/element/script.js`, mounted on the node its runner hands it (the classifier's node, or the browser runner's shared node), in a tab of the one shared Chrome; it starts no node of its own (goal/G49.70, Andy: *"a fucking element-test fucking starting a fucking node?????"*); handed none, its one test, the world, is red. It knows no form by
 name: it presses the app's tools, its Add buttons and the first row of each list, and works on every field it finds.
 
 - Every field typed into reaches the node: saved when it is left, or sent by the button beside it with its group. A send

@@ -1,7 +1,5 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
-const fs = require('fs');
-const path = require('path');
 
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -158,12 +156,10 @@ async function walk(page, opts) {
 }
 
 async function session(tools, rel) {
-  const name = APP.exec(rel)[1];
   const W = { node: null, page: null, found: null };
   try {
-    const own = fs.existsSync(path.join(tools.run, 'spirit', 'app', name, 'server', 'script.js'));
-    W.node = await H.scratchNode({ servers: own ? [tools.spirit.dottedPath('spirit/app/' + name)] : [] });
-    if (!W.node || !W.node.up) return W;
+    W.node = tools.node && tools.node.node;
+    if (!W.node || !W.node.base) return W;
     W.page = await H.chromePage(H.findChrome());
     if (!W.page || W.page.error) return W;
     await W.page.send('Page.navigate', { url: W.node.base + '/' });
@@ -177,7 +173,6 @@ async function session(tools, rel) {
     return W;
   } finally {
     try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  }
-    try { if (W.node) await W.node.release(); } catch (e) {  }
   }
 }
 
@@ -186,7 +181,7 @@ function checks(scriptPath, tools) {
   const test = tools.test;
   return session(tools, scriptPath).then(function (W) {
     const f = W.found;
-    if (!f) { test.run('the world: the app is mounted on a node of its own and walked', 0.4, function () { return false; }, test.limit.quick); return; }
+    if (!f) { test.run('the world: the app is mounted on the node the runner handed and walked', 0.4, function () { return false; }, test.limit.quick); return; }
     if (process.env.SPIRIT_SHOW_FORMS) console.log(JSON.stringify(f, null, 1));
     if (!f.fields) return;
     test.run('every field typed into reaches the node, saved when it is left or sent by the button beside it', 0.4, function () { return f.lost.length === 0; }, test.limit.quick);
@@ -197,4 +192,4 @@ function checks(scriptPath, tools) {
   });
 }
 
-module.exports = { appliesTo: appliesTo, resource: 'browser', own: true, forbids: [], checks: checks, walk: walk };
+module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: [], checks: checks, walk: walk };

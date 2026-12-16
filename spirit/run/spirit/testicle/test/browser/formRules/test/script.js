@@ -24,9 +24,16 @@ const none = function (f) { return f.lost.length + f.replaced.length + f.cursor.
 const SLOW = { why: 'a form is typed into and given time to save' };
 const GOOD = "[1, 2].forEach(function () { var i = input(root); i.onchange = function () { ask(i.value); }; });";
 
-test.run('it judges an app\'s own face, and no other script', 0.2, function () {
-  return (RULE.appliesTo('spirit/app/agent/element/script.js') === true && RULE.appliesTo('spirit/element/table/row/script.js') === false && RULE.appliesTo('spirit/element/search/script.js') === false && RULE.resource === 'browser' && RULE.own === true) || false;
+test.run('it judges an app\'s own face, and no other script, on the node its runner hands it (own false)', 0.2, function () {
+  return (RULE.appliesTo('spirit/app/agent/element/script.js') === true && RULE.appliesTo('spirit/element/table/row/script.js') === false && RULE.appliesTo('spirit/element/search/script.js') === false && RULE.resource === 'browser' && RULE.own === false) || false;
 }, test.limit.quick);
+test.run('handed no node, it starts none of its own: its one test, the world, is red at once', 0.2, async function () {
+  const ran = [];
+  const fake = { limit: test.limit, run: function (title, severity, body) { ran.push({ title: title, ok: body() }); } };
+  const t0 = Date.now();
+  await RULE.checks('spirit/app/agent/element/script.js', { test: fake, spirit: SPIRIT, node: { node: null } });
+  return (Date.now() - t0 < 1000 && ran.length === 1 && /^the world/.test(ran[0].title) && ran[0].ok === false) || false;
+}, test.limit.slow, { why: 'it hands the rule no node and times it' });
 test.run('a headless Chrome comes up', 0.2, async function () {
   W.page = await chromePage(findChrome());
   return (!!W.page && !W.page.error) || false;
