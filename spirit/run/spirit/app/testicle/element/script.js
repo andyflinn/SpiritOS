@@ -65,7 +65,7 @@
       box.appendChild(rows);
       var count = function (n) { return typeof n === 'number' ? String(n) : '–'; };
       var tiles = [
-        { label: 'Unclassified', icon: '❓', of: function (m) { return m && m.owed && m.owed.classifications; } },
+        { label: 'Unclassified', icon: '⚪', of: function (m) { return m && m.owed && m.owed.classifications; } },
         { label: 'Red', icon: '🔴', of: function (m) { return m && m.reds; } },
         { label: 'Blue', icon: '🔵', of: function (m) { return m && m.blues; } },
         { label: 'Need running', icon: '🟢', of: function (m) { return m && m.owed && m.owed.suites; } },
