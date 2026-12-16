@@ -5,14 +5,12 @@ require('../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = SPIRIT.requireScript('spirit/limits/script.js');
+const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 
 
 const runsOf = H.appRuns;
@@ -21,38 +19,31 @@ const NAME = 'zzbig';
 const ID = 'spirit.app.' + NAME;
 const SIZE = limits.ANSWER_MAX + 4000;
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
-  const dir = path.join(run, 'spirit', 'app', NAME);
-  fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: NAME, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  const n =" + SIZE + ";\n  require('../../../server/app/script.js').serve({ big: { request: {}, reply: {}, handler: function () { return { text: Array.from({ length: n }, function (x, i) { return String.fromCharCode(97 + (i % 26)); }).join('') }; } } }, {});\n}\n");
-  fs.writeFileSync(path.join(dir, 'script.js'), 'module.exports = { verbs: { big: {} } };\n');
-  const state = path.join(run, 'spirit', 'state', 'app', NAME);
-  fs.mkdirSync(state, { recursive: true });
-  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
-  fs.mkdirSync(path.join(run, 'spirit', 'state', 'app', 'icons'), { recursive: true });
-  fs.writeFileSync(path.join(run, 'spirit', 'state', 'app', 'icons', 'node.json'), JSON.stringify({ active: true }));
-  plantCgi(run);
-  return { root: root, run: run };
+function plant(P) {
+  const A = 'spirit/app/' + NAME + '/';
+  P.plant(A + 'manifest.json', JSON.stringify({ icon: '🧪', label: NAME, intrinsic: false }));
+  P.plant(A + 'client/script.js', "'use strict';\nmodule.exports = {};\n");
+  P.plant(A + 'server/script.js', "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  const n =" + SIZE + ";\n  require('../../../server/app/script.js').serve({ big: { request: {}, reply: {}, handler: function () { return { text: Array.from({ length: n }, function (x, i) { return String.fromCharCode(97 + (i % 26)); }).join('') }; } } }, {});\n}\n");
+  P.plant(A + 'script.js', 'module.exports = { verbs: { big: {} } };\n');
+  P.plant('spirit/state/app/' + NAME + '/node.json', JSON.stringify({ active: true }));
+  P.plant('spirit/state/app/icons/node.json', JSON.stringify({ active: true }));
+  plantCgi(P);
 }
 
 const CGI = 'zzcgi';
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
+const MARKS_ROUTE = 'spirit/app/adapter/test/zzcgi-marks';
+let marksAt = '';
+const MARKS = function () { if (!marksAt) marksAt = tempFolder(MARKS_ROUTE); return marksAt; };
 const CGI_ID = 'spirit.app.' + CGI;
 const RUN_MS = 4000;
-function plantCgi(run) {
-  const dir = path.join(run, 'spirit', 'app', CGI);
-  const marks = path.join(run, 'zzcgi-marks');
-  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.mkdirSync(marks, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Cgi', intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {}, ping: {}, linger: {} } };\n");
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "const fs = require('fs');", "const path = require('path');",
+function plantCgi(P) {
+  const A = 'spirit/app/' + CGI + '/';
+  const marks = MARKS();
+  P.plant(A + 'manifest.json', JSON.stringify({ icon: 'Z', label: 'Zz Cgi', intrinsic: false }));
+  P.plant(A + 'script.js', "'use strict';\nmodule.exports = { verbs: { run: {}, ping: {}, linger: {} } };\n");
+  P.plant(A + 'client/script.js', "'use strict';\nmodule.exports = {};\n");
+  P.plant(A + 'cgi/script.js', ["'use strict';", "require('../../../script.js');", "const fs = require('fs');", "const path = require('path');",
     'const MARKS = ' + JSON.stringify(marks) + ';',
     "process.on('exit', function () { fs.writeFileSync(path.join(MARKS, 'left-' + process.pid), 'left'); });",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
@@ -60,9 +51,7 @@ function plantCgi(run) {
     "  run: { request: {}, reply: { started: true, pid: 0 }, handler: function () { setTimeout(function () { fs.writeFileSync(path.join(MARKS, String(process.pid)), 'done'); process.exit(0); }, " + RUN_MS + "); return { started: true, pid: process.pid }; } },",
     "  ping: { request: {}, reply: { pong: true, pid: 0 }, handler: function () { return { pong: true, pid: process.pid }; } },",
     '}, {});', ''].join('\n'));
-  const state = path.join(run, 'spirit', 'state', 'app', CGI);
-  fs.mkdirSync(state, { recursive: true });
-  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+  P.plant('spirit/state/app/' + CGI + '/node.json', JSON.stringify({ active: true }));
 }
 const alive = function (pid) { try { process.kill(Number(pid), 0); return true; } catch (e) { return false; } };
 
@@ -95,18 +84,22 @@ const post = function (call, args) {
 };
 function noNode() { return !W.up; }
 
-test.run('the scratch node and its zzbig server come up', 0.2, async function () {
-  W.s = scratch();
-  const port = await H.freePort();
-  W.child = LABH.startNodeOn(W.s.run, port);
-  W.base = 'http://127.0.0.1:' + port;
+test.run('the provided node, started again with zzbig and zzcgi planted in its tree, comes up with its zzbig server', 0.2, async function () {
+  W.n = await H.providedNode({});
+  if (!W.n.up || !W.n.run) return false;
+  W.s = { root: W.n.root, run: W.n.run };
+  W.base = W.n.base;
+  W.P = planter(W.n.run, test);
+  plant(W.P);
+  if (!(await W.n.restart())) return false;
   W.up = await H.until(function () { return post(ID + '.big', {}).then(function (r) { return r.status === 200; }); }, 60000);
   return W.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node and waits for zzbig' });
+}, test.limit.slow, { why: 'it restarts the provided node with zzbig planted and waits for zzbig' });
 test.after(async function () {
-  try { if (W.child) W.child.kill(); } catch (e) {  }
-  await H.sleep(500);
-  try { if (W.s) LABH.freeTree(W.s); } catch (e) {  }
+  try { fs.rmSync(tempFolder.path(MARKS_ROUTE), { recursive: true, force: true }); } catch (e) {  }
+  if (!W.P) return;
+  W.P.restore();
+  await W.n.restart();
 });
 test.run('the owner\'s big answer, larger than one answer may be, comes back whole on loopback', 0.2, async function () {
   if (noNode()) return false;
@@ -123,9 +116,9 @@ test.run('icons\'s interface, its script.js, names its verbs', 0.2, function () 
 }, test.limit.quick);
 test.run('the process list finds the permanent zzbig server running, once', 0.2, async function () {
   if (noNode()) return false;
-  await H.sleep(1500);
+  await H.until(function () { return Promise.resolve(runsOf(W.s.root, NAME).length >= 1); }, 5000);
   return runsOf(W.s.root, NAME).length === 1 || false;
-}, test.limit.slow, { why: 'it waits 1.5 s, then lists the processes' });
+}, test.limit.slow, { why: 'it waits for the zzbig process to show in the process list' });
 test.run('icons is switched on and no permanent process runs its cgi script', 0.2, function () {
   if (noNode()) return false;
   return runsOf(W.s.root, 'icons').length === 0 || false;
@@ -135,7 +128,6 @@ test.run('spirit.branch names icons, a one-shot app, and starts no run of its cg
   if (noNode()) return false;
   const watch = H.watchRuns(W.s.root, 'icons', { base: W.base });
   W.list = await post('spirit.branch', {});
-  await H.sleep(300);
   const w = await watch.stop();
   return (names(W.list).indexOf('spirit.app.icons') !== -1 && w.seen === 0) || false;
 }, test.limit.slow, { why: 'it watches the runs while the node lists its branches' });
@@ -147,7 +139,6 @@ test.run('of six calls of icons\' icon.search asked at once, each is answered', 
   if (noNode()) return false;
   const watch = H.watchRuns(W.s.root, 'icons', { base: W.base });
   const many = await Promise.all([0, 1, 2, 3, 4, 5].map(function () { return post('spirit.app.icons.icon.search', { text: '' }); }));
-  await H.sleep(300);
   W.watched = await watch.stop();
   return many.every(function (r) { return !!r && r.status === 200; }) || false;
 }, test.limit.slow, { why: 'it calls the one-shot app six times at once' });
@@ -193,10 +184,9 @@ if (process.platform === 'linux') {
       }
     }());
     const bad = await post('spirit.app.icons.icon.search', { text: 42 });
-    await H.sleep(300);
     const afterBad = fresh.length;
     const good = await post('spirit.app.icons.icon.search', { text: 'zz' });
-    await H.sleep(300);
+    await H.until(function () { return Promise.resolve(fresh.length >= 1 && seenCmd.length >= 1); }, 3000);
     looking = false;
     await sampler;
     W.oneShot = { before: before, fresh: fresh, seenCmd: seenCmd, afterBad: afterBad, good: good };
@@ -224,8 +214,7 @@ test.run('a new cgi app\'s verb run answers started at once, with the pid of its
 }, test.limit.slow, { why: 'a cgi run starts a process for its call' });
 test.run('the run is not ended at its answer: its process still works after it answered', 0.2, async function () {
   if (!C.run) return false;
-  await H.sleep(500);
-  return alive(C.run) || false;
+  return (alive(C.run) && !fs.existsSync(path.join(MARKS(), String(C.run)))) || false;
 }, test.limit.quick);
 test.run('while that run goes, a second run is refused at once, well under the 12 s', 0.2, async function () {
   if (!C.run || !alive(C.run)) return false;
@@ -249,7 +238,7 @@ test.run('that other verb\'s process ends at its answer, as every call but run d
 }, test.limit.slow, { why: 'it waits up to 3 s for the process to end' });
 test.run('that other verb\'s process left by itself: the node did not close it at its answer', 0.6, async function () {
   if (!C.ping) return false;
-  const mark = path.join(W.s.run, 'zzcgi-marks', 'left-' + C.ping);
+  const mark = path.join(MARKS(), 'left-' + C.ping);
   return (await H.until(function () { return Promise.resolve(fs.existsSync(mark)); }, 5000)) || false;
 }, test.limit.slow, { why: 'it waits for the process to leave' });
 test.run('a cgi that does not leave is closed by the node in the end, and the app answers the next call', 0.6, async function () {
@@ -262,7 +251,7 @@ test.run('a cgi that does not leave is closed by the node in the end, and the ap
 }, test.limit.long, { why: 'it waits out the node\'s limit for a cgi that stays' });
 test.run('the run finishes its work after its answer: its mark is written, then its process ends', 0.2, async function () {
   if (!C.run) return false;
-  const mark = path.join(W.s.run, 'zzcgi-marks', String(C.run));
+  const mark = path.join(MARKS(), String(C.run));
   const done = await H.until(function () { return Promise.resolve(fs.existsSync(mark) && !alive(C.run)); }, RUN_MS + 4000);
   return done || false;
 }, test.limit.long, { why: 'it waits for the run to finish its RUN_MS of work' });

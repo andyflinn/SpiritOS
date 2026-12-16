@@ -111,6 +111,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
 {
   const http = require('http');
   const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
   const COPY_ROUTE = 'spirit/testicle/test/branchRules/test/tree';
   test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE), { recursive: true, force: true }); } catch (e) {  } });
   const COPY = { run: '' };
@@ -149,14 +150,16 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
   const H = { node: null, proxy: null, base: '', reached: 0, out: '', bodies: '' };
   test.after(async function () {
     try { if (H.proxy) H.proxy.close(); } catch (e) {  }
-    try { if (H.node && H.node.child) H.node.child.kill(); } catch (e) {  }
-    try { if (H.node && typeof H.node.release === 'function') await H.node.release(); } catch (e) {  }
+    if (!H.P) return;
+    H.P.restore();
+    await H.node.restart();
   });
-  test.run('a scratch node comes up with an address in front of it that counts what reaches it', 0.2, async function () {
-    H.node = await LABH.scratchNode({ before: function (run) {
-      plantNew(run, false);
-    } });
-    if (!H.node.up) return false;
+  test.run('the provided node, started again with the branch planted in its tree, comes up with an address in front of it that counts what reaches it', 0.2, async function () {
+    H.node = await LABH.providedNode({});
+    if (!H.node.up || !H.node.run) return false;
+    H.P = planter(H.node.run, test);
+    Object.keys(ZZ_NEW).forEach(function (rel) { H.P.plant('spirit/zznewshape/' + rel, ZZ_NEW[rel]); });
+    if (!(await H.node.restart())) return false;
     H.proxy = http.createServer(function (req, res) {
       H.reached += 1;
       const chunks = [];
@@ -172,7 +175,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     await new Promise(function (r) { H.proxy.listen(0, '127.0.0.1', r); });
     H.base = 'http://127.0.0.1:' + H.proxy.address().port;
     return true;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
+  }, test.limit.slow, { why: 'it restarts the provided node with the branch planted' });
   test.run('the rule is run on two scripts in two branches, handed that node as testicle hands one', 0.2, async function () {
     if (!H.base || !COPY.run) return false;
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });

@@ -30,7 +30,7 @@ The check that searched server code for a `request:` or `reply:` beside a handle
 
 goal/G47.1; folded here from the old spirit-sibling-general test of spirit/test (goal/G49.27: one test file per module). It runs the runner, the old -general runner of spirit/test/, and stands here because the part being run is this module's. Andy: *"are the tests not ordered in the general test so that all tests requiring a scratch node can use the same one?"*, then *"fix it, with red and code"*. Handed a list, the runner runs every part once a script; its branch part booted a node of its own for each.
 
-The runner is run on `spirit/bundle/script.js` and `spirit/zznewshape/script.js`, handed a node as testicle hands one (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`): an address in front of a real scratch node that counts what reaches it.
+The runner is run on `spirit/bundle/script.js` and `spirit/zznewshape/script.js`, handed a node as testicle hands one (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`): an address in front of the provided node that counts what reaches it; `spirit/zznewshape/` is planted in that node's tree with the planter, the node restarted to serve it, and at the end the tree is put back and the node restarted again (goal/G49.70).
 
 - The node handed to each script's run is up.
 - Each script uses the node it is handed, so calls naming `spirit.bundle` and calls naming `spirit.zznewshape` both reach it.
@@ -56,7 +56,7 @@ It took in, per branch, the branch rules of five tests (Q6: *"absolutely, AND MA
 `spirit-branchFinder.js`, `data-caches.js`, `apiDoor-branchGate.js`, `server-appBranch.js`,
 `introSpector-branchVerbs.js`. What judges no branch stayed with the test of the module it judges: `../client/test/script.js`, once `./data-caches.js`
 (the data set, `spirit/client/script.js`) and `./script.js`, its branchFinder part (the finder, on planted folders); the other three are
-gone. From `./app.js`: that an app's description names its icon and label. A scratch node; never a live one.
+gone. From `./app.js`: that an app's description names its icon and label. The node its runner provides (goal/G49.70); never a live one.
 
 #### Requirements
 
@@ -128,7 +128,7 @@ is the appServer serializes the cache to disk."*
 
 ##### On a node, where it holds an api.js
 
-A scratch node; an app branch switched on first (`app.active`), as its server must run to serve it.
+The node its runner provides (goal/G49.70); an app branch switched on first (`app.active`), as its server must run to serve it.
 
 - **The node's api tree holds it**, and **the interface it serves for it is its own `api.js`** (goal/G43.27, requirement 2:
   server.js branchDir looks for `spirit/app/<name>/api.js`; appServer.js takes the app folder itself as the branch folder).
@@ -156,7 +156,7 @@ A scratch node; an app branch switched on first (`app.active`), as its server mu
 - A manager the node does not serve at its path.
 - The AGENTS.md rule judges branches only, a folder with `script.js` and `client/script.js`: a folder of the old format, its
   `<name>.json` alone, is no branch and is not judged. The node part runs on two new-shape branches: bundle, a trunk branch every
-  node serves, and `spirit/zznewshape/`, planted in a copy of the tracked tree the runner judges and in the scratch node's tree
+  node serves, and `spirit/zznewshape/`, planted in a copy of the tracked tree the runner judges and in the provided node's tree
   before it starts; the old shape went with goal/G49.38.
 
 ## The node part on a new-shape branch (goal/G49.35)
@@ -185,7 +185,7 @@ wire....."*, *"i need asserted type checking for everything that goes on the wir
 
 #### What its test must try to break
 
-On the planted `spirit/zznewshape/`, judged alone against the scratch node: from the copy whose `script.js` is the node's, the
+On the planted `spirit/zznewshape/`, judged alone against the provided node: from the copy whose `script.js` is the node's, the
 rule keeps; from a copy whose `ping` takes `spirit/type/number/integer/script.js` where the node's takes a word, the sender's
 script.js drifted from the receiver's, it is red.
 
