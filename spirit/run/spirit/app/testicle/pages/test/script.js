@@ -100,3 +100,31 @@ test.run('a page opened on a held lab node mounts the module of its query: the b
 test.run('a page opened with a module that has no file reports failed, and so does one that climbs out of spirit/', 0.9, async function () {
   return opened([['spirit/element/zzNoSuchElement/script', 'failed'], ['spirit/../server/script', 'failed']]);
 }, test.limit.slow, { why: 'it starts a real node and two Chrome pages' });
+const reported = async function (files, module) {
+  if (!M || !P || !H) return null;
+  const chrome = H.findChrome();
+  if (!chrome) return null;
+  try {
+    const s = await M.hand({ files: files }, { pid: process.pid });
+    const page = await H.chromePage(chrome);
+    if (page.error) return null;
+    try {
+      await page.send('Page.navigate', { url: P.url(s.port, module) });
+      const look = function () { return page.evaluate('(function () { var b = document.getElementById("mount-box"); var r = b && b.report; return JSON.stringify(r ? { state: r.state, required: r.required, exposed: r.exposed, loadErrors: r.loadErrors, error: r.error } : null); }())').then(function (t) { return JSON.parse(t); }); };
+      await H.until(async function () { const v = await look(); return !!v && v.state !== 'loading'; }, 30000);
+      return await look();
+    } finally { try { page.sock.close(); } catch (e) { } try { page.kid.kill(); } catch (e) { } }
+  } finally { await drain(); }
+};
+test.run('the report of a mounted element says it was required and names what the script hands out, create among them, with no load error', 0.9, async function () {
+  const r = await reported({}, MODULE);
+  return (!!r && r.state === 'mounted' && r.required === true && Array.isArray(r.exposed) && r.exposed.indexOf('create') !== -1 && Array.isArray(r.loadErrors) && r.loadErrors.length === 0) || false;
+}, test.limit.slow, { why: 'it starts a real node and a Chrome page' });
+test.run('the report of a script that is no element says it was required and names what it hands out, though the mount failed', 0.9, async function () {
+  const r = await reported({ 'spirit/run/spirit/zzNoElement/script.js': "'use strict';\nmodule.exports = { zzOne: 1, zzTwo: 2 };\n" }, 'spirit/zzNoElement/script');
+  return (!!r && r.state === 'failed' && r.required === true && JSON.stringify(r.exposed) === JSON.stringify(['zzOne', 'zzTwo'])) || false;
+}, test.limit.slow, { why: 'it starts a real node and a Chrome page' });
+test.run('the report of a script that throws while it loads holds that error among its load errors, and hands nothing out', 0.9, async function () {
+  const r = await reported({ 'spirit/run/spirit/zzThrows/script.js': "'use strict';\nthrow new Error('zz load fails');\n" }, 'spirit/zzThrows/script');
+  return (!!r && Array.isArray(r.loadErrors) && r.loadErrors.some(function (m) { return /zz load fails/.test(m); }) && JSON.stringify(r.exposed) === '[]') || false;
+}, test.limit.slow, { why: 'it starts a real node and a Chrome page' });

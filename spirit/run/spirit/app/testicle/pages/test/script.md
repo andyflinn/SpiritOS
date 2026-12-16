@@ -12,3 +12,12 @@ goal/G49.60, issue 14. Andy: *no hook; the page is a file*. It takes the place o
 ### What its test must try to break
 
 On a held lab node: the mount page is served as 200 text/html and `/DEBUG/` answers nothing; a page opened with a module mounts it and reports mounted; a module with no file, or one that climbs out of `spirit/`, reports failed.
+
+## The report tells the classifier what it needs (goal/G49.70)
+
+The classifier loads each script once, on this page, and classifies from that load, so the report says what the classifier read from a page of its own:
+
+- `required`, true once spirit.requireScript of the module has answered; `exposed`, the names the script hands out, sorted, empty when it hands out nothing; `loadErrors`, the messages of the errors the page heard while the module loaded.
+- A mounted element says it was required and names create among what it hands out, with no load error.
+- A script that is no element says it was required and names what it hands out, though the mount failed.
+- A script that throws while it loads holds that error among its load errors and hands nothing out.
