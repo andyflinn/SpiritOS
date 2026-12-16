@@ -496,7 +496,7 @@ test.run('a post claiming to be from the relay\'s owner with a signature over an
   for (const d of [
     { verb: 'post', args: { from: owner.publicKey, to: member, text: text, sig: sigOver(member) } },
     { verb: 'card', args: { from: owner.publicKey, text: text, sig: sigOver('') } },
-    { verb: 'reply', args: { from: owner.publicKey, hash: 'x', text: text, sig: sigOver('') } },
+    { verb: 'reply', args: { from: owner.publicKey, hash: 'ab'.repeat(32), text: text, sig: sigOver('') } },
     { verb: 'face.answer', upload: true, args: { from: owner.publicKey, text: text } },
     { verb: 'face.feed', upload: true, args: { from: owner.publicKey, text: text } },
   ]) {
