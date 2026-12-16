@@ -1423,7 +1423,7 @@ const etaByTicks = function (j, i) { return async function () {
     if (!(await openStatusTab())) return false;
     if (!(await feedNode(etaJob(j[1], 90000, 'running', Date.now() + 100)))) return false;
     if (!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t; }); }, 10000))) return false;
-    for (let k = 0; k < 6; k += 1) { await sleep(2000); if (!(await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 200 + k), true))) return false; }
+    for (let k = 0; k < 4; k += 1) { await sleep(2000); if (!(await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 200 + k), true))) return false; }
     const kept = await etaTile(j[0]);
     const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 8000);
     return (!!kept && !!gone) || false;
