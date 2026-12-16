@@ -5,7 +5,7 @@ const path = require('path');
 const real = {
   writeFileSync: fs.writeFileSync, appendFileSync: fs.appendFileSync, copyFileSync: fs.copyFileSync, mkdirSync: fs.mkdirSync,
   rmSync: fs.rmSync, unlinkSync: fs.unlinkSync, rmdirSync: fs.rmdirSync, readFileSync: fs.readFileSync, existsSync: fs.existsSync,
-  readdirSync: fs.readdirSync, statSync: fs.statSync,
+  readdirSync: fs.readdirSync, statSync: fs.statSync, symlinkSync: fs.symlinkSync, linkSync: fs.linkSync,
 };
 
 function planter(run, test) {
@@ -40,6 +40,20 @@ function planter(run, test) {
     return plant(rel, Buffer.concat([old, Buffer.isBuffer(text) ? text : Buffer.from(String(text))]));
   };
   const folder = function (rel) { dirs(at(rel)); };
+  const link = function (target, rel, type) {
+    const abs = at(rel);
+    keep(abs);
+    dirs(path.dirname(abs));
+    real.symlinkSync.call(fs, target, abs, type);
+    return abs;
+  };
+  const hardLink = function (fromRel, rel) {
+    const abs = at(rel);
+    keep(abs);
+    dirs(path.dirname(abs));
+    real.linkSync.call(fs, at(fromRel), abs);
+    return abs;
+  };
   const remove = function (rel) {
     const abs = at(rel);
     keep(abs);
@@ -55,7 +69,7 @@ function planter(run, test) {
   };
   if (test && typeof test.after === 'function') test.after(restore);
   process.on('exit', restore);
-  return { plant: plant, add: add, folder: folder, remove: remove, restore: restore, root: root, inside: function (f) { const abs = path.resolve(String(f)); return abs === root || abs.indexOf(root + path.sep) === 0 ? path.relative(root, abs) : null; } };
+  return { plant: plant, add: add, folder: folder, link: link, hardLink: hardLink, remove: remove, restore: restore, root: root, inside: function (f) { const abs = path.resolve(String(f)); return abs === root || abs.indexOf(root + path.sep) === 0 ? path.relative(root, abs) : null; } };
 }
 
 function planted(fn, test) {

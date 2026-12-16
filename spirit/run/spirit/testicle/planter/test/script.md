@@ -2,9 +2,10 @@
 
 A suite's plants in a shared tree, put back by themselves (goal/G49.70, Andy: *"a suite also may fucking cleanup after itself"*, *"you can make an object that plants and automatically cleans up when it's deleted"*).
 
-`planter(run, test)` answers `{ plant, remove, restore, root }` for the tree at `run`:
+`planter(run, test)` answers `{ plant, add, folder, link, hardLink, remove, restore, root, inside }` for the tree at `run`:
 
 - `plant(rel, text)` writes the file, making the folders it needs; the first time a file is touched, what stood there (or that nothing did) is kept;
+- `link(target, rel, type)` makes a link at `rel` to `target` (`type` as `fs.symlinkSync` takes it, `junction` for a folder on Windows), and `hardLink(fromRel, rel)` a second name of a file in the tree; both are taken away at restore, what they point at left alone;
 - `remove(rel)` takes a file away, kept the same way;
 - `restore()` puts every touched file back as it stood before the first touch, removes the files that were not there, and the folders it made if they are empty; it runs once.
 

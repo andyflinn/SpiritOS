@@ -106,20 +106,16 @@ test.run('fileServable keeps index.html open', 0.2, function () { return (ask('f
 test.run('fileServable keeps spirit/element/icon/script.js open', 0.2, function () { return (ask('fileServable', 'spirit/element/icon/script.js') === true) ? true : false; }, test.limit.quick);
 
 const fs = require('fs');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const P = {};
-test.run('a scratch node comes up', 0.2, async function () {
-  P.N = await scratchNode();
+test.run('the provided node answers', 0.2, async function () {
+  P.N = await providedNode();
   return P.N.up ? true : false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
-test.after(function () {
-  const N = P.N || {};
-  try { if (N.child) N.child.kill(); } catch (e) {  }
-  try { if (N.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(N); } catch (e) {  }
-});
+}, test.limit.quick);
 test.run('the node writes no preferences.json', 0.2, function () {
-  if (!P.N || !P.N.up || !P.N.root) return false;
-  return !fs.existsSync(path.join(P.N.root, 'spirit', 'run', 'preferences.json')) ? true : false;
+  if (!P.N || !P.N.up || !P.N.run) return false;
+  return !fs.existsSync(path.join(P.N.run, 'preferences.json')) ? true : false;
 }, test.limit.quick);
 test.run('asked to delete a folder, spirit/element, the node refuses it 400, and the folder stays', 0.4, async function () {
   if (!P.N || !P.N.up) return false;
@@ -162,18 +158,18 @@ test.run('spirit/fs/chokidar/index.js is servable but not writable', 0.8, functi
 test.run('spirit/fs/readdirp/index.js is servable but not writable', 0.8, function () { return servedOnly('spirit/fs/readdirp/index.js'); }, test.limit.quick);
 test.run('spirit/element/codeMirror/lib/codemirror.js is servable but not writable', 0.8, function () { return servedOnly('spirit/element/codeMirror/lib/codemirror.js'); }, test.limit.quick);
 
-const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const { execFileSync } = require('child_process');
-const LINKED = { tree: null, r: null };
-test.run('a scratch tree with links to its spirit/state/ and to a file in it is made, and the module asked there', 0.4, function () {
+const LINKED = { r: null };
+test.run('in the provided node\'s tree, links to its spirit/state/ and to a file in it are planted, and the module asked there', 0.4, function () {
+  if (!P.N || !P.N.run) return false;
   try {
-    LINKED.tree = H.scratchTree();
-    const run = LINKED.tree.run;
-    fs.mkdirSync(path.join(run, 'spirit', 'state'), { recursive: true });
-    fs.writeFileSync(path.join(run, 'spirit', 'state', 'zzSecret.json'), '{"zz":"secret"}');
-    fs.symlinkSync(path.join(run, 'spirit', 'state'), path.join(run, 'zzStateLink'), 'junction');
-    try { fs.symlinkSync(path.join('spirit', 'state', 'zzSecret.json'), path.join(run, 'zzStateFile.json'), 'file'); LINKED.fileMade = true; } catch (e) { LINKED.fileMade = false; LINKED.fileRefused = !!e && e.code === 'EPERM'; }
-    try { fs.linkSync(path.join(run, 'spirit', 'state', 'zzSecret.json'), path.join(run, 'zzHard.json')); LINKED.hardMade = true; } catch (e) { LINKED.hardMade = false; }
+    const run = P.N.run;
+    const p = PLANTER.planter(run, test);
+    p.plant('spirit/state/zzSecret.json', '{"zz":"secret"}');
+    p.remove('spirit/state/zzWritten.json');
+    p.link(path.join(run, 'spirit', 'state'), 'zzStateLink', 'junction');
+    try { p.link(path.join('spirit', 'state', 'zzSecret.json'), 'zzStateFile.json', 'file'); LINKED.fileMade = true; } catch (e) { LINKED.fileMade = false; LINKED.fileRefused = !!e && e.code === 'EPERM'; }
+    try { p.hardLink('spirit/state/zzSecret.json', 'zzHard.json'); LINKED.hardMade = true; } catch (e) { LINKED.hardMade = false; }
     const probe = 'const S = require("./spirit/script.js"); const F = S.requireScript("spirit/fs/fileSystem/script.js");' +
       'const r = { servable: F.fileServable("zzStateLink/zzSecret.json"), servableFile: F.fileServable("zzStateFile.json"),' +
       ' load: F.loadFile("zzStateLink/zzSecret.json"), loadFile: F.loadFile("zzStateFile.json"), stat: F.statFile("zzStateLink/zzSecret.json"),' +
@@ -186,8 +182,7 @@ test.run('a scratch tree with links to its spirit/state/ and to a file in it is 
     LINKED.written = fs.existsSync(path.join(run, 'spirit', 'state', 'zzWritten.json'));
   } catch (e) { LINKED.r = null; }
   return !!LINKED.r;
-}, test.limit.slow, { why: 'it makes a scratch tree and requires the module there' });
-test.after(function () { try { if (LINKED.tree) LINKED.tree.release(); } catch (e) {  } });
+}, test.limit.slow, { why: 'it requires the module in a child process in the node\'s tree' });
 test.run('fileServable refuses a path through a link to spirit/state/', 0.8, function () {
   return (!!LINKED.r && LINKED.r.servable === false) || false;
 }, test.limit.quick);

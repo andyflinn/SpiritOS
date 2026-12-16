@@ -69,3 +69,16 @@ test.run('planted runs a plant step of plain file writes, a new app folder with 
   T.end();
   return (planted && left && !fs.existsSync(path.join(TREE, 'app')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.writeFileSync.name !== '') || false;
 }, test.limit.quick);
+test.run('a link to a folder, a link to a file and a second name of a file are taken away when the suite ends, and what they point at stays', 0.6, function () {
+  seed();
+  const T = fake();
+  const p = P.planter(TREE, T);
+  p.plant('kept/secret.json', 'zz');
+  p.link(path.join(TREE, 'kept'), 'links/folder', 'junction');
+  let fileLinked = true;
+  try { p.link(path.join('..', 'kept', 'secret.json'), 'links/file.json', 'file'); } catch (e) { fileLinked = e && e.code === 'EPERM' ? null : false; }
+  p.hardLink('kept/secret.json', 'links/hard.json');
+  const seen = fs.readFileSync(path.join(TREE, 'links', 'folder', 'secret.json'), 'utf8') === 'zz' && fs.readFileSync(path.join(TREE, 'links', 'hard.json'), 'utf8') === 'zz' && (fileLinked === null || fs.readFileSync(path.join(TREE, 'links', 'file.json'), 'utf8') === 'zz');
+  T.end();
+  return (seen && fileLinked !== false && !fs.existsSync(path.join(TREE, 'links')) && !fs.existsSync(path.join(TREE, 'kept', 'secret.json')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old') || false;
+}, test.limit.quick);
