@@ -1346,14 +1346,14 @@ test.run('what those progress of step 1 say is not all the same: it tells how ma
   return (different.length >= 3 && different.some(function (t) { return /\b[0-2]\b/.test(t); })) || false;
 }, test.limit.quick);
 const QUIET = {};
-test.run('while the classification never falls, a job that waits speaks at least every 30 seconds: no two progress of step 1 are further apart', 0.7, function () {
+test.run('while the classification never falls, a job that waits speaks at least every 10 seconds: no two progress of step 1 are further apart', 0.7, function () {
   if (!WR.ready) return false;
-  QUIET.r = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'quiet'), '--asks', '1', '--stall', '70'], Object.assign({}, STOOD_IN, { PD_INTERACTIVE: 'true', PD_OWED: '2', PD_CLASSIFY_NEVER: '1' }));
+  QUIET.r = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'quiet'), '--asks', '1', '--stall', '25'], Object.assign({}, STOOD_IN, { PD_INTERACTIVE: 'true', PD_OWED: '2', PD_CLASSIFY_NEVER: '1' }));
   const at = (QUIET.r.progress || []).filter(function (x) { return x.done === 1 && typeof x.at === 'number'; }).map(function (x) { return x.at; });
   let widest = 0;
   for (let i = 1; i < at.length; i++) widest = Math.max(widest, at[i] - at[i - 1]);
-  return (at.length >= 3 && widest <= 32000) || false;
-}, test.limit.long, { why: 'it runs publishdata as a process for 70 seconds, nothing ever classified' });
+  return (at.length >= 3 && widest <= 12000) || false;
+}, test.limit.long, { why: 'it runs publishdata as a process for 25 seconds, nothing ever classified' });
 
 test.run('a node whose key is not the repo owner\'s makes no commit and no push in step 5, says so, and ends 0 with its platform files written', 0.9, function () {
   if (!WR.ready) return false;

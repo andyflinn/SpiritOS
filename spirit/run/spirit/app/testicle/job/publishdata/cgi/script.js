@@ -389,7 +389,7 @@ async function main() {
       let now = left;
       try { now = owedClassifications(); } catch (e) { now = left; }
       if (now < left) { await tell(1, 'waiting for the classification: ' + now + ' left', owed - now, owed); toldAt = Date.now(); }
-      else if (Date.now() - toldAt >= 30000) { await tell(1, 'waiting for the classification: ' + now + ' left', owed - now, owed); toldAt = Date.now(); }
+      else if (Date.now() - toldAt >= 10000) { await tell(1, 'waiting for the classification: ' + now + ' left', owed - now, owed); toldAt = Date.now(); }
       left = now;
     }
   }
