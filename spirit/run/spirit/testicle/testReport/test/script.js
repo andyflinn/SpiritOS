@@ -77,6 +77,12 @@ const STEPPED = [
   "test.run('stepped, never answers', 0.2, function () { return new Promise(function () {}); }, test.limit.quick);",
   "test.run('stepped, a timed one takes 1500 ms', 0.2, function () { return wait(1500); }, test.limit.quick);",
 ].join('\n');
+const BURST = [
+  "'use strict';",
+  "const test = " + REPORTER_FROM(2) + ";",
+  "test.run('burst, a quick one', 0.2, function () { return true; }, test.limit.quick);",
+  "test.run('burst, blocks three seconds', 0.2, function () { const t = Date.now() + 3000; while (Date.now() < t) {} process.stdout.write('zzBlockEnded ' + Date.now() + '\\n'); return true; }, test.limit.slow, { why: 'it blocks the process for three seconds' });",
+].join('\n');
 const GENERAL = [
   "'use strict';",
   "const test = " + REPORTER_FROM(4) + ";",
@@ -148,6 +154,7 @@ function scratchTree(port) {
   put('probe/test/timed.js', TIMED);
   put('probe/times.json', JSON.stringify(TIMES));
   put('probe/test/stepped.js', STEPPED);
+  put('probe/test/burst.js', BURST);
   put('probe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
   put('spirit/testicle/run/none/script.js', GENERAL);
   put('spirit/testicle/run/node/script.js', GENERAL_TWO);
@@ -163,6 +170,7 @@ function fakeNode() {
   const asked = [];
   const successes = [];
   const order = [];
+  const landed = Object.create(null);
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -174,13 +182,13 @@ function fakeNode() {
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
       const setOf = function (verb) { return msg.call === TESTICLE + '.' + verb && !!msg.args; };
       const rec = function () { return Object.assign({}, msg.args); };
-      if (setOf('testicle.result')) { const a = rec(); sets.push(a); order.push({ verb: 'set', args: a }); return send(200, rowOf(a)); }
+      if (setOf('testicle.result')) { const a = rec(); landed[a.suite + '|' + a.test] = Date.now(); sets.push(a); order.push({ verb: 'set', args: a }); return send(200, rowOf(a)); }
       if (setOf('suite.set')) { const a = rec(); successes.push(a); order.push({ verb: 'success', args: a }); return send(200, successReply(a)); }
       return send(404, { ok: false, code: 'no-such-verb' });
     });
   });
   return new Promise(function (resolve) {
-    server.listen(0, '127.0.0.1', function () { resolve({ port: server.address().port, sets: sets, asked: asked, successes: successes, order: order, close: function () { server.close(); } }); });
+    server.listen(0, '127.0.0.1', function () { resolve({ port: server.address().port, sets: sets, asked: asked, successes: successes, order: order, landed: landed, close: function () { server.close(); } }); });
   });
 }
 
@@ -571,6 +579,13 @@ test.run('a test with a best time gets no step: 1500 ms against a best of 100 ms
   const l = lineOf(W.stepped && W.stepped.out, 'stepped, a timed one takes 1500 ms');
   return (/❌/.test(l) && !/needed/.test(l)) || false;
 }, test.limit.quick);
+
+test.run('a test\'s result reaches the node before the next test, blocking the process for three seconds, ends', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'probe/test/burst.js');
+  const m = /zzBlockEnded (\d+)/.exec(run.out);
+  const at = W.node.landed['probe/test/burst.js|burst, a quick one'];
+  return (!!m && Number(at) > 0 && Number(at) < Number(m[1]) - 1000) || false;
+}, test.limit.slow, { why: 'it runs a planted suite whose second test blocks the process for three seconds' });
 
 const MANY = [
   "'use strict';",
