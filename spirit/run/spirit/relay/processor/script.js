@@ -859,10 +859,10 @@ function createRelay(rootDir, deps) {
   function asCalled(plain, named) {
     var parsed = null;
     try { parsed = JSON.parse(String(plain || '')); } catch (e) { return null; }
-    var m = parsed && typeof parsed.call === 'string' ? /^spirit\.relay\.([A-Za-z]+)$/.exec(parsed.call) : null;
+    var m = parsed && typeof parsed.call === 'string' ? /^spirit\.relay\.([a-z][A-Za-z]*(?:\.[a-z][A-Za-z]*)*)$/.exec(parsed.call) : null;
     if (!m || parsed.call !== named || Object.keys(parsed).some(function (k) { return k !== 'call' && k !== 'args'; })) return null;
     var args = parsed.args && typeof parsed.args === 'object' && !Array.isArray(parsed.args) ? parsed.args : {};
-    var verb = m[1];
+    var verb = m[1].replace(/\.([a-z])/g, function (all, c) { return c.toUpperCase(); });
     var body = {};
     if (verb === 'card') body.card = args.card !== undefined ? args.card : true;
     else body[verb] = args;

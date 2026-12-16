@@ -331,7 +331,7 @@ function createHub(rootDir) {
     if (!/^[A-Za-z]+$/.test(verb)) return null;
     const v = body[verb];
     const args = verb === 'card' ? (typeof v === 'string' ? { card: v } : {}) : (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-    return systemCall(verb, args);
+    return systemCall(verb.replace(/[A-Z]/g, function (c) { return '.' + c.toLowerCase(); }), args);
   }
 
   function chooseRoute(router, to, via) {
