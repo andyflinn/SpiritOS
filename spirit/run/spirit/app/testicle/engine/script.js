@@ -20,7 +20,7 @@ function kidOf(h) {
   k.exitCode = null;
   k.signalCode = null;
   k.connected = !!h.pid;
-  k.stdin = { end: function () { h.closeInput(); } };
+  k.stdin = { write: function (text) { h.write(text); }, end: function () { h.closeInput(); } };
   k.send = function (m) { h.send(m); };
   k.kill = function () { h.kill(); };
   h.done.then(function (d) { k.exitCode = d.exitCode; k.connected = false; k.emit('exit', d.exitCode); });
