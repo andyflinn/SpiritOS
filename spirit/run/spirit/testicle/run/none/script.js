@@ -73,24 +73,26 @@ function reporterFor(dir, t) {
 const SKIPPED = ['.git', 'state', 'app-state', 'node_modules'];
 let filesKept = null;
 function files() {
-  if (filesKept) return filesKept;
+  if (!filesKept) filesKept = filesOf(RUN, process.env.SPIRIT_SCRIPT_LIST);
+  return filesKept;
+}
+function filesOf(run, listFile) {
   const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
   const all = [];
   (function walk(rel) {
     let names = [];
-    try { names = fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }); } catch (e) { return; }
+    try { names = fs.readdirSync(path.join(run, rel), { withFileTypes: true }); } catch (e) { return; }
     names.forEach(function (d) {
       const next = rel ? rel + '/' + d.name : d.name;
-      if (d.isDirectory()) { if (SKIPPED.indexOf(d.name) === -1 && !vendored.holds(path.join(RUN, next))) walk(next); return; }
+      if (d.isDirectory()) { if (SKIPPED.indexOf(d.name) === -1 && !vendored.holds(path.join(run, next))) walk(next); return; }
       if (d.isFile()) all.push(next);
     });
   }('spirit'));
   all.sort();
   let scripts = null;
-  try { if (process.env.SPIRIT_SCRIPT_LIST) scripts = JSON.parse(fs.readFileSync(process.env.SPIRIT_SCRIPT_LIST, 'utf8')); } catch (e) { scripts = null; }
+  try { if (listFile) scripts = JSON.parse(fs.readFileSync(listFile, 'utf8')); } catch (e) { scripts = null; }
   if (!Array.isArray(scripts)) scripts = all.filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f); });
-  filesKept = { scripts: scripts.slice().sort(), all: all };
-  return filesKept;
+  return { scripts: scripts.slice().sort(), all: all };
 }
 
 function runModules(resource, list, given, tools, order) {
@@ -161,7 +163,7 @@ function timed(boot, limitMs) {
     .then(function (up) { clearTimeout(timer); return up; });
 }
 
-module.exports = { RUN: RUN, GENERAL: GENERAL, runRel: runRel, givenOf: givenOf, found: found, forbidsOf: forbidsOf, threw: threw, reporterFor: reporterFor, runModules: runModules, needed: needed, timed: timed, files: files };
+module.exports = { RUN: RUN, GENERAL: GENERAL, runRel: runRel, givenOf: givenOf, found: found, forbidsOf: forbidsOf, threw: threw, reporterFor: reporterFor, runModules: runModules, needed: needed, timed: timed, files: files, filesOf: filesOf };
 
 if (require.main === module) {
   const list = found();
