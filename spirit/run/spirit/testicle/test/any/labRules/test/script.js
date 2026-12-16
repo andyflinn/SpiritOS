@@ -34,13 +34,16 @@ plantRepo('breaks', 'README/HARNESS/HUMAN_TOOLS.md', '# The human tools\n\n- pre
 plant('keeps', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfunction checks(p, tools) { const n = tools.node.node; return n; }\nmodule.exports = { checks: checks };\n");
 plant('keeps', 'spirit/testicle/test/zz/zzRules/test/script.js', "'use strict';\nconst H = {};\nif (H.scratchNode) H.scratchNode({});\n");
 plant('breaks', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfunction checks(p, tools) { if (!tools.node.node) return H.sharedChrome(); return tools.node.node; }\nmodule.exports = { checks: checks };\n");
-const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks') };
+plant('suites', 'spirit/relay/test/script.js', "'use strict';\nconst H = {};\nH.scratchRelay({});\n");
+plant('suites', 'spirit/zzSuite/test/script.js', "'use strict';\nconst page = {};\nmodule.exports = page;\n");
+plant('breaks', 'spirit/zzSuite/test/script.js', "'use strict';\nconst H = {};\nif (!process.env.SPIRIT_MOUNT_BASE) H.scratchNode({});\n");
+const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks'), suites: gitTree('suites') };
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
 test.run('the planted repositories are git trees', 0.2, function () {
-  return (MADE.keeps && MADE.breaks) || false;
+  return (MADE.keeps && MADE.breaks && MADE.suites) || false;
 }, test.limit.quick);
 const RULE_TITLE = 'README/HARNESS/HUMAN_TOOLS.md names neither visualScenarios.js nor presenceShow.js';
 test.run('a planted HUMAN_TOOLS.md that names neither keeps the rule', 0.4, async function () {
@@ -55,4 +58,11 @@ test.run('a planted general rule that only takes the node it is handed keeps the
 }, test.limit.quick);
 test.run('a planted general rule that starts a browser only inside an if, when no node is handed, is red', 0.6, async function () {
   return (await verdict('breaks', '', STARTER_TITLE)) === false;
+}, test.limit.quick);
+const SUITE_TITLE = 'no suite names a function that starts a lab node, a lab tree or a browser, but the relay suites, publishdata and the lab tool\'s own suites: no file in a test folder holds one of those words, anywhere in it';
+test.run('a planted relay suite starting a relay, and a suite naming none of the words, keep the suite rule', 0.6, async function () {
+  return (await verdict('suites', '', SUITE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted suite that starts its own node only inside an if, when none is handed, is red on the suite rule', 0.6, async function () {
+  return (await verdict('breaks', '', SUITE_TITLE)) === false;
 }, test.limit.quick);
