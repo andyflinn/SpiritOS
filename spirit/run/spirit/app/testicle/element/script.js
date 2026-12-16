@@ -100,8 +100,8 @@
       var avg = { tile: null, last: undefined };
       function noteTest(key, row) {
         newest = newest.filter(function (x) { return x.key !== key; });
-        if (row && typeof row === 'object' && Number(row.tested) > 0) {
-          newest.push({ key: key, tested: Number(row.tested), ms: Number(row.ms) || 0 });
+        if (row && typeof row === 'object' && Number(row.tested) > 0 && Number(row.ms) > 0) {
+          newest.push({ key: key, tested: Number(row.tested), ms: Number(row.ms) });
           newest.sort(function (p, q) { return q.tested - p.tested; });
           if (newest.length > 128) newest.length = 128;
         }

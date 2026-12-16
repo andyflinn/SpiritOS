@@ -206,3 +206,4 @@ The tab's job rows were rebuilt, all of them, at every change of any job row, so
 ## Run All is an arming button (goal/G49.70, Andy: "make sure the runAll button in the UI is an arming button")
 
 - The first press of Run All Suites arms it ("Run All Suites? Press again"), a second within 10 s starts the run; a press anywhere else, or 10 s, disarms it. A running Run All is cancelled with one press of Cancel.
+- time/test averages only test rows that carry a time: a failed test is reported without one, and counted as 0 it pulled the average to 0 ms after a reload during a stretch of reds (Andy saw "0 ms").
