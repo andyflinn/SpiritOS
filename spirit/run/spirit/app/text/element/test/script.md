@@ -1,6 +1,6 @@
 # spirit/app/text/element/script.js
 
-For goal/G43.17, whose box builds it first: *"Four elements: file, fstat, text and media"*, and *"They take a file when mounted, and show their whole selves with it, the file picker too, also when launched from file."* With a file is judged where Files hands it one, `spirit/app/file/element/test/script.js`. Its test is `./text.js`, a real node on a scratch copy and a real Chrome on `/face.html`.
+For goal/G43.17, whose box builds it first: *"Four elements: file, fstat, text and media"*, and *"They take a file when mounted, and show their whole selves with it, the file picker too, also when launched from file."* With a file is judged where Files hands it one, `spirit/app/file/element/test/script.js`. Its test is `./script.js`, on the node and the Chrome its runner provides; it puts the app's switch back as it found it.
 
 ## Requirements
 

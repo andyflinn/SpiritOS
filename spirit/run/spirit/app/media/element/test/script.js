@@ -2,15 +2,11 @@
 
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const NAME = 'media';
 const APP = path.join(RUN, 'spirit', 'app', NAME);
@@ -21,24 +17,12 @@ const ICON = NAME === 'text' ? '✏️' : (readJson(path.join(APP, 'manifest.jso
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  return { root: root, run: path.join(root, 'spirit', 'run') };
-}
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-
 const W = {};
 test.after(async function () {
-  if (W.child) { try { W.child.kill(); } catch (e) {  } }
-  if (W.c && W.c.kid) { try { W.c.kid.kill(); } catch (e) {  } }
-  await sleep(300);
-  if (W.s) { try { LABH.freeTree(W.s); } catch (e) {  } }
+  if (!W.N || !W.N.up || W.kept === undefined) return;
+  await fetch(W.N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: KEY, active: !!W.keptActive } }) }).catch(function () {  });
+  if (W.kept === null) { try { fs.unlinkSync(W.STATE); } catch (e) {  } return; }
+  fs.writeFileSync(W.STATE, W.kept);
 });
 
 test.run('its element file is there', 0.2, function () {
@@ -53,12 +37,15 @@ test.run('it loads the files list it draws its picker with', 0.2, function () {
   return !!own && (/spirit\/element\/search\/file\/script\.js/).test(own) ? true : false;
 }, test.limit.quick);
 
-test.run('a scratch node comes up', 0.2, async function () {
-  W.s = scratch();
-  const N = await boot(W.s.run); W.child = N.child;
-  W.N = N;
+test.run('the provided node is up', 0.2, async function () {
+  const N = W.N = await providedNode();
+  if (N.up && N.run) {
+    W.STATE = path.join(N.run, 'spirit', 'state', 'app', NAME, 'node.json');
+    W.kept = fs.existsSync(W.STATE) ? fs.readFileSync(W.STATE, 'utf8') : null;
+    W.keptActive = !!(readJson(W.STATE) || {}).active;
+  }
   return N.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.slow, { why: 'it waits for the provided node to answer' });
 test.run('a Chrome page opens', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const where = findChrome();
@@ -121,7 +108,6 @@ test.run('the one bar in view reads its icon and its label, no file picked', 0.2
 
 test.run('no uncaught error on the page', 0.2, async function () {
   if (!W.c) return false;
-  await sleep(300);
   const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   return !thrown.length || false;
 }, test.limit.quick);
