@@ -69,3 +69,7 @@ It runs today in the runner of the resource none, with every other module of tha
 
 On today's tree it is red: 573 titles built from values in 101 suites, and 26 titles said twice in 8. It is green on
 itself.
+
+## A check loads a Chrome page (goal/G49.70)
+
+- A check loads a page when its body navigates or reloads, opens one through either opener (`chromePage(` or `providedPage(`; the pattern spells the first as `(?:chrome|provided)Page`, so no general rule file holds the word), builds one with `pageSpirit(` or `startPage(`, or waits on `readyPromise`; and drives it when it calls `.evaluate(` or `.send(`. Both make it a page load, which may not take `test.limit.quick`. An opener asked only to fail, as `providedPage` with no browser provided, drives nothing and is not one.

@@ -49,7 +49,7 @@ test.run('a planted HUMAN_TOOLS.md that names neither keeps the rule', 0.4, asyn
 test.run('a planted HUMAN_TOOLS.md that names presenceShow.js is red', 0.4, async function () {
   return (await verdict('breaks', '', RULE_TITLE)) === false;
 }, test.limit.quick);
-const STARTER_TITLE = 'no general test names a function that starts a lab node, a lab tree or a browser: no file under spirit/testicle/test/ holds scratchNode, scratchTree, startNodeOn, scratchRelay, scratchFaceRelay, sharedChrome, renewChrome, handOut or ensure, anywhere in it';
+const STARTER_TITLE = 'no general test names a function that starts a lab node, a lab tree or a browser: no file under spirit/testicle/test/ holds scratchNode, scratchTree, startNodeOn, scratchRelay, scratchFaceRelay, sharedChrome, renewChrome, chromePage, handOut or ensure, anywhere in it';
 test.run('a planted general rule that only takes the node it is handed keeps the starter rule, and its own test folder naming scratchNode is not judged', 0.6, async function () {
   return (await verdict('keeps', '', STARTER_TITLE)) === true;
 }, test.limit.quick);

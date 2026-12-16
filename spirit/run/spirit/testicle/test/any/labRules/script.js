@@ -50,9 +50,9 @@ if (!String(ARGS[0] || '')) {
     c = c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
     return !(/spawn\s*\([^;]*['"]spirit\/server\/script\.js['"]/.test(c) || /spawn\s*\([^;]*path\.join\([^;]*['"]server\.js['"]/.test(c));
   }, test.limit.slow, { why: 'it reads every tracked test file' });
-  const STARTERS = ['scratchNode', 'scratchTree', 'startNodeOn', 'scratchRelay', 'scratchFaceRelay', 'sharedChrome', 'renewChrome', 'handOut', 'ensure'];
+  const STARTERS = ['scratchNode', 'scratchTree', 'startNodeOn', 'scratchRelay', 'scratchFaceRelay', 'sharedChrome', 'renewChrome', 'chromePage', 'handOut', 'ensure'];
   const SELF = 'spirit/testicle/test/any/labRules/script.js';
-  test.over('no general test names a function that starts a lab node, a lab tree or a browser: no file under spirit/testicle/test/ holds scratchNode, scratchTree, startNodeOn, scratchRelay, scratchFaceRelay, sharedChrome, renewChrome, handOut or ensure, anywhere in it', 0.8, function () {
+  test.over('no general test names a function that starts a lab node, a lab tree or a browser: no file under spirit/testicle/test/ holds scratchNode, scratchTree, startNodeOn, scratchRelay, scratchFaceRelay, sharedChrome, renewChrome, chromePage, handOut or ensure, anywhere in it', 0.8, function () {
     return trackedAll().filter(function (f) { return /^spirit\/run\/spirit\/testicle\/test\/.+\.js$/.test(f) && !/^spirit\/run\/spirit\/testicle\/test\/.+\/test\//.test(f); })
       .map(function (f) { return f.slice('spirit/run/'.length); }).filter(function (f) { return f !== SELF; });
   }, function (f) {
