@@ -279,7 +279,7 @@ const { sleep, until, findChrome, providedPage } = SPIRIT.requireScript('spirit/
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 function listed(bad) { return !bad.length; }
 
-const PAGE_MS = 300000;
+const PAGE_MS = 15000;
 function quietOf(page) {
   return async function () {
     const t0 = Date.now();
@@ -570,34 +570,24 @@ async function probes(P) {
   P.stage = 'done';
   return P;
 }
-const PING_MS = 500;
 const QUIET_POLL_MS = 20;
 const QUIET_LIMIT_MS = 2000;
 const HELD_LIMIT_MS = 10000;
 const KILL_LIMIT_MS = 20000;
-const HANG_MS = 1000;
-let drawing = null;
-let drawingGen = 0;
 const OPENED = [];
-function hungPage(gen) {
-  return new Promise(function (resolve) {
-    const tick = async function () {
-      const P = drawing;
-      if (P && P.page && P.page.evaluate && P.stage === 'debug page') {
-        const answered = await Promise.race([Promise.resolve(P.page.evaluate('1')).then(function () { return true; }, function () { return true; }), new Promise(function (r) { setTimeout(function () { r(false); }, HANG_MS); })]);
-        if (!answered && gen === drawingGen && drawing === P && P.stage === 'debug page') { try { P.page.kid.kill(); } catch (e) {  } resolve({ stage: P.stage, fail: true }); return; }
-      }
-      if (gen === drawingGen) setTimeout(tick, PING_MS); else resolve(null);
-    };
-    setTimeout(tick, PING_MS);
-  });
-}
+let drawing = null;
 function bounded(work) {
   drawing = null;
-  const gen = ++drawingGen;
-  const stall = hungPage(gen).then(function (h) { return h || new Promise(function () {  }); });
-  return Promise.race([work.then(null, function () { return { stage: 'chrome', fail: true }; }), stall,
-    new Promise(function (r) { setTimeout(function () { r({ stage: 'chrome', fail: true }); }, PAGE_MS); })]).then(function (P) { drawing = null; if (gen === drawingGen) drawingGen += 1; return P; });
+  let timer = null;
+  const late = new Promise(function (r) {
+    timer = setTimeout(function () {
+      const P = drawing;
+      if (P && P.page && P.page.kid) { try { P.page.kid.kill(); } catch (e) {  } }
+      r({ stage: (P && P.stage) || 'chrome', fail: true });
+    }, PAGE_MS);
+  });
+  const done = work.then(null, function () { return { stage: 'chrome', fail: true }; });
+  return Promise.race([done, late]).then(function (P) { clearTimeout(timer); drawing = null; return P; });
 }
 
 function oneFile(P) {
