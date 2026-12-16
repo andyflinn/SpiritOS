@@ -80,7 +80,7 @@ const STEPPED = [
 const SLEEPY = [
   "'use strict';",
   "const test = " + REPORTER_FROM(2) + ";",
-  "test.run('sleepy, sleeps 150 ms on a timer', 0.2, function () { return new Promise(function (r) { setTimeout(r, 150); }).then(function () { return true; }); }, test.limit.quick);",
+  "test.run('sleepy, sleeps 150 ms on a timer', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 150); }); }, test.limit.quick);",
 ].join('\n');
 const AWAKE = [
   "'use strict';",
@@ -627,8 +627,8 @@ function heldNode(ms) {
   });
 }
 const M = {};
-test.run('a planted suite of five scripts, ten quick tests each, runs against a node that takes half a second to answer each report', 0.2, async function () {
-  M.node = await heldNode(500);
+test.run('a planted suite of five scripts, ten quick tests each, runs against a node that takes 90 ms to answer each report, under the bar for a sleep', 0.2, async function () {
+  M.node = await heldNode(90);
   M.tree = scratchTree(M.node.port);
   fs.mkdirSync(path.join(M.tree.run, 'many', 'test'), { recursive: true });
   for (let k = 0; k < 5; k++) fs.writeFileSync(path.join(M.tree.run, 'many', 's' + k + '.js'), "'use strict';\n");
@@ -637,8 +637,8 @@ test.run('a planted suite of five scripts, ten quick tests each, runs against a 
   M.ended = {};
   String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d) (\d+)$/.exec(l.trim()); if (m) { const k = Number(m[1]); M.ended[k] = M.ended[k] || []; M.ended[k].push(Number(m[2])); } });
   return [0, 1, 2, 3, 4].every(function (k) { return (M.ended[k] || []).length === 10; }) || false;
-}, test.limit.long, { why: 'it copies the tree and runs a planted suite of five scripts against a node that answers each report after half a second' });
-test.run('the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 2 s though each report takes half a second', 0.6, function () {
+}, test.limit.long, { why: 'it copies the tree and runs a planted suite of five scripts against a node that answers each report after 90 ms' });
+test.run('the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 2 s though each report takes 90 ms, which waited for would be 5 s', 0.6, function () {
   if (!M.ended || Object.keys(M.ended).length !== 5) return false;
   const at = [].concat.apply([], Object.keys(M.ended).map(function (k) { return M.ended[k]; }));
   return (Math.max.apply(null, at) - Math.min.apply(null, at) < 2000) || false;
@@ -670,7 +670,7 @@ test.after(function () {
 
 const SLEEP_ROW = 'no test sleeps on a fixed timer: every wait ends when what it waits for comes';
 const sleepRowOf = function (suite) { return ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === suite && a.test === SLEEP_ROW; }); };
-test.run('a suite whose test waits out a timer of 150 ms gets the reporter\'s own test row, no test sleeps on a fixed timer, red, and fails', 0.6, async function () {
+test.run('a suite whose test waits out a timer of 150 ms, whatever its callback, gets the reporter\'s own test row, no test sleeps on a fixed timer, red, and fails', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'probe/test/sleepy.js');
   const rows = sleepRowOf('probe/test/sleepy.js');
   return (run.code !== 0 && markIn(run.out, SLEEP_ROW) === '❌' && rows.length === 1 && rows[0].verified === false) || false;

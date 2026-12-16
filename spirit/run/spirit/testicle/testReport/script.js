@@ -192,7 +192,7 @@ function testCode(rel) { return /(^|\/)test\//.test(rel) || rel.indexOf('spirit/
 global.setTimeout = function (fn, ms) {
   const n = Number(ms) || 0;
   const t = current;
-  if (n < SLEEP_MS || !t || typeof fn !== 'function' || !/\[native code\]/.test(Function.prototype.toString.call(fn))) return ownTimeout.apply(this, arguments);
+  if (n < SLEEP_MS || !t || typeof fn !== 'function') return ownTimeout.apply(this, arguments);
   const at = setterOf(new Error().stack);
   if (!at || !testCode(at)) return ownTimeout.apply(this, arguments);
   const args = Array.prototype.slice.call(arguments);
