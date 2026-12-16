@@ -28,16 +28,12 @@ function moduleRules(full) { return MODULE.moduleRulesAt(RUN, full); }
 const NODE_NEVER_LOADED = ['spirit/server/script.js', 'spirit/server/relay/script.js'];
 const TEMP_DOOR = ['spirit/tempFolder/script.js', 'spirit/tempFolder/test/script.js', 'spirit/testicle/headLessChrome/test/script.js'];
 const NG_LAB = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const NODE_GLOBALS_PROBE = 'const path = require("path"); const fs = require("fs"); const g0 = Object.getOwnPropertyNames(globalThis), p0 = Object.getOwnPropertyNames(process); let err = "";' +
-  'process.on("exit", function () { try { fs.writeSync(1, "\\n@@" + JSON.stringify({ err: err, g: Object.getOwnPropertyNames(globalThis).filter(function (k) { return g0.indexOf(k) === -1; }),' +
-  ' p: Object.getOwnPropertyNames(process).filter(function (k) { return p0.indexOf(k) === -1; }) }) + "\\n"); } catch (e) { /* gone */ } });' +
-  'try { const s = require(path.join(process.cwd(), "spirit", "script.js")); s.requireScript(process.argv[1]); } catch (e) { err = String(e && e.message || e); }' +
-  'process.exit(0);';
+const LOAD = SPIRIT.requireScript('spirit/testicle/loadProbe/script.js');
 async function nodeGlobalsOf(rel, full) {
   const n = await NG_LAB.scratchNode({ shared: true, start: false });
-  try { return nodeGlobalsIn((n && n.run) || '', rel, full); } finally { if (n && !n.shared) { try { NG_LAB.freeTree(n); } catch (e) {  } } }
+  try { return await nodeGlobalsIn((n && n.run) || '', rel, full); } finally { if (n && !n.shared) { try { NG_LAB.freeTree(n); } catch (e) {  } } }
 }
-function nodeGlobalsIn(run, rel, full) {
+async function nodeGlobalsIn(run, rel, full) {
   const NG = { run: run };
   if (!NG.run) return null;
   const there = path.join(NG.run, rel);
@@ -46,9 +42,7 @@ function nodeGlobalsIn(run, rel, full) {
     let had = null; try { had = fs.readFileSync(there); } catch (e) { had = null; }
     if (!had || !had.equals(mine)) { fs.mkdirSync(path.dirname(there), { recursive: true }); fs.writeFileSync(there, mine); }
   } catch (e) { return null; }
-  const ran = require('child_process').spawnSync(process.execPath, ['-e', NODE_GLOBALS_PROBE, rel], { cwd: NG.run, encoding: 'utf8', timeout: 20000, windowsHide: true });
-  const m = /\n@@(.*)\n/.exec(String(ran.stdout || ''));
-  let r = null; try { r = m ? JSON.parse(m[1]) : null; } catch (e) { r = null; }
+  const r = (await LOAD.spawned(NG.run, LOAD.askOf(RUN, rel))).names;
   if (!r) return null;
   let src = '';
   try { src = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); } catch (e) { src = ''; }
@@ -60,7 +54,7 @@ function nodeGlobalsIn(run, rel, full) {
   };
   const leaks = (r.g || []).filter(function (n) { return n !== 'spirit' && assigns('global|globalThis', n); }).map(function (n) { return 'globalThis.' + n; })
     .concat((r.p || []).filter(function (n) { return assigns('process', n); }).map(function (n) { return 'process.' + n; }));
-  return { err: r.err, leaks: leaks };
+  return { err: r.errText, leaks: leaks };
 }
 
 function oneFile() {

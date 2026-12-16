@@ -1,0 +1,87 @@
+'use strict';
+const SPIRIT = require('../../script.js');
+const fs = require('fs');
+const path = require('path');
+const { spawn } = require('child_process');
+
+function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
+
+async function measure(o, write, before) {
+  const say = typeof write === 'function' ? write : function (t) { process.stdout.write(t); };
+  const rel = String(o.rel);
+  const iface = !!o.iface;
+  const keys = rel.replace(/\.js$/, '').split('/');
+  if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
+  const was = before || {};
+  const g0 = was.g0 || Object.getOwnPropertyNames(globalThis);
+  const p0 = was.p0 || Object.getOwnPropertyNames(process);
+  const s = was.spirit || null;
+  let errText = was.errText || (s ? '' : 'no spirit');
+  const timers = function () { return process.getActiveResourcesInfo().filter(function (k) { return k === 'Timeout' || k === 'Immediate'; }).length; };
+  const timersBefore = timers();
+  const viaSpirit = function (st) { return /[\\/]spirit[\\/](client[\\/])?script\.js:/.test(st); };
+  const stackNow = function () { return String(new Error().stack).split('\n').slice(3).join('\n'); };
+  let wire = 0;
+  const N = require('net');
+  const C = N.Socket.prototype.connect;
+  N.Socket.prototype.connect = function () { const st = stackNow(); if (!/undici/.test(st) && !viaSpirit(st)) wire += 1; return C.apply(this, arguments); };
+  const F = globalThis.fetch;
+  if (typeof F === 'function') globalThis.fetch = function () { if (!viaSpirit(stackNow())) wire += 1; return F.apply(this, arguments); };
+  say('\n@@start\n');
+  let at = null; let promise = false;
+  try {
+    if (errText) throw new Error(errText);
+    at = s.requireScript(rel);
+    promise = !!(at && typeof at.then === 'function');
+  } catch (e) { errText = String(e && e.message || e); }
+  const g = Object.getOwnPropertyNames(globalThis).filter(function (k) { return g0.indexOf(k) === -1; });
+  const p = Object.getOwnPropertyNames(process).filter(function (k) { return p0.indexOf(k) === -1; });
+  say('\n@@names' + JSON.stringify({ errText: errText, g: g, p: p }) + '\n');
+  if (!errText && iface && promise) { try { at = await at; } catch (e) { errText = String(e && e.message || e); } }
+  await new Promise(function (r) { setTimeout(r, 200); });
+  const place = keys.slice(1).reduce(function (x, k) { return x == null ? undefined : x[k]; }, s || {});
+  const facts = {
+    err: !!errText, errText: errText, g: g, p: p,
+    promise: iface ? false : promise,
+    placed: iface ? place !== undefined : place !== undefined && place === at,
+    timers: timers() - timersBefore, wire: wire
+  };
+  say('\n@@' + JSON.stringify(facts) + '\n');
+  return facts;
+}
+
+function askOf(RUN, rel) {
+  const branch = /\/script\.js$/.test(rel) && SPIRIT.isBranchPath(path.posix.dirname(rel), function (p) { return fs.existsSync(path.join(RUN, p)); }) === true;
+  return { rel: rel, iface: /\/api\.js$/.test(rel) || branch };
+}
+
+function spawned(run, o) {
+  return new Promise(function (resolve) {
+    const beside = function () { try { return fs.readdirSync(run).filter(function (n) { return n !== 'spirit'; }); } catch (e) { return null; } };
+    const runBefore = beside();
+    const source = 'const before = { g0: Object.getOwnPropertyNames(globalThis), p0: Object.getOwnPropertyNames(process), spirit: null, errText: "" };' +
+      'try { before.spirit = require(require("path").join(process.cwd(), "spirit", "script.js")); } catch (e) { before.errText = String(e && e.message || e); }' +
+      '(' + measure.toString() + ')(' + JSON.stringify(o) + ', null, before).then(function () { process.exit(0); }, function () { process.exit(0); });';
+    const kid = spawn(process.execPath, ['-e', source], { cwd: run, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    let out = '';
+    kid.stdout.on('data', function (d) { out += d; });
+    kid.stderr.on('data', function (d) { out += d; });
+    let hung = false;
+    const t = setTimeout(function () { hung = true; kid.kill('SIGKILL'); }, 20000);
+    kid.on('close', function () {
+      clearTimeout(t);
+      const read = function (re) { const m = re.exec(out); try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; } };
+      const r = read(/\n@@(\{.*)\n/);
+      const names = read(/\n@@names(\{.*)\n/);
+      const runAfter = beside();
+      const said = /\n@@start\n([\s\S]*?)(\n@@names\{|\n@@\{|$)/.exec(out);
+      const facts = r || (hung ? { err: true, promise: false, placed: false } : { err: false, program: true, promise: false, placed: false });
+      facts.names = names;
+      facts.runNew = runBefore && runAfter ? runAfter.filter(function (n) { return runBefore.indexOf(n) === -1; }) : null;
+      facts.printed = said ? said[1].trim() : null;
+      resolve(facts);
+    });
+  });
+}
+
+module.exports = { askOf: askOf, measure: measure, spawned: spawned, placeKeys: placeKeys };

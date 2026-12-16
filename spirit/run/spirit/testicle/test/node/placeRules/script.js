@@ -3,51 +3,18 @@ function underTest(p) { return require('../../../../script.js').requireScript('s
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const { spawn, execFileSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 function appliesTo(scriptPath) {
   return true;
 }
 
-function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 function productScripts(RUN) {
   return execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n')
     .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !underTest(f) && f !== 'spirit/script.js' && fs.existsSync(path.join(RUN, f)); });
 }
-const BRANCH_FILTER = { branch: SPIRIT.isBranchPath };
-function isBranchScript(RUN, rel) { return /\/script\.js$/.test(rel) && BRANCH_FILTER.branch(path.posix.dirname(rel), function (p) { return fs.existsSync(path.join(RUN, p)); }) === true; }
-function requireOnNode(RUN, run, rel) {
-  return new Promise(function (resolve) {
-    const iface = /\/api\.js$/.test(rel) || isBranchScript(RUN, rel);
-    const probe = 'const path = require("path"); const s = require(path.join(process.cwd(), "spirit", "script.js"));' +
-      'const timers = function () { return process.getActiveResourcesInfo().filter(function (k) { return k === "Timeout" || k === "Immediate"; }).length; }; const timersBefore = timers();' +
-      'const viaSpirit = function (st) { return /[\\\\/]spirit[\\\\/](client[\\\\/])?script\\.js:/.test(st); }; const stackNow = function () { return String(new Error().stack).split("\\n").slice(3).join("\\n"); }; let wire = 0; const N = require("net"); const C = N.Socket.prototype.connect; N.Socket.prototype.connect = function () { const st = stackNow(); if (!/undici/.test(st) && !viaSpirit(st)) wire += 1; return C.apply(this, arguments); }; const F = globalThis.fetch; if (typeof F === "function") globalThis.fetch = function () { if (!viaSpirit(stackNow())) wire += 1; return F.apply(this, arguments); };' +
-      'process.stdout.write("\\n@@start\\n");' +
-      '(async function () { let at = null, err = false, promise = false; try { at = s.requireScript(' + JSON.stringify(rel) + '); promise = !!(at && typeof at.then === "function"); if (' + iface + ' && promise) at = await at; } catch (e) { err = !!String(e && e.message || e); }' +
-      'await new Promise(function (r) { setTimeout(r, 200); });' +
-      'const keys = ' + JSON.stringify(placeKeys(rel)) + '; const place = keys.reduce(function (o, k) { return o == null ? undefined : o[k]; }, s);' +
-      'process.stdout.write("\\n@@" + JSON.stringify({ err: err, promise: ' + iface + ' ? false : promise, placed: ' + iface + ' ? place !== undefined : place !== undefined && place === at, timers: timers() - timersBefore, wire: wire }) + "\\n"); process.exit(0); }());';
-    const beside = function () { try { return fs.readdirSync(run).filter(function (n) { return n !== 'spirit'; }); } catch (e) { return null; } };
-    const runBefore = beside();
-    const kid = spawn(process.execPath, ['-e', probe], { cwd: run, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-    let out = '';
-    kid.stdout.on('data', function (d) { out += d; });
-    kid.stderr.on('data', function (d) { out += d; });
-    let hung = false;
-    const t = setTimeout(function () { hung = true; kid.kill('SIGKILL'); }, 20000);
-    kid.on('close', function () {
-      clearTimeout(t);
-      const m = /\n@@(\{.*)\n/.exec(out);
-      let r = null; try { r = m ? JSON.parse(m[1]) : null; } catch (e) { r = null; }
-      const runAfter = beside();
-      const said = /\n@@start\n([\s\S]*?)(\n@@\{|$)/.exec(out);
-      const out2 = r || (hung ? { err: true, promise: false, placed: false } : { err: false, program: true, promise: false, placed: false });
-      out2.runNew = runBefore && runAfter ? runAfter.filter(function (n) { return runBefore.indexOf(n) === -1; }) : null;
-      out2.printed = said ? said[1].trim() : null;
-      resolve(out2);
-    });
-  });
-}
+const LOAD = SPIRIT.requireScript('spirit/testicle/loadProbe/script.js');
+function requireOnNode(RUN, run, rel) { return LOAD.spawned(run, LOAD.askOf(RUN, rel)); }
 
 function checks(scriptPath, tools) {
   const test = tools.test;
@@ -59,7 +26,7 @@ function checks(scriptPath, tools) {
     E.said = true;
     const { scratchNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
     test.run('a copy of the tree with a node of its own is made to require the scripts in', 0.2, async function () {
-      const apps = (E.given.length ? E.given : execFileSync('git', ['ls-files', '--', 'spirit/app'], { cwd: RUN, encoding: 'utf8' }).split('\n'))
+      const apps = (E.given.length ? E.given : tools.files().all.filter(function (f) { return f.indexOf('spirit/app/') === 0; }))
         .map(function (f) { return (/^spirit\/app\/([^/]+)\//.exec(f) || [])[1]; }).filter(function (a, i, all) { return a && all.indexOf(a) === i; });
       E.node = await scratchNode({ servers: apps.map(function (n) { return SPIRIT.dottedPath('spirit/app/' + n); }), before: tools.before });
       if (!E.node || !E.node.up) return false;
