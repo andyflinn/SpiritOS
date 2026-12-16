@@ -32,7 +32,7 @@ const NEEDS = ['the node its runner hands it is there, with the servers it needs
 let HANDED = null;
 test.after(async function () { if (HANDED) { try { await HANDED.release(); } catch (e) {  } } });
 async function verdict(rel) {
-  if (!HANDED) HANDED = await SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').scratchNode({});
+  if (!HANDED) HANDED = await SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').providedNode({});
   const kept = [];
   const afters = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function (fn) { afters.push(fn); }, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
@@ -55,11 +55,11 @@ test.run('it applies to the tree, given no file, and to no one script handed', 0
 test.run('a planted script that stands at its place loads on a page and keeps the rule', 0.4, async function () {
   V.keeps = await verdict(KEEPS);
   return (V.keeps[LOADS] === true && V.keeps[RULE_TITLE] === true) || false;
-}, test.limit.long, { why: 'it starts a node and loads the script in Chrome' });
+}, test.limit.long, { why: 'it plants the script on the provided node and loads it in Chrome' });
 test.run('a planted script that takes itself off its place loads on a page and is red', 0.4, async function () {
   V.breaks = await verdict(BREAKS);
   return (V.breaks[LOADS] === true && V.breaks[RULE_TITLE] === false) || false;
-}, test.limit.long, { why: 'it starts a node and loads the script in Chrome' });
+}, test.limit.long, { why: 'it plants the script on the provided node and loads it in Chrome' });
 test.run('given no file, it starts no runner on the page scripts again: their own page rules already judge each one', 0.4, async function () {
   const mark = path.join(tempFolder(ROUTE + '/runner'), 'started.txt');
   const runner = path.join(tempFolder(ROUTE + '/runner'), 'script.js');
@@ -72,4 +72,4 @@ test.run('given no file, it starts no runner on the page scripts again: their ow
   let started = '';
   try { started = fs.readFileSync(mark, 'utf8'); } catch (e) { started = ''; }
   return (kept.length > 0 && started.length === 0) || false;
-}, test.limit.long, { why: 'it starts a node and loads the script in Chrome' });
+}, test.limit.long, { why: 'it plants the script on the provided node and loads it in Chrome' });

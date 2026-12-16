@@ -41,7 +41,7 @@ const COPY = 'the node its runner hands it, with the apps of the scripts on, is 
 const V = {};
 const said = function (script, title) { return (V[script] || {})[title]; };
 test.run('the module judges the planted scripts on the one node it is handed, as a runner hands it', 0.4, async function () {
-  const N = await SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').scratchNode({});
+  const N = await SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').providedNode({});
   if (!N || !N.up) return false;
   const kept = [];
   const afters = [];
@@ -56,7 +56,7 @@ test.run('the module judges the planted scripts on the one node it is handed, as
     }
   } finally { for (const fn of afters) { try { await fn(); } catch (e) {  } } try { await N.release(); } catch (e) {  } }
   return kept.filter(function (k) { return k.title === COPY; }).length === 1 || false;
-}, test.limit.long, { why: 'it starts the node a runner would hand and requires the planted scripts on it' });
+}, test.limit.long, { why: 'it requires the planted scripts on the node the runner provides' });
 
 test.run('it hands out appliesTo, its resource node, own false (it takes the node it is handed), its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
