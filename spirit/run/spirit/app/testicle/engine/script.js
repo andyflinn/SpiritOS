@@ -1076,11 +1076,6 @@ function learnClassify(j) {
   classifyNext = per;
   try { fs.writeFileSync(CLASSIFY_MS_FILE, JSON.stringify({ ms: per })); } catch (e) { logError('classifyMs', e); }
 }
-function testsMs(script, suite, since) {
-  let sum = 0;
-  try { testTable.ofSuite(script, suite).forEach(function (r) { if (!(since && Number(r.tested) >= since)) sum += Number(r.ms) || 0; }); } catch (e) {  }
-  return sum;
-}
 function jobLeftMs(j) {
   if (!j.plan) {
     j.plan = new Map();
@@ -1100,25 +1095,17 @@ function jobDebit(script, suite, name) {
   j.plan.delete(key);
   j.left = Math.max(0, j.left - ms);
 }
-function pairMs(r, fits) {
+function pairMs(r, fits, average) {
   if (!fits(r)) return -1;
   const ms = Number(r.ms) > 0 ? Number(r.ms) : Number((suiteTable.get(r.script, r.suite) || {}).ms) || 0;
-  return ms > 0 ? ms : kindMs(r.suite);
+  return ms > 0 ? ms : average(r.suite);
 }
-var KIND_KEEP_MS = 60000;
-var kindKept = null;
 function kindOf(suite) { return KIND.underTest(String(suite || '')) ? '' : suite; }
-function kindMs(suite) {
-  if (!kindKept || Date.now() - kindKept.at > KIND_KEEP_MS) {
-    const sums = Object.create(null);
-    try { suiteTable.timed().forEach(function (r) { const k = kindOf(r.suite); const s = sums[k] || (sums[k] = { ms: 0, n: 0 }); s.ms += Number(r.ms) || 0; s.n += 1; }); } catch (e) {  }
-    kindKept = { at: Date.now(), sums: sums };
-  }
-  const s = kindKept.sums[kindOf(suite)];
-  return s && s.n > 0 ? Math.round(s.ms / s.n) : 0;
+function kindAverages() {
+  const sums = Object.create(null);
+  try { suiteTable.timed().forEach(function (r) { const k = kindOf(r.suite); const s = sums[k] || (sums[k] = { ms: 0, n: 0 }); s.ms += Number(r.ms) || 0; s.n += 1; }); } catch (e) {  }
+  return function (suite) { const s = sums[kindOf(suite)]; return s && s.n > 0 ? Math.round(s.ms / s.n) : 0; };
 }
-var QUEUED_KEEP_MS = 2000;
-var queuedKept = null;
 let ttlParts = null;
 function rawTtl() {
   let left = 0;
@@ -1140,16 +1127,13 @@ function rawTtl() {
     if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; parts.classify = owed * classifyMs; }
   }
   if (!held) {
-    const key = [auto, job ? [job.script, job.suite, job.batch, job.classify].join('|') : '', front.length, suiteTable.owedRows()].join('~');
-    if (!queuedKept || queuedKept.key !== key || Date.now() - queuedKept.at > QUEUED_KEEP_MS) {
-      let queued = 0;
-      let pending = false;
-      if (auto) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits); if (ms >= 0) { pending = true; queued += ms; } } });
-      else front.forEach(function (f) { if (!mine(f)) { const ms = pairMs(f, fits); if (ms >= 0) { pending = true; queued += ms; } } });
-      queuedKept = { key: key, at: Date.now(), queued: queued, pending: pending };
-    }
-    if (queuedKept.pending) workPending = true;
-    if (queuedKept.queued > 0) { known = true; left += queuedKept.queued; parts.queued = queuedKept.queued; }
+    let queued = 0;
+    let pending = false;
+    const average = kindAverages();
+    if (auto) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits, average); if (ms >= 0) { pending = true; queued += ms; } } });
+    else front.forEach(function (f) { if (!mine(f)) { const ms = pairMs(f, fits, average); if (ms >= 0) { pending = true; queued += ms; } } });
+    if (pending) workPending = true;
+    if (queued > 0) { known = true; left += queued; parts.queued = queued; }
   }
   return known ? Math.floor(left) : undefined;
 }

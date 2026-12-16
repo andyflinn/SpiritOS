@@ -529,7 +529,7 @@ Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or cras
 
 ## The ETA guesses a suite with no time (goal/G49.70, Andy: "the ETA should guess at unknown time, averaging known times")
 
-- An owed suite counts its last whole run; with none, the sum of its tests' times; with none of those either, the average whole run of its kind: of the same general runner for a general suite, of every own suite for an own suite. Never nothing.
+- An owed suite counts its last whole run; with none, the average whole run of its kind: of the same general runner for a general suite, of every own suite for an own suite. Never nothing. The averages are worked out each time the ETA is, nothing kept between.
 
 ## One pairing per state of the tree (goal/G49.70)
 
@@ -538,4 +538,4 @@ Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or cras
 ## One list: the flagged suite rows (goal/G49.70, Andy: "the testicle server on auto simply chews on the outstanding jobs indicated by the database")
 
 - A Run All flags every runnable row of the suite table and keeps no queue of its own in RAM; while it runs, testicle takes the next flagged row as in auto, interactive or not, and it ends when none is left. Cancelled, it stops; in auto the flagged rows still run.
-- The ETA is the running job's rest, the scripts owed a classification, and the sum of the flagged rows' last whole times (a row with none counts its kind's average); no per-pair cache. Before, a Run All's queue held one entry per general runner with the summed time of all its scripts, fixed at the start and never debited as they finished, which kept the ETA far above the work left (318 minutes against about 91 on Andy's node).
+- The ETA is the running job's rest, the scripts owed a classification, and the sum of the flagged rows' last whole times (a row with none counts its kind's average); nothing of it is kept in RAM between two counts. Before, a Run All's queue held one entry per general runner with the summed time of all its scripts, fixed at the start and never debited as they finished, which kept the ETA far above the work left (318 minutes against about 91 on Andy's node).
