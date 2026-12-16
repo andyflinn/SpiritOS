@@ -1,8 +1,14 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
 
+const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const SKIP_DIRS = ['test', 'state', 'temp', '.git'];
+function inScope(rel) {
+  const p = String(rel || '');
+  return /^spirit\/(.*\/)?script\.js$/.test(p) && !p.split('/').slice(0, -1).some(function (d) { return SKIP_DIRS.indexOf(d) !== -1; }) && !VENDORED.holds(p);
+}
 function appliesTo(scriptPath) {
-  return true;
+  return !scriptPath || inScope(scriptPath);
 }
 
 function checks(scriptPath, tools) {
@@ -10,8 +16,6 @@ const test = tools.test;
 const fs = require('fs');
 const path = require('path');
 const RUN = tools.run;
-const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-const SKIP_DIRS = ['test', 'state', 'temp', '.git'];
 function walk(dir, rel, out) {
   let names = [];
   try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
@@ -21,7 +25,9 @@ function walk(dir, rel, out) {
   });
   return out;
 }
-const FILES = walk(path.join(RUN, 'spirit'), 'spirit', []);
+const HOME = scriptPath ? path.posix.dirname(scriptPath) : '';
+const besides = function () { try { return fs.readdirSync(path.join(RUN, HOME), { withFileTypes: true }).filter(function (d) { return d.isFile(); }).map(function (d) { return HOME + '/' + d.name; }); } catch (e) { return []; } };
+const FILES = scriptPath ? besides() : walk(path.join(RUN, 'spirit'), 'spirit', []);
 const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; } };
 function code(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, ' '); }).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
@@ -53,16 +59,16 @@ function expected() {
   const have = {};
   fields().forEach(function (x) { have[x.key] = x.type; });
   const out = [];
-  Object.keys(EXPECTED).forEach(function (f) { EXPECTED[f].forEach(function (p) { out.push({ key: f + ' ' + p, type: have[f + ' ' + p] || '' }); }); });
+  Object.keys(EXPECTED).filter(function (f) { return !scriptPath || FILES.indexOf(f) !== -1; }).forEach(function (f) { EXPECTED[f].forEach(function (p) { out.push({ key: f + ' ' + p, type: have[f + ' ' + p] || '' }); }); });
   return out;
 }
 let all = null;
-test.run('there are verb files to judge', 0.2, function () { all = all || fields(); return FILES.filter(function (f) { return /\.json$/.test(f); }).length > 0 || false; }, test.limit.quick);
-test.over('every verb field that holds a time has the type spirit.type.number.UTC', 0.4, function () { all = all || fields(); return all.length ? all.map(function (x) { return x.key; }) : null; }, function (key) {
+if (!scriptPath) test.run('there are verb files to judge', 0.2, function () { all = all || fields(); return FILES.filter(function (f) { return /\.json$/.test(f); }).length > 0 || false; }, test.limit.quick);
+test.over('every verb field that holds a time has the type spirit.type.number.UTC', 0.4, function () { all = all || fields(); return scriptPath || all.length ? all.map(function (x) { return x.key; }) : null; }, function (key) {
   const hit = (all || []).filter(function (x) { return x.key === key; })[0];
   return !!hit && /^spirit\/type\/number\/UTC\/script\.js\??$/.test(hit.type);
 }, test.limit.quick);
-test.over('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', 0.4, function () { return expected().map(function (x) { return x.key; }); }, function (key) {
+if (!scriptPath || Object.keys(EXPECTED).some(function (f) { return FILES.indexOf(f) !== -1; })) test.over('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', 0.4, function () { return expected().map(function (x) { return x.key; }); }, function (key) {
   const hit = expected().filter(function (x) { return x.key === key; })[0];
   return !!hit && /^spirit\/type\/number\/UTC\/script\.js\??$/.test(hit.type);
 }, test.limit.quick);

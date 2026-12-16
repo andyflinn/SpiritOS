@@ -70,3 +70,33 @@ test.run('a run holding none of the new numbers is red on the rule that asks for
 test.run('a verb field called seen as text, or expires as any other number, is red on the rule: both names hold a time', 0.4, async function () {
   return (await verdict(TITLE, BREAKS_SEEN)) === false;
 }, test.limit.quick);
+
+const handTree = function (name, files) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); Object.keys(files).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), files[f]); }); return root; };
+async function handed(run, scriptPath) {
+  const kept = [];
+  const seen = [];
+  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; let ok = true; for (const f of l) { if ((await judge(f)) !== true) ok = false; } return ok; } }); }, after: function () {} };
+  const readFile = fs.readFileSync, readDir = fs.readdirSync;
+  const rel = function (p) { return path.relative(run, String(p)).split(path.sep).join('/'); };
+  const inTree = function (r) { if (r.indexOf('..') !== 0) seen.push(r); };
+  fs.readFileSync = function (p) { inTree(rel(p)); return readFile.apply(fs, arguments); };
+  fs.readdirSync = function (p) { inTree(rel(p) + '/'); return readDir.apply(fs, arguments); };
+  const verdicts = {};
+  try {
+    RULE.checks(scriptPath, { test: T, run: run, spirit: SPIRIT, node: { node: null } });
+    for (const t of kept) { let v = null; try { v = (await t.body()) === true; } catch (e) { v = null; } verdicts[t.title] = v; }
+  } finally { fs.readFileSync = readFile; fs.readdirSync = readDir; }
+  return { verdicts: verdicts, seen: seen };
+}
+const HAND_TREE = handTree('handed', { 'spirit/zz/script.js': "'use strict';\nmodule.exports = 1;\n", 'spirit/zz/get.json': JSON.stringify({ description: 'planted', request: { at: 'spirit/type/number/integer/script.js' }, reply: { ok: 'spirit/type/boolean/script.js' } }), 'spirit/yy/script.js': "'use strict';\nmodule.exports = 2;\n", 'spirit/yy/get.json': JSON.stringify({ description: 'planted', request: { at: 'spirit/type/number/UTC/script.js' }, reply: { ok: 'spirit/type/boolean/script.js' } }) });
+const HAND_CLEAN = 'spirit/yy/script.js', HAND_BROKEN = 'spirit/zz/script.js', HAND_TITLE = TITLE, HAND_OWN = ['spirit/yy/', 'spirit/yy/script.js', 'spirit/yy/get.json'];
+test.run('handed one script, it judges that script alone: a broken script elsewhere in the tree leaves it green', 0.4, async function () {
+  return (await handed(HAND_TREE, HAND_CLEAN)).verdicts[HAND_TITLE] === true;
+}, test.limit.quick);
+test.run('handed the broken script, it is red on the rule', 0.4, async function () {
+  return (await handed(HAND_TREE, HAND_BROKEN)).verdicts[HAND_TITLE] === false;
+}, test.limit.quick);
+test.run('handed one script, it reads no file and no folder of the tree but the verb files beside it', 0.4, async function () {
+  const seen = (await handed(HAND_TREE, HAND_CLEAN)).seen;
+  return (seen.indexOf('spirit/yy/get.json') !== -1 && seen.every(function (s) { return HAND_OWN.indexOf(s) !== -1; })) || false;
+}, test.limit.quick);
